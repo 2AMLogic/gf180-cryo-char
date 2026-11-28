@@ -140,6 +140,8 @@ def cmd_build(argv: list[str]) -> None:
             "pass": not is_probe,
             "probe": is_probe,
             "template_commit": pinned["wafer_space"]["template"]["commit"],
+            **({"north_analog_patch_sha256": os.environ["CRYO_PAD_PLAN_SHA256"]}
+               if os.environ.get("CRYO_PAD_PLAN_SHA256") else {}),
             "target": target,
             "make": dict(argument.split("=", 1) for argument in make_vars),
             "run_tag": os.path.basename(run_dir.rstrip("/")),

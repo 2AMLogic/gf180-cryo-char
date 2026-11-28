@@ -20,10 +20,12 @@
 set -euo pipefail
 
 probe=
-if [ "${1:-}" = "--probe" ]; then
-	probe=1
-	shift
-fi
+case "${1:-}" in
+    --probe) probe=1 ;;
+    --north-analog) pad_plan=north-analog ;;
+    "") ;;
+    *) echo "unknown build variant: $1" >&2; exit 2 ;;
+esac
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=nix-env.sh
@@ -39,6 +41,14 @@ pad="$(ws_pin wafer_space.template.pad)"
 sram="$(ws_pin wafer_space.template.sram)"
 target="$(ws_pin wafer_space.template.target)"
 make_vars=(SLOT="$slot" SCL="$scl" PAD="$pad" SRAM="$sram")
+
+if [ "${pad_plan:-}" = "north-analog" ]; then
+    patch_file="$PWD/layout/padframe/north-analog.patch"
+    (cd "$template" && patch -p1 < "$patch_file")
+    CRYO_PAD_PLAN_SHA256="$(sha256sum "$patch_file" | cut -d' ' -f1)"
+    export CRYO_PAD_PLAN_SHA256
+    ws_phase "installed north analog pad plan $CRYO_PAD_PLAN_SHA256"
+fi
 
 ws_bootstrap "$template" "${make_vars[@]}"
 

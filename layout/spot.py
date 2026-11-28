@@ -200,6 +200,9 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         "submitted_utc": now().isoformat(),
         "capacity": "on-demand" if args.on_demand else "spot",
     }
+    if stage == "build" and args.north_analog:
+        job_args.append("--north-analog")
+        staged["pad_plan"] = "north-analog"
     if stage == "precheck":
         gds = Path(args.gds).resolve()
         if not gds.is_file():
@@ -433,6 +436,7 @@ def cmd_record_build(args: argparse.Namespace) -> int:
     result = shard_result(shard)
     out = shard / "files" / "build" / "out"
     job = load_json(out / "build.json", {}) or {}
+    label = args.label or staged.get("pad_plan", "template")
     gds = out / "chip_top.gds"
 
     def fill(bundle: Path) -> dict:
@@ -445,6 +449,9 @@ def cmd_record_build(args: argparse.Namespace) -> int:
             "source_tarball_sha256": staged["tarball_sha256"],
             "job": {"group": group, "shard": shard.name, **result},
             "make": job.get("make"),
+            **({"pad_plan": staged["pad_plan"],
+                "pad_plan_patch_sha256": job.get("north_analog_patch_sha256")}
+               if "pad_plan" in staged else {}),
             "target": job.get("target"),
             "tools": job.get("tools"),
             "metrics": job.get("metrics"),
@@ -479,7 +486,7 @@ def cmd_record_build(args: argparse.Namespace) -> int:
         )
         return record
 
-    path, record = write_or_discard("build", args.label, staged, fill)
+    path, record = write_or_discard("build", label, staged, fill)
     say(f"wrote {path}: status {record['status']}")
     if record["status"] == "pass" and args.as_die:
         if "artifact" not in record:
@@ -622,7 +629,10 @@ def build_parser() -> argparse.ArgumentParser:
             "one that cannot be sharded to fit between reclaims",
         )
         if stage == "build":
-            submit_p.add_argument(
+            build_variant = submit_p.add_mutually_exclusive_group()
+            build_variant.add_argument("--north-analog", action="store_true",
+                                       help="replace seven north digital pads with analog pads")
+            build_variant.add_argument(
                 "--probe", action="store_true", help="stop after the bootstrap"
             )
         submit_p.add_argument(
@@ -649,7 +659,7 @@ def build_parser() -> argparse.ArgumentParser:
         record_p.add_argument("shard")
         record_p.add_argument("--group", default="")
         if stage == "build":
-            record_p.add_argument("--label", default="template")
+            record_p.add_argument("--label", help="defaults to the submitted pad plan or template")
             record_p.add_argument("--no-artifact", action="store_true")
             record_p.add_argument("--as-die", action="store_true")
         else:

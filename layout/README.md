@@ -145,3 +145,13 @@ test fails even when the record is current. This holds for a template-only
 bump too, whatever the precheck record says. The literals are deliberate: a
 pin moving has to show up as a reviewed change in the test, not only in
 `toolchain.json`.
+
+## Nine-pad characterization frame
+
+`layout/build.sh submit --north-analog` builds the proposed cryo bond interface on the pinned 1×1 template. Seven north bidirectional pads become analog pads 2–8 in order of original bidirectional indices 39 down to 33. The existing analog pads retain indices 0 and 1. The separate patch changes the 1×1 port counts and north-side placement. The other slots retain their upstream definitions. The smoke design still contains the template core and SRAMs. Specimen integration needs a new populated-die build.
+
+Collect and record this candidate using its own group. Compare the resulting stream with the recorded prechecked template using the physical pad openings. The checker requires the same die outline, all 74 bond openings at identical coordinates and orientations, and exactly seven digital-to-analog substitutions. Precheck the resulting GDS separately.
+
+```sh
+uv run --script layout/padframe/check.py /path/to/template/chip_top.gds /path/to/candidate/chip_top.gds
+```
