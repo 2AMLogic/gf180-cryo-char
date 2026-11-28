@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -463,7 +464,16 @@ def cmd_record_build(args: argparse.Namespace) -> int:
                 "bytes": gds.stat().st_size,
             }
             record["checks"] = die_check(gds, staged["pins"])
-            passed = record["checks"]["die_matches_pin"] and job.get("pass") is True
+            if staged.get("pad_plan") == "north-analog":
+                blob = subprocess.check_output(
+                    ["git", "cat-file", "blob", staged["commit"] + ":layout/padframe/north-analog.patch"],
+                    cwd=REPO_ROOT,
+                )
+                record["checks"]["pad_plan_matches_pin"] = (
+                    job.get("north_analog_patch_sha256") == hashlib.sha256(blob).hexdigest()
+                )
+            passed = (record["checks"]["die_matches_pin"] and job.get("pass") is True
+                      and record["checks"].get("pad_plan_matches_pin", True))
             record["status"] = "pass" if passed else "fail"
             if passed and not args.no_artifact:
                 record["artifact"] = artifact_put(

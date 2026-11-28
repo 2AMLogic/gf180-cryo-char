@@ -9,8 +9,6 @@ import hashlib
 import json
 from pathlib import Path
 
-import klayout.db as db
-
 
 PAD = "gf180mcu_fd_io__"
 ANALOG = PAD + "asig_5p0"
@@ -18,6 +16,8 @@ BIDIR = PAD + "bi_24t"
 
 
 def inventory(path):
+    import klayout.db as db
+
     layout = db.Layout()
     layout.read(str(path))
     top = layout.top_cell()
@@ -62,7 +62,7 @@ def compare(reference, candidate):
         if new[point] != (expected, box, transform):
             raise ValueError(f"Wrong pad type, opening or orientation at {point}")
     return {"bond_openings": len(new), "pad_counts": dict(sorted(Counter(v[0] for v in new.values()).items())),
-            "substitutions": [{"analog_index": index, "center_nm": list(point)}
+            "substitutions": [{"planned_analog_index": index, "center_nm": list(point)}
                               for point, index in sorted(changed.items())]}
 
 

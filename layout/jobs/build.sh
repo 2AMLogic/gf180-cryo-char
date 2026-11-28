@@ -13,13 +13,15 @@
 # that is not produced is a failed shard (the runner exits 3 on a missing
 # declared output), never a pass.
 #
-#   layout/jobs/build.sh [--probe]
+#   layout/jobs/build.sh [--probe | --north-analog]
 #
 # --probe stops after the bootstrap (Nix, PDK, tool record) and writes no GDS:
 # it proves the environment in minutes, before the flow's hour is spent.
 set -euo pipefail
 
 probe=
+pad_plan=template
+unset CRYO_PAD_PLAN_SHA256
 case "${1:-}" in
     --probe) probe=1 ;;
     --north-analog) pad_plan=north-analog ;;
