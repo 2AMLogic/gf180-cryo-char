@@ -1,0 +1,35 @@
+{
+  "gds_sha256": "a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
+  "def_sha256": "06bf00d536604d33a068aedb250b7124fb112ae35dbda5cb3c81818adade105a",
+  "kelvin_lef_sha256": "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0",
+  "openroad_image": "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b",
+  "open_pdks": {
+    "route": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "shuttle": "792ef67037d74c8c51811eab3ce23cf793491296"
+  },
+  "libraries": {
+    "route": {
+      "tech.lef": "842b186318d53844561af4ec530b4e30d8ba519bcc58d512a363ef255acc7abd",
+      "cells.lef": "47dadf84c21b20f558d043c36271632f07b1c2c2a595b118e2e1050ebb74349b",
+      "ctrl.lef": "b82c5346e73cfeab757db623f696441b3a885a9c24ada92ebe8302360403e264"
+    },
+    "shuttle": {
+      "tech.lef": "842b186318d53844561af4ec530b4e30d8ba519bcc58d512a363ef255acc7abd",
+      "cells.lef": "47dadf84c21b20f558d043c36271632f07b1c2c2a595b118e2e1050ebb74349b",
+      "ctrl.lef": "b82c5346e73cfeab757db623f696441b3a885a9c24ada92ebe8302360403e264"
+    }
+  },
+  "named_terminals": 114,
+  "signal_pin_rectangles": 112,
+  "controller_supply_rectangles": 4,
+  "supply_connections": {
+    "without_macro_grid": {
+      "VDD": null,
+      "VSS": null
+    },
+    "connected": {
+      "VDD": "VDD",
+      "VSS": "VSS"
+    }
+  }
+}
