@@ -18,7 +18,7 @@ from build import CODES, HERE
 from kelvin import export_all
 
 sys.path.insert(0, str(HERE.parent))
-from toolchain_pin import check as check_toolchain
+from toolchain_pin import check_macro as check_toolchain
 
 TECH = "libs.ref/gf180mcu_fd_sc_mcu7t5v0/techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef"
 METAL = {"Metal3": 42, "Metal5": 81}

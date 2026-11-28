@@ -16,7 +16,7 @@ import klayout.db as db
 from build import CODES, HERE, dimensions, options
 
 sys.path.insert(0, str(HERE.parent))
-from toolchain_pin import check as check_toolchain
+from toolchain_pin import check_macro as check_toolchain
 
 KLT = Path(sys.executable).with_name("klt")
 MODEL = "cap_mim_2f0_m4m5_noshield"

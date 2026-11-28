@@ -59,7 +59,7 @@ class MimSpecimensTest(unittest.TestCase):
 
     def test_klt_sim_batch_record_and_toolchain(self):
         toolchain = json.loads((ROOT / "layout/toolchain.json").read_text())
-        self.assertIn("sim", toolchain["klt_required_commands"])
+        self.assertIn("sim", toolchain["macro"]["klt_required_commands"])
 
         records = sorted((MIM / "records").glob("*/manifest.json"))
         self.assertGreaterEqual(len(records), 1)
