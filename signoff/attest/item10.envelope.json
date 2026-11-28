@@ -192,7 +192,7 @@
         "role": "hygiene",
         "path": "spec/structure-map.md",
         "passed": true,
-        "content_hash": "sha256:97976a8a8edfe6d3f1a6be82582a5daae066827025c3364e7f87fcedf9069fd4"
+        "content_hash": "sha256:516393983fe1e6b2faa5ea65e3121e0889a71597bea5fc8de155dad93603558e"
       },
       {
         "check": "present",
