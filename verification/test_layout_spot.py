@@ -231,8 +231,9 @@ class PadPlanRecordTests(unittest.TestCase):
     def test_only_the_submitted_patch_can_pass_a_successful_frame_build(self):
         patch = b"frame patch"
         correct = hashlib.sha256(patch).hexdigest()
-        for observed in (None, "f" * 64, correct):
-            with self.subTest(observed=observed), tempfile.TemporaryDirectory() as tmp:
+        for plan, observed in (("north-analog", None), ("north-analog", "f" * 64),
+                               ("north-analog", correct), ("unknown", correct)):
+            with self.subTest(plan=plan, observed=observed), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 shard = root / "group" / "s00"
                 out = shard / "files/build/out"
@@ -244,7 +245,7 @@ class PadPlanRecordTests(unittest.TestCase):
                 (shard / "run.json").write_text(json.dumps(
                     {"exit_code": 0, "outputs": {"found": ["build/out"]}}))
                 staged = {"stage": "build", "group": "group", "commit": "c" * 40,
-                          "pins": {}, "tarball_sha256": "a" * 64, "pad_plan": "north-analog"}
+                          "pins": {}, "tarball_sha256": "a" * 64, "pad_plan": plan}
                 (root / "group.submit.json").write_text(json.dumps(staged))
                 records_dir = root / "records"
                 args = spot.build_parser().parse_args(["build", "record", str(shard), "--no-artifact"])
@@ -253,13 +254,17 @@ class PadPlanRecordTests(unittest.TestCase):
                       mock.patch.object(spot, "die_check", return_value={"die_matches_pin": True}),
                       mock.patch.object(spot.subprocess, "check_output", return_value=patch) as content,
                       mock.patch.object(spot, "say")):
-                    result = spot.cmd_record_build(args)
-                content.assert_called_once_with(
-                    ["git", "cat-file", "blob", staged["commit"] + ":layout/padframe/north-analog.patch"],
-                    cwd=spot.REPO_ROOT)
-                self.assertEqual(result, 0 if observed == correct else 1)
+                    result = spot.cmd_record(args)
+                if plan == "north-analog":
+                    content.assert_called_once_with(
+                        ["git", "cat-file", "blob", staged["commit"] + ":layout/padframe/north-analog.patch"],
+                        cwd=spot.REPO_ROOT)
+                else:
+                    content.assert_not_called()
+                expected = plan == "north-analog" and observed == correct
+                self.assertEqual(result, 0 if expected else 1)
                 record = json.loads(next(records_dir.glob("*/record.json")).read_text())
-                self.assertEqual(record["checks"]["pad_plan_matches_pin"], observed == correct)
+                self.assertEqual(record["checks"]["pad_plan_matches_pin"], expected)
 
 
 class CheckPinsTests(unittest.TestCase):
