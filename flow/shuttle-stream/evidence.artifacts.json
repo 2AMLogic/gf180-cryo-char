@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "sha256": "c33641767f609140d686d2a4ceb5f339a4001445cdf1617f20d70e92b8214c5a",
+      "size": 17293025,
+      "kind": "evidence",
+      "producer": {
+        "tool": "KLayout",
+        "version": "0.30.14",
+        "loom.repo": "2AMLogic/gf180-cryo-char",
+        "commit": "d3a106b476f7d8535034f8b0598b9487669412e5"
+      },
+      "uri": "artifact:evidence/2AMLogic__gf180-cryo-char/c3/c33641767f609140d686d2a4ceb5f339a4001445cdf1617f20d70e92b8214c5a",
+      "name": "five-macro-stream.tar.gz",
+      "media_type": "application/gzip"
+    }
+  ]
+}

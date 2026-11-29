@@ -15,3 +15,12 @@ The builder checks the source digests, places the GDS masters, and maps the rout
 The evidence archive contains the saved GDS, both net-probe reports, the probe script and instructions for repeating the rail-bridge fault. Its positive run resolved 91,036 named probes, all 16 digital connections and all 18 supply bonds. A 0.6 µm-wide Metal4 bridge joined the two supply components and the same verifier rejected that stream.
 
 The four MIM cells are placed. Switched Kelvin wiring, the remaining characterization structures and oscillators, pad/ESD qualification, full-die LVS and official shuttle acceptance remain open under issue #4. The stream serves as an integration candidate for those checks.
+
+Fetch the review archive with the project KLT pin and verify its digest on retrieval.
+
+```sh
+uvx --from klayout-tools==0.9.2 klt artifact get \
+    flow/shuttle-stream/evidence.artifacts.json --repo 2AMLogic/gf180-cryo-char -o five-macro-stream.tar.gz
+```
+
+The archived `probe.sh` accepts the same power-run directory, a physical GDS and the output JSON path. The archive README gives both positive and fault-control commands.
