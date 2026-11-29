@@ -23,10 +23,10 @@ probe=
 pad_plan=template
 unset CRYO_PAD_PLAN_SHA256
 case "${1:-}" in
-    --probe) probe=1 ;;
-    --north-analog) pad_plan=north-analog ;;
-    "") ;;
-    *) echo "unknown build variant: $1" >&2; exit 2 ;;
+	--probe) probe=1; shift ;;
+	--north-analog) pad_plan=north-analog; shift ;;
+	"") ;;
+	*) echo "unknown build variant: $1" >&2; exit 2 ;;
 esac
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -45,7 +45,7 @@ target="$(ws_pin wafer_space.template.target)"
 make_vars=(SLOT="$slot" SCL="$scl" PAD="$pad" SRAM="$sram")
 
 if [ "${pad_plan:-}" = "north-analog" ]; then
-    patch_file="$PWD/layout/padframe/north-analog.patch"
+    patch_file="$here/../padframe/north-analog.patch"
     (cd "$template" && patch -p1 < "$patch_file")
     CRYO_PAD_PLAN_SHA256="$(sha256sum "$patch_file" | cut -d' ' -f1)"
     export CRYO_PAD_PLAN_SHA256

@@ -155,3 +155,5 @@ Collect and record this candidate using its own group. Compare the resulting str
 ```sh
 uv run --script layout/padframe/check.py /path/to/template/chip_top.gds /path/to/candidate/chip_top.gds
 ```
+
+The first complete nine-analog-pad diagnostic shell has build evidence and a [physical comparison](padframe/records/20261129-fea37fc-north-analog/README.md) for all 74 openings. The extra comparison with the power-routing candidate covers every I/O and filler instance. [Pad-to-core power routes](https://github.com/2AMLogic/gf180-cryo-char/pull/48)
