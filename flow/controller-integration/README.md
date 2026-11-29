@@ -20,3 +20,5 @@ cmp "$work/evidence.json" flow/controller-integration/evidence.json
 ```
 
 The MIM revision is available from PR #29. `ROUTE_PDK` uses open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. `SHUTTLE_PDK` uses `792ef67037d74c8c51811eab3ce23cf793491296`.
+
+The [padframe power replay](../padframe-power/README.md) extends this mesh to the 18 shuttle power and ground bond openings.
