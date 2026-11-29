@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "sha256": "66f6cf11961f4d5c9f74eb31247fdc52a2a2384f876e512d1ef3f26227e27108",
+      "size": 29705528,
+      "kind": "evidence",
+      "producer": {
+        "tool": "KLayout",
+        "version": "0.30.12",
+        "loom.repo": "2AMLogic/gf180-cryo-char",
+        "commit": "d3a106b476f7d8535034f8b0598b9487669412e5"
+      },
+      "uri": "artifact:evidence/2AMLogic__gf180-cryo-char/66/66f6cf11961f4d5c9f74eb31247fdc52a2a2384f876e512d1ef3f26227e27108",
+      "name": "cryo-filled-five-macro.tar.gz",
+      "media_type": "application/gzip"
+    }
+  ]
+}

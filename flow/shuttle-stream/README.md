@@ -24,3 +24,18 @@ uvx --from klayout-tools==0.9.2 klt artifact get \
 ```
 
 The archived `probe.sh` accepts the same power-run directory, a physical GDS and the output JSON path. The archive README gives both positive and fault-control commands.
+
+## Whole-die density fill
+
+The pinned open_pdks revision `792ef67037d74c8c51811eab3ce23cf793491296` and the wafer.space template's locked KLayout 0.30.12 produced the filled candidate. The deck used eight threads and the template's `Metal2_ignore_active=true`. The archive contains its output, invocation, deck digests and tool versions. Read back both streams with the pinned KLayout Python package to verify all seven dummy masks and compare the rest of the die hierarchy.
+
+```sh
+uvx --from klayout-tools==0.9.2 klt artifact get \
+    flow/shuttle-stream/filled.artifacts.json --repo 2AMLogic/gf180-cryo-char -o cryo-filled-five-macro.tar.gz
+mkdir -p /tmp/cryo-fill-review
+tar -xzf cryo-filled-five-macro.tar.gz -C /tmp/cryo-fill-review
+uv run --no-project --python 3.12 --with klayout==0.30.14 python flow/shuttle-stream/check_fill.py \
+    /path/to/unfilled/chip_top.gds /tmp/cryo-fill-review/filled/chip_top.gds /tmp/cryo-fill-review/readback.json
+```
+
+The measured digests and polygon counts are in `fill-reference.json`. The new geometry is confined to the COMP, POLY2 and Metal1–5 dummy datatypes. The official diagnostic precheck submission used that exact filled GDS.
