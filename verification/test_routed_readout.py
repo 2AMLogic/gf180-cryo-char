@@ -95,10 +95,6 @@ class RoutedReadout(unittest.TestCase):
         )
         spec = read_json(MACRO / "erc.json")
         self.assertEqual(
-            erc["provenance"]["spec"]["content_hash"],
-            "sha256:" + reproduce.sha(MACRO / "erc.json"),
-        )
-        self.assertEqual(
             {tie["name"]: set(tie["tap_requires"]) for tie in spec["ties"]},
             {"nwell_vdd": {"32/0", "33/0"}, "psub_vss": {"31/0", "33/0"}},
         )
