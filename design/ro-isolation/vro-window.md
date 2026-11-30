@@ -6,7 +6,7 @@ The residual is the added VRO current of the direct-connected level shifter (`or
 
 ## Added VRO current per port and VRO
 
-Fast corner, −40 °C, controller 3.6 V, full transient step. Added current in µA; **bold** exceeds 0.100 µA. — : no run connects the shifter directly at that VRO.
+Fast corner, −40 °C, controller 3.6 V, full transient step. Added current in µA; **bold** isolated error exceeds 0.100 µA (every residual value shown also exceeds it). — : no run connects the shifter directly at that VRO.
 
 | VRO | Port 0, 7T residual | Port 0, 7T isolated | Port 2, 9T residual | Port 2, 9T isolated | Port 3, 12T residual | Port 3, 12T isolated |
 |---|---:|---:|---:|---:|---:|---:|
@@ -15,7 +15,7 @@ Fast corner, −40 °C, controller 3.6 V, full transient step. Added current in 
 | 2.6 V | — | **0.11473** | — | **0.12280** | — | **0.19351** |
 | 3.6 V | 2.82854 | **0.19489** | 2.98564 | **0.20712** | 4.27653 | **0.31713** |
 
-**Pass and fail.** With the switched receiver every port meets 0.100 µA at **1.4 V and 1.8 V** and every port exceeds it at **2.6 V and 3.6 V**. The boundary lies between 1.8 V and 2.6 V; the grid does not resolve it. At 1.8 V the remaining headroom is 0.04916 µA (7T), 0.04524 µA (9T) and 0.00756 µA (12T). At 1.4 V the typical 25 °C point with a 3.3 V controller adds 0.01272–0.03025 µA and the slow 125 °C point with a 3.0 V controller adds 0.00699–0.02031 µA; both pass. Halving the transient step at 1.4 V and 3.6 V moves the isolated error by at most 0.00041 µA. Without the switch the residual exceeds the budget at every VRO and corner it was measured at: 2.8–5.4× the budget at 1.4 V, fast corner, and 28–43× at 3.6 V.
+**Pass and fail.** With the switched receiver every port meets 0.100 µA at **1.4 V and 1.8 V** and every port exceeds it at **2.6 V and 3.6 V**. The boundary lies between 1.8 V and 2.6 V; the grid does not resolve it. At 1.8 V the remaining headroom is 0.04916 µA (7T), 0.04524 µA (9T) and 0.00756 µA (12T). At 1.4 V the typical 25 °C point with a 3.3 V controller adds 0.01272–0.03025 µA and the slow 125 °C point with a 3.0 V controller adds 0.00699–0.02031 µA; both pass. Halving the transient step at 1.4 V and 3.6 V moves the isolated error by at most 0.00041 µA. Without the switch the residual exceeds the budget on every family at every fast-corner VRO it was measured at (2.8–5.4× the budget at 1.4 V and 28–43× at 3.6 V) and on every family at typical, 25 °C, 1.4 V (0.14798, 0.15742 and 0.34327 µA). At slow, 125 °C, 1.4 V only 12T exceeds it (0.22754 µA); 7T (0.08061 µA) and 9T (0.08604 µA) pass.
 
 ## Equivalent output capacitance
 
@@ -27,7 +27,7 @@ A load C charged once per cycle from the VRO rail draws C · VRO · f. Dividing 
 | 2, foundry 9-track | 15.06 fF | 14.46 fF | 1.273 fF | 1.239 fF | 1.128 fF | 1.003 fF |
 | 3, OSU 12-track | 15.04 fF | 14.73 fF | 1.299 fF | 1.266 fF | 1.183 fF | 1.092 fF |
 
-The residual's equivalent capacitance is 14.46–15.45 fF on all three families at both voltages and all three corners, a 7% spread across a 2.6× voltage range and a 4–21× frequency range. The #27 residuals alone give 14.92, 15.03 and 15.02 fF. **The loading mechanism is confirmed**: the residual is one capacitive load of about 15 fF, the same on each family, presented by the level shifter's input stage to the oscillator output buffer. It is not a shared-rail subtraction artefact.
+The residual's equivalent capacitance is 14.46–15.45 fF on all three families at both voltages and all three corners, a 7% spread across a 2.6× voltage range and a 21× overall frequency range (3.76–80.6 MHz). The #27 residuals alone give 14.92, 15.03 and 15.02 fF. **The loading mechanism is confirmed**: the residual is one capacitive load of about 15 fF, the same on each family, presented by the level shifter's input stage to the oscillator output buffer. It is not a shared-rail subtraction artefact.
 
 The isolated error is also capacitive: 1.00–1.38 fF, about one twelfth of the residual. That is the switched receiver's remaining load on the output buffer, the pass device's junction and overlap capacitance and the 6.7 µm Metal3 run to it. Its equivalent capacitance falls as VRO rises, from 1.25–1.30 fF at 1.4 V to 1.00–1.09 fF at 3.6 V, consistent with reverse-biased junction capacitance. A constant-capacitance model at the 1.4 V value therefore upper-bounds every measured point, and the grid shows no term that grows faster than C · VRO · f. Because the error is capacitive it rises with VRO × f by construction: the exceedance at 2.6 V and 3.6 V is the same ≈1.2 fF load at a higher rail and frequency, and needs no new voltage-driven path to explain it.
 
