@@ -1,0 +1,53 @@
+# Oscillator VRO supply current per VRO against the 100 nA budget
+
+Every number here is derived from committed measurements; no new transient was run. The isolation measurements are [measurements.csv](measurements.csv) as committed in `2256b98` (PR #28, merged in `13fde11`; SHA-256 `6de420b3…f05333`). The pre-isolation residuals are cross-checked against [`../rings/measurements.csv`](../rings/measurements.csv) from `120bcc1` (PR #27). [Derivation](vro-window.py) · [Derived table](vro-window.csv)
+
+The residual is the added VRO current of the direct-connected level shifter (`original` mode in #28). The isolated error is the added VRO current of the switched receiver in current-measurement mode (`isolated` mode: pass NFET off, receiver clamped to VSS). Both compare against the bare oscillator, which is the `unloaded` control with its grounded shifter's separately metered quiescent current removed; this is `current_errors` in [measure.py](measure.py). The #27 record used the same subtraction, and its ammeter source `VSHIFTLO` means the residual is the current into the ring core's supply pin by construction, not a shared-rail inference. Pass means the added current is at most **0.100 µA**, the proposed `RO VRO current` allowance in [selection-readout.md](../../spec/selection-readout.md).
+
+## Added VRO current per port and VRO
+
+Fast corner, −40 °C, controller 3.6 V, full transient step. Added current in µA; **bold** exceeds 0.100 µA. — : no run connects the shifter directly at that VRO.
+
+| VRO | Port 0, 7T residual | Port 0, 7T isolated | Port 2, 9T residual | Port 2, 9T isolated | Port 3, 12T residual | Port 3, 12T isolated |
+|---|---:|---:|---:|---:|---:|---:|
+| 1.4 V | 0.28066 | 0.02355 | 0.29785 | 0.02517 | 0.54270 | 0.04688 |
+| 1.8 V | — | 0.05084 | — | 0.05476 | — | 0.09244 |
+| 2.6 V | — | **0.11473** | — | **0.12280** | — | **0.19351** |
+| 3.6 V | 2.82854 | **0.19489** | 2.98564 | **0.20712** | 4.27653 | **0.31713** |
+
+**Pass and fail.** With the switched receiver every port meets 0.100 µA at **1.4 V and 1.8 V** and every port exceeds it at **2.6 V and 3.6 V**. The boundary lies between 1.8 V and 2.6 V; the grid does not resolve it. At 1.8 V the remaining headroom is 0.04916 µA (7T), 0.04524 µA (9T) and 0.00756 µA (12T). At 1.4 V the typical 25 °C point with a 3.3 V controller adds 0.01272–0.03025 µA and the slow 125 °C point with a 3.0 V controller adds 0.00699–0.02031 µA; both pass. Halving the transient step at 1.4 V and 3.6 V moves the isolated error by at most 0.00041 µA. Without the switch the residual exceeds the budget at every VRO and corner it was measured at: 2.8–5.4× the budget at 1.4 V, fast corner, and 28–43× at 3.6 V.
+
+## Equivalent output capacitance
+
+A load C charged once per cycle from the VRO rail draws C · VRO · f. Dividing each added current by VRO × f of the run it was measured in gives an equivalent capacitance (µA ÷ V ÷ MHz = pF). Fast corner, full step.
+
+| Port | Residual 1.4 V | Residual 3.6 V | Isolated 1.4 V | Isolated 1.8 V | Isolated 2.6 V | Isolated 3.6 V |
+|---|---:|---:|---:|---:|---:|---:|
+| 0, foundry 7-track | 14.94 fF | 14.51 fF | 1.254 fF | 1.218 fF | 1.117 fF | 1.000 fF |
+| 2, foundry 9-track | 15.06 fF | 14.46 fF | 1.273 fF | 1.239 fF | 1.128 fF | 1.003 fF |
+| 3, OSU 12-track | 15.04 fF | 14.73 fF | 1.299 fF | 1.266 fF | 1.183 fF | 1.092 fF |
+
+The residual's equivalent capacitance is 14.46–15.45 fF on all three families at both voltages and all three corners, a 7% spread across a 2.6× voltage range and a 4–21× frequency range. The #27 residuals alone give 14.92, 15.03 and 15.02 fF. **The loading mechanism is confirmed**: the residual is one capacitive load of about 15 fF, the same on each family, presented by the level shifter's input stage to the oscillator output buffer. It is not a shared-rail subtraction artefact.
+
+The isolated error is also capacitive: 1.00–1.38 fF, about one twelfth of the residual. That is the switched receiver's remaining load on the output buffer, the pass device's junction and overlap capacitance and the 6.7 µm Metal3 run to it. Its equivalent capacitance falls as VRO rises, from 1.25–1.30 fF at 1.4 V to 1.00–1.09 fF at 3.6 V, consistent with reverse-biased junction capacitance. A constant-capacitance model at the 1.4 V value therefore upper-bounds every measured point, and the grid shows no term that grows faster than C · VRO · f. Because the error is capacitive it rises with VRO × f by construction: the exceedance at 2.6 V and 3.6 V is the same ≈1.2 fF load at a higher rail and frequency, and needs no new voltage-driven path to explain it.
+
+## Qualified window and routing
+
+[selection-readout.md](../../spec/selection-readout.md) sets the 0.100 µA allowance as one tenth of an assumed 1 µA supply signal and names no VRO operating window; decision 0001 does not either. With no basis to exclude 2.6 V or 3.6 V from the intended window, this record treats them as in-window (Champion's note on #62). The switched receiver therefore exceeds the budget inside the intended window.
+
+[Decision 0002](../../spec/0002-oscillator-vro-window.md), `Status: proposed`, puts the choice to the operator: qualify the oscillator supply-current budget at 1.4 V and 1.8 V only, or commission a high-supply isolation redesign. No spec row or bound is changed by this record, and relaxing 0.100 µA is not proposed.
+
+The failing structure codes route to **#2**, as `selection-readout.md` requires ("Record every exceeded allocation by code, condition and sign"; "record the failing terminal, bias and structure code in #2"): 482 and its replica (foundry 7-track), 483, 484 and their replicas (foundry 9-track), and 487 and its replica (OSU 12-track), each at VRO = 2.6 V and 3.6 V, FF, −40 °C, controller 3.6 V, terminal VRO, positive added current.
+
+## Controls
+
+`verification/test_ring_layout.py` still asserts that the #27 residual exceeds 0.100 µA at 1.4 V. #28 did not change that control and neither does this record: it describes the direct-connected shifter, which still fails. `verification/test_ro_isolation.py` re-derives this table from the two CSVs and checks it against `vro-window.csv`, the pass/fail pattern, the capacitance bounds, the step sensitivity and the unchanged budget row.
+
+## Replay
+
+```sh
+python3 design/ro-isolation/vro-window.py
+python3 design/ro-isolation/vro-window.py --output /tmp/vro-window.csv
+```
+
+The first form compares the derived rows with the committed record. No simulator or PDK is needed.

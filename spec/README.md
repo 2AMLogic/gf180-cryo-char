@@ -6,3 +6,4 @@ Decision 0001 defines the structure population, measurement limits, electrical i
 - [Source map, GF180 counterparts and drops](structure-map.md)
 - [Selection, readout and leakage acceptance](selection-readout.md)
 - [Full-slot pad assignment and die plan](die-plan.md)
+- [0002 — Oscillator VRO supply-current operating window](0002-oscillator-vro-window.md) (proposed; changes no row or bound of 0001)
