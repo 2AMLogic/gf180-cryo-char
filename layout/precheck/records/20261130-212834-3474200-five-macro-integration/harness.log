@@ -1,0 +1,78 @@
+[harness 2026-11-29T02:21:18Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-11-29T02:21:18Z] instance=i-0b621458ffd5ab2e8 type=m7i.4xlarge az=us-east-1d ami=ami-08688417b66e0c74d lifecycle=spot
+[harness 2026-11-29T02:21:18Z] job=cryo4-five-macro-precheck-20261129-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-11-29T02:21:18Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-11-29T02:21:18Z] aws CLI already on the image
+[harness 2026-11-29T02:21:18Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-11-29T02:21:23Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-11-29T02:21:23Z] status=running (fetching inputs)
+[harness 2026-11-29T02:21:24Z] WARNING: PDK_ROOT unresolved (see eda-runner-env.sh's four layers)
+[harness 2026-11-29T02:21:25Z] status=running (executing)
+[harness 2026-11-29T02:21:25Z] running (timeout 7200s): RS_SRC_SHA256=e77a8f1862349b1229989cc814c26112ac38d5cba3677d67f3e38ea09a679c93 bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-11-29T02:21:28Z] running layout/jobs/precheck.sh (4 args)
+[layout-job 2026-11-29T02:21:28Z] install nix 2.28.4
+Note: a multi-user installation is possible. See https://nixos.org/manual/nix/stable/installation/installing-binary.html#multi-user-installation
+[1;31mwarning: installing Nix as root is not supported by this script![0m
+performing a single-user installation of Nix...
+directory /nix does not exist; creating it by running 'mkdir -m 0755 /nix && chown root /nix' using sudo
+copying Nix to /nix/store...
+
+installing 'nix-2.28.4'
+building '/nix/store/kan4b2s450daf0674v3f1gvskws44dky-user-environment.drv'...
+unpacking 1 channels...
+modifying /root/.profile...
+
+Installation finished!  To ensure that the necessary environment
+variables are set, either log in again, or type
+
+  . /root/.nix-profile/etc/profile.d/nix.sh
+
+in your shell.
+[layout-job 2026-11-29T02:21:42Z] fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+[layout-job 2026-11-29T02:22:53Z] check the PDK revision
+[layout-job 2026-11-29T02:22:53Z] record the toolchain
+[layout-job 2026-11-29T02:22:56Z] precheck five-macro-integration.gds id=FFFFFFFF threads=2 workers=8 cob=0
+2026-11-29T03:19:10.957064+00:00 precheck exit 1
+[layout-job 2026-11-29T03:19:10Z] done: precheck exit 1
+[layout-job 2026-11-29T03:19:10Z] FAILED (exit 1); last 40 lines of the console log:
+2026-11-29 03:19:09 +0000: Memory Usage (1424436K) :                            
+2026-11-29 03:19:09 +0000: Memory Usage (1424436K) : DRC RESULT: FAILURE (418   
+violation(s))                                                                   
+2026-11-29 03:19:09 +0000: Memory Usage (1424436K) : Violated Rules:            
+2026-11-29 03:19:09 +0000: Memory Usage (1424436K) :   'M2.3'               :   
+94 violation(s)                                                                 
+2026-11-29 03:19:09 +0000: Memory Usage (1424436K) :   'M3.3'               :   
+94 violation(s)                                                                 
+2026-11-29 03:19:09 +0000: Memory Usage (1424436K) :   'M4.2a'              :   
+6 violation(s)                                                                  
+2026-11-29 03:19:09 +0000: Memory Usage (1424436K) :   'V2.3b'              :   
+216 violation(s)                                                                
+2026-11-29 03:19:09 +0000: Memory Usage (1424436K) :   'V4.2b'              :   
+8 violation(s)                                                                  
+2026-11-29 03:19:09 +0000: Memory Usage (1424436K) : # DRC Total Run time       
+1922.775765236 seconds                                                          
+[03:19:10] VERBOSE  Logging subprocess to                           step.py:1338
+                    '../../../precheck/flow/runs/RUN_2026-11-29_02-             
+                    22-56/14-klayout-drc/xml_drc_report_to_json.log             
+                    '…                                                          
+───────────────────────── KLayout Design Rule Checker ──────────────────────────
+[03:19:10] VERBOSE  Running 'Checker.KLayoutDRC' at                 step.py:1138
+                    '../../../precheck/flow/runs/RUN_2026-11-29_02-             
+                    22-56/15-checker-klayoutdrc'…                               
+[03:19:10] ERROR    418 KLayout DRC errors found. - deferred      checker.py:124
+─────────────────────────────── Write the Layout ───────────────────────────────
+[03:19:10] VERBOSE  Running 'KLayout.WriteLayout' at                step.py:1138
+                    '../../../precheck/flow/runs/RUN_2026-11-29_02-             
+                    22-56/16-klayout-writelayout'…                              
+[03:19:10] INFO     Saving views to                                 state.py:209
+                    '/var/tmp/eda-job-cryo4-five-macro-precheck-202             
+                    61129-s00/src/precheck/flow/runs/RUN_2026-11-29             
+                    _02-22-56/final'…                                           
+PrecheckFlow - Stage 16 - Write the Layout ━━━━━━━━━━━━━━━━━━━━━━━ 16/16 0:56:13
+[03:19:10] ERROR    The precheck failed with the following       precheck.py:618
+                    exception:                                                  
+                    One or more deferred errors were                            
+                    encountered:                                                
+                    12 KLayout antenna errors found.                            
+                    418 KLayout DRC errors found.                               
+[repo-script-run 2026-11-29T03:19:10Z] script exited 1
