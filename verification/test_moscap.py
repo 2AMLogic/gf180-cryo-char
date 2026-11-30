@@ -1,6 +1,8 @@
+import ast
 import hashlib
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -12,6 +14,23 @@ TARGET = re.compile(
     r"^(?P<device>nfet_\w+|pfet_\w+), (?:(?:five) parallel )?(?P<w>[\d.]+) × (?P<l>[\d.]+) "
     r"(?P<unit>plates|per finger)(?:, (?P<count>\d+) parallel)?(?:; nf=(?P<nf>\d+) per plate)?; (?P<notes>.+)$"
 )
+
+
+def netlist_functions():
+    """The generator's SPICE writers, without importing its layout dependencies."""
+    tree = ast.parse((CELL / "generate.py").read_text())
+    wanted = {"pin", "devices", "substrate", "references"}
+    keep = [
+        n
+        for n in tree.body
+        if (isinstance(n, ast.FunctionDef) and n.name in wanted)
+        or (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "BANK")
+    ]
+    scope = {}
+    exec(compile(ast.Module(keep, []), "generate.py", "exec"), scope)  # noqa: S102
+    return scope
+
+
 CUT = {418, 427, 428, 429}
 DROPPED = {419, 420, 430, 431, 432, 433, 434, 435}
 
@@ -141,7 +160,7 @@ class MoscapBank(unittest.TestCase):
         self.assertEqual(bank["drc"]["native"]["checked_categories"], 763)
         self.assertEqual(bank["drc"]["curated"]["violations"], bank["curated_control"])
         self.assertEqual(bank["curated_control"], 124)
-        self.assertEqual(len(geometry["pins"]), 34)
+        self.assertEqual(len(geometry["pins_nm"]), 34)
         self.assertEqual(
             sorted(geometry["substrate_landings"]),
             sorted(
@@ -162,10 +181,10 @@ class MoscapBank(unittest.TestCase):
                 )
             ),
         )
-        self.assertIn("sub", geometry["pins"])
+        self.assertIn("sub", geometry["pins_nm"])
         for code, cell in self.geometry["cells"].items():
             if cell["status"] == "built":
-                self.assertIn(f"s{code}_g", geometry["pins"])
+                self.assertIn(f"s{code}_g", geometry["pins_nm"])
         self.assertEqual(
             geometry["area_um2"],
             round(
@@ -204,15 +223,51 @@ class MoscapBank(unittest.TestCase):
         bank = (CELL / "moscap_bank.spice").read_text()
         self.assertEqual(len(re.findall(r"(?m)^\.subckt s\d+ ", cells)), 16)
         self.assertRegex(bank, r"(?m)^\.subckt moscap_bank sub ")
-        self.assertEqual(len(re.findall(r"(?m)^M\d+ ", bank)), 140)
+        self.assertEqual(len(re.findall(r"(?m)^M\d+_\d+ ", bank)), 140)
         self.assertEqual(len(re.findall(r"(?m)^M\d+ ", cells)), 140)
         for line in bank.splitlines():
             if line.startswith("M"):
                 card = line.split()
                 self.assertRegex(
-                    card[5], r"^(nfet_03v3|nfet_06v0|nfet_06v0_nvt|pfet_06v0)$"
+                    card[5],
+                    r"^(nfet_03v3|nfet_06v0|nfet_06v0_nvt|pfet_03v3|pfet_06v0)$",
                 )
                 self.assertRegex(card[6], r"^W=[\d.]+U$")
                 self.assertRegex(card[7], r"^L=[\d.]+U$")
-                if card[6].startswith("nfet"):
+                if card[5].startswith("nfet"):
                     self.assertEqual(card[4], "sub")
+                else:
+                    self.assertNotEqual(card[4], "sub")
+                    self.assertRegex(card[4], r"^s\d+_(b|sdb)$")
+
+    def test_instance_names_are_unique_inside_every_subcircuit(self):
+        for name in ("moscap_cells.spice", "moscap_bank.spice"):
+            names, inside = [], False
+            for line in (CELL / name).read_text().splitlines():
+                if line.startswith(".subckt"):
+                    names, inside = [], True
+                elif line.startswith(".ends"):
+                    self.assertEqual(len(names), len(set(names)), name)
+                    inside = False
+                elif inside and line.startswith("M"):
+                    names.append(line.split()[0])
+            self.assertFalse(inside, name)
+
+    def test_a_strapped_pfet_keeps_its_well_apart_from_the_substrate(self):
+        row = {
+            "code": 418,
+            "device": "pfet_03v3",
+            "terminals": ["g", "sdb"],
+            "devices": 1,
+            "nf": 1,
+            "w": 40,
+            "l": 40,
+        }
+        fns = netlist_functions()
+        with tempfile.TemporaryDirectory() as tmp:
+            ports = fns["references"]([row], Path(tmp))
+            bank = (Path(tmp) / "moscap_bank.spice").read_text()
+        self.assertIn("s418_sdb", ports)
+        card = next(x for x in bank.splitlines() if x.startswith("M418_1 ")).split()
+        self.assertEqual(card[1:5], ["s418_sdb", "s418_g", "s418_sdb", "s418_sdb"])
+        self.assertFalse(fns["substrate"](row))

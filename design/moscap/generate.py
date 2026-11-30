@@ -23,8 +23,8 @@ from contextlib import chdir
 from pathlib import Path
 from urllib.request import urlopen
 
-import klayout.db as db
 from gdsfactory.config import CONF
+from klayout import db
 
 HERE = Path(__file__).resolve().parent
 MAP = HERE.parents[1] / "spec/structure-map.md"
@@ -372,21 +372,24 @@ def build_cell(library, layout, row):
     return top, art, cell
 
 
-def devices(row, body=None, drain=None):
+def devices(row, body=None, drain=None, scoped=False):
     """The M cards of one code. Terminals are the cell's own pins unless a bank-level
-    net name is given for the body or the common source/drain."""
+    net name is given for the body or the common source/drain. A bank flattens every
+    code into one subcircuit, so `scoped` names each instance by its code."""
     g = pin(row["code"], "g")
     t = drain or pin(row["code"], row["terminals"][1])
     b = body or pin(row["code"], row["terminals"][-1])
+    prefix = f"{row['code']}_" if scoped else ""
     return [
-        f"M{i + 1} {t} {g} {t} {b} {row['device']} W={row['w']:g}U L={row['l']:g}U"
+        f"M{prefix}{i + 1} {t} {g} {t} {b} {row['device']} W={row['w']:g}U L={row['l']:g}U"
         for i in range(row["devices"] * row["nf"])
     ], (g, t, b)
 
 
 def substrate(row):
-    """The NMOS body is the p-substrate; a strapped MOS capacitor ties S/D to it as well."""
-    return row["device"].startswith("nfet") or "sdb" in row["terminals"]
+    """The NMOS body is the p-substrate. A PFET body is its own isolated N-well, so a
+    strapped PFET keeps its `sdb` terminal apart from the substrate."""
+    return row["device"].startswith("nfet")
 
 
 def references(built, out):
@@ -402,7 +405,8 @@ def references(built, out):
         cards, (g, t, b) = devices(
             row,
             body="sub" if substrate(row) else None,
-            drain="sub" if "sdb" in row["terminals"] else None,
+            drain="sub" if substrate(row) and "sdb" in row["terminals"] else None,
+            scoped=True,
         )
         bank += cards
         ports += [p for p in (g, t, b) if p != "sub"]
@@ -570,9 +574,9 @@ def main():
                 "area_um2": round(
                     outline.width() * outline.height() * layout.dbu**2, 1
                 ),
-                "placements": placements,
-                "landings": landings,
-                "pins": pins,
+                "placements_nm": placements,
+                "landings_nm": landings,
+                "pins_nm": pins,
                 "substrate_landings": sorted(n for n in landings if n not in pins),
             },
         }

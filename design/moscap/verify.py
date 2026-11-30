@@ -13,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-import klayout.db as db
+from klayout import db
 
 HERE = Path(__file__).resolve().parent
 KLT = Path(sys.executable).with_name("klt")
@@ -228,7 +228,7 @@ def pcell_control(gds, geometry):
 
 def body_pin(row):
     """The cell pin that carries the body: the body pin, else the strapped S/D/B pin."""
-    return next((p for p in row["pins"] if p.endswith("_b")), None) or next(
+    return next((p for p in row["pins"] if p.endswith(("_b", "_sdb"))), None) or next(
         p for p in row["pins"] if p.endswith("_sdb")
     )
 
@@ -345,7 +345,7 @@ def main():
                 bank_gds,
                 BANK,
                 bank_spice,
-                list(geometry["bank"]["pins"]),
+                list(geometry["bank"]["pins_nm"]),
                 {
                     "nfet": {"sub"},
                     "pfet": {
@@ -353,7 +353,7 @@ def main():
                         for r in built.values()
                         if r["device"].startswith("pfet")
                         for p in r["pins"]
-                        if p.endswith("_b")
+                        if p.endswith(("_b", "_sdb"))
                     },
                 },
                 scratch,
