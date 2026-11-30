@@ -128,9 +128,7 @@ class ReadoutIsolation(unittest.TestCase):
         ]
         for row in (v1, v2a):
             self.assertNotIn("~~", row)
-        self.assertIn(
-            "qualified only at the measured point VRO = 1.4 V", v2a
-        )
+        self.assertIn("qualified only at the measured point VRO = 1.4 V", v2a)
         self.assertIn("VRO = 1.8 V is not claimed", v2a)
         self.assertIn("#81", v2a)
         self.assertIn("V2B. High-supply isolation", v2b)

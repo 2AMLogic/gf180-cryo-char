@@ -31,7 +31,7 @@ The residual's equivalent capacitance is 14.46–15.45 fF on all three families 
 
 The isolated error is also capacitive: 1.00–1.38 fF, about one twelfth of the residual. That is the switched receiver's remaining load on the output buffer, the pass device's junction and overlap capacitance and the 6.7 µm Metal3 run to it. Its equivalent capacitance falls as VRO rises, from 1.25–1.30 fF at 1.4 V to 1.00–1.09 fF at 3.6 V, consistent with reverse-biased junction capacitance. A constant-capacitance model at the 1.4 V value therefore upper-bounds every measured point, and the grid shows no term that grows faster than C · VRO · f. Because the error is capacitive it rises with VRO × f by construction: the exceedance at 2.6 V and 3.6 V is the same ≈1.2 fF load at a higher rail and frequency, and needs no new voltage-driven path to explain it.
 
-**Basis of the 100 nA bound.** The bound is one tenth of an assumed 1 µA supply signal, but the bare oscillator in this grid draws 18–423 µA (`unloaded`, FF, −40 °C). The added current is 0.075–0.11 % of that at the 2.6 V and 3.6 V points, about 90–130× inside the one-tenth intent. The absolute allowance is unchanged and the exceedances stay in #2.
+**Basis of the 100 nA bound.** The bound is one tenth of an assumed 1 µA supply signal, but the bare oscillator in this grid draws 18–423 µA (`unloaded`, FF, −40 °C). The added current is 0.066–0.11 % of that at the 2.6 V and 3.6 V points, about 90–150× inside the one-tenth intent. The absolute allowance is unchanged and the exceedances stay in #2.
 
 ## Qualified window and routing
 
