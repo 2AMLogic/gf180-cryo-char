@@ -453,6 +453,16 @@ RUN_DONE = {
 }
 STATUS_DONE = {"state": "done", "failure_reason": None}
 STATUS_RECLAIMED = {"state": "interrupted", "failure_reason": "spot reclaim"}
+# What a collected shard says about itself when its group was submitted from
+# another checkout: run.json names the commit and tarball, status.json the job.
+RECOVERED_RUN = {"commit": SHARD_COMMIT, "input_sha256": {"source_tarball": "b" * 64}}
+RECOVERED_STATUS = {
+    "state": "done",
+    "failure_reason": None,
+    "job_id": "g-s00",
+    "lifecycle": "spot",
+    "started_at": "2026-11-26T09:20:01Z",
+}
 BUILD_JOB = {
     "make": {
         "PAD": "gf180mcu_fd_io",
@@ -571,6 +581,7 @@ class ShardRecordTests(unittest.TestCase):
         gds: bool = True,
         die: dict | None = None,
         options: tuple = (),
+        submit_record: bool = True,
     ) -> types.SimpleNamespace:
         spec = spot.STAGES[stage]
         runs = self.home / "runs"
@@ -627,7 +638,8 @@ class ShardRecordTests(unittest.TestCase):
                 "sha256": GDS_SHA,
                 "bytes": len(GDS_BYTES),
             }
-        self._json(runs / f"{group}.submit.json", staged)
+        if submit_record:
+            self._json(runs / f"{group}.submit.json", staged)
         die_path = self.home / "layout" / "die.json"
         if die is not None:
             self._json(die_path, die)
@@ -649,6 +661,7 @@ class ShardRecordTests(unittest.TestCase):
                 DIE=die_path,
                 ARTIFACTS=self.home / "layout" / "artifacts.json",
                 klt=self._klt,
+                pins_at=lambda commit: SHARD_PINS,
             ),
             mock.patch.object(spot, "now", return_value=when),
             mock.patch.object(spot, "say", side_effect=said.append),
@@ -700,6 +713,91 @@ class ShardRecordTests(unittest.TestCase):
         self.assertEqual(got.rc, 0)
         self._assert_golden(got, "precheck-pass")
         self.assertEqual(got.klt_calls, [])
+
+    def _recovered(self) -> dict:
+        return json.loads((self.home / "runs" / "g.submit.json").read_text())
+
+    def test_a_group_submitted_elsewhere_is_recorded_from_its_own_shard(self):
+        """No ``<group>.submit.json`` on this host (issue #92): ``record``
+        rebuilds it from the shard's ``run.json``, ``status.json`` and job
+        summary, and writes the record the same-host path would have."""
+        same_host = self.record(
+            "precheck", run=RECOVERED_RUN, status=RECOVERED_STATUS
+        )
+        self.fresh_home()
+        got = self.record(
+            "precheck",
+            run=RECOVERED_RUN,
+            status=RECOVERED_STATUS,
+            submit_record=False,
+        )
+        self.assertEqual(got.rc, 0)
+        self.assertEqual(got.record, same_host.record)
+        self.assertEqual(
+            (got.bundles[0] / "record.md").read_text(),
+            (same_host.bundles[0] / "record.md").read_text(),
+        )
+        self.assertEqual(records.check_intact(got.bundles[0]), [])
+        self.assertEqual(
+            self._recovered(),
+            {
+                "stage": "precheck",
+                "group": "g",
+                "commit": SHARD_COMMIT,
+                "capacity": "spot",
+                "tarball_sha256": "b" * 64,
+                "pins": SHARD_PINS,
+                "input": {"label": "die", "sha256": GDS_SHA, "bytes": len(GDS_BYTES)},
+                "recovered_from": {
+                    "shard": "s00",
+                    "job_id": "g-s00",
+                    "started_at": "2026-11-26T09:20:01Z",
+                },
+            },
+        )
+        self.assertIn(
+            "recovered g.submit.json from s00: group g was submitted from "
+            "another checkout",
+            got.said,
+        )
+
+    def test_a_recovered_submit_record_takes_its_capacity_and_label_from_the_job(
+        self,
+    ):
+        named = {"name": "five-macro.gds", "sha256": GDS_SHA, "bytes": 9}
+        got = self.record(
+            "precheck",
+            run=RECOVERED_RUN,
+            status={**RECOVERED_STATUS, "lifecycle": "on-demand"},
+            job={**PRECHECK_JOB, "input": named},
+            submit_record=False,
+        )
+        self.assertEqual(got.rc, 0)
+        self.assertEqual(self._recovered()["capacity"], "on-demand")
+        self.assertEqual(self._recovered()["input"]["label"], "five-macro")
+        self.assertTrue(got.record["record_id"].endswith("-five-macro"))
+
+    def test_a_shard_that_died_before_its_summary_still_recovers_its_record(self):
+        got = self.record(
+            "precheck", job=None, run=RECOVERED_RUN, submit_record=False
+        )
+        self.assertEqual(got.rc, 1)
+        self.assertEqual(got.record["status"], "error")
+        self.assertNotIn("input", self._recovered())
+        self.assertTrue(got.record["record_id"].endswith("-precheck"))
+
+    def test_a_shard_that_names_no_commit_recovers_nothing(self):
+        got = self.record("precheck", run={"commit": None}, submit_record=False)
+        self.assertEqual(got.rc, 1)
+        self.assertEqual(got.bundles, [])
+        self.assertIn("nothing to recover a submit record for group g", got.err)
+        self.assertFalse((self.home / "runs" / "g.submit.json").exists())
+
+    def test_pins_at_reads_the_pin_file_as_committed(self):
+        head = spot.git("rev-parse", "HEAD")
+        self.assertEqual(spot.pins_at(head), toolchain_pin.load())
+        with self.assertRaises(spot.DriverError):
+            spot.pins_at("0" * 40)
 
     def test_a_written_record_shares_its_shape_with_the_committed_evidence(self):
         for stage in ("build", "precheck"):
