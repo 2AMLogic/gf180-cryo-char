@@ -15,6 +15,7 @@ the Spot batch fleet and bring the evidence back.
 | `build/records/`, `precheck/records/` | Evidence records, append-only. |
 | `die.json` | The die `main` holds: its GDS by sha256 and the records behind it. |
 | `artifacts.json` | Every GDS this repo has stored, by sha256. |
+| `selection/` | The analog selection bus interface (#90): `bus-interface.json` names every force/sense pin by selection address and fixes the bus layer, pitch and track order. Derived from `spec/`, replayed in CI; `probe.py` checks a selection-path netlist against it. |
 | `_work/` | Scratch, never committed: staged tarballs and collected job outputs. |
 
 ## Run a job
@@ -38,23 +39,55 @@ and `record ... --is-die`.
   repos at their pinned commits under `layout/vendor/` (`git archive` of the
   commit, so git verifies it and the job clones nothing), and for a precheck
   the GDS under test. `--dry-run` stages the tarball and touches no AWS.
-- `collect` pulls the shard's outputs into `layout/_work/runs/GROUP/s00/`.
-- `record` verifies what came back and writes one record, or refuses to.
+- `collect` pulls the shard's outputs into `layout/_work/runs/GROUP/s00/`. The
+  group id is the job id's prefix in the fleet's job store
+  (`$BATCH_JOBS_PREFIX/<group>-sNN`), so a job submitted from another
+  checkout is collected by that id, not submitted again.
+- `record` verifies what came back and writes one record, or refuses to. With
+  no `GROUP.submit.json` on this host (the group was submitted elsewhere),
+  it rebuilds one from the shard's own `run.json`, `status.json` and job
+  summary: the commit, source tarball and GDS the job names, and the pins
+  as committed at that commit. Nothing is re-staged; the record describes
+  the job that ran. It says so, and the rebuilt file carries
+  `recovered_from`.
 
 `submit` always passes `--wait-for-capacity 600`, as the worker host rules
 require: a full Spot budget is waited out, not failed.
 
+### Reclaims
+
 A shard Spot reclaims is `interrupted`; the fleet captain's reconcile pass,
 which runs every two hours, relaunches it from scratch, and `collect` keeps
-polling through that. To not wait, run the same `submit` again with the same
-`--group`: the job id keeps its launch ledger, so the record's
-`retry_count` still counts the lost attempt. A job that was reclaimed on
-Spot, or that cannot be sharded to fit between reclaims, takes
-`submit --on-demand`: the fleet's ruling for on-demand capacity, same cap,
-billed at the on-demand rate. It needs a submit identity allowed to launch
-on-demand; the loom-worker role is refused by IAM (`UnauthorizedOperation`
-on `ec2:RunInstances`, 2026-11-26; 2AMLogic/2am#7963 tracks the unapplied
+polling through that. To not wait out the reconcile, run the same `submit`
+again with the same `--group`: the job id keeps its launch ledger, so the
+record's `retry_count` still counts the lost attempt. The precheck has no
+checkpoint to resume from: every reclaim is a whole run paid again. One run
+is about 87 minutes of wall time on `m7i.4xlarge` Spot (5,096 s, 5,199 s and
+5,238 s in the three passing records; the failing five-macro run took
+3,462 s), of which about 90 s is the Nix and PDK bootstrap and the rest the
+flow. `run.json` and `status.json` carry the instance type and lifecycle,
+not a rate: the Spot price of `m7i.4xlarge` in us-east-1 was $0.3528/h on
+2026-11-30 (`aws ec2 describe-spot-price-history`), so a run is about $0.50
+at that price; on-demand is billed at AWS's published rate for the type.
+
+**After two reclaims, submit on-demand.** A precheck Spot has reclaimed
+twice does not get a third Spot launch: it takes `submit` with the same
+`--group` and `--on-demand`, capacity that cannot be reclaimed, under the
+same per-job cap. The same `--group` keeps the job id, so the record's
+`retry_count` still counts the lost attempts. The north-analog precheck
+(record `20261130-212834-e210793-north-analog`) is the cost of not doing
+so: three paid launches, `retry_count` 2, the first two reclaimed 1,413 s
+and 3,242 s apart in the launch ledger (1,015 s and 2,883 s of guest time,
+as the submitting session saw it, #92) before the 5,238 s pass.
+
+**From a loom-worker this is a human-hands step.** `--on-demand` needs a
+submit identity allowed `ec2:RunInstances`; the loom-worker role is refused
+by IAM (`UnauthorizedOperation`, re-confirmed 2026-11-30 with
+`aws ec2 run-instances --dry-run`; 2AMLogic/2am#7963 tracks the unapplied
 policy), so from a worker that submit stages the job and launches nothing.
+Record the reclaims on the issue and hand the `--on-demand` submit to an
+attended session with that identity (`2am-admin`; `repo-script-batch.md`
+in 2am).
 
 ## What the job does
 
@@ -129,6 +162,17 @@ record, so between a build and its precheck `main` names a die that is not
 cleared. CI fails on exactly that: `npm test` requires the GDS in `die.json`
 to have a passing precheck record with the same sha256, and to be in
 `artifacts.json`. Do both in one PR.
+
+A populated die that fails its precheck is recorded, not pointed at: its
+record is committed with `status: fail` and the findings in its `metrics`
+and `flow/` reports, and `die.json` stays on the last clean die until the
+findings are fixed and a new precheck passes. That is the state as of
+2026-11-30: the five-macro filled die (`cf71b5a8…`, the GDS
+`flow/shuttle-stream/README.md` names) is `20261130-212834-3474200-five-macro-integration`,
+fail, 418 KLayout DRC errors (V2.3b 216, M2.3 94, M3.3 94, V4.2b 8, M4.2a 6)
+and 12 antenna (`ANT.16_ii_ANT.4`), so `die.json` still names the empty
+template. The nine-analog-pad frame around it passed on its own
+(`20261130-212834-e210793-north-analog`), on the third launch.
 
 A pin bump needs a new precheck record in the same PR. `npm test` also
 requires the die's precheck record to name the `wafer_space.precheck.commit`

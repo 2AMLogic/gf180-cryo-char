@@ -1,0 +1,6 @@
+2026-11-29T02:53:39Z 1795920819 install nix 2.28.4
+2026-11-29T02:53:51Z 1795920831 fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+2026-11-29T02:55:06Z 1795920906 check the PDK revision
+2026-11-29T02:55:06Z 1795920906 record the toolchain
+2026-11-29T02:55:08Z 1795920908 precheck north-analog.gds id=FFFFFFFF threads=2 workers=8 cob=0
+2026-11-29T04:20:57Z 1795926057 done: precheck exit 0
