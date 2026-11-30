@@ -1,0 +1,70 @@
+{
+  "482": {
+    "status": "built",
+    "family": "7t",
+    "addresses": [
+      482,
+      994
+    ],
+    "cut": []
+  },
+  "483": {
+    "status": "built",
+    "family": "9t",
+    "addresses": [
+      483,
+      995
+    ],
+    "cut": []
+  },
+  "484": {
+    "status": "built",
+    "family": "9t",
+    "addresses": [
+      484,
+      996
+    ],
+    "cut": []
+  },
+  "487": {
+    "status": "built",
+    "family": "12t",
+    "addresses": [
+      487,
+      999
+    ],
+    "cut": []
+  },
+  "485": {
+    "status": "dropped",
+    "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+  },
+  "486": {
+    "status": "dropped",
+    "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+  },
+  "488": {
+    "status": "dropped",
+    "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+  },
+  "489": {
+    "status": "dropped",
+    "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+  },
+  "490": {
+    "status": "dropped",
+    "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+  },
+  "491": {
+    "status": "dropped",
+    "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+  },
+  "492": {
+    "status": "dropped",
+    "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+  },
+  "493": {
+    "status": "dropped",
+    "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+  }
+}

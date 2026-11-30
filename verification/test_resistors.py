@@ -12,6 +12,9 @@ MAP = ROOT / "spec/structure-map.md"
 CODES = range(456, 464)
 RES_MK, SAB, POLY2, CONTACT, METAL1, VIA1, RESISTOR = (110, 5), (49, 0), (30, 0), (33, 0), (34, 0), (35, 0), (62, 0)
 ROLES = ("F1", "S1", "F2", "S2")
+ISLAND_NM, ISLAND_PITCH_NM, ISLAND_GAP_NM = 400, 690, 290
+CONTACT_CLEARANCE_NM = {"ppolyf_u": 350, "ppolyf_u_1k": 250}
+SAB_RULE_MIN_NM = 220
 
 
 def map_rows():
@@ -80,12 +83,17 @@ class PrecisionResistorBank(unittest.TestCase):
                 self.assertEqual(len(islands), 4)
                 self.assertEqual(len([s for s in cell.shapes(self.layout.layer(*VIA1)).each()]), 4)
                 contacts = region(self.layout, cell, CONTACT)
-                self.assertTrue((contacts.sized(220) & block).is_empty())
+                clearance = CONTACT_CLEARANCE_NM[device]
+                self.assertTrue((contacts.sized(clearance) & block).is_empty())
+                self.assertFalse((contacts.sized(clearance + 1) & block).is_empty())
+                self.assertTrue((contacts.sized(SAB_RULE_MIN_NM) & block).is_empty())
                 for sign in (1, -1):
                     pair = sorted((b for b in islands if (b.center().y - body.center().y) * sign > 0), key=lambda b: abs(b.center().y - body.center().y))
                     self.assertEqual(len(pair), 2)
                     # Sense island inside force island, each over the salicided head with its own contacts.
-                    self.assertGreater(abs(pair[1].center().y - pair[0].center().y), 500)
+                    lower, upper = sorted(pair, key=lambda b: b.bottom)
+                    self.assertEqual((upper.bottom - lower.top, upper.center().y - lower.center().y), (ISLAND_GAP_NM, ISLAND_PITCH_NM))
+                    self.assertEqual([b.height() for b in pair], [ISLAND_NM] * 2)
                     self.assertTrue(all((db.Region(b) - poly).is_empty() for b in pair))
                     for island in pair:
                         self.assertGreater(contacts.interacting(db.Region(island)).count(), 0)
@@ -161,6 +169,20 @@ class ReferenceAndReadme(unittest.TestCase):
             nominal = {"ppolyf_u": 350, "ppolyf_u_1k": 1000}[device] * length / width
             self.assertEqual(cells[:6], [str(code), module, f"{width:g} × {length:g}", device, "Built", "2"])
             self.assertEqual(cells[6], f"{nominal:,.1f}")
+
+    def test_readme_states_the_drawn_kelvin_head_geometry(self):
+        paragraph = next(line for line in (BANK / "README.md").read_text().splitlines() if line.startswith("The four-terminal Kelvin head"))
+        for stated in (
+            f"{ISLAND_NM / 1000:g} µm Metal1 islands",
+            f"{ISLAND_PITCH_NM / 1000:.2f} µm pitch",
+            f"{ISLAND_GAP_NM / 1000:.2f} µm apart",
+            f"{CONTACT_CLEARANCE_NM['ppolyf_u'] / 1000:.2f} µm from the SAB edge",
+            f"{CONTACT_CLEARANCE_NM['ppolyf_u_1k'] / 1000:.2f} µm",
+            f"{SAB_RULE_MIN_NM / 1000:.2f} µm minimum",
+            "`PRES.7`",
+            "`HRES.8`",
+        ):
+            self.assertIn(stated, paragraph)
 
 
 if __name__ == "__main__":
