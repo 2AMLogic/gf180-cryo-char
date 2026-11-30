@@ -71,15 +71,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("unfilled", "filled", "report"):
         parser.add_argument(name, type=Path)
+    parser.add_argument(
+        "--reference", type=Path, help="recorded fill that the readback must reproduce"
+    )
     args = parser.parse_args()
     counts = check(read(args.unfilled), read(args.filled))
     hashes = {}
     for name, path in [("unfilled", args.unfilled), ("filled", args.filled)]:
         with path.open("rb") as data:
             hashes[name] = hashlib.file_digest(data, "sha256").hexdigest()
-    args.report.write_text(
-        json.dumps({"sha256": hashes, "fill": counts}, indent=2) + "\n"
-    )
+    report = {"sha256": hashes, "fill": counts}
+    args.report.write_text(json.dumps(report, indent=2) + "\n")
+    if args.reference and json.loads(args.reference.read_text()) != report:
+        raise ValueError(f"Fill readback differs from the recorded {args.reference}")
 
 
 if __name__ == "__main__":

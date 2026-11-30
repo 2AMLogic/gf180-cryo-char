@@ -10,7 +10,7 @@ Run `flow/padframe-power/replay.sh /path/to/power`. Supply the printed `run.*` d
 flow/shuttle-stream/replay.sh /path/to/power/run.XXXXXXXX /path/to/output
 ```
 
-The builder checks the source digests, places the GDS masters, and maps the routed DEF to physical metal and cut layers. A round-trip polygon comparison rejects geometry that changes on the 1 nm stream grid. A fresh read of the saved file compares the 25 complete master hierarchies, including geometry and instance properties, to the respective source GDS files. The replay checks the final stream SHA-256 and the per-layer route measurements against `reference.json`.
+The builder checks the source digests, places the GDS masters, and maps the routed DEF to physical metal and cut layers. A round-trip polygon comparison rejects geometry that changes on the 1 nm stream grid. A GDS master is placed only when its outline spans exactly the LEF `SIZE` the router reserved for its DEF master, so the `mim_45N_kelvin` to `mim_45N` substitution cannot hide a resized macro, and any carrier instance that is an array or carries magnification is rejected. A fresh read of the saved file compares the 25 complete master hierarchies, including geometry and instance properties, to the respective source GDS files. It also rejects a carrier top cell that draws on anything but the copied `0/0` and `81/10` and the routing layers the DEF replaces: the configured frame's top cell carries the replaced core's rails, straps and 74 terminal pin boxes on `34/0`, `36/0`, `42/0`, `46/0` and `81/0`, which the stream drops because the routed DEF supplies that metal instead. The replay checks the final stream SHA-256 and the per-layer route measurements against `reference.json`.
 
 The evidence archive contains the saved GDS, both net-probe reports, the probe script and instructions for repeating the rail-bridge fault. Its positive run resolved 91,036 named probes, all 16 digital connections and all 18 supply bonds. A 0.6 µm-wide Metal4 bridge joined the two supply components and the same verifier rejected that stream.
 
@@ -27,7 +27,7 @@ The archived `probe.sh` accepts the same power-run directory, a physical GDS and
 
 ## Whole-die density fill
 
-The pinned open_pdks revision `792ef67037d74c8c51811eab3ce23cf793491296` and the wafer.space template's locked KLayout 0.30.12 produced the filled candidate. The deck used eight threads and the template's `Metal2_ignore_active=true`. The archive contains its output, invocation, deck digests and tool versions. Read back both streams with the pinned KLayout Python package to verify all seven dummy masks and compare the rest of the die hierarchy.
+The pinned open_pdks revision `792ef67037d74c8c51811eab3ce23cf793491296` and the wafer.space template's locked KLayout 0.30.12 produced the filled candidate. The deck used eight threads and the template's `Metal2_ignore_active=true`. The archive contains its output, invocation, deck digests and tool versions. Read back both streams with the pinned KLayout Python package to verify all seven dummy masks and compare the rest of the die hierarchy. `--reference` fails the readback unless its report reproduces `fill-reference.json`, both stream digests and the seven polygon counts, so the fill claim is machine-gated like the unfilled one. Omit it only to measure a new fill before recording it.
 
 ```sh
 uvx --from klayout-tools==0.9.2 klt artifact get \
@@ -35,7 +35,8 @@ uvx --from klayout-tools==0.9.2 klt artifact get \
 mkdir -p /tmp/cryo-fill-review
 tar -xzf cryo-filled-five-macro.tar.gz -C /tmp/cryo-fill-review
 uv run --no-project --python 3.12 --with klayout==0.30.14 python flow/shuttle-stream/check_fill.py \
-    /path/to/unfilled/chip_top.gds /tmp/cryo-fill-review/filled/chip_top.gds /tmp/cryo-fill-review/readback.json
+    /path/to/unfilled/chip_top.gds /tmp/cryo-fill-review/filled/chip_top.gds /tmp/cryo-fill-review/readback.json \
+    --reference flow/shuttle-stream/fill-reference.json
 ```
 
 The measured digests and polygon counts are in `fill-reference.json`. The new geometry is confined to the COMP, POLY2 and Metal1–5 dummy datatypes. The official diagnostic precheck submission used that exact filled GDS.

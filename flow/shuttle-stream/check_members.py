@@ -14,6 +14,8 @@ MARKS = {
     "gf180mcu_ws_ip__logo",
     "gf180mcu_ws_ip__qrcode_id",
 }
+FRAME_LAYERS = {(0, 0), (81, 10)}
+ROUTED_LAYERS = {34, 35, 36, 38, 42, 40, 46, 41, 81, 82, 53}
 
 
 def read(p):
@@ -39,6 +41,31 @@ def footprint(c):
     )
 
 
+def layer_names(layers):
+    return ", ".join(f"{layer}/{datatype}" for layer, datatype in sorted(layers))
+
+
+def check_frame_layers(base):
+    """Reject a carrier top cell that draws outside the two copied layers and
+    the routing layers whose content the routed DEF replaces."""
+    layout = base.layout()
+    drawn = {
+        (info.layer, info.datatype)
+        for info in layout.layer_infos()
+        if not base.shapes(layout.layer(info)).is_empty()
+    }
+    if FRAME_LAYERS - drawn:
+        raise ValueError(
+            f"Carrier top cell lacks the copied layers {layer_names(FRAME_LAYERS - drawn)}"
+        )
+    stray = drawn - FRAME_LAYERS - {(layer, 0) for layer in ROUTED_LAYERS}
+    if stray:
+        raise ValueError(
+            f"Carrier top cell draws on layers the stream neither copies nor replaces: "
+            f"{layer_names(stray)}"
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("candidate", "frame", "inputs", "report"):
@@ -55,6 +82,7 @@ def main():
         or str(top.bbox()) != "(0,0;3932000,5122000)"
     ):
         raise ValueError("Incorrect die boundary")
+    check_frame_layers(base)
     real = footprint(top)
     if real != footprint(base) or real.total() != 1146:
         raise ValueError("Configured pad, filler, seal or ID placements changed")
