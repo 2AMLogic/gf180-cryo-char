@@ -5,6 +5,7 @@ import runpy
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 import klayout.db as db
 
@@ -24,6 +25,7 @@ class ControllerAbstractTests(unittest.TestCase):
         record = json.loads((FLOORPLAN / "evidence.json").read_text())
         for key, name in (("floorplan_tcl", "floorplan.tcl"), ("floorplan_v", "floorplan.v")):
             self.assertEqual(record["inputs_sha256"][key], CHECK["sha"](folder / name))
+        self.assertEqual(record["core_dbu"], [round(float(v) * CHECK["DBU_PER_UM"]) for v in CHECK["CORE_AREA"]])
 
     def test_versioned_pins_and_floorplan_evidence(self):
         pins = CHECK["ports"](ROUTE / "cryo_char_ctrl.lef", self.layout)
@@ -49,6 +51,12 @@ class ControllerAbstractTests(unittest.TestCase):
                 (copy / edited).write_bytes(data)
                 with self.assertRaises(AssertionError):
                     self.assert_floorplan_inputs_bound(copy)
+
+    def test_edited_core_area_fails_the_evidence_check(self):
+        for constant, edited in (("CORE_AREA", (*CHECK["CORE_AREA"][:-1], "4600.0")), ("DBU_PER_UM", 1000)):
+            with self.subTest(edited=constant), mock.patch.dict(CHECK, {constant: edited}):
+                with self.assertRaises(AssertionError):
+                    self.assert_floorplan_inputs_bound(FLOORPLAN)
 
     def test_swap_and_displacement_are_detected(self):
         text = (ROUTE / "cryo_char_ctrl.lef").read_text()
