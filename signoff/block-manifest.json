@@ -2,13 +2,13 @@
   "block": "gf180-cryo-char",
   "kind": "mixed-signal",
   "partition_boundary": {
-    "analog": "Planned devices under test and analog measurement paths from the selected device to the force and sense pads. The selection switches receive control from the digital partition. Issue #1 defines the device map and pad connections.",
-    "digital": "The digital controller decodes the address and drives bank, member and oscillator enables. It divides eight buffered logic-domain ring inputs to drive RO_OUT. The analog partition supplies those buffered crossings and the switch and pad connections."
+    "analog": "Planned devices under test and analog measurement paths from the selected device to the force and sense pads. The selection switches receive control from the digital partition. Decision 0001 and spec/structure-map.md define the device map and pad connections.",
+    "digital": "The digital controller decodes the address and drives bank, member and oscillator enables. It divides eight buffered logic-domain ring inputs to drive RO_OUT. The analog partition supplies those buffered crossings and the switch and pad connections. Decision 0001 and spec/die-plan.md define the selection interface and physical pin assignments."
   },
   "evidence": {
     "10": {
       "file": "signoff/attest/item10.envelope.json",
-      "content_hash": "sha256:4651f2b3248f75403d1c54035ce191f91561645a0f2c283567be8a7057f844c3"
+      "content_hash": "sha256:45e5ed5b111ba1ca0678bd7e65c2f2e0e841902eabe33a889deda200c130c704"
     },
     "9.digital": {
       "file": "signoff/attest/item9-digital.envelope.json",
