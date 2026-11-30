@@ -22,6 +22,40 @@ entry, = json.loads(manifest.read_text())["entries"]
 if sha256(archive.read_bytes()).hexdigest() != entry["sha256"]:
     sys.exit("Input archive digest mismatch")
 PY
+review_sha256=083376361e53a0455eb582deea2623bf2eb50e51e70d5db33f9add6008424a3f
+review_bundle="$destination/cryo-pad-power-replay.tar.zst"
+if [[ ! -f "$review_bundle" ]]; then
+    review_bundle="$work/cryo-pad-power-replay.tar.zst"
+    uv run --no-project --python 3.12 --with klayout-tools==0.9.2 klt artifact get \
+        --repo 2AMLogic/gf180-cryo-char "$here/review.artifacts.json" -o "$review_bundle"
+fi
+python3 - "$review_bundle" "$here/review.artifacts.json" "$review_sha256" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import json
+import sys
+archive, manifest, pinned = sys.argv[1:]
+entry, = json.loads(Path(manifest).read_text())["entries"]
+if pinned != entry["sha256"] or sha256(Path(archive).read_bytes()).hexdigest() != pinned:
+    sys.exit("Review archive digest mismatch")
+PY
+mkdir -p "$work/review"
+tar -xf "$review_bundle" -C "$work/review"
+python3 - "$work/review/records" "$here/evidence.json" <<'PY'
+import json
+from pathlib import Path
+import sys
+records, record = map(Path, sys.argv[1:])
+evidence = json.loads(record.read_text())
+nominal, short = (json.loads((records / f"{name}.json").read_text()) for name in ("physical", "short"))
+if nominal["probed_labels"] != evidence["named_probes"]:
+    sys.exit("The review supplement's probe count differs from evidence.json")
+if nominal["rail_short"] or len(nominal["pad_rail_connectivity"]["supply_components"]) != 2:
+    sys.exit("The review supplement does not report two separate supply components")
+if not short["rail_short"] or len(short["pad_rail_connectivity"]["supply_components"]) != 1:
+    sys.exit("The review supplement's Metal4 bridge control does not report a rail short")
+print(f"The pinned review supplement records {evidence['named_probes']} probes, two supply components and a rail short under the Metal4 bridge control.")
+PY
 ref=$work/reference
 mkdir -p "$ref"
 tar -xf "$input_bundle" -C "$ref"
