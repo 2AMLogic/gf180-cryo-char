@@ -1,0 +1,1138 @@
+{
+  "bank": {
+    "area_mm2": 0.0299376,
+    "fill": {
+      "density_percent": {
+        "COMP": 39.8354,
+        "Metal1": 70.2305,
+        "Metal2": 56.4039,
+        "Metal3": 59.716,
+        "Metal4": 64.5424,
+        "MetalTop": 75.0895,
+        "Poly2": 51.4403
+      },
+      "extent_nm": [
+        0,
+        0,
+        616000,
+        48600
+      ]
+    },
+    "name": "meander_via_bank",
+    "origin": [
+      0,
+      0
+    ],
+    "outline_nm": [
+      0,
+      0,
+      616000,
+      48600
+    ],
+    "pin_layer": "36/0",
+    "pin_naming": "{bus}_{code:03d} after the analog selection bus interface of issue #90",
+    "placed_codes": [
+      465,
+      466,
+      467,
+      471,
+      472,
+      473,
+      478,
+      479,
+      480
+    ],
+    "reserved_codes": [
+      468,
+      474
+    ],
+    "slot_nm": [
+      56000,
+      48600
+    ],
+    "slots": 11
+  },
+  "cell_extent_nm": [
+    -20000,
+    -20000,
+    76000,
+    68600
+  ],
+  "cells": {
+    "resmet_m2": {
+      "fill": {
+        "density_percent": {
+          "COMP": 38.2393,
+          "Metal1": 73.5045,
+          "Metal2": 59.2136,
+          "Metal3": 73.5045,
+          "Metal4": 73.5045,
+          "MetalTop": 73.5045,
+          "Poly2": 49.3792
+        },
+        "extent_nm": [
+          -20000,
+          -20000,
+          76000,
+          68600
+        ]
+      },
+      "kind": "meander",
+      "length_nm": 2859600,
+      "models": [
+        "rm2"
+      ],
+      "name": "resmet_m2",
+      "pins": {
+        "F1": {
+          "box_nm": [
+            53000,
+            47000,
+            54000,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "F2": {
+          "box_nm": [
+            420,
+            1000,
+            1420,
+            2000
+          ],
+          "layer": "36/0"
+        },
+        "S1": {
+          "box_nm": [
+            47800,
+            47000,
+            48800,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "S2": {
+          "box_nm": [
+            5320,
+            1000,
+            6320,
+            2000
+          ],
+          "layer": "36/0"
+        }
+      },
+      "pitch_nm": 560,
+      "resistors": 3,
+      "run_nm": 40000,
+      "runs": 71,
+      "space_nm": 280,
+      "squares": 10212.857142857143,
+      "terminal_vias": 0,
+      "turn_vias": 0,
+      "turns": 70,
+      "width_nm": 280,
+      "window_extent_nm": 39480
+    },
+    "resmet_m3": {
+      "fill": {
+        "density_percent": {
+          "COMP": 38.2393,
+          "Metal1": 73.5045,
+          "Metal2": 70.1447,
+          "Metal3": 60.6028,
+          "Metal4": 73.5045,
+          "MetalTop": 73.5045,
+          "Poly2": 49.3792
+        },
+        "extent_nm": [
+          -20000,
+          -20000,
+          76000,
+          68600
+        ]
+      },
+      "kind": "meander",
+      "length_nm": 2859600,
+      "models": [
+        "rm2",
+        "rm3"
+      ],
+      "name": "resmet_m3",
+      "pins": {
+        "F1": {
+          "box_nm": [
+            53000,
+            47000,
+            54000,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "F2": {
+          "box_nm": [
+            420,
+            1000,
+            1420,
+            2000
+          ],
+          "layer": "36/0"
+        },
+        "S1": {
+          "box_nm": [
+            47800,
+            47000,
+            48800,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "S2": {
+          "box_nm": [
+            5320,
+            1000,
+            6320,
+            2000
+          ],
+          "layer": "36/0"
+        }
+      },
+      "pitch_nm": 560,
+      "resistors": 3,
+      "run_nm": 40000,
+      "runs": 71,
+      "space_nm": 280,
+      "squares": 10212.857142857143,
+      "terminal_vias": 2,
+      "turn_vias": 0,
+      "turns": 70,
+      "width_nm": 280,
+      "window_extent_nm": 39480
+    },
+    "resmet_m4": {
+      "fill": {
+        "density_percent": {
+          "COMP": 38.2393,
+          "Metal1": 73.5045,
+          "Metal2": 70.1447,
+          "Metal3": 71.5339,
+          "Metal4": 60.6028,
+          "MetalTop": 73.5045,
+          "Poly2": 49.3792
+        },
+        "extent_nm": [
+          -20000,
+          -20000,
+          76000,
+          68600
+        ]
+      },
+      "kind": "meander",
+      "length_nm": 2859600,
+      "models": [
+        "rm2",
+        "rm4"
+      ],
+      "name": "resmet_m4",
+      "pins": {
+        "F1": {
+          "box_nm": [
+            53000,
+            47000,
+            54000,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "F2": {
+          "box_nm": [
+            420,
+            1000,
+            1420,
+            2000
+          ],
+          "layer": "36/0"
+        },
+        "S1": {
+          "box_nm": [
+            47800,
+            47000,
+            48800,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "S2": {
+          "box_nm": [
+            5320,
+            1000,
+            6320,
+            2000
+          ],
+          "layer": "36/0"
+        }
+      },
+      "pitch_nm": 560,
+      "resistors": 3,
+      "run_nm": 40000,
+      "runs": 71,
+      "space_nm": 280,
+      "squares": 10212.857142857143,
+      "terminal_vias": 4,
+      "turn_vias": 0,
+      "turns": 70,
+      "width_nm": 280,
+      "window_extent_nm": 39480
+    },
+    "resmet_m5": {
+      "fill": {
+        "density_percent": {
+          "COMP": 38.2393,
+          "Metal1": 73.5045,
+          "Metal2": 70.3112,
+          "Metal3": 71.2517,
+          "Metal4": 71.2517,
+          "MetalTop": 60.4351,
+          "Poly2": 49.3792
+        },
+        "extent_nm": [
+          -20000,
+          -20000,
+          76000,
+          68600
+        ]
+      },
+      "kind": "meander",
+      "length_nm": 1779780,
+      "models": [
+        "rm2",
+        "tm11k"
+      ],
+      "name": "resmet_m5",
+      "pins": {
+        "F1": {
+          "box_nm": [
+            420,
+            47000,
+            1420,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "F2": {
+          "box_nm": [
+            420,
+            1000,
+            1420,
+            2000
+          ],
+          "layer": "36/0"
+        },
+        "S1": {
+          "box_nm": [
+            5320,
+            47000,
+            6320,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "S2": {
+          "box_nm": [
+            5320,
+            1000,
+            6320,
+            2000
+          ],
+          "layer": "36/0"
+        }
+      },
+      "pitch_nm": 900,
+      "resistors": 3,
+      "run_nm": 40000,
+      "runs": 44,
+      "space_nm": 460,
+      "squares": 4044.9545454545455,
+      "terminal_vias": 6,
+      "turn_vias": 0,
+      "turns": 43,
+      "width_nm": 440,
+      "window_extent_nm": 39140
+    },
+    "vdaisy_v1": {
+      "fill": {
+        "density_percent": {
+          "COMP": 38.2393,
+          "Metal1": 56.5313,
+          "Metal2": 55.9888,
+          "Metal3": 73.5045,
+          "Metal4": 73.5045,
+          "MetalTop": 73.5045,
+          "Poly2": 49.3792
+        },
+        "extent_nm": [
+          -20000,
+          -20000,
+          76000,
+          68600
+        ]
+      },
+      "kind": "chain",
+      "length_nm": 3640000,
+      "models": [
+        "rm1",
+        "rm2"
+      ],
+      "name": "vdaisy_v1",
+      "pins": {
+        "F1": {
+          "box_nm": [
+            53000,
+            47000,
+            54000,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "F2": {
+          "box_nm": [
+            420,
+            1000,
+            1420,
+            2000
+          ],
+          "layer": "36/0"
+        },
+        "S1": {
+          "box_nm": [
+            47800,
+            47000,
+            48800,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "S2": {
+          "box_nm": [
+            5320,
+            1000,
+            6320,
+            2000
+          ],
+          "layer": "36/0"
+        }
+      },
+      "pitch_nm": 440,
+      "resistors": 93,
+      "run_nm": 40000,
+      "runs": 91,
+      "space_nm": 280,
+      "squares": 13000.0,
+      "terminal_vias": 2,
+      "turn_vias": 90,
+      "turns": 90,
+      "width_nm": 280,
+      "window_extent_nm": 39880
+    },
+    "vdaisy_v2": {
+      "fill": {
+        "density_percent": {
+          "COMP": 38.2393,
+          "Metal1": 73.5045,
+          "Metal2": 55.2923,
+          "Metal3": 57.3995,
+          "Metal4": 73.5045,
+          "MetalTop": 73.5045,
+          "Poly2": 49.3792
+        },
+        "extent_nm": [
+          -20000,
+          -20000,
+          76000,
+          68600
+        ]
+      },
+      "kind": "chain",
+      "length_nm": 3640000,
+      "models": [
+        "rm2",
+        "rm3"
+      ],
+      "name": "vdaisy_v2",
+      "pins": {
+        "F1": {
+          "box_nm": [
+            53000,
+            47000,
+            54000,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "F2": {
+          "box_nm": [
+            420,
+            1000,
+            1420,
+            2000
+          ],
+          "layer": "36/0"
+        },
+        "S1": {
+          "box_nm": [
+            47800,
+            47000,
+            48800,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "S2": {
+          "box_nm": [
+            5320,
+            1000,
+            6320,
+            2000
+          ],
+          "layer": "36/0"
+        }
+      },
+      "pitch_nm": 440,
+      "resistors": 93,
+      "run_nm": 40000,
+      "runs": 91,
+      "space_nm": 280,
+      "squares": 13000.0,
+      "terminal_vias": 0,
+      "turn_vias": 90,
+      "turns": 90,
+      "width_nm": 280,
+      "window_extent_nm": 39880
+    },
+    "vdaisy_v3": {
+      "fill": {
+        "density_percent": {
+          "COMP": 38.2393,
+          "Metal1": 73.5045,
+          "Metal2": 70.1421,
+          "Metal3": 56.5313,
+          "Metal4": 57.3995,
+          "MetalTop": 73.5045,
+          "Poly2": 49.3792
+        },
+        "extent_nm": [
+          -20000,
+          -20000,
+          76000,
+          68600
+        ]
+      },
+      "kind": "chain",
+      "length_nm": 3640000,
+      "models": [
+        "rm2",
+        "rm3",
+        "rm4"
+      ],
+      "name": "vdaisy_v3",
+      "pins": {
+        "F1": {
+          "box_nm": [
+            53000,
+            47000,
+            54000,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "F2": {
+          "box_nm": [
+            420,
+            1000,
+            1420,
+            2000
+          ],
+          "layer": "36/0"
+        },
+        "S1": {
+          "box_nm": [
+            47800,
+            47000,
+            48800,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "S2": {
+          "box_nm": [
+            5320,
+            1000,
+            6320,
+            2000
+          ],
+          "layer": "36/0"
+        }
+      },
+      "pitch_nm": 440,
+      "resistors": 93,
+      "run_nm": 40000,
+      "runs": 91,
+      "space_nm": 280,
+      "squares": 13000.0,
+      "terminal_vias": 2,
+      "turn_vias": 90,
+      "turns": 90,
+      "width_nm": 280,
+      "window_extent_nm": 39880
+    },
+    "vdaisy_v4": {
+      "fill": {
+        "density_percent": {
+          "COMP": 38.2393,
+          "Metal1": 73.5045,
+          "Metal2": 70.3088,
+          "Metal3": 71.2517,
+          "Metal4": 58.0825,
+          "MetalTop": 58.0802,
+          "Poly2": 49.3792
+        },
+        "extent_nm": [
+          -20000,
+          -20000,
+          76000,
+          68600
+        ]
+      },
+      "kind": "chain",
+      "length_nm": 2560000,
+      "models": [
+        "rm2",
+        "rm4",
+        "tm11k"
+      ],
+      "name": "vdaisy_v4",
+      "pins": {
+        "F1": {
+          "box_nm": [
+            420,
+            47000,
+            1420,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "F2": {
+          "box_nm": [
+            420,
+            1000,
+            1420,
+            2000
+          ],
+          "layer": "36/0"
+        },
+        "S1": {
+          "box_nm": [
+            5320,
+            47000,
+            6320,
+            48000
+          ],
+          "layer": "36/0"
+        },
+        "S2": {
+          "box_nm": [
+            5320,
+            1000,
+            6320,
+            2000
+          ],
+          "layer": "36/0"
+        }
+      },
+      "pitch_nm": 620,
+      "resistors": 66,
+      "run_nm": 40000,
+      "runs": 64,
+      "space_nm": 460,
+      "squares": 5818.181818181818,
+      "terminal_vias": 5,
+      "turn_vias": 63,
+      "turns": 63,
+      "width_nm": 440,
+      "window_extent_nm": 39500
+    }
+  },
+  "codes": {
+    "464": {
+      "code": 464,
+      "reason": "Dropped \u2014 GF180D has no patterned SKY130 local-interconnect layer.",
+      "specimen": "Restmet1",
+      "status": "dropped"
+    },
+    "465": {
+      "cell": "resmet_m2",
+      "code": 465,
+      "layer": 36,
+      "pins": {
+        "F1": [
+          53000,
+          47000,
+          54000,
+          48000
+        ],
+        "F2": [
+          420,
+          1000,
+          1420,
+          2000
+        ],
+        "S1": [
+          47800,
+          47000,
+          48800,
+          48000
+        ],
+        "S2": [
+          5320,
+          1000,
+          6320,
+          2000
+        ]
+      },
+      "placement": [
+        0,
+        0
+      ],
+      "slot": 0,
+      "source": "M2",
+      "specimen": "Restmet2",
+      "status": "built"
+    },
+    "466": {
+      "cell": "resmet_m3",
+      "code": 466,
+      "layer": 42,
+      "pins": {
+        "F1": [
+          109000,
+          47000,
+          110000,
+          48000
+        ],
+        "F2": [
+          56420,
+          1000,
+          57420,
+          2000
+        ],
+        "S1": [
+          103800,
+          47000,
+          104800,
+          48000
+        ],
+        "S2": [
+          61320,
+          1000,
+          62320,
+          2000
+        ]
+      },
+      "placement": [
+        56000,
+        0
+      ],
+      "slot": 1,
+      "source": "M3",
+      "specimen": "Restmet3",
+      "status": "built"
+    },
+    "467": {
+      "cell": "resmet_m4",
+      "code": 467,
+      "layer": 46,
+      "pins": {
+        "F1": [
+          165000,
+          47000,
+          166000,
+          48000
+        ],
+        "F2": [
+          112420,
+          1000,
+          113420,
+          2000
+        ],
+        "S1": [
+          159800,
+          47000,
+          160800,
+          48000
+        ],
+        "S2": [
+          117320,
+          1000,
+          118320,
+          2000
+        ]
+      },
+      "placement": [
+        112000,
+        0
+      ],
+      "slot": 2,
+      "source": "M4",
+      "specimen": "Restmet4",
+      "status": "built"
+    },
+    "468": {
+      "cell": "resmet_m5",
+      "code": 468,
+      "layer": 81,
+      "reason": "LVS not matched: the pinned native LVS deck isolates every top-metal resistor terminal (top_metal_con is a separate region object from metal5_con and connects only to via4); the curated deck cannot read rm4 cards, which vdaisy_v4 needs. Reinstate when a pinned deck compares tm11k together with rm4.",
+      "slot": 3,
+      "source": "M5",
+      "specimen": "Restmet5",
+      "status": "cut"
+    },
+    "469": {
+      "code": 469,
+      "reason": "Dropped \u2014 GF180D has five routing metals.",
+      "specimen": "Restmet6",
+      "status": "dropped"
+    },
+    "470": {
+      "code": 470,
+      "reason": "Dropped \u2014 GF180D has no patterned SKY130 local-interconnect layer.",
+      "specimen": "Restmet7",
+      "status": "dropped"
+    },
+    "471": {
+      "cell": "resmet_m2",
+      "code": 471,
+      "layer": 36,
+      "pins": {
+        "F1": [
+          277000,
+          47000,
+          278000,
+          48000
+        ],
+        "F2": [
+          224420,
+          1000,
+          225420,
+          2000
+        ],
+        "S1": [
+          271800,
+          47000,
+          272800,
+          48000
+        ],
+        "S2": [
+          229320,
+          1000,
+          230320,
+          2000
+        ]
+      },
+      "placement": [
+        224000,
+        0
+      ],
+      "slot": 4,
+      "source": "M2",
+      "specimen": "Restmet8",
+      "status": "built"
+    },
+    "472": {
+      "cell": "resmet_m3",
+      "code": 472,
+      "layer": 42,
+      "pins": {
+        "F1": [
+          333000,
+          47000,
+          334000,
+          48000
+        ],
+        "F2": [
+          280420,
+          1000,
+          281420,
+          2000
+        ],
+        "S1": [
+          327800,
+          47000,
+          328800,
+          48000
+        ],
+        "S2": [
+          285320,
+          1000,
+          286320,
+          2000
+        ]
+      },
+      "placement": [
+        280000,
+        0
+      ],
+      "slot": 5,
+      "source": "M3",
+      "specimen": "Restmet9",
+      "status": "built"
+    },
+    "473": {
+      "cell": "resmet_m4",
+      "code": 473,
+      "layer": 46,
+      "pins": {
+        "F1": [
+          389000,
+          47000,
+          390000,
+          48000
+        ],
+        "F2": [
+          336420,
+          1000,
+          337420,
+          2000
+        ],
+        "S1": [
+          383800,
+          47000,
+          384800,
+          48000
+        ],
+        "S2": [
+          341320,
+          1000,
+          342320,
+          2000
+        ]
+      },
+      "placement": [
+        336000,
+        0
+      ],
+      "slot": 6,
+      "source": "M4",
+      "specimen": "Restmet10",
+      "status": "built"
+    },
+    "474": {
+      "cell": "resmet_m5",
+      "code": 474,
+      "layer": 81,
+      "reason": "LVS not matched: the pinned native LVS deck isolates every top-metal resistor terminal (top_metal_con is a separate region object from metal5_con and connects only to via4); the curated deck cannot read rm4 cards, which vdaisy_v4 needs. Reinstate when a pinned deck compares tm11k together with rm4.",
+      "slot": 7,
+      "source": "M5",
+      "specimen": "Restmet11",
+      "status": "cut"
+    },
+    "475": {
+      "code": 475,
+      "reason": "Dropped \u2014 GF180D has five routing metals.",
+      "specimen": "Restmet12",
+      "status": "dropped"
+    },
+    "476": {
+      "code": 476,
+      "reason": "Dropped \u2014 GF180D has no patterned SKY130 local-interconnect layer.",
+      "specimen": "Restmet13",
+      "status": "dropped"
+    },
+    "477": {
+      "code": 477,
+      "reason": "Dropped \u2014 GF180D has no LI\u2013M1 interconnect.",
+      "specimen": "VDAISY1",
+      "status": "dropped"
+    },
+    "478": {
+      "cell": "vdaisy_v1",
+      "code": 478,
+      "layer": 35,
+      "layers": [
+        34,
+        36
+      ],
+      "pins": {
+        "F1": [
+          501000,
+          47000,
+          502000,
+          48000
+        ],
+        "F2": [
+          448420,
+          1000,
+          449420,
+          2000
+        ],
+        "S1": [
+          495800,
+          47000,
+          496800,
+          48000
+        ],
+        "S2": [
+          453320,
+          1000,
+          454320,
+          2000
+        ]
+      },
+      "placement": [
+        448000,
+        0
+      ],
+      "slot": 8,
+      "source": "M1-M2",
+      "specimen": "VDAISY2",
+      "status": "built"
+    },
+    "479": {
+      "cell": "vdaisy_v2",
+      "code": 479,
+      "layer": 38,
+      "layers": [
+        36,
+        42
+      ],
+      "pins": {
+        "F1": [
+          557000,
+          47000,
+          558000,
+          48000
+        ],
+        "F2": [
+          504420,
+          1000,
+          505420,
+          2000
+        ],
+        "S1": [
+          551800,
+          47000,
+          552800,
+          48000
+        ],
+        "S2": [
+          509320,
+          1000,
+          510320,
+          2000
+        ]
+      },
+      "placement": [
+        504000,
+        0
+      ],
+      "slot": 9,
+      "source": "M2-M3",
+      "specimen": "VDAISY3",
+      "status": "built"
+    },
+    "480": {
+      "cell": "vdaisy_v3",
+      "code": 480,
+      "layer": 40,
+      "layers": [
+        42,
+        46
+      ],
+      "pins": {
+        "F1": [
+          613000,
+          47000,
+          614000,
+          48000
+        ],
+        "F2": [
+          560420,
+          1000,
+          561420,
+          2000
+        ],
+        "S1": [
+          607800,
+          47000,
+          608800,
+          48000
+        ],
+        "S2": [
+          565320,
+          1000,
+          566320,
+          2000
+        ]
+      },
+      "placement": [
+        560000,
+        0
+      ],
+      "slot": 10,
+      "source": "M3-M4",
+      "specimen": "VDAISY4",
+      "status": "built"
+    },
+    "481": {
+      "cell": "vdaisy_v4",
+      "code": 481,
+      "layer": 41,
+      "layers": [
+        46,
+        81
+      ],
+      "reason": "LVS not matched: the pinned native LVS deck isolates every top-metal resistor terminal (top_metal_con is a separate region object from metal5_con and connects only to via4); the curated deck cannot read rm4 cards, which vdaisy_v4 needs. Reinstate when a pinned deck compares tm11k together with rm4.",
+      "source": "M4-M5",
+      "specimen": "VDAISY5",
+      "status": "cut"
+    }
+  },
+  "generator": "design/meanders/generate.py",
+  "rules_nm": {
+    "34": {
+      "space": 230,
+      "width": 230
+    },
+    "36": {
+      "space": 280,
+      "width": 280
+    },
+    "42": {
+      "space": 280,
+      "width": 280
+    },
+    "46": {
+      "space": 280,
+      "width": 280
+    },
+    "81": {
+      "space": 460,
+      "width": 440
+    }
+  },
+  "schema_version": 1,
+  "stack": {
+    "layers": {
+      "34": "Metal1",
+      "35": "Via1",
+      "36": "Metal2",
+      "38": "Via2",
+      "40": "Via3",
+      "41": "Via4",
+      "42": "Metal3",
+      "46": "Metal4",
+      "81": "MetalTop"
+    },
+    "metal_level": "5LM",
+    "metal_top": "11K"
+  },
+  "structure_map": "spec/structure-map.md"
+}

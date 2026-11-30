@@ -1,0 +1,694 @@
+{
+  "bank": {
+    "area_mm2": 0.0299376,
+    "curated": {
+      "rules": {},
+      "status": "clean"
+    },
+    "curated_lvs": {
+      "message": "could not parse reference netlist '<path> Can't find a value for a R, C or L device in <path> line 18 in Netlist.read (hint: a foundry-style resistor card with a model name and W<path> but no value token needs `reference.form: \"subckt-call\"` together with `reference.deck`, which rewrites it for the deck's resistor classes)",
+      "status": "error"
+    },
+    "faults": {
+      "meander_open": {
+        "checked_classes": [
+          "RM1",
+          "RM2",
+          "RM3",
+          "RM4",
+          "rm1",
+          "rm2",
+          "rm3",
+          "rm4"
+        ],
+        "counts": {
+          "devices": {
+            "layout": 296,
+            "matched": 294,
+            "reference": 297
+          },
+          "nets": {
+            "layout": 306,
+            "matched": 302,
+            "reference": 306
+          },
+          "pins": {
+            "layout": 36,
+            "matched": 32,
+            "reference": 36
+          }
+        },
+        "mismatches": {
+          "device.property": 2,
+          "device.unmatched": 1,
+          "net.unmatched": 8,
+          "pin.unmatched": 8
+        },
+        "status": "mismatch"
+      },
+      "terminal_short": {
+        "checked_classes": [
+          "RM1",
+          "RM2",
+          "RM3",
+          "RM4",
+          "rm1",
+          "rm2",
+          "rm3",
+          "rm4"
+        ],
+        "counts": {
+          "devices": {
+            "layout": 297,
+            "matched": 294,
+            "reference": 297
+          },
+          "nets": {
+            "layout": 305,
+            "matched": 302,
+            "reference": 306
+          },
+          "pins": {
+            "layout": 35,
+            "matched": 32,
+            "reference": 36
+          }
+        },
+        "mismatches": {
+          "device.property": 3,
+          "net.unmatched": 7,
+          "pin.unmatched": 7
+        },
+        "status": "mismatch"
+      },
+      "via_open": {
+        "checked_classes": [
+          "RM1",
+          "RM2",
+          "RM3",
+          "RM4",
+          "rm1",
+          "rm2",
+          "rm3",
+          "rm4"
+        ],
+        "counts": {
+          "devices": {
+            "layout": 297,
+            "matched": 204,
+            "reference": 297
+          },
+          "nets": {
+            "layout": 307,
+            "matched": 212,
+            "reference": 306
+          },
+          "pins": {
+            "layout": 36,
+            "matched": 32,
+            "reference": 36
+          }
+        },
+        "mismatches": {
+          "device.property": 93,
+          "net.unmatched": 189,
+          "pin.unmatched": 8
+        },
+        "status": "mismatch"
+      }
+    },
+    "lvs": {
+      "checked_classes": [
+        "RM1",
+        "RM2",
+        "RM3",
+        "RM4",
+        "rm1",
+        "rm2",
+        "rm3",
+        "rm4"
+      ],
+      "counts": {
+        "devices": {
+          "layout": 297,
+          "matched": 297,
+          "reference": 297
+        },
+        "nets": {
+          "layout": 306,
+          "matched": 306,
+          "reference": 306
+        },
+        "pins": {
+          "layout": 36,
+          "matched": 36,
+          "reference": 36
+        }
+      },
+      "mismatches": {},
+      "status": "match"
+    },
+    "native": {
+      "checked_categories": 763,
+      "deck": {
+        "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+        "name": "gf180mcu.drc",
+        "options": {
+          "decks": "all",
+          "threads": "1",
+          "variant": "D"
+        },
+        "released": false,
+        "tree": {
+          "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+          "file_count": 6,
+          "release": null
+        }
+      },
+      "status": "clean",
+      "violations": 0
+    },
+    "outline_nm": [
+      0,
+      0,
+      616000,
+      48600
+    ]
+  },
+  "cells": {
+    "resmet_m2": {
+      "curated": {
+        "rules": {},
+        "status": "clean"
+      },
+      "lvs": {
+        "checked_classes": [
+          "RM2",
+          "rm2"
+        ],
+        "counts": {
+          "devices": {
+            "layout": 3,
+            "matched": 3,
+            "reference": 3
+          },
+          "nets": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          },
+          "pins": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          }
+        },
+        "mismatches": {},
+        "status": "match"
+      },
+      "native": {
+        "checked_categories": 763,
+        "deck": {
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "name": "gf180mcu.drc",
+          "options": {
+            "decks": "all",
+            "threads": "1",
+            "variant": "D"
+          },
+          "released": false,
+          "tree": {
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "file_count": 6,
+            "release": null
+          }
+        },
+        "status": "clean",
+        "violations": 0
+      }
+    },
+    "resmet_m3": {
+      "curated": {
+        "rules": {},
+        "status": "clean"
+      },
+      "lvs": {
+        "checked_classes": [
+          "RM2",
+          "RM3",
+          "rm2",
+          "rm3"
+        ],
+        "counts": {
+          "devices": {
+            "layout": 3,
+            "matched": 3,
+            "reference": 3
+          },
+          "nets": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          },
+          "pins": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          }
+        },
+        "mismatches": {},
+        "status": "match"
+      },
+      "native": {
+        "checked_categories": 763,
+        "deck": {
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "name": "gf180mcu.drc",
+          "options": {
+            "decks": "all",
+            "threads": "1",
+            "variant": "D"
+          },
+          "released": false,
+          "tree": {
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "file_count": 6,
+            "release": null
+          }
+        },
+        "status": "clean",
+        "violations": 0
+      }
+    },
+    "resmet_m4": {
+      "curated": {
+        "rules": {},
+        "status": "clean"
+      },
+      "lvs": {
+        "checked_classes": [
+          "RM2",
+          "RM4",
+          "rm2",
+          "rm4"
+        ],
+        "counts": {
+          "devices": {
+            "layout": 3,
+            "matched": 3,
+            "reference": 3
+          },
+          "nets": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          },
+          "pins": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          }
+        },
+        "mismatches": {},
+        "status": "match"
+      },
+      "native": {
+        "checked_categories": 763,
+        "deck": {
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "name": "gf180mcu.drc",
+          "options": {
+            "decks": "all",
+            "threads": "1",
+            "variant": "D"
+          },
+          "released": false,
+          "tree": {
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "file_count": 6,
+            "release": null
+          }
+        },
+        "status": "clean",
+        "violations": 0
+      }
+    },
+    "resmet_m5": {
+      "curated": {
+        "rules": {},
+        "status": "clean"
+      },
+      "curated_lvs": {
+        "counts": {
+          "devices": {
+            "layout": 3,
+            "matched": 3,
+            "reference": 3
+          },
+          "nets": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          },
+          "pins": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          }
+        },
+        "mismatches": {
+          "device.geometry_not_compared": 2,
+          "device.parameter_excluded": 2,
+          "device.placeholder_value": 2,
+          "topology": 3,
+          "topology.top_level_pins_anchored": 1
+        },
+        "status": "match"
+      },
+      "lvs": {
+        "checked_classes": [
+          "RM2",
+          "TM11K",
+          "rm2",
+          "tm11k"
+        ],
+        "counts": {
+          "devices": {
+            "layout": 3,
+            "matched": 2,
+            "reference": 3
+          },
+          "nets": {
+            "layout": 6,
+            "matched": 2,
+            "reference": 4
+          },
+          "pins": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          }
+        },
+        "mismatches": {
+          "device.property": 1,
+          "net.unmatched": 4
+        },
+        "status": "mismatch"
+      },
+      "native": {
+        "checked_categories": 763,
+        "deck": {
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "name": "gf180mcu.drc",
+          "options": {
+            "decks": "all",
+            "threads": "1",
+            "variant": "D"
+          },
+          "released": false,
+          "tree": {
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "file_count": 6,
+            "release": null
+          }
+        },
+        "status": "clean",
+        "violations": 0
+      }
+    },
+    "vdaisy_v1": {
+      "curated": {
+        "rules": {},
+        "status": "clean"
+      },
+      "lvs": {
+        "checked_classes": [
+          "RM1",
+          "RM2",
+          "rm1",
+          "rm2"
+        ],
+        "counts": {
+          "devices": {
+            "layout": 93,
+            "matched": 93,
+            "reference": 93
+          },
+          "nets": {
+            "layout": 94,
+            "matched": 94,
+            "reference": 94
+          },
+          "pins": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          }
+        },
+        "mismatches": {},
+        "status": "match"
+      },
+      "native": {
+        "checked_categories": 763,
+        "deck": {
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "name": "gf180mcu.drc",
+          "options": {
+            "decks": "all",
+            "threads": "1",
+            "variant": "D"
+          },
+          "released": false,
+          "tree": {
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "file_count": 6,
+            "release": null
+          }
+        },
+        "status": "clean",
+        "violations": 0
+      }
+    },
+    "vdaisy_v2": {
+      "curated": {
+        "rules": {},
+        "status": "clean"
+      },
+      "lvs": {
+        "checked_classes": [
+          "RM2",
+          "RM3",
+          "rm2",
+          "rm3"
+        ],
+        "counts": {
+          "devices": {
+            "layout": 93,
+            "matched": 93,
+            "reference": 93
+          },
+          "nets": {
+            "layout": 94,
+            "matched": 94,
+            "reference": 94
+          },
+          "pins": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          }
+        },
+        "mismatches": {},
+        "status": "match"
+      },
+      "native": {
+        "checked_categories": 763,
+        "deck": {
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "name": "gf180mcu.drc",
+          "options": {
+            "decks": "all",
+            "threads": "1",
+            "variant": "D"
+          },
+          "released": false,
+          "tree": {
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "file_count": 6,
+            "release": null
+          }
+        },
+        "status": "clean",
+        "violations": 0
+      }
+    },
+    "vdaisy_v3": {
+      "curated": {
+        "rules": {},
+        "status": "clean"
+      },
+      "lvs": {
+        "checked_classes": [
+          "RM2",
+          "RM3",
+          "RM4",
+          "rm2",
+          "rm3",
+          "rm4"
+        ],
+        "counts": {
+          "devices": {
+            "layout": 93,
+            "matched": 93,
+            "reference": 93
+          },
+          "nets": {
+            "layout": 94,
+            "matched": 94,
+            "reference": 94
+          },
+          "pins": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          }
+        },
+        "mismatches": {},
+        "status": "match"
+      },
+      "native": {
+        "checked_categories": 763,
+        "deck": {
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "name": "gf180mcu.drc",
+          "options": {
+            "decks": "all",
+            "threads": "1",
+            "variant": "D"
+          },
+          "released": false,
+          "tree": {
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "file_count": 6,
+            "release": null
+          }
+        },
+        "status": "clean",
+        "violations": 0
+      }
+    },
+    "vdaisy_v4": {
+      "curated": {
+        "rules": {},
+        "status": "clean"
+      },
+      "curated_lvs": {
+        "message": "could not parse reference netlist '<path> Can't find a value for a R, C or L device in <path> line 4 in Netlist.read (hint: a foundry-style resistor card with a model name and W<path> but no value token needs `reference.form: \"subckt-call\"` together with `reference.deck`, which rewrites it for the deck's resistor classes)",
+        "status": "error"
+      },
+      "lvs": {
+        "checked_classes": [
+          "RM2",
+          "RM4",
+          "TM11K",
+          "rm2",
+          "rm4",
+          "tm11k"
+        ],
+        "counts": {
+          "devices": {
+            "layout": 66,
+            "matched": 3,
+            "reference": 66
+          },
+          "nets": {
+            "layout": 131,
+            "matched": 3,
+            "reference": 67
+          },
+          "pins": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          }
+        },
+        "mismatches": {
+          "device.property": 63,
+          "net.unmatched": 190
+        },
+        "status": "mismatch"
+      },
+      "native": {
+        "checked_categories": 763,
+        "deck": {
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "name": "gf180mcu.drc",
+          "options": {
+            "decks": "all",
+            "threads": "1",
+            "variant": "D"
+          },
+          "released": false,
+          "tree": {
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "file_count": 6,
+            "release": null
+          }
+        },
+        "status": "clean",
+        "violations": 0
+      }
+    }
+  },
+  "deck_control": {
+    "checked_classes": [
+      "TM11K",
+      "tm11k"
+    ],
+    "counts": {
+      "devices": {
+        "layout": 1,
+        "matched": 1,
+        "reference": 1
+      },
+      "nets": {
+        "layout": 2,
+        "matched": 2,
+        "reference": 2
+      },
+      "pins": {
+        "layout": 0,
+        "matched": 0,
+        "reference": 2
+      }
+    },
+    "mismatches": {
+      "pin.unmatched": 2
+    },
+    "status": "mismatch"
+  },
+  "pdk": {
+    "lvs_deck_vars": {
+      "metal_level": "5LM",
+      "metal_top": "11K",
+      "run_mode": "flat",
+      "top_lvl_pins": "true"
+    },
+    "lvs_engine": "klayout-runset",
+    "open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+  },
+  "sha256": {
+    "meander_via_bank.gds": "10366aee7d8bf6de2ad7213065d1050d55e046e863ae0c42bf2505d5469ca3a9",
+    "meander_via_bank.lef": "5ee012af8d108deab1686f38dbf1d9345814c8cbdebaf28c483472f896cb03ec",
+    "meander_via_bank.spice": "6ee6651566406f08b8bc1986bd5d16e9f9cc6c8d786e5467184cee1f6704a658",
+    "resmet_m2.gds": "d42f19f8e9f0db4921b0488b37792e9a16998176fd27936e17b361746ab37788",
+    "resmet_m3.gds": "7cfc86d8b9cce1a69bbe2cbfcc078dbaa1a28967c6039437b104fa34ef8dc470",
+    "resmet_m4.gds": "788d889ecb997a50a0e044a4f067c9b6d3af6a8bff6a833a7e7d950aa74c62fa",
+    "resmet_m5.gds": "ef8806b2f2436ff840d28ed468cf744b89e4c783b6c73eb8bd7ddeccc0ab8393",
+    "structures.json": "dc613b0d5ee8c87ae0aa3ba8068ac4951adf821902c26000fe1b9137938920b6",
+    "vdaisy_v1.gds": "78192b1e49ec27be7d50e4a5cca34b3666dde620aab2623d6be24178649d177c",
+    "vdaisy_v2.gds": "65dcc9f277e0b0987823436f4896369a441cc46bf97bf26070eaa9d5cdea7ff5",
+    "vdaisy_v3.gds": "9dd88063deebb9bca55cbfdb660c60736c7c34ccaa4c4fcd891d5067cb41ebd4",
+    "vdaisy_v4.gds": "6a9461c6d2fe9799306fd1b205e5bf0110571c3a004ee0b42eb5bcb7070ffddc"
+  }
+}

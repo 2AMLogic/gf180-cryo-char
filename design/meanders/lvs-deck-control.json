@@ -1,0 +1,626 @@
+{
+  "schema_version": 3,
+  "engine": "klayout-runset",
+  "layout": "/tmp/loom-nt/ca4b41c8f8204c14/tmpnn724_ok/deck-control.gds",
+  "reference": "/tmp/loom-nt/ca4b41c8f8204c14/tmpnn724_ok/deck-control.spice",
+  "top": "t",
+  "reference_top": "t",
+  "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+  "deck_vars": {
+    "metal_level": "5LM",
+    "metal_top": "11K",
+    "run_mode": "flat",
+    "top_lvl_pins": "true"
+  },
+  "options": {
+    "runset_timeout_s": 1800
+  },
+  "hints_applied": null,
+  "status": "mismatch",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "no subcircuit instance in the runset's extracted netlist declares a power/ground-named pin -- the extraction carries no instance-level power connectivity to check",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": null,
+  "device_parameter_coverage": null,
+  "coverage": {
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "TM11K",
+      "tm11k"
+    ],
+    "skipped": [
+      {
+        "id": "cap_mim_2f0fF",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_03v3_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_06v0_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_03v3_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_06v0_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_dw2ps_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_dw2ps_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nd2ps_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nd2ps_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nw2ps_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nw2ps_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pd2nw_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pd2nw_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pw2dw_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pw2dw_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "efuse",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_03v3_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_05v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_05v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_06v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_06v0_nvt",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_10v0_asym",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nplus_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nplus_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x02p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x04p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x08p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x16p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_05p00x05p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_10p00x10p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npolyf_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npolyf_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nwell",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_03v3_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_05v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_05v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_06v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_10v0_asym",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_05p00x00p42",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_05p00x05p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_10p00x00p42",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_10p00x10p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pplus_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pplus_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_u_1k",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_u_1k_6p0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pwell",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rm1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rm2",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rm3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rm4",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "sc_diode",
+        "reason": "declared_not_recognized"
+      }
+    ],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "declared_device_classes": {
+      "layout": [
+        "cap_mim_2f0fF",
+        "cap_nmos_03v3",
+        "cap_nmos_03v3_b",
+        "cap_nmos_06v0",
+        "cap_nmos_06v0_b",
+        "cap_pmos_03v3",
+        "cap_pmos_03v3_b",
+        "cap_pmos_06v0",
+        "cap_pmos_06v0_b",
+        "diode_dw2ps_03v3",
+        "diode_dw2ps_06v0",
+        "diode_nd2ps_03v3",
+        "diode_nd2ps_06v0",
+        "diode_nw2ps_03v3",
+        "diode_nw2ps_06v0",
+        "diode_pd2nw_03v3",
+        "diode_pd2nw_06v0",
+        "diode_pw2dw_03v3",
+        "diode_pw2dw_06v0",
+        "efuse",
+        "nfet_03v3",
+        "nfet_03v3_dss",
+        "nfet_05v0",
+        "nfet_05v0_dss",
+        "nfet_06v0",
+        "nfet_06v0_dss",
+        "nfet_06v0_nvt",
+        "nfet_10v0_asym",
+        "nplus_s",
+        "nplus_u",
+        "npn_00p54x02p00",
+        "npn_00p54x04p00",
+        "npn_00p54x08p00",
+        "npn_00p54x16p00",
+        "npn_05p00x05p00",
+        "npn_10p00x10p00",
+        "npolyf_s",
+        "npolyf_u",
+        "nwell",
+        "pfet_03v3",
+        "pfet_03v3_dss",
+        "pfet_05v0",
+        "pfet_05v0_dss",
+        "pfet_06v0",
+        "pfet_06v0_dss",
+        "pfet_10v0_asym",
+        "pnp_05p00x00p42",
+        "pnp_05p00x05p00",
+        "pnp_10p00x00p42",
+        "pnp_10p00x10p00",
+        "pplus_s",
+        "pplus_u",
+        "ppolyf_s",
+        "ppolyf_u",
+        "ppolyf_u_1k",
+        "ppolyf_u_1k_6p0",
+        "pwell",
+        "rm1",
+        "rm2",
+        "rm3",
+        "rm4",
+        "sc_diode",
+        "tm11k"
+      ],
+      "reference": [
+        "TM11K"
+      ]
+    },
+    "recognized_device_classes": {
+      "layout": [
+        "tm11k"
+      ],
+      "reference": [
+        "TM11K"
+      ]
+    },
+    "declared_not_recognized": [
+      "cap_mim_2f0fF",
+      "cap_nmos_03v3",
+      "cap_nmos_03v3_b",
+      "cap_nmos_06v0",
+      "cap_nmos_06v0_b",
+      "cap_pmos_03v3",
+      "cap_pmos_03v3_b",
+      "cap_pmos_06v0",
+      "cap_pmos_06v0_b",
+      "diode_dw2ps_03v3",
+      "diode_dw2ps_06v0",
+      "diode_nd2ps_03v3",
+      "diode_nd2ps_06v0",
+      "diode_nw2ps_03v3",
+      "diode_nw2ps_06v0",
+      "diode_pd2nw_03v3",
+      "diode_pd2nw_06v0",
+      "diode_pw2dw_03v3",
+      "diode_pw2dw_06v0",
+      "efuse",
+      "nfet_03v3",
+      "nfet_03v3_dss",
+      "nfet_05v0",
+      "nfet_05v0_dss",
+      "nfet_06v0",
+      "nfet_06v0_dss",
+      "nfet_06v0_nvt",
+      "nfet_10v0_asym",
+      "nplus_s",
+      "nplus_u",
+      "npn_00p54x02p00",
+      "npn_00p54x04p00",
+      "npn_00p54x08p00",
+      "npn_00p54x16p00",
+      "npn_05p00x05p00",
+      "npn_10p00x10p00",
+      "npolyf_s",
+      "npolyf_u",
+      "nwell",
+      "pfet_03v3",
+      "pfet_03v3_dss",
+      "pfet_05v0",
+      "pfet_05v0_dss",
+      "pfet_06v0",
+      "pfet_06v0_dss",
+      "pfet_10v0_asym",
+      "pnp_05p00x00p42",
+      "pnp_05p00x05p00",
+      "pnp_10p00x00p42",
+      "pnp_10p00x10p00",
+      "pplus_s",
+      "pplus_u",
+      "ppolyf_s",
+      "ppolyf_u",
+      "ppolyf_u_1k",
+      "ppolyf_u_1k_6p0",
+      "pwell",
+      "rm1",
+      "rm2",
+      "rm3",
+      "rm4",
+      "sc_diode"
+    ]
+  },
+  "device_census": {
+    "layout": {
+      "tm11k": 1
+    },
+    "reference": {
+      "TM11K": 1
+    }
+  },
+  "mismatch_count": 2,
+  "error_count": 2,
+  "category_counts": {
+    "pin.unmatched": 2
+  },
+  "category_error_counts": {
+    "pin.unmatched": 2
+  },
+  "counts": {
+    "nets": {
+      "layout": 2,
+      "reference": 2,
+      "matched": 2
+    },
+    "devices": {
+      "layout": 1,
+      "reference": 1,
+      "matched": 1
+    },
+    "pins": {
+      "layout": 0,
+      "reference": 2,
+      "matched": 0
+    }
+  },
+  "device_classes": [
+    "cap_mim_2f0fF",
+    "cap_nmos_03v3",
+    "cap_nmos_03v3_b",
+    "cap_nmos_06v0",
+    "cap_nmos_06v0_b",
+    "cap_pmos_03v3",
+    "cap_pmos_03v3_b",
+    "cap_pmos_06v0",
+    "cap_pmos_06v0_b",
+    "diode_dw2ps_03v3",
+    "diode_dw2ps_06v0",
+    "diode_nd2ps_03v3",
+    "diode_nd2ps_06v0",
+    "diode_nw2ps_03v3",
+    "diode_nw2ps_06v0",
+    "diode_pd2nw_03v3",
+    "diode_pd2nw_06v0",
+    "diode_pw2dw_03v3",
+    "diode_pw2dw_06v0",
+    "efuse",
+    "nfet_03v3",
+    "nfet_03v3_dss",
+    "nfet_05v0",
+    "nfet_05v0_dss",
+    "nfet_06v0",
+    "nfet_06v0_dss",
+    "nfet_06v0_nvt",
+    "nfet_10v0_asym",
+    "nplus_s",
+    "nplus_u",
+    "npn_00p54x02p00",
+    "npn_00p54x04p00",
+    "npn_00p54x08p00",
+    "npn_00p54x16p00",
+    "npn_05p00x05p00",
+    "npn_10p00x10p00",
+    "npolyf_s",
+    "npolyf_u",
+    "nwell",
+    "pfet_03v3",
+    "pfet_03v3_dss",
+    "pfet_05v0",
+    "pfet_05v0_dss",
+    "pfet_06v0",
+    "pfet_06v0_dss",
+    "pfet_10v0_asym",
+    "pnp_05p00x00p42",
+    "pnp_05p00x05p00",
+    "pnp_10p00x00p42",
+    "pnp_10p00x10p00",
+    "pplus_s",
+    "pplus_u",
+    "ppolyf_s",
+    "ppolyf_u",
+    "ppolyf_u_1k",
+    "ppolyf_u_1k_6p0",
+    "pwell",
+    "rm1",
+    "rm2",
+    "rm3",
+    "rm4",
+    "sc_diode",
+    "tm11k"
+  ],
+  "environment": {
+    "engine": "klayout-runset",
+    "engine_version": "0.30.12",
+    "klayout_binary": "/usr/bin/klayout",
+    "netgen_binary": null,
+    "layout_sha256": "8547eaa45ecd48881899014ac5193f0f869badc0a17ef0f15f1ea105183436a0",
+    "reference_sha256": "7f41f4e2ea946bd600e9336ece9d9ef9466a082592d1ebdf87dee18a573c6148",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.9.2",
+    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "gf180mcu.lvs",
+      "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+      "released": null
+    },
+    "input": {
+      "content_hash": "sha256:8547eaa45ecd48881899014ac5193f0f869badc0a17ef0f15f1ea105183436a0",
+      "role": "layout"
+    },
+    "runset": {
+      "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+      "deck_vars": {
+        "metal_level": "5LM",
+        "metal_top": "11K",
+        "run_mode": "flat",
+        "top_lvl_pins": "true"
+      },
+      "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+      "klayout_application_version": "0.30.12",
+      "exit_status": 0,
+      "engine_error_lines": []
+    }
+  },
+  "mismatches": [
+    {
+      "category": "pin.unmatched",
+      "severity": "error",
+      "description": "pin 'A' of circuit 't' is not matched",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "A"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "t",
+        "reference": "T"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "error",
+      "description": "pin 'B' of circuit 't' is not matched",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "B"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "t",
+        "reference": "T"
+      },
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "\\$3",
+      "reference": "A",
+      "pin": false
+    },
+    {
+      "layout": "\\$4",
+      "reference": "B",
+      "pin": false
+    }
+  ]
+}
