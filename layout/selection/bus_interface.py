@@ -21,6 +21,7 @@ JSON = HERE / "bus-interface.json"
 OPEN_PDKS_COMMIT = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 ADDRESS_WIDTH = 10
 BANK_SHIFT = 4
+PIN_ADDRESS_MAX = 999
 # Codes removed from the build at the freeze, each with the reason the README
 # records. A cut code keeps its address reserved and has no pins.
 CUT = {}
@@ -125,7 +126,14 @@ def addresses(code, name):
 
 
 def pins(name, code):
-    return {str(a): [f"{bus}_{a:03d}" for _, bus in CLASSES[name]["terminals"]] for a in addresses(code, name)}
+    by_address = {}
+    for a in addresses(code, name):
+        if a > PIN_ADDRESS_MAX:
+            raise ValueError(f"code {code}: address {a} has no pin name. A pin address is written in exactly three "
+                             f"decimal digits (at most {PIN_ADDRESS_MAX}), so a class with a replica takes codes up to "
+                             f"{PIN_ADDRESS_MAX - 512}")
+        by_address[str(a)] = [f"{bus}_{a:03d}" for _, bus in CLASSES[name]["terminals"]]
+    return by_address
 
 
 def bank_bus(bus, bank):
@@ -206,6 +214,7 @@ def build():
             "bank_bus_net": "{bus}_B{bank:02d}",
             "dut_pin": "{bus}_{address:03d}",
             "address_is": "the 10-bit selection address; a replica lives at its code + 512",
+            "address_bound": "a pin name carries exactly three decimal digits, so a pin address is at most 999 although the ten-bit address reaches 1023; a class with a replica takes codes up to 487",
         },
         "classes": classes,
         "codes": {k: codes[k] for k in sorted(codes, key=int)},
@@ -213,7 +222,10 @@ def build():
 
 
 def _render(value, indent):
-    """JSON with short values inline and one line per selection code."""
+    """JSON with short values inline and one line per key or list item, except
+    `codes`: the whole map is one compact line. It is 512 generated entries; the
+    file is a byte-replayed artifact (`--check`) and the reviewable record of a
+    cut is `CUT` in this module, so the map is not spread over the file."""
     pad = " " * indent
     inline = json.dumps(value, ensure_ascii=False)
     if not isinstance(value, (dict, list)) or len(inline) <= 100:

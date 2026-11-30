@@ -76,7 +76,8 @@
     "pad_net": "{bus}",
     "bank_bus_net": "{bus}_B{bank:02d}",
     "dut_pin": "{bus}_{address:03d}",
-    "address_is": "the 10-bit selection address; a replica lives at its code + 512"
+    "address_is": "the 10-bit selection address; a replica lives at its code + 512",
+    "address_bound": "a pin name carries exactly three decimal digits, so a pin address is at most 999 although the ten-bit address reaches 1023; a class with a replica takes codes up to 487"
   },
   "classes": {
     "fet": {

@@ -95,6 +95,22 @@ class NamingTest(unittest.TestCase):
                     self.assertEqual(int(address), int(code) + 512)
                     self.assertIn(str(code), entry["pins"], "a replica always sits beside its primary")
 
+    def test_no_pin_address_exceeds_the_three_digit_bound(self):
+        bound = bus_interface.PIN_ADDRESS_MAX
+        self.assertEqual(bound, 999)
+        self.assertEqual(probe.kind(f"F1_{bound:03d}"), ("dut", "F", 1, bound))
+        self.assertIsNone(probe.kind(f"F1_{bound + 1:03d}"), "the probe grammar must stop at the bound")
+        for entry in INTERFACE["codes"].values():
+            for address, pins in entry.get("pins", {}).items():
+                self.assertLessEqual(int(address), bound, pins)
+                for pin in pins:
+                    self.assertEqual(probe.kind(pin), ("dut", pin[0], int(pin[1]), int(address)), pin)
+
+    def test_the_bound_is_enforced_when_a_pin_is_generated(self):
+        self.assertEqual(bus_interface.pins("ro", 487), {"487": ["F1_487", "F2_487"], "999": ["F1_999", "F2_999"]})
+        with self.assertRaisesRegex(ValueError, "code 488: address 1000 .*exactly three decimal digits.*at most 999"):
+            bus_interface.pins("ro", 488)
+
     def test_shared_contact_classes_expose_only_force_pins(self):
         for name, cls in INTERFACE["classes"].items():
             sides = {t["bus"][0] for t in cls["terminals"]}
