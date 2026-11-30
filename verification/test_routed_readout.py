@@ -93,6 +93,11 @@ class RoutedReadout(unittest.TestCase):
             erc["erc_coverage"]["checked_by_well_assertion"],
             ['erc.missing_tie:["psub_vss"]'],
         )
+        self.assertEqual(
+            erc["erc_coverage"]["layers_in_stream_without_declaration"],
+            ["21/10", "63/63", "204/10"],
+        )
+        self.assertEqual(erc["provenance"]["deck"]["name"], "gf180mcu")
         spec = read_json(MACRO / "erc.json")
         self.assertEqual(
             erc["provenance"]["spec"]["content_hash"],
