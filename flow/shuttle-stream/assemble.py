@@ -111,16 +111,37 @@ def parse_components(routed):
     }
 
 
+def lef_files(harness):
+    return [
+        harness / name for name in ("tech.lef", "ctrl.lef", "mim.lef", "ties.lef")
+    ] + sorted(harness.glob("gf180mcu_fd_io__*.lef"))
+
+
+def lef_sizes(paths):
+    """Map every LEF MACRO to the box its SIZE reserves about its origin, in stream nanometres."""
+    sizes = {}
+    for path in paths:
+        for name, body in re.findall(
+            r"\bMACRO\s+(\S+)\s(.*?)\bEND\s+\1\b", path.read_text(), re.S
+        ):
+            w, h = re.search(r"\bSIZE ([0-9.]+) BY ([0-9.]+) ;", body).groups()
+            origin = re.search(r"\bORIGIN (-?[0-9.]+) (-?[0-9.]+) ;", body)
+            x, y = (
+                (round(float(v) * 1000) for v in origin.groups()) if origin else (0, 0)
+            )
+            sizes[name] = db.Box(
+                -x, -y, round(float(w) * 1000) - x, round(float(h) * 1000) - y
+            )
+    return sizes
+
+
 def route_masks(routed, tech):
     technology = db.Technology()
     technology.load(str(tech))
     options = technology.load_layout_options
     config = options.lefdef_config
     config.dbu = 0.0005
-    harness = routed.parent
-    config.lef_files = [
-        str(harness / name) for name in ("tech.lef", "ctrl.lef", "mim.lef", "ties.lef")
-    ] + [str(p) for p in sorted(harness.glob("gf180mcu_fd_io__*.lef"))]
+    config.lef_files = [str(p) for p in lef_files(routed.parent)]
     options.lefdef_config = config
     layout = db.Layout()
     layout.read(str(routed), options)
@@ -162,6 +183,35 @@ def place(src, top, trans, pool):
     return top.insert(db.CellInstArray(dest.cell_index(), trans))
 
 
+def transfer(inst, top, pool):
+    """Copy one carrier instance, which must be a single placement with a simple transform."""
+    if inst.is_regular_array() or inst.is_complex():
+        raise ValueError(
+            f"Unexpected array or complex instance on the carrier: {inst.cell.name}"
+        )
+    moved = place(inst.cell, top, inst.trans, pool)
+    if inst.properties():
+        moved.set_properties(inst.properties())
+    return moved
+
+
+def outline(cell, abstracts, master):
+    """The GDS master's box, which must span exactly the LEF abstract the router reserved."""
+    box = cell.bbox()
+    reserved = abstracts.get(master)
+    if reserved is None:
+        raise ValueError(f"Macro master {master} has no LEF abstract")
+    if (reserved.left, reserved.bottom) != (0, 0):
+        raise ValueError(
+            f"Macro master {master} has a LEF abstract offset from its origin"
+        )
+    if box.empty() or db.Box(0, 0, box.width(), box.height()) != reserved:
+        raise ValueError(
+            f"Master {cell.name} does not span the {master} LEF abstract {reserved.to_s()}"
+        )
+    return box
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("frame", "routed", "inputs", "output", "report"):
@@ -198,11 +248,7 @@ def main():
             ] += 1
         else:
             continue
-        if inst.is_regular_array():
-            raise ValueError(f"Unexpected compound instance on the carrier: {m}")
-        transferred = place(inst.cell, top, inst.trans, pool)
-        if inst.properties():
-            transferred.set_properties(inst.properties())
+        transfer(inst, top, pool)
     if (
         marks != Counter(MARKS)
         or pads != Counter(v for k, v in parts.items() if k.startswith("pad"))
@@ -215,6 +261,7 @@ def main():
         f"spec_{i}": stream(args.inputs / f"mim/layout/mim/mim_{i}.gds")
         for i in range(452, 456)
     }
+    abstracts = lef_sizes(lef_files(args.routed.parent))
     placed = Counter()
     for inst, (m, x, y, orientation) in parts.items():
         if inst.startswith("pad"):
@@ -226,8 +273,9 @@ def main():
             cell = controller.top_cell() if inst == "ctrl" else mims[inst].top_cell()
             if m not in (cell.name, cell.name + "_kelvin"):
                 raise ValueError(f"Macro {inst} has no matching GDS master")
-            x -= cell.bbox().left
-            y -= cell.bbox().bottom
+            box = outline(cell, abstracts, m)
+            x -= box.left
+            y -= box.bottom
         else:
             cell = library.cell(m)
             if cell is None or not m.endswith(("__tiel", "__tieh", "__filltie")):
