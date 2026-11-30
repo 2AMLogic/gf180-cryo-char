@@ -1,0 +1,8 @@
+* Area diode 451 (B63): diode_pd2nw_06v0, 5 parallel 40 × 40 junctions; source terminals 1=C1 2=A1.
+.subckt area_diode_451 A451 C451 VSS
+D1 A451 C451 diode_pd2nw_06v0 A=1600P P=160U
+D2 A451 C451 diode_pd2nw_06v0 A=1600P P=160U
+D3 A451 C451 diode_pd2nw_06v0 A=1600P P=160U
+D4 A451 C451 diode_pd2nw_06v0 A=1600P P=160U
+D5 A451 C451 diode_pd2nw_06v0 A=1600P P=160U
+.ends area_diode_451
