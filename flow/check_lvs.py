@@ -62,6 +62,13 @@ def verify(report):
         != json.loads((MACRO / "route.json").read_text())["placed_components"]
     ):
         raise ValueError("Supply coverage differs from the recorded VDD/VSS check")
+    anchored = [
+        m
+        for m in report.get("mismatches") or []
+        if m["category"] == "topology.top_level_pins_anchored"
+    ]
+    if len(anchored) != 1 or anchored[0]["details"]["pin_count"] != 112:
+        raise ValueError("LVS did not anchor the 112 named top-level pins")
 
 
 def fault_controls(directory):
