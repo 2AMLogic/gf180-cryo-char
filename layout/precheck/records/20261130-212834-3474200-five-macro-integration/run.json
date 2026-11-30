@@ -1,0 +1,24 @@
+{
+ "kind": "repo-script",
+ "repo": "2AMLogic/gf180-cryo-char",
+ "commit": "3474200b5edd006f5c831b15f7705e967176e565",
+ "script": "layout/jobs/precheck.sh",
+ "shard": "s00",
+ "exit_code": 1,
+ "requirements_exit_code": 0,
+ "started_at": "2026-11-29T02:21:28Z",
+ "wall_seconds": 3462,
+ "instance_type": "m7i.4xlarge",
+ "image_id": "ami-08688417b66e0c74d",
+ "retry_count": 0,
+ "input_sha256": {
+  "source_tarball": "e77a8f1862349b1229989cc814c26112ac38d5cba3677d67f3e38ea09a679c93",
+  "runner": "6649ba4d3bec681d36e9a98304171ef99f1f097772dbac54bb91949b50ca5565"
+ },
+ "outputs": {
+  "found": [
+   "precheck/out"
+  ],
+  "missing": []
+ }
+}

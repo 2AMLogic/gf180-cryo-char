@@ -17,6 +17,11 @@ The tarball is ``git archive`` of a committed HEAD plus the upstream trees at
 their pinned commits (``layout/vendor/``) and, for a precheck, the GDS under
 test (``layout/precheck/in/``). Scratch never enters git: it all lives under
 ``layout/_work/``.
+
+A group may be submitted from one checkout and collected and recorded from
+another (issue #92): the submit record ``record`` reads is then rebuilt from
+the collected shard's own ``run.json``, ``status.json`` and job summary, with
+the pins read from the pin file as committed at the commit the job ran.
 """
 
 from __future__ import annotations
@@ -510,8 +515,74 @@ def _die_prechecked_by(record: dict) -> None:
 _POINT_DIE = {"build": _die_from_build, "precheck": _die_prechecked_by}
 
 
-def staged_group(group: str, stage: str):
-    staged = load_json(RUNS_DIR / f"{group}.submit.json")
+def pins_at(commit: str) -> dict:
+    """The validated pin file as committed at ``commit``, read from git."""
+    with tempfile.TemporaryDirectory() as tmp:
+        layout_dir = Path(tmp)
+        (layout_dir / toolchain_pin.PINS_FILENAME).write_text(
+            git("show", f"{commit}:layout/{toolchain_pin.PINS_FILENAME}")
+        )
+        return toolchain_pin.load(layout_dir)
+
+
+def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
+    """A group's submit record, rebuilt from what its collected shard says
+    about itself: for a group submitted from another checkout, whose
+    ``<group>.submit.json`` never existed here.
+
+    ``collect`` on an existing group id brings back ``run.json`` (the commit
+    and source tarball the job ran), ``status.json`` (how it was launched)
+    and the job's own summary (the GDS it prechecked). The pins are read
+    from the pin file as committed at that commit, as ``submit`` read them
+    from HEAD. Nothing is re-staged: the record describes the job that ran,
+    not the tree on this host.
+    """
+    run = load_json(shard / "run.json", {}) or {}
+    status = load_json(shard / "status.json", {}) or {}
+    commit = run.get("commit")
+    tarball = (run.get("input_sha256") or {}).get("source_tarball")
+    if not commit or not tarball:
+        raise DriverError(
+            f"{shard / 'run.json'} names neither the commit nor the source "
+            f"tarball the job ran: nothing to recover a submit record for "
+            f"group {group} from"
+        )
+    staged = {
+        "stage": stage,
+        "group": group,
+        "commit": commit,
+        "capacity": "on-demand" if status.get("lifecycle") == "on-demand" else "spot",
+        "tarball_sha256": tarball,
+        "pins": pins_at(commit),
+        "recovered_from": {
+            "shard": shard.name,
+            "job_id": status.get("job_id"),
+            "started_at": status.get("started_at"),
+        },
+    }
+    if stage == "precheck":
+        job = load_json(shard / "files" / STAGES[stage]["output"] / "precheck.json")
+        if job:
+            staged["input"] = {
+                "label": Path(job["input"]["name"]).stem,
+                "sha256": job["input"]["sha256"],
+                "bytes": job["input"]["bytes"],
+            }
+    return staged
+
+
+def staged_group(group: str, stage: str, shard: Path | None = None) -> dict:
+    path = RUNS_DIR / f"{group}.submit.json"
+    staged = load_json(path)
+    if not staged and shard is not None:
+        staged = recovered_submit_record(group, stage, shard)
+        RUNS_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(staged, indent=2, sort_keys=True) + "\n")
+        say(
+            f"recovered {path.name} from {shard.name}: group {group} was "
+            "submitted from another checkout"
+        )
+        return staged
     if not staged or staged.get("group") != group or staged.get("stage") != stage:
         raise DriverError(
             f"no {stage} submit record for group {group} under {RUNS_DIR}"
@@ -526,7 +597,7 @@ def cmd_record(args: argparse.Namespace) -> int:
     spec = STAGES[stage]
     shard = Path(args.shard).resolve()
     group = args.group or shard.parent.name
-    staged = staged_group(group, stage)
+    staged = staged_group(group, stage, shard)
     result = shard_result(shard)
     out = shard / "files" / spec["output"]
 
