@@ -23,6 +23,7 @@ IMAGE = "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733
 LAYERS = {"Metal4": 46, "Via4": 41, "Metal5": 81}
 RAILS = ("VDD", "VSS")
 MIM_LEF_SHA = "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0"
+CORE_AREA = ("442.4", "442.96", "3489.92", "4676.56")
 
 
 def sha(path):
@@ -87,6 +88,7 @@ def ports(path, layout):
 
 def probe(path, layout, pins):
     meshes = {n: db.Region() for n in LAYERS}
+    counts = {rail: {n: 0 for n in LAYERS} for rail in RAILS}
     port_seeds, instances = {}, {}
     with path.open() as f:
         if next(f).split() != ["UNITS", "2000"]:
@@ -100,15 +102,17 @@ def probe(path, layout, pins):
                 instances[name] = box
             elif kind in RAILS and name in meshes:
                 meshes[name].insert(box)
+                counts[kind][name] += 1
                 if name == "Metal5" and box.width() > 3_000_000:
                     port_seeds[kind] = box.center()
             else:
                 raise ValueError(f"Unexpected mesh geometry {kind}/{name}")
     if set(instances) != {"cryo_char_ctrl", *(f"mim_{code}_kelvin" for code in range(452, 456))}:
         raise ValueError("The five expected macro outlines are required")
-    for name, box in instances.items():
-        if name.startswith("mim") and any(not (db.Region(box) & mesh).is_empty() for mesh in meshes.values()):
-            raise ValueError(f"Mesh touches the outline of {name}")
+    touching = [name for name, box in instances.items() if name.startswith("mim")
+                and any(not (db.Region(box) & mesh).is_empty() for mesh in meshes.values())]
+    if touching:
+        raise ValueError(f"Mesh touches the outline of {touching[0]}")
     box = instances["cryo_char_ctrl"]
     move = db.ICplxTrans(2, 0, False, db.Vector(box.left, box.bottom))
     top = layout.top_cell()
@@ -141,7 +145,8 @@ def probe(path, layout, pins):
         if len(set(ids)) != 1:
             raise ValueError(f"Disconnected pair of {rail} controller stripes")
         reached[rail] = next((r for r, ident in supplies.items() if ident == ids[0]), None)
-    return reached
+    return reached, {"macro_bboxes_dbu": {n: [b.left, b.bottom, b.right, b.top] for n, b in instances.items()},
+                     "mim_outlines_clear": not touching}, counts
 
 
 def main():
@@ -173,25 +178,30 @@ def main():
             if (work / "ctrl.lef").read_bytes() != (ROUTE / "cryo_char_ctrl.lef").read_bytes():
                 raise ValueError(f"The {mode} PDK produced a different macro abstract")
             libs[mode] = {f: sha(work / f) for f in ("tech.lef", "cells.lef", "ctrl.lef")}
-        cases = {}
+        cases, placements, shapes = {}, {}, {}
         for hook in (False, True):
             name = "connected" if hook else "without_macro_grid"
             script = ("set tech_lef tech.lef\nset macro_lef mim.lef\nset controller_lef ctrl.lef\n"
                       "set verilog floorplan.v\nset geometry shapes.txt\n"
-                      "set core_area {442.4 442.96 3489.92 4676.56}\n"
+                      "set core_area {" + " ".join(CORE_AREA) + "}\n"
                       f"set hook {int(hook)}\n" + (HERE / "floorplan.tcl").read_text())
             log = run_openroad(work, name, script, negative=not hook)
             if "NAMED_CONTROLLER_TERMINALS 114" not in log:
                 raise ValueError("OpenROAD did not verify all named controller terminals")
-            reached = probe(work / "shapes.txt", layout, pins)
+            reached, placements[name], shapes[name] = probe(work / "shapes.txt", layout, pins)
             if any(reached[r] != (r if hook else None) for r in RAILS):
                 raise ValueError(f"Unexpected physical supply connection: {reached}")
             cases[name] = reached
+        if placements["connected"] != placements["without_macro_grid"]:
+            raise ValueError("The two floorplan cases place the macros differently")
         report = {"gds_sha256": sha(gds), "def_sha256": sha(work / "ctrl.def"),
                   "kelvin_lef_sha256": sha(args.mim_lef), "openroad_image": IMAGE,
                   "open_pdks": PDK, "libraries": libs, "named_terminals": len(pins),
                   "signal_pin_rectangles": sum(len(v[1]) for k, v in pins.items() if k not in RAILS),
-                  "controller_supply_rectangles": sum(len(pins[r][1]) for r in RAILS), "supply_connections": cases}
+                  "controller_supply_rectangles": sum(len(pins[r][1]) for r in RAILS), "supply_connections": cases,
+                  "inputs_sha256": {"floorplan_tcl": sha(HERE / "floorplan.tcl"), "floorplan_v": sha(HERE / "floorplan.v")},
+                  "core_dbu": [round(float(v) * 2000) for v in CORE_AREA], **placements["connected"],
+                  "upper_supply_shapes": shapes}
     args.output.write_text(json.dumps(report, indent=2) + "\n")
 
 
