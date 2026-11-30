@@ -1,0 +1,69 @@
+{
+  "frame_sha256": "eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc",
+  "routed_sha256": "53c20239d5c4955c2e4f8a7a0d9fb53dd99be33a89b73ea0b3234810777f3d20",
+  "gds_sha256": "84109514f98d9ad4564c1822713bde360eeca9822f1555c5666f9526644f1411",
+  "bbox": "(0,0;3932000,5122000)",
+  "frame_instances": 1140,
+  "shuttle_marks": [
+    "gf180mcu_ws_ip__logo",
+    "gf180mcu_ws_ip__marker",
+    "gf180mcu_ws_ip__project_id",
+    "gf180mcu_ws_ip__qrcode_id",
+    "gf180mcu_ws_ip__shuttle_id",
+    "sealring"
+  ],
+  "devices": {
+    "cryo_char_ctrl": 1,
+    "mim_452_kelvin": 1,
+    "mim_453_kelvin": 1,
+    "mim_454_kelvin": 1,
+    "mim_455_kelvin": 1,
+    "gf180mcu_fd_sc_mcu7t5v0__filltie": 47,
+    "gf180mcu_fd_sc_mcu7t5v0__tiel": 255,
+    "gf180mcu_fd_sc_mcu7t5v0__tieh": 2
+  },
+  "routing": {
+    "Metal4": {
+      "shapes": 23825,
+      "area_nm2": 1935587055100
+    },
+    "Metal5": {
+      "shapes": 23618,
+      "area_nm2": 1841304390400
+    },
+    "Via4": {
+      "shapes": 374728,
+      "area_nm2": 25311603200
+    },
+    "Metal1": {
+      "shapes": 445,
+      "area_nm2": 1344754800
+    },
+    "Metal2": {
+      "shapes": 2411,
+      "area_nm2": 27086192200
+    },
+    "Via1": {
+      "shapes": 351,
+      "area_nm2": 23727600
+    },
+    "Metal3": {
+      "shapes": 1316,
+      "area_nm2": 10732502000
+    },
+    "Via2": {
+      "shapes": 1106,
+      "area_nm2": 74765600
+    },
+    "Via3": {
+      "shapes": 534,
+      "area_nm2": 36098400
+    }
+  },
+  "via_cuts": {
+    "Via4": 374728,
+    "Via1": 351,
+    "Via2": 1106,
+    "Via3": 534
+  }
+}
