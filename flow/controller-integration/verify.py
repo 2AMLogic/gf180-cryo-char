@@ -24,6 +24,7 @@ LAYERS = {"Metal4": 46, "Via4": 41, "Metal5": 81}
 RAILS = ("VDD", "VSS")
 MIM_LEF_SHA = "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0"
 CORE_AREA = ("442.4", "442.96", "3489.92", "4676.56")
+DBU_PER_UM = 2000
 
 
 def sha(path):
@@ -91,7 +92,7 @@ def probe(path, layout, pins):
     counts = {rail: {n: 0 for n in LAYERS} for rail in RAILS}
     port_seeds, instances = {}, {}
     with path.open() as f:
-        if next(f).split() != ["UNITS", "2000"]:
+        if next(f).split() != ["UNITS", str(DBU_PER_UM)]:
             raise ValueError("Unexpected floorplan database unit")
         for line in f:
             kind, name, *coords = line.split()
@@ -200,7 +201,7 @@ def main():
                   "signal_pin_rectangles": sum(len(v[1]) for k, v in pins.items() if k not in RAILS),
                   "controller_supply_rectangles": sum(len(pins[r][1]) for r in RAILS), "supply_connections": cases,
                   "inputs_sha256": {"floorplan_tcl": sha(HERE / "floorplan.tcl"), "floorplan_v": sha(HERE / "floorplan.v")},
-                  "core_dbu": [round(float(v) * 2000) for v in CORE_AREA], **placements["connected"],
+                  "core_dbu": [round(float(v) * DBU_PER_UM) for v in CORE_AREA], **placements["connected"],
                   "upper_supply_shapes": shapes}
     args.output.write_text(json.dumps(report, indent=2) + "\n")
 
