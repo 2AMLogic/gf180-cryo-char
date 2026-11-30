@@ -15,6 +15,7 @@ the Spot batch fleet and bring the evidence back.
 | `build/records/`, `precheck/records/` | Evidence records, append-only. |
 | `die.json` | The die `main` holds: its GDS by sha256 and the records behind it. |
 | `artifacts.json` | Every GDS this repo has stored, by sha256. |
+| `selection/` | The analog selection bus interface (#90): `bus-interface.json` names every force/sense pin by selection address and fixes the bus layer, pitch and track order. Derived from `spec/`, replayed in CI; `probe.py` checks a selection-path netlist against it. |
 | `_work/` | Scratch, never committed: staged tarballs and collected job outputs. |
 
 ## Run a job
