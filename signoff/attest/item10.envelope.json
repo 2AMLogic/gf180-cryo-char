@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 32/32 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 33/33 attestation checks passed (klt signoff --attest)",
   "source": "signoff/attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 32,
-    "passed_count": 32,
+    "check_count": 33,
+    "passed_count": 33,
     "checks": [
       {
         "check": "present",
         "role": "hygiene",
         "path": ".github/workflows/evidence.yml",
         "passed": true,
-        "content_hash": "sha256:930c46ff7975a993c0f91248bf092ff9af0080ea631c4bce387fb3eafc462159"
+        "content_hash": "sha256:eb6ad654e0114090e23b82e340720b1ab24e148dad1d5b4394594fd86fc1290e"
       },
       {
         "check": "present",
@@ -38,7 +38,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:63344d9c93fb5e52ff6fb6b159b1560992c5af594349e9fe2736b5e8766dd7f5"
+        "content_hash": "sha256:f78984cd33ba24a712de984e6ca5ccff4ef8e5f784799c55364d8eb0969c6bd5"
       },
       {
         "check": "present",
@@ -46,6 +46,13 @@
         "path": "package.json",
         "passed": true,
         "content_hash": "sha256:c42ac51c128a1ccebd15fd104f13cb3a8c550eb77b6f374bf2bfd7e51fe5baa0"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "signoff/iverilog-pin.txt",
+        "passed": true,
+        "content_hash": "sha256:91fd8527b4603dbb1b2ed8ace5ebe33c79081c22de3496408132181199271273"
       },
       {
         "check": "present",
@@ -259,7 +266,7 @@
         "path": "signoff/attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:45e5ed5b111ba1ca0678bd7e65c2f2e0e841902eabe33a889deda200c130c704"
+      "content_hash": "sha256:3b2585c895f9c5a71bd4baee2fcd3db4e2fcb8e11e65e382b57740dcf12495c5"
     }
   }
 }

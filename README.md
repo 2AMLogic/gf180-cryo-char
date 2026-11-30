@@ -67,7 +67,7 @@ python -m pip install -r signoff/klt-pin.txt -r verification/requirements.txt -r
 npm run check:ci
 ```
 
-Install Python 3.12, npm, Icarus Verilog (including vvp) and ngspice.
+Install Python 3.12, npm, Icarus Verilog 12.0 (the `12.0-3` package named in `signoff/iverilog-pin.txt`, including vvp) and ngspice.
 The [analog cold-start instructions](sim/readout/README.md) give the supported
 ngspice version and the offline PDK option. The harness tests generate pass, fail, and incomplete
 records in a temporary directory, then load any committed testbench manifests.
