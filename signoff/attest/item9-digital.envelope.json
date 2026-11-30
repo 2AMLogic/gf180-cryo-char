@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 13/13 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 14/14 attestation checks passed (klt signoff --attest)",
   "source": "signoff/attest/item9-digital.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 13,
-    "passed_count": 13,
+    "check_count": 14,
+    "passed_count": 14,
     "checks": [
       {
         "check": "present",
         "role": "testbench",
         "path": "rtl/README.md",
         "passed": true,
-        "content_hash": "sha256:2cdad716280ba7ecb769f9321a891212d131e4a8eba1e18c3846b4a220a74aff"
+        "content_hash": "sha256:81bb239d3f4b79292990737b2e11dd149bf854fe28254fc0e0695c101ff3e1e7"
       },
       {
         "check": "present",
@@ -39,6 +39,13 @@
         "path": "rtl/selector.v",
         "passed": true,
         "content_hash": "sha256:b98199e2981aaa8cb5d082b6f56d2fec167243c10fd5a8ef14514a245d86b775"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "signoff/iverilog-pin.txt",
+        "passed": true,
+        "content_hash": "sha256:91fd8527b4603dbb1b2ed8ace5ebe33c79081c22de3496408132181199271273"
       },
       {
         "check": "present",
@@ -114,7 +121,7 @@
         "passed": true,
         "value": {
           "cocotb": "2.0.1",
-          "iverilog": "13.0 (local RTL replay)",
+          "iverilog": "12.0-3",
           "klayout-tools": "0.9.2"
         }
       }
@@ -130,7 +137,7 @@
         "path": "signoff/attest/item9-digital.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:a22768108a3b06651506e59b57ffbd4ed5f2fdd5caee0290fe82060672e762f8"
+      "content_hash": "sha256:e85b5b347ee37bc3715f05822f330e23adb7ba9b9de91e3abb48f25851482999"
     }
   }
 }

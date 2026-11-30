@@ -4,7 +4,7 @@
 
 A DUT switch receives the intersection of `bank_enable[addr >> 4]` and `member_enable[addr & 15]`. These one-hot outputs and the decoded ring identity are registered. The primary and replica branches occupy separate banks. RO_EN gates only the selected ring. Bits 0–3 of `ring_enable` correspond to codes 482, 483, 484 and 487. Bits 4–7 are their replica placements. Set a bit in the synthesis parameter `CUT_PATHS` to disconnect its ten-bit address at freeze. Codes 510 and 511 select the primary open and short references.
 
-The bit-level testbench reads [the structure map](../spec/structure-map.md) and checks the switch pins for all 1,024 addresses. It repeats the run with every path cut and with each of the ten address bits used as the cut mask. Those ten masks distinguish every address from every other one, including the two calibration references. It also pulses reset and deselect with the clock stopped and changes requests during the blank cycle. On a clean checkout install Python 3.12, Icarus Verilog (including `vvp`) and the pinned Python packages, then run from the repository root:
+The bit-level testbench reads [the structure map](../spec/structure-map.md) and checks the switch pins for all 1,024 addresses. It repeats the run with every path cut and with each of the ten address bits used as the cut mask. Those ten masks distinguish every address from every other one, including the two calibration references. It also pulses reset and deselect with the clock stopped and changes requests during the blank cycle. On a clean checkout install Python 3.12, Icarus Verilog 12.0 (including `vvp`) and the pinned Python packages, then run from the repository root:
 
 ```sh
 python3 -m venv .venv
@@ -13,7 +13,7 @@ python -m pip install -r verification/requirements.txt
 python -m unittest discover -s verification -p test_selector.py
 ```
 
-The Icarus RTL bench requires no PDK files. The integration target is GF180MCU-D, open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. The switch devices, pad wiring, extracted timing and leakage require their own integration evidence.
+The simulator version lives in [signoff/iverilog-pin.txt](../signoff/iverilog-pin.txt) as the Debian package the evidence workflow installs on Ubuntu 26.04 (`sudo apt-get install iverilog=$(cat signoff/iverilog-pin.txt)`). The Icarus RTL bench requires no PDK files. The integration target is GF180MCU-D, open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. The switch devices, pad wiring, extracted timing and leakage require their own integration evidence.
 
 ## Ring readout and synthesis
 
@@ -21,7 +21,7 @@ The digital top is `cryo_char_ctrl`. The eight `ro_clk` inputs correspond to the
 
 Each specimen has its own 10-bit counter. The first two rising edges after enabling synchronize the release of its local reset. The first rising edge of RO_OUT follows the 514th input rising edge, and successive rising edges are 1,024 input periods apart. Allow startup to settle before opening a frequency measurement window. Deasserting RO_EN, MEAS_EN or RST_N silences the output with both the oscillator and selection clocks stopped. A new selection starts with a fresh count.
 
-Install Icarus with `vvp` and the Python pins, then run from the repo root.
+Install Icarus Verilog 12.0 with `vvp` and the Python pins, then run from the repo root.
 
 ```sh
 python -m pip install -r signoff/klt-pin.txt -r rtl/synth-pin.txt
