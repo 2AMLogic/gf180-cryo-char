@@ -35,13 +35,13 @@ The isolated error is also capacitive: 1.00–1.38 fF, about one twelfth of the 
 
 [selection-readout.md](../../spec/selection-readout.md) sets the 0.100 µA allowance as one tenth of an assumed 1 µA supply signal and names no VRO operating window; decision 0001 does not either. With no basis to exclude 2.6 V or 3.6 V from the intended window, this record treats them as in-window (Champion's note on #62). The switched receiver therefore exceeds the budget inside the intended window.
 
-[Decision 0002](../../spec/0002-oscillator-vro-window.md), `Status: proposed`, puts the choice to the operator: qualify the oscillator supply-current budget at 1.4 V and 1.8 V only, or commission a high-supply isolation redesign. No spec row or bound is changed by this record, and relaxing 0.100 µA is not proposed.
+[Decision 0002](../../spec/0002-oscillator-vro-window.md) offered two rows: V2A, qualify the oscillator supply-current budget at 1.4 V and 1.8 V only, and V2B, commission a high-supply isolation redesign. The operator ruled on 2026-11-30 (#64): V2A is ratified and V2B is struck and not commissioned. The qualified VRO operating window for the oscillator supply-current budget is therefore VRO = 1.4 V and 1.8 V at the recorded corners. The 2.6 V and 3.6 V readings above stay exceeded allocations and are routed to #2 below. No spec row or bound is changed by this record, and relaxing 0.100 µA is not proposed.
 
 The failing structure codes route to **#2**, as `selection-readout.md` requires ("Record every exceeded allocation by code, condition and sign"; "record the failing terminal, bias and structure code in #2"): 482 and its replica (foundry 7-track), 483, 484 and their replicas (foundry 9-track), and 487 and its replica (OSU 12-track), each at VRO = 2.6 V and 3.6 V, FF, −40 °C, controller 3.6 V, terminal VRO, positive added current.
 
 ## Controls
 
-`verification/test_ring_layout.py` still asserts that the #27 residual exceeds 0.100 µA at 1.4 V. #28 did not change that control and neither does this record: it describes the direct-connected shifter, which still fails. `verification/test_ro_isolation.py` re-derives this table from the two CSVs and checks it against `vro-window.csv`, the pass/fail pattern, the capacitance bounds, the step sensitivity and the unchanged budget row.
+`verification/test_ring_layout.py` still asserts that the #27 residual exceeds 0.100 µA at 1.4 V. #28 did not change that control and neither does this record: it describes the direct-connected shifter, which still fails. `verification/test_ro_isolation.py` re-derives this table from the two CSVs and checks it against `vro-window.csv`, the pass/fail pattern, the capacitance bounds, the step sensitivity, the unchanged budget row and the ratified status of decision 0002 with its struck V2B row.
 
 ## Replay
 

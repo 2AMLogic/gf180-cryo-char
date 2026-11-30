@@ -121,8 +121,30 @@ class ReadoutIsolation(unittest.TestCase):
                 residual, fast[(port, "1.4")]["residual_ua"], delta=0.003
             )
         decision = (ROOT / "spec/0002-oscillator-vro-window.md").read_text()
-        self.assertIn("Status: proposed", decision)
-        self.assertNotIn("Status: RATIFIED", decision)
+        self.assertIn("Status: RATIFIED", decision)
+        self.assertNotIn("Status: proposed", decision)
+        v1, v2a, v2b = [
+            line for line in decision.splitlines() if line.startswith(("| V", "| ~~V"))
+        ]
+        for row in (v1, v2a):
+            self.assertNotIn("~~", row)
+        self.assertIn(
+            "qualified only at the measured points VRO = 1.4 V and 1.8 V", v2a
+        )
+        self.assertIn("V2B. High-supply isolation", v2b)
+        for cell in v2b.strip("|").split("|"):
+            self.assertIn("~~", cell.strip())
+        self.assertIn("not commissioned", v2b)
+        index = (ROOT / "spec/README.md").read_text()
+        entry = next(
+            line
+            for line in index.splitlines()
+            if "0002-oscillator-vro-window.md" in line
+        )
+        self.assertNotIn("proposed", entry)
+        self.assertNotIn(
+            "puts the choice to the operator", (CELL / "vro-window.md").read_text()
+        )
         self.assertIn(
             WINDOW.BUDGET_ROW, (ROOT / "spec/selection-readout.md").read_text()
         )
