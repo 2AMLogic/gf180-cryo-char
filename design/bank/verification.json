@@ -68,25 +68,62 @@
   },
   "bbox_nm": "(-27450,-3000;173870,400860)",
   "cut_control": {
-    "cut": 487,
-    "lvs": {
-      "nets": {
-        "layout": 1062,
-        "reference": 1062,
-        "matched": 1062
+    "partial": {
+      "cut": [
+        487
+      ],
+      "status": "built",
+      "cut_reasons": {
+        "487": "freeze cut control, port=3"
       },
-      "devices": {
-        "layout": 2100,
-        "reference": 2100,
-        "matched": 2100
+      "lvs": {
+        "nets": {
+          "layout": 1062,
+          "reference": 1062,
+          "matched": 1062
+        },
+        "devices": {
+          "layout": 2100,
+          "reference": 2100,
+          "matched": 2100
+        },
+        "pins": {
+          "layout": 19,
+          "reference": 19,
+          "matched": 19
+        }
       },
-      "pins": {
-        "layout": 19,
-        "reference": 19,
-        "matched": 19
-      }
+      "pins": 19
     },
-    "pins": 19
+    "full_code": {
+      "cut": [
+        487,
+        999
+      ],
+      "status": "cut",
+      "cut_reasons": {
+        "487": "freeze cut control, port=3",
+        "999": "freeze cut control, port=7"
+      },
+      "lvs": {
+        "nets": {
+          "layout": 911,
+          "reference": 911,
+          "matched": 911
+        },
+        "devices": {
+          "layout": 1800,
+          "reference": 1800,
+          "matched": 1800
+        },
+        "pins": {
+          "layout": 17,
+          "reference": 17,
+          "matched": 17
+        }
+      },
+      "pins": 17
+    }
   },
   "placement": {
     "origin_um": [
