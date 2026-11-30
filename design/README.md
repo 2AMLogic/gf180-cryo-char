@@ -4,6 +4,10 @@ The [ring-oscillator level shifter](ro-crossing/README.md) includes the transist
 
 The [three oscillator layouts](rings/README.md) provide the 143-stage cores for the eight physical ring specimens, with full native DRC, transistor LVS and extracted receiver measurements.
 
+The [oscillator bank](bank/README.md) places the eight ring specimens with their level shifters in the two placement groups of the structure map, names its terminals by selection code, and records transistor LVS, both DRC decks, the per-code table and its placement as a placeable macro.
+
 The [oscillator readout switch](ro-isolation/README.md) compares physical read and current-measurement modes with the bare cores and records the VRO points that exceed the current allowance.
 
-The [area diodes](diodes/README.md) provide the four built specimens of map codes 445–451 and their force/sense bank, with byte-replayable generation, native DRC, LVS against the map rows and the tie wiring of each diode class.
+The [precision-resistor bank](resistors/README.md) places the eight Kelvin poly resistors of codes 456–463, two replicas each, in one placeable macro with native DRC, map-row LVS and a deck-independent probe of the four-wire wiring.
+
+The [area diodes](diodes/README.md) provide the four built specimens of map codes 445–451 and their placeable bank with socket and LEF abstract, drawn against the selection bus interface, with byte-replayable generation, native DRC, LVS against the map rows and the tie wiring of each diode class.

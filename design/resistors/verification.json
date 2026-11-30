@@ -1,0 +1,745 @@
+{
+  "gds_sha256": "49241067ca2606d6d1f58308fe82d925d550033abe09f023ee5ed5890956258d",
+  "reference_sha256": "f6a7df28762567db82c4095c42eaf0b348e35b5caff307bf63024e59473a43e2",
+  "socket_sha256": "9a5d035b91c68caeaafc9534e9f0d657051da4df5d46d8a39d6a12aec07d5e32",
+  "lef_sha256": "51a380e3b2cd428f15db09d006e4a30ca2b4e9ddca6b1a72827bd92bd98e40e7",
+  "fill_sha256": "aedffbeaabdd9616928fd33e7d171920b87559d04d089d170a909c13842bda49",
+  "outline_nm": [
+    0,
+    0,
+    156000,
+    85000
+  ],
+  "area_um2": 13260.0,
+  "replicas": [
+    0,
+    1
+  ],
+  "cells": {
+    "456": {
+      "device": "ppolyf_u",
+      "l_um": 20.45,
+      "w_um": 0.8,
+      "density": {
+        "COMP": 52.23,
+        "Poly2": 54.48,
+        "Metal1": 57.4,
+        "Metal2": 60.43,
+        "Metal3": 93.59,
+        "Metal4": 93.59,
+        "Metal5": 93.59
+      },
+      "native": {
+        "status": "clean",
+        "violations": 0,
+        "checked_categories": 763,
+        "deck": {
+          "name": "gf180mcu.drc",
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "released": false,
+          "options": {
+            "variant": "D",
+            "decks": "all",
+            "threads": "1"
+          },
+          "tree": {
+            "file_count": 6,
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "release": null
+          }
+        }
+      },
+      "curated": {
+        "status": "clean",
+        "rules": 35
+      }
+    },
+    "457": {
+      "device": "ppolyf_u",
+      "l_um": 20.45,
+      "w_um": 6.18,
+      "density": {
+        "COMP": 48.91,
+        "Poly2": 54.7,
+        "Metal1": 59.62,
+        "Metal2": 57.85,
+        "Metal3": 91.25,
+        "Metal4": 91.25,
+        "Metal5": 91.25
+      },
+      "native": {
+        "status": "clean",
+        "violations": 0,
+        "checked_categories": 763,
+        "deck": {
+          "name": "gf180mcu.drc",
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "released": false,
+          "options": {
+            "variant": "D",
+            "decks": "all",
+            "threads": "1"
+          },
+          "tree": {
+            "file_count": 6,
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "release": null
+          }
+        }
+      },
+      "curated": {
+        "status": "clean",
+        "rules": 35
+      }
+    },
+    "458": {
+      "device": "ppolyf_u",
+      "l_um": 0.8,
+      "w_um": 0.8,
+      "density": {
+        "COMP": 52.23,
+        "Poly2": 53.92,
+        "Metal1": 57.4,
+        "Metal2": 58.86,
+        "Metal3": 93.59,
+        "Metal4": 93.59,
+        "Metal5": 93.59
+      },
+      "native": {
+        "status": "clean",
+        "violations": 0,
+        "checked_categories": 763,
+        "deck": {
+          "name": "gf180mcu.drc",
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "released": false,
+          "options": {
+            "variant": "D",
+            "decks": "all",
+            "threads": "1"
+          },
+          "tree": {
+            "file_count": 6,
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "release": null
+          }
+        }
+      },
+      "curated": {
+        "status": "clean",
+        "rules": 35
+      }
+    },
+    "459": {
+      "device": "ppolyf_u",
+      "l_um": 0.8,
+      "w_um": 6.18,
+      "density": {
+        "COMP": 48.91,
+        "Poly2": 51.02,
+        "Metal1": 59.62,
+        "Metal2": 55.73,
+        "Metal3": 91.25,
+        "Metal4": 91.25,
+        "Metal5": 91.25
+      },
+      "native": {
+        "status": "clean",
+        "violations": 0,
+        "checked_categories": 763,
+        "deck": {
+          "name": "gf180mcu.drc",
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "released": false,
+          "options": {
+            "variant": "D",
+            "decks": "all",
+            "threads": "1"
+          },
+          "tree": {
+            "file_count": 6,
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "release": null
+          }
+        }
+      },
+      "curated": {
+        "status": "clean",
+        "rules": 35
+      }
+    },
+    "460": {
+      "device": "ppolyf_u_1k",
+      "l_um": 20.65,
+      "w_um": 1.0,
+      "density": {
+        "COMP": 51.28,
+        "Poly2": 53.69,
+        "Metal1": 59.12,
+        "Metal2": 61.23,
+        "Metal3": 93.49,
+        "Metal4": 93.49,
+        "Metal5": 93.49
+      },
+      "native": {
+        "status": "clean",
+        "violations": 0,
+        "checked_categories": 763,
+        "deck": {
+          "name": "gf180mcu.drc",
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "released": false,
+          "options": {
+            "variant": "D",
+            "decks": "all",
+            "threads": "1"
+          },
+          "tree": {
+            "file_count": 6,
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "release": null
+          }
+        }
+      },
+      "curated": {
+        "status": "clean",
+        "rules": 36
+      }
+    },
+    "461": {
+      "device": "ppolyf_u_1k",
+      "l_um": 20.65,
+      "w_um": 6.38,
+      "density": {
+        "COMP": 47.95,
+        "Poly2": 53.89,
+        "Metal1": 57.82,
+        "Metal2": 56.47,
+        "Metal3": 91.04,
+        "Metal4": 91.04,
+        "Metal5": 91.04
+      },
+      "native": {
+        "status": "clean",
+        "violations": 0,
+        "checked_categories": 763,
+        "deck": {
+          "name": "gf180mcu.drc",
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "released": false,
+          "options": {
+            "variant": "D",
+            "decks": "all",
+            "threads": "1"
+          },
+          "tree": {
+            "file_count": 6,
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "release": null
+          }
+        }
+      },
+      "curated": {
+        "status": "clean",
+        "rules": 36
+      }
+    },
+    "462": {
+      "device": "ppolyf_u_1k",
+      "l_um": 1.0,
+      "w_um": 1.0,
+      "density": {
+        "COMP": 52.06,
+        "Poly2": 53.77,
+        "Metal1": 59.12,
+        "Metal2": 59.67,
+        "Metal3": 93.49,
+        "Metal4": 93.49,
+        "Metal5": 93.49
+      },
+      "native": {
+        "status": "clean",
+        "violations": 0,
+        "checked_categories": 763,
+        "deck": {
+          "name": "gf180mcu.drc",
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "released": false,
+          "options": {
+            "variant": "D",
+            "decks": "all",
+            "threads": "1"
+          },
+          "tree": {
+            "file_count": 6,
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "release": null
+          }
+        }
+      },
+      "curated": {
+        "status": "clean",
+        "rules": 36
+      }
+    },
+    "463": {
+      "device": "ppolyf_u_1k",
+      "l_um": 1.0,
+      "w_um": 6.38,
+      "density": {
+        "COMP": 48.79,
+        "Poly2": 50.94,
+        "Metal1": 57.82,
+        "Metal2": 54.79,
+        "Metal3": 91.04,
+        "Metal4": 91.04,
+        "Metal5": 91.04
+      },
+      "native": {
+        "status": "clean",
+        "violations": 0,
+        "checked_categories": 763,
+        "deck": {
+          "name": "gf180mcu.drc",
+          "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "released": false,
+          "options": {
+            "variant": "D",
+            "decks": "all",
+            "threads": "1"
+          },
+          "tree": {
+            "file_count": 6,
+            "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+            "release": null
+          }
+        }
+      },
+      "curated": {
+        "status": "clean",
+        "rules": 36
+      }
+    }
+  },
+  "bank": {
+    "native": {
+      "status": "clean",
+      "violations": 0,
+      "checked_categories": 763,
+      "deck": {
+        "name": "gf180mcu.drc",
+        "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+        "released": false,
+        "options": {
+          "variant": "D",
+          "decks": "all",
+          "threads": "1"
+        },
+        "tree": {
+          "file_count": 6,
+          "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+          "release": null
+        }
+      }
+    },
+    "curated": {
+      "status": "clean",
+      "rules": 36
+    },
+    "lvs": {
+      "nets": {
+        "layout": 33,
+        "reference": 33,
+        "matched": 33
+      },
+      "devices": {
+        "layout": 16,
+        "reference": 16,
+        "matched": 16
+      },
+      "pins": {
+        "layout": 33,
+        "reference": 33,
+        "matched": 33
+      }
+    },
+    "sab_cut_lvs": {
+      "nets": {
+        "layout": 31,
+        "reference": 33,
+        "matched": 28
+      },
+      "devices": {
+        "layout": 14,
+        "reference": 16,
+        "matched": 14
+      },
+      "pins": {
+        "layout": 31,
+        "reference": 33,
+        "matched": 35
+      }
+    },
+    "kelvin": {
+      "metal_components": 65,
+      "head_pairs": 32
+    },
+    "kelvin_controls": {
+      "force_sense_strap": {
+        "metal_components": 64,
+        "head_components": 33,
+        "merged_metal_nets": [
+          [
+            "d456_0_F1",
+            "d456_0_S1"
+          ]
+        ],
+        "lvs": "match"
+      },
+      "cross_end_bridge": {
+        "metal_components": 64,
+        "head_components": 32,
+        "merged_metal_nets": [
+          [
+            "d456_0_F2",
+            "d456_0_S1"
+          ]
+        ],
+        "lvs": "mismatch"
+      }
+    },
+    "abstract_pins": 65
+  },
+  "pins_nm": [
+    [
+      "d456_0_F1",
+      30700,
+      84700
+    ],
+    [
+      "d456_0_S1",
+      31400,
+      84700
+    ],
+    [
+      "d456_0_F2",
+      30700,
+      300
+    ],
+    [
+      "d456_0_S2",
+      31400,
+      300
+    ],
+    [
+      "d457_0_F1",
+      33900,
+      84700
+    ],
+    [
+      "d457_0_S1",
+      34600,
+      84700
+    ],
+    [
+      "d457_0_F2",
+      33900,
+      300
+    ],
+    [
+      "d457_0_S2",
+      34600,
+      300
+    ],
+    [
+      "d458_0_F1",
+      42480,
+      84700
+    ],
+    [
+      "d458_0_S1",
+      43180,
+      84700
+    ],
+    [
+      "d458_0_F2",
+      42480,
+      300
+    ],
+    [
+      "d458_0_S2",
+      43180,
+      300
+    ],
+    [
+      "d459_0_F1",
+      45680,
+      84700
+    ],
+    [
+      "d459_0_S1",
+      46380,
+      84700
+    ],
+    [
+      "d459_0_F2",
+      45680,
+      300
+    ],
+    [
+      "d459_0_S2",
+      46380,
+      300
+    ],
+    [
+      "d460_0_F1",
+      54260,
+      84700
+    ],
+    [
+      "d460_0_S1",
+      54960,
+      84700
+    ],
+    [
+      "d460_0_F2",
+      54260,
+      300
+    ],
+    [
+      "d460_0_S2",
+      54960,
+      300
+    ],
+    [
+      "d461_0_F1",
+      57660,
+      84700
+    ],
+    [
+      "d461_0_S1",
+      58360,
+      84700
+    ],
+    [
+      "d461_0_F2",
+      57660,
+      300
+    ],
+    [
+      "d461_0_S2",
+      58360,
+      300
+    ],
+    [
+      "d462_0_F1",
+      66440,
+      84700
+    ],
+    [
+      "d462_0_S1",
+      67140,
+      84700
+    ],
+    [
+      "d462_0_F2",
+      66440,
+      300
+    ],
+    [
+      "d462_0_S2",
+      67140,
+      300
+    ],
+    [
+      "d463_0_F1",
+      69840,
+      84700
+    ],
+    [
+      "d463_0_S1",
+      70540,
+      84700
+    ],
+    [
+      "d463_0_F2",
+      69840,
+      300
+    ],
+    [
+      "d463_0_S2",
+      70540,
+      300
+    ],
+    [
+      "d456_1_F1",
+      78620,
+      84700
+    ],
+    [
+      "d456_1_S1",
+      79320,
+      84700
+    ],
+    [
+      "d456_1_F2",
+      78620,
+      300
+    ],
+    [
+      "d456_1_S2",
+      79320,
+      300
+    ],
+    [
+      "d457_1_F1",
+      81820,
+      84700
+    ],
+    [
+      "d457_1_S1",
+      82520,
+      84700
+    ],
+    [
+      "d457_1_F2",
+      81820,
+      300
+    ],
+    [
+      "d457_1_S2",
+      82520,
+      300
+    ],
+    [
+      "d458_1_F1",
+      90400,
+      84700
+    ],
+    [
+      "d458_1_S1",
+      91100,
+      84700
+    ],
+    [
+      "d458_1_F2",
+      90400,
+      300
+    ],
+    [
+      "d458_1_S2",
+      91100,
+      300
+    ],
+    [
+      "d459_1_F1",
+      93600,
+      84700
+    ],
+    [
+      "d459_1_S1",
+      94300,
+      84700
+    ],
+    [
+      "d459_1_F2",
+      93600,
+      300
+    ],
+    [
+      "d459_1_S2",
+      94300,
+      300
+    ],
+    [
+      "d460_1_F1",
+      102180,
+      84700
+    ],
+    [
+      "d460_1_S1",
+      102880,
+      84700
+    ],
+    [
+      "d460_1_F2",
+      102180,
+      300
+    ],
+    [
+      "d460_1_S2",
+      102880,
+      300
+    ],
+    [
+      "d461_1_F1",
+      105580,
+      84700
+    ],
+    [
+      "d461_1_S1",
+      106280,
+      84700
+    ],
+    [
+      "d461_1_F2",
+      105580,
+      300
+    ],
+    [
+      "d461_1_S2",
+      106280,
+      300
+    ],
+    [
+      "d462_1_F1",
+      114360,
+      84700
+    ],
+    [
+      "d462_1_S1",
+      115060,
+      84700
+    ],
+    [
+      "d462_1_F2",
+      114360,
+      300
+    ],
+    [
+      "d462_1_S2",
+      115060,
+      300
+    ],
+    [
+      "d463_1_F1",
+      117760,
+      84700
+    ],
+    [
+      "d463_1_S1",
+      118460,
+      84700
+    ],
+    [
+      "d463_1_F2",
+      117760,
+      300
+    ],
+    [
+      "d463_1_S2",
+      118460,
+      300
+    ],
+    [
+      "vss",
+      300,
+      42500
+    ],
+    [
+      "vss",
+      155700,
+      42500
+    ]
+  ]
+}
