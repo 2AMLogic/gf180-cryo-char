@@ -19,7 +19,7 @@ The bank assembles the eight ring specimens of the [structure map](../../spec/st
 | 492 | sky130osu18TIs | — | Dropped — no GF180D library with this track height and speed/threshold class. |
 | 493 | sky130osu18Tms | — | Dropped — no GF180D library with this track height and speed/threshold class. |
 
-The generator derives this table from the map rows into [ro_bank.codes.json](ro_bank.codes.json) and writes every row as a comment of the [reference netlist](ro_bank.spice). Dropped codes stay reserved: they have no instance, pin or terminal. `generate.py --cut <address>` removes one specimen and its two pins and records the cut under its code while the code stays reserved. The record's cut control builds with 487 cut and matches 1,062 nets, 2,100 devices and 19 terminals with replica 999 still present.
+The generator derives this table from the map rows into [ro_bank.codes.json](ro_bank.codes.json) and writes every row as a comment of the [reference netlist](ro_bank.spice). Dropped codes stay reserved: they have no instance, pin or terminal. `generate.py --cut <address>=<reason>` removes one specimen and its two pins and records the address with its reason under its code. A code with one address cut keeps `"status": "built"`, since its replica still has an instance, pin and terminal; a code cut at both addresses is recorded as `"status": "cut"` with both addresses under `"cut"` and a `"cut_reasons"` entry for each, and stays reserved like a dropped code. The uncut table carries no `"cut_reasons"`. A cut set that would empty a placement group, `ro_bank_r1` or `ro_bank_r2`, is refused, because the straps join both groups' rails. The record's cut controls build with 487 cut and match 1,062 nets, 2,100 devices and 19 terminals with replica 999 still present, then with 487 and 999 cut and match 911 nets, 1,800 devices and 17 terminals with code 487 recorded as cut.
 
 ## Terminals
 
@@ -57,11 +57,11 @@ The outline is **201.32 × 403.86 µm, 0.0813 mm²**, two 98.81 µm groups with 
 Use the gf180mcuD variant of open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` and the pinned KLT 0.9.2 with the KLayout 0.30.14 Python binding. Run from this directory.
 
 ```sh
-uv run --script generate.py --pdk "$PDK_ROOT/gf180mcuD" [--fill-script /path/to/fill_partitions.py]
+uv run --script generate.py --pdk "$PDK_ROOT/gf180mcuD" [--fill-script /path/to/fill_partitions.py] [--cut <address>=<reason>]...
 uv run --script verify.py --pdk "$PDK_ROOT/gf180mcuD"
 ```
 
-The generator checks the digests of the three committed cores, the shifter and the shared GF180 fill script against their records before reading them. `verify.py` regenerates into scratch and compares the GDS, netlist, LEF, socket, fill report and code table byte for byte, then repeats the transistor comparison, the severed-receiver control, the cut control, the extraction and both DRC decks. Add `--record` to replace the views and the record.
+The generator checks the digests of the three committed cores, the shifter and the shared GF180 fill script against their records before reading them. `--cut` takes one built address and the reason it is left unbuilt; everything after the first `=` is the reason, so a reason may contain `=`. An address without a reason, a blank reason, an address that is not a built specimen, the same address twice, or a cut set that empties `ro_bank_r1` or `ro_bank_r2` is refused before anything is read. `verify.py` regenerates into scratch and compares the GDS, netlist, LEF, socket, fill report and code table byte for byte, then repeats the transistor comparison, the severed-receiver control, both cut controls, the extraction and both DRC decks. Add `--record` to replace the views and the record.
 
 ## Not done here
 

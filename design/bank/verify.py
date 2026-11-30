@@ -45,6 +45,7 @@ TRIAL_DBU_UM = 2000
 ANALOG_Y_UM = 3000.0
 PLACEMENT_UM = (1600.0, 2200.0)
 FAULT_CUTS = {"ro_bank_r1": (7130, 373960)}
+CUT_REASONS = {487: "freeze cut control, port=3", 999: "freeze cut control, port=7"}
 
 
 def request(gds, ref, pins):
@@ -182,25 +183,42 @@ def physical(pdk, categories, scratch, inherited):
     }
 
 
-def cut_control(pdk, scratch, fill):
-    """A cut specimen leaves its code reserved, its pins absent and the rest matched."""
-    out = scratch / "cut"
-    subprocess.run(
-        [sys.executable, str(HERE / "generate.py"), "--pdk", str(pdk), "--out", str(out),
-         "--fill-script", str(fill), "--cut", "487"], check=True, stdout=subprocess.DEVNULL,
-    )
-    counts = lvs(out / f"{TOP}.gds", out / f"{TOP}.spice")
+def cut_bank(pdk, out, fill, reasons):
+    """Build the bank with each address in reasons cut; return LVS counts, terminals and table."""
+    command = [sys.executable, str(HERE / "generate.py"), "--pdk", str(pdk), "--out", str(out),
+               "--fill-script", str(fill)]
+    for address, reason in sorted(reasons.items()):
+        command += ["--cut", f"{address}={reason}"]
+    subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
     pins = terminals(out / f"{TOP}.spice")
-    expected = {"nets": 1062, "devices": 2100, "pins": 19}
-    if {k: counts[k]["matched"] for k in expected} != expected:
-        raise ValueError(f"Cut bank: unexpected LVS size: {counts}")
-    missing = {"en_487", "ro_clk_487"}
-    if missing & set(pins) or not {"en_999", "ro_clk_999"} <= set(pins):
-        raise ValueError("The cut specimen kept a pin or lost its replica's pin")
-    table = json.loads((out / f"{TOP}.codes.json").read_text())
-    if table["487"]["cut"] != [487] or table["487"]["addresses"] != [487, 999]:
-        raise ValueError("The cut code was not recorded as reserved")
-    return {"cut": 487, "lvs": counts, "pins": len(pins)}
+    counts = lvs(out / f"{TOP}.gds", out / f"{TOP}.spice")
+    return counts, pins, json.loads((out / f"{TOP}.codes.json").read_text())
+
+
+def cut_control(pdk, scratch, fill):
+    """A cut specimen leaves its code reserved and its pins absent; a code cut at both
+    addresses is recorded as cut, with the reason for each address."""
+    full_pins = set(terminals(HERE / f"{TOP}.spice"))
+    result = {}
+    for name, reasons, status, expected, absent in (
+        ("partial", {487: CUT_REASONS[487]}, "built", {"nets": 1062, "devices": 2100, "pins": 19},
+         {"en_487", "ro_clk_487"}),
+        ("full_code", CUT_REASONS, "cut", {"nets": 911, "devices": 1800, "pins": 17},
+         {"en_487", "ro_clk_487", "en_999", "ro_clk_999"}),
+    ):
+        counts, pins, table = cut_bank(pdk, scratch / f"cut_{name}", fill, reasons)
+        if {k: counts[k]["matched"] for k in expected} != expected:
+            raise ValueError(f"{name} cut bank: unexpected LVS size: {counts}")
+        if set(pins) != full_pins - absent:
+            raise ValueError(f"{name} cut bank: a cut specimen kept a pin or lost a replica's")
+        entry = table["487"]
+        if (entry["status"] != status or entry["cut"] != sorted(reasons)
+                or entry["addresses"] != [487, 999]
+                or entry["cut_reasons"] != {str(a): r for a, r in reasons.items()}):
+            raise ValueError(f"{name} cut bank: code 487 was not recorded as {status}")
+        result[name] = {"cut": sorted(reasons), "status": status,
+                        "cut_reasons": entry["cut_reasons"], "lvs": counts, "pins": len(pins)}
+    return result
 
 
 def placement(socket, codes):

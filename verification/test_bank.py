@@ -1,13 +1,20 @@
+import contextlib
 import hashlib
+import importlib.util
+import io
 import json
 from pathlib import Path
 import re
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 BANK = ROOT / "design/bank"
 REPLICA = 512
 BUILT = {482: "7t", 483: "9t", 484: "9t", 487: "12t"}
+CUT_REASONS = {"487": "freeze cut control, port=3", "999": "freeze cut control, port=7"}
+GROUPS = {"ro_bank_r1": {482, 483, 484, 487}, "ro_bank_r2": {994, 995, 996, 999}}
 
 
 def digest(path):
@@ -21,6 +28,99 @@ def map_rows():
         if len(cells) == 7 and cells[0].isdigit() and 482 <= int(cells[0]) <= 493:
             rows[int(cells[0])] = cells[6]
     return rows
+
+
+GENERATOR_SPEC = importlib.util.spec_from_file_location("bank_generate", BANK / "generate.py")
+GENERATOR = importlib.util.module_from_spec(GENERATOR_SPEC)
+GENERATOR_SPEC.loader.exec_module(GENERATOR)
+
+
+class CutRecording(unittest.TestCase):
+    """The cut table stays self-describing without a PDK: codes(), parsing and the group guard."""
+
+    def codes(self, cut):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            GENERATOR.codes(dest, map_rows(), sorted(BUILT.items()), cut)
+            return json.loads((dest / "ro_bank.codes.json").read_text())
+
+    def test_uncut_table_is_the_committed_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            GENERATOR.codes(dest, map_rows(), sorted(BUILT.items()), {})
+            self.assertEqual((dest / "ro_bank.codes.json").read_bytes(),
+                             (BANK / "ro_bank.codes.json").read_bytes())
+
+    def test_code_cut_at_both_addresses_is_cut_with_each_reason(self):
+        table = self.codes({487: "port=3", 999: "port=7"})
+        self.assertEqual(table["487"], {
+            "status": "cut", "family": "12t", "addresses": [487, 999], "cut": [487, 999],
+            "cut_reasons": {"487": "port=3", "999": "port=7"},
+        })
+        for code in ("482", "483", "484"):
+            self.assertEqual(table[code]["status"], "built")
+            self.assertNotIn("cut_reasons", table[code])
+
+    def test_code_cut_at_one_address_stays_built(self):
+        table = self.codes({487: "port=3"})
+        self.assertEqual(table["487"], {
+            "status": "built", "family": "12t", "addresses": [487, 999], "cut": [487],
+            "cut_reasons": {"487": "port=3"},
+        })
+        table = self.codes({999: "port=7"})
+        self.assertEqual(table["487"]["cut"], [999])
+        self.assertEqual(table["487"]["cut_reasons"], {"999": "port=7"})
+        self.assertEqual(table["487"]["status"], "built")
+
+    def test_cut_parsing_splits_on_the_first_equals_and_strips(self):
+        built = sorted(BUILT.items())
+        self.assertEqual(GENERATOR.parse_cut(["487=port=3", "999= port 7 "], built),
+                         {487: "port=3", 999: "port 7"})
+        for value in ("487", "487=", "487=   ", "=port", "four=port", "485=port", "998=port",
+                      "-1=port", "487.0=port"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                GENERATOR.parse_cut([value], built)
+        with self.assertRaisesRegex(ValueError, "twice"):
+            GENERATOR.parse_cut(["487=port", "487=again"], built)
+
+    def test_emptying_a_placement_group_is_rejected(self):
+        built = sorted(BUILT.items())
+        GENERATOR.check_groups(built, {482: "a", 483: "b", 484: "c"})
+        for name, group in GROUPS.items():
+            with self.subTest(group=name), self.assertRaisesRegex(ValueError, name):
+                GENERATOR.check_groups(built, {address: "why" for address in group})
+        everything = {address: "why" for address in set().union(*GROUPS.values())}
+        with self.assertRaisesRegex(ValueError, "ro_bank_r1"):
+            GENERATOR.check_groups(built, everything)
+
+    def test_assemble_guards_the_group_itself(self):
+        cores, shifter = GENERATOR.inputs()
+        for name, group in GROUPS.items():
+            with self.subTest(group=name), self.assertRaisesRegex(ValueError, name):
+                GENERATOR.assemble(GENERATOR.db.Layout(), cores, shifter, sorted(BUILT.items()),
+                                   {address: "why" for address in group})
+
+    def test_a_family_with_no_placed_specimen_leaves_no_orphan_cells(self):
+        cores, shifter = GENERATOR.inputs()
+        layout = GENERATOR.db.Layout()
+        names, members = GENERATOR.assemble(layout, cores, shifter, sorted(BUILT.items()),
+                                            {487: "why", 999: "why"})
+        self.assertEqual([cell.name for cell in layout.top_cells()], ["ro_bank"])
+        self.assertIsNone(layout.cell("ro_12t_read"))
+        self.assertEqual(len(names), 17)
+        self.assertTrue({"en_999", "ro_clk_487"}.isdisjoint(names))
+        self.assertEqual([code for code, _ in members["ro_bank_r2"]], [994, 995, 996, None])
+
+    def test_main_validates_the_cut_set_before_reading_the_inputs(self):
+        cuts = [item for address in GROUPS["ro_bank_r1"] for item in ("--cut", f"{address}=why")]
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as stack:
+            argv = ["generate.py", "--pdk", f"{tmp}/no-pdk", "--out", f"{tmp}/out", *cuts]
+            stack.enter_context(mock.patch("sys.argv", argv))
+            stack.enter_context(mock.patch.object(GENERATOR, "inputs",
+                                                  side_effect=AssertionError("inputs() reached")))
+            stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            with self.assertRaisesRegex(ValueError, "ro_bank_r1"):
+                GENERATOR.main()
 
 
 class OscillatorBank(unittest.TestCase):
@@ -48,9 +148,18 @@ class OscillatorBank(unittest.TestCase):
         self.assertEqual(record["curated"]["status"], "violations")
         self.assertEqual(record["body_connections"],
                          {"nfet_vss": 1208, "pfet_vro": 1176, "pfet_vprog": 16})
-        self.assertEqual(record["cut_control"]["cut"], 487)
-        self.assertEqual(record["cut_control"]["pins"], 19)
-        self.assertEqual(set(record["cut_control"]["lvs"]["nets"].values()), {1062})
+        partial, full = record["cut_control"]["partial"], record["cut_control"]["full_code"]
+        self.assertEqual(partial["cut"], [487])
+        self.assertEqual(partial["status"], "built")
+        self.assertEqual(partial["cut_reasons"], {"487": CUT_REASONS["487"]})
+        self.assertEqual(partial["pins"], 19)
+        self.assertEqual(set(partial["lvs"]["nets"].values()), {1062})
+        self.assertEqual(full["cut"], [487, 999])
+        self.assertEqual(full["status"], "cut")
+        self.assertEqual(full["cut_reasons"], CUT_REASONS)
+        self.assertEqual(full["pins"], 17)
+        for kind, count in (("nets", 911), ("devices", 1800), ("pins", 17)):
+            self.assertEqual(set(full["lvs"][kind].values()), {count}, kind)
         fill = json.loads((BANK / "ro_bank.fill.json").read_text())
         self.assertTrue(fill["all_pass"])
         left, bottom, right, top = (int(v) for v in re.findall(r"-?\d+", record["bbox_nm"]))
@@ -66,6 +175,7 @@ class OscillatorBank(unittest.TestCase):
                 self.assertEqual(entry["family"], BUILT[code])
                 self.assertEqual(entry["addresses"], [code, code + REPLICA])
                 self.assertEqual(entry["cut"], [])
+                self.assertNotIn("cut_reasons", entry)
             else:
                 self.assertEqual(entry["status"], "dropped")
                 self.assertEqual(entry["reason"], column)
