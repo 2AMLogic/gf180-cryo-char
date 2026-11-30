@@ -19,6 +19,10 @@ PIN_FILE = Path(__file__).with_name("ring_inputs.json")
 RING_LAYOUT = Path(__file__).resolve().parents[2] / "design/rings"
 
 
+class PdkSourceError(ValueError):
+    pass
+
+
 def cell_path(lib):
     return Path("libs.ref") / lib / "spice" / (lib + ".spice")
 
@@ -197,7 +201,9 @@ def simulate(args, pdk, receiver_lines=None, crossing=None):
     sim = os.environ.get("NGSPICE", "ngspice")
     pins = json.loads(PIN_FILE.read_text())[args.pdk_source]
     if cell_path(FAMILIES[args.family][0]).as_posix() not in pins:
-        raise ValueError(f"{args.pdk_source} does not supply the {args.family} library")
+        raise PdkSourceError(
+            f"{args.pdk_source} does not supply the {args.family} library"
+        )
     for name, expected in pins.items():
         if hashlib.sha256((pdk / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Unexpected GF180 source {name}")
@@ -262,7 +268,10 @@ def main():
     )
     args = parser.parse_args()
     pdk = args.pdk.resolve()
-    results = simulate(args, pdk)
+    try:
+        results = simulate(args, pdk)
+    except PdkSourceError as error:
+        parser.error(str(error))
     if args.extracted_ring:
         results["ring_view"] = "extracted"
     results.update(

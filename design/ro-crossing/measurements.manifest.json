@@ -7,7 +7,7 @@
   "source_commit": "5ff12fe481ca9c52c653896f298aea3241184c51",
   "sha256": {
     "sim/readout/routed_ring.py": "be5cd65509e7d6b08c8acba835d3f59a3fd585c0f44dfe11645428606bf35759",
-    "sim/readout/ring_clock.py": "22f115253a95d40a74238b6be30b295413edaeaff6ac9386428854319acaf379",
+    "sim/readout/ring_clock.py": "f78078c0c1ac6cd6883e628943bb980228176ca60b9676842d193b528925dace",
     "sim/readout/ring_inputs.json": "d88f2a51fb97bd3f7ff68fecf20d8e6a8e90c0ddaa043e0b8a9c278a9b099dc6",
     "flow/readout/cryo_char_ctrl.def": "06bf00d536604d33a068aedb250b7124fb112ae35dbda5cb3c81818adade105a",
     "flow/readout/cryo_char_ctrl.spef": "58227c5fa6af4823f4f6d44ac9f28857da8b911774a29990c830ab51ea8b9ba1",
@@ -17,5 +17,13 @@
     "design/ro-crossing/efuse_ls.pex.spice": "1c38888b2f0ba5479c0042ed244dc8f97886dc59c9b72d36713dd37f32a89230",
     "design/ro-crossing/measurements.csv": "061de44424966382930bf09b1aa3fa48a181c2fab42d5a7585d8a5b7f0821d24",
     "design/ro-crossing/unloaded.csv": "2d70154dd64717fc74452ad012afb4c2091b0d5e04eb6da2309d641f952f20f6"
-  }
+  },
+  "superseded_sources": [
+    {
+      "path": "sim/readout/ring_clock.py",
+      "from_sha256": "22f115253a95d40a74238b6be30b295413edaeaff6ac9386428854319acaf379",
+      "to_sha256": "f78078c0c1ac6cd6883e628943bb980228176ca60b9676842d193b528925dace",
+      "reason": "PR #67 (issue #61) changed only the unsupported --pdk-source error path of sim/readout/ring_clock.py (PdkSourceError, parser.error). The recorded measurements were produced by the earlier revision and were not re-run in full; the recorded hash moved from `from_sha256` to the current file. Evidence the measurements stand, by AST comparison against origin/main (no PDK or ngspice needed): of the top-level definitions in sim/readout/ring_clock.py only simulate, main and the new PdkSourceError differ; cell_path, crossings, deck, load_capacitance, mean_current_ua, measure and positive are AST-identical, and within simulate the only change is the exception type raised on the unsupported-source branch, which aborts the run. This record's own CSV (design/ro-crossing/measurements.csv) has no row that was replayed: the single-corner replay was taken from design/rings/measurements.csv:21, a different cell, and is not evidence for this one. Here ro-crossing/replay.py shells out to the ring_clock.py CLI, whose supported-source path is unchanged."
+    }
+  ]
 }
