@@ -1,0 +1,1665 @@
+{
+  "bank": {
+    "area_um2": 5589.702,
+    "bounding_box_nm": "(1200,1200;93000,62090)",
+    "drc": {
+      "curated": {
+        "rules": {
+          "nplus.enclosing.comp.1": 16,
+          "nplus.space.pcomp.1": 16,
+          "pplus.enclosing.comp.1": 16,
+          "pplus.space.ncomp.1": 16
+        },
+        "violations": 64
+      },
+      "density_rules": [
+        "DCF.1b",
+        "DCF.1d",
+        "M1.4",
+        "M2.4",
+        "M3.4",
+        "M4.4",
+        "M5.4",
+        "MT.3",
+        "PL.8"
+      ],
+      "executed_rules": {
+        "all": 767,
+        "all,-density": 758
+      },
+      "full_deck": {
+        "rules": {
+          "DCF.1b": 1,
+          "M1.4": 1,
+          "M2.4": 1,
+          "M3.4": 1,
+          "M4.4": 1,
+          "M5.4": 1,
+          "MT.3": 1,
+          "PL.8": 1
+        },
+        "status": "violations"
+      },
+      "native": {
+        "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+        "decks": "all,-density",
+        "klayout": "0.30.14",
+        "rule_categories": 763,
+        "status": "coverage_unknown",
+        "violations": 0
+      }
+    },
+    "lvs": {
+      "counts": {
+        "devices": {
+          "layout": 16,
+          "matched": 16,
+          "reference": 16
+        },
+        "nets": {
+          "layout": 64,
+          "matched": 64,
+          "reference": 64
+        },
+        "pins": {
+          "layout": 64,
+          "matched": 64,
+          "reference": 64
+        }
+      },
+      "deck_content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+      "status": "match"
+    },
+    "pins": {
+      "c401_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 22500,
+        "y_nm": 11810
+      },
+      "c401_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 13750,
+        "y_nm": 21300
+      },
+      "c401_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 12225,
+        "y_nm": 21300
+      },
+      "c401_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 3300,
+        "y_nm": 11810
+      },
+      "c402_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 45300,
+        "y_nm": 12100
+      },
+      "c402_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 36550,
+        "y_nm": 21300
+      },
+      "c402_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 35025,
+        "y_nm": 21300
+      },
+      "c402_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 26100,
+        "y_nm": 12100
+      },
+      "c403_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 68100,
+        "y_nm": 11810
+      },
+      "c403_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 58500,
+        "y_nm": 21300
+      },
+      "c403_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 57400,
+        "y_nm": 21300
+      },
+      "c403_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 48900,
+        "y_nm": 11810
+      },
+      "c404_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 90900,
+        "y_nm": 12100
+      },
+      "c404_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 81300,
+        "y_nm": 21300
+      },
+      "c404_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 80200,
+        "y_nm": 21300
+      },
+      "c404_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 71700,
+        "y_nm": 12100
+      },
+      "c405_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 16500,
+        "y_nm": 25810
+      },
+      "c405_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 13570,
+        "y_nm": 30500
+      },
+      "c405_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 12025,
+        "y_nm": 30500
+      },
+      "c405_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 9300,
+        "y_nm": 25810
+      },
+      "c406_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 39300,
+        "y_nm": 26090
+      },
+      "c406_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 36370,
+        "y_nm": 30490
+      },
+      "c406_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 34825,
+        "y_nm": 30490
+      },
+      "c406_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 32100,
+        "y_nm": 26090
+      },
+      "c407_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 62100,
+        "y_nm": 25810
+      },
+      "c407_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 58320,
+        "y_nm": 30500
+      },
+      "c407_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 57200,
+        "y_nm": 30500
+      },
+      "c407_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 54900,
+        "y_nm": 25810
+      },
+      "c408_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 84900,
+        "y_nm": 26090
+      },
+      "c408_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 81120,
+        "y_nm": 30490
+      },
+      "c408_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 80000,
+        "y_nm": 30490
+      },
+      "c408_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 77700,
+        "y_nm": 26090
+      },
+      "c409_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 22500,
+        "y_nm": 42650
+      },
+      "c409_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 14140,
+        "y_nm": 52100
+      },
+      "c409_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 12420,
+        "y_nm": 52100
+      },
+      "c409_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 3300,
+        "y_nm": 42650
+      },
+      "c410_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 45300,
+        "y_nm": 42900
+      },
+      "c410_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 36940,
+        "y_nm": 52100
+      },
+      "c410_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 35220,
+        "y_nm": 52100
+      },
+      "c410_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 26100,
+        "y_nm": 42900
+      },
+      "c411_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 68100,
+        "y_nm": 42650
+      },
+      "c411_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 59160,
+        "y_nm": 52100
+      },
+      "c411_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 57730,
+        "y_nm": 52100
+      },
+      "c411_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 48900,
+        "y_nm": 42650
+      },
+      "c412_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 90900,
+        "y_nm": 42900
+      },
+      "c412_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 81960,
+        "y_nm": 52100
+      },
+      "c412_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 80530,
+        "y_nm": 52100
+      },
+      "c412_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 71700,
+        "y_nm": 42900
+      },
+      "c413_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 16500,
+        "y_nm": 57140
+      },
+      "c413_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 13810,
+        "y_nm": 61790
+      },
+      "c413_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 12145,
+        "y_nm": 61790
+      },
+      "c413_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 9300,
+        "y_nm": 57140
+      },
+      "c414_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 39300,
+        "y_nm": 57390
+      },
+      "c414_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 36610,
+        "y_nm": 61790
+      },
+      "c414_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 34945,
+        "y_nm": 61790
+      },
+      "c414_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 32100,
+        "y_nm": 57390
+      },
+      "c415_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 62100,
+        "y_nm": 57140
+      },
+      "c415_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 58830,
+        "y_nm": 61790
+      },
+      "c415_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 57455,
+        "y_nm": 61790
+      },
+      "c415_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 54900,
+        "y_nm": 57140
+      },
+      "c416_b": {
+        "bus_pair": 4,
+        "layer": "42/10",
+        "x_nm": 84900,
+        "y_nm": 57390
+      },
+      "c416_d": {
+        "bus_pair": 1,
+        "layer": "42/10",
+        "x_nm": 81630,
+        "y_nm": 61790
+      },
+      "c416_g": {
+        "bus_pair": 2,
+        "layer": "42/10",
+        "x_nm": 80255,
+        "y_nm": 61790
+      },
+      "c416_s": {
+        "bus_pair": 3,
+        "layer": "42/10",
+        "x_nm": 77700,
+        "y_nm": 57390
+      },
+      "vdd": {
+        "layer": "36/10",
+        "x_nm": 1500,
+        "y_nm": 1500
+      },
+      "vss": {
+        "layer": "36/10",
+        "x_nm": 92700,
+        "y_nm": 53900
+      }
+    }
+  },
+  "cells": {
+    "401": {
+      "bounding_box_nm": "(-8600,-8600;11200,10000)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 1.13,
+      "extracted_w_um": 0.42,
+      "model": "nfet_03v3",
+      "pins": {
+        "b": [
+          10900,
+          210
+        ],
+        "d": [
+          2150,
+          9700
+        ],
+        "g": [
+          625,
+          9700
+        ],
+        "s": [
+          -8300,
+          210
+        ],
+        "vdd": [
+          1120,
+          -8300
+        ],
+        "vss": [
+          8640,
+          9700
+        ]
+      },
+      "placed_nm": [
+        11600,
+        11600
+      ],
+      "source_l_um": 1.0,
+      "source_w_um": 0.36,
+      "status": "built",
+      "target_l_um": 1.13,
+      "target_w_um": 0.42,
+      "terminals": {
+        "b": "c401_b",
+        "d": "c401_d",
+        "g": "c401_g",
+        "s": "c401_s"
+      },
+      "well_connections": {
+        "dnwell": [
+          "vdd"
+        ],
+        "guard_contacts": 104,
+        "lvpwell": [
+          "c401_b"
+        ]
+      },
+      "wells": {
+        "dnwell": "(-3550,-3260;5770,4050)",
+        "guard": "(-6630,-6340;8850,7130)",
+        "lvpwell": "(-1040,-750;3260,1540)",
+        "pickup": "(1120, -2080)"
+      }
+    },
+    "402": {
+      "bounding_box_nm": "(-8600,-8600;11200,10000)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 1.13,
+      "extracted_w_um": 1.0,
+      "model": "nfet_03v3",
+      "pins": {
+        "b": [
+          10900,
+          500
+        ],
+        "d": [
+          2150,
+          9700
+        ],
+        "g": [
+          625,
+          9700
+        ],
+        "s": [
+          -8300,
+          500
+        ],
+        "vdd": [
+          1120,
+          -8300
+        ],
+        "vss": [
+          8640,
+          9700
+        ]
+      },
+      "placed_nm": [
+        34400,
+        11600
+      ],
+      "source_l_um": 1.0,
+      "source_w_um": 1.0,
+      "status": "built",
+      "target_l_um": 1.13,
+      "target_w_um": 1.0,
+      "terminals": {
+        "b": "c402_b",
+        "d": "c402_d",
+        "g": "c402_g",
+        "s": "c402_s"
+      },
+      "well_connections": {
+        "dnwell": [
+          "vdd"
+        ],
+        "guard_contacts": 106,
+        "lvpwell": [
+          "c402_b"
+        ]
+      },
+      "wells": {
+        "dnwell": "(-3550,-3260;5770,4630)",
+        "guard": "(-6630,-6340;8850,7710)",
+        "lvpwell": "(-1040,-750;3260,2120)",
+        "pickup": "(1120, -2080)"
+      }
+    },
+    "403": {
+      "bounding_box_nm": "(-8600,-8600;11200,10000)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 0.28,
+      "extracted_w_um": 0.42,
+      "model": "nfet_03v3",
+      "pins": {
+        "b": [
+          10900,
+          210
+        ],
+        "d": [
+          1300,
+          9700
+        ],
+        "g": [
+          200,
+          9700
+        ],
+        "s": [
+          -8300,
+          210
+        ],
+        "vdd": [
+          680,
+          -8300
+        ],
+        "vss": [
+          7800,
+          9700
+        ]
+      },
+      "placed_nm": [
+        57200,
+        11600
+      ],
+      "source_l_um": 0.15,
+      "source_w_um": 0.36,
+      "status": "built",
+      "target_l_um": 0.28,
+      "target_w_um": 0.42,
+      "terminals": {
+        "b": "c403_b",
+        "d": "c403_d",
+        "g": "c403_g",
+        "s": "c403_s"
+      },
+      "well_connections": {
+        "dnwell": [
+          "vdd"
+        ],
+        "guard_contacts": 100,
+        "lvpwell": [
+          "c403_b"
+        ]
+      },
+      "wells": {
+        "dnwell": "(-3550,-3260;4920,4050)",
+        "guard": "(-6630,-6340;8000,7130)",
+        "lvpwell": "(-1040,-750;2410,1540)",
+        "pickup": "(680, -2080)"
+      }
+    },
+    "404": {
+      "bounding_box_nm": "(-8600,-8600;11200,10000)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 0.28,
+      "extracted_w_um": 1.0,
+      "model": "nfet_03v3",
+      "pins": {
+        "b": [
+          10900,
+          500
+        ],
+        "d": [
+          1300,
+          9700
+        ],
+        "g": [
+          200,
+          9700
+        ],
+        "s": [
+          -8300,
+          500
+        ],
+        "vdd": [
+          680,
+          -8300
+        ],
+        "vss": [
+          7800,
+          9700
+        ]
+      },
+      "placed_nm": [
+        80000,
+        11600
+      ],
+      "source_l_um": 0.15,
+      "source_w_um": 1.0,
+      "status": "built",
+      "target_l_um": 0.28,
+      "target_w_um": 1.0,
+      "terminals": {
+        "b": "c404_b",
+        "d": "c404_d",
+        "g": "c404_g",
+        "s": "c404_s"
+      },
+      "well_connections": {
+        "dnwell": [
+          "vdd"
+        ],
+        "guard_contacts": 102,
+        "lvpwell": [
+          "c404_b"
+        ]
+      },
+      "wells": {
+        "dnwell": "(-3550,-3260;4920,4630)",
+        "guard": "(-6630,-6340;8000,7710)",
+        "lvpwell": "(-1040,-750;2410,2120)",
+        "pickup": "(680, -2080)"
+      }
+    },
+    "405": {
+      "bounding_box_nm": "(-2400,-1000;5400,5200)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 1.13,
+      "extracted_w_um": 0.42,
+      "model": "pfet_03v3",
+      "pins": {
+        "b": [
+          5100,
+          210
+        ],
+        "d": [
+          2170,
+          4900
+        ],
+        "g": [
+          625,
+          4900
+        ],
+        "s": [
+          -2100,
+          210
+        ]
+      },
+      "placed_nm": [
+        11400,
+        25600
+      ],
+      "source_l_um": 1.0,
+      "source_w_um": 0.42,
+      "status": "built",
+      "target_l_um": 1.13,
+      "target_w_um": 0.42,
+      "terminals": {
+        "b": "c405_b",
+        "d": "c405_d",
+        "g": "c405_g",
+        "s": "c405_s"
+      },
+      "well_connections": null,
+      "wells": {
+        "nwell": "(-1330,-1000;3570,1800)"
+      }
+    },
+    "406": {
+      "bounding_box_nm": "(-2400,-990;5400,5200)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 1.13,
+      "extracted_w_um": 1.0,
+      "model": "pfet_03v3",
+      "pins": {
+        "b": [
+          5100,
+          500
+        ],
+        "d": [
+          2170,
+          4900
+        ],
+        "g": [
+          625,
+          4900
+        ],
+        "s": [
+          -2100,
+          500
+        ]
+      },
+      "placed_nm": [
+        34200,
+        25590
+      ],
+      "source_l_um": 1.0,
+      "source_w_um": 1.0,
+      "status": "built",
+      "target_l_um": 1.13,
+      "target_w_um": 1.0,
+      "terminals": {
+        "b": "c406_b",
+        "d": "c406_d",
+        "g": "c406_g",
+        "s": "c406_s"
+      },
+      "well_connections": null,
+      "wells": {
+        "nwell": "(-1320,-990;3560,2370)"
+      }
+    },
+    "407": {
+      "bounding_box_nm": "(-2400,-1000;5400,5200)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 0.28,
+      "extracted_w_um": 0.42,
+      "model": "pfet_03v3",
+      "pins": {
+        "b": [
+          5100,
+          210
+        ],
+        "d": [
+          1320,
+          4900
+        ],
+        "g": [
+          200,
+          4900
+        ],
+        "s": [
+          -2100,
+          210
+        ]
+      },
+      "placed_nm": [
+        57000,
+        25600
+      ],
+      "source_l_um": 0.15,
+      "source_w_um": 0.42,
+      "status": "built",
+      "target_l_um": 0.28,
+      "target_w_um": 0.42,
+      "terminals": {
+        "b": "c407_b",
+        "d": "c407_d",
+        "g": "c407_g",
+        "s": "c407_s"
+      },
+      "well_connections": null,
+      "wells": {
+        "nwell": "(-1330,-1000;2720,1800)"
+      }
+    },
+    "408": {
+      "bounding_box_nm": "(-2400,-990;5400,5200)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 0.28,
+      "extracted_w_um": 1.0,
+      "model": "pfet_03v3",
+      "pins": {
+        "b": [
+          5100,
+          500
+        ],
+        "d": [
+          1320,
+          4900
+        ],
+        "g": [
+          200,
+          4900
+        ],
+        "s": [
+          -2100,
+          500
+        ]
+      },
+      "placed_nm": [
+        79800,
+        25590
+      ],
+      "source_l_um": 0.15,
+      "source_w_um": 1.0,
+      "status": "built",
+      "target_l_um": 0.28,
+      "target_w_um": 1.0,
+      "terminals": {
+        "b": "c408_b",
+        "d": "c408_d",
+        "g": "c408_g",
+        "s": "c408_s"
+      },
+      "well_connections": null,
+      "wells": {
+        "nwell": "(-1320,-990;2710,2370)"
+      }
+    },
+    "409": {
+      "bounding_box_nm": "(-8600,-8600;11200,10000)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 1.28,
+      "extracted_w_um": 0.5,
+      "model": "nfet_06v0",
+      "pins": {
+        "b": [
+          10900,
+          250
+        ],
+        "d": [
+          2540,
+          9700
+        ],
+        "g": [
+          820,
+          9700
+        ],
+        "s": [
+          -8300,
+          250
+        ],
+        "vdd": [
+          1300,
+          -8300
+        ],
+        "vss": [
+          9040,
+          9700
+        ]
+      },
+      "placed_nm": [
+        11600,
+        42400
+      ],
+      "source_l_um": 1.0,
+      "source_w_um": 0.5,
+      "status": "built",
+      "target_l_um": 1.28,
+      "target_w_um": 0.5,
+      "terminals": {
+        "b": "c409_b",
+        "d": "c409_d",
+        "g": "c409_g",
+        "s": "c409_s"
+      },
+      "well_connections": {
+        "dnwell": [
+          "vdd"
+        ],
+        "guard_contacts": 104,
+        "lvpwell": [
+          "c409_b"
+        ]
+      },
+      "wells": {
+        "dnwell": "(-3550,-3260;6160,4130)",
+        "guard": "(-6630,-6340;9240,7210)",
+        "lvpwell": "(-1040,-750;3650,1620)",
+        "pickup": "(1300, -2080)"
+      }
+    },
+    "410": {
+      "bounding_box_nm": "(-8600,-8600;11200,10000)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 1.28,
+      "extracted_w_um": 1.0,
+      "model": "nfet_06v0",
+      "pins": {
+        "b": [
+          10900,
+          500
+        ],
+        "d": [
+          2540,
+          9700
+        ],
+        "g": [
+          820,
+          9700
+        ],
+        "s": [
+          -8300,
+          500
+        ],
+        "vdd": [
+          1300,
+          -8300
+        ],
+        "vss": [
+          9040,
+          9700
+        ]
+      },
+      "placed_nm": [
+        34400,
+        42400
+      ],
+      "source_l_um": 1.0,
+      "source_w_um": 1.0,
+      "status": "built",
+      "target_l_um": 1.28,
+      "target_w_um": 1.0,
+      "terminals": {
+        "b": "c410_b",
+        "d": "c410_d",
+        "g": "c410_g",
+        "s": "c410_s"
+      },
+      "well_connections": {
+        "dnwell": [
+          "vdd"
+        ],
+        "guard_contacts": 106,
+        "lvpwell": [
+          "c410_b"
+        ]
+      },
+      "wells": {
+        "dnwell": "(-3550,-3260;6160,4630)",
+        "guard": "(-6630,-6340;9240,7710)",
+        "lvpwell": "(-1040,-750;3650,2120)",
+        "pickup": "(1300, -2080)"
+      }
+    },
+    "411": {
+      "bounding_box_nm": "(-8600,-8600;11200,10000)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 0.7,
+      "extracted_w_um": 0.5,
+      "model": "nfet_06v0",
+      "pins": {
+        "b": [
+          10900,
+          250
+        ],
+        "d": [
+          1960,
+          9700
+        ],
+        "g": [
+          530,
+          9700
+        ],
+        "s": [
+          -8300,
+          250
+        ],
+        "vdd": [
+          1020,
+          -8300
+        ],
+        "vss": [
+          8460,
+          9700
+        ]
+      },
+      "placed_nm": [
+        57200,
+        42400
+      ],
+      "source_l_um": 0.42,
+      "source_w_um": 0.5,
+      "status": "built",
+      "target_l_um": 0.7,
+      "target_w_um": 0.5,
+      "terminals": {
+        "b": "c411_b",
+        "d": "c411_d",
+        "g": "c411_g",
+        "s": "c411_s"
+      },
+      "well_connections": {
+        "dnwell": [
+          "vdd"
+        ],
+        "guard_contacts": 102,
+        "lvpwell": [
+          "c411_b"
+        ]
+      },
+      "wells": {
+        "dnwell": "(-3550,-3260;5580,4130)",
+        "guard": "(-6630,-6340;8660,7210)",
+        "lvpwell": "(-1040,-750;3070,1620)",
+        "pickup": "(1020, -2080)"
+      }
+    },
+    "412": {
+      "bounding_box_nm": "(-8600,-8600;11200,10000)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 0.7,
+      "extracted_w_um": 1.0,
+      "model": "nfet_06v0",
+      "pins": {
+        "b": [
+          10900,
+          500
+        ],
+        "d": [
+          1960,
+          9700
+        ],
+        "g": [
+          530,
+          9700
+        ],
+        "s": [
+          -8300,
+          500
+        ],
+        "vdd": [
+          1020,
+          -8300
+        ],
+        "vss": [
+          8460,
+          9700
+        ]
+      },
+      "placed_nm": [
+        80000,
+        42400
+      ],
+      "source_l_um": 0.42,
+      "source_w_um": 1.0,
+      "status": "built",
+      "target_l_um": 0.7,
+      "target_w_um": 1.0,
+      "terminals": {
+        "b": "c412_b",
+        "d": "c412_d",
+        "g": "c412_g",
+        "s": "c412_s"
+      },
+      "well_connections": {
+        "dnwell": [
+          "vdd"
+        ],
+        "guard_contacts": 104,
+        "lvpwell": [
+          "c412_b"
+        ]
+      },
+      "wells": {
+        "dnwell": "(-3550,-3260;5580,4630)",
+        "guard": "(-6630,-6340;8660,7710)",
+        "lvpwell": "(-1040,-750;3070,2120)",
+        "pickup": "(1020, -2080)"
+      }
+    },
+    "413": {
+      "bounding_box_nm": "(-2400,-1490;5400,5200)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 1.13,
+      "extracted_w_um": 0.5,
+      "model": "pfet_06v0",
+      "pins": {
+        "b": [
+          5100,
+          250
+        ],
+        "d": [
+          2410,
+          4900
+        ],
+        "g": [
+          745,
+          4900
+        ],
+        "s": [
+          -2100,
+          250
+        ]
+      },
+      "placed_nm": [
+        11400,
+        56890
+      ],
+      "source_l_um": 1.0,
+      "source_w_um": 0.5,
+      "status": "built",
+      "target_l_um": 1.13,
+      "target_w_um": 0.5,
+      "terminals": {
+        "b": "c413_b",
+        "d": "c413_d",
+        "g": "c413_g",
+        "s": "c413_s"
+      },
+      "well_connections": null,
+      "wells": {
+        "nwell": "(-1320,-990;3800,1870)"
+      }
+    },
+    "414": {
+      "bounding_box_nm": "(-2400,-1490;5400,5200)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 1.13,
+      "extracted_w_um": 1.0,
+      "model": "pfet_06v0",
+      "pins": {
+        "b": [
+          5100,
+          500
+        ],
+        "d": [
+          2410,
+          4900
+        ],
+        "g": [
+          745,
+          4900
+        ],
+        "s": [
+          -2100,
+          500
+        ]
+      },
+      "placed_nm": [
+        34200,
+        56890
+      ],
+      "source_l_um": 1.0,
+      "source_w_um": 1.0,
+      "status": "built",
+      "target_l_um": 1.13,
+      "target_w_um": 1.0,
+      "terminals": {
+        "b": "c414_b",
+        "d": "c414_d",
+        "g": "c414_g",
+        "s": "c414_s"
+      },
+      "well_connections": null,
+      "wells": {
+        "nwell": "(-1320,-990;3800,2370)"
+      }
+    },
+    "415": {
+      "bounding_box_nm": "(-2400,-1490;5400,5200)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 0.55,
+      "extracted_w_um": 0.5,
+      "model": "pfet_06v0",
+      "pins": {
+        "b": [
+          5100,
+          250
+        ],
+        "d": [
+          1830,
+          4900
+        ],
+        "g": [
+          455,
+          4900
+        ],
+        "s": [
+          -2100,
+          250
+        ]
+      },
+      "placed_nm": [
+        57000,
+        56890
+      ],
+      "source_l_um": 0.42,
+      "source_w_um": 0.5,
+      "status": "built",
+      "target_l_um": 0.55,
+      "target_w_um": 0.5,
+      "terminals": {
+        "b": "c415_b",
+        "d": "c415_d",
+        "g": "c415_g",
+        "s": "c415_s"
+      },
+      "well_connections": null,
+      "wells": {
+        "nwell": "(-1320,-990;3220,1870)"
+      }
+    },
+    "416": {
+      "bounding_box_nm": "(-2400,-1490;5400,5200)",
+      "drc": {
+        "curated": {
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          },
+          "violations": 4
+        },
+        "native": {
+          "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+          "decks": "all,-density",
+          "klayout": "0.30.14",
+          "rule_categories": 763,
+          "status": "coverage_unknown",
+          "violations": 0
+        }
+      },
+      "extracted_l_um": 0.55,
+      "extracted_w_um": 1.0,
+      "model": "pfet_06v0",
+      "pins": {
+        "b": [
+          5100,
+          500
+        ],
+        "d": [
+          1830,
+          4900
+        ],
+        "g": [
+          455,
+          4900
+        ],
+        "s": [
+          -2100,
+          500
+        ]
+      },
+      "placed_nm": [
+        79800,
+        56890
+      ],
+      "source_l_um": 0.42,
+      "source_w_um": 1.0,
+      "status": "built",
+      "target_l_um": 0.55,
+      "target_w_um": 1.0,
+      "terminals": {
+        "b": "c416_b",
+        "d": "c416_d",
+        "g": "c416_g",
+        "s": "c416_s"
+      },
+      "well_connections": null,
+      "wells": {
+        "nwell": "(-1320,-990;3220,2370)"
+      }
+    }
+  },
+  "controls": {
+    "nfet_03v3": {
+      "nplus.enclosing.comp.1": 1,
+      "nplus.space.pcomp.1": 1,
+      "pplus.enclosing.comp.1": 1,
+      "pplus.space.ncomp.1": 1
+    },
+    "nfet_06v0": {
+      "nplus.enclosing.comp.1": 1,
+      "nplus.space.pcomp.1": 1,
+      "pplus.enclosing.comp.1": 1,
+      "pplus.space.ncomp.1": 1
+    },
+    "pfet_03v3": {
+      "nplus.enclosing.comp.1": 1,
+      "nplus.space.pcomp.1": 1,
+      "pplus.enclosing.comp.1": 1,
+      "pplus.space.ncomp.1": 1
+    },
+    "pfet_06v0": {
+      "nplus.enclosing.comp.1": 1,
+      "nplus.space.pcomp.1": 1,
+      "pplus.enclosing.comp.1": 1,
+      "pplus.space.ncomp.1": 1
+    }
+  },
+  "cut": {},
+  "klt": "klt 0.9.2",
+  "open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+  "sha256": {
+    "isofet_401.gds": "ed289ca6ee45e81fdcb90dfe686cc013a575f0dc7a52e3da0b6f67538afadda0",
+    "isofet_402.gds": "46f7555c52a20a1e81d56bfb998140c7d463b2fdff43edf71bb8ae38938ccdcd",
+    "isofet_403.gds": "1c25be8cef65ca0f97cc57ff3f5e6a79f83074ecb92b4dafff4eb7e57f7717d7",
+    "isofet_404.gds": "458c2ab57fbd8a2c23422777460a5a48d6e7270108fc788ea9949ff9774d11e6",
+    "isofet_405.gds": "f67187d2f4c6d093131d28f04b68c831f042ae6d33481abccf513b72b6fc2f84",
+    "isofet_406.gds": "e00520b832703bf539cfd546c9ff3777c368cebcc2fedf3f24fcde746a7030cd",
+    "isofet_407.gds": "60a1e878054deac5e14f6377a80f5de78e5e451625e3a9f3ac3225155368bd01",
+    "isofet_408.gds": "24d7683b31c4af827af12ecbdf374570b73b502f15db21564b5a9e4133b825b0",
+    "isofet_409.gds": "cda41bbbf3b6823123680be18e04427945fe01b260b6d4e1dd9a3ec519449306",
+    "isofet_410.gds": "ceb08b0c6b8704b1566d2131c3f9640e9263c9417fcf87dbf1ea1f8af46aaa78",
+    "isofet_411.gds": "7ae9c467790f51fe9c28e41e4a809d9e027597d9eef7cb79a747b154709372fe",
+    "isofet_412.gds": "c91bdff4137828442168a6ce9dd9aac9b8d90b8226f7043be2fb7dd05a0b99c7",
+    "isofet_413.gds": "acd935308ee7510841580dff6869d35cbac58f8f87210cfb6800760c4b7a7ac3",
+    "isofet_414.gds": "ce840514910e17c427b7cbf138d556897c3739dd3f99ce641a14b169cef99e89",
+    "isofet_415.gds": "17a4de2918074e6e8733b3326eb887e9ea8ff5b1d61c05bfa46d5790ec6ee91d",
+    "isofet_416.gds": "003233b5aee0f778d1f430fd37a3fcf11374e94d7e4f4150fbd5e7d9fa9d70f6",
+    "isofet_bank.gds": "9dd6a60d0977ce5fb66b4b44a23fcf4242f0f31f8784b6115561c6c5628037c8",
+    "isofet_bank.spice": "f09c5ad6edba8ee39f02298cbccbfea5555e35daa4171024e606e3b856d33d6c"
+  }
+}

@@ -1,0 +1,913 @@
+{
+ "schema_version": 3,
+ "engine": "klayout-runset",
+ "layout": "isofet_bank.gds",
+ "reference": "isofet_bank.spice",
+ "top": "isofet_bank",
+ "reference_top": "isofet_bank",
+ "deck_file": {
+  "path": null,
+  "scope": "external"
+ },
+ "deck_vars": {
+  "metal_top": "11K",
+  "mim_option": "B",
+  "metal_level": "5LM",
+  "poly_res": "1k",
+  "mim_cap": "2",
+  "lvs_sub": "vss",
+  "thr": "1",
+  "run_mode": "flat",
+  "top_lvl_pins": "true"
+ },
+ "options": {},
+ "hints_applied": null,
+ "status": "match",
+ "power_connectivity": {
+  "status": "unchecked",
+  "reason": "no subcircuit instance in the runset's extracted netlist declares a power/ground-named pin -- the extraction carries no instance-level power connectivity to check",
+  "power_pins": [],
+  "power_pins_derivation": null,
+  "instance_count": 0,
+  "expected_nets": null,
+  "unchecked_expected_pins": [],
+  "excluded_pins": [],
+  "findings": [],
+  "finding_count": 0
+ },
+ "body_verification": null,
+ "device_parameter_coverage": null,
+ "coverage": {
+  "schema_version": 1,
+  "known": true,
+  "checked": [
+   "NFET_03V3",
+   "NFET_06V0",
+   "PFET_03V3",
+   "PFET_06V0",
+   "nfet_03v3",
+   "nfet_06v0",
+   "pfet_03v3",
+   "pfet_06v0"
+  ],
+  "skipped": [
+   {
+    "id": "cap_mim_2f0fF",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "cap_nmos_03v3",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "cap_nmos_03v3_b",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "cap_nmos_06v0",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "cap_nmos_06v0_b",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "cap_pmos_03v3",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "cap_pmos_03v3_b",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "cap_pmos_06v0",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "cap_pmos_06v0_b",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "diode_dw2ps_03v3",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "diode_dw2ps_06v0",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "diode_nd2ps_03v3",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "diode_nd2ps_06v0",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "diode_nw2ps_03v3",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "diode_nw2ps_06v0",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "diode_pd2nw_03v3",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "diode_pd2nw_06v0",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "diode_pw2dw_03v3",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "diode_pw2dw_06v0",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "efuse",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "nfet_03v3_dss",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "nfet_05v0",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "nfet_05v0_dss",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "nfet_06v0_dss",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "nfet_06v0_nvt",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "nfet_10v0_asym",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "nplus_s",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "nplus_u",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "npn_00p54x02p00",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "npn_00p54x04p00",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "npn_00p54x08p00",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "npn_00p54x16p00",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "npn_05p00x05p00",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "npn_10p00x10p00",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "npolyf_s",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "npolyf_u",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "nwell",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pfet_03v3_dss",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pfet_05v0",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pfet_05v0_dss",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pfet_06v0_dss",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pfet_10v0_asym",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pnp_05p00x00p42",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pnp_05p00x05p00",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pnp_10p00x00p42",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pnp_10p00x10p00",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pplus_s",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pplus_u",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "ppolyf_s",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "ppolyf_u",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "ppolyf_u_1k",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "ppolyf_u_1k_6p0",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "pwell",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "rm1",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "rm2",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "rm3",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "rm4",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "sc_diode",
+    "reason": "declared_not_recognized"
+   },
+   {
+    "id": "tm11k",
+    "reason": "declared_not_recognized"
+   }
+  ],
+  "inapplicable": [],
+  "unknown": [],
+  "nothing_checked": false,
+  "nothing_checked_reasons": [],
+  "declared_device_classes": {
+   "layout": [
+    "cap_mim_2f0fF",
+    "cap_nmos_03v3",
+    "cap_nmos_03v3_b",
+    "cap_nmos_06v0",
+    "cap_nmos_06v0_b",
+    "cap_pmos_03v3",
+    "cap_pmos_03v3_b",
+    "cap_pmos_06v0",
+    "cap_pmos_06v0_b",
+    "diode_dw2ps_03v3",
+    "diode_dw2ps_06v0",
+    "diode_nd2ps_03v3",
+    "diode_nd2ps_06v0",
+    "diode_nw2ps_03v3",
+    "diode_nw2ps_06v0",
+    "diode_pd2nw_03v3",
+    "diode_pd2nw_06v0",
+    "diode_pw2dw_03v3",
+    "diode_pw2dw_06v0",
+    "efuse",
+    "nfet_03v3",
+    "nfet_03v3_dss",
+    "nfet_05v0",
+    "nfet_05v0_dss",
+    "nfet_06v0",
+    "nfet_06v0_dss",
+    "nfet_06v0_nvt",
+    "nfet_10v0_asym",
+    "nplus_s",
+    "nplus_u",
+    "npn_00p54x02p00",
+    "npn_00p54x04p00",
+    "npn_00p54x08p00",
+    "npn_00p54x16p00",
+    "npn_05p00x05p00",
+    "npn_10p00x10p00",
+    "npolyf_s",
+    "npolyf_u",
+    "nwell",
+    "pfet_03v3",
+    "pfet_03v3_dss",
+    "pfet_05v0",
+    "pfet_05v0_dss",
+    "pfet_06v0",
+    "pfet_06v0_dss",
+    "pfet_10v0_asym",
+    "pnp_05p00x00p42",
+    "pnp_05p00x05p00",
+    "pnp_10p00x00p42",
+    "pnp_10p00x10p00",
+    "pplus_s",
+    "pplus_u",
+    "ppolyf_s",
+    "ppolyf_u",
+    "ppolyf_u_1k",
+    "ppolyf_u_1k_6p0",
+    "pwell",
+    "rm1",
+    "rm2",
+    "rm3",
+    "rm4",
+    "sc_diode",
+    "tm11k"
+   ],
+   "reference": [
+    "NFET_03V3",
+    "NFET_06V0",
+    "PFET_03V3",
+    "PFET_06V0"
+   ]
+  },
+  "recognized_device_classes": {
+   "layout": [
+    "nfet_03v3",
+    "nfet_06v0",
+    "pfet_03v3",
+    "pfet_06v0"
+   ],
+   "reference": [
+    "NFET_03V3",
+    "NFET_06V0",
+    "PFET_03V3",
+    "PFET_06V0"
+   ]
+  },
+  "declared_not_recognized": [
+   "cap_mim_2f0fF",
+   "cap_nmos_03v3",
+   "cap_nmos_03v3_b",
+   "cap_nmos_06v0",
+   "cap_nmos_06v0_b",
+   "cap_pmos_03v3",
+   "cap_pmos_03v3_b",
+   "cap_pmos_06v0",
+   "cap_pmos_06v0_b",
+   "diode_dw2ps_03v3",
+   "diode_dw2ps_06v0",
+   "diode_nd2ps_03v3",
+   "diode_nd2ps_06v0",
+   "diode_nw2ps_03v3",
+   "diode_nw2ps_06v0",
+   "diode_pd2nw_03v3",
+   "diode_pd2nw_06v0",
+   "diode_pw2dw_03v3",
+   "diode_pw2dw_06v0",
+   "efuse",
+   "nfet_03v3_dss",
+   "nfet_05v0",
+   "nfet_05v0_dss",
+   "nfet_06v0_dss",
+   "nfet_06v0_nvt",
+   "nfet_10v0_asym",
+   "nplus_s",
+   "nplus_u",
+   "npn_00p54x02p00",
+   "npn_00p54x04p00",
+   "npn_00p54x08p00",
+   "npn_00p54x16p00",
+   "npn_05p00x05p00",
+   "npn_10p00x10p00",
+   "npolyf_s",
+   "npolyf_u",
+   "nwell",
+   "pfet_03v3_dss",
+   "pfet_05v0",
+   "pfet_05v0_dss",
+   "pfet_06v0_dss",
+   "pfet_10v0_asym",
+   "pnp_05p00x00p42",
+   "pnp_05p00x05p00",
+   "pnp_10p00x00p42",
+   "pnp_10p00x10p00",
+   "pplus_s",
+   "pplus_u",
+   "ppolyf_s",
+   "ppolyf_u",
+   "ppolyf_u_1k",
+   "ppolyf_u_1k_6p0",
+   "pwell",
+   "rm1",
+   "rm2",
+   "rm3",
+   "rm4",
+   "sc_diode",
+   "tm11k"
+  ]
+ },
+ "device_census": {
+  "layout": {
+   "pfet_03v3": 4,
+   "pfet_06v0": 4,
+   "nfet_03v3": 4,
+   "nfet_06v0": 4
+  },
+  "reference": {
+   "NFET_03V3": 4,
+   "PFET_03V3": 4,
+   "NFET_06V0": 4,
+   "PFET_06V0": 4
+  }
+ },
+ "mismatch_count": 0,
+ "error_count": 0,
+ "category_counts": {},
+ "category_error_counts": {},
+ "counts": {
+  "nets": {
+   "layout": 64,
+   "reference": 64,
+   "matched": 64
+  },
+  "devices": {
+   "layout": 16,
+   "reference": 16,
+   "matched": 16
+  },
+  "pins": {
+   "layout": 64,
+   "reference": 64,
+   "matched": 64
+  }
+ },
+ "device_classes": [
+  "cap_mim_2f0fF",
+  "cap_nmos_03v3",
+  "cap_nmos_03v3_b",
+  "cap_nmos_06v0",
+  "cap_nmos_06v0_b",
+  "cap_pmos_03v3",
+  "cap_pmos_03v3_b",
+  "cap_pmos_06v0",
+  "cap_pmos_06v0_b",
+  "diode_dw2ps_03v3",
+  "diode_dw2ps_06v0",
+  "diode_nd2ps_03v3",
+  "diode_nd2ps_06v0",
+  "diode_nw2ps_03v3",
+  "diode_nw2ps_06v0",
+  "diode_pd2nw_03v3",
+  "diode_pd2nw_06v0",
+  "diode_pw2dw_03v3",
+  "diode_pw2dw_06v0",
+  "efuse",
+  "nfet_03v3",
+  "nfet_03v3_dss",
+  "nfet_05v0",
+  "nfet_05v0_dss",
+  "nfet_06v0",
+  "nfet_06v0_dss",
+  "nfet_06v0_nvt",
+  "nfet_10v0_asym",
+  "nplus_s",
+  "nplus_u",
+  "npn_00p54x02p00",
+  "npn_00p54x04p00",
+  "npn_00p54x08p00",
+  "npn_00p54x16p00",
+  "npn_05p00x05p00",
+  "npn_10p00x10p00",
+  "npolyf_s",
+  "npolyf_u",
+  "nwell",
+  "pfet_03v3",
+  "pfet_03v3_dss",
+  "pfet_05v0",
+  "pfet_05v0_dss",
+  "pfet_06v0",
+  "pfet_06v0_dss",
+  "pfet_10v0_asym",
+  "pnp_05p00x00p42",
+  "pnp_05p00x05p00",
+  "pnp_10p00x00p42",
+  "pnp_10p00x10p00",
+  "pplus_s",
+  "pplus_u",
+  "ppolyf_s",
+  "ppolyf_u",
+  "ppolyf_u_1k",
+  "ppolyf_u_1k_6p0",
+  "pwell",
+  "rm1",
+  "rm2",
+  "rm3",
+  "rm4",
+  "sc_diode",
+  "tm11k"
+ ],
+ "environment": {
+  "engine": "klayout-runset",
+  "engine_version": "0.30.12",
+  "klayout_binary": "klayout",
+  "netgen_binary": null,
+  "layout_sha256": "9dd6a60d0977ce5fb66b4b44a23fcf4242f0f31f8784b6115561c6c5628037c8",
+  "reference_sha256": "f09c5ad6edba8ee39f02298cbccbfea5555e35daa4171024e606e3b856d33d6c",
+  "extracted_netlist": null
+ },
+ "provenance": {
+  "klt_version": "0.9.2",
+  "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+  "klt_reinstall_spec": "klayout-tools==0.9.2",
+  "klayout_version": "0.30.14",
+  "pdk": null,
+  "deck": {
+   "name": "gf180mcu.lvs",
+   "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+   "released": null
+  },
+  "input": {
+   "content_hash": "sha256:9dd6a60d0977ce5fb66b4b44a23fcf4242f0f31f8784b6115561c6c5628037c8",
+   "role": "layout"
+  },
+  "runset": {
+   "deck_file": {
+    "path": null,
+    "scope": "external"
+   },
+   "deck_vars": {
+    "metal_top": "11K",
+    "mim_option": "B",
+    "metal_level": "5LM",
+    "poly_res": "1k",
+    "mim_cap": "2",
+    "lvs_sub": "vss",
+    "thr": "1",
+    "run_mode": "flat",
+    "top_lvl_pins": "true"
+   },
+   "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+   "klayout_application_version": "0.30.12",
+   "exit_status": 0,
+   "engine_error_lines": []
+  }
+ },
+ "mismatches": [],
+ "net_correspondence": [
+  {
+   "layout": "c401_b",
+   "reference": "C401_B",
+   "pin": true
+  },
+  {
+   "layout": "c401_d",
+   "reference": "C401_D",
+   "pin": true
+  },
+  {
+   "layout": "c401_g",
+   "reference": "C401_G",
+   "pin": true
+  },
+  {
+   "layout": "c401_s",
+   "reference": "C401_S",
+   "pin": true
+  },
+  {
+   "layout": "c402_b",
+   "reference": "C402_B",
+   "pin": true
+  },
+  {
+   "layout": "c402_d",
+   "reference": "C402_D",
+   "pin": true
+  },
+  {
+   "layout": "c402_g",
+   "reference": "C402_G",
+   "pin": true
+  },
+  {
+   "layout": "c402_s",
+   "reference": "C402_S",
+   "pin": true
+  },
+  {
+   "layout": "c403_b",
+   "reference": "C403_B",
+   "pin": true
+  },
+  {
+   "layout": "c403_d",
+   "reference": "C403_D",
+   "pin": true
+  },
+  {
+   "layout": "c403_g",
+   "reference": "C403_G",
+   "pin": true
+  },
+  {
+   "layout": "c403_s",
+   "reference": "C403_S",
+   "pin": true
+  },
+  {
+   "layout": "c404_b",
+   "reference": "C404_B",
+   "pin": true
+  },
+  {
+   "layout": "c404_d",
+   "reference": "C404_D",
+   "pin": true
+  },
+  {
+   "layout": "c404_g",
+   "reference": "C404_G",
+   "pin": true
+  },
+  {
+   "layout": "c404_s",
+   "reference": "C404_S",
+   "pin": true
+  },
+  {
+   "layout": "c405_b",
+   "reference": "C405_B",
+   "pin": true
+  },
+  {
+   "layout": "c405_d",
+   "reference": "C405_D",
+   "pin": true
+  },
+  {
+   "layout": "c405_g",
+   "reference": "C405_G",
+   "pin": true
+  },
+  {
+   "layout": "c405_s",
+   "reference": "C405_S",
+   "pin": true
+  },
+  {
+   "layout": "c406_b",
+   "reference": "C406_B",
+   "pin": true
+  },
+  {
+   "layout": "c406_d",
+   "reference": "C406_D",
+   "pin": true
+  },
+  {
+   "layout": "c406_g",
+   "reference": "C406_G",
+   "pin": true
+  },
+  {
+   "layout": "c406_s",
+   "reference": "C406_S",
+   "pin": true
+  },
+  {
+   "layout": "c407_b",
+   "reference": "C407_B",
+   "pin": true
+  },
+  {
+   "layout": "c407_d",
+   "reference": "C407_D",
+   "pin": true
+  },
+  {
+   "layout": "c407_g",
+   "reference": "C407_G",
+   "pin": true
+  },
+  {
+   "layout": "c407_s",
+   "reference": "C407_S",
+   "pin": true
+  },
+  {
+   "layout": "c408_b",
+   "reference": "C408_B",
+   "pin": true
+  },
+  {
+   "layout": "c408_d",
+   "reference": "C408_D",
+   "pin": true
+  },
+  {
+   "layout": "c408_g",
+   "reference": "C408_G",
+   "pin": true
+  },
+  {
+   "layout": "c408_s",
+   "reference": "C408_S",
+   "pin": true
+  },
+  {
+   "layout": "c409_b",
+   "reference": "C409_B",
+   "pin": true
+  },
+  {
+   "layout": "c409_d",
+   "reference": "C409_D",
+   "pin": true
+  },
+  {
+   "layout": "c409_g",
+   "reference": "C409_G",
+   "pin": true
+  },
+  {
+   "layout": "c409_s",
+   "reference": "C409_S",
+   "pin": true
+  },
+  {
+   "layout": "c410_b",
+   "reference": "C410_B",
+   "pin": true
+  },
+  {
+   "layout": "c410_d",
+   "reference": "C410_D",
+   "pin": true
+  },
+  {
+   "layout": "c410_g",
+   "reference": "C410_G",
+   "pin": true
+  },
+  {
+   "layout": "c410_s",
+   "reference": "C410_S",
+   "pin": true
+  },
+  {
+   "layout": "c411_b",
+   "reference": "C411_B",
+   "pin": true
+  },
+  {
+   "layout": "c411_d",
+   "reference": "C411_D",
+   "pin": true
+  },
+  {
+   "layout": "c411_g",
+   "reference": "C411_G",
+   "pin": true
+  },
+  {
+   "layout": "c411_s",
+   "reference": "C411_S",
+   "pin": true
+  },
+  {
+   "layout": "c412_b",
+   "reference": "C412_B",
+   "pin": true
+  },
+  {
+   "layout": "c412_d",
+   "reference": "C412_D",
+   "pin": true
+  },
+  {
+   "layout": "c412_g",
+   "reference": "C412_G",
+   "pin": true
+  },
+  {
+   "layout": "c412_s",
+   "reference": "C412_S",
+   "pin": true
+  },
+  {
+   "layout": "c413_b",
+   "reference": "C413_B",
+   "pin": true
+  },
+  {
+   "layout": "c413_d",
+   "reference": "C413_D",
+   "pin": true
+  },
+  {
+   "layout": "c413_g",
+   "reference": "C413_G",
+   "pin": true
+  },
+  {
+   "layout": "c413_s",
+   "reference": "C413_S",
+   "pin": true
+  },
+  {
+   "layout": "c414_b",
+   "reference": "C414_B",
+   "pin": true
+  },
+  {
+   "layout": "c414_d",
+   "reference": "C414_D",
+   "pin": true
+  },
+  {
+   "layout": "c414_g",
+   "reference": "C414_G",
+   "pin": true
+  },
+  {
+   "layout": "c414_s",
+   "reference": "C414_S",
+   "pin": true
+  },
+  {
+   "layout": "c415_b",
+   "reference": "C415_B",
+   "pin": true
+  },
+  {
+   "layout": "c415_d",
+   "reference": "C415_D",
+   "pin": true
+  },
+  {
+   "layout": "c415_g",
+   "reference": "C415_G",
+   "pin": true
+  },
+  {
+   "layout": "c415_s",
+   "reference": "C415_S",
+   "pin": true
+  },
+  {
+   "layout": "c416_b",
+   "reference": "C416_B",
+   "pin": true
+  },
+  {
+   "layout": "c416_d",
+   "reference": "C416_D",
+   "pin": true
+  },
+  {
+   "layout": "c416_g",
+   "reference": "C416_G",
+   "pin": true
+  },
+  {
+   "layout": "c416_s",
+   "reference": "C416_S",
+   "pin": true
+  }
+ ]
+}
