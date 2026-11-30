@@ -65,3 +65,42 @@ class PadframePowerTests(unittest.TestCase):
                     result = run(pin, data)
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn("Review archive digest mismatch", result.stderr)
+
+    def test_supplement_record_check_verifies_probes_and_controls(self):
+        check = digest_check('"$work/review/records"')
+        nominal = {"probed_labels": self.record["named_probes"], "rail_short": False,
+                   "pad_rail_connectivity": {"supply_components": ["VDD", "VSS"]}}
+        short = {"rail_short": True, "pad_rail_connectivity": {"supply_components": ["VDD"]}}
+        faults = (
+            ("physical", "probed_labels",
+             {**nominal, "probed_labels": nominal["probed_labels"] + 1},
+             "The review supplement's probe count differs from evidence.json"),
+            ("physical", "rail_short", {**nominal, "rail_short": True},
+             "The review supplement does not report two separate supply components"),
+            ("physical", "supply_components",
+             {**nominal, "pad_rail_connectivity": {"supply_components": ["VDD"]}},
+             "The review supplement does not report two separate supply components"),
+            ("short", "rail_short", {**short, "rail_short": False},
+             "The review supplement's Metal4 bridge control does not report a rail short"),
+            ("short", "supply_components",
+             {**short, "pad_rail_connectivity": {"supply_components": ["VDD", "VSS"]}},
+             "The review supplement's Metal4 bridge control does not report a rail short"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            records = Path(tmp) / "records"
+            records.mkdir()
+
+            def run(records_by_name):
+                for name, data in records_by_name.items():
+                    (records / f"{name}.json").write_text(json.dumps(data))
+                return subprocess.run(
+                    [sys.executable, "-", str(records), str(FLOW / "evidence.json")],
+                    input=check, text=True, capture_output=True,
+                )
+
+            self.assertEqual(run({"physical": nominal, "short": short}).returncode, 0)
+            for name, field, faulty, message in faults:
+                with self.subTest(fault=f"{name}.{field}"):
+                    result = run({"physical": nominal, "short": short} | {name: faulty})
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(message, result.stderr)
