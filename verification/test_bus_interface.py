@@ -195,6 +195,13 @@ class ProbeTest(unittest.TestCase):
         violations = probe.run(self.model, INTERFACE)
         self.assertTrue(any("F1_494" in v and "not connected" in v for v in violations), violations)
 
+    def test_a_declared_pin_missing_from_the_model_fails(self):
+        self.model["nets"] = [n for n in self.model["nets"] if not n & {"F1_016", "F2_016"}]
+        self.model["switches"] = [s for s in self.model["switches"]
+                                  if not {s["a"], s["b"]} & {"F1_016", "F2_016"}]
+        violations = probe.run(self.model, INTERFACE)
+        self.assertIn("F1_016: declared by the interface but absent from the model", violations)
+
     def test_the_short_calibration_strap_is_the_only_allowed_join(self):
         self.assertIn("force/sense short: F1_510 S1_510",
                       probe.run({**self.model, "nets": self.model["nets"] + [{"F1_510", "S1_510"}]}, INTERFACE))

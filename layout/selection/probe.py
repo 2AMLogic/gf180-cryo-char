@@ -142,6 +142,9 @@ def run(model, interface):
         shared = interface["classes"][entry["class"]]["sense_contact"] == "shared"
         bank = address >> shift
         for pin in pins:
+            if pin not in node:
+                violations.append(f"{pin}: declared by the interface but absent from the model")
+                continue
             _, side, pair, _ = kind(pin)
             force, sense = node.get(f"F{pair}_B{bank:02d}"), node.get(f"S{pair}_B{bank:02d}")
             if force is None or sense is None:
