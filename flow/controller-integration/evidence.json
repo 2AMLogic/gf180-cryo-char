@@ -31,5 +31,74 @@
       "VDD": "VDD",
       "VSS": "VSS"
     }
+  },
+  "inputs_sha256": {
+    "floorplan_tcl": "540f21f0e23fe2455e50279d8bf388e40ab7dd6f6358584e05f001646713edbc",
+    "floorplan_v": "1c16c6f5998623e959d4251ec3a0e117bf86f85fef34218c260a48878870be1a"
+  },
+  "core_dbu": [
+    884800,
+    885920,
+    6979840,
+    9353120
+  ],
+  "macro_bboxes_dbu": {
+    "cryo_char_ctrl": [
+      3200000,
+      3800000,
+      3688840,
+      4288840
+    ],
+    "mim_452_kelvin": [
+      1720000,
+      8620000,
+      2293600,
+      8880000
+    ],
+    "mim_453_kelvin": [
+      4950000,
+      8600000,
+      5523600,
+      8860000
+    ],
+    "mim_454_kelvin": [
+      1250000,
+      6200000,
+      3804000,
+      8272400
+    ],
+    "mim_455_kelvin": [
+      4180000,
+      6200000,
+      6741600,
+      8280000
+    ]
+  },
+  "mim_outlines_clear": true,
+  "upper_supply_shapes": {
+    "without_macro_grid": {
+      "VDD": {
+        "Metal4": 11767,
+        "Via4": 186880,
+        "Metal5": 11772
+      },
+      "VSS": {
+        "Metal4": 11784,
+        "Via4": 187112,
+        "Metal5": 11786
+      }
+    },
+    "connected": {
+      "VDD": {
+        "Metal4": 11791,
+        "Via4": 187232,
+        "Metal5": 11796
+      },
+      "VSS": {
+        "Metal4": 11808,
+        "Via4": 187448,
+        "Metal5": 11810
+      }
+    }
   }
 }
