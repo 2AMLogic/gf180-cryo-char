@@ -277,17 +277,20 @@ def place(layout, name, members, cores, shifter):
 
 
 def assemble(layout, cores, shifter, built, cut):
+    check_groups(built, cut)
     top = layout.create_cell(TOP)
+    members = {name: [(None if code + REPLICA * replica in cut else code + REPLICA * replica, family)
+                      for code, family in built]
+               for replica, name in enumerate(GROUPS)}
+    placed = {family for table in members.values() for code, family in table if code is not None}
     skip = {f"ro_{family}_read__density_fill" for family in LIBRARIES}
     for family in LIBRARIES:
-        merge(layout, cores[family][0], cores[family][1], skip)
+        if family in placed:
+            merge(layout, cores[family][0], cores[family][1], skip)
     merge(layout, shifter[0], shifter[1], set())
-    pads, columns, offsets, members = [], [], [], {}
-    for replica, name in enumerate(GROUPS):
-        table = [(None if code + REPLICA * replica in cut else code + REPLICA * replica, family)
-                 for code, family in built]
-        members[name] = table
-        group_pads, group_columns, _ = place(layout, name, table, cores, shifter)
+    pads, columns, offsets = [], [], []
+    for name in GROUPS:
+        group_pads, group_columns, _ = place(layout, name, members[name], cores, shifter)
         pads.append(group_pads)
         columns.append(group_columns)
     width = VPROG_X + RAIL // 2 - (VSS_X - RAIL // 2)
@@ -343,11 +346,47 @@ def socket(dest, names, bbox, points):
     }, indent=2) + "\n")
 
 
+def parse_cut(values, built):
+    """Turn --cut <address>=<reason> values into {address: reason}; the first = separates them."""
+    addresses = {code + replica * REPLICA for code, _ in built for replica in (0, 1)}
+    cut = {}
+    for value in values:
+        text, separator, reason = value.partition("=")
+        if not separator:
+            raise ValueError(f"--cut {value!r} lacks a reason: use --cut <address>=<reason>")
+        try:
+            address = int(text.strip())
+        except ValueError:
+            raise ValueError(f"--cut {value!r} names a non-integer address") from None
+        if address not in addresses:
+            raise ValueError("--cut names an address that is not a built specimen: "
+                             f"{address}")
+        if address in cut:
+            raise ValueError(f"--cut names address {address} twice")
+        if not reason.strip():
+            raise ValueError(f"--cut names address {address} with a blank reason")
+        cut[address] = reason.strip()
+    return cut
+
+
+def check_groups(built, cut):
+    """Refuse a cut set that empties a placement group: the straps need both groups' rails."""
+    for replica, name in enumerate(GROUPS):
+        group = {code + REPLICA * replica for code, _ in built}
+        if group <= cut.keys():
+            raise ValueError(f"--cut empties placement group {name}: keep one of {sorted(group)}")
+
+
 def codes(dest, rows, built, cut):
-    table = {str(code): {"status": "built", "family": family,
-                         "addresses": [code, code + REPLICA],
-                         "cut": [a for a in (code, code + REPLICA) if a in cut]}
-             for code, family in built}
+    table = {}
+    for code, family in built:
+        addresses = [code, code + REPLICA]
+        cut_addresses = [a for a in addresses if a in cut]
+        entry = {"status": "cut" if len(cut_addresses) == len(addresses) else "built",
+                 "family": family, "addresses": addresses, "cut": cut_addresses}
+        if cut_addresses:
+            entry["cut_reasons"] = {str(a): cut[a] for a in cut_addresses}
+        table[str(code)] = entry
     for code, column in sorted(rows.items()):
         if code not in dict(built):
             table[str(code)] = {"status": "dropped", "reason": column}
@@ -360,15 +399,15 @@ def main():
     parser.add_argument("--out", type=Path, default=HERE)
     parser.add_argument("--fill-script", type=Path,
                         help="offline copy of the pinned GF180 density-fill script")
-    parser.add_argument("--cut", type=int, action="append", default=[],
-                        help="specimen address to leave unbuilt; its pins are omitted")
+    parser.add_argument("--cut", action="append", default=[], metavar="ADDRESS=REASON",
+                        help="built specimen to leave unbuilt, with the reason recorded under "
+                             "its code; its pins are omitted")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     rows = map_rows()
     built, _ = specimens(rows)
-    cut = set(args.cut)
-    if not cut <= {code + replica * REPLICA for code, _ in built for replica in (0, 1)}:
-        raise ValueError("--cut names an address that is not a built specimen")
+    cut = parse_cut(args.cut, built)
+    check_groups(built, cut)
     cores, shifter = inputs()
     layout = db.Layout()
     layout.dbu = 0.001
