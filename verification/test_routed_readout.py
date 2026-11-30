@@ -1,5 +1,6 @@
 """Check that macro evidence follows the exact layout and records both timing cases."""
 
+import copy
 import csv
 import json
 from pathlib import Path
@@ -56,6 +57,23 @@ class RoutedReadout(unittest.TestCase):
             report["provenance"]["input"]["content_hash"],
             "sha256:" + reproduce.sha(MACRO / "cryo_char_ctrl.gds"),
         )
+
+    def test_routed_lvs_requires_anchored_pins(self):
+        ANCHORED = "topology.top_level_pins_anchored"
+        original = read_json(MACRO / "lvs.report.json")
+        unanchored = copy.deepcopy(original)
+        unanchored["mismatches"] = [
+            m for m in unanchored["mismatches"] if m["category"] != ANCHORED
+        ]
+        del unanchored["category_counts"][ANCHORED]
+        with self.assertRaisesRegex(ValueError, "anchor"):
+            check_lvs.verify(unanchored)
+        for pin_count in (0, 111):
+            partial = copy.deepcopy(original)
+            entry = next(m for m in partial["mismatches"] if m["category"] == ANCHORED)
+            entry["details"]["pin_count"] = pin_count
+            with self.assertRaisesRegex(ValueError, "anchor"):
+                check_lvs.verify(partial)
 
     def test_grid_conversion_rejects_lost_metal(self):
         with tempfile.TemporaryDirectory() as tmp:
