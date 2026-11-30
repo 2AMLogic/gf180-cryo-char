@@ -4,13 +4,15 @@ The five-macro floorplan supplies the controller and the digital pad-control cel
 
 ## Rebuild
 
-From the repo root, run the following with uv, Docker and access to the fleet artifact broker. Provide its address in `KLT_ARTIFACT_BROKER`. To use a previously downloaded input, put `cryo-static-pad-routes.tar.zst` in the work directory. The script verifies its SHA-256 and writes each run into a new subdirectory.
+From the repo root, run the following with uv, Docker and access to the fleet artifact broker. Provide its address in `KLT_ARTIFACT_BROKER`. To use previously downloaded archives, put `cryo-static-pad-routes.tar.zst` and `cryo-pad-power-replay.tar.zst` in the work directory. The script verifies both SHA-256 digests and writes each run into a new subdirectory.
 
 ```sh
 bash flow/padframe-power/replay.sh /tmp/cryo-pad-power
 ```
 
 The input archive contains the pinned template GDS, I/O and standard-cell libraries, controller, four MIM layouts and the 257 static pad controls. The replay reconstructs that floorplan, runs OpenROAD and checks each strap directly against its pad metal and landing vias. Its routed DEF, pad mapping and geometry report must match `evidence.json`. A negative control removes one routed strap and requires the checker to identify that finger alone. The corresponding candidate retains all 16 active pad-to-controller paths. [Input floorplan and static-control evidence](https://github.com/2AMLogic/gf180-cryo-char/issues/4#issuecomment-7248771958)
+
+`evidence.json` names the entry point that re-derives each recorded field and runs each negative control. `replay.sh` covers every field except the 91,036-probe metal connectivity survey, and every control except the Metal4 bridge between the power rings. Those two stay in the review supplement. The replay pins that supplement's archive digest, verifies it, unpacks the archive into `review/` in the run directory and requires its records to report the `named_probes` count, two separate supply components and a rail short under the bridge control.
 
 ## Physical checks
 
@@ -23,4 +25,4 @@ The input archive contains the pinned template GDS, I/O and standard-cell librar
 
 This candidate places the seven proposed analog-pad substitutions at the reference-template coordinates. The configured frame and official precheck are tracked in #43. Analog switching, routed specimens and final chip signoff remain open on #4. Current-carrying capacity and voltage drop need separate electrical measurements.
 
-The 96 KB review archive contains an independent five-metal connectivity check, its no-strap baseline, a deliberate short between the power rings, and the full reports. Download it with the same pinned `klt artifact get` command used in the replay script, substituting `review.artifacts.json` as the manifest. Its README describes the complete replay against the static input archive.
+The 96 KB review archive contains an independent five-metal connectivity check, its no-strap baseline, a deliberate short between the power rings, and the full reports. Its README describes the complete replay against the static input archive. The shipped script pins that survey's archive instead of re-running it.
