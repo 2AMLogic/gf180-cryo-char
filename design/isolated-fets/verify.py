@@ -16,20 +16,24 @@ import tempfile
 import klayout.db as db
 
 from generate import (  # noqa: E402
+    COMP,
     CONTACT,
     CUT,
     DNWELL,
     HERE,
     LVPWELL,
+    METAL1,
+    PPLUS,
     TOP,
+    fill_layout,
     generate,
+    pinned_fill,
     primitive,
     rows,
     stream_options,
 )
 
 KLT = Path(sys.executable).with_name("klt")
-DRC_RUNSET = "libs.tech/klayout/tech/drc/gf180mcu.drc"
 LVS_RUNSET = "libs.tech/klayout/tech/lvs/gf180mcu.lvs"
 OPEN_PDKS = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 RUNSET_VARS = {
@@ -43,22 +47,10 @@ RUNSET_VARS = {
     "run_mode": "flat",
     "top_lvl_pins": "true",
 }
-# The density deck measures its rules over the whole input extent, and its
-# DCF.6b forbids dummy COMP within 4 um of a DNWELL, so no isolated-NMOS cell
-# can carry them. Every other deck runs on every stream; this one runs once,
-# on the bank, and its markers are recorded rather than counted as a failure.
-DENSITY = "density"
-DENSITY_RULES = {
-    "DCF.1b",
-    "DCF.1d",
-    "PL.8",
-    "M1.4",
-    "M2.4",
-    "M3.4",
-    "M4.4",
-    "M5.4",
-    "MT.3",
-}
+PR_BNDRY = (0, 0)
+SOLO_NMOS_BORDER = 7000
+SOLO_PMOS_HALF = 20000
+SOLO_PMOS_RING = 9000
 # The curated deck does not model the butted body tie the pinned FET PCell
 # draws, so it flags four rules on every primitive; the native deck models
 # butting (PP.3d, NP.3d, DF.11) and is clean. A control on each bare
@@ -94,74 +86,97 @@ def run(args, *, request=None, codes=(0,)):
     return json.loads(proc.stdout)
 
 
-def native_drc(name, pdk, decks, codes, path=None):
+def native_options(pdk):
+    return [
+        "--engine",
+        "klayout",
+        "--pdk",
+        "gf180mcuD",
+        "--pdk-root",
+        pdk.parent,
+        "--deck-var",
+        "variant=D",
+        "--deck-var",
+        "decks=all",
+        "--deck-var",
+        "threads=1",
+    ]
+
+
+def native_drc(top, pdk, categories, path):
     report = run(
         [
             "drc",
-            path or f"{name}.gds",
+            path,
             "--deck",
             "gf180mcu",
             "--top",
-            name,
-            "--engine",
-            "klayout",
-            "--pdk",
-            "gf180mcuD",
-            "--pdk-root",
-            pdk.parent,
-            "--deck-var",
-            "variant=D",
-            "--deck-var",
-            f"decks={decks}",
-            "--deck-var",
-            "threads=1",
-        ],
-        codes=codes,
+            top,
+            *native_options(pdk),
+            "--expect-rule-categories-file",
+            categories,
+        ]
     )
+    checked = report["coverage"]["rules_checked"]
+    if (
+        report["status"] != "clean"
+        or report["violation_count"] != 0
+        or len(checked) != 763
+    ):
+        raise ValueError(
+            f"{top}: native DRC {report['status']} {report['rule_counts']}"
+        )
     return report
 
 
-def deck_executed(pdk, scratch, name, decks):
-    """The rule ids the native deck's own log says it executed on one stream."""
-    log = scratch / f"{name}-{decks.replace(',', '_')}.log"
-    with log.open("w") as sink:
-        subprocess.run(
-            [
-                "klayout",
-                "-b",
-                "-r",
-                pdk / DRC_RUNSET,
-                "-rd",
-                f"input={HERE / f'{name}.gds'}",
-                "-rd",
-                f"report={scratch / 'unused.lvsdb'}",
-                "-rd",
-                "variant=D",
-                "-rd",
-                f"decks={decks}",
-                "-rd",
-                "threads=1",
-            ],
-            cwd=scratch,
-            check=True,
-            stdout=sink,
-            stderr=subprocess.DEVNULL,
-        )
-    text = log.read_text()
-    if decks != "all" and "DRC RESULT: SUCCESS (0 violations)" not in text:
+def solo_filled(code, cell_gds, isolated, fill_script, scratch):
+    """Wrap one bare cell in a solo fill frame so the full native deck can run on it."""
+    layout = db.Layout()
+    layout.read(str(cell_gds))
+    cell = layout.cell(f"isofet_{code}")
+    top_name = f"isofet_{code}_solo"
+    top = layout.create_cell(top_name)
+    top.insert(db.CellInstArray(cell.cell_index(), db.Trans()))
+    core = top.bbox()
+    if isolated:
+        box = core.enlarged(SOLO_NMOS_BORDER, SOLO_NMOS_BORDER)
+        top.shapes(layout.layer(*PR_BNDRY)).insert(box)
+    else:
+        c = core.center()
+        x0, y0 = c.x - SOLO_PMOS_HALF, c.y - SOLO_PMOS_HALF
+        x1, y1 = c.x + SOLO_PMOS_HALF, c.y + SOLO_PMOS_HALF
+        top.shapes(layout.layer(*PR_BNDRY)).insert(db.Box(x0, y0, x1, y1))
+        # A P+ substrate ring inside the fill border bounds the FEOL fill annulus
+        # under DCF.1d, matching the precision-resistor solo frame construction.
+        for layer, half_w in ((COMP, 180), (PPLUS, 340), (METAL1, 190)):
+            near = SOLO_PMOS_RING - half_w
+            far = SOLO_PMOS_RING + half_w
+            outer = db.Box(x0 + near, y0 + near, x1 - near, y1 - near)
+            inner = db.Box(x0 + far, y0 + far, x1 - far, y1 - far)
+            top.shapes(layout.layer(*layer)).insert(db.Region(outer) - db.Region(inner))
+    unfilled = scratch / f"{top_name}.unfilled.gds"
+    filled = scratch / f"{top_name}.gds"
+    report_path = scratch / f"{top_name}.fill.json"
+    layout.write(str(unfilled), stream_options())
+    fill_report = fill_layout(unfilled, filled, top_name, fill_script, report_path)
+    if not fill_report["all_pass"]:
         raise ValueError(
-            f"{name}: the native deck reported findings with decks={decks}"
+            f"{top_name}: solo fill failed: "
+            f"{[(r['name'], round(r['total_pct'], 2)) for r in fill_report['layers']]}"
         )
-    return set(re.findall(r"Executing rule (\S+)", text))
+    density = {r["name"]: round(r["total_pct"], 2) for r in fill_report["layers"]}
+    return filled, top_name, density
 
 
-def check_drc(name, pdk, fets, path=None):
-    """Both decks on one stream: no finding beyond the primitive's own one."""
-    native = native_drc(name, pdk, f"all,-{DENSITY}", (4,), path)
-    if native["violation_count"]:
-        raise ValueError(f"{name}: native DRC findings: {native['rule_counts']}")
+def check_drc(
+    name, pdk, fets, categories, *, native_path=None, native_top=None, density=None
+):
+    """Both decks on one stream: full native deck clean, curated at primitive control only."""
+    native = native_drc(
+        native_top or name, pdk, categories, native_path or f"{name}.gds"
+    )
     curated = run(
-        ["drc", path or f"{name}.gds", "--deck", "gf180mcu", "--top", name], codes=(3,)
+        ["drc", f"{name}.gds", "--deck", "gf180mcu", "--top", name], codes=(3,)
     )
     if curated["rule_counts"] != {rule: fets for rule in INHERENT}:
         raise ValueError(
@@ -171,8 +186,8 @@ def check_drc(name, pdk, fets, path=None):
         "native": {
             "status": native["status"],
             "violations": native["violation_count"],
-            "decks": f"all,-{DENSITY}",
-            "rule_categories": len(native["coverage"]["rule_categories"]),
+            "decks": "all",
+            "checked_categories": len(native["coverage"]["rules_checked"]),
             "deck_content_hash": native["provenance"]["deck"]["content_hash"],
             "klayout": native["provenance"]["klayout_version"],
         },
@@ -181,6 +196,8 @@ def check_drc(name, pdk, fets, path=None):
             "rules": curated["rule_counts"],
         },
     }
+    if density is not None:
+        record["density"] = density
     return record, native, curated
 
 
@@ -334,13 +351,41 @@ def pins(record, placed, rails):
     return out
 
 
-def verify(pdk, scratch, record, placed, rails, reports):
+def verify(pdk, scratch, fill_script, record, placed, rails, reports):
     """Every check on the regenerated views; returns the verification record."""
+    categories = scratch / "categories.txt"
+    categories.write_text(
+        subprocess.check_output(
+            [
+                KLT,
+                "drc",
+                "--deck",
+                "gf180mcu",
+                *native_options(pdk),
+                "--list-rule-categories",
+            ],
+            text=True,
+        )
+    )
+    if len(categories.read_text().splitlines()) != 763:
+        raise ValueError("Expected 763 GF180D native DRC rule categories")
     built = sorted(record["cells"])
     checks = {}
     for code in built:
         name = f"isofet_{code}"
-        entry, native, curated = check_drc(name, pdk, 1)
+        isolated = "dnwell" in record["cells"][code]["wells"]
+        solo_gds, solo_top, solo_density = solo_filled(
+            code, HERE / f"{name}.gds", isolated, fill_script, scratch
+        )
+        entry, native, curated = check_drc(
+            name,
+            pdk,
+            1,
+            categories,
+            native_path=solo_gds,
+            native_top=solo_top,
+            density=solo_density,
+        )
         checks[code] = entry
         if reports:
             (reports / f"drc-native-{name}.json").write_text(
@@ -349,41 +394,21 @@ def verify(pdk, scratch, record, placed, rails, reports):
             (reports / f"drc-curated-{name}.json").write_text(
                 json.dumps(curated, indent=1) + "\n"
             )
-    full = native_drc(TOP, pdk, "all", (3,))
-    if not set(full["rule_counts"]) <= DENSITY_RULES:
-        raise ValueError(
-            f"{TOP}: findings beyond the density deck with the full deck: {full['rule_counts']}"
-        )
-    bank, native, curated = check_drc(TOP, pdk, len(built))
-    bank["full_deck"] = {"status": full["status"], "rules": full["rule_counts"]}
-    executed = {
-        decks: deck_executed(pdk, scratch, TOP, decks)
-        for decks in ("all", f"all,-{DENSITY}")
+    bank_density = {
+        r["name"]: round(r["total_pct"], 2) for r in record["fill"]["layers"]
     }
-    bank["executed_rules"] = {decks: len(rules) for decks, rules in executed.items()}
-    bank["density_rules"] = sorted(executed["all"] - executed[f"all,-{DENSITY}"])
-    if not bank["density_rules"] or not set(bank["density_rules"]) <= DENSITY_RULES | {
-        "DCF.2b",
-        "DCF.4",
-        "DCF.5",
-        "DCF.6a",
-        "DCF.6b",
-        "DCF.6c",
-        "DCF.6d",
-        "DCF.8a",
-        "DCF.11a",
-        "DCF.12",
-    }:
-        raise ValueError(
-            f"Unexpected rules removed with the density deck: {bank['density_rules']}"
-        )
+    bank, native, curated = check_drc(
+        TOP, pdk, len(built), categories, density=bank_density
+    )
     if reports:
         for stem, report in (
-            ("drc-native-bank-full-deck", full),
             ("drc-native-bank", native),
             ("drc-curated-bank", curated),
         ):
             (reports / f"{stem}.json").write_text(json.dumps(report, indent=1) + "\n")
+        stale = reports / "drc-native-bank-full-deck.json"
+        if stale.exists():
+            stale.unlink()
     report = lvs(pdk, built)
     if reports:
         (reports / "lvs-bank.json").write_text(json.dumps(report, indent=1) + "\n")
@@ -450,6 +475,11 @@ def verify(pdk, scratch, record, placed, rails, reports):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pdk", type=Path, required=True)
+    parser.add_argument(
+        "--fill-script",
+        type=Path,
+        help="offline copy of the pinned GF180 density-fill script",
+    )
     parser.add_argument("--record", action="store_true")
     args = parser.parse_args()
     pdk = args.pdk.resolve()
@@ -460,10 +490,13 @@ def main():
         reports.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
-        record = generate(pdk, scratch / "build", scratch / "pcell")
+        fill_script = scratch / "fill_partitions.py"
+        fill_script.write_bytes(pinned_fill(args.fill_script))
+        record = generate(pdk, scratch / "build", scratch / "pcell", fill_script)
         names = [
             *(f"isofet_{c}.gds" for c in record["cells"]),
             f"{TOP}.gds",
+            f"{TOP}.fill.json",
             f"{TOP}.spice",
         ]
         for name in names:
@@ -480,6 +513,7 @@ def main():
             **verify(
                 pdk,
                 scratch,
+                fill_script,
                 record,
                 record["placed"],
                 record["rails"],

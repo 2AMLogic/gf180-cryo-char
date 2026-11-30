@@ -12,8 +12,16 @@ INHERENT = {
     "pplus.enclosing.comp.1": 1,
     "pplus.space.ncomp.1": 1,
 }
-DENSITY = {"DCF.1b", "DCF.1d", "PL.8", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3"}
 PAIR = {"d": 1, "g": 2, "s": 3, "b": 4}
+DENSITY_BOUNDS = {
+    "COMP": (25.0, 70.0),
+    "Poly2": (14.0, 100.0),
+    "Metal1": (30.0, 100.0),
+    "Metal2": (30.0, 100.0),
+    "Metal3": (30.0, 100.0),
+    "Metal4": (30.0, 100.0),
+    "Metal5": (30.0, 100.0),
+}
 
 
 def map_rows():
@@ -52,7 +60,7 @@ class IsolatedFets(unittest.TestCase):
 
     def test_committed_streams_match_the_record(self):
         sha = self.record["sha256"]
-        self.assertEqual(len(sha), 18)
+        self.assertEqual(len(sha), 19)
         for name, digest in sha.items():
             path = CELL / name
             self.assertTrue(path.exists(), name)
@@ -77,8 +85,8 @@ class IsolatedFets(unittest.TestCase):
             if not line.startswith("*")
         ]
         self.assertEqual(spice, lines)
-        self.assertNotIn("vdd", pins[0])
-        self.assertNotRegex(" ".join(pins), r"_x\b")
+        self.assertNotIn("vdd", spice[0])
+        self.assertNotRegex("\n".join(spice), r"_x\b")
 
     def test_every_code_is_built_and_extracted_at_its_target(self):
         self.assertEqual(self.record["cut"], {})
@@ -128,25 +136,31 @@ class IsolatedFets(unittest.TestCase):
         for code, cell in self.record["cells"].items():
             with self.subTest(code=code):
                 drc = cell["drc"]
+                self.assertEqual(drc["native"]["status"], "clean")
                 self.assertEqual(drc["native"]["violations"], 0)
-                self.assertEqual(drc["native"]["decks"], "all,-density")
-                self.assertEqual(drc["native"]["rule_categories"], 763)
+                self.assertEqual(drc["native"]["decks"], "all")
+                self.assertEqual(drc["native"]["checked_categories"], 763)
                 self.assertEqual(drc["curated"]["rules"], INHERENT)
+                self.assertEqual(set(drc["density"]), set(DENSITY_BOUNDS))
+                for layer, (lo, hi) in DENSITY_BOUNDS.items():
+                    self.assertGreaterEqual(drc["density"][layer], lo, layer)
+                    self.assertLessEqual(drc["density"][layer], hi, layer)
         for model, rules in self.record["controls"].items():
             self.assertEqual(rules, INHERENT, model)
         self.assertEqual(len(self.record["controls"]), 4)
 
     def test_bank_record(self):
         bank = self.record["bank"]
+        self.assertEqual(bank["drc"]["native"]["status"], "clean")
         self.assertEqual(bank["drc"]["native"]["violations"], 0)
+        self.assertEqual(bank["drc"]["native"]["decks"], "all")
+        self.assertEqual(bank["drc"]["native"]["checked_categories"], 763)
         self.assertEqual(bank["drc"]["curated"]["rules"], {k: 16 for k in INHERENT})
-        self.assertLessEqual(set(bank["drc"]["full_deck"]["rules"]), DENSITY)
-        self.assertTrue(bank["drc"]["full_deck"]["rules"])
-        self.assertEqual(bank["drc"]["density_rules"], sorted(DENSITY))
+        fill = json.loads((CELL / "isofet_bank.fill.json").read_text())
+        self.assertTrue(fill["all_pass"])
         self.assertEqual(
-            bank["drc"]["executed_rules"]["all"]
-            - bank["drc"]["executed_rules"]["all,-density"],
-            len(DENSITY),
+            bank["drc"]["density"],
+            {r["name"]: round(r["total_pct"], 2) for r in fill["layers"]},
         )
         self.assertEqual(bank["lvs"]["status"], "match")
         for key, count in (("devices", 16), ("nets", 64), ("pins", 64)):

@@ -12,8 +12,10 @@ import logging
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
+from urllib.request import urlopen
 
 import klayout.db as db
 from gdsfactory.config import CONF
@@ -23,12 +25,16 @@ ROOT = HERE.parents[1]
 MAP = ROOT / "spec/structure-map.md"
 PINS = HERE / "pcell-pins.json"
 TOP = "isofet_bank"
+FILL_SOURCE = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
+FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
 # Codes removed from the build, each with the reason the README records.
 # Every other mapped code is built.
 CUT = {}
 NMOS_OUTLINE = (-8600, -8600, 11200, 10000)
-PMOS_OUTLINE = (-2400, -1600, 5400, 5200)
+# Left, right and top pin edges; PMOS bottom follows the foundry PCell outline.
+PMOS_OUTLINE = (-2400, 5400, 5200)
 CHANNEL = 3000
+PERIMETER = 15000
 RAIL = 600
 WIRE, PAD, VIA, LANDING = 400, 600, 260, 340
 COMP, DNWELL, NWELL, LVPWELL, PPLUS, NPLUS, CONTACT = (
@@ -59,7 +65,7 @@ def rows():
         )
         model, width, length = re.match(r"(\w+), ([\d.]+) × ([\d.]+)", target).groups()
         source = re.match(r"W=([\d.]+) L=([\d.]+)", geometry).groups()
-        pins = dict(re.findall(r"(\d)=([A-Z])\d", terminals))
+        pins = dict(re.findall(r"(\d+)=([A-Z])\d", terminals))
         if sorted(pins.values()) != sorted("BDGSX"):
             raise ValueError(
                 f"Unexpected isolated-FET terminals at {code}: {terminals}"
@@ -72,12 +78,21 @@ def rows():
                 l=float(length),
                 source_w=float(source[0]),
                 source_l=float(source[1]),
-                x_pin=int(next(k for k, v in pins.items() if v == "X")),
             )
         )
     if [r["code"] for r in out] != list(range(401, 417)):
         raise ValueError("Unexpected isolated-FET map")
     return out
+
+
+def pinned_fill(path):
+    """The shared GF180 density-fill script, verified against its pinned digest."""
+    code = path.read_bytes() if path else urlopen(FILL_SOURCE, timeout=30).read()
+    if hashlib.sha256(code).hexdigest() != FILL_SHA256:
+        raise ValueError(
+            "The GF180 density-fill script differs from the pinned revision"
+        )
+    return code
 
 
 def check_pins(pdk):
@@ -310,7 +325,7 @@ def pmos(layout, row, source, cell):
     target = layout.create_cell(f"isofet_{code}")
     copy_shapes(source, cell, layout, target)
     pen = Pen(layout, target)
-    left, _, right, top = PMOS_OUTLINE
+    left, right, top = PMOS_OUTLINE
     pads = terminals(source, cell)
     pins = {
         "s": straight(pen, pads["s"], "left", left, f"c{code}_s", METAL1, METAL1),
@@ -372,9 +387,32 @@ def bank(layout, built):
         for x, edge in points:
             pen.wire(METAL2, (x, edge), (x, edge + step[name] * CHANNEL // 2))
         pen.wire(METAL2, (trunk[name], centres[0]), (trunk[name], centres[-1]), RAIL)
-        pin = (trunk[name], centres[0] if name == "vdd" else centres[-1])
-        pen.power(pin, name)
-        rails[name] = dict(centres=centres, pin=pin)
+        rails[name] = dict(
+            centres=centres,
+            pin=(trunk[name], centres[0] if name == "vdd" else centres[-1]),
+        )
+    # Extend the two supply trunks to opposite corners of a 15 um perimeter
+    # so the standalone bank accommodates local GF180 density fill.
+    core = top.bbox()
+    corners = {
+        "vdd": (
+            core.left - PERIMETER + RAIL // 2,
+            core.bottom - PERIMETER + RAIL // 2,
+        ),
+        "vss": (
+            core.right + PERIMETER - RAIL // 2,
+            core.top + PERIMETER - RAIL // 2,
+        ),
+    }
+    for name, end in corners.items():
+        if name not in rails:
+            continue
+        start = rails[name]["pin"]
+        elbow = (end[0], start[1])
+        pen.wire(METAL2, start, elbow, RAIL)
+        pen.wire(METAL2, elbow, end, RAIL)
+        pen.power(end, name)
+        rails[name]["pin"] = end
     return top, placed, rails
 
 
@@ -415,8 +453,33 @@ def isolated_cell(layout, name):
     return single
 
 
-def generate(pdk, out, scratch):
-    """Write every cell, the bank and the reference; return the pin record."""
+def fill_layout(unfilled, filled, top_name, fill_script, report):
+    """Run the pinned GF180 density-fill script and scope its fill cell to `top_name`."""
+    subprocess.run(
+        [
+            sys.executable,
+            str(fill_script),
+            "--input",
+            str(unfilled),
+            "--output",
+            str(filled),
+            "--top",
+            top_name,
+            "--report",
+            str(report),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    layout = db.Layout()
+    layout.read(str(filled))
+    layout.cell("density_fill").name = f"{top_name}__density_fill"
+    layout.write(str(filled), stream_options())
+    return json.loads(report.read_text())
+
+
+def generate(pdk, out, scratch, fill_script):
+    """Write every cell, the filled bank, its fill report and the reference."""
     check_pins(pdk)
     scratch.mkdir(parents=True, exist_ok=True)
     layout = db.Layout()
@@ -441,10 +504,21 @@ def generate(pdk, out, scratch):
         isolated_cell(layout, f"isofet_{code}").write(
             str(out / f"isofet_{code}.gds"), options
         )
-    layout.write(str(out / f"{TOP}.gds"), options)
+    unfilled = scratch / f"{TOP}.unfilled.gds"
+    filled = out / f"{TOP}.gds"
+    layout.write(str(unfilled), options)
+    fill_report = fill_layout(
+        unfilled, filled, TOP, fill_script, out / f"{TOP}.fill.json"
+    )
+    if not fill_report["all_pass"]:
+        raise ValueError(f"{TOP}: density fill did not pass all layers")
     reference([r for r in rows() if r["code"] in built], out / f"{TOP}.spice")
     return dict(
-        cells=record, placed=placed, rails=rails, bounding_box_nm=str(top.bbox())
+        cells=record,
+        placed=placed,
+        rails=rails,
+        bounding_box_nm=str(top.bbox()),
+        fill=fill_report,
     )
 
 
@@ -454,9 +528,17 @@ def main():
         "--pdk", type=Path, required=True, help="pinned gf180mcuD directory"
     )
     parser.add_argument("--out", type=Path, default=HERE)
+    parser.add_argument(
+        "--fill-script",
+        type=Path,
+        help="offline copy of the pinned GF180 density-fill script",
+    )
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        generate(args.pdk.resolve(), args.out, Path(tmp))
+        scratch = Path(tmp)
+        fill_script = scratch / "fill_partitions.py"
+        fill_script.write_bytes(pinned_fill(args.fill_script))
+        generate(args.pdk.resolve(), args.out, scratch / "pcell", fill_script)
 
 
 if __name__ == "__main__":

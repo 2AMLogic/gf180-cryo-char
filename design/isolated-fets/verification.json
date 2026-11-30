@@ -1,7 +1,7 @@
 {
   "bank": {
-    "area_um2": 5589.702,
-    "bounding_box_nm": "(1200,1200;93000,62090)",
+    "area_um2": 11070.402,
+    "bounding_box_nm": "(-13800,-13800;108000,77090)",
     "drc": {
       "curated": {
         "rules": {
@@ -12,40 +12,21 @@
         },
         "violations": 64
       },
-      "density_rules": [
-        "DCF.1b",
-        "DCF.1d",
-        "M1.4",
-        "M2.4",
-        "M3.4",
-        "M4.4",
-        "M5.4",
-        "MT.3",
-        "PL.8"
-      ],
-      "executed_rules": {
-        "all": 767,
-        "all,-density": 758
-      },
-      "full_deck": {
-        "rules": {
-          "DCF.1b": 1,
-          "M1.4": 1,
-          "M2.4": 1,
-          "M3.4": 1,
-          "M4.4": 1,
-          "M5.4": 1,
-          "MT.3": 1,
-          "PL.8": 1
-        },
-        "status": "violations"
+      "density": {
+        "COMP": 49.53,
+        "Metal1": 55.67,
+        "Metal2": 37.84,
+        "Metal3": 67.25,
+        "Metal4": 90.22,
+        "Metal5": 90.22,
+        "Poly2": 49.72
       },
       "native": {
+        "checked_categories": 763,
         "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-        "decks": "all,-density",
+        "decks": "all",
         "klayout": "0.30.14",
-        "rule_categories": 763,
-        "status": "coverage_unknown",
+        "status": "clean",
         "violations": 0
       }
     },
@@ -457,13 +438,13 @@
       },
       "vdd": {
         "layer": "36/10",
-        "x_nm": 1500,
-        "y_nm": 1500
+        "x_nm": -13500,
+        "y_nm": -13500
       },
       "vss": {
         "layer": "36/10",
-        "x_nm": 92700,
-        "y_nm": 53900
+        "x_nm": 107700,
+        "y_nm": 76790
       }
     }
   },
@@ -480,12 +461,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 55.62,
+          "Metal1": 66.38,
+          "Metal2": 61.06,
+          "Metal3": 75.21,
+          "Metal4": 96.93,
+          "Metal5": 96.93,
+          "Poly2": 59.46
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -561,12 +551,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 54.78,
+          "Metal1": 65.5,
+          "Metal2": 60.65,
+          "Metal3": 75.21,
+          "Metal4": 96.93,
+          "Metal5": 96.93,
+          "Poly2": 58.51
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -642,12 +641,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 57.38,
+          "Metal1": 67.73,
+          "Metal2": 61.09,
+          "Metal3": 75.21,
+          "Metal4": 96.93,
+          "Metal5": 96.93,
+          "Poly2": 61.18
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -723,12 +731,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 56.54,
+          "Metal1": 66.9,
+          "Metal2": 60.68,
+          "Metal3": 75.21,
+          "Metal4": 96.93,
+          "Metal5": 96.93,
+          "Poly2": 60.23
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -804,12 +821,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 44.33,
+          "Metal1": 58.66,
+          "Metal2": 89.09,
+          "Metal3": 89.09,
+          "Metal4": 97.5,
+          "Metal5": 97.5,
+          "Poly2": 47.54
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -866,12 +892,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 44.44,
+          "Metal1": 58.64,
+          "Metal2": 89.47,
+          "Metal3": 89.47,
+          "Metal4": 97.5,
+          "Metal5": 97.5,
+          "Poly2": 47.58
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -928,12 +963,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 44.31,
+          "Metal1": 58.66,
+          "Metal2": 89.09,
+          "Metal3": 89.09,
+          "Metal4": 97.5,
+          "Metal5": 97.5,
+          "Poly2": 47.46
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -990,12 +1034,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 44.39,
+          "Metal1": 58.64,
+          "Metal2": 89.47,
+          "Metal3": 89.47,
+          "Metal4": 97.5,
+          "Metal5": 97.5,
+          "Poly2": 47.47
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -1052,12 +1105,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 54.77,
+          "Metal1": 65.7,
+          "Metal2": 60.68,
+          "Metal3": 75.21,
+          "Metal4": 96.93,
+          "Metal5": 96.93,
+          "Poly2": 58.58
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -1133,12 +1195,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 53.9,
+          "Metal1": 64.79,
+          "Metal2": 60.64,
+          "Metal3": 75.21,
+          "Metal4": 96.93,
+          "Metal5": 96.93,
+          "Poly2": 57.6
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -1214,12 +1285,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 55.62,
+          "Metal1": 67.08,
+          "Metal2": 60.7,
+          "Metal3": 75.21,
+          "Metal4": 96.93,
+          "Metal5": 96.93,
+          "Poly2": 59.41
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -1295,12 +1375,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 54.75,
+          "Metal1": 66.22,
+          "Metal2": 60.66,
+          "Metal3": 75.21,
+          "Metal4": 96.93,
+          "Metal5": 96.93,
+          "Poly2": 58.43
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -1376,12 +1465,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 44.35,
+          "Metal1": 58.09,
+          "Metal2": 89.47,
+          "Metal3": 89.47,
+          "Metal4": 97.5,
+          "Metal5": 97.5,
+          "Poly2": 47.54
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -1438,12 +1536,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 44.45,
+          "Metal1": 58.07,
+          "Metal2": 89.47,
+          "Metal3": 89.47,
+          "Metal4": 97.5,
+          "Metal5": 97.5,
+          "Poly2": 47.58
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -1500,12 +1607,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 44.33,
+          "Metal1": 58.65,
+          "Metal2": 89.47,
+          "Metal3": 89.47,
+          "Metal4": 97.5,
+          "Metal5": 97.5,
+          "Poly2": 47.49
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -1562,12 +1678,21 @@
           },
           "violations": 4
         },
+        "density": {
+          "COMP": 44.42,
+          "Metal1": 58.63,
+          "Metal2": 89.47,
+          "Metal3": 89.47,
+          "Metal4": 97.5,
+          "Metal5": 97.5,
+          "Poly2": 47.51
+        },
         "native": {
+          "checked_categories": 763,
           "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
-          "decks": "all,-density",
+          "decks": "all",
           "klayout": "0.30.14",
-          "rule_categories": 763,
-          "status": "coverage_unknown",
+          "status": "clean",
           "violations": 0
         }
       },
@@ -1659,7 +1784,8 @@
     "isofet_414.gds": "ce840514910e17c427b7cbf138d556897c3739dd3f99ce641a14b169cef99e89",
     "isofet_415.gds": "17a4de2918074e6e8733b3326eb887e9ea8ff5b1d61c05bfa46d5790ec6ee91d",
     "isofet_416.gds": "003233b5aee0f778d1f430fd37a3fcf11374e94d7e4f4150fbd5e7d9fa9d70f6",
-    "isofet_bank.gds": "9dd6a60d0977ce5fb66b4b44a23fcf4242f0f31f8784b6115561c6c5628037c8",
+    "isofet_bank.fill.json": "541445b97f14d6d3215a061fcabcd6a1ed7783598511966aa8d6360f0c8e222c",
+    "isofet_bank.gds": "ecbf622a9c6b6103298474a30185734fed08dccfe2deca0ca86f9471a38b136e",
     "isofet_bank.spice": "f09c5ad6edba8ee39f02298cbccbfea5555e35daa4171024e606e3b856d33d6c"
   }
 }

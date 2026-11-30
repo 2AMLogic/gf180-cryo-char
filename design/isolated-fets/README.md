@@ -41,7 +41,7 @@ The NMOS cell outline is 19.8 × 18.6 µm with its origin inside the cell; the P
 
 ## Bank macro
 
-`isofet_bank` places the cells in four rows of four (401–404, 405–408, 409–412, 413–416) on a 22.8 µm column pitch with 3.0 µm channels and a 3.0 µm margin. Its outline is the bounding box (1200, 1200) to (93000, 62090) nm, 91.8 × 60.9 µm or **5590 µm²**; the raw GDS origin is at its lower-left corner less 1.2 µm. [Bank netlist](isofet_bank.spice)
+`isofet_bank` places the cells in four rows of four (401–404, 405–408, 409–412, 413–416) on a 22.8 µm column pitch with 3.0 µm channels and a 3.0 µm core margin inside a 15 µm density-fill perimeter. Its outline is the bounding box (−13800, −13800) to (108000, 77090) nm, 121.8 × 90.9 µm or **11,070 µm²**; the raw GDS origin sits inside the macro, and every pin centre is recorded in bank nanometres. [Bank netlist](isofet_bank.spice) · [Fill report](isofet_bank.fill.json)
 
 | Pin | Layer | Force/sense pair | Where |
 |---|---|---|---|
@@ -49,14 +49,14 @@ The NMOS cell outline is 19.8 × 18.6 µm with its origin inside the cell; the P
 | `c<code>_g` | Metal3 (42/10) | 2 | top edge of each cell |
 | `c<code>_s` | Metal3 (42/10) | 3 | left edge of each cell |
 | `c<code>_b` | Metal3 (42/10) | 4 | right edge of each cell |
-| `vdd` | Metal2 (36/10) | — | bottom-left, (1500, 1500) nm |
-| `vss` | Metal2 (36/10) | — | top-right, (92700, 53900) nm |
+| `vdd` | Metal2 (36/10) | — | bottom-left corner, (−13500, −13500) nm |
+| `vss` | Metal2 (36/10) | — | top-right corner, (107700, 76790) nm |
 
-VDD runs on a Metal2 trunk at the left margin and below each NMOS row, collecting the eight DNWELL pickups; VSS runs on a trunk at the right margin and above each NMOS row, collecting the eight guard rings. No two supply rails cross. Every pin centre is in the record in bank nanometres for die placement; nothing above Metal3 is drawn, so Metal4 and Metal5 stay free for the selection routing in #90.
+VDD runs on a Metal2 trunk at the left of the core and below each NMOS row, collecting the eight DNWELL pickups and exiting to the bottom-left perimeter corner; VSS runs on a trunk at the right of the core and above each NMOS row, collecting the eight guard rings and exiting to the top-right perimeter corner. No two supply rails cross. Drawn routing stops at Metal3 (nothing is drawn on Metal4, Metal5 or MetalTop); the pinned GF180 density-fill script populates dummy layers (`22/4`, `30/4`, `34/4`, `36/4`, `42/4`, `46/4`, `81/4`) in a separate subcell `isofet_bank__density_fill`, bringing the standalone macro to 49.53 % COMP, 49.72 % Poly2, 55.67 % Metal1, 37.84 % Metal2, 67.25 % Metal3 and 90.22 % Metal4/Metal5 while keeping the dummy fill isolated in its own subcell for die-level routing and fill in #90/#91.
 
 ## Physical verification
 
-**Native DRC.** The complete foundry deck (variant D, `decks=all,-density`) reports zero markers on every cell and on the bank; run standalone on the bank, its own log ends in `DRC RESULT: SUCCESS (0 violations)`. The deck executes 767 rule ids on the bank with every deck selected and 758 with the density deck excluded; the nine that differ are the die-level density rules DCF.1b, DCF.1d, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4 and MT.3. Those measure coverage over the whole input extent, and DCF.6b forbids dummy COMP within 4 µm of a DNWELL, so no isolated-NMOS cell can satisfy them. Run once on the bank with the full deck they are the only markers, and the record keeps that run as the macro's density evidence for the die-level fill in #91. klt reports `coverage_unknown` for a run with an excluded deck; that is filed upstream as [klayout-tools#8338](https://github.com/2AMLogic/klayout-tools/issues/8338). [Reports](reports/)
+**Native DRC.** The complete foundry deck (`gf180mcu.drc`, variant D, `decks=all`) reports `status: clean` and zero violations across all 763 declared categories on the filled bank and on every one of the sixteen cells. Each bare cell (8–20 µm) is checked inside a solo filled macro frame because global density rules measure coverage over the input extent (NMOS cells in a 7 µm perimeter frame; PMOS cells in a 40 × 40 µm frame with a P+ substrate ring, matching `design/resistors`). No rule or sub-deck is excluded or waived. [Reports](reports/)
 
 **Curated DRC.** `klt drc --deck gf180mcu` reports four markers per transistor — `nplus.enclosing.comp.1`, `nplus.space.pcomp.1`, `pplus.enclosing.comp.1` and `pplus.space.ncomp.1` — on every cell (4), the bank (64) and, as a control, on each bare primitive of the four models (4). They all fall on the butted body tie the foundry PCell draws, which the native deck accepts (PP.3d, NP.3d, DF.11). The curated result remains recorded as a violation; the integration adds nothing to it. The deck gap is tracked in [klayout-tools#7969](https://github.com/2AMLogic/klayout-tools/issues/7969) and [#7970](https://github.com/2AMLogic/klayout-tools/issues/7970).
 
@@ -66,11 +66,11 @@ VDD runs on a Metal2 trunk at the left margin and below each NMOS row, collectin
 
 ## Replay
 
-Use the gf180mcuD variant of open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`, KLayout CLI 0.30.12 on PATH for the native decks, and `klt` 0.9.2, which the verify script pins beside the KLayout 0.30.14 binding and gdsfactory 7.27.2 that the PDK PCell needs. The generator checks the PCell source digests before it runs.
+Use the gf180mcuD variant of open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`, KLayout CLI 0.30.12 on PATH for the native decks, and `klt` 0.9.2, which the verify script pins beside the KLayout 0.30.14 binding and gdsfactory 7.27.2 that the PDK PCell needs. Both scripts check the PCell source digests and the SHA-256 of the shared GF180 density-fill script before running; pass `--fill-script /path/to/fill_partitions.py` for an offline build. [Pinned fill generator](https://github.com/2AMLogic/gf180-efuse-otp/blob/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py)
 
 ```sh
 uv run --script design/isolated-fets/generate.py --pdk "$PDK_ROOT/gf180mcuD"
 uv run --script design/isolated-fets/verify.py --pdk "$PDK_ROOT/gf180mcuD"
 ```
 
-The generator rewrites the sixteen cell streams, the bank and the reference. The verify script regenerates them into a scratch directory and byte-compares every one with the committed file, then reruns both DRC decks on each cell and the bank, the LVS runset and the extraction, and compares the record with `verification.json`. Pass `--record` to replace the streams, the reports and the record. The pin record is derived from the generator, never typed in.
+The generator rewrites the sixteen cell streams, the filled bank, its fill report and the reference. The verify script regenerates them into a scratch directory and byte-compares every one with the committed file, then reruns both DRC decks on each cell (native DRC in its solo fill frame, curated DRC on the bare cell) and the bank, the LVS runset and the extraction, and compares the record with `verification.json`. Pass `--record` to replace the streams, the reports and the record. The pin record is derived from the generator, never typed in.
