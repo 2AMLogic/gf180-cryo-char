@@ -1,0 +1,1007 @@
+{
+  "cells": {
+    "417": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 2,
+            "reference": 2,
+            "matched": 2
+          },
+          "devices": {
+            "layout": 5,
+            "reference": 5,
+            "matched": 5
+          },
+          "pins": {
+            "layout": 2,
+            "reference": 2,
+            "matched": 2
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s417_sdb"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 40.0,
+          "l_um": 40.0,
+          "model": "nfet_03v3",
+          "fingers": 1,
+          "devices": 5,
+          "finger_span_um": 39.65,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 20,
+          "rules": {
+            "nplus.enclosing.comp.1": 5,
+            "nplus.space.pcomp.far.1": 5,
+            "pplus.enclosing.comp.far.1": 5,
+            "pplus.space.ncomp.1": 5
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 20
+    },
+    "421": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 2,
+            "reference": 2,
+            "matched": 2
+          },
+          "devices": {
+            "layout": 5,
+            "reference": 5,
+            "matched": 5
+          },
+          "pins": {
+            "layout": 2,
+            "reference": 2,
+            "matched": 2
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s421_sdb"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 40.0,
+          "l_um": 40.0,
+          "model": "nfet_06v0",
+          "fingers": 1,
+          "devices": 5,
+          "finger_span_um": 39.65,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 20,
+          "rules": {
+            "nplus.enclosing.comp.1": 5,
+            "nplus.space.pcomp.far.1": 5,
+            "pplus.enclosing.comp.far.1": 5,
+            "pplus.space.ncomp.1": 5
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 20
+    },
+    "422": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 5,
+            "reference": 5,
+            "matched": 5
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "pfet": [
+            "s422_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 40.0,
+          "l_um": 40.0,
+          "model": "pfet_06v0",
+          "fingers": 1,
+          "devices": 5,
+          "finger_span_um": 39.65,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 20,
+          "rules": {
+            "nplus.enclosing.comp.1": 5,
+            "nplus.space.pcomp.1": 5,
+            "pplus.enclosing.comp.1": 5,
+            "pplus.space.ncomp.1": 5
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 20
+    },
+    "423": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 2,
+            "reference": 2,
+            "matched": 2
+          },
+          "devices": {
+            "layout": 5,
+            "reference": 5,
+            "matched": 5
+          },
+          "pins": {
+            "layout": 2,
+            "reference": 2,
+            "matched": 2
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s423_sdb"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 40.0,
+          "l_um": 40.0,
+          "model": "nfet_06v0_nvt",
+          "fingers": 1,
+          "devices": 5,
+          "finger_span_um": 39.65,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 20,
+          "rules": {
+            "nplus.enclosing.comp.1": 5,
+            "nplus.space.pcomp.far.1": 5,
+            "pplus.enclosing.comp.far.1": 5,
+            "pplus.space.ncomp.1": 5
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 20
+    },
+    "424": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s424_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 0.36,
+          "l_um": 0.38,
+          "model": "nfet_03v3",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 29.62,
+          "ld_um": 2.8689
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "clean",
+          "violations": 0,
+          "rules": {}
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 0
+    },
+    "425": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s425_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 30.0,
+          "l_um": 0.38,
+          "model": "nfet_03v3",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 8.48,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.far.1": 1,
+            "pplus.enclosing.comp.far.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "426": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s426_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 30.0,
+          "l_um": 0.28,
+          "model": "nfet_03v3",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 7.58,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.far.1": 1,
+            "pplus.enclosing.comp.far.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "436": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s436_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 0.42,
+          "l_um": 1.08,
+          "model": "nfet_06v0",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 29.19,
+          "ld_um": 2.0644
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.far.1": 1,
+            "pplus.enclosing.comp.far.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "437": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s437_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 30.0,
+          "l_um": 1.08,
+          "model": "nfet_06v0",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 15.29,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.far.1": 1,
+            "pplus.enclosing.comp.far.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "438": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s438_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 30.0,
+          "l_um": 0.78,
+          "model": "nfet_06v0",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 12.08,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.far.1": 1,
+            "pplus.enclosing.comp.far.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "439": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "pfet": [
+            "s439_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 0.42,
+          "l_um": 0.93,
+          "model": "pfet_06v0",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 28.83,
+          "ld_um": 2.2311
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "440": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "pfet": [
+            "s440_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 30.0,
+          "l_um": 0.93,
+          "model": "pfet_06v0",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 13.43,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "441": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "pfet": [
+            "s441_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 30.0,
+          "l_um": 0.63,
+          "model": "pfet_06v0",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 10.73,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "442": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s442_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 0.8,
+          "l_um": 2.18,
+          "model": "nfet_06v0_nvt",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 29.11,
+          "ld_um": 0.8422
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.far.1": 1,
+            "pplus.enclosing.comp.far.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "443": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s443_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 30.0,
+          "l_um": 2.18,
+          "model": "nfet_06v0_nvt",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 26.21,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.far.1": 1,
+            "pplus.enclosing.comp.far.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "444": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "nfet": [
+            "s444_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 30.0,
+          "l_um": 1.88,
+          "model": "nfet_06v0_nvt",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 23.0,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.far.1": 1,
+            "pplus.enclosing.comp.far.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    }
+  },
+  "bank": {
+    "lvs": {
+      "status": "match",
+      "counts": {
+        "nets": {
+          "layout": 34,
+          "reference": 34,
+          "matched": 34
+        },
+        "devices": {
+          "layout": 140,
+          "reference": 140,
+          "matched": 140
+        },
+        "pins": {
+          "layout": 34,
+          "reference": 34,
+          "matched": 34
+        }
+      },
+      "bodies": {
+        "pfet": [
+          "s422_b",
+          "s439_b",
+          "s440_b",
+          "s441_b"
+        ],
+        "nfet": [
+          "sub"
+        ]
+      },
+      "klayout": "0.30.12"
+    },
+    "drc": {
+      "curated": {
+        "status": "violations",
+        "violations": 124,
+        "rules": {
+          "nplus.enclosing.comp.1": 31,
+          "nplus.space.pcomp.1": 8,
+          "nplus.space.pcomp.far.1": 23,
+          "pplus.enclosing.comp.1": 8,
+          "pplus.enclosing.comp.far.1": 23,
+          "pplus.space.ncomp.1": 31
+        }
+      },
+      "native": {
+        "status": "clean",
+        "violations": 0,
+        "checked_categories": 763,
+        "deck": "gf180mcu.drc",
+        "klayout": "0.30.14"
+      }
+    },
+    "curated_control": 124
+  },
+  "controls": {
+    "native_vt_model_swapped_for_6v": {
+      "status": "mismatch",
+      "category_counts": {
+        "device.unmatched": 20,
+        "net.unmatched": 6,
+        "pin.unmatched": 6
+      }
+    },
+    "finger_width_0_36_written_as_0_42": {
+      "status": "mismatch",
+      "category_counts": {
+        "device.unmatched": 20,
+        "net.unmatched": 6,
+        "pin.unmatched": 6
+      }
+    },
+    "all_five_body_taps_opened": {
+      "status": "mismatch",
+      "category_counts": {
+        "device.property": 5,
+        "net.unmatched": 8,
+        "pin.unmatched": 4
+      }
+    },
+    "guard_ring_tap_opened": {
+      "compare": "match",
+      "extracted_body": "SUB"
+    }
+  },
+  "pdk_open_pdks_commit": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+  "npfet_review_recorded": false,
+  "sha256": {
+    "moscap_cells.gds": "65969be9a86756806b57f7c5c9071f63a7d39934b469a100cd5cc9470fe9ec10",
+    "moscap_bank.gds": "d57760289b3b67fbef8ea7a263e83ffe601041efad82ff438971fcd5e8be400a",
+    "moscap_cells.spice": "82ff8b593d4de173750da63edfb28470ec4dbba07bfcaeab9951d03450f1c0fe",
+    "moscap_bank.spice": "64d1cc259532f4463374e5fae48b507e91abdef5c174b3f222bc0bf564ea1717",
+    "geometry.json": "df8f850a2db2c36a5cbb95740cc1ea9bd29446f3eda2f713ec155a8a38df3e28",
+    "moscap_bank.fill.json": "b3b1d895c87366781b8b1026748ab05394045a9287b9c488458a3f023b5219eb"
+  }
+}
