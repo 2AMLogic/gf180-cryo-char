@@ -5,7 +5,7 @@
   "sha256": {
     "design/rings/verification.json": "a0b93cd5cc6ddfa4a9d7dfaa59d434f9807a31140c46b468d2b83c2b11c7a2cc",
     "design/rings/library-pins.json": "a162e69835a334dba5678a150b98a821a1d4487e01617f9188378c2e8f14429a",
-    "sim/readout/ring_clock.py": "22f115253a95d40a74238b6be30b295413edaeaff6ac9386428854319acaf379",
+    "sim/readout/ring_clock.py": "f78078c0c1ac6cd6883e628943bb980228176ca60b9676842d193b528925dace",
     "sim/readout/routed_ring.py": "be5cd65509e7d6b08c8acba835d3f59a3fd585c0f44dfe11645428606bf35759",
     "sim/readout/ring_inputs.json": "d88f2a51fb97bd3f7ff68fecf20d8e6a8e90c0ddaa043e0b8a9c278a9b099dc6",
     "design/ro-crossing/efuse_ls.pex.spice": "1c38888b2f0ba5479c0042ed244dc8f97886dc59c9b72d36713dd37f32a89230",
@@ -15,5 +15,13 @@
     "design/ro-isolation/physical.py": "03279d4cb48f0f9f1f0b844795113622780495f93326caedec05f1d311fed12f",
     "design/ro-isolation/measurements.csv": "6de420b32243358061c2accb630171eafa62d5d2bde9a44eb5bdc64683f05333",
     "design/ro-isolation/verification.json": "294a931b533cb661d10337e7adebd2791e431a2ad59900da600e7a3bc3c7d272"
-  }
+  },
+  "superseded_sources": [
+    {
+      "path": "sim/readout/ring_clock.py",
+      "from_sha256": "22f115253a95d40a74238b6be30b295413edaeaff6ac9386428854319acaf379",
+      "to_sha256": "f78078c0c1ac6cd6883e628943bb980228176ca60b9676842d193b528925dace",
+      "reason": "PR #67 (issue #61) changed only the unsupported --pdk-source error path of sim/readout/ring_clock.py (PdkSourceError, parser.error). The recorded measurements were produced by the earlier revision and were not re-run in full; the recorded hash moved from `from_sha256` to the current file. Evidence the measurements stand: a single-corner replay of the recorded row (7t ff -40 1.4 V, unloaded, 0.04 ns, 950 ns) with the current file reproduced rising_edges 12 and period_min_ns 74.59700474577318 exactly, and frequency/current to float noise."
+    }
+  ]
 }
