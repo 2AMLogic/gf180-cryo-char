@@ -90,6 +90,8 @@ python flow/check_lvs.py --negative-controls
 
 The [ERC report](erc.report.json) uses the [metal and via stack and tap definitions](erc.json) to check VDD and VSS. Each rail has one connected island. A tap requires a drawn Contact cut (33/0) on diffusion with the appropriate implant. Drawn n-wells are checked for n-type taps connected to VDD. The substrate region is defined as the complement of n-well within the macro boundary and checked for p-type taps connected to VSS. KLT reports the latter as a well assertion. This check covers the digital macro. The findings-only run excludes antenna ratios.
 
+**Layers the stream draws that the spec declares nowhere.** Item 11 requires quoting `erc_coverage.layers_in_stream_without_declaration` from [the ERC report](erc.report.json). For this run it is `["21/10", "63/63", "204/10"]`, with `provenance.deck` = `gf180mcu` (released), so the list is already limited to the curated routing stack. A record-level scan of `cryo_char_ctrl.gds` shows that all three are text-only: there is no polygon or path geometry on any of them, so no drawn conductor or well escapes the check. Per the scan, `21/10` holds 55 `VNW` pin labels and `204/10` holds 55 `VPW` pin labels, one of each in each of 55 standard-cell cells. `63/63` holds 228 vendor/product comment strings (for example `& Vendor GLOBALFOUNDRIES`) across 57 cells. The labels name the cells' own well-bias pins. The check does not read them, and it ties the wells by geometry (see the two opens below).
+
 ```sh
 python flow/check_supply.py --negative-control
 ```
