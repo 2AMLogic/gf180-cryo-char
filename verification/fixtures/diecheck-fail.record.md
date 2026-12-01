@@ -108,11 +108,14 @@
 
 ## Drc
 
-- **status**: clean
-- **exit_code**: 0
+- **status**: violations
+- **exit_code**: 3
 - **engine**: klayout
 - **violation_count**: 418
-- **rule_counts**: {}
+- **rule_counts**:
+  - **CUP.3**: 318
+  - **DM3.3**: 58
+  - **DM5.3**: 42
 - **provenance**:
   - **klt_version**: 0.9.2
   - **klayout_version**: 0.30.12
@@ -132,4 +135,4 @@
 
 ## Evidence
 
-- [{"path": "chip_top.spice", "sha256": "0d1a378f47af988a3d12097389fa922495321df80ce8be5fb699d7ea0f3b86d4", "bytes": 23}, {"path": "console.log", "sha256": "ca82404bdbfae6d68f0c72c965d3048baa60a6d6d650bf48cfdea87683f58d96", "bytes": 17}, {"path": "diecheck.json", "sha256": "91c7870d3314b0d1350b254267e8c1fa55de99d40f4f6c9f0ddf1353b43faca7", "bytes": 2701}, {"path": "drc.json", "sha256": "d2753fc0ece106b2c19bcbe6b118274d9aaca4e459467599225e5c8d5de58f76", "bytes": 50}, {"path": "harness.log", "sha256": "060ef7ef8ff4aca6f37f6e9628af19e2a9eadc31edb07ff5179ef13651c2627c", "bytes": 17}, {"path": "lvs-open.json", "sha256": "a0f1cbf620350b77196f35dbb1ad953de0fb99dc5020c0a945ec018f844db81e", "bytes": 27}, {"path": "lvs.json", "sha256": "8d0c4f6fd5b3a368d407fb8581e753864fd4abd502920c4ff2ae6a084f89ba87", "bytes": 47}, {"path": "phases.txt", "sha256": "2db0e4dbc9340c9b9848adbb2bd685b59fbbb9210db6f9692f7abda11b3629bf", "bytes": 21}, {"path": "pins.json", "sha256": "8bf2b3da795fc5a2fcf2268911af008214e9ae71e1a740d3649e9f7ff09476c0", "bytes": 51}, {"path": "run.json", "sha256": "aab7623b33274c5e89604f9c9edddb9f38fc8f35f6edc372b14afe6b1288e7ff", "bytes": 259}, {"path": "status.json", "sha256": "c3ffd9b6eca3d7a0b44da0aee4bb9115147f28e38ec73ae5c038fdd1b63480f8", "bytes": 48}, {"path": "tools.json", "sha256": "3aa043589e182ac53901ee643899be6eab3c7f19a93db6ca8806370fad2391f9", "bytes": 32}]
+- [{"path": "chip_top.spice", "sha256": "0d1a378f47af988a3d12097389fa922495321df80ce8be5fb699d7ea0f3b86d4", "bytes": 23}, {"path": "console.log", "sha256": "ca82404bdbfae6d68f0c72c965d3048baa60a6d6d650bf48cfdea87683f58d96", "bytes": 17}, {"path": "diecheck.json", "sha256": "687dfafa995a29b99fd3d92b04e903b62d045d440ff1857071bc137ba913e6a5", "bytes": 2768}, {"path": "drc.json", "sha256": "96fbd994d917b7a943b2c5eddeafad309f56800b62faee4d2ea8b8a6f71bb095", "bytes": 55}, {"path": "harness.log", "sha256": "060ef7ef8ff4aca6f37f6e9628af19e2a9eadc31edb07ff5179ef13651c2627c", "bytes": 17}, {"path": "lvs-open.json", "sha256": "a0f1cbf620350b77196f35dbb1ad953de0fb99dc5020c0a945ec018f844db81e", "bytes": 27}, {"path": "lvs.json", "sha256": "8d0c4f6fd5b3a368d407fb8581e753864fd4abd502920c4ff2ae6a084f89ba87", "bytes": 47}, {"path": "phases.txt", "sha256": "2db0e4dbc9340c9b9848adbb2bd685b59fbbb9210db6f9692f7abda11b3629bf", "bytes": 21}, {"path": "pins.json", "sha256": "8bf2b3da795fc5a2fcf2268911af008214e9ae71e1a740d3649e9f7ff09476c0", "bytes": 51}, {"path": "run.json", "sha256": "aab7623b33274c5e89604f9c9edddb9f38fc8f35f6edc372b14afe6b1288e7ff", "bytes": 259}, {"path": "status.json", "sha256": "c3ffd9b6eca3d7a0b44da0aee4bb9115147f28e38ec73ae5c038fdd1b63480f8", "bytes": 48}, {"path": "tools.json", "sha256": "3aa043589e182ac53901ee643899be6eab3c7f19a93db6ca8806370fad2391f9", "bytes": 32}]
