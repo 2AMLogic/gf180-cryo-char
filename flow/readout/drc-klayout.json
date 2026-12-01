@@ -4,11 +4,8 @@
     "path": "flow/readout/cryo_char_ctrl.gds",
     "scope": "repo"
   },
-  "deck": "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc",
+  "deck": "/var/tmp/eda-job-cryo123-reroute-20261201T153851Z-s00/src/layout/vendor/route-pdk/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc",
   "engine": "klayout",
-  "environment": {
-    "klayout_binary": "/Applications/KLayout/klayout.app/Contents/MacOS/klayout"
-  },
   "dbu_um": 0.001,
   "status": "violations",
   "violation_count": 8,
@@ -850,8 +847,8 @@
       "bbox": {
         "left": 0,
         "bottom": 0,
-        "right": 244420,
-        "top": 244420
+        "right": 249470,
+        "top": 249470
       },
       "polygon": [
         [
@@ -860,14 +857,14 @@
         ],
         [
           0,
-          244420
+          249470
         ],
         [
-          244420,
-          244420
+          249470,
+          249470
         ],
         [
-          244420,
+          249470,
           0
         ]
       ]
@@ -883,8 +880,8 @@
       "bbox": {
         "left": 0,
         "bottom": 0,
-        "right": 244420,
-        "top": 244420
+        "right": 249470,
+        "top": 249470
       },
       "polygon": [
         [
@@ -893,14 +890,14 @@
         ],
         [
           0,
-          244420
+          249470
         ],
         [
-          244420,
-          244420
+          249470,
+          249470
         ],
         [
-          244420,
+          249470,
           0
         ]
       ]
@@ -916,8 +913,8 @@
       "bbox": {
         "left": 0,
         "bottom": 0,
-        "right": 244420,
-        "top": 244420
+        "right": 249470,
+        "top": 249470
       },
       "polygon": [
         [
@@ -926,14 +923,14 @@
         ],
         [
           0,
-          244420
+          249470
         ],
         [
-          244420,
-          244420
+          249470,
+          249470
         ],
         [
-          244420,
+          249470,
           0
         ]
       ]
@@ -949,8 +946,8 @@
       "bbox": {
         "left": 0,
         "bottom": 0,
-        "right": 244420,
-        "top": 244420
+        "right": 249470,
+        "top": 249470
       },
       "polygon": [
         [
@@ -959,14 +956,14 @@
         ],
         [
           0,
-          244420
+          249470
         ],
         [
-          244420,
-          244420
+          249470,
+          249470
         ],
         [
-          244420,
+          249470,
           0
         ]
       ]
@@ -982,8 +979,8 @@
       "bbox": {
         "left": 0,
         "bottom": 0,
-        "right": 244420,
-        "top": 244420
+        "right": 249470,
+        "top": 249470
       },
       "polygon": [
         [
@@ -992,14 +989,14 @@
         ],
         [
           0,
-          244420
+          249470
         ],
         [
-          244420,
-          244420
+          249470,
+          249470
         ],
         [
-          244420,
+          249470,
           0
         ]
       ]
@@ -1015,8 +1012,8 @@
       "bbox": {
         "left": 0,
         "bottom": 0,
-        "right": 244420,
-        "top": 244420
+        "right": 249470,
+        "top": 249470
       },
       "polygon": [
         [
@@ -1025,14 +1022,14 @@
         ],
         [
           0,
-          244420
+          249470
         ],
         [
-          244420,
-          244420
+          249470,
+          249470
         ],
         [
-          244420,
+          249470,
           0
         ]
       ]
@@ -1048,8 +1045,8 @@
       "bbox": {
         "left": 0,
         "bottom": 0,
-        "right": 244420,
-        "top": 244420
+        "right": 249470,
+        "top": 249470
       },
       "polygon": [
         [
@@ -1058,14 +1055,14 @@
         ],
         [
           0,
-          244420
+          249470
         ],
         [
-          244420,
-          244420
+          249470,
+          249470
         ],
         [
-          244420,
+          249470,
           0
         ]
       ]
@@ -1081,8 +1078,8 @@
       "bbox": {
         "left": 0,
         "bottom": 0,
-        "right": 244420,
-        "top": 244420
+        "right": 249470,
+        "top": 249470
       },
       "polygon": [
         [
@@ -1091,14 +1088,14 @@
         ],
         [
           0,
-          244420
+          249470
         ],
         [
-          244420,
-          244420
+          249470,
+          249470
         ],
         [
-          244420,
+          249470,
           0
         ]
       ]
@@ -1112,10 +1109,7 @@
     "pdk": {
       "name": "gf180mcuD",
       "source": "PDK_ROOT environment variable",
-      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
-      "ambiguous_sources": [
-        "search root: ~/.volare"
-      ]
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
     },
     "deck": {
       "name": "gf180mcu.drc",
@@ -1127,11 +1121,11 @@
       "tree": {
         "file_count": 6,
         "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
-        "release": null
+        "release": "e7e8b8e-dirty"
       }
     },
     "input": {
-      "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
+      "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
       "role": "layout"
     },
     "klayout_version_mismatch": true
@@ -1139,7 +1133,7 @@
   "native_deck": {
     "kind": "pdk_main_script",
     "variant": "gf180mcuD",
-    "deck_file": "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc",
+    "deck_file": "/var/tmp/eda-job-cryo123-reroute-20261201T153851Z-s00/src/layout/vendor/route-pdk/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc",
     "deck_vars_defaulted": {
       "variant": "gf180mcuD"
     },
