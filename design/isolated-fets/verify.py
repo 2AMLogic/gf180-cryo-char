@@ -356,18 +356,7 @@ def landing_evidence(untrimmed, pads, track, limits):
     if any((db.Region(box) - keepout).area() for box in boxes.values()):
         raise ValueError(f"{TOP}: the outline clip drops part of a supply pad from its window")
     before, after = (over_pins(path, boxes, keepout) for path in (untrimmed, stream))
-    removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3)
-               for layer in after["dummy_um2"]}
-    if (before["pins_with_dummy"] != len(boxes) or after["pins_with_dummy"]
-            or any(after["window_under_dummy_um2"].values())):
-        raise ValueError(f"{TOP}: the landing window is not clear at every pin: {after}")
-    low = {layer: pct for layer, pct in after["density_percent"].items() if pct < limits[layer]}
-    if low:
-        raise ValueError(f"{TOP}: the trim took a metal under its density bound: {low}")
-    return {"clearance_nm": landing.clearance(track),
-            "layers": [list(layer) for layer in landing.DUMMY_METALS], "pins": len(boxes),
-            "window_um2": round(keepout.area() * 1e-6, 3), "removed_um2": removed,
-            "untrimmed": before, "trimmed": after}
+    return landing.clearance_evidence(before, after, boxes, keepout, track, limits, label=TOP)
 
 
 def verify(pdk, scratch, fill_script, record, placed, rails, reports, untrimmed):

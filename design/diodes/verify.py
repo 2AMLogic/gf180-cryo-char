@@ -128,18 +128,7 @@ def landing_evidence(control, name, pads, track, limits):
     keepout = landing.window(boxes, outline, track)
     before, after = (landing.over_pins(path, boxes, keepout)
                      for path in (control, HERE / f"{name}.gds"))
-    removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3)
-               for layer in after["dummy_um2"]}
-    if (before["pins_with_dummy"] != len(boxes) or after["pins_with_dummy"]
-            or any(after["window_under_dummy_um2"].values())):
-        raise ValueError(f"{name}: the landing window is not clear at every pin: {after}")
-    low = {layer: pct for layer, pct in after["density_percent"].items() if pct < limits[layer]}
-    if low:
-        raise ValueError(f"{name}: the trim took a metal under its density bound: {low}")
-    return {"clearance_nm": landing.clearance(track),
-            "layers": [list(layer) for layer in landing.DUMMY_METALS], "pins": len(boxes),
-            "window_um2": round(keepout.area() * 1e-6, 3), "removed_um2": removed,
-            "untrimmed": before, "trimmed": after}
+    return landing.clearance_evidence(before, after, boxes, keepout, track, limits, label=name)
 
 
 def device_classes(codes):
