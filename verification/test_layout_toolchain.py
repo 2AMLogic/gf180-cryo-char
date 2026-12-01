@@ -278,9 +278,21 @@ class CommittedLayoutTests(unittest.TestCase):
                 "once either does"
             )
         if not named:
+            history = "; ".join(f"record {rid} is status {rec['status']}" for rid, rec in own)
+            passing = [rid for rid, rec in own if rec["status"] == "pass"]
+            if passing:
+                self.fail(
+                    f"layout/die.json names no die-check record for {gds_sha[:12]}: "
+                    + history
+                    + ". The die has a passing die check recorded but not pointed at, "
+                    "so there is nothing to fix: set \"diecheck_record\" in "
+                    f"layout/die.json to {passing[-1]}, the newest passing record for "
+                    "this GDS, as layout/README.md (Keeping `main` precheck-clean) "
+                    "prescribes"
+                )
             self.fail(
                 f"layout/die.json names no die-check record for {gds_sha[:12]}: "
-                + "; ".join(f"record {rid} is status {rec['status']}" for rid, rec in own)
+                + history
                 + ", so the die has no passing die check. Fix the findings, re-run "
                 "layout/diecheck/run.sh on the die's GDS and commit its record "
                 "with --is-die, as layout/README.md (Keeping `main` "
@@ -348,9 +360,13 @@ class CommittedLayoutTests(unittest.TestCase):
                 "prescribes"
             )
 
-    def _with_diecheck_record(self, layout: Path, sha: str, status: str = "pass") -> None:
+    def _with_diecheck_record(
+        self, layout: Path, sha: str, status: str = "pass", record_id: str = ""
+    ) -> None:
         """Commit-shaped die-check record beside the standing copy's die."""
-        bundle = layout / "diecheck" / "records" / f"99999999-999999-{status}-{sha[:8]}"
+        bundle = layout / "diecheck" / "records" / (
+            record_id or f"99999999-999999-{status}-{sha[:8]}"
+        )
         bundle.mkdir(parents=True)
         (bundle / "record.json").write_text(
             json.dumps(
@@ -435,6 +451,54 @@ class CommittedLayoutTests(unittest.TestCase):
             with self.assertRaises(AssertionError) as caught:
                 self._assert_die_is_diecheck_clean(layout)
             self.assertIn("coverage asserted", str(caught.exception))
+
+    def test_the_diecheck_gate_points_at_a_passing_record_die_json_does_not_name(self):
+        """Issue #165: with ``die.json`` naming no die-check record the gate
+        fails either way, but once a committed record for the die's own sha256
+        passed there is nothing to fix, so the failure names that record and
+        says to point ``die.json`` at it. Only when no record for the die
+        passed does the fix-the-findings wording stand."""
+        die_sha = json.loads((LAYOUT / "die.json").read_text())["gds"]["sha256"]
+        failed = f"99999999-999999-fail-{die_sha[:8]}"
+        passed = f"99999999-999999-pass-{die_sha[:8]}"
+        older = f"00000000-000000-pass-{die_sha[:8]}"
+        for what, committed, remedy in (
+            ("a passing record", ((passed, "pass"),), passed),
+            ("a failed then a passing record", ((failed, "fail"), (passed, "pass")), passed),
+            ("two passing records", ((older, "pass"), (passed, "pass")), passed),
+            ("only a failed record", ((failed, "fail"),), None),
+        ):
+            with self.subTest(records=what), tempfile.TemporaryDirectory() as tmp:
+                layout = self._standing_copy(tmp)
+                self._rewrite(layout / "die.json", lambda die: die.update(diecheck_record=None))
+                shutil.rmtree(layout / "diecheck" / "records", ignore_errors=True)
+                for rid, status in committed:
+                    self._with_diecheck_record(layout, die_sha, status=status, record_id=rid)
+                with self.assertRaises(AssertionError) as caught:
+                    self._assert_die_is_diecheck_clean(layout)
+                message = str(caught.exception)
+                self.assertIn(f"layout/die.json names no die-check record for {die_sha[:12]}", message)
+                for rid, status in committed:
+                    self.assertIn(f"record {rid} is status {status}", message)
+                if remedy is None:
+                    self.assertEqual(
+                        message,
+                        f"layout/die.json names no die-check record for {die_sha[:12]}: "
+                        f"record {failed} is status fail, so the die has no passing die "
+                        "check. Fix the findings, re-run layout/diecheck/run.sh on the "
+                        "die's GDS and commit its record with --is-die, as "
+                        "layout/README.md (Keeping `main` precheck-clean) prescribes",
+                    )
+                    continue
+                self.assertNotIn("no passing die check", message)
+                self.assertNotIn("Fix the findings", message)
+                self.assertIn(
+                    f'set "diecheck_record" in layout/die.json to {remedy}, '
+                    "the newest passing record for this GDS",
+                    message,
+                )
+                self._rewrite(layout / "die.json", lambda die: die.update(diecheck_record=remedy))
+                self._assert_die_is_diecheck_clean(layout)
 
     def _standing_copy(self, tmp) -> Path:
         """A temp copy of what the die gate reads, its record holding the pin
