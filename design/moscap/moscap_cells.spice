@@ -1,0 +1,187 @@
+.subckt s417 s417_g s417_sdb
+M1 s417_sdb s417_g s417_sdb s417_sdb nfet_03v3 W=40U L=40U
+M2 s417_sdb s417_g s417_sdb s417_sdb nfet_03v3 W=40U L=40U
+M3 s417_sdb s417_g s417_sdb s417_sdb nfet_03v3 W=40U L=40U
+M4 s417_sdb s417_g s417_sdb s417_sdb nfet_03v3 W=40U L=40U
+M5 s417_sdb s417_g s417_sdb s417_sdb nfet_03v3 W=40U L=40U
+.ends
+
+.subckt s421 s421_g s421_sdb
+M1 s421_sdb s421_g s421_sdb s421_sdb nfet_06v0 W=40U L=40U
+M2 s421_sdb s421_g s421_sdb s421_sdb nfet_06v0 W=40U L=40U
+M3 s421_sdb s421_g s421_sdb s421_sdb nfet_06v0 W=40U L=40U
+M4 s421_sdb s421_g s421_sdb s421_sdb nfet_06v0 W=40U L=40U
+M5 s421_sdb s421_g s421_sdb s421_sdb nfet_06v0 W=40U L=40U
+.ends
+
+.subckt s422 s422_g s422_sd s422_b
+M1 s422_sd s422_g s422_sd s422_b pfet_06v0 W=40U L=40U
+M2 s422_sd s422_g s422_sd s422_b pfet_06v0 W=40U L=40U
+M3 s422_sd s422_g s422_sd s422_b pfet_06v0 W=40U L=40U
+M4 s422_sd s422_g s422_sd s422_b pfet_06v0 W=40U L=40U
+M5 s422_sd s422_g s422_sd s422_b pfet_06v0 W=40U L=40U
+.ends
+
+.subckt s423 s423_g s423_sdb
+M1 s423_sdb s423_g s423_sdb s423_sdb nfet_06v0_nvt W=40U L=40U
+M2 s423_sdb s423_g s423_sdb s423_sdb nfet_06v0_nvt W=40U L=40U
+M3 s423_sdb s423_g s423_sdb s423_sdb nfet_06v0_nvt W=40U L=40U
+M4 s423_sdb s423_g s423_sdb s423_sdb nfet_06v0_nvt W=40U L=40U
+M5 s423_sdb s423_g s423_sdb s423_sdb nfet_06v0_nvt W=40U L=40U
+.ends
+
+.subckt s424 s424_g s424_sd s424_b
+M1 s424_sd s424_g s424_sd s424_b nfet_03v3 W=0.36U L=0.38U
+M2 s424_sd s424_g s424_sd s424_b nfet_03v3 W=0.36U L=0.38U
+M3 s424_sd s424_g s424_sd s424_b nfet_03v3 W=0.36U L=0.38U
+M4 s424_sd s424_g s424_sd s424_b nfet_03v3 W=0.36U L=0.38U
+M5 s424_sd s424_g s424_sd s424_b nfet_03v3 W=0.36U L=0.38U
+M6 s424_sd s424_g s424_sd s424_b nfet_03v3 W=0.36U L=0.38U
+M7 s424_sd s424_g s424_sd s424_b nfet_03v3 W=0.36U L=0.38U
+M8 s424_sd s424_g s424_sd s424_b nfet_03v3 W=0.36U L=0.38U
+M9 s424_sd s424_g s424_sd s424_b nfet_03v3 W=0.36U L=0.38U
+M10 s424_sd s424_g s424_sd s424_b nfet_03v3 W=0.36U L=0.38U
+.ends
+
+.subckt s425 s425_g s425_sd s425_b
+M1 s425_sd s425_g s425_sd s425_b nfet_03v3 W=30U L=0.38U
+M2 s425_sd s425_g s425_sd s425_b nfet_03v3 W=30U L=0.38U
+M3 s425_sd s425_g s425_sd s425_b nfet_03v3 W=30U L=0.38U
+M4 s425_sd s425_g s425_sd s425_b nfet_03v3 W=30U L=0.38U
+M5 s425_sd s425_g s425_sd s425_b nfet_03v3 W=30U L=0.38U
+M6 s425_sd s425_g s425_sd s425_b nfet_03v3 W=30U L=0.38U
+M7 s425_sd s425_g s425_sd s425_b nfet_03v3 W=30U L=0.38U
+M8 s425_sd s425_g s425_sd s425_b nfet_03v3 W=30U L=0.38U
+M9 s425_sd s425_g s425_sd s425_b nfet_03v3 W=30U L=0.38U
+M10 s425_sd s425_g s425_sd s425_b nfet_03v3 W=30U L=0.38U
+.ends
+
+.subckt s426 s426_g s426_sd s426_b
+M1 s426_sd s426_g s426_sd s426_b nfet_03v3 W=30U L=0.28U
+M2 s426_sd s426_g s426_sd s426_b nfet_03v3 W=30U L=0.28U
+M3 s426_sd s426_g s426_sd s426_b nfet_03v3 W=30U L=0.28U
+M4 s426_sd s426_g s426_sd s426_b nfet_03v3 W=30U L=0.28U
+M5 s426_sd s426_g s426_sd s426_b nfet_03v3 W=30U L=0.28U
+M6 s426_sd s426_g s426_sd s426_b nfet_03v3 W=30U L=0.28U
+M7 s426_sd s426_g s426_sd s426_b nfet_03v3 W=30U L=0.28U
+M8 s426_sd s426_g s426_sd s426_b nfet_03v3 W=30U L=0.28U
+M9 s426_sd s426_g s426_sd s426_b nfet_03v3 W=30U L=0.28U
+M10 s426_sd s426_g s426_sd s426_b nfet_03v3 W=30U L=0.28U
+.ends
+
+.subckt s436 s436_g s436_sd s436_b
+M1 s436_sd s436_g s436_sd s436_b nfet_06v0 W=0.42U L=1.08U
+M2 s436_sd s436_g s436_sd s436_b nfet_06v0 W=0.42U L=1.08U
+M3 s436_sd s436_g s436_sd s436_b nfet_06v0 W=0.42U L=1.08U
+M4 s436_sd s436_g s436_sd s436_b nfet_06v0 W=0.42U L=1.08U
+M5 s436_sd s436_g s436_sd s436_b nfet_06v0 W=0.42U L=1.08U
+M6 s436_sd s436_g s436_sd s436_b nfet_06v0 W=0.42U L=1.08U
+M7 s436_sd s436_g s436_sd s436_b nfet_06v0 W=0.42U L=1.08U
+M8 s436_sd s436_g s436_sd s436_b nfet_06v0 W=0.42U L=1.08U
+M9 s436_sd s436_g s436_sd s436_b nfet_06v0 W=0.42U L=1.08U
+M10 s436_sd s436_g s436_sd s436_b nfet_06v0 W=0.42U L=1.08U
+.ends
+
+.subckt s437 s437_g s437_sd s437_b
+M1 s437_sd s437_g s437_sd s437_b nfet_06v0 W=30U L=1.08U
+M2 s437_sd s437_g s437_sd s437_b nfet_06v0 W=30U L=1.08U
+M3 s437_sd s437_g s437_sd s437_b nfet_06v0 W=30U L=1.08U
+M4 s437_sd s437_g s437_sd s437_b nfet_06v0 W=30U L=1.08U
+M5 s437_sd s437_g s437_sd s437_b nfet_06v0 W=30U L=1.08U
+M6 s437_sd s437_g s437_sd s437_b nfet_06v0 W=30U L=1.08U
+M7 s437_sd s437_g s437_sd s437_b nfet_06v0 W=30U L=1.08U
+M8 s437_sd s437_g s437_sd s437_b nfet_06v0 W=30U L=1.08U
+M9 s437_sd s437_g s437_sd s437_b nfet_06v0 W=30U L=1.08U
+M10 s437_sd s437_g s437_sd s437_b nfet_06v0 W=30U L=1.08U
+.ends
+
+.subckt s438 s438_g s438_sd s438_b
+M1 s438_sd s438_g s438_sd s438_b nfet_06v0 W=30U L=0.78U
+M2 s438_sd s438_g s438_sd s438_b nfet_06v0 W=30U L=0.78U
+M3 s438_sd s438_g s438_sd s438_b nfet_06v0 W=30U L=0.78U
+M4 s438_sd s438_g s438_sd s438_b nfet_06v0 W=30U L=0.78U
+M5 s438_sd s438_g s438_sd s438_b nfet_06v0 W=30U L=0.78U
+M6 s438_sd s438_g s438_sd s438_b nfet_06v0 W=30U L=0.78U
+M7 s438_sd s438_g s438_sd s438_b nfet_06v0 W=30U L=0.78U
+M8 s438_sd s438_g s438_sd s438_b nfet_06v0 W=30U L=0.78U
+M9 s438_sd s438_g s438_sd s438_b nfet_06v0 W=30U L=0.78U
+M10 s438_sd s438_g s438_sd s438_b nfet_06v0 W=30U L=0.78U
+.ends
+
+.subckt s439 s439_g s439_sd s439_b
+M1 s439_sd s439_g s439_sd s439_b pfet_06v0 W=0.42U L=0.93U
+M2 s439_sd s439_g s439_sd s439_b pfet_06v0 W=0.42U L=0.93U
+M3 s439_sd s439_g s439_sd s439_b pfet_06v0 W=0.42U L=0.93U
+M4 s439_sd s439_g s439_sd s439_b pfet_06v0 W=0.42U L=0.93U
+M5 s439_sd s439_g s439_sd s439_b pfet_06v0 W=0.42U L=0.93U
+M6 s439_sd s439_g s439_sd s439_b pfet_06v0 W=0.42U L=0.93U
+M7 s439_sd s439_g s439_sd s439_b pfet_06v0 W=0.42U L=0.93U
+M8 s439_sd s439_g s439_sd s439_b pfet_06v0 W=0.42U L=0.93U
+M9 s439_sd s439_g s439_sd s439_b pfet_06v0 W=0.42U L=0.93U
+M10 s439_sd s439_g s439_sd s439_b pfet_06v0 W=0.42U L=0.93U
+.ends
+
+.subckt s440 s440_g s440_sd s440_b
+M1 s440_sd s440_g s440_sd s440_b pfet_06v0 W=30U L=0.93U
+M2 s440_sd s440_g s440_sd s440_b pfet_06v0 W=30U L=0.93U
+M3 s440_sd s440_g s440_sd s440_b pfet_06v0 W=30U L=0.93U
+M4 s440_sd s440_g s440_sd s440_b pfet_06v0 W=30U L=0.93U
+M5 s440_sd s440_g s440_sd s440_b pfet_06v0 W=30U L=0.93U
+M6 s440_sd s440_g s440_sd s440_b pfet_06v0 W=30U L=0.93U
+M7 s440_sd s440_g s440_sd s440_b pfet_06v0 W=30U L=0.93U
+M8 s440_sd s440_g s440_sd s440_b pfet_06v0 W=30U L=0.93U
+M9 s440_sd s440_g s440_sd s440_b pfet_06v0 W=30U L=0.93U
+M10 s440_sd s440_g s440_sd s440_b pfet_06v0 W=30U L=0.93U
+.ends
+
+.subckt s441 s441_g s441_sd s441_b
+M1 s441_sd s441_g s441_sd s441_b pfet_06v0 W=30U L=0.63U
+M2 s441_sd s441_g s441_sd s441_b pfet_06v0 W=30U L=0.63U
+M3 s441_sd s441_g s441_sd s441_b pfet_06v0 W=30U L=0.63U
+M4 s441_sd s441_g s441_sd s441_b pfet_06v0 W=30U L=0.63U
+M5 s441_sd s441_g s441_sd s441_b pfet_06v0 W=30U L=0.63U
+M6 s441_sd s441_g s441_sd s441_b pfet_06v0 W=30U L=0.63U
+M7 s441_sd s441_g s441_sd s441_b pfet_06v0 W=30U L=0.63U
+M8 s441_sd s441_g s441_sd s441_b pfet_06v0 W=30U L=0.63U
+M9 s441_sd s441_g s441_sd s441_b pfet_06v0 W=30U L=0.63U
+M10 s441_sd s441_g s441_sd s441_b pfet_06v0 W=30U L=0.63U
+.ends
+
+.subckt s442 s442_g s442_sd s442_b
+M1 s442_sd s442_g s442_sd s442_b nfet_06v0_nvt W=0.8U L=2.18U
+M2 s442_sd s442_g s442_sd s442_b nfet_06v0_nvt W=0.8U L=2.18U
+M3 s442_sd s442_g s442_sd s442_b nfet_06v0_nvt W=0.8U L=2.18U
+M4 s442_sd s442_g s442_sd s442_b nfet_06v0_nvt W=0.8U L=2.18U
+M5 s442_sd s442_g s442_sd s442_b nfet_06v0_nvt W=0.8U L=2.18U
+M6 s442_sd s442_g s442_sd s442_b nfet_06v0_nvt W=0.8U L=2.18U
+M7 s442_sd s442_g s442_sd s442_b nfet_06v0_nvt W=0.8U L=2.18U
+M8 s442_sd s442_g s442_sd s442_b nfet_06v0_nvt W=0.8U L=2.18U
+M9 s442_sd s442_g s442_sd s442_b nfet_06v0_nvt W=0.8U L=2.18U
+M10 s442_sd s442_g s442_sd s442_b nfet_06v0_nvt W=0.8U L=2.18U
+.ends
+
+.subckt s443 s443_g s443_sd s443_b
+M1 s443_sd s443_g s443_sd s443_b nfet_06v0_nvt W=30U L=2.18U
+M2 s443_sd s443_g s443_sd s443_b nfet_06v0_nvt W=30U L=2.18U
+M3 s443_sd s443_g s443_sd s443_b nfet_06v0_nvt W=30U L=2.18U
+M4 s443_sd s443_g s443_sd s443_b nfet_06v0_nvt W=30U L=2.18U
+M5 s443_sd s443_g s443_sd s443_b nfet_06v0_nvt W=30U L=2.18U
+M6 s443_sd s443_g s443_sd s443_b nfet_06v0_nvt W=30U L=2.18U
+M7 s443_sd s443_g s443_sd s443_b nfet_06v0_nvt W=30U L=2.18U
+M8 s443_sd s443_g s443_sd s443_b nfet_06v0_nvt W=30U L=2.18U
+M9 s443_sd s443_g s443_sd s443_b nfet_06v0_nvt W=30U L=2.18U
+M10 s443_sd s443_g s443_sd s443_b nfet_06v0_nvt W=30U L=2.18U
+.ends
+
+.subckt s444 s444_g s444_sd s444_b
+M1 s444_sd s444_g s444_sd s444_b nfet_06v0_nvt W=30U L=1.88U
+M2 s444_sd s444_g s444_sd s444_b nfet_06v0_nvt W=30U L=1.88U
+M3 s444_sd s444_g s444_sd s444_b nfet_06v0_nvt W=30U L=1.88U
+M4 s444_sd s444_g s444_sd s444_b nfet_06v0_nvt W=30U L=1.88U
+M5 s444_sd s444_g s444_sd s444_b nfet_06v0_nvt W=30U L=1.88U
+M6 s444_sd s444_g s444_sd s444_b nfet_06v0_nvt W=30U L=1.88U
+M7 s444_sd s444_g s444_sd s444_b nfet_06v0_nvt W=30U L=1.88U
+M8 s444_sd s444_g s444_sd s444_b nfet_06v0_nvt W=30U L=1.88U
+M9 s444_sd s444_g s444_sd s444_b nfet_06v0_nvt W=30U L=1.88U
+M10 s444_sd s444_g s444_sd s444_b nfet_06v0_nvt W=30U L=1.88U
+.ends

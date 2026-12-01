@@ -8,6 +8,12 @@ The [oscillator bank](bank/README.md) places the eight ring specimens with their
 
 The [oscillator readout switch](ro-isolation/README.md) compares physical read and current-measurement modes with the bare cores and records the VRO points that exceed the current allowance.
 
+The [five array-transistor banks](array-banks/README.md) place the 304 buildable array transistors of the structure map as foundry FET PCells, each terminal on a labelled pad, with cell and bank DRC, per-device LVS and the per-code status table.
+
 The [sixteen isolated transistors and their bank](isolated-fets/README.md) build the DNWELL-isolated NMOS and N-well PMOS structures 401–416 from the structure map, with both DRC decks, runset LVS and the extracted DNWELL, LVPWELL-body and guard nets.
 
 The [precision-resistor bank](resistors/README.md) places the eight Kelvin poly resistors of codes 456–463, two replicas each, in one placeable macro with native DRC, map-row LVS and a deck-independent probe of the four-wire wiring.
+
+The [MOS and overlap capacitor bank](moscap/README.md) generates the sixteen built codes of structure-map rows 417–444 from the GF180D FET PCells, matches every cell and the assembled bank against netlists written from the same rows on the PDK's own LVS runset, and passes the native deck on the filled bank.
+
+The [area diodes](diodes/README.md) provide the four built specimens of map codes 445–451 and their placeable bank with socket and LEF abstract, drawn against the selection bus interface, with byte-replayable generation, native DRC, LVS against the map rows and the tie wiring of each diode class.
