@@ -1,10 +1,11 @@
 """Submit, collect and record the layout/ Spot jobs (issue #4).
 
-Two heavy runs live here. Both run on the Spot batch fleet as ``repo-script``
+Three heavy runs live here. All run on the Spot batch fleet as ``repo-script``
 jobs on the heavy image, never on the submitting host:
 
   build      the pinned wafer.space template -> chip_top.gds  (layout/build.sh)
   precheck   the pinned wafer.space precheck on one GDS        (layout/precheck/run.sh)
+  diecheck   die-level LVS and DRC on one GDS and its DEF      (layout/diecheck/run.sh)
 
 Each is driven in separate steps so no single command outlives a shell:
 
@@ -15,8 +16,9 @@ Each is driven in separate steps so no single command outlives a shell:
 
 The tarball is ``git archive`` of a committed HEAD plus the upstream trees at
 their pinned commits (``layout/vendor/``) and, for a precheck, the GDS under
-test (``layout/precheck/in/``). Scratch never enters git: it all lives under
-``layout/_work/``.
+test (``layout/precheck/in/``); a die check stages its GDS and the DEF it was
+routed from under ``layout/diecheck/in/``. Scratch never enters git: it all
+lives under ``layout/_work/``.
 
 A group may be submitted from one checkout and collected and recorded from
 another (issue #92): the submit record ``record`` reads is then rebuilt from
@@ -86,6 +88,30 @@ STAGES = {
             "phases.txt",
             "flow",
             "flow-files.txt",
+        ),
+        "die": "is_die",
+    },
+    "diecheck": {
+        "script": "layout/jobs/diecheck.sh",
+        "output": "diecheck/out",
+        "records": LAYOUT_DIR / "diecheck" / "records",
+        "schema": records.SCHEMA_DIECHECK,
+        "upstream": "precheck",
+        "evidence": (
+            "console.log",
+            "diecheck.json",
+            "pins.json",
+            "chip_top.spice",
+            "lvs.req.json",
+            "lvs.json",
+            "chip_top.open.spice",
+            "lvs-open.req.json",
+            "lvs-open.json",
+            "lvs.check.json",
+            "lvs-open.check.json",
+            "drc.json",
+            "tools.json",
+            "phases.txt",
         ),
         "die": "is_die",
     },
@@ -197,6 +223,65 @@ def submitter_command(*args: str) -> list[str]:
     return [sys.executable, str(SUBMITTER), *args]
 
 
+def _stage_precheck(args, extra: dict, staged: dict) -> list[str]:
+    gds = Path(args.gds).resolve()
+    if not gds.is_file():
+        raise DriverError(f"no GDS at {gds}")
+    if len(args.id) != 8 or any(c not in "0123456789ABCDEF" for c in args.id):
+        raise DriverError(
+            "--id must be exactly 8 upper-case hex characters (precheck.py's rule)"
+        )
+    name = f"layout/precheck/in/{args.label}{gds.suffix}"
+    extra[name] = gds
+    staged["input"] = {
+        "label": args.label,
+        "sha256": records.sha256_file(gds),
+        "bytes": gds.stat().st_size,
+    }
+    return precheck_job_args(
+        name, STAGES["precheck"]["output"], args.id, args.cob, args.threads, args.workers
+    )
+
+
+def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
+    """Stage the GDS and the DEF it was routed from; the job's args.
+
+    Both go under ``layout/diecheck/in/<label>.*``, named for the label the
+    record will carry, so a collected shard says which die it checked. The
+    DEF is the wiring source of the reference netlist and is pinned in the
+    submit record by its own sha256.
+    """
+    gds, routed = Path(args.gds).resolve(), Path(args.def_file).resolve()
+    for path in (gds, routed):
+        if not path.is_file():
+            raise DriverError(f"no input at {path}")
+    names = {
+        "gds": f"layout/diecheck/in/{args.label}{gds.suffix}",
+        "def": f"layout/diecheck/in/{args.label}.def",
+    }
+    extra[names["gds"]] = gds
+    extra[names["def"]] = routed
+    staged["input"] = {
+        "label": args.label,
+        **{
+            key: {
+                "name": Path(name).name,
+                "sha256": records.sha256_file(path),
+                "bytes": path.stat().st_size,
+            }
+            for key, name, path in (("gds", names["gds"], gds), ("def", names["def"], routed))
+        },
+    }
+    job_args = [names["gds"], STAGES["diecheck"]["output"], names["def"]]
+    if args.break_pin:
+        instance, _, pin = args.break_pin.rpartition(".")
+        if not instance or not pin:
+            raise DriverError("--break wants INST.PIN")
+        job_args += ["--break", args.break_pin]
+        staged["input"]["break"] = args.break_pin
+    return job_args
+
+
 def precheck_job_args(gds, outdir, chip_id, cob, threads, workers) -> list[str]:
     """The argument list of layout/jobs/precheck.sh: GDS and OUTDIR come first."""
     args = [gds, outdir, "--id", chip_id]
@@ -224,23 +309,11 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         "capacity": "on-demand" if args.on_demand else "spot",
     }
     if stage == "precheck":
-        gds = Path(args.gds).resolve()
-        if not gds.is_file():
-            raise DriverError(f"no GDS at {gds}")
-        if len(args.id) != 8 or any(c not in "0123456789ABCDEF" for c in args.id):
-            raise DriverError(
-                "--id must be exactly 8 upper-case hex characters (precheck.py's rule)"
-            )
-        name = f"layout/precheck/in/{args.label}{gds.suffix}"
-        extra[name] = gds
-        job_args = precheck_job_args(
-            name, spec["output"], args.id, args.cob, args.threads, args.workers
-        )
-        staged["input"] = {
-            "label": args.label,
-            "sha256": records.sha256_file(gds),
-            "bytes": gds.stat().st_size,
-        }
+        job_args = _stage_precheck(args, extra, staged)
+    elif stage == "diecheck":
+        job_args = _stage_diecheck(args, extra, staged)
+        # The job installs klt at the version this file names.
+        extra["signoff/klt-pin.txt"] = REPO_ROOT / "signoff" / "klt-pin.txt"
     tarball = WORK_DIR / "tarballs" / f"{group}.tar.gz"
     staged["tarball_sha256"] = stage_tarball(commit, vendors, extra, tarball)
     staged["tarball_bytes"] = tarball.stat().st_size
@@ -461,7 +534,50 @@ def _precheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     return fields
 
 
-_FIELDS = {"build": _build_fields, "precheck": _precheck_fields}
+def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> dict:
+    """The die-check record beyond the shared header, ``status`` included.
+
+    The job's summary is trusted only as far as the reports beside it: each
+    verdict is read back from ``lvs.json``, ``lvs-open.json`` and ``drc.json``
+    and must agree with ``diecheck.json``, or no record is written.
+    """
+    job = load_json(out / "diecheck.json")
+    if job is None:
+        return {"status": "error"}
+    if job["input"]["gds"]["sha256"] != staged["input"]["gds"]["sha256"]:
+        raise DriverError("the job checked a different GDS than the one staged")
+    if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
+        raise DriverError("the job read a different DEF than the one staged")
+    lvs = load_json(out / "lvs.json")
+    control = load_json(out / "lvs-open.json")
+    drc = load_json(out / "drc.json")
+    if lvs is None or drc is None or (staged["input"].get("break") and control is None):
+        return {"status": "error", **{k: job.get(k) for k in ("lvs", "open_control", "drc")}}
+    agreed = (
+        lvs["status"] == job["lvs"]["status"]
+        and lvs["mismatch_count"] == job["lvs"]["mismatch_count"]
+        and drc.get("violation_count") == job["drc"]["violation_count"]
+        and drc.get("status") == job["drc"]["status"]
+        and (control is None or control["status"] == job["open_control"]["status"])
+    )
+    if not agreed:
+        raise DriverError("diecheck.json disagrees with the reports beside it")
+    passed = job.get("pass") is True and result["ok"]
+    return {
+        "status": "pass" if passed else ("fail" if result["state"] == "done" else "error"),
+        "input": job["input"],
+        "pins": job["pins"],
+        "options": job["options"],
+        "check": job["check"],
+        "lvs": job["lvs"],
+        "open_control": job["open_control"],
+        "drc": job["drc"],
+        "wall_seconds": job.get("wall_seconds"),
+        "image": job.get("image"),
+    }
+
+
+_FIELDS = {"build": _build_fields, "precheck": _precheck_fields, "diecheck": _diecheck_fields}
 
 
 def _die_from_build(record: dict) -> None:
@@ -483,6 +599,7 @@ def _die_from_build(record: dict) -> None:
                 },
                 "build_record": record["record_id"],
                 "precheck_record": previous.get("precheck_record") if same else None,
+                "diecheck_record": previous.get("diecheck_record") if same else None,
             },
             indent=2,
         )
@@ -512,7 +629,25 @@ def _die_prechecked_by(record: dict) -> None:
     say(f"layout/die.json names precheck {record['record_id']}")
 
 
-_POINT_DIE = {"build": _die_from_build, "precheck": _die_prechecked_by}
+def _die_diechecked_by(record: dict) -> None:
+    """``--is-die``: ``die.json`` names this record as the die's die check."""
+    die = load_json(DIE)
+    if not die:
+        raise DriverError("there is no layout/die.json to point at this record")
+    if die["gds"]["sha256"] != record["input"]["gds"]["sha256"]:
+        raise DriverError(
+            "the die in layout/die.json is not the GDS this record checked"
+        )
+    die["diecheck_record"] = record["record_id"]
+    DIE.write_text(json.dumps(die, indent=2) + "\n")
+    say(f"layout/die.json names die check {record['record_id']}")
+
+
+_POINT_DIE = {
+    "build": _die_from_build,
+    "precheck": _die_prechecked_by,
+    "diecheck": _die_diechecked_by,
+}
 
 
 def pins_at(commit: str) -> dict:
@@ -567,6 +702,15 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "label": Path(job["input"]["name"]).stem,
                 "sha256": job["input"]["sha256"],
                 "bytes": job["input"]["bytes"],
+            }
+    elif stage == "diecheck":
+        job = load_json(shard / "files" / STAGES[stage]["output"] / "diecheck.json")
+        if job:
+            staged["input"] = {
+                "label": Path(job["input"]["gds"]["name"]).stem,
+                "gds": job["input"]["gds"],
+                "def": job["input"]["def"],
+                "break": (job.get("open_control") or {}).get("break"),
             }
     return staged
 
@@ -688,6 +832,17 @@ def build_parser() -> argparse.ArgumentParser:
             submit_p.add_argument("--id", default="FFFFFFFF")
             submit_p.add_argument("--threads", default="")
             submit_p.add_argument("--workers", default="")
+        if stage == "diecheck":
+            submit_p.add_argument("--gds", required=True)
+            submit_p.add_argument("--def", dest="def_file", required=True)
+            submit_p.add_argument("--label", required=True)
+            submit_p.add_argument(
+                "--break",
+                dest="break_pin",
+                default="",
+                metavar="INST.PIN",
+                help="open this pin in the netlist copy: the negative control",
+            )
         collect_p = stage_sub.add_parser(
             "collect", help="wait for the group and collect it"
         )

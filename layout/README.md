@@ -1,8 +1,8 @@
 # layout
 
 GDS, the tape-out runners and the precheck evidence. Nothing here runs a heavy
-job on the host you type on: `build.sh` and `precheck/run.sh` submit the work to
-the Spot batch fleet and bring the evidence back.
+job on the host you type on: `build.sh`, `precheck/run.sh` and `diecheck/run.sh`
+submit the work to the Spot batch fleet and bring the evidence back.
 
 | Path | What it is |
 |---|---|
@@ -10,9 +10,11 @@ the Spot batch fleet and bring the evidence back.
 | `toolchain_pin.py` | The one pin check that every runner and the CI test share. |
 | `build.sh` | The pinned template -> `chip_top.gds`, on Spot. |
 | `precheck/run.sh` | One GDS -> the wafer.space precheck, on Spot. |
-| `jobs/` | What the Spot instance runs. `nix-env.sh` is the bootstrap both jobs share. |
+| `diecheck/run.sh` | One GDS and its routed DEF -> die-level LVS and DRC, on Spot. |
+| `netlist.py` | The `chip_top` reference netlist, generated from the DEF and the GDS's pin labels (#91). |
+| `jobs/` | What the Spot instance runs. `nix-env.sh` is the bootstrap every job shares. |
 | `spot.py`, `records.py` | The submit / collect / record driver and the record format. |
-| `build/records/`, `precheck/records/` | Evidence records, append-only. |
+| `build/records/`, `precheck/records/`, `diecheck/records/` | Evidence records, append-only. |
 | `die.json` | The die `main` holds: its GDS by sha256 and the records behind it. |
 | `artifacts.json` | Every GDS this repo has stored, by sha256. |
 | `selection/` | The analog selection path (#90): `bus-interface.json` names every force/sense pin by selection address and fixes the bus layer, pitch and track order, derived from `spec/` and replayed in CI; `probe.py` checks a selection-path netlist against it; `switch_banks.py` builds the 29 transmission-gate bank macros from the PDK PCells at the spec's switch geometry and records DRC, LVS and the probe on them (`switch-banks.json`, `switch_banks.gds`, `banks/*.lef`). |
@@ -29,7 +31,8 @@ layout/build.sh record layout/_work/runs/GROUP/s00 --as-die
 
 `precheck/run.sh` takes the same four steps, with
 `submit --gds FILE --label NAME [--cob] [--id HEX8] [--threads N] [--workers N]`
-and `record ... --is-die`.
+and `record ... --is-die`. So does `diecheck/run.sh`, with
+`submit --gds FILE --def FILE --label NAME [--break INST.PIN]` (below).
 
 - `check` validates `toolchain.json` and looks every pinned `klt` command up in
   `klt --help`. A missing command is exit 1, naming the command and the
@@ -38,7 +41,8 @@ and `record ... --is-die`.
   runs the committed tree. It archives `layout/` at HEAD, adds the upstream
   repos at their pinned commits under `layout/vendor/` (`git archive` of the
   commit, so git verifies it and the job clones nothing), and for a precheck
-  the GDS under test. `--dry-run` stages the tarball and touches no AWS.
+  the GDS under test, and for a die check the GDS and the DEF it was routed
+  from. `--dry-run` stages the tarball and touches no AWS.
 - `collect` pulls the shard's outputs into `layout/_work/runs/GROUP/s00/`. The
   group id is the job id's prefix in the fleet's job store
   (`$BATCH_JOBS_PREFIX/<group>-sNN`), so a job submitted from another
@@ -91,7 +95,7 @@ in 2am).
 
 ## What the job does
 
-Both jobs run as `repo-script` shards on the batch fleet's heavy image. Each
+Every job runs as a `repo-script` shard on the batch fleet's heavy image. Each
 one bootstraps the same toolchain wafer.space's own CI and Docker image use:
 
 1. installs Nix at the sha256-pinned release in `toolchain.json`;
@@ -109,6 +113,104 @@ environment in minutes before spending the flow's time on it.
 
 The fleet's PDK store is deliberately not used. It carries another open_pdks
 revision, and the DRC decks the precheck runs ship inside the PDK.
+
+## Die check: LVS and DRC of the whole die
+
+The precheck has no LVS step, and a probe survey is not a compare. The die
+check (`layout/diecheck/run.sh`, issue #91) is the one run that compares the
+populated `chip_top` against a netlist and runs the PDK's own GF180D deck on
+the same GDS, every deck including density:
+
+```
+layout/diecheck/run.sh check
+layout/diecheck/run.sh submit --gds FILE --def FILE --label NAME [--break INST.PIN]
+layout/diecheck/run.sh collect GROUP [--wait SECONDS]
+layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
+```
+
+- `--gds` is the die under check, density-filled: density is judged after
+  fill, so the GDS is the one the precheck ran on. `--def` is the routed DEF
+  the stream was assembled from (`flow/shuttle-stream/assemble.py` reads its
+  `COMPONENTS`). Both are staged under `layout/diecheck/in/<label>.*` and
+  pinned in the submit record by sha256; `record` refuses a job that read
+  another.
+- The reference netlist is generated in the job, never shipped
+  (`layout/netlist.py`): every placed cell a black box with the pins klt will
+  read from its own labels; every wire from the DEF's `NETS` and
+  `SPECIALNETS`; every `DVDD` on `VDD` and `DVSS` on `VSS`, as
+  `flow/padframe-power/connect.py` strapped them and `spec/die-plan.md`
+  pairs them; every package terminal on the pad pin its label sits on, read
+  off the bondpad metal the way klt resolves a pin. The compare anchors the
+  terminals by name, so a swapped pad is a mismatch, not a pairing.
+- Three verdicts come back, each its own `--format json` report: `lvs.json`
+  (the compare; `status: match` is the pass), `lvs-open.json` (the negative
+  control: the same netlist with the pin `--break` names opened, which must
+  mismatch, with an entry naming the opened net) and `drc.json` (`klt drc
+  --engine klayout` on the Ciel-delivered deck at the pinned open_pdks
+  commit; zero violations is the pass). Then `klt lvs --check` replays both
+  LVS reports in place, and a report that drifted is a failed check. The
+  record's `pass` needs all three and the replay; `record` writes it only
+  after reading each verdict back from its report and finding it agree with
+  the job's summary.
+- `--break` is required in practice: without it no control runs and the
+  record is a fail. Pick a pin that is connected on the die, e.g. the
+  controller's `ctrl.clk`.
+
+Prove the Spot path in minutes before spending the hour: `submit` the
+committed fixture with `--gds verification/fixtures/diecheck/chip_top.gds
+--def verification/fixtures/diecheck/routed.def --label probe --break
+tie_pad1016_A.ZN`. The job runs end to end on it; the compare reports the
+cut's supply mismatches (its README says which) and the control adds its one
+entry. Do not `record` a probe.
+
+The probe ran live on 2026-12-01 (group `cryo4-diecheck-probe-20261201b`,
+`m7i.4xlarge` Spot, 145 s of wall): nix and the PDK bootstrap 88 s, the
+pinned klt install 10 s, each compare 16 s, the native deck 14 s over all
+772 of its rule categories, both replays `match`. It reported what the local
+run reports (22 and 23 entries, the control's one added) and 174 violations
+on the cut, every one at its clipped edge (`CUP.3` 116, `DM5.3` 24, `DM3.3`
+16, the rest one each): a cut is not DRC-clean and the probe is not a
+record. The same probe found the heavy image's own `klt` is 0.9.0 and its
+`klayout` only on the flake's dev shell, which is why the job installs the
+pin and runs the deck in that shell. klt 0.9.2 notes that its curated deck
+was cut against open_pdks `f6eeac7` while the PDK is the pinned `792ef67`
+(`provenance.pdk.compatibility` in every report); the native deck itself is
+the pinned PDK's own file.
+
+A first full-die run has not been made as of 2026-12-01. The precheck's own
+timings on this die bound it: its KLayout DRC step took 34:45 and density
+8:30, and the compare is unmeasured. If the job cannot finish inside the
+7200 s cap, submit LVS and DRC as two shards of one group before reaching
+for `--on-demand`.
+
+### Checking a committed report
+
+`klt lvs --check` re-hashes the inputs a report names. The job tree is a
+`git archive`, so the job gives itself an empty git root and klt records its
+inputs relative to it: the GDS at `layout/diecheck/in/<label>.gds` and the
+netlist at `diecheck/out/chip_top.spice`. To replay a committed record from
+a clone (klt 0.9.2 has `--layout` but no `--reference`, so the netlist must
+sit where the report says):
+
+```
+git worktree add /tmp/dc HEAD
+klt artifact get layout/artifacts.json#<entry name> -o /tmp/dc/layout/diecheck/in/<label>.gds
+mkdir -p /tmp/dc/diecheck/out && cp layout/diecheck/records/<record>/chip_top.spice /tmp/dc/diecheck/out/
+cd /tmp/dc && uvx --from klayout-tools==0.9.2 klt lvs --check <repo>/layout/diecheck/records/<record>/lvs.json
+```
+
+Exit 0 is `match`; 3 is `drifted` and names the input that moved.
+
+### What the compare can and cannot see
+
+With the pad cells black boxes, a package terminal reaches the core through
+the pad's own pin and the strap, and the compare checks that path. It does
+not check the foundry cell's internals: that is the foundry's and the pad
+library's own LVS. A well label is not a pin here (`label_layers.well` is
+off): with the cells abstracted a tie's body pin has no net on either side.
+The sealring and the shuttle marks draw no device under the curated deck
+(measured 2026-12-01 on a cut that held them) and are left unabstracted;
+the first full-die report is the evidence that holds for the whole die.
 
 ## Records
 
@@ -158,10 +260,27 @@ layout/precheck/run.sh collect GROUP && layout/precheck/run.sh record .../s00 --
 ```
 
 `record --as-die` moves `die.json` to the new GDS and drops its precheck
-record, so between a build and its precheck `main` names a die that is not
-cleared. CI fails on exactly that: `npm test` requires the GDS in `die.json`
-to have a passing precheck record with the same sha256, and to be in
-`artifacts.json`. Do both in one PR.
+and die-check records, so between a build and its precheck `main` names a die
+that is not cleared. CI fails on exactly that: `npm test` requires the GDS in
+`die.json` to have a passing precheck record with the same sha256, and to be
+in `artifacts.json`. Do both in one PR.
+
+The die check is the fifth step, and from the first committed die-check
+record on it is required the same way:
+
+```
+layout/diecheck/run.sh submit --gds layout/_work/runs/GROUP/files/build/out/chip_top.gds \
+    --def routed.def --label die --break ctrl.clk
+layout/diecheck/run.sh collect GROUP && layout/diecheck/run.sh record .../s00 --is-die
+```
+
+`npm test` requires the GDS in `die.json` to have a passing die-check record
+of the same sha256, with a matched compare, a control that mismatched on the
+opened pin, a clean deck and a replayed report. Until the first record is
+committed the gate skips and says so: `main`'s die is the empty template,
+whose example core has no netlist source in this repo. The first integration
+that moves `die.json` to a populated die lands its record in the same PR;
+there is no way back to a skipped gate, since records are append-only.
 
 A populated die that fails its precheck is recorded, not pointed at: its
 record is committed with `status: fail` and the findings in its `metrics`
