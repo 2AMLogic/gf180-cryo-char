@@ -280,6 +280,26 @@ class EnvelopeReplay(unittest.TestCase):
             self.assertIn(name, str(caught.exception))
         self.assertEqual(self.committed(), committed)
 
+    def test_pdk_search_roots_do_not_fail_the_replay(self):
+        """provenance.pdk.ambiguous_sources names the host's PDK search roots, which klt marks run-specific."""
+        committed = self.committed()
+        name = "array_nnative.drc-native.json"
+        self.assertIn("ambiguous_sources", json.loads(committed[name])["provenance"]["pdk"])
+        envelopes = dict(committed)
+        report = json.loads(envelopes[name])
+        del report["provenance"]["pdk"]["ambiguous_sources"]
+        envelopes[name] = json.dumps(report, indent=2) + "\n"
+        with mock.patch.object(Path, "write_text") as write:
+            self.verify.store_envelopes(envelopes, record=False)
+        write.assert_not_called()
+        self.verify.store_envelopes(envelopes, record=True)
+        self.assertEqual(self.committed(), envelopes)
+        report["provenance"]["pdk"]["version"] = "open_pdks 0000"
+        envelopes[name] = json.dumps(report, indent=2) + "\n"
+        with self.assertRaises(ValueError) as caught:
+            self.verify.store_envelopes(envelopes, record=False)
+        self.assertIn(name, str(caught.exception))
+
     def test_missing_envelope_fails_the_replay(self):
         envelopes = self.committed()
         (self.here / "array_nthin.lvs.json").unlink()
@@ -295,6 +315,58 @@ class EnvelopeReplay(unittest.TestCase):
         envelopes[name] = json.dumps(report, indent=2) + "\n"
         self.verify.store_envelopes(envelopes, record=True)
         self.assertEqual(self.committed(), envelopes)
+
+
+class ReplayComparison(unittest.TestCase):
+    """verify.py compares a replay with verification.json through physical(), which drops only the host's CLI string."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(BANKS))
+        spec = importlib.util.spec_from_file_location("array_banks_verify", BANKS / "verify.py")
+        cls.verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.verify)
+        cls.record = json.loads((BANKS / "verification.json").read_text())
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.path.remove(str(BANKS))
+        sys.modules.pop("generate", None)
+
+    def replay(self, path, value):
+        root = record = json.loads(json.dumps(self.record))
+        for key in path[:-1]:
+            record = record[key]
+        record[path[-1]] = value
+        return self.verify.physical(root)
+
+    def test_host_cli_version_is_ignored(self):
+        recorded = self.verify.physical(self.record)
+        self.assertNotIn("klayout_cli", recorded["toolchain"])
+        for version in ("KLayout 0.30.14", "KLayout 0.30.12"):
+            replay = self.replay(("toolchain", "klayout_cli"), version)
+            self.assertEqual(replay, recorded)
+            self.assertEqual(self.verify.differing(replay, recorded), [])
+
+    def test_altered_physical_field_fails_the_replay(self):
+        recorded = self.verify.physical(self.record)
+        for path, value in (
+            (("families", "nthin", "drc", "bank", "native", "violations"), 1),
+            (("families", "nthin", "drc", "bank", "curated", "rules", "nplus.enclosing.comp.1"), 79),
+            (("families", "nnative", "lvs", "nets", "matched"), 0),
+            (("toolchain", "klt"), "0.9.3"),
+        ):
+            with self.subTest(path=path):
+                replay = self.replay(path, value)
+                self.assertNotEqual(replay, recorded)
+                self.assertEqual(self.verify.differing(replay, recorded), [".".join(path)])
+
+    def test_archive_checked_flag_is_compared(self):
+        recorded = self.verify.physical(self.record)
+        self.assertTrue(recorded["toolchain"]["nist_archive_checked"])
+        replay = self.replay(("toolchain", "nist_archive_checked"), False)
+        self.assertNotEqual(replay, recorded)
+        self.assertEqual(self.verify.differing(replay, recorded), ["toolchain.nist_archive_checked"])
 
 
 if __name__ == "__main__":
