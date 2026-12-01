@@ -567,10 +567,11 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     that outlived its ``--budget`` left no report, and its recorded timeout
     is the verdict; so is a control the job skipped because the compare
     produced no report. Either way the status is ``fail``, as for any verdict
-    that did not pass, provided the harness saw the job finish. ``error`` is
-    a job that did not get that far, one the harness did not see finish
-    (reclaimed, killed at the cap), or one whose report is missing without a
-    recorded timeout or skip.
+    that did not pass: the summary's presence is the proof the job reached its
+    own end, whatever state the harness gave it (a job that bounds itself exits
+    124, which the harness reads as ``timeout``). ``error`` is a job that left
+    no summary (reclaimed, killed at the cap), or one whose report is missing
+    without a recorded timeout or skip.
     """
     job = load_json(out / "diecheck.json")
     if job is None:
@@ -598,9 +599,8 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     ):
         raise DriverError("diecheck.json disagrees with the reports beside it")
     passed = job.get("pass") is True and result["ok"]
-    finished = result["state"] in ("done", "failed")
     return {
-        "status": "pass" if passed else ("fail" if finished else "error"),
+        "status": "pass" if passed else "fail",
         "input": job["input"],
         "pins": job["pins"],
         "options": job["options"],

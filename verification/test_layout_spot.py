@@ -474,7 +474,8 @@ class DiecheckVerdictTests(unittest.TestCase):
 
     def test_a_timed_out_compare_is_a_fail_record_that_keeps_the_drc_verdict(self):
         self.write("drc.json", self.DRC)
-        fields = self.fields({"state": "failed", "ok": False}, rc_lvs=124, rc_open=-2,
+        # The harness maps exit 124 to state "timeout"; that is what it writes.
+        fields = self.fields({"state": "timeout", "ok": False}, rc_lvs=124, rc_open=-2,
                              rc_check=-2, rc_check_open=-2)
         self.assertEqual(fields["status"], "fail")
         self.assertEqual(fields["lvs"]["status"], "timeout")
@@ -488,6 +489,13 @@ class DiecheckVerdictTests(unittest.TestCase):
                                                         "deck_content_hash": None,
                                                         "pdk": None}})
         self.assertEqual(fields["options"]["budget"], {"lvs": 900, "drc": 3600})
+
+    def test_a_job_killed_at_the_cap_leaves_no_summary_and_is_an_error(self):
+        fields = spot._diecheck_fields(
+            self.out, {"input": {}}, {"state": "timeout", "ok": False}, self.root,
+            mock.Mock(),
+        )
+        self.assertEqual(fields, {"status": "error"})
 
     def test_a_mismatched_compare_is_a_fail_whatever_the_harness_state(self):
         self.write("lvs.json", {**self.LVS, "status": "mismatch", "mismatch_count": 1})

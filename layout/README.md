@@ -170,9 +170,9 @@ layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
   still runs, and the job ends with its exit code and every verdict in
   `diecheck.json`. The record is a `fail`, like any die check that did not
   pass, with the verdicts that did finish in full. Bound every verdict that
-  may not finish: the harness uploads nothing for a job it kills at the
-  per-job cap, so an unbounded verdict that cannot complete is a whole run
-  with no record, and the cap itself (`7200 s` on the heavy profile) is not
+  may not finish: a job killed at the per-job cap is killed inside the
+  verdict, before it writes its summary, so an unbounded verdict that cannot
+  complete leaves no `diecheck.json` and the run no record, and the cap itself (`7200 s` on the heavy profile) is not
   `submit`'s to raise. The budgets are pinned in the submit record under
   `input.budget`.
 
@@ -199,12 +199,12 @@ the pinned PDK's own file.
 
 The first full-die run (2026-12-01, group `cryo4-diecheck-five-macro-20261201a`,
 the filled five-macro die, `m7i.4xlarge` Spot) was killed at the 7200 s cap
-inside its first `klt lvs` and left no record: the harness uploads nothing for
-a job it kills, and `record` has no `run.json` to recover a submit record
-from. That is what `--budget` is for. Where the compare's time goes, measured
+inside its first `klt lvs` and left no record: killed there, the job never
+reached its summary, so there was nothing to upload and `repo-script-job-run.sh`
+never wrote the `run.json` `record` recovers a submit record from. That is what `--budget` is for. Where the compare's time goes, measured
 on the same inputs under the pinned klt on one core (a local probe, not a
 record): `read_layout` 1.5 s, layer preparation 129 s, the label walks about
-3 min, `LayoutToNetlist.extract_netlist()` about 11 min, the probing of
+3 min, `LayoutToNetlist.extract_netlist()` between 6 and 18 min (two samples, 362 s and 1,074 s), the probing of
 5,891 abstract pins 25 s, and then `_detect_dead_metal`, klt's dead-metal
 report, which the compare never reads and which is quadratic in the nets and
 in the dead components: it had not finished 10 min later, and on Spot the
