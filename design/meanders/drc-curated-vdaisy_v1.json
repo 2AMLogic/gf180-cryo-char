@@ -932,7 +932,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:78192b1e49ec27be7d50e4a5cca34b3666dde620aab2623d6be24178649d177c",
+      "content_hash": "sha256:eac94554c9a9f2790679a7416fc8a3aaac94d3bb4080feb976fb8b68deb1670e",
       "role": "layout"
     },
     "klayout_version_mismatch": true

@@ -23,11 +23,14 @@ the bank fills its whole outline.
 import argparse
 import json
 from pathlib import Path
+import sys
 
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from layout.selection import landing  # noqa: E402
 MAP = ROOT / "spec" / "structure-map.md"
 BANK = "meander_via_bank"
 CODES = range(464, 482)
@@ -444,7 +447,7 @@ def write(layout, path):
     layout.write(str(path), options)
 
 
-def generate(out):
+def generate(out, *, trim=True):
     rows = plan()
     order = [code for code, row in rows.items() if row["status"] in ("built", "cut")]
     placed = [code for code in order if rows[code]["status"] == "built"]
@@ -452,6 +455,7 @@ def generate(out):
         **{v[0]: (k, "meander") for k, v in MEANDERS.items()},
         **{v[0]: (k, "chain") for k, v in CHAINS.items()},
     }
+    tracks = landing.tracks()
     cells, infos, receipts = {}, {}, {}
     x1, y1 = -CELL_MARGIN, -CELL_MARGIN
     extent = (x1, y1, SLOT[0] + CELL_MARGIN, SLOT[1] + CELL_MARGIN)
@@ -463,6 +467,17 @@ def generate(out):
         receipts[name] = density_fill(layout, cell, db.Box(*extent))
         fill = layout.cell("density_fill")
         fill.name = f"{name}__density_fill"
+        if trim:
+            landing.trim(
+                layout,
+                fill,
+                landing.window(
+                    [db.Box(*p["box_nm"]) for p in info["pins"].values()],
+                    db.Box(*extent),
+                    tracks,
+                    layout.dbu,
+                ),
+            )
         write(layout, out / f"{name}.gds")
         info["fill"] = receipts[name]
         infos[name] = info
@@ -496,7 +511,19 @@ def generate(out):
             ]
         row["pins"] = {t: placements[code][t] for t in TERMINALS}
     receipts[BANK] = density_fill(layout, top, db.Box(0, 0, *size))
-    layout.cell("density_fill").name = f"{BANK}__density_fill"
+    fill = layout.cell("density_fill")
+    fill.name = f"{BANK}__density_fill"
+    if trim:
+        landing.trim(
+            layout,
+            fill,
+            landing.window(
+                [db.Box(*placements[code][t]) for code in placed for t in TERMINALS],
+                db.Box(0, 0, *size),
+                tracks,
+                layout.dbu,
+            ),
+        )
     write(layout, out / f"{BANK}.gds")
     pins = [f"{t}_{code}" for code in placed for t in TERMINALS]
     text = [

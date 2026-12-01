@@ -1,8 +1,8 @@
 {
   "schema_version": 3,
   "engine": "klayout-runset",
-  "layout": "/home/ubuntu/GitHub/gf180-cryo-char/.loom/worktrees/issue-88/design/meanders/resmet_m4.gds",
-  "reference": "/tmp/loom-nt/ca4b41c8f8204c14/tmpnn724_ok/resmet_m4.spice",
+  "layout": "/home/ubuntu/GitHub/gf180-cryo-char/.loom/worktrees/issue-113/design/meanders/resmet_m4.gds",
+  "reference": "/tmp/loom-nt/a99f01982683437b/tmp_qbiedhl/resmet_m4.spice",
   "top": "resmet_m4",
   "reference_top": "resmet_m4",
   "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
@@ -536,7 +536,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "/usr/bin/klayout",
     "netgen_binary": null,
-    "layout_sha256": "788d889ecb997a50a0e044a4f067c9b6d3af6a8bff6a833a7e7d950aa74c62fa",
+    "layout_sha256": "dcb0fc19071a2e4edf720cb2a36c15ae66f9c92060cdb9052d64afbad7165923",
     "reference_sha256": "8aea905c372b67ee93bd7ce619403b438d97ce3b0d4ac06d1f076b11ddba0383",
     "extracted_netlist": null
   },
@@ -552,7 +552,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:788d889ecb997a50a0e044a4f067c9b6d3af6a8bff6a833a7e7d950aa74c62fa",
+      "content_hash": "sha256:dcb0fc19071a2e4edf720cb2a36c15ae66f9c92060cdb9052d64afbad7165923",
       "role": "layout"
     },
     "runset": {
