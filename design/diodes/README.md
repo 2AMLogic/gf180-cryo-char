@@ -73,4 +73,4 @@ uv run --script generate.py --pdk "$PDK_ROOT/gf180mcuD" --out /tmp/cryo-diode-re
 uv run --script verify.py --pdk "$PDK_ROOT/gf180mcuD"
 ```
 
-The regenerated streams, netlists, descriptor and fill receipts match the committed files byte for byte, and a fresh LEF abstract matches the committed one. `verify.py --record` rewrites the verification record and the abstract after an intentional change.
+The regenerated streams, netlists, descriptor and fill receipts match the committed files byte for byte, a fresh LEF abstract matches the committed one, and the [LVS request](lvs.json), [LVS report](lvs.report.json), [extraction](extract.report.json) and [native DRC report](drc-native.json) are rendered afresh and must match their committed files too; only the wall clock KLT took and the other PDK roots it searched are left out of that comparison, since neither repeats from one run or host to the next. `verify.py --record` rewrites the verification record, the abstract and those four files after an intentional change.
