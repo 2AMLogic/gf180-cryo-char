@@ -12,7 +12,7 @@ Four specimens from the area-diode rows of the [structure map](../../spec/struct
 | 450 | AreaDiodes!B53 | AreaDiode6 | sky130_fd_pr__diode_pw2nd_05v5 | diode_nd2ps_06v0, five parallel 40 × 40 junctions | Built |
 | 451 | AreaDiodes!B63 | AreaDiode7 | sky130_fd_pr__diode_pd2nw_05v5 | diode_pd2nw_06v0, five parallel 40 × 40 junctions | Built |
 
-No code is cut in this record. The generator reads the seven rows itself and refuses to run if they change, a dropped row keeps its reserved code, and `--cut <code>` removes one placement from the bank for the freeze-time cut check.
+No code is cut in this record. The generator reads the seven rows itself and refuses to run if they change, a dropped row keeps its reserved code, and `--cut <code>` removes one placement from the bank for the freeze-time cut check. A cut is CLI-only: the map row stays built, a row marked `Cut` is refused, and cutting every code is refused because the bank would be empty.
 
 ## Specimens
 
@@ -56,7 +56,7 @@ The verification record repeats every pin centre in nanometres. The sense branch
 
 Released KLT 0.9.2 matched every specimen against its own netlist generated from the same map rows: five devices with area and perimeter compared, and two nets for 445 and 450 or three for 446 and 451, every pin anchored by name. The bank matched seven nets, twenty devices and seven terminals against the bank netlist, and extraction places all eight DUT pins on their terminal's net, including the two pair-1 pins of 445 and 450 on `VSS`. `klt socket-check` passes the stream against the descriptor and `klt lef-abstract` covers all nine pins with none unroutable. [LVS request](lvs.json) · [LVS report](lvs.report.json) · [Extraction](extract.report.json) · [Extracted bank netlist](area_diode_bank.extracted.spice)
 
-All five filled streams pass the curated deck and the native GF180D deck with zero markers across the 763 categories of the complete variant-D run. The fill meets every global bound with margin: COMP 52.9 % and Poly2 20.9 % per specimen, 48.5 % and 19.7 % in the bank, and every metal above 53 %. [Native DRC report](drc-native.json) · [Fill receipts](area_diode_bank.fill.json)
+All five filled streams pass the curated deck and the native GF180D deck with zero markers across the 763 categories of the complete variant-D run. The fill meets every global bound with margin: COMP 52.9 % and Poly2 20.9 % per specimen, 47.8 % and 18.7 % in the bank, and every metal between 52.7 % (Metal2, M2.4) and 86.4 %. [Native DRC report](drc-native.json) · [Fill receipts](area_diode_bank.fill.json)
 
 Two controls show the checks bite. Removing any one code with `--cut` leaves a three-specimen bank that matches its reduced netlist and passes both decks. Cutting the middle cathode stub of 445 in the committed bank adds an eighth physical net and fails LVS.
 

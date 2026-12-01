@@ -537,7 +537,7 @@ def main():
     PDK_ROOT = pdk.parent
     PDK_ENV = {**os.environ, "PDK_ROOT": str(PDK_ROOT)}
     RECORD = args.record
-    specs, dropped, _ = specimens()
+    specs, dropped = specimens()
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         fill = scratch / "fill_partitions.py"
