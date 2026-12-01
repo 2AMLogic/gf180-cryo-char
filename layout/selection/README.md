@@ -245,6 +245,38 @@ layout are caught by both the probe and LVS: a Metal3 strap between the
 `F1_B00` and `S1_B00` tracks (a force/sense short) and a Metal2 wire from a
 DUT spine to its source branch (a switch bypassed).
 
+**Landing window.** The fill gets the [pin landing window](#pin-landing-window)
+every structure macro runs after its fill (#113, here #150): the bus
+interface reaches a pin with one Via2 stub from a 1.0 µm trunk on Metal3, and
+the decks merge dummy metal into drawn metal, so dummy fill over a pin is
+metal the stub lands on: `DM.n.3` keeps dummy 2.0 µm from drawn metal on its
+own layer. The pinned fill kept Metal2 dummy off the pins but covered all
+**2,551** pads the 29 abstracts declare with Metal4 and Metal5 dummy at
+100 %, all but the 29 west `vss` pads with Metal1 dummy, and the 58 supply
+pads with Metal3 dummy.
+`switch_banks.py` records the Metal2 pad under every pin label and, once the
+fill has run, cuts the window out of `34/4`, `42/4`, `46/4` and `81/4` with
+the shared step in [`landing.py`](landing.py): every declared pad grown by
+2.5 µm, the trunk's half width plus `DM.n.3`, clipped to the outline, and a
+cut piece left under MetalTop's `MT.1` or `MT.4` goes whole rather than
+staying as a sliver. The declared pad is the first pad of each net, the
+rectangle the socket descriptor and the LEF abstract give the integrator, and
+the generator refuses a bank whose abstract declares any other rectangle; the
+east `vss` pad, which the descriptor does not name, stays as drawn. On the
+0.8 µm exit pitch the pads of a column merge into one strip, so the cut takes
+a 3.3 µm-deep band out of the fill along the top and bottom edges of every
+column rather than 2,551 holes: 30,392.5 µm² over the 29 banks, 4.21 % of
+their 722,165 µm². The
+untrimmed fill is the control: 2,551 of 2,551 pads under dummy; the committed
+stream has **0 of 2,551** on all four layers and every window clear. The cut
+takes Metal1 from at least 52.06 % to at least 47.56 %, Metal3 at its
+tightest on `sw_bank_28` from 31.45 to 30.60 %, and Metal4 and Metal5 from at
+least 86.86 % to at least 82.79 %, every metal above the fill script's 30 %
+bound, which the generator checks after the cut; Metal2 is untouched, its
+own-layer halo already keeping it off the pins. Both decks stay clean on the
+trimmed macros. Per-bank figures: `landing` in the record, replayed with the
+stream checks in CI.
+
 | Bank | Addresses | Members | Slots | Buses | Switches | Outline (µm) | LVS nets / devices / pins |
 |---|---|---:|---:|---:|---:|---|---|
 | 00 | 1–15 | 15 | 4 | 8 | 128 | 292 × 101 | 110 / 256 / 102 |
@@ -308,10 +340,12 @@ over a pin is a `DM.n.3` violation waiting for the stub. The step grows every
 declared pin rectangle by half `width_um` plus 2.0 µm and cuts that window out
 of the Metal1, Metal3, Metal4 and Metal5 dummy layers; Metal2 dummy is already
 kept off the pin by the fill's own same-layer halo. The precision-resistor
-bank (`design/resistors`), the meander and via-chain bank (`design/meanders`) and
-the oscillator bank (`design/bank`, at its 26 declared Metal2 pads; the ring and
-readout cells inside it are covered by the bank's own fill) apply it; the other
-macros that carry Metal2 pins (`area_diode_bank` and the supply pins of
+bank (`design/resistors`), the meander and via-chain bank (`design/meanders`),
+the oscillator bank (`design/bank`, at its 26 declared Metal2 pads; the ring
+and readout cells inside it are covered by the bank's own fill) and the 29
+switch banks above (at their 2,551 declared pads on 0.8 µm pitch, where the
+pads of a column merge into one strip) apply it; the
+other macros that carry Metal2 pins (`area_diode_bank` and the supply pins of
 `isofet_bank`) are measured in #125 / #113 and await the same step.
 
 ## Not in this directory yet

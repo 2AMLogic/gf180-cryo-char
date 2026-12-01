@@ -1,8 +1,9 @@
 """The analog selection switch banks (issue #90, PR 2): the committed record
 names the shipped views, every connected address has its force and sense
 switches in exactly one bank, the switch is the two-transistor reference of
-the spec, every bank is DRC-clean, LVS-matched and probe-clean, and the
-extracted path passes the connectivity probe where two physical faults fail it."""
+the spec, every bank is DRC-clean, LVS-matched and probe-clean, the extracted
+path passes the connectivity probe where two physical faults fail it, and the
+dummy fill leaves every declared pin's landing window clear (issue #150)."""
 
 import hashlib
 import json
@@ -14,8 +15,9 @@ from layout.selection import bus_interface, probe
 
 try:  # the pinned klt install brings the binding; the stream checks skip without it
     import klayout.db as db
+    from layout.selection import landing
 except ImportError:
-    db = None
+    db = landing = None
 
 ROOT = Path(__file__).resolve().parents[1]
 SELECTION = ROOT / "layout/selection"
@@ -272,6 +274,51 @@ class StreamTest(unittest.TestCase):
                 self.assertFalse((metal & db.Box(x - 100, y - 100, x + 100, y + 100)).is_empty(), (name, pin))
             for switch in bank["switches"]:
                 self.assertIn(switch["local_bus"], labels, (name, switch["name"]))
+
+    def test_dummy_fill_leaves_every_pins_landing_window(self):
+        """Issue #150's own measurement, replayed on the committed stream: every LEF-declared
+        pin box against every dummy-metal layer, then the window the track contract grows
+        around it, against the record's untrimmed control and trimmed evidence."""
+        tracks = landing.tracks()
+        total = 0
+        for name, bank in BANKS.items():
+            with self.subTest(bank=name):
+                cell = self.layout.cell(f"sw_bank_{name}")
+                first = landing.lef_pins(SELECTION / "banks" / f"sw_bank_{name}.lef")
+                boxes = list(first.values())
+                total += len(boxes)
+                self.assertEqual(sorted(first), sorted({pin for pin, _, _ in bank["pins_nm"]}))
+                dummy = landing.dummy_regions(self.layout, cell)
+                self.assertEqual(sorted(dummy), ["34/4", "42/4", "46/4", "81/4"])
+                hits, _ = landing.covered(boxes, dummy)
+                self.assertEqual(hits, 0)
+                evidence = bank["landing"]
+                self.assertEqual((evidence["pins"], evidence["trimmed"]["pins_with_dummy"]), (len(boxes), 0))
+                self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
+                self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))
+                self.assertEqual((tracks["width_um"], tracks["pitch_um"]), (1.0, 5.0))
+                window = landing.window(boxes, cell.bbox(), tracks)
+                self.assertEqual(evidence["window_um2"], round(window.area() * 1e-6, 3))
+                for label, region in dummy.items():
+                    self.assertEqual((window & region).area(), 0, label)
+                    self.assertEqual(evidence["trimmed"]["window_under_dummy_um2"][label], 0, label)
+                    self.assertGreater(evidence["untrimmed"]["window_under_dummy_um2"][label], 0, label)
+                    self.assertEqual(evidence["trimmed"]["pin_coverage_pct"][label], [0.0, 0.0], label)
+                    self.assertAlmostEqual(evidence["untrimmed"]["dummy_um2"][label]
+                                           - evidence["trimmed"]["dummy_um2"][label],
+                                           evidence["removed_um2"][label], places=3, msg=label)
+                    self.assertGreaterEqual(evidence["removed_um2"][label]
+                                            - evidence["untrimmed"]["window_under_dummy_um2"][label], 0, label)
+                self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], len(boxes))
+                for label in ("46/4", "81/4"):
+                    self.assertEqual(evidence["untrimmed"]["pin_coverage_pct"][label], [100.0, 100.0], label)
+                density = landing.density(self.layout, cell)
+                self.assertEqual(density, evidence["trimmed"]["density_percent"])
+                for metal, pct in density.items():
+                    self.assertGreaterEqual(pct, evidence["density_bound_percent"][metal], metal)
+                for metal, pct in evidence["untrimmed"]["density_percent"].items():
+                    self.assertEqual(pct, bank["fill"]["layers"][metal], metal)
+        self.assertEqual(total, 2551)
 
     def interface_gap(self, name, member, slot):
         """The strip between a member's force and sense switches in one slot."""
