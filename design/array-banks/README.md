@@ -441,7 +441,7 @@ uv run --script generate.py --pdk "$PDK_ROOT/gf180mcuD" --check
 uv run --script verify.py --pdk "$PDK_ROOT/gf180mcuD" --nist-archive /tmp/nist-mpw5.zip
 ```
 
-`--check` rebuilds all five banks into scratch and compares every GDS, reference and `interface.json` byte for byte. `verify.py` without `--record` repeats the 309 DRC runs on both decks, five LVS compares, five swapped-geometry faults and the native-Vt runset pair, and must reproduce the record exactly; with two workers it takes about eleven minutes on this host. Pass `--record` only to record a new result.
+`--check` rebuilds all five banks into scratch and compares every GDS, reference and `interface.json` byte for byte. `verify.py` without `--record` repeats the 309 DRC runs on both decks, five LVS compares, five swapped-geometry faults and the native-Vt runset pair, and must reproduce the record and the 17 KLT envelopes byte for byte; a replay writes nothing under this directory, and any envelope that differs from its committed file fails the run. With two workers it takes about eleven minutes on this host. Pass `--record` only to record a new result; it rewrites the envelopes too.
 
 ## Bus interface
 
