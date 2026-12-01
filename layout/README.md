@@ -146,7 +146,7 @@ layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
   pad's DEF position is the lower left of its LEF box, transformed and
   doubled, which a rotation or mirror moves off the cell's GDS origin, so
   the generator recovers that offset per master and orientation from the
-  placed instances (the first full-die run, 2026-12-01, found 38 of the 74
+  placed instances (the first full-die run, 2026-12-01, found 37 of the 74
   terminals on rotated or mirrored pads that an origin-only rule could not
   place).
 - Three verdicts come back, each its own `--format json` report: `lvs.json`
