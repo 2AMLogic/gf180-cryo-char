@@ -265,8 +265,9 @@ that is not cleared. CI fails on exactly that: `npm test` requires the GDS in
 `die.json` to have a passing precheck record with the same sha256, and to be
 in `artifacts.json`. Do both in one PR.
 
-The die check is the fifth step, and from the first committed die-check
-record on it is required the same way:
+The die check is the fifth step, and it is required the same way, keyed
+like the precheck gate on what `die.json` names and never on whether a
+record exists:
 
 ```
 layout/diecheck/run.sh submit --gds layout/_work/runs/GROUP/files/build/out/chip_top.gds \
@@ -276,11 +277,13 @@ layout/diecheck/run.sh collect GROUP && layout/diecheck/run.sh record .../s00 --
 
 `npm test` requires the GDS in `die.json` to have a passing die-check record
 of the same sha256, with a matched compare, a control that mismatched on the
-opened pin, a clean deck and a replayed report. Until the first record is
-committed the gate skips and says so: `main`'s die is the empty template,
-whose example core has no netlist source in this repo. The first integration
-that moves `die.json` to a populated die lands its record in the same PR;
-there is no way back to a skipped gate, since records are append-only.
+opened pin, a clean deck and a replayed report. The gate turns on once
+`die.json` names a die-check record or a committed record names the die's
+own sha256, and from then on there is no way back to a skipped gate, since
+records are append-only. Until then it skips and says so: `main`'s die is
+the empty template, whose example core has no netlist source in this repo.
+The first integration that moves `die.json` to a populated die lands its
+record in the same PR.
 
 A populated die that fails its precheck is recorded, not pointed at: its
 record is committed with `status: fail` and the findings in its `metrics`
@@ -292,6 +295,12 @@ fail, 418 KLayout DRC errors (V2.3b 216, M2.3 94, M3.3 94, V4.2b 8, M4.2a 6)
 and 12 antenna (`ANT.16_ii_ANT.4`), so `die.json` still names the empty
 template. The nine-analog-pad frame around it passed on its own
 (`20261130-212834-e210793-north-analog`), on the third launch.
+
+A die check that fails is recorded the same way, and the gate does not
+count it against the die: it keys on `die.json` and on the die's own
+sha256, so a `status: fail` die-check record for a GDS that is not the die
+is evidence beside the die, not a verdict on it. `record --is-die` refuses
+a record that did not pass, so `die.json` cannot name failing evidence.
 
 A pin bump needs a new precheck record in the same PR. `npm test` also
 requires the die's precheck record to name the `wafer_space.precheck.commit`
