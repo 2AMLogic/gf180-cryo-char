@@ -1,0 +1,160 @@
+import hashlib
+import json
+from collections import Counter
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+BANKS = ROOT / "design" / "array-banks"
+MAP = ROOT / "spec" / "structure-map.md"
+FAMILIES = {
+    "nthin": (1, 80, "nfet_03v3"),
+    "pthin": (81, 152, "pfet_03v3"),
+    "nthick": (249, 304, "nfet_06v0"),
+    "pthick": (305, 360, "pfet_06v0"),
+    "nnative": (361, 400, "nfet_06v0_nvt"),
+}
+DROPPED = set(range(153, 249))
+TAP_RULES = {
+    "nplus.enclosing.comp.1", "nplus.space.pcomp.1", "nplus.space.pcomp.far.1",
+    "pplus.enclosing.comp.1", "pplus.enclosing.comp.far.1", "pplus.space.ncomp.1",
+}
+
+
+def map_targets():
+    targets = {}
+    for line in MAP.read_text().splitlines():
+        if not re.match(r"^\| \d+ \|", line):
+            continue
+        code, _, ident, _, _, _, target = (s.strip() for s in line.strip("|").split("|"))
+        if 1 <= int(code) <= 400:
+            targets[int(code)] = (ident, target)
+    return targets
+
+
+class ArrayBanks(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.interface = json.loads((BANKS / "interface.json").read_text())
+        cls.record = json.loads((BANKS / "verification.json").read_text())
+        cls.targets = map_targets()
+
+    def test_interface_names_the_shipped_streams(self):
+        self.assertEqual(set(self.interface["banks"]), set(FAMILIES))
+        for family, (first, last, model) in FAMILIES.items():
+            bank, evidence = self.interface["banks"][family], self.record["families"][family]
+            gds = BANKS / bank["gds"]
+            self.assertEqual(hashlib.sha256(gds.read_bytes()).hexdigest(), bank["gds_sha256"], family)
+            self.assertEqual(bank["gds_sha256"], evidence["gds_sha256"])
+            self.assertEqual(
+                hashlib.sha256((BANKS / bank["reference"]).read_bytes()).hexdigest(),
+                evidence["reference_sha256"],
+            )
+            cells = bank["cells"]
+            self.assertEqual(sorted(c["code"] for c in cells.values()), list(range(first, last + 1)))
+            self.assertEqual({c["model"] for c in cells.values()}, {model})
+            self.assertEqual(evidence["devices"], last - first + 1)
+            self.assertEqual(len(bank["pins"]), evidence["pins"])
+            expected_pins = 3 * len(cells) + 1 if family.startswith("n") else 4 * len(cells)
+            self.assertEqual(len(bank["pins"]), expected_pins)
+            self.assertEqual(evidence["outline_nm"], bank["outline_nm"])
+            self.assertAlmostEqual(evidence["area_um2"], bank["area_um2"], places=3)
+            self.assertEqual(evidence["area_um2"], bank["outline_nm"][0] * bank["outline_nm"][1] / 1e6)
+
+    def test_reference_netlists_follow_the_map_target_column(self):
+        card = re.compile(r"^Xc(\d{3}) (\S+) (\S+) (\S+)(?: (\S+))? (\S+) L=([\d.]+)U W=([\d.]+)U$")
+        for family, (first, last, model) in FAMILIES.items():
+            lines = (BANKS / f"array_{family}.spice").read_text().splitlines()
+            header = re.search(r"^\.SUBCKT array_\w+ (.*)$", "\n".join(lines), re.M)[1].split()
+            shared = family.startswith("n")
+            expected = [f"c{c:03d}_{t}" for c in range(first, last + 1) for t in "DGSB" if not shared or t != "B"]
+            self.assertEqual(header, expected + (["VSS"] if shared else []), family)
+            cards = [card.match(line) for line in lines if line.startswith("Xc")]
+            self.assertEqual(len(cards), last - first + 1, family)
+            for match in cards:
+                code, d, g, s, body, device_model, length, width = match.groups()
+                code = int(code)
+                self.assertEqual(device_model, model)
+                _, target = self.targets[code]
+                drawn = re.match(r"^(nfet_\w+|pfet_\w+), ([\d.]+) × ([\d.]+), nf=1;", target)
+                self.assertEqual((drawn[2], drawn[3]), (width, length), f"code {code}")
+                self.assertEqual((d, g, s), tuple(f"c{code:03d}_{t}" for t in "DGS"))
+                self.assertEqual(body, "VSS" if shared else f"c{code:03d}_B")
+
+    def test_every_code_is_accounted_for(self):
+        codes = {int(c): e for c, e in self.record["codes"].items()}
+        self.assertEqual(sorted(codes), list(range(1, 401)))
+        statuses = {c: e["status"] for c, e in codes.items()}
+        self.assertEqual({c for c, s in statuses.items() if s == "built"}, set(range(1, 401)) - DROPPED)
+        self.assertEqual({c for c, s in statuses.items() if s == "dropped"}, DROPPED)
+        self.assertNotIn("cut", statuses.values())
+        for c in DROPPED:
+            self.assertIn("threshold-implant", codes[c]["reason"])
+        no_trace = {c for c, e in codes.items() if e["status"] == "built" and not e["nist_trace"]}
+        thick = {c for c, e in codes.items() if e.get("family") in ("nthick", "pthick")}
+        self.assertEqual(no_trace, thick | {134})
+        self.assertEqual(len(no_trace), 113)
+        self.assertTrue(self.record["toolchain"]["nist_archive_checked"])
+
+    def test_readme_table_matches_the_record(self):
+        text = (BANKS / "README.md").read_text()
+        table = text.split("<!-- codes:begin -->")[1].split("<!-- codes:end -->")[0]
+        rows = [line for line in table.splitlines() if re.match(r"^\| \d+ \|", line)]
+        self.assertEqual(len(rows), 400)
+        for line in rows:
+            code, ident, model, geometry, pins, trace, status = (s.strip() for s in line.strip("|").split("|"))
+            entry = self.record["codes"][code]
+            self.assertEqual(ident, entry["ident"])
+            self.assertEqual(entry["status"], "built" if status == "built" else status.split(":")[0])
+            self.assertEqual(trace == "**none**", entry["status"] == "built" and not entry["nist_trace"])
+            if entry["status"] == "built":
+                self.assertEqual(model, entry["model"])
+                self.assertEqual(geometry, f"{entry['w_um']:g} × {entry['l_um']:g}")
+
+    def test_physical_evidence(self):
+        for family, (first, last, _) in FAMILIES.items():
+            evidence = self.record["families"][family]
+            devices = last - first + 1
+            native = evidence["drc"]["bank"]["native"]
+            self.assertEqual((native["status"], native["violations"]), ("clean", 0), family)
+            self.assertEqual(native["checked_categories"], self.record["toolchain"]["rule_categories"])
+            cells = evidence["drc"]["cells"]
+            self.assertEqual(cells["native"], {"clean": devices, "total": devices})
+            self.assertEqual(evidence["drc"]["bank"]["curated"]["rules"], cells["curated_markers"])
+            self.assertTrue(set(cells["curated_markers"]) <= TAP_RULES)
+            lvs = evidence["lvs"]
+            self.assertEqual(set(lvs["devices"].values()), {devices})
+            self.assertEqual(set(lvs["nets"].values()), {evidence["pins"]})
+            self.assertEqual(set(lvs["pins"].values()), {evidence["pins"]})
+            self.assertGreaterEqual(evidence["lvs_swapped_geometry"]["device.property"], 2)
+        runset = self.record["families"]["nnative"]["lvs_runset"]
+        self.assertEqual(runset["status"], "match")
+        self.assertEqual(set(runset["counts"]["devices"].values()), {40})
+        self.assertEqual(runset["plain_6v_reference"], "mismatch")
+        plain = json.loads((BANKS / "array_nnative.lvs-runset-plain6v.json").read_text())
+        self.assertEqual((plain["status"], plain["counts"]["devices"]["matched"]), ("mismatch", 0))
+        unmatched = Counter((m["side"], m["device"]["class"].casefold()) for m in plain["mismatches"] if m["category"] == "device.unmatched")
+        self.assertEqual(unmatched, {("layout", "nfet_06v0_nvt"): 40, ("reference", "nfet_06v0"): 40})
+        self.assertEqual(self.record["toolchain"]["klt"], "0.9.2")
+        self.assertIn("f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7", self.record["toolchain"]["pdk"])
+
+    def test_committed_drc_and_lvs_envelopes(self):
+        for family in FAMILIES:
+            native = json.loads((BANKS / f"array_{family}.drc-native.json").read_text())
+            curated = json.loads((BANKS / f"array_{family}.drc-curated.json").read_text())
+            lvs = json.loads((BANKS / f"array_{family}.lvs.json").read_text())
+            evidence = self.record["families"][family]
+            self.assertEqual((native["status"], native["violation_count"]), ("clean", 0))
+            self.assertEqual(native["provenance"]["deck"], evidence["drc"]["bank"]["native"]["deck"])
+            self.assertEqual(curated["rule_counts"], evidence["drc"]["bank"]["curated"]["rules"])
+            self.assertEqual(lvs["status"], "match")
+            self.assertEqual(lvs["counts"], evidence["lvs"])
+            self.assertEqual(
+                {(n["layout"].casefold(), n["reference"].casefold()) for n in lvs["net_correspondence"] if n["pin"]},
+                {(p.casefold(), p.casefold()) for p in self.interface["banks"][family]["pins"]},
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
