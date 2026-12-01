@@ -1,6 +1,7 @@
 # Work Log
 
 Chronological record of merged PRs and closed issues, maintained by the Guide role.
+Older days rotate into `work_log/` once they pass the archive cutoff.
 
 ## Archives
 
@@ -8,10 +9,109 @@ _None yet._
 
 ## Entries
 
+### 2026-12-01
+
+- **PR #158**: fix(meanders): spell runset LVS report input paths stable on --record
+- **PR #154**: docs(bank): record the 7t/9t full-code cut smoke run behind the 12t controls
+- **PR #140**: feat(layout): generate the chip_top reference netlist and run die-level LVS and DRC on Spot
+- **PR #153**: fix(diodes): cut the pin landing window out of every stream's dummy fill
+- **PR #156**: fix(selection): regenerate switch banks without the dropped n-channel F4 pins
+- **PR #146**: fix(meanders): write the KLT reports to scratch on a replay and copy them in only under --record
+- **PR #152**: fix(diodes): render lvs.json from the LVS request verify.py actually sent
+- **PR #149**: fix(layout): keep the array n-channel body off the selection buses with a fet_substrate class
+- **PR #122**: feat(layout): generate the analog selection switch banks from the spec's transmission-gate reference
+- **PR #134**: fix(array-banks): compare KLT envelopes on replay instead of rewriting them
+- **PR #144**: fix(bank): cut the pin landing window out of ro_bank's dummy fill
+- **PR #141**: fix(meanders): emit a klt.socket/1 descriptor and draw the LEF obstructions from the metal
+- **PR #136**: feat(ro-isolation): append the 1.8 V VRO supply-current qualification record
+- **PR #138**: fix(diodes): compare the KLT envelopes on replay, not only under --record
+- **PR #129**: fix(resistors,meanders): cut a bus landing window out of the dummy fill at every pin
+- **PR #128**: fix(layout): keep the moscap p-substrate off the selection buses, record the four cut codes, and emit the bank socket
+- **PR #102**: feat(design): build the 16 isolated transistors and their bank from the structure map
+- **PR #132**: feat(array-banks): emit contract-named klt.socket/1 descriptors
+- **PR #107**: feat(layout): generate the Kelvin meander and via-chain bank with DRC, LVS and fault evidence
+- **PR #126**: fix: dedup moscap bank .subckt ports for the strapped PFET
+- **PR #121**: fix(diodes): align README fill densities with the receipts and make --cut CLI-only
+- **PR #106**: feat(design): generate the MOS and overlap capacitor bank from the structure map
+- **PR #105**: feat(array-banks): generate the five GF180D array-transistor banks with per-device DRC and LVS evidence
+- **Issue #145** (closed): design/meanders: the 13 runset-engine LVS reports embed absolute worktree and tempdir paths (layout, reference), so a recorded run never reproduces them byte for byte
+- **Issue #114** (closed): Bank: only the 12t full-code cut is built end-to-end; the other three are layout-only
+- **Issue #148** (closed): Dummy density fill still covers the Metal2 pins of area_diode_bank and its specimens
+- **Issue #151** (closed): Switch-bank artifacts (PR #122) still name F4 pins for the 176 n-channel array codes the contract drops
+- **Issue #130** (closed): design/meanders/verify.py overwrites committed DRC/LVS reports on a plain replay
+- **Issue #139** (closed): design/diodes lvs.json is a hand-rebuilt mirror of the real lvs() request, so comparing it cannot detect a change to the real LVS options
+- **Issue #133** (closed): bus-interface.json assigns F4 to the p-substrate body of all 176 n-channel array-FET codes
+- **Issue #120** (closed): array-banks verify.py rewrites its 17 committed envelopes on a replay instead of comparing them
+- **Issue #125** (closed): Dummy density fill covers the Metal2 pins of ro_bank and the ring and readout cells
+- **Issue #115** (closed): Reconcile design/meanders bank LEF obstructions, socket descriptor and cut codes with layout/selection/bus-interface.json
+- **Issue #81** (closed): Qualify oscillator VRO supply-current budget at 1.8 V (decision 0002 V2A follow-up)
+- **Issue #135** (closed): design/diodes/verify.py gates its envelope writes on --record but never compares them on a replay
+- **Issue #113** (closed): Dummy density fill covers the Metal2 Kelvin pins of both structure banks, on the layers #90's Metal3 trunk and Via2 stubs have to land through
+- **Issue #110** (closed): Reconcile design/moscap bank pins, CUT set, and p-substrate terminals with layout/selection/bus-interface.json
+- **Issue #131** (closed): Run design/array-banks generate.py --check against the pinned PDK to confirm the new socket descriptors replay
+- **Issue #84** (closed): Generate the 16 isolated transistors with their DNWELL and body connections
+- **Issue #108** (closed): Reconcile design/array-banks pin naming and interface file with #90's klt.socket contract
+- **Issue #88** (closed): Generate the 13 metal meanders and 5 via chains with Kelvin terminals
+- **Issue #117** (closed): moscap bank .subckt repeats a port name when the gated strapped PFET (418) is built
+- **Issue #116** (closed): design/diodes: align README fill percentages with verification.json and allow Cut map rows in specimens()
+- **Issue #85** (closed): Generate the MOS capacitor and overlap-capacitor structures (28 variants)
+- **Issue #83** (closed): Generate the array-transistor banks (400 devices) as DRC-clean, LVS-matched macros
+
 ### 2026-11-30
 
+- **PR #111**: feat: build four GF180D area-diode specimens and their bank
+- **PR #112**: fix(bank): record cut reasons, mark fully cut codes, refuse emptied groups
+- **PR #104**: fix(resistors): state the Kelvin head's drawn island pitch and contact clearance
+- **PR #100**: feat(design): assemble the ring specimens into a placeable oscillator bank
+- **PR #99**: fix(layout): enforce the three-digit selection pin address bound
+- **PR #98**: feat(design): generate the Kelvin precision-resistor bank for codes 456-463
+- **PR #96**: feat(layout): derive the analog selection bus interface from the spec and probe its topology
+- **PR #94**: layout: record the populated-die precheck verdicts and the reclaim policy
+- **PR #73**: feat: assert macro outlines and carrier layers in the shuttle stream and gate the fill readback
+- **PR #77**: test(flow): bind recorded core_dbu to CORE_AREA so edits fail CI
+- **PR #76**: test(padframe-power): cover the replay.sh supplement-record check with negative controls
+- **PR #72**: feat(flow): bind controller-integration evidence to floorplan inputs and record probed geometry
+- **PR #69**: feat(padframe-power): pin the review archive and map field coverage
+- **PR #51**: Stream the controller and four MIM specimens into the configured cryo shuttle frame
+- **PR #48**: Connect and physically verify all 18 cryo shuttle supply bonds
+- **PR #44**: Connect the cryo controller to the five-macro shuttle power grid
+- **PR #67**: fix: report an unsupported ring-clock PDK source as a usage error
+- **PR #66**: docs(readout): record why the routed-tree 82/82 supersedes the direct-load 0/8
+- **PR #68**: fix(flow): scope the item-11 layer disclosure to the measured layers and guard the ERC coverage list
+- **PR #65**: chore: pin the Icarus Verilog package the evidence workflow installs
+- **PR #63**: feat: record ring VRO current per VRO and propose the window decision
+- **PR #28**: Isolate the physical ring readout and measure its VRO current error
+- **PR #27**: Route and characterize all three GF180D cryo oscillator core layouts
+- **PR #23**: Recover low-voltage ring captures with the routed GF180 level shifter
+- **PR #22**: Route all nine cryo readout clocks and verify GF180D power delivery
+- **PR #57**: fix: require anchored top-level pins in check_lvs.verify and state LVS reference scope
 - **PR #19**: Verify GF180D readout signal and rail connectivity against the routed layout
 - **PR #18**: Deliver the routed GF180D readout macro and measure its clock limits
+- **Issue #86** (closed): Generate the 7 area diodes
+- **Issue #103** (closed): Oscillator bank: --cut records a fully cut code as "built" and with no reason
+- **Issue #109** (closed): Friction protocol: the 'klt drc has no batch backend' gap found in #83 was never filed upstream
+- **Issue #101** (closed): design/resistors/README.md: two Kelvin-head dimensions in the construction paragraph do not match the drawn geometry
+- **Issue #89** (closed): Build the oscillator banks from the committed ring layouts and connect them to the dividers
+- **Issue #97** (closed): layout/selection: pin-grammar address width and a stale _render docstring
+- **Issue #87** (closed): Generate the 8 precision resistors with Kelvin terminals
+- **Issue #95** (closed): Recovered precheck submit records make the "job prechecked a different GDS" guard tautological
+- **Issue #92** (closed): Get an official precheck verdict on the populated die and point die.json at it
+- **Issue #70** (closed): Stale untracked .loom/.judge-43-started is not gitignored and makes check-main-clean exit 3
+- **Issue #75** (closed): flow/shuttle-stream: assert the dropped frame top-cell geometry is actually replaced by the routed DEF
+- **Issue #52** (closed): flow/shuttle-stream: assert the LEF/GDS outline and frame top-cell invariants, and gate the fill comparison
+- **Issue #78** (closed): Record dbu_per_um in controller-integration evidence.json at the next legitimate regeneration
+- **Issue #74** (closed): Bind evidence.json's core_dbu to verify.py's CORE_AREA so a core-area edit is CI-detectable
+- **Issue #71** (closed): flow/padframe-power: the supplement-record check in replay.sh has no CI coverage
+- **Issue #45** (closed): Bind controller-integration evidence.json to its floorplan.tcl and floorplan.v hashes
+- **Issue #49** (closed): flow/padframe-power: no in-repo check re-derives evidence.json's named_probes, and no CI test covers the new scripts
+- **Issue #50** (closed): Integrate the routed controller and four MIM specimens into one verifiable shuttle GDS
+- **Issue #61** (closed): Three small cleanups in the readout flow records and bench (from PR #22 review)
+- **Issue #60** (closed): Macro record: say why the routed-tree capture verdict supersedes the direct-load 0/8 at the same PVT
+- **Issue #59** (closed): Macro record: scope the item-11 layer disclosure to what was measured, and guard it against drift
+- **Issue #54** (closed): Pin the Icarus Verilog version used by the evidence workflow
+- **Issue #62** (closed): Oscillator VRO supply-current residual exceeds the proposed 100 nA budget on all three ring families
+- **Issue #17** (closed): Route the GF180D digital readout macro and account for all nine clock inputs
+- **Issue #56** (closed): Readout LVS evidence: pin top-level pin anchoring in check_lvs.verify, and tie the as-built reference to item 1's netlist in-repo
 
 ### 2026-11-29
 
