@@ -70,12 +70,15 @@ export PDK_ROOT="$route_pdk"
 ws_phase "install the pinned klt revisions"
 pin_home="${TMPDIR:-/var/tmp}/reroute-pins"
 klayout_pin="$(ws_pin reroute.klayout_package)"
-python3 -m venv "$pin_home/route"
-"$pin_home/route/bin/pip" install -q "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@$(ws_pin reroute.klt_route_commit)" "klayout==$klayout_pin" >>"$WS_OUT/console.log" 2>&1
-python3 -m venv "$pin_home/signoff"
-"$pin_home/signoff/bin/pip" install -q "$(cat signoff/klt-pin.txt)" "klayout==$klayout_pin" >>"$WS_OUT/console.log" 2>&1
-python3 -m venv "$pin_home/extract"
-"$pin_home/extract/bin/pip" install -q "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@$(ws_pin reroute.klt_extract_commit)" "klayout==$klayout_pin" >>"$WS_OUT/console.log" 2>&1
+klt_install() {
+	# A VCS install needs git on PATH; the dev shell's PATH is the fallback.
+	python3 -m venv "$pin_home/$1"
+	"$pin_home/$1/bin/pip" install -q "$2" "klayout==$klayout_pin" >>"$WS_OUT/console.log" 2>&1 \
+		|| ws_nix_develop layout/vendor/template "$pin_home/$1/bin/pip" install -q "$2" "klayout==$klayout_pin" >>"$WS_OUT/console.log" 2>&1
+}
+klt_install route "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@$(ws_pin reroute.klt_route_commit)"
+klt_install signoff "$(cat signoff/klt-pin.txt)"
+klt_install extract "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@$(ws_pin reroute.klt_extract_commit)"
 klt_route="$pin_home/route/bin/klt"
 klt_route_py="$pin_home/route/bin/python"
 klt="$pin_home/signoff/bin/klt"
