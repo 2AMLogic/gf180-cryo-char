@@ -38,7 +38,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.selection import landing  # noqa: E402
-MAP = ROOT / "spec" / "structure-map.md"
+from spec.structure_map import MAP, read_map  # noqa: E402
 BANK = "meander_via_bank"
 CODES = range(464, 482)
 TERMINALS = ("F1", "S1", "F2", "S2")
@@ -144,28 +144,15 @@ class Drawer:
         )
 
 
-def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        if not line.startswith("| "):
-            continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 7 and cells[0].isdigit() and int(cells[0]) in CODES:
-            rows[int(cells[0])] = cells
-    if set(rows) != set(CODES):
-        raise ValueError("The structure map does not carry rows 464-481")
-    return rows
-
-
 def plan():
     """Map every row to a cell or to its drop reason, in selection-code order."""
     built = {}
-    for code, row in sorted(map_rows().items()):
-        target = row[6]
+    for code, row in sorted(read_map(MAP, codes=CODES).items()):
+        target = row.target
         if target.startswith("Dropped"):
             built[code] = {
                 "code": code,
-                "specimen": row[2],
+                "specimen": row.module,
                 "status": "dropped",
                 "reason": target,
             }
@@ -175,21 +162,21 @@ def plan():
             name, layer = MEANDERS[kind]
             built[code] = {
                 "code": code,
-                "specimen": row[2],
+                "specimen": row.module,
                 "status": "built",
                 "cell": name,
                 "layer": layer,
-                "source": row[3],
+                "source": row.device,
             }
         elif kind in CHAINS:
             name, lower, cut, upper = CHAINS[kind]
             built[code] = {
                 "code": code,
-                "specimen": row[2],
+                "specimen": row.module,
                 "status": "built",
                 "cell": name,
                 "layer": cut,
-                "source": row[3],
+                "source": row.device,
                 "layers": [lower, upper],
             }
         else:
