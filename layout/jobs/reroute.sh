@@ -18,7 +18,8 @@
 #                                drc-klayout.json (the PDK's native deck)
 #   check_lvs.py                 lvs.report.json and the two fault controls
 #   check_supply.py              erc.report.json and the open-contact control
-#   klt extract (pinned rev)     cryo_char_ctrl.spef and extraction.json
+#   extract_readout.py           cryo_char_ctrl.spef and extraction.json, from
+#                                the pinned extractor
 #   time_readout.py              timing.report.json, timing-stress.report.json
 #   verify.py                    the five-macro floorplan evidence
 #
@@ -136,7 +137,7 @@ if [ "$rc_route" -eq 0 ]; then
 
 	ws_phase "klt extract: the pinned extractor"
 	set +e
-	"$klt_extract" extract "$macro.gds" --pdk gf180mcuD --deck gf180mcu --top cryo_char_ctrl --deck-option metal_top=11K --parasitics --def-net-names --def-net-connections "$macro.def" --def-pins "$macro.def" --spef "$macro.spef" --no-netlist --format json >flow/readout/extraction.json 2>>"$WS_OUT/console.log"
+	KLT="$klt_extract" "$klt_py" flow/extract_readout.py >>"$WS_OUT/console.log" 2>&1
 	rc_extract=$?
 	set -e
 
