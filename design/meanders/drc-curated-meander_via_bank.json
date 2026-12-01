@@ -890,7 +890,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:10366aee7d8bf6de2ad7213065d1050d55e046e863ae0c42bf2505d5469ca3a9",
+      "content_hash": "sha256:e6049c1bd6c4b5f064d3ffe8fde56d0f1f882d53a5e17a6145b5fc2656ccdf41",
       "role": "layout"
     },
     "klayout_version_mismatch": true

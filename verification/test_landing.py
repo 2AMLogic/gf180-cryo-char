@@ -119,6 +119,28 @@ class TrimTest(unittest.TestCase):
         region = db.Region(wide) + db.Region(sliver) + db.Region(tiny)
         self.assertTrue(same(landing.sturdy(region, 0.001), db.Region(wide)))
 
+    def test_trim_refuses_an_offset_or_uninstantiated_fill_cell(self):
+        keep = landing.window([db.Box(1000, 7000, 1400, 10000)], OUTLINE, TRACKS)
+        for kind in ("offset", "rotated", "arrayed", "nested", "orphan"):
+            with self.subTest(kind=kind):
+                layout = db.Layout()
+                layout.dbu = 0.001
+                top = layout.create_cell("macro")
+                fill = layout.create_cell("density_fill")
+                fill.shapes(layout.layer(42, 4)).insert(OUTLINE)
+                if kind == "offset":
+                    top.insert(db.CellInstArray(fill.cell_index(), db.Trans(100, 0)))
+                elif kind == "rotated":
+                    top.insert(db.CellInstArray(fill.cell_index(), db.Trans(1, False, 0, 0)))
+                elif kind == "arrayed":
+                    top.insert(db.CellInstArray(fill.cell_index(), db.Trans(), db.Vector(1000, 0), db.Vector(0, 1000), 2, 1))
+                elif kind == "nested":
+                    mid = layout.create_cell("mid")
+                    mid.insert(db.CellInstArray(fill.cell_index(), db.Trans()))
+                    top.insert(db.CellInstArray(mid.cell_index(), db.Trans(100, 0)))
+                with self.assertRaises(ValueError):
+                    landing.trim(layout, fill, keep)
+
 
 class MeasureTest(unittest.TestCase):
     def test_covered_counts_pins_under_dummy_and_shares_each_layer(self):

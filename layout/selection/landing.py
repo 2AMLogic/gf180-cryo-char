@@ -9,12 +9,16 @@ the integrator a DM.n.3 violation at every stub, and one fill square can touch
 the stubs of two tracks a pitch apart. `window` reserves the band a stub lands
 through at each pin and `trim` cuts every dummy-metal layer to it once the fill
 has run, so the structure families trim alike instead of each deriving their own.
-The deck measures MetalTop's MT.1 and MT.4 on Metal5 dummy, so a cut piece left
-under those minimums goes whole rather than staying as a sliver.
+The deck measures MetalTop's MT.1 and MT.4 on Metal5 dummy, and `sturdy` applies
+that 0.44 um / 0.5625 um² floor across all four dummy layers so a cut piece left
+under either goes whole rather than staying as a sliver (conservative on the
+lower layers, trading a small extra dummy area for one layer-independent rule).
 
-Prose: `layout/selection/README.md` and `design/resistors/README.md`. Tests:
-`verification/test_landing.py`, the replay in `design/resistors/verify.py` and
-the committed-stream check in `verification/test_resistors.py`.
+Prose: `layout/selection/README.md`, `design/resistors/README.md` and
+`design/meanders/README.md`. Tests: `verification/test_landing.py`, the replays
+in `design/resistors/verify.py` and `design/meanders/verify.py`, and the
+committed-stream checks in `verification/test_resistors.py` and
+`verification/test_meanders.py`.
 """
 
 from pathlib import Path
@@ -101,10 +105,11 @@ def density(layout, top):
 
 
 def sturdy(pieces, dbu):
-    """The pieces that clear MetalTop's MT.1 and MT.4 (variant D), which the deck
-    measures on Metal5 dummy: no edge pair closer than 0.44 um and at least
-    0.5625 um². A piece the cut left under either is removed whole, not trimmed
-    into a sliver."""
+    """The pieces that clear MetalTop's MT.1 and MT.4 (variant D: no edge pair
+    closer than 0.44 um and at least 0.5625 um²). The deck measures those rules
+    on Metal5 dummy (`81/4`); `trim` applies the same conservative floor to
+    `34/4`, `42/4` and `46/4` as well so a cut piece under either goes whole
+    rather than staying as a sliver."""
     width = round(METALTOP_MIN_WIDTH_UM / dbu)
     area = round(METALTOP_MIN_AREA_UM2 / dbu ** 2)
     out = db.Region()
@@ -115,9 +120,18 @@ def sturdy(pieces, dbu):
 
 
 def trim(layout, cell, keepout, layers=DUMMY_METALS):
-    """Cut `keepout` out of every dummy-metal layer of `cell` and drop what the cut
-    left under MetalTop's minimums; return the area removed per layer, in square
-    database units, by layer name."""
+    """Cut `keepout` (in top-cell coordinates) out of every dummy-metal layer of
+    `cell` and drop what the cut left under `sturdy`'s minimums; return the area
+    removed per layer, in square database units, by layer name. `cell` must be
+    the top cell itself or instantiated only at the top cell's origin."""
+    parents = list(cell.each_parent_inst())
+    if not parents and len(layout.top_cells()) > 1:
+        raise ValueError(f"{cell.name}: fill cell is not instantiated in the top cell")
+    for parent in parents:
+        inst = parent.child_inst()
+        if inst.size() != 1 or inst.cplx_trans != db.ICplxTrans() \
+                or list(layout.cell(parent.parent_cell_index()).each_parent_inst()):
+            raise ValueError(f"{cell.name}: fill instance is not at the top cell's origin")
     removed = {}
     for layer in layers:
         index = layout.find_layer(*layer)
