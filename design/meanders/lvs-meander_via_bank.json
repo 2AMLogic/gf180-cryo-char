@@ -1,8 +1,8 @@
 {
   "schema_version": 3,
   "engine": "klayout-runset",
-  "layout": "/home/ubuntu/GitHub/gf180-cryo-char/.loom/worktrees/issue-113/design/meanders/meander_via_bank.gds",
-  "reference": "/home/ubuntu/GitHub/gf180-cryo-char/.loom/worktrees/issue-113/design/meanders/meander_via_bank.spice",
+  "layout": "design/meanders/meander_via_bank.gds",
+  "reference": "design/meanders/meander_via_bank.spice",
   "top": "meander_via_bank",
   "reference_top": "meander_via_bank",
   "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
