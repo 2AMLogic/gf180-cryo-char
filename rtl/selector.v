@@ -14,6 +14,8 @@ module cryo_selector #(
     output wire        ready,
     output reg  [63:0] bank_enable,
     output reg  [15:0] member_enable,
+    output wire [63:0] bank_enable_b,
+    output wire [15:0] member_enable_b,
     output wire [7:0]  ring_enable
 );
     reg [9:0] pending_addr;
@@ -40,6 +42,8 @@ module cryo_selector #(
 
     assign ready = |bank_enable;
     assign ring_enable = selected_ring & {8{ro_en}};
+    assign bank_enable_b = ~bank_enable;
+    assign member_enable_b = ~member_enable;
 
     // Clearing MEAS_EN must open the path with the selection clock stopped.
     // Register the output masks so address-bit skew cannot select a third path
