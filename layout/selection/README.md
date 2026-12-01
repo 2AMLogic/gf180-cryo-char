@@ -1,16 +1,19 @@
-# Analog selection bus interface
+# Analog selection path
 
-The contract that connects a selected structure to the nine north analog
-pads: which bus each terminal of every selection code lands on, what the
-pins are called, the metal the pins and the buses are drawn on, and the
-pitch and order of the bus tracks. `bus-interface.json` is the form the
-generators read; this page is the same contract in prose. It implements
+The analog selection path of issue #90, in two of its three PRs. The
+[bus interface](#buses-and-pads) is the contract that connects a selected
+structure to the nine north analog pads: which bus each terminal of every
+selection code lands on, what the pins are called, the metal the pins and
+the buses are drawn on, and the pitch and order of the bus tracks.
+`bus-interface.json` is the form the generators read. The
+[switch banks](#switch-banks) are that contract as layout: one
+transmission-gate leaf and 29 placeable bank macros, generated and verified
+by `switch_banks.py` and recorded in `switch-banks.json`. Both implement
 the pad order of [`spec/die-plan.md`](../../spec/die-plan.md) and the
 terminal table of [`spec/selection-readout.md`](../../spec/selection-readout.md)
-and changes nothing in `spec/`. Issue #90, first of its three PRs; the
-structure macros of #83-#88 draw their force/sense pins against this file,
-the switch banks (#90) connect to them, and the top netlist (#91) names its
-nets from it.
+and change nothing in `spec/`. The structure macros of #83-#88 draw their
+force/sense pins against the interface and connect to the banks' DUT pins;
+the top netlist (#91) names its nets from it.
 
 ## Buses and pads
 
@@ -162,12 +165,139 @@ python3 -m unittest discover -s verification -p test_bus_interface.py
 bus and its sense bus from the DUT side of its force switch through exactly
 one switch each and nothing else; every populated bank reaches each bus it
 uses through one isolation switch; no net joins a force side to a sense side
-except the 511 strap; no reserved address has a pin. The second PR feeds it
-the switch banks' extracted netlist. Until then the tests run it on the
-reference model the contract itself describes, which shows the probe accepts
-that path and rejects a shorted bus, a sense branch on the bank side, a wire
-in place of a switch and a pin on a reserved code. That is a test of the
-probe, not layout evidence.
+except the 511 strap; no reserved address has a pin. `test_bus_interface.py`
+runs it on the reference model the contract itself describes, which shows
+the probe accepts that path and rejects a shorted bus, a sense branch on the
+bank side, a wire in place of a switch and a pin on a reserved code: a test
+of the probe. `test_switch_banks.py` runs it on the extracted switch banks
+below, which is the layout evidence.
+
+## Switch banks
+
+`switch_banks.py` builds the banks from `bus-interface.json` and proves
+them; `switch-banks.json` is the record and `switch_banks.gds` the stream,
+with every macro also present as a `banks/sw_bank_NN.lef` abstract and its
+`klt.socket/1` descriptor. The switch is the two-transistor reference of
+[`spec/switch-reference.spice`](../../spec/switch-reference.spice): one
+`nfet_03v3` and one `pfet_03v3`, W = L = 1 µm, one finger, AD = AS = 0.5 µm²
+and PD = PS = 3 µm, drawn by the PDK's own `mos_array` PCell with a tap ring
+around each device. The script reads those cards from the spec file, so the
+reference netlist and the layout cannot drift from it. The NMOS gate and body
+sit on `vss` and the PMOS well on `vdd`, the deck's off state; every switch in
+every bank is at the reference geometry. That is the spec's *reference
+leakage control*, not a sizing: the ring force switch is to be sized from
+the observed peak current, which does not exist yet, and this port keeps the
+reference geometry everywhere rather than invent one.
+
+### The leaf
+
+`sw_tg` places the PFET mirrored beside the NFET so the two drains face each
+other between the tap rings. Both sources leave at the bottom edge on
+Metal2 (`a`, the bank side), both drains join on one spine between the rings
+(`b`, the DUT side), and each gate lands on its own Metal2 stub (`gn`, `gp`)
+where the bank's control strap arrives. The NMOS tap ring reaches the bottom
+edge on Metal1 (`vss`) and the PMOS well ring the top edge (`vdd`). The leaf
+is 11 × 5.5 µm and routes on Metal1 and Metal2 only.
+
+### Floorplan
+
+A bank is a grid of switches. Every populated member gets a column, the
+isolation switches the column after the last one, and every force/sense pair
+a slot: the force switch fills the lower half of the slot, the sense switch
+the upper half, mirrored. For a shared-contact class the two DUT-side spines
+are joined by a Metal2 strap across the interface, so the sense branch leaves
+from the DUT side of the force switch; a Kelvin class leaves the two apart
+and gives each its own pin. The short calibration 511 is strapped the same
+way, which is the spec's short metal strap; 510 stays open.
+
+Each bank-local bus is one straight Metal2 run: the force track above every
+channel's centre line, the sense track below it, so a `F{k}_B{bank}` track
+collects the source branches of every force switch on that pair and nothing
+else. The control straps are Metal3: `men<m>` over the NFET gates and
+`men_b<m>` over the PFET gates of member `m`'s column, `ben` and `ben_b`
+over the isolation column. Every DUT pin and the bank's global buses leave
+on Metal2 pads along the top edge, each on its own Metal3 riser through the
+fill band; the controls leave along the bottom edge; `vdd` is the west pad
+and `vss` the west and east pads. The pin layer is the contract's Metal2.
+
+### Controls
+
+A transmission gate needs both polarities, and the selector registers only
+the one-hot `bank_enable[63:0]` and `member_enable[15:0]`. The banks take
+the complements as pins and the decoder owes them: `ben`/`ben_b` per bank
+from `bank_enable[addr >> 4]`, `men<m>`/`men_b<m>` from `member_enable[m]`,
+shared by every bank because the isolation switch is what selects the bank.
+No logic is placed inside the banks; #119 tracks the decoder change.
+
+### What was checked
+
+Every bank: `klt lvs` matches `switch_banks.spice` with W and L compared on
+both devices and every pin corresponding by name; the native GF180D deck
+(`gf180mcu.drc`, variant D, all decks) reports zero violations across its
+763 categories on the filled macro, and the curated deck is clean; `klt
+extract` reads every transistor at the reference card's W, L, AD, AS, PD and
+PS, every NMOS body on `vss` and every PMOS body on `vdd`; the extracted
+netlist passes the probe against the interface narrowed to that bank; the
+abstract covers every pin. The complete path, assembled from the 29
+extractions joined on the pins the die shares, is 3,016 switches and 6,032
+transistors and passes the probe whole. Two faults drawn on bank 00's real
+layout are caught by both the probe and LVS: a Metal3 strap between the
+`F1_B00` and `S1_B00` tracks (a force/sense short) and a Metal2 wire from a
+DUT spine to its source branch (a switch bypassed).
+
+| Bank | Addresses | Members | Slots | Buses | Switches | Outline (µm) | LVS nets / devices / pins |
+|---|---|---:|---:|---:|---:|---|---|
+| 00 | 1–15 | 15 | 4 | 8 | 128 | 292 × 101 | 110 / 256 / 102 |
+| 01 | 16–31 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 02 | 32–47 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 03 | 48–63 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 04 | 64–79 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 05 | 80–95 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 06 | 96–111 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 07 | 112–127 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 08 | 128–143 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 09 | 144–152 | 9 | 4 | 8 | 80 | 202 × 101 | 74 / 160 / 66 |
+| 15 | 249–255 | 7 | 4 | 8 | 64 | 172 × 101 | 62 / 128 / 54 |
+| 16 | 256–271 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 17 | 272–287 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 18 | 288–303 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 19 | 304–319 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 20 | 320–335 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 21 | 336–351 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 22 | 352–367 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 23 | 368–383 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 24 | 384–399 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 25 | 400–415 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 26 | 416–417, 421–426 | 8 | 4 | 8 | 40 | 187 × 101 | 52 / 80 / 44 |
+| 27 | 436–446 | 11 | 3 | 6 | 56 | 232 × 87 | 63 / 112 / 57 |
+| 28 | 450–463 | 14 | 2 | 4 | 60 | 263 × 59 | 84 / 120 / 80 |
+| 29 | 465–468, 471–474, 478–479 | 10 | 2 | 4 | 44 | 203 × 59 | 72 / 88 / 68 |
+| 30 | 480–484, 487 | 6 | 2 | 4 | 28 | 143 × 59 | 40 / 56 / 36 |
+| 31 | 510–511 | 2 | 2 | 4 | 12 | 83 × 59 | 22 / 24 / 18 |
+| 60 | 968–975 | 8 | 2 | 4 | 36 | 173 × 59 | 60 / 72 / 56 |
+| 62 | 994–996, 999 | 4 | 2 | 4 | 20 | 113 × 59 | 28 / 40 / 24 |
+
+
+The 29 macros take 722,165 µm², 0.72 mm², about 5.6 % of the 3,047 × 4,233
+µm core; the density-fill band that lets a standalone macro clear the deck's
+density rules is about half of each outline.
+
+### Replay
+
+Use the gf180mcuD variant of open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`
+and KLayout CLI on PATH. The script pins KLT 0.9.2, the KLayout 0.30.14
+binding and the SHA-256 of the shared GF180 fill script; it builds every bank
+twice and requires identical bytes before it checks anything. A full record
+or replay is about fifteen minutes on a shared host.
+
+```sh
+uv run --script layout/selection/switch_banks.py --pdk "$PDK_ROOT/gf180mcuD" --record
+uv run --script layout/selection/switch_banks.py --pdk "$PDK_ROOT/gf180mcuD"
+python3 -m unittest discover -s verification -p test_switch_banks.py
+```
+
+Pass `--fill-script /path/to/fill_partitions.py` for an offline build and
+`--only N ...` to build and check single banks.
 
 ## Pin landing window
 
@@ -184,9 +314,10 @@ readout cells inside it are covered by the bank's own fill) apply it; the other
 macros that carry Metal2 pins (`area_diode_bank` and the supply pins of
 `isofet_bank`) are measured in #125 / #113 and await the same step.
 
-## Not in this contract
+## Not in this directory yet
 
-Switch sizing and the bank generators (second PR); the routing tree, the
-sense-to-decoder clearance measured from the GDS, and the extracted
-comparison against the readout budget (third PR); the structure families
-themselves (#83-#88), oscillator banks (#89), die-level DRC and LVS (#91).
+The routing tree to the nine analog pads, the sense-to-decoder clearance
+measured from the GDS, the extracted comparison against the readout budget
+and the four MIM specimens connected through the path (third PR of #90);
+the structure families themselves (#83-#88), oscillator banks (#89),
+die-level DRC and LVS (#91).

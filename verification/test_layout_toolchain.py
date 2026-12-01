@@ -38,6 +38,16 @@ positional arguments:
                         labels and hierarchy
     artifact            put/get/verify/delete evidence bytes in the fleet
                         artifact store by sha256, with a committed manifest
+    gen                 run a named layout generator against a JSON params
+                        object and PDK reference
+    extract             extract a schematic-equivalent netlist from a
+                        GDSII/OASIS stream
+    lvs                 compare an extracted/reference netlist pair and
+                        report mismatches
+    socket-check        check a GDSII/OASIS stream against a socket/template
+                        descriptor
+    lef-abstract        emit a LEF abstract (MACRO/PIN/OBS) from a layout +
+                        socket descriptor
 
 options:
   -h, --help            show this help message and exit
