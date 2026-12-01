@@ -179,6 +179,44 @@ class MeasureTest(unittest.TestCase):
                                                       "vss": db.Box(0, 42200, 600, 42800)})
 
 
+class OverPinsTest(unittest.TestCase):
+    def stream(self):
+        """A macro with dummy over two of its three pins, written to a GDS file: the third pin
+        sits under nothing, and the Metal5 piece is a sliver off to one side, so every count and
+        rounded share has to come from the geometry rather than the list lengths."""
+        pins = [db.Box(1000, 7000, 1400, 10000), db.Box(6000, 7000, 6300, 10000),
+                db.Box(10000, 7000, 10400, 10000)]
+        pieces = {"42/4": [db.Box(0, 0, 1200, 10000)], "46/4": [db.Box(5000, 0, 6100, 10000)],
+                  "81/4": [db.Box(0, 0, 1234, 999)]}
+        layout, _, _ = macro(pins, pieces)
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        path = Path(scratch.name) / "macro.gds"
+        layout.write(str(path))
+        return path, pins
+
+    def test_without_a_keepout_it_reports_the_dummy_over_each_pin_and_the_stream_density(self):
+        path, pins = self.stream()
+        view = landing.over_pins(path, pins)
+        self.assertEqual(set(view), {"pins_with_dummy", "pin_coverage_pct", "density_percent", "dummy_um2"})
+        self.assertEqual(view["pins_with_dummy"], 2)
+        self.assertEqual(view["pin_coverage_pct"], {"42/4": [0.0, 50.0], "46/4": [0.0, 33.33],
+                                                    "81/4": [0.0, 0.0]})
+        self.assertEqual(view["dummy_um2"], {"42/4": 12.0, "46/4": 11.0, "81/4": 1.233})
+        self.assertEqual(view["density_percent"], {"Metal1": 0.0, "Metal2": 3.17, "Metal3": 11.54,
+                                                    "Metal4": 10.58, "Metal5": 1.19})
+
+    def test_a_keepout_adds_the_dummy_under_the_window_and_changes_nothing_else(self):
+        path, pins = self.stream()
+        keepout = db.Region(db.Box(1100, 0, 6100, 5000))
+        view = landing.over_pins(path, pins, keepout)
+        self.assertEqual(view["window_under_dummy_um2"], {"42/4": 0.5, "46/4": 5.5, "81/4": 0.134})
+        plain = landing.over_pins(path, pins)
+        self.assertEqual(set(view) - set(plain), {"window_under_dummy_um2"})
+        for key in plain:
+            self.assertEqual(view[key], plain[key], key)
+
+
 class ContractTest(unittest.TestCase):
     def test_the_window_is_sized_from_the_committed_bus_interface(self):
         tracks = landing.tracks()
