@@ -570,7 +570,7 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     that did not pass: the summary's presence is the proof the job reached its
     own end, whatever state the harness gave it (a job that bounds itself exits
     124, which the harness reads as ``timeout``). ``error`` is a job that left
-    no summary (reclaimed, killed at the cap), or one whose report is missing
+    no summary (reclaimed or killed at the cap before writing it), or one whose report is missing
     without a recorded timeout or skip.
     """
     job = load_json(out / "diecheck.json")
