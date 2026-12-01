@@ -281,7 +281,7 @@ def deck_control(scratch, pdk):
     layout = db.Layout()
     layout.dbu = 0.001
     top = layout.create_cell("t")
-    d = generate.Drawer(layout, top)
+    d = generate.Pen(layout, top)
     for x0 in (0, 44440):
         for metal in (36, 42, 46, 81):
             d.box(metal, x0, 0, x0 + 440, 440)

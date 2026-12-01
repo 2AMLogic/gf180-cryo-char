@@ -35,6 +35,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.drawing import Pen  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import bus_interface, probe  # noqa: E402
 from layout.selection import switch_banks as banks_module  # noqa: E402
@@ -51,7 +52,6 @@ NATIVE = banks_module.NATIVE
 BUSES = banks_module.GLOBAL_BUSES
 
 METAL2, VIA2, METAL3, VIA3, METAL4, VIA4, METAL5 = (36, 0), (38, 0), (42, 0), (40, 0), (46, 0), (41, 0), (81, 0)   # the deck's numbers: via3 is 40/0, via4 41/0
-LABEL = 10
 WIRE, TRUNK_W, VIA = 500, 1000, 260
 TRUNK_PITCH = 5000
 STACK = 500                                    # the Via2/Via3 stack of a riser, above the bank's top edge
@@ -225,28 +225,6 @@ def riser_column(info, at):
 
 
 # ---------------------------------------------------------------- geometry
-
-
-class Pen:
-    """Draws into one cell and remembers every box by the net it belongs to."""
-
-    def __init__(self, layout, cell):
-        self.layout, self.cell, self.nets = layout, cell, {}
-
-    def _record(self, net, layer, box):
-        if net is not None:
-            self.nets.setdefault(net, {}).setdefault(layer, db.Region()).insert(box)
-
-    def box(self, layer, x0, y0, x1, y1, net=None):
-        box = db.Box(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
-        self.cell.shapes(self.layout.layer(*layer)).insert(box)
-        self._record(net, layer, box)
-
-    def square(self, layer, x, y, size, net=None):
-        self.box(layer, x - size // 2, y - size // 2, x + size // 2, y + size // 2, net)
-
-    def label(self, name, x, y):
-        self.cell.shapes(self.layout.layer(METAL2[0], LABEL)).insert(db.Text(name, db.Trans(x, y)))
 
 
 def windowed_banks(layout, floor, info):
