@@ -108,6 +108,11 @@ bank withholds pending the map's source review, and `test_bus_interface.py`
 checks the set and its reasons against `design/moscap/geometry.json`. A
 dropped, cut or reserved address has no pin anywhere in the design.
 
+A cut is recorded only in `CUT`, never in the map: the target column of a cut
+row keeps its built form, so every family generator still reads its kind, and
+`Dropped` is the only disposition that column states. `test_bus_interface.py`
+refuses a target column that begins with `Cut`.
+
 ## Tracks
 
 | Property | Value | Source |
