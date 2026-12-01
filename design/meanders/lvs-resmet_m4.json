@@ -1,8 +1,8 @@
 {
   "schema_version": 3,
   "engine": "klayout-runset",
-  "layout": "/home/ubuntu/GitHub/gf180-cryo-char/.loom/worktrees/issue-113/design/meanders/resmet_m4.gds",
-  "reference": "/tmp/loom-nt/a99f01982683437b/tmp_qbiedhl/resmet_m4.spice",
+  "layout": "design/meanders/resmet_m4.gds",
+  "reference": "resmet_m4.spice",
   "top": "resmet_m4",
   "reference_top": "resmet_m4",
   "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",

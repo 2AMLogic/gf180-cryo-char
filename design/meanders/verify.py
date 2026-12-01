@@ -491,13 +491,40 @@ def check(pdk, scratch, control, categories):
     return results
 
 
+def spelled(path, scratch):
+    """An input path as the record spells it, so neither the worktree nor the tempdir
+    reaches a recorded report: a committed input relative to the repository root, a
+    scratch-built one by its bare name. Any other location is refused."""
+    path = Path(path)
+    if path.is_relative_to(scratch):
+        return path.name
+    return str(path.relative_to(HERE.parents[1]))
+
+
+def normalise(path, scratch):
+    """The bytes of the KLT report at `path` with the two input paths the runset
+    engine records verbatim spelled stable. Every other byte is kept, and a report
+    without those leaves, such as a DRC report or the curated deck's scoped objects,
+    is returned as klt wrote it."""
+    report = json.loads(path.read_bytes())
+    leaves = {
+        key: spelled(report[key], scratch)
+        for key in ("layout", "reference")
+        if isinstance(report.get(key), str)
+    }
+    if not leaves:
+        return path.read_bytes()
+    return (json.dumps(report | leaves, indent=2) + "\n").encode()
+
+
 def publish(results, scratch, record):
     """Under --record, copy every KLT report from `scratch` into HERE next to the
-    verification record; a replay compares the record and writes nothing."""
+    verification record, its input paths normalised; a replay compares the record
+    and writes nothing."""
     report = HERE / "verification.json"
     if record:
         for path in sorted(scratch.glob("drc-*.json")) + sorted(scratch.glob("lvs-*.json")):
-            (HERE / path.name).write_bytes(path.read_bytes())
+            (HERE / path.name).write_bytes(normalise(path, scratch))
         report.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
     elif json.loads(report.read_text()) != results:
         raise ValueError("The physical evidence differs from the recorded results")
