@@ -1,11 +1,12 @@
-"""Submit, collect and record the layout/ Spot jobs (issue #4).
+"""Submit, collect and record the layout/ Spot jobs (issues #4, #91, #123).
 
-Three heavy runs live here. All run on the Spot batch fleet as ``repo-script``
+Four heavy runs live here. All run on the Spot batch fleet as ``repo-script``
 jobs on the heavy image, never on the submitting host:
 
   build      the pinned wafer.space template -> chip_top.gds  (layout/build.sh)
   precheck   the pinned wafer.space precheck on one GDS        (layout/precheck/run.sh)
   diecheck   die-level LVS and DRC on one GDS and its DEF      (layout/diecheck/run.sh)
+  reroute    the readout macro's route and its verification    (layout/reroute/run.sh)
 
 Each is driven in separate steps so no single command outlives a shell:
 
@@ -17,8 +18,10 @@ Each is driven in separate steps so no single command outlives a shell:
 The tarball is ``git archive`` of a committed HEAD plus the upstream trees at
 their pinned commits (``layout/vendor/``) and, for a precheck, the GDS under
 test (``layout/precheck/in/``); a die check stages its GDS and the DEF it was
-routed from under ``layout/diecheck/in/``. Scratch never enters git: it all
-lives under ``layout/_work/``.
+routed from under ``layout/diecheck/in/``; a re-route stages the MIM abstract
+the five-macro floorplan reads (``layout/reroute/in/``) and archives the
+``flow/`` and ``rtl/`` trees the route replays, not only ``layout/``. Scratch
+never enters git: it all lives under ``layout/_work/``.
 
 A group may be submitted from one checkout and collected and recorded from
 another (issue #92): the submit record ``record`` reads is then rebuilt from
@@ -115,7 +118,30 @@ STAGES = {
         ),
         "die": "is_die",
     },
+    "reroute": {
+        "script": "layout/jobs/reroute.sh",
+        "output": "reroute/out",
+        "records": LAYOUT_DIR / "reroute" / "records",
+        "schema": records.SCHEMA_REROUTE,
+        "upstream": "template",
+        "issue": "123",
+        "label": "readout",
+        "paths": ("flow", "layout", "rtl", "signoff"),
+        "clean": ("flow", "layout", "rtl", "signoff"),
+        "evidence": (
+            "console.log",
+            "reroute.json",
+            "openroad-version.txt",
+            "tools.json",
+            "phases.txt",
+        ),
+        "die": None,
+    },
 }
+ARCHIVE_PATHS = ("layout",)
+CLEAN_PATHS = ("layout", "verification")
+MIM_LEF = "layout/mim/mim_kelvin.lef"
+MIM_LEF_COMMIT = "1275dfcb3f0a96c07dca6ea689ccc814293e0424"
 
 
 class DriverError(RuntimeError):
@@ -130,13 +156,23 @@ def now() -> dt.datetime:
     return dt.datetime.now(dt.UTC).replace(microsecond=0)
 
 
-def git(*args: str, cwd: Path = REPO_ROOT) -> str:
-    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+def git(*args: str, cwd: Path | None = None) -> str:
+    result = subprocess.run(
+        ["git", *args], cwd=cwd or REPO_ROOT, capture_output=True, text=True
+    )
     if result.returncode != 0:
         raise DriverError(
-            f"git {' '.join(args)} in {cwd} failed: {result.stderr.strip()}"
+            f"git {' '.join(args)} in {cwd or REPO_ROOT} failed: {result.stderr.strip()}"
         )
     return result.stdout.strip()
+
+
+def git_bytes(*args: str, cwd: Path | None = None) -> bytes:
+    """``git``'s raw stdout, for a blob that text mode would alter."""
+    result = subprocess.run(["git", *args], cwd=cwd or REPO_ROOT, capture_output=True)
+    if result.returncode != 0:
+        raise DriverError(f"git {' '.join(args)} in {cwd or REPO_ROOT} failed: {result.stderr.decode().strip()}")
+    return result.stdout
 
 
 def load_json(path: Path, default=None):
@@ -157,11 +193,12 @@ def check_pins() -> dict:
     return pins
 
 
-def head_and_clean() -> str:
-    """HEAD's sha, after refusing a tree with uncommitted layout/ changes."""
-    if git("status", "--porcelain", "--", "layout", "verification").strip():
+def head_and_clean(paths: tuple[str, ...] = CLEAN_PATHS) -> str:
+    """HEAD's sha, after refusing a tree with uncommitted changes under the
+    paths the job replays."""
+    if git("status", "--porcelain", "--", *paths).strip():
         raise DriverError(
-            "layout/ or verification/ has uncommitted changes: the job runs the "
+            f"{' or '.join(paths)} has uncommitted changes: the job runs the "
             "committed tree, so commit first"
         )
     return git("rev-parse", "HEAD")
@@ -185,13 +222,15 @@ def upstream(key: str, pins: dict) -> tuple[Path, str]:
     return clone, spec["commit"]
 
 
-def stage_tarball(commit: str, vendors: dict, extra: dict, dest: Path) -> str:
-    """HEAD's tree plus ``vendors`` (prefix -> (clone, sha)) and ``extra``
+def stage_tarball(
+    commit: str, vendors: dict, extra: dict, dest: Path, paths: tuple[str, ...] = ARCHIVE_PATHS
+) -> str:
+    """HEAD's ``paths`` plus ``vendors`` (prefix -> (clone, sha)) and ``extra``
     (archive name -> path), gzipped to ``dest``; returns its sha256."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         bare = Path(tmp) / "source.tar"
-        git("archive", "--format=tar", "-o", str(bare), commit, "layout")
+        git("archive", "--format=tar", "-o", str(bare), commit, *paths)
         with tarfile.open(bare, "a") as tar:
             for prefix, (clone, sha) in vendors.items():
                 data = subprocess.run(
@@ -282,6 +321,33 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
     return job_args
 
 
+def _stage_reroute(args, extra: dict, staged: dict) -> list[str]:
+    """Stage the MIM abstract the five-macro floorplan reads; the job's args.
+
+    The abstract is read from the repository's own history at the commit
+    flow/controller-integration/README.md names, so it is the file that
+    record's ``MIM_LEF_SHA`` pins, and it is pinned again here by sha256.
+    The inputs being re-routed are the committed netlist and request.
+    """
+    mim = RUNS_DIR / "mim_kelvin.lef"
+    mim.parent.mkdir(parents=True, exist_ok=True)
+    mim.write_bytes(git_bytes("show", f"{MIM_LEF_COMMIT}:{MIM_LEF}"))
+    extra["layout/reroute/in/mim_kelvin.lef"] = mim
+    netlist, request = "rtl/cryo_char_ctrl.gl.v", "flow/request-par.json"
+    staged["input"] = {
+        "mim_lef": {"name": mim.name, "sha256": records.sha256_file(mim), "bytes": mim.stat().st_size},
+        **{
+            key: {
+                "name": Path(path).name,
+                "sha256": records.sha256_file(REPO_ROOT / path),
+                "bytes": (REPO_ROOT / path).stat().st_size,
+            }
+            for key, path in (("netlist", netlist), ("request", request))
+        },
+    }
+    return [STAGES["reroute"]["output"]]
+
+
 def precheck_job_args(gds, outdir, chip_id, cob, threads, workers) -> list[str]:
     """The argument list of layout/jobs/precheck.sh: GDS and OUTDIR come first."""
     args = [gds, outdir, "--id", chip_id]
@@ -295,8 +361,8 @@ def precheck_job_args(gds, outdir, chip_id, cob, threads, workers) -> list[str]:
 
 def cmd_submit(stage: str, args: argparse.Namespace) -> int:
     pins = check_pins()
-    commit = head_and_clean()
     spec = STAGES[stage]
+    commit = head_and_clean(spec.get("clean", CLEAN_PATHS))
     group = args.group or f"cryo4-{stage}-{now():%Y%m%dT%H%M%SZ}"
     vendors = {f"{VENDOR}/{spec['upstream']}": upstream(spec["upstream"], pins)}
     extra: dict = {}
@@ -314,8 +380,12 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         job_args = _stage_diecheck(args, extra, staged)
         # The job installs klt at the version this file names.
         extra["signoff/klt-pin.txt"] = REPO_ROOT / "signoff" / "klt-pin.txt"
+    elif stage == "reroute":
+        job_args = _stage_reroute(args, extra, staged)
     tarball = WORK_DIR / "tarballs" / f"{group}.tar.gz"
-    staged["tarball_sha256"] = stage_tarball(commit, vendors, extra, tarball)
+    staged["tarball_sha256"] = stage_tarball(
+        commit, vendors, extra, tarball, paths=spec.get("paths", ARCHIVE_PATHS)
+    )
     staged["tarball_bytes"] = tarball.stat().st_size
     staged["pins"] = pins
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
@@ -337,6 +407,7 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
             dry_run=args.dry_run,
             wait=args.wait,
             on_demand=args.on_demand,
+            issue=spec.get("issue", ISSUE),
         )
     )
     return subprocess.run(command, cwd=REPO_ROOT).returncode
@@ -354,6 +425,7 @@ def submitter_args(
     dry_run: bool,
     wait: int,
     on_demand: bool = False,
+    issue: str = ISSUE,
 ) -> list[str]:
     """The submitter's argv. A shard's argument list is one option value
     (``--shard=...``): a list that starts with ``--`` would otherwise be read
@@ -366,7 +438,7 @@ def submitter_args(
         "--repo",
         REPO_SLUG,
         "--issue",
-        ISSUE,
+        issue,
         "--script",
         script,
         "--output",
@@ -577,7 +649,46 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     }
 
 
-_FIELDS = {"build": _build_fields, "precheck": _precheck_fields, "diecheck": _diecheck_fields}
+def _reroute_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> dict:
+    """The re-route record beyond the shared header, ``status`` included.
+
+    The job's summary is trusted only as far as the artifacts beside it: the
+    route record it shipped must bind the netlist this checkout staged, every
+    artifact must still hash to what the summary says, and the OpenROAD that
+    routed must be the pinned one, or no passing record is written.
+    """
+    job = load_json(out / "reroute.json")
+    if job is None:
+        return {"status": "error"}
+    artifacts = out / "artifacts"
+    named = {entry["path"]: entry for entry in job.get("artifacts") or []}
+    if "flow/readout/route.json" not in named or "flow/readout/pnr.report.json" not in named:
+        return {"status": "fail" if result["state"] == "done" else "error", **{k: job.get(k) for k in ("route", "exit_codes")}}
+    record = load_json(artifacts / "flow/readout/route.json") or {}
+    shipped = {path: records.sha256_file(artifacts / path) for path in named}
+    agreed = (
+        all(shipped[path] == entry["sha256"] for path, entry in named.items())
+        and record.get("sha256", {}).get("rtl/cryo_char_ctrl.gl.v") == staged["input"]["netlist"]["sha256"]
+        and record.get("sha256", {}).get("flow/request-par.json") == staged["input"]["request"]["sha256"]
+        and {k: record.get("sha256", {}).get(k) for k in ("flow/readout/cryo_char_ctrl.gds", "flow/readout/cryo_char_ctrl.def", "flow/readout/cryo_char_ctrl.asbuilt.v")}
+        == {k: named.get(k, {}).get("sha256") for k in ("flow/readout/cryo_char_ctrl.gds", "flow/readout/cryo_char_ctrl.def", "flow/readout/cryo_char_ctrl.asbuilt.v")}
+        and (job.get("controller_integration") or {}).get("openroad_binary") is not None
+        and job["route"]["openroad_matches_pin"]
+    )
+    if not agreed:
+        raise DriverError("reroute.json disagrees with the artifacts beside it, or routed another netlist or OpenROAD")
+    passed = job.get("pass") is True and result["ok"]
+    return {
+        "status": "pass" if passed else ("fail" if result["state"] == "done" else "error"),
+        "input": staged["input"],
+        **{key: job.get(key) for key in ("route", "drc", "lvs", "erc", "extraction", "timing", "controller_integration", "exit_codes", "artifacts")},
+        "openroad_version": (out / "openroad-version.txt").read_text().strip() if (out / "openroad-version.txt").is_file() else None,
+        "wall_seconds": job.get("wall_seconds"),
+        "image": job.get("image"),
+    }
+
+
+_FIELDS = {"build": _build_fields, "precheck": _precheck_fields, "diecheck": _diecheck_fields, "reroute": _reroute_fields}
 
 
 def _die_from_build(record: dict) -> None:
@@ -665,7 +776,6 @@ _POINT_DIE = {
     "diecheck": _die_diechecked_by,
 }
 
-
 def pins_at(commit: str) -> dict:
     """The validated pin file as committed at ``commit``, read from git."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -728,6 +838,15 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "def": job["input"]["def"],
                 "break": (job.get("open_control") or {}).get("break"),
             }
+    elif stage == "reroute":
+        job = load_json(shard / "files" / STAGES[stage]["output"] / "reroute.json")
+        if job:
+            route = shard / "files" / STAGES[stage]["output"] / "artifacts/flow/readout/route.json"
+            bound = (load_json(route) or {}).get("sha256") or {}
+            staged["input"] = {
+                "netlist": {"name": "cryo_char_ctrl.gl.v", "sha256": bound.get("rtl/cryo_char_ctrl.gl.v")},
+                "request": {"name": "request-par.json", "sha256": bound.get("flow/request-par.json")},
+            }
     return staged
 
 
@@ -782,7 +901,7 @@ def cmd_record(args: argparse.Namespace) -> int:
     label = (
         args.label
         if stage == "build"
-        else staged.get("input", {}).get("label", "precheck")
+        else staged.get("input", {}).get("label", spec.get("label", "precheck"))
     )
     rid = records.record_id(now(), staged["commit"][:7], label)
     bundle = records.reserve(spec["records"], rid)
@@ -794,7 +913,7 @@ def cmd_record(args: argparse.Namespace) -> int:
         shutil.rmtree(bundle)
         raise
     say(f"wrote {path}: status {record['status']}")
-    if getattr(args, spec["die"]):
+    if spec["die"] and getattr(args, spec["die"]):
         _POINT_DIE[stage](record)
     return 0 if record["status"] == "pass" else 1
 
@@ -873,7 +992,7 @@ def build_parser() -> argparse.ArgumentParser:
             record_p.add_argument("--label", default="template")
             record_p.add_argument("--no-artifact", action="store_true")
             record_p.add_argument("--as-die", action="store_true")
-        else:
+        elif stage in ("precheck", "diecheck"):
             record_p.add_argument("--is-die", action="store_true")
     return parser
 

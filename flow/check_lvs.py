@@ -5,10 +5,15 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
+import sys
 import tempfile
 
 import klayout.db as db
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from flow import reproduce  # noqa: E402
 
 MACRO = Path(__file__).resolve().parent / "readout"
 REQUEST = MACRO / "lvs.json"
@@ -67,8 +72,9 @@ def verify(report):
         for m in report.get("mismatches") or []
         if m["category"] == "topology.top_level_pins_anchored"
     ]
-    if len(anchored) != 1 or anchored[0]["details"]["pin_count"] != 112:
-        raise ValueError("LVS did not anchor the 112 named top-level pins")
+    pins = reproduce.port_count()
+    if len(anchored) != 1 or anchored[0]["details"]["pin_count"] != pins:
+        raise ValueError(f"LVS did not anchor the {pins} named top-level pins")
 
 
 def fault_controls(directory):
@@ -97,37 +103,53 @@ def fault_controls(directory):
     original = request["layout"]["file"]
     layout.read(original)
     top = layout.top_cell()
-    pins = {
-        s.text.string: s.text.trans.disp
-        for s in top.shapes(layout.find_layer(36, 10)).each()
-        if s.is_text()
-    }
-    a, b = pins["ro_clk[6]"], pins["ro_clk[2]"]
-    if a.y != b.y or a.x >= b.x:
-        raise ValueError("Expected adjacent north Metal2 test ports")
-    top.shapes(layout.find_layer(36, 0)).insert(db.Box(a.x, a.y - 40, b.x, b.y + 40))
+    pins = {}
+    for s in top.shapes(layout.find_layer(36, 10)).each():
+        if s.is_text():
+            pins.setdefault(s.text.string, s.text.trans.disp)
+    # The two closest Metal2 pin labels that share a row: the pin order is
+    # the router's, so the pair is read from the stream, not named.
+    rows = {}
+    for name, point in pins.items():
+        rows.setdefault(point.y, []).append((point.x, name))
+    pairs = [
+        (row[i + 1][0] - row[i][0], row[i], row[i + 1])
+        for row in (sorted(r) for r in rows.values())
+        if len(row) > 1
+        for i in range(len(row) - 1)
+    ]
+    _, (ax, a), (bx, b) = min(pairs, key=lambda pair: pair[0])
+    left, right = (pins[a], pins[b]) if ax <= bx else (pins[b], pins[a])
+    top.shapes(layout.find_layer(36, 0)).insert(
+        db.Box(left.x, left.y - 40, right.x, right.y + 40)
+    )
     bridged = directory / "bridged.gds"
     layout.write(str(bridged))
     request["layout"]["file"] = str(bridged)
+    print(f"bridging the Metal2 ports at {left.to_s()} and {right.to_s()}")
     reject("short-two-ring-ports", "net.merged", "mismatch", "match")
     request["layout"]["file"] = original
 
-    # Clock just the bit-zero DFF of divider 7 from its neighbor.
+    # Clock the bit-zero register of divider 7 from a neighbouring leaf.
     netlist = Path(request["reference"]["netlist"])
     source = netlist.read_text()
-    start = source.index(" _247_ (")
-    end = source.index(");", start)
-    cell = source[start:end]
-    if cell.count(".CLK(clknet_1_0__leaf_ro_clk[7])") != 1:
-        raise ValueError("Expected the bit-zero divider 7 clock connection")
+    clock = re.compile(r"\.CLK\((clknet_\d+_\d+__leaf_ro_clk\[7\])\)")
+    match = next(
+        m
+        for m in re.finditer(
+            r"gf180mcu_fd_sc_mcu7t5v0__\w+\s+\\?\S+\s*\((.*?)\);", source, re.S
+        )
+        if r".Q(\ring[7].count [0])" in m.group(1) and clock.search(m.group(1))
+    )
+    leaf = clock.search(match.group(1)).group(1)
+    neighbor = leaf[:-3] + "6]"
     changed = directory / "wrong-bank.v"
     changed.write_text(
-        source[:start]
-        + cell.replace(
-            ".CLK(clknet_1_0__leaf_ro_clk[7])", ".CLK(clknet_1_0__leaf_ro_clk[6])"
-        )
-        + source[end:]
+        source[: match.start(1)]
+        + match.group(1).replace(f".CLK({leaf})", f".CLK({neighbor})")
+        + source[match.end(1) :]
     )
+    print(f"clocking divider 7 bit zero from {neighbor} instead of {leaf}")
     request["reference"]["netlist"] = str(changed)
     reject("wrong-divider-clock", "topology", "mismatch", "match")
 

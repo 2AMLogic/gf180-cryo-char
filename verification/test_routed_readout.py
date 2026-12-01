@@ -118,7 +118,7 @@ class RoutedReadout(unittest.TestCase):
         del unanchored["category_counts"][ANCHORED]
         with self.assertRaisesRegex(ValueError, "anchor"):
             check_lvs.verify(unanchored)
-        for pin_count in (0, 111):
+        for pin_count in (0, check_lvs.reproduce.port_count() - 1):
             partial = copy.deepcopy(original)
             entry = next(m for m in partial["mismatches"] if m["category"] == ANCHORED)
             entry["details"]["pin_count"] = pin_count
