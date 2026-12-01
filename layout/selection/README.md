@@ -320,7 +320,7 @@ stream checks in CI.
 | 62 | 994–996, 999 | 4 | 2 | 4 | 20 | 113 × 59 | 28 / 40 / 24 |
 
 
-The 29 macros take 676,987 µm², 0.68 mm², about 5.3 % of the 3,047 × 4,233
+The 29 macros take 676,987 µm², 0.68 mm², about 5.2 % of the 3,047 × 4,233
 µm core; the density-fill band that lets a standalone macro clear the deck's
 density rules is about half of each outline.
 
