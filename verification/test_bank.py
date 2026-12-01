@@ -51,6 +51,16 @@ class CutRecording(unittest.TestCase):
             self.assertEqual((dest / "ro_bank.codes.json").read_bytes(),
                              (BANK / "ro_bank.codes.json").read_bytes())
 
+    def test_the_generators_own_map_rows_reproduce_the_committed_table(self):
+        """main() hands codes() the generator's own map_rows(), not this module's: that path writes the
+        committed table byte for byte, so a parser whose rows are not the target text fails here."""
+        rows = GENERATOR.map_rows()
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            GENERATOR.codes(dest, rows, sorted(GENERATOR.specimens(rows)[0]), {})
+            self.assertEqual((dest / "ro_bank.codes.json").read_bytes(),
+                             (BANK / "ro_bank.codes.json").read_bytes())
+
     def test_code_cut_at_both_addresses_is_cut_with_each_reason(self):
         table = self.codes({487: "port=3", 999: "port=7"})
         self.assertEqual(table["487"], {

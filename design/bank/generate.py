@@ -19,10 +19,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
+from spec.structure_map import MAP, read_map  # noqa: E402
 
 ISOLATION = HERE.parent / "ro-isolation"
 CROSSING = HERE.parent / "ro-crossing"
-MAP = HERE.parent.parent / "spec" / "structure-map.md"
 
 KLT = Path(sys.executable).with_name("klt")
 LIBRARIES = {
@@ -49,15 +49,11 @@ VIA_FOR = {M1: V1, M2: V2, M3: V3}
 SUPPLIES = ("vss", "vro", "vprog", "read", "read_b")
 
 
+CODES = range(482, 494)
+
+
 def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 7 and cells[0].isdigit() and 482 <= int(cells[0]) <= 493:
-            rows[int(cells[0])] = cells[6]
-    if sorted(rows) != list(range(482, 494)):
-        raise ValueError("The oscillator rows of the structure map changed")
-    return rows
+    return {code: row.target for code, row in read_map(MAP, codes=CODES).items()}
 
 
 def specimens(rows):
