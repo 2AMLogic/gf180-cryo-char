@@ -149,16 +149,7 @@ def landing_evidence(control, committed, interface, track, bounds):
         raise ValueError("the LEF pin rectangles differ from the generator's pin boxes")
     keepout = landing.window(boxes, db.Box(*interface["outline_nm"]), track)
     before, after = (landing.over_pins(path, boxes, keepout) for path in (control, committed))
-    removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3) for layer in after["dummy_um2"]}
-    if before["pins_with_dummy"] != len(boxes) or after["pins_with_dummy"] \
-            or any(after["window_under_dummy_um2"].values()):
-        raise ValueError(f"the landing window is not clear at every pin: {after}")
-    low = {layer: pct for layer, pct in after["density_percent"].items() if pct < bounds[layer]}
-    if low:
-        raise ValueError(f"the trim took a metal under its density bound: {low}")
-    return {"clearance_nm": landing.clearance(track), "layers": [list(layer) for layer in landing.DUMMY_METALS],
-            "pins": len(boxes), "window_um2": round(keepout.area() * 1e-6, 3), "removed_um2": removed,
-            "untrimmed": before, "trimmed": after}
+    return landing.clearance_evidence(before, after, boxes, keepout, track, bounds)
 
 
 def cell_views(gds, scratch, fill, pdk, categories, table, bounds):
