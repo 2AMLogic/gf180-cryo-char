@@ -8,7 +8,8 @@ Every structure is drawn by the pinned gf180mcuD FET PCell at the width, length 
 finger count of the map's target column. Module-3 overlap codes spread their ten
 fingers over the map's 30 um comb by setting the PCell's inter-finger diffusion
 length; the other overlap codes and the MOS-capacitor plates keep the PCell default.
-Terminals leave each cell as a Metal3 pad named by selection code.
+Terminals leave each cell as a Metal3 pad named by selection code; the bank's
+socket descriptor names the same landings by their selection bus.
 """
 
 import argparse
@@ -417,6 +418,29 @@ def references(built, out):
     return ports
 
 
+def socket(outline_um, pins, interface):
+    """The placeable macro's `klt.socket/1` contract: every bank landing under its
+    selection-bus name from layout/selection/bus-interface.json. The stream keeps its
+    `s<code>_<role>` labels and names the p-substrate once as `sub`; only the socket
+    translates, so the DRC and LVS records stand on the unchanged stream."""
+    pins_out = []
+    for label, (x, y) in pins.items():
+        if label == "sub":
+            name = "VSS"
+        else:
+            code, role = label[1:].split("_")
+            terminals = interface["classes"][interface["codes"][code]["class"]]["terminals"]
+            bus = next(t["bus"] for t in terminals if t["role"].lower() == role)
+            name = interface["naming"]["dut_pin"].format(bus=bus, address=int(code))
+        pins_out.append({"name": name, "layer": [METAL3[0], 10], "x": x / 1000, "y": y / 1000})
+    return {
+        "schema": "klt.socket/1",
+        "name": BANK,
+        "outline": dict(zip(("x0", "y0", "x1", "y1"), outline_um, strict=True)),
+        "pins": pins_out,
+    }
+
+
 def build_bank(layout, cells, built):
     top = layout.create_cell(BANK)
     left = [r for r in built if r["unit"] == "plates"]
@@ -486,6 +510,8 @@ def main():
     built = [r for r in table if r["status"] == "built"]
     sys.path.insert(0, str(args.pdk.resolve() / "libs.tech/klayout/tech/pymacros"))
     from cells import fet as library
+    sys.path.insert(0, str(HERE.parents[1]))
+    from layout.selection import bus_interface
 
     CONF.on_layer_missmatch = "warn"
     with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
@@ -543,6 +569,10 @@ def main():
         for top, art in cells.values():
             top.shapes(layout.layer(METAL3[0], 10)).clear()
         _, outline, landings, placements, pins = build_bank(layout, cells, built)
+        (args.out / f"{BANK}.socket.json").write_text(
+            json.dumps(socket(um(outline, layout.dbu), pins, bus_interface.load()), indent=2)
+            + "\n"
+        )
         unfilled = Path(tmp) / "bank.gds"
         layout.write(str(unfilled), options)
         filled = Path(tmp) / "filled.gds"

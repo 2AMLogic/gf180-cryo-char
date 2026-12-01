@@ -27,6 +27,9 @@ OUTPUTS = (
     "geometry.json",
     "moscap_bank.fill.json",
 )
+# Replayed byte for byte with the outputs, but a descriptor rather than physical
+# evidence: the record's digests stay with the six streams and netlists they were taken on.
+REPLAYED = OUTPUTS + ("moscap_bank.socket.json",)
 # The foundry bulk tie butts P+ against N+; the curated deck marks that abutment with
 # four rules whose names depend on which implant is the tie. The native deck has
 # explicit butted-implant rules (CO.5a/CO.5b) and is clean.
@@ -294,7 +297,7 @@ def main():
         )
         if replay.returncode:
             raise RuntimeError(f"the generator failed: {replay.stderr[-900:]}")
-        for name in OUTPUTS:
+        for name in REPLAYED:
             if (scratch / name).read_bytes() != (HERE / name).read_bytes():
                 raise ValueError(f"{name} differs from a fresh regeneration")
         categories = scratch / "categories.txt"
