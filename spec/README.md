@@ -7,4 +7,4 @@ Decision 0001 defines the structure population, measurement limits, electrical i
 - [Selection, readout and leakage acceptance](selection-readout.md)
 - [Full-slot pad assignment and die plan](die-plan.md)
 - [0002 — Oscillator VRO supply-current operating window](0002-oscillator-vro-window.md) (proposed; changes no row or bound of 0001)
-- [0003 — Source review of the `npfet_01v8` MOS-capacitor codes](0003-npfet-moscap-source-review.md) (proposed; confirms codes 418 and 427–429 as `pfet_03v3`; changes no row or bound of 0001)
+- [0003 — Source review of the `npfet_01v8` MOS-capacitor codes](0003-npfet-moscap-source-review.md) (ratified on merge: confirms codes 418 and 427–429 as `pfet_03v3`; changes no row or bound of 0001)

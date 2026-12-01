@@ -64,3 +64,11 @@ class SourceReviewRecord(unittest.TestCase):
 
     def test_index_lists_the_record(self):
         self.assertIn(LINK, INDEX.read_text())
+
+    def test_record_is_ratified_on_merge(self):
+        self.assertRegex(RECORD.read_text(), r"(?m)^Status: RATIFIED on merge$")
+        self.assertNotIn("Status: proposed", RECORD.read_text())
+        self.assertIn(
+            f"{LINK} (ratified on merge: confirms codes 418 and 427–429 as `pfet_03v3`;",
+            INDEX.read_text(),
+        )

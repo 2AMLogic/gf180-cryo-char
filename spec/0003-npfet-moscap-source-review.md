@@ -1,6 +1,6 @@
 # 0003 — Source review of the `npfet_01v8` MOS-capacitor codes
 
-Status: proposed
+Status: RATIFIED on merge
 
 This record takes effect on merge after independent EE and market review and operator approval of the same revision. A push starts those reviews over. It changes no row or bound of decision 0001 or 0002.
 
