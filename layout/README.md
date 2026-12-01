@@ -123,7 +123,8 @@ the same GDS, every deck including density:
 
 ```
 layout/diecheck/run.sh check
-layout/diecheck/run.sh submit --gds FILE --def FILE --label NAME [--break INST.PIN]
+layout/diecheck/run.sh submit --gds FILE --def FILE --label NAME [--break INST.PIN] \
+    [--budget lvs=SECONDS,drc=SECONDS]
 layout/diecheck/run.sh collect GROUP [--wait SECONDS]
 layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
 ```
@@ -162,6 +163,18 @@ layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
 - `--break` is required in practice: without it no control runs and the
   record is a fail. Pick a pin that is connected on the die, e.g. the
   controller's `ctrl.clk`.
+- `--budget` bounds a verdict's wall time (`lvs`: both compares, `drc`: the
+  deck); a verdict that outlives it is killed and recorded as `status:
+  timeout` with its `budget_s`, the open control and the replays are not run
+  (`exit_code: -2`, the control with a `skipped` reason), the next verdict
+  still runs, and the job ends with its exit code and every verdict in
+  `diecheck.json`. The record is a `fail`, like any die check that did not
+  pass, with the verdicts that did finish in full. Bound every verdict that
+  may not finish: the harness uploads nothing for a job it kills at the
+  per-job cap, so an unbounded verdict that cannot complete is a whole run
+  with no record, and the cap itself (`7200 s` on the heavy profile) is not
+  `submit`'s to raise. The budgets are pinned in the submit record under
+  `input.budget`.
 
 Prove the Spot path in minutes before spending the hour: `submit` the
 committed fixture with `--gds verification/fixtures/diecheck/chip_top.gds
@@ -184,11 +197,24 @@ was cut against open_pdks `f6eeac7` while the PDK is the pinned `792ef67`
 (`provenance.pdk.compatibility` in every report); the native deck itself is
 the pinned PDK's own file.
 
-A first full-die run has not been made as of 2026-12-01. The precheck's own
-timings on this die bound it: its KLayout DRC step took 34:45 and density
-8:30, and the compare is unmeasured. If the job cannot finish inside the
-7200 s cap, submit LVS and DRC as two shards of one group before reaching
-for `--on-demand`.
+The first full-die run (2026-12-01, group `cryo4-diecheck-five-macro-20261201a`,
+the filled five-macro die, `m7i.4xlarge` Spot) was killed at the 7200 s cap
+inside its first `klt lvs` and left no record: the harness uploads nothing for
+a job it kills, and `record` has no `run.json` to recover a submit record
+from. That is what `--budget` is for. Where the compare's time goes, measured
+on the same inputs under the pinned klt on one core (a local probe, not a
+record): `read_layout` 1.5 s, layer preparation 129 s, the label walks about
+3 min, `LayoutToNetlist.extract_netlist()` about 15.7 min, the probing of
+5,891 abstract pins 25 s, and then `_detect_dead_metal`, klt's dead-metal
+report, which the compare never reads and which is quadratic in the nets and
+in the dead components: it had not finished 10 min later, and on Spot the
+compare did not finish in 7,180 s. The gap is filed upstream
+([klayout-tools#8453](https://github.com/2AMLogic/klayout-tools/issues/8453))
+and the request is not worked around here. Until it closes, bound the
+compare (`--budget lvs=1500,drc=4500`) so the deck's verdict still comes back
+and the run is a record: the precheck's own timings on this die (KLayout DRC
+34:45 and density 8:30) bound the deck, and 1,500 + 4,500 s leaves the job
+under the cap with the bootstrap.
 
 ### Checking a committed report
 

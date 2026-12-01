@@ -243,15 +243,31 @@ def _stage_precheck(args, extra: dict, staged: dict) -> list[str]:
     )
 
 
+def parse_budget(spec: str) -> dict[str, int]:
+    """``lvs=SECONDS,drc=SECONDS`` as ``{"lvs": ..., "drc": ...}``; empty is
+    ``{}`` (no verdict bounded)."""
+    budget: dict[str, int] = {}
+    for item in filter(None, (part.strip() for part in spec.split(","))):
+        stage, _, seconds = item.partition("=")
+        if stage not in ("lvs", "drc") or not seconds.isdigit() or int(seconds) < 1:
+            raise DriverError(
+                f"--budget wants lvs=SECONDS and/or drc=SECONDS, got {item!r}"
+            )
+        budget[stage] = int(seconds)
+    return budget
+
+
 def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
     """Stage the GDS and the DEF it was routed from; the job's args.
 
     Both go under ``layout/diecheck/in/<label>.*``, named for the label the
     record will carry, so a collected shard says which die it checked. The
     DEF is the wiring source of the reference netlist and is pinned in the
-    submit record by its own sha256.
+    submit record by its own sha256. Each ``--budget`` bounds one verdict's
+    wall time in the job and is pinned the same way.
     """
     gds, routed = Path(args.gds).resolve(), Path(args.def_file).resolve()
+    budget = parse_budget(args.budget)
     for path in (gds, routed):
         if not path.is_file():
             raise DriverError(f"no input at {path}")
@@ -273,6 +289,10 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
         },
     }
     job_args = [names["gds"], STAGES["diecheck"]["output"], names["def"]]
+    for stage in ("lvs", "drc"):
+        if stage in budget:
+            job_args += ["--budget", f"{stage}={budget[stage]}"]
+    staged["input"]["budget"] = budget
     if args.break_pin:
         instance, _, pin = args.break_pin.rpartition(".")
         if not instance or not pin:
@@ -534,12 +554,23 @@ def _precheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     return fields
 
 
+TIMEOUT_RC = 124
+SKIPPED_RC = -2
+
+
 def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> dict:
     """The die-check record beyond the shared header, ``status`` included.
 
     The job's summary is trusted only as far as the reports beside it: each
     verdict is read back from ``lvs.json``, ``lvs-open.json`` and ``drc.json``
-    and must agree with ``diecheck.json``, or no record is written.
+    and must agree with ``diecheck.json``, or no record is written. A verdict
+    that outlived its ``--budget`` left no report, and its recorded timeout
+    is the verdict; so is a control the job skipped because the compare
+    produced no report. Either way the status is ``fail``, as for any verdict
+    that did not pass, provided the harness saw the job finish. ``error`` is
+    a job that did not get that far, one the harness did not see finish
+    (reclaimed, killed at the cap), or one whose report is missing without a
+    recorded timeout or skip.
     """
     job = load_json(out / "diecheck.json")
     if job is None:
@@ -551,20 +582,25 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     lvs = load_json(out / "lvs.json")
     control = load_json(out / "lvs-open.json")
     drc = load_json(out / "drc.json")
-    if lvs is None or drc is None or (staged["input"].get("break") and control is None):
-        return {"status": "error", **{k: job.get(k) for k in ("lvs", "open_control", "drc")}}
-    agreed = (
-        lvs["status"] == job["lvs"]["status"]
-        and lvs["mismatch_count"] == job["lvs"]["mismatch_count"]
-        and drc.get("violation_count") == job["drc"]["violation_count"]
-        and drc.get("status") == job["drc"]["status"]
-        and (control is None or control["status"] == job["open_control"]["status"])
-    )
-    if not agreed:
+    reports = (("lvs", lvs), ("open_control", control), ("drc", drc))
+    for key, report in reports:
+        needed = key != "open_control" or staged["input"].get("break")
+        if needed and report is None and job[key]["exit_code"] not in (TIMEOUT_RC, SKIPPED_RC):
+            return {"status": "error", **{k: job.get(k) for k, _ in reports}}
+
+    def agrees(key: str, report, *fields: str) -> bool:
+        return report is None or all(report.get(f) == job[key][f] for f in fields)
+
+    if not (
+        agrees("lvs", lvs, "status", "mismatch_count")
+        and agrees("drc", drc, "status", "violation_count")
+        and agrees("open_control", control, "status")
+    ):
         raise DriverError("diecheck.json disagrees with the reports beside it")
     passed = job.get("pass") is True and result["ok"]
+    finished = result["state"] in ("done", "failed")
     return {
-        "status": "pass" if passed else ("fail" if result["state"] == "done" else "error"),
+        "status": "pass" if passed else ("fail" if finished else "error"),
         "input": job["input"],
         "pins": job["pins"],
         "options": job["options"],
@@ -727,6 +763,7 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "gds": job["input"]["gds"],
                 "def": job["input"]["def"],
                 "break": (job.get("open_control") or {}).get("break"),
+                "budget": (job.get("options") or {}).get("budget", {}),
             }
     return staged
 
@@ -858,6 +895,13 @@ def build_parser() -> argparse.ArgumentParser:
                 default="",
                 metavar="INST.PIN",
                 help="open this pin in the netlist copy: the negative control",
+            )
+            submit_p.add_argument(
+                "--budget",
+                default="",
+                metavar="lvs=SECONDS,drc=SECONDS",
+                help="kill a verdict that outlives its wall time and record it as a "
+                "timeout, so the job ends with its evidence instead of at the cap",
             )
         collect_p = stage_sub.add_parser(
             "collect", help="wait for the group and collect it"
