@@ -162,26 +162,6 @@ def pin_boxes(interface):
     return boxes, first
 
 
-def over_pins(path, boxes, keepout=None):
-    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal
-    density of the stream at `path`."""
-    layout = db.Layout()
-    layout.read(str(path))
-    top = layout.top_cell()
-    dummy = landing.dummy_regions(layout, top)
-    hits, shares = landing.covered(boxes, dummy)
-    view = {
-        "pins_with_dummy": hits,
-        "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)] for layer, v in shares.items()},
-        "density_percent": landing.density(layout, top),
-        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
-    }
-    if keepout is not None:
-        view["window_under_dummy_um2"] = {layer: round((keepout & region).area() / 1e6, 3)
-                                          for layer, region in dummy.items()}
-    return view
-
-
 def landing_evidence(control, committed, interface, track, bounds):
     """The bus landing window at every declared pin: dummy over every pin on the untrimmed
     control, none on the committed stream, and the metal density before and after the cut."""
@@ -189,7 +169,7 @@ def landing_evidence(control, committed, interface, track, bounds):
     if declared != landing.lef_pins(HERE / "pres_bank.lef"):
         raise ValueError("the LEF pin rectangles differ from the generator's pin boxes")
     keepout = landing.window(boxes, db.Box(*interface["outline_nm"]), track)
-    before, after = (over_pins(path, boxes, keepout) for path in (control, committed))
+    before, after = (landing.over_pins(path, boxes, keepout) for path in (control, committed))
     removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3) for layer in after["dummy_um2"]}
     if before["pins_with_dummy"] != len(boxes) or after["pins_with_dummy"] \
             or any(after["window_under_dummy_um2"].values()):
@@ -221,7 +201,7 @@ def cell_views(gds, scratch, fill, pdk, categories, table, bounds):
             raise ValueError(f"{code}: extraction differs from the map row: {device}")
         stream = solo / "pres_bank.gds"
         boxes, _ = pin_boxes(interface)
-        cleared = over_pins(stream, boxes)
+        cleared = landing.over_pins(stream, boxes)
         low = {layer: pct for layer, pct in cleared["density_percent"].items() if pct < bounds[layer]}
         if cleared["pins_with_dummy"] or low:
             raise ValueError(f"{code}: solo macro landing window {cleared['pins_with_dummy']} covered, {low}")

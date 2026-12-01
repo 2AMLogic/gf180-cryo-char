@@ -339,32 +339,6 @@ def deck_control(scratch, pdk):
     )
 
 
-def over_pins(path, boxes, keepout=None):
-    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal
-    density of the stream at `path`."""
-    layout = db.Layout()
-    layout.read(str(path))
-    top = layout.top_cell()
-    dummy = landing.dummy_regions(layout, top)
-    hits, shares = landing.covered(boxes, dummy)
-    view = {
-        "pins_with_dummy": hits,
-        "pin_coverage_pct": {
-            layer: [round(min(v), 2), round(max(v), 2)] for layer, v in shares.items()
-        },
-        "density_percent": landing.density(layout, top),
-        "dummy_um2": {
-            layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()
-        },
-    }
-    if keepout is not None:
-        view["window_under_dummy_um2"] = {
-            layer: round((keepout & region).area() / 1e6, 3)
-            for layer, region in dummy.items()
-        }
-    return view
-
-
 def landing_evidence(control, committed, structures):
     """The bus landing window at every declared pin: dummy over 27 of 36 pins on the
     untrimmed control, 0 of 36 on the committed bank, and the metal density before and
@@ -379,7 +353,7 @@ def landing_evidence(control, committed, structures):
     boxes = list(declared.values())
     track = landing.tracks()
     keepout = landing.window(boxes, db.Box(*structures["bank"]["outline_nm"]), track)
-    before, after = (over_pins(path, boxes, keepout) for path in (control, committed))
+    before, after = (landing.over_pins(path, boxes, keepout) for path in (control, committed))
     removed = {
         layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3)
         for layer in after["dummy_um2"]
@@ -426,8 +400,8 @@ def check(pdk, scratch, control, categories):
             for t in generate.TERMINALS
         ]
         cell_keepout = landing.window(cell_boxes, cell_extent, track)
-        cell_before = over_pins(control / f"{name}.gds", cell_boxes, cell_keepout)
-        cell_after = over_pins(HERE / f"{name}.gds", cell_boxes, cell_keepout)
+        cell_before = landing.over_pins(control / f"{name}.gds", cell_boxes, cell_keepout)
+        cell_after = landing.over_pins(HERE / f"{name}.gds", cell_boxes, cell_keepout)
         low = {
             layer: pct
             for layer, pct in cell_after["density_percent"].items()

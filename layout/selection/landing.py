@@ -104,6 +104,27 @@ def density(layout, top):
             for label, (drawn, dummy) in METALS.items()}
 
 
+def over_pins(path, boxes, keepout=None):
+    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal density of the
+    stream at `path`."""
+    layout = db.Layout()
+    layout.read(str(path))
+    top = layout.top_cell()
+    dummy = dummy_regions(layout, top)
+    hits, shares = covered(boxes, dummy)
+    view = {
+        "pins_with_dummy": hits,
+        "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)]
+                             for layer, v in shares.items()},
+        "density_percent": density(layout, top),
+        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
+    }
+    if keepout is not None:
+        view["window_under_dummy_um2"] = {layer: round((keepout & region).area() / 1e6, 3)
+                                          for layer, region in dummy.items()}
+    return view
+
+
 def sturdy(pieces, dbu):
     """The pieces that clear MetalTop's MT.1 and MT.4 (variant D: no edge pair
     closer than 0.44 um and at least 0.5625 um²). The deck measures those rules

@@ -128,27 +128,6 @@ def compare(regenerated, record):
             raise ValueError(f"Regeneration differs for {TOP}.{view}")
 
 
-def over_pins(path, boxes, keepout=None):
-    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal density of the
-    stream at `path`."""
-    layout = db.Layout()
-    layout.read(str(path))
-    top = layout.top_cell()
-    dummy = landing.dummy_regions(layout, top)
-    hits, shares = landing.covered(boxes, dummy)
-    view = {
-        "pins_with_dummy": hits,
-        "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)]
-                             for layer, v in shares.items()},
-        "density_percent": landing.density(layout, top),
-        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
-    }
-    if keepout is not None:
-        view["window_under_dummy_um2"] = {layer: round((keepout & region).area() / 1e6, 3)
-                                          for layer, region in dummy.items()}
-    return view
-
-
 def landing_evidence(control, committed, pins, track, bounds):
     """The bus landing window at every declared pin pad: dummy over every pad on the untrimmed
     control, none on the committed stream, the LEF declaring the first pad of each net, and the
@@ -165,7 +144,7 @@ def landing_evidence(control, committed, pins, track, bounds):
     if declared != lef:
         raise ValueError("The LEF pin rectangles differ from the generator's first pad per net")
     keepout = landing.window(boxes, outline, track)
-    before, after = (over_pins(path, boxes, keepout) for path in (control, committed))
+    before, after = (landing.over_pins(path, boxes, keepout) for path in (control, committed))
     removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3)
                for layer in after["dummy_um2"]}
     if (before["pins_with_dummy"] != len(boxes) or after["pins_with_dummy"]
