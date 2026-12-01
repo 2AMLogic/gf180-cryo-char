@@ -130,7 +130,7 @@ def run(model, interface):
         sides = {k[1] for k in kinds.values() if k}
         if sides != {"F", "S"}:
             continue
-        duts = [k for k in kinds.values() if k[0] == "dut"]
+        duts = [k for k in kinds.values() if k and k[0] == "dut"]
         strap = (len(duts) == 2 and len(duts) == len(kinds)
                  and {k[3] for k in duts} == {511} and len({k[2] for k in duts}) == 1)
         if not strap:
