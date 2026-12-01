@@ -78,23 +78,38 @@ its destination:
   separate contacts inside the force connections.
 - Ring, code 482: `F1_482` is VRO, `F2_482` the local ground return. `en` and
   `out` are not bus pins (#89).
+- MOS capacitor, code 417: `F1_417` is the gate; the strapped S/D/B is the
+  p-substrate at VSS and has no pin. Overlap cell 424: `F1_424` the gate,
+  `F2_424` the common S/D, its body the substrate. 422: `F1_422`, `F2_422`
+  and `F3_422`, the last its isolated N-well.
 - Code 511: the DUT-side `F{k}_511` and `S{k}_511` are joined by the short
   strap, on purpose. Code 510 leaves them open.
 
 Per class, the JSON lists the terminal roles and their bus; `X` on the
 isolated FETs and every supply tie (DNWELL pickup to VDD, guard to VSS,
 well ties) are outside this interface. The isolated NMOS body is `F4_{code}`
-through the buses and is not the substrate.
+through the buses and is not the substrate. A class's `vss_roles` are the
+terminals it holds at VSS instead of on a bus: only an n-channel body is the
+chip's p-substrate, so the MOS-capacitor bank's three n-channel plates
+(`moscap_substrate`: 417, 421, 423) carry a bus pin for the gate alone and its
+nine n-channel overlap cells (`moscap_substrate_body`) for the gate and the
+common S/D, while the four p-channel N-well bodies (422, 439-441,
+`moscap_body`) are isolated and keep pair 3. The map forbids a selection
+switch on the substrate, and `test_bus_interface.py` checks the twelve tied
+landings against `design/moscap/geometry.json`.
 
 ## Status of every code
 
 `codes` holds one entry for each of 0-511. `built` codes carry their pins;
 `dropped` codes quote the map's reason; `reserved` covers 0 and 494-509;
 `calibration` covers 510 and 511 with `wiring` `open` or `short`. A code cut
-at the freeze is listed in `CUT` in `bus_interface.py` with its reason, which
-makes it `cut` with no pins: the address stays reserved and `CUT_PATHS` in
-the selector is set to match. A dropped, cut or reserved address has no pin
-anywhere in the design.
+from the build is listed in `CUT` in `bus_interface.py` with its reason, which
+makes it `cut` with no pins: the address stays reserved and the selector's
+`CUT_PATHS` synthesis mask is set to match when the controller is rebuilt.
+`CUT` holds 418 and 427-429, the four `npfet_01v8` codes the MOS-capacitor
+bank withholds pending the map's source review, and `test_bus_interface.py`
+checks the set and its reasons against `design/moscap/geometry.json`. A
+dropped, cut or reserved address has no pin anywhere in the design.
 
 ## Tracks
 
@@ -283,6 +298,20 @@ python3 -m unittest discover -s verification -p test_switch_banks.py
 
 Pass `--fill-script /path/to/fill_partitions.py` for an offline build and
 `--only N ...` to build and check single banks.
+
+## Pin landing window
+
+`landing.py` is the step every structure macro runs after its density fill so the
+stubs above can land (issue #113). The decks merge dummy metal into drawn metal
+and `DM.n.3` keeps dummy 2.0 µm from drawn metal on its own layer, so dummy fill
+over a pin is a `DM.n.3` violation waiting for the stub. The step grows every
+declared pin rectangle by half `width_um` plus 2.0 µm and cuts that window out
+of the Metal1, Metal3, Metal4 and Metal5 dummy layers; Metal2 dummy is already
+kept off the pin by the fill's own same-layer halo. Both the precision-resistor
+bank (`design/resistors`) and the meander and via-chain bank (`design/meanders`)
+apply it; the other macros that carry Metal2 pins (`ro_bank` and the ring and
+readout cells inside it, `area_diode_bank`, and the supply pins of `isofet_bank`)
+are measured in #125 / #113 and await the same step.
 
 ## Not in this directory yet
 

@@ -18,6 +18,9 @@ from urllib.request import urlopen
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.selection import landing  # noqa: E402
+
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
 CODES = range(456, 464)
 REPLICAS = (0, 1)
@@ -151,13 +154,13 @@ def ring(top, layout, width, height):
     labels = top.shapes(layout.layer(METAL2[0], LABEL))
     metal1.insert(db.Box(0, y - 190, RING - 190, y + 190))
     metal1.insert(db.Box(width - RING + 190, y - 190, width, y + 190))
-    metal2.insert(db.Box(0, y - 300, 600, y + 300))
-    metal2.insert(db.Box(width - 600, y - 300, width, y + 300))
     pads = []
-    for via in (300, width - 300):
+    for pad in (db.Box(0, y - 300, 600, y + 300), db.Box(width - 600, y - 300, width, y + 300)):
+        via = pad.center().x
+        metal2.insert(pad)
         via1.insert(db.Box(via - 130, y - 130, via + 130, y + 130))
         labels.insert(db.Text("vss", db.Trans(via, y)))
-        pads.append(["vss", via, y])
+        pads.append(["vss", via, y, pad.left, pad.bottom, pad.right, pad.top])
     return pads
 
 
@@ -174,7 +177,7 @@ def bank(layout, table, codes):
     height += -(height - 2 * RING) % 500
     centre = height // 2
     x = MARGIN
-    pins, placements = [], {}
+    pins, placements, boxes = [], {}, []
     metal = top.shapes(layout.layer(*METAL2))
     labels = top.shapes(layout.layer(METAL2[0], LABEL))
     for replica in REPLICAS:
@@ -191,18 +194,22 @@ def bank(layout, table, codes):
                 far = height if upper else 0
                 force_x = cx - half - PIN_X
                 sense_x = force_x + SENSE_X
-                metal.insert(db.Box(force_x - ISLAND // 2, min(stub, far), force_x + ISLAND // 2, max(stub, far)))
-                metal.insert(db.Box(sense_x - ISLAND // 2, min(stub, far), sense_x + ISLAND // 2, max(stub, far)))
+                force = db.Box(force_x - ISLAND // 2, min(stub, far), force_x + ISLAND // 2, max(stub, far))
+                sense = db.Box(sense_x - ISLAND // 2, min(stub, far), sense_x + ISLAND // 2, max(stub, far))
+                for column in (force, sense):
+                    metal.insert(column)
                 metal.insert(db.Box(sense_x - ISLAND // 2, min(stub, stub + sign * ISLAND),
                                     cx + half + PIN_X + ISLAND // 2, max(stub, stub + sign * ISLAND)))
-                for role, gx in (("F1" if upper else "F2", force_x), ("S1" if upper else "S2", sense_x)):
+                for role, gx, column in (("F1" if upper else "F2", force_x, force), ("S1" if upper else "S2", sense_x, sense)):
                     labels.insert(db.Text(pin(code, replica, role), db.Trans(gx, far - sign * 300)))
                     pins.append([pin(code, replica, role), gx, far - sign * 300])
+                    boxes.append([pin(code, replica, role), column.left, column.bottom, column.right, column.top])
             x += 2 * (half + SIDE)
     width = x + MARGIN
     width += -(width - 2 * RING) % 500
-    pins += ring(top, layout, width, height)
-    return top, {"outline_nm": [0, 0, width, height], "pins_nm": pins, "placements_nm": placements}
+    pads = ring(top, layout, width, height)
+    return top, {"outline_nm": [0, 0, width, height], "pins_nm": pins + [pad[:3] for pad in pads],
+                 "pin_boxes_nm": boxes + [pad[:1] + pad[3:] for pad in pads], "placements_nm": placements}
 
 
 def reference(table, dest):
@@ -229,8 +236,9 @@ def options():
     return save
 
 
-def generate(dest, fill_script, scratch, codes=CODES):
-    """Write the filled bank; a code subset gives a solo macro for cell checks."""
+def generate(dest, fill_script, scratch, codes=CODES, trim=True):
+    """Write the filled bank; a code subset gives a solo macro for cell checks
+    and `trim=False` the untrimmed control for the landing check."""
     table = rows()
     layout = db.Layout()
     layout.dbu = 0.001
@@ -246,7 +254,12 @@ def generate(dest, fill_script, scratch, codes=CODES):
     )
     layout = db.Layout()
     layout.read(str(filled))
-    layout.cell("density_fill").name = TOP + "__density_fill"
+    fill = layout.cell("density_fill")
+    fill.name = TOP + "__density_fill"
+    if trim:
+        landing.trim(layout, fill, landing.window(
+            [db.Box(x0, y0, x1, y1) for _, x0, y0, x1, y1 in interface["pin_boxes_nm"]],
+            db.Box(*interface["outline_nm"]), landing.tracks(), layout.dbu))
     layout.write(str(dest / "pres_bank.gds"), options())
     if codes == CODES:
         reference(table, dest / "pres_bank.spice")
