@@ -268,6 +268,20 @@ class MoscapBank(unittest.TestCase):
             ports = fns["references"]([row], Path(tmp))
             bank = (Path(tmp) / "moscap_bank.spice").read_text()
         self.assertIn("s418_sdb", ports)
+        self.assertEqual(len(ports), len(set(ports)))
         card = next(x for x in bank.splitlines() if x.startswith("M418_1 ")).split()
         self.assertEqual(card[1:5], ["s418_sdb", "s418_g", "s418_sdb", "s418_sdb"])
         self.assertFalse(fns["substrate"](row))
+        rows = [
+            {**row, "code": 417, "device": "nfet_03v3"},
+            row,
+            {**row, "code": 422, "device": "pfet_06v0", "terminals": ["g", "sd", "b"]},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            ports = fns["references"](rows, Path(tmp))
+            header = (Path(tmp) / "moscap_bank.spice").read_text().splitlines()[0]
+        self.assertEqual(
+            ports,
+            ["sub", "s417_g", "s418_g", "s418_sdb", "s422_g", "s422_sd", "s422_b"],
+        )
+        self.assertEqual(header.split()[2:], ports)

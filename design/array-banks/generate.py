@@ -8,7 +8,8 @@ Every array row (selection codes 1-400) becomes one foundry FET PCell with a bul
 or stays a reserved code when the map drops it. Each family is assembled into one
 placeable macro: its devices sit in columns and every S, G, D and body terminal lands
 on a labelled Metal2 pad. N-channel bodies share the substrate, so they tie to one VSS
-rail; each P-channel device keeps its own well and body pad.
+rail; each P-channel device keeps its own well and body pad. Each macro also ships a
+`klt.socket/1` descriptor naming those pads against the selection-bus contract.
 """
 
 import argparse
@@ -25,6 +26,7 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
+CONTRACT = HERE.parents[1] / "layout" / "selection" / "bus-interface.json"
 ARRAY = range(1, 401)
 FAMILIES = {
     "nthin": ("nfet", "3.3V", "nfet_03v3"),
@@ -282,7 +284,35 @@ def build_bank(family, cells, dest):
     bank.assemble()
     bank.layout.write(str(dest / f"{bank.name}.gds"), options())
     bank.reference(dest)
+    socket(bank.name, (bank.outline.width(), bank.outline.height()),
+           {k: (b.left, b.bottom, b.right, b.top) for k, b in bank.pins.items()}, dest)
     return bank
+
+
+def socket(name, outline, pins, dest):
+    """The macro's `klt.socket/1` descriptor: the pads of `interface.json`, in the same order and
+    at the same box centres, named after #90's contract. Only the names move: the stream keeps its
+    `c<code>_<role>` labels, so `klt socket-check`, which matches a pin against a label verbatim,
+    does not pass this descriptor against the shipped GDS."""
+    contract = json.loads(CONTRACT.read_text())
+    buses = {t["role"]: t["bus"] for t in contract["classes"]["fet"]["terminals"]}
+    declared = []
+    for label, (left, bottom, right, top) in sorted(pins.items()):
+        pin = label
+        if label != "VSS":
+            match = re.fullmatch(r"c(\d{3})_([DGSB])", label)
+            if not match:
+                raise ValueError(f"unexpected pad label {label}")
+            address = int(match[1])
+            pin = contract["naming"]["dut_pin"].format(bus=buses[match[2]], address=address)
+            if pin not in contract["codes"].get(str(address), {}).get("pins", {}).get(str(address), []):
+                raise ValueError(f"{label}: the bus contract lists no pin {pin}")
+        declared.append({"name": pin, "layer": list(PIN), "x": (left + right) / 2000, "y": (bottom + top) / 2000})
+    (dest / f"{name}.socket.json").write_text(json.dumps({
+        "schema": "klt.socket/1", "name": name,
+        "outline": dict(zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in (0, 0, *outline)), strict=True)),
+        "pins": declared,
+    }, indent=2) + "\n")
 
 
 def interface(banks, dest):
