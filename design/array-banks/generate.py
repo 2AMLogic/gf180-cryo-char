@@ -25,7 +25,11 @@ import tempfile
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
-MAP = HERE.parents[1] / "spec" / "structure-map.md"
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from spec import structure_map  # noqa: E402
+
+MAP = structure_map.MAP
 CONTRACT = HERE.parents[1] / "layout" / "selection" / "bus-interface.json"
 ARRAY = range(1, 401)
 FAMILIES = {
@@ -48,21 +52,11 @@ PAD, PITCH, MARGIN, STRIP = 600, 2500, 2200, 1500
 
 def read_map():
     rows = {}
-    for line in MAP.read_text().splitlines():
-        if not re.match(r"^\| \d+ \|", line):
-            continue
-        code, cell, ident, device, geometry, terminals, target = (
-            s.strip() for s in line.strip("|").split("|")
-        )
-        code = int(code)
-        if code not in ARRAY:
-            continue
-        if cell.split("!")[0] != "FETModules":
+    for code, row in structure_map.read_map(MAP, codes=ARRAY).items():
+        if row.worksheet != "FETModules":
             raise ValueError(f"code {code} is not an array row")
-        rows[code] = dict(code=code, ident=ident, module=ident.split("/")[0], device=device,
-                          geometry=geometry, terminals=terminals, target=target)
-    if set(rows) != set(ARRAY):
-        raise ValueError("The map does not carry selection codes 1-400")
+        rows[code] = dict(code=code, ident=row.module, module=row.module.split("/")[0], device=row.device,
+                          geometry=row.geometry, terminals=row.terminals, target=row.target)
     return rows
 
 
