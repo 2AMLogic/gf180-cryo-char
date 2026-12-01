@@ -355,10 +355,12 @@ the oscillator bank (`design/bank`, at its 26 declared Metal2 pads; the ring
 and readout cells inside it are covered by the bank's own fill),
 `area_diode_bank` (`design/diodes`, #148; its 9 bank pads and every specimen
 pad, trim on by default and `--no-trim` the untrimmed control, in the
-[diodes README](../../design/diodes/README.md#physical-verification)) and the
-29 switch banks above (at their 2,353 declared pads on 0.8 µm pitch, where the
-pads of a column merge into one strip) apply it; the supply pins of
-`isofet_bank` still await it: `design/isolated-fets` has no trim step yet.
+[diodes README](../../design/diodes/README.md#physical-verification)),
+`isofet_bank` (`design/isolated-fets`, #171; its 2 Metal2 supply pads at the
+perimeter corners, trim on by default and `--no-trim` the untrimmed control, in
+the [isolated-FET README](../../design/isolated-fets/README.md#physical-verification))
+and the 29 switch banks above (at their 2,353 declared pads on 0.8 µm pitch,
+where the pads of a column merge into one strip) apply it.
 
 ## Not in this directory yet
 
