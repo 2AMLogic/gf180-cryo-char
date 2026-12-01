@@ -521,10 +521,46 @@ def severed_strap(scratch, ports):
     return counts
 
 
-def commit(name, payload):
-    """Write a KLT envelope for the repository with the PDK root spelled $PDK_ROOT."""
-    text = json.dumps(payload, indent=2).replace(f"{PDK_ROOT}/", "$PDK_ROOT/")
-    (HERE / name).write_text(text + "\n")
+# Neither survives a replay and neither is evidence: the wall clock KLT took, and the
+# other PDK roots it searched, which depend on where the host installed the PDK.
+VOLATILE = (("timing",), ("provenance", "pdk", "ambiguous_sources"))
+
+
+def without(payload, path):
+    """A copy of a JSON object minus the value at `path`, a tuple of nested keys."""
+    if len(path) == 1:
+        return {k: v for k, v in payload.items() if k != path[0]}
+    return {
+        k: without(v, path[1:]) if k == path[0] and isinstance(v, dict) else v
+        for k, v in payload.items()
+    }
+
+
+def envelope(payload):
+    """Render a KLT envelope: volatile fields dropped, the PDK root spelled $PDK_ROOT."""
+    for path in VOLATILE:
+        payload = without(payload, path)
+    return json.dumps(payload, indent=2).replace(f"{PDK_ROOT}/", "$PDK_ROOT/") + "\n"
+
+
+def store_envelopes(envelopes, scratch):
+    """Write every envelope into scratch, then under --record publish it, otherwise
+    compare it with the committed file."""
+    stale = []
+    for name, text in envelopes.items():
+        fresh, committed = scratch / name, HERE / name
+        fresh.write_text(text)
+        if RECORD:
+            committed.write_bytes(fresh.read_bytes())
+            continue
+        try:
+            recorded = envelope(json.loads(committed.read_text()))
+        except (OSError, ValueError):
+            recorded = None
+        if recorded != text:
+            stale.append(name)
+    if stale:
+        raise ValueError(f"Envelopes differ from the recorded results: {stale}")
 
 
 def main():
@@ -569,6 +605,39 @@ def main():
             for code in CODES
         }
         severed = severed_strap(scratch, bank["terminals"])
+        request = {
+            "layout": {
+                "file": f"{BANK}.gds",
+                "deck": "gf180mcu",
+                "top": BANK,
+                "deck_options": {"metal_top": "11K"},
+                "declared_pins": bank["terminals"],
+                "rename_declared_pins": True,
+            },
+            "reference": {
+                "netlist": f"{BANK}.spice",
+                "top": BANK,
+                "form": "subckt-call",
+                "deck": "gf180mcu",
+            },
+            "options": {
+                "flatten_layout": True,
+                "flatten_reference": True,
+                "combine_devices": False,
+                "anchor_top_level_pins": True,
+                "compare_parameters": {name: ["A", "P"] for name in CLASSES},
+            },
+            "portable_paths": True,
+        }
+        store_envelopes(
+            {
+                "lvs.json": envelope(request),
+                "lvs.report.json": envelope(matched_report),
+                "extract.report.json": envelope(drawn),
+                "drc-native.json": envelope(native),
+            },
+            scratch,
+        )
     results = {
         "codes": {str(code): "built" for code in CODES}
         | {str(code): dropped[code] for code in dropped},
@@ -581,42 +650,6 @@ def main():
     report = HERE / "verification.json"
     if args.record:
         report.write_text(json.dumps(results, indent=2) + "\n")
-        (HERE / "lvs.json").write_text(
-            json.dumps(
-                {
-                    "layout": {
-                        "file": f"{BANK}.gds",
-                        "deck": "gf180mcu",
-                        "top": BANK,
-                        "deck_options": {"metal_top": "11K"},
-                        "declared_pins": bank["terminals"],
-                        "rename_declared_pins": True,
-                    },
-                    "reference": {
-                        "netlist": f"{BANK}.spice",
-                        "top": BANK,
-                        "form": "subckt-call",
-                        "deck": "gf180mcu",
-                    },
-                    "options": {
-                        "flatten_layout": True,
-                        "flatten_reference": True,
-                        "combine_devices": False,
-                        "anchor_top_level_pins": True,
-                        "compare_parameters": {name: ["A", "P"] for name in CLASSES},
-                    },
-                    "portable_paths": True,
-                },
-                indent=2,
-            )
-            + "\n"
-        )
-        for name, payload in (
-            ("lvs.report.json", matched_report),
-            ("extract.report.json", drawn),
-            ("drc-native.json", native),
-        ):
-            commit(name, payload)
     elif json.loads(report.read_text()) != results:
         raise ValueError("The physical evidence differs from the recorded results")
     print(
