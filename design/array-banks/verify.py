@@ -43,6 +43,19 @@ def envelope(report, pdk):
     return json.dumps(report, indent=2).replace(str(pdk.parent) + "/", "$PDK_ROOT/") + "\n"
 
 
+RUN_SPECIFIC = ("ambiguous_sources",)
+
+
+def reproducible(text):
+    """An envelope rendered as envelope() renders it, minus the provenance.pdk fields klt marks run-specific."""
+    report = json.loads(text)
+    pdk = report.get("provenance", {}).get("pdk")
+    if isinstance(pdk, dict):
+        for key in RUN_SPECIFIC:
+            pdk.pop(key, None)
+    return json.dumps(report, indent=2) + "\n"
+
+
 def store_envelopes(envelopes, record):
     """Under --record write the envelopes in place; on a replay, fail if any differs from its committed file."""
     stale = []
@@ -50,10 +63,29 @@ def store_envelopes(envelopes, record):
         path = HERE / name
         if record:
             path.write_text(text)
-        elif not path.exists() or path.read_text() != text:
+        elif not path.exists() or reproducible(path.read_text()) != reproducible(text):
             stale.append(name)
     if stale:
         raise ValueError(f"Envelopes differ from the recorded results: {stale}")
+
+
+HOST_TOOLCHAIN = ("klayout_cli",)
+
+
+def physical(record):
+    """Drop the toolchain fields that name the host rather than the evidence, so a replay compares physical results only."""
+    toolchain = {k: v for k, v in record["toolchain"].items() if k not in HOST_TOOLCHAIN}
+    return {**record, "toolchain": toolchain}
+
+
+def differing(recorded, fresh, path=""):
+    """JSON paths at which a replay differs from the recorded results."""
+    if isinstance(recorded, dict) and isinstance(fresh, dict):
+        return [p for k in sorted(set(recorded) | set(fresh))
+                for p in differing(recorded.get(k), fresh.get(k), k if not path else f"{path}.{k}")]
+    if isinstance(recorded, list) and isinstance(fresh, list) and len(recorded) == len(fresh):
+        return [p for i, (a, b) in enumerate(zip(recorded, fresh)) for p in differing(a, b, f"{path}[{i}]")]
+    return [] if recorded == fresh else [path]
 
 
 def categories(pdk, scratch):
@@ -331,8 +363,12 @@ def main():
         report.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
         write_table(codes)
         print(f"Recorded {sum(f['devices'] for f in results.values())} cells and five banks.")
-    elif json.loads(report.read_text()) != record:
-        raise ValueError("The physical evidence differs from the recorded results")
+    else:
+        recorded = physical(json.loads(report.read_text()))
+        if recorded != physical(record):
+            raise ValueError(
+                f"The physical evidence differs from the recorded results: {differing(recorded, physical(record))}"
+            )
     store_envelopes(envelopes, args.record)
     print("Reproduced cell and bank DRC, five LVS matches, five swapped-geometry faults and the native-Vt runset check.")
 
