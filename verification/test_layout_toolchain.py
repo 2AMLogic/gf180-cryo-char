@@ -752,6 +752,17 @@ DIECHECK_JOB = {
     "wall_seconds": {"klt lvs": 1800, "klt drc": 2700},
     "image": {"profile": "heavy", "schema": "eda-batch-image/1"},
 }
+FAILING_DIECHECK_JOB = {
+    **DIECHECK_JOB,
+    "pass": False,
+    "drc": {
+        **DIECHECK_JOB["drc"],
+        "status": "violations",
+        "exit_code": 3,
+        "violation_count": 418,
+        "rule_counts": {"CUP.3": 318, "DM3.3": 58, "DM5.3": 42},
+    },
+}
 COMMON_EVIDENCE = {
     "console.log",
     "tools.json",
@@ -1013,20 +1024,21 @@ class ShardRecordTests(unittest.TestCase):
         """``diecheck-fail`` is what the writer produces for a deck that found
         violations: the committed shape of a die check that is recorded, not
         pointed at (issue #159), and the gate test's stand-in for one."""
-        got = self.record(
-            "diecheck",
-            job={**DIECHECK_JOB, "pass": False, "drc": {**DIECHECK_JOB["drc"], "violation_count": 418}},
-        )
+        got = self.record("diecheck", job=FAILING_DIECHECK_JOB)
         self.assertEqual(got.rc, 1)
         self.assertEqual(got.record["status"], "fail")
-        self.assertEqual(got.record["drc"]["violation_count"], 418)
+        drc = got.record["drc"]
+        self.assertEqual(drc["violation_count"], 418)
+        self.assertNotEqual(drc["status"], "clean")
+        self.assertNotEqual(drc["exit_code"], 0)
+        self.assertEqual(sum(drc["rule_counts"].values()), drc["violation_count"])
         self._assert_golden(got, "diecheck-fail")
 
     def test_diecheck_exit_code_follows_the_three_verdicts_and_the_replay(self):
         cases = [
             ("the compare matched and the deck was clean", {}, 0, "pass"),
             ("the compare mismatched", {"job": {**DIECHECK_JOB, "pass": False, "lvs": {**DIECHECK_JOB["lvs"], "status": "mismatch", "mismatch_count": 22}, "open_control": {**DIECHECK_JOB["open_control"], "status": "mismatch"}}}, 1, "fail"),
-            ("the deck found a violation", {"job": {**DIECHECK_JOB, "pass": False, "drc": {**DIECHECK_JOB["drc"], "violation_count": 418}}}, 1, "fail"),
+            ("the deck found a violation", {"job": FAILING_DIECHECK_JOB}, 1, "fail"),
             ("Spot reclaimed the job", {"status": STATUS_RECLAIMED}, 1, "error"),
             ("no diecheck.json came back", {"job": None}, 1, "error"),
         ]
@@ -1065,7 +1077,7 @@ class ShardRecordTests(unittest.TestCase):
         ``--is-die`` says so at the driver instead of leaving it to CI."""
         die = {"gds": {"sha256": GDS_SHA}, "build_record": "b", "precheck_record": "p"}
         for status, changes in (
-            ("fail", {"job": {**DIECHECK_JOB, "pass": False, "drc": {**DIECHECK_JOB["drc"], "violation_count": 418}}}),
+            ("fail", {"job": FAILING_DIECHECK_JOB}),
             ("error", {"status": STATUS_RECLAIMED}),
         ):
             with self.subTest(status=status):
