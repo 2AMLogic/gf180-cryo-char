@@ -9,6 +9,10 @@ import tempfile
 import unittest
 from unittest import mock
 
+import klayout.db as db
+
+from layout.selection import landing
+
 ROOT = Path(__file__).resolve().parents[1]
 BANK = ROOT / "design/bank"
 REPLICA = 512
@@ -103,8 +107,8 @@ class CutRecording(unittest.TestCase):
     def test_a_family_with_no_placed_specimen_leaves_no_orphan_cells(self):
         cores, shifter = GENERATOR.inputs()
         layout = GENERATOR.db.Layout()
-        names, members = GENERATOR.assemble(layout, cores, shifter, sorted(BUILT.items()),
-                                            {487: "why", 999: "why"})
+        names, members, _ = GENERATOR.assemble(layout, cores, shifter, sorted(BUILT.items()),
+                                             {487: "why", 999: "why"})
         self.assertEqual([cell.name for cell in layout.top_cells()], ["ro_bank"])
         self.assertIsNone(layout.cell("ro_12t_read"))
         self.assertEqual(len(names), 17)
@@ -232,6 +236,67 @@ class OscillatorBank(unittest.TestCase):
         self.assertLess(y1, placement["analog_band_y_min_um"])
         self.assertAlmostEqual(placement["area_mm2"],
                                round((x1 - x0) * (y1 - y0) / 1e6, 4), places=4)
+
+    def test_dummy_fill_leaves_every_pins_landing_window(self):
+        """Issue #125's own measurement, replayed on the committed stream: the declared Metal2
+        pad under every `36/10` label against every dummy-metal layer, then the window the
+        track contract grows around it."""
+        cores, shifter = GENERATOR.inputs()
+        _, _, pins = GENERATOR.assemble(GENERATOR.db.Layout(), cores, shifter,
+                                        sorted(BUILT.items()), {})
+        boxes = [box for _, box in pins]
+        layout = db.Layout()
+        layout.read(str(BANK / "ro_bank.gds"))
+        top = layout.top_cell()
+        outline = top.bbox()
+        texts = [db.Point(s.text.trans.disp) for s in top.shapes(layout.layer(36, 10)).each()
+                 if s.is_text()]
+        self.assertEqual((len(pins), len(texts)), (26, 26))
+        for point in texts:
+            self.assertEqual(sum(box.contains(point) for box in boxes), 1, point)
+        left, bottom, _, _ = (int(v) for v in re.findall(r"-?\d+", self.record["bbox_nm"]))
+        self.assertEqual((outline.left, outline.bottom), (left, bottom))
+        first = {}
+        for name, box in pins:
+            first.setdefault(name, box.moved(-left, -bottom))
+        self.assertEqual(first, landing.lef_pins(BANK / "ro_bank.lef"))
+        dummy = landing.dummy_regions(layout, top)
+        self.assertEqual(sorted(dummy), ["34/4", "42/4", "46/4", "81/4"])
+        hits, _ = landing.covered(boxes, dummy)
+        self.assertEqual(hits, 0)
+        evidence = self.record["landing"]
+        tracks = landing.tracks()
+        self.assertEqual((evidence["pins"], evidence["trimmed"]["pins_with_dummy"]), (26, 0))
+        self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
+        self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))
+        self.assertEqual((tracks["width_um"], tracks["pitch_um"]), (1.0, 5.0))
+        window = landing.window(boxes, outline, tracks)
+        self.assertEqual(evidence["window_um2"], round(window.area() * 1e-6, 3))
+        for label, region in dummy.items():
+            self.assertEqual((window & region).area(), 0, label)
+            self.assertEqual(evidence["trimmed"]["window_under_dummy_um2"][label], 0)
+            self.assertGreater(evidence["untrimmed"]["window_under_dummy_um2"][label], 0)
+            self.assertAlmostEqual(evidence["untrimmed"]["dummy_um2"][label]
+                                   - evidence["trimmed"]["dummy_um2"][label],
+                                   evidence["removed_um2"][label], places=3, msg=label)
+            fragments = (evidence["removed_um2"][label]
+                         - evidence["untrimmed"]["window_under_dummy_um2"][label])
+            self.assertGreaterEqual(fragments, 0, label)
+            self.assertLess(fragments, 0.01 * evidence["removed_um2"][label], label)
+        self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], evidence["pins"])
+        for label in ("34/4", "81/4"):
+            self.assertEqual(evidence["untrimmed"]["pin_coverage_pct"][label], [100.0, 100.0])
+            self.assertEqual(evidence["trimmed"]["pin_coverage_pct"][label], [0.0, 0.0])
+        for label in ("42/4", "46/4"):
+            self.assertEqual(evidence["untrimmed"]["pin_coverage_pct"][label], [0.0, 100.0])
+            self.assertEqual(evidence["trimmed"]["pin_coverage_pct"][label], [0.0, 0.0])
+        density = landing.density(layout, top)
+        self.assertEqual(density, evidence["trimmed"]["density_percent"])
+        bounds = {r["name"]: r["bound"] for r in
+                  json.loads((BANK / "ro_bank.fill.json").read_text())["layers"]
+                  if r["name"] in landing.METALS}
+        for metal, pct in density.items():
+            self.assertGreaterEqual(pct, bounds[metal], metal)
 
 
 if __name__ == "__main__":
