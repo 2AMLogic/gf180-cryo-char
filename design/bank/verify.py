@@ -2,7 +2,8 @@
 # requires-python = ">=3.10"
 # dependencies = ["klayout==0.30.14", "klayout-tools==0.9.2"]
 # ///
-"""Replay the oscillator bank: regeneration, transistor LVS, fault controls and both DRC decks."""
+"""Replay the oscillator bank: regeneration, transistor LVS, fault controls, both DRC decks
+and the bus landing window over every pin."""
 
 import argparse
 from collections import Counter
@@ -21,6 +22,8 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE.parent / "rings"))
+sys.path.insert(0, str(ROOT))
+from layout.selection import landing  # noqa: E402
 
 
 def sibling(name, path):
@@ -104,12 +107,13 @@ def sever_receiver(gds, dest):
     return dest
 
 
-def regenerate(pdk, scratch, fill):
-    out = scratch / "regenerated"
-    subprocess.run(
-        [sys.executable, str(HERE / "generate.py"), "--pdk", str(pdk), "--out", str(out),
-         "--fill-script", str(fill)], check=True, stdout=subprocess.DEVNULL,
-    )
+def regenerate(pdk, scratch, fill, trim=True):
+    """Build the bank into scratch; `trim=False` leaves the fill over the pins, the untrimmed
+    control for the landing check."""
+    out = scratch / ("regenerated" if trim else "control")
+    command = [sys.executable, str(HERE / "generate.py"), "--pdk", str(pdk), "--out", str(out),
+               "--fill-script", str(fill)] + ([] if trim else ["--no-trim"])
+    subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
     return out
 
 
@@ -122,6 +126,58 @@ def compare(regenerated, record):
             published.write_bytes(fresh.read_bytes())
         elif fresh.read_bytes() != published.read_bytes():
             raise ValueError(f"Regeneration differs for {TOP}.{view}")
+
+
+def over_pins(path, boxes, keepout=None):
+    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal density of the
+    stream at `path`."""
+    layout = db.Layout()
+    layout.read(str(path))
+    top = layout.top_cell()
+    dummy = landing.dummy_regions(layout, top)
+    hits, shares = landing.covered(boxes, dummy)
+    view = {
+        "pins_with_dummy": hits,
+        "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)]
+                             for layer, v in shares.items()},
+        "density_percent": landing.density(layout, top),
+        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
+    }
+    if keepout is not None:
+        view["window_under_dummy_um2"] = {layer: round((keepout & region).area() / 1e6, 3)
+                                          for layer, region in dummy.items()}
+    return view
+
+
+def landing_evidence(control, committed, pins, track, bounds):
+    """The bus landing window at every declared pin pad: dummy over every pad on the untrimmed
+    control, none on the committed stream, the LEF declaring the first pad of each net, and the
+    metal density before and after the cut."""
+    boxes, first = [], {}
+    for name, box in pins:
+        boxes.append(box)
+        first.setdefault(name, box)
+    layout = db.Layout()
+    layout.read(str(committed))
+    outline = layout.top_cell().bbox()
+    lef = landing.lef_pins(HERE / f"{TOP}.lef")
+    declared = {name: box.moved(-outline.left, -outline.bottom) for name, box in first.items()}
+    if declared != lef:
+        raise ValueError("The LEF pin rectangles differ from the generator's first pad per net")
+    keepout = landing.window(boxes, outline, track)
+    before, after = (over_pins(path, boxes, keepout) for path in (control, committed))
+    removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3)
+               for layer in after["dummy_um2"]}
+    if (before["pins_with_dummy"] != len(boxes) or after["pins_with_dummy"]
+            or any(after["window_under_dummy_um2"].values())):
+        raise ValueError(f"The landing window is not clear at every pin: {after}")
+    low = {layer: pct for layer, pct in after["density_percent"].items() if pct < bounds[layer]}
+    if low:
+        raise ValueError(f"The trim took a metal under its density bound: {low}")
+    return {"clearance_nm": landing.clearance(track),
+            "layers": [list(layer) for layer in landing.DUMMY_METALS], "pins": len(boxes),
+            "window_um2": round(keepout.area() * 1e-6, 3), "removed_um2": removed,
+            "untrimmed": before, "trimmed": after}
 
 
 def physical(pdk, categories, scratch, inherited):
@@ -318,6 +374,13 @@ def main():
         ))
         result = physical(pdk, categories, scratch, inherited)
         result["cut_control"] = cut_control(pdk, scratch, fill)
+        _, _, pins = GENERATOR.assemble(db.Layout(), cores, shifter, built, {})
+        bounds = {r["name"]: r["bound"]
+                  for r in json.loads((HERE / f"{TOP}.fill.json").read_text())["layers"]
+                  if r["name"] in landing.METALS}
+        result["landing"] = landing_evidence(
+            regenerate(pdk, scratch, fill, trim=False) / f"{TOP}.gds", HERE / f"{TOP}.gds",
+            pins, landing.tracks(), bounds)
     socket = json.loads((HERE / f"{TOP}.socket.json").read_text())
     result["placement"] = placement(socket, HERE / f"{TOP}.codes.json")
     result["lef"] = lef_view(socket)
@@ -338,7 +401,8 @@ def main():
         report.write_text(json.dumps(result, indent=2) + "\n")
     elif json.loads(report.read_text()) != result:
         raise ValueError("The bank evidence differs from the recorded results")
-    print("Reproduced the oscillator bank: byte-identical views, LVS, fault controls and DRC.")
+    print("Reproduced the oscillator bank: byte-identical views, LVS, fault controls, DRC and "
+          "every pin's landing window clear.")
 
 
 if __name__ == "__main__":
