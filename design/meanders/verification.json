@@ -117,6 +117,115 @@
         "status": "mismatch"
       }
     },
+    "landing": {
+      "clearance_nm": 2500,
+      "layers": [
+        [
+          34,
+          4
+        ],
+        [
+          42,
+          4
+        ],
+        [
+          46,
+          4
+        ],
+        [
+          81,
+          4
+        ]
+      ],
+      "pins": 36,
+      "removed_um2": {
+        "34/4": 455.99,
+        "42/4": 360.98,
+        "46/4": 414.42,
+        "81/4": 521.8
+      },
+      "trimmed": {
+        "density_percent": {
+          "Metal1": 68.71,
+          "Metal2": 56.4,
+          "Metal3": 58.51,
+          "Metal4": 63.16,
+          "Metal5": 73.35
+        },
+        "dummy_um2": {
+          "34/4": 20031.01,
+          "42/4": 14848.02,
+          "46/4": 16778.58,
+          "81/4": 21958.2
+        },
+        "pin_coverage_pct": {
+          "34/4": [
+            0.0,
+            0.0
+          ],
+          "42/4": [
+            0.0,
+            0.0
+          ],
+          "46/4": [
+            0.0,
+            0.0
+          ],
+          "81/4": [
+            0.0,
+            0.0
+          ]
+        },
+        "pins_with_dummy": 0,
+        "window_under_dummy_um2": {
+          "34/4": 0.0,
+          "42/4": 0.0,
+          "46/4": 0.0,
+          "81/4": 0.0
+        }
+      },
+      "untrimmed": {
+        "density_percent": {
+          "Metal1": 70.23,
+          "Metal2": 56.4,
+          "Metal3": 59.72,
+          "Metal4": 64.54,
+          "Metal5": 75.09
+        },
+        "dummy_um2": {
+          "34/4": 20487.0,
+          "42/4": 15209.0,
+          "46/4": 17193.0,
+          "81/4": 22480.0
+        },
+        "pin_coverage_pct": {
+          "34/4": [
+            0.0,
+            100.0
+          ],
+          "42/4": [
+            0.0,
+            100.0
+          ],
+          "46/4": [
+            0.0,
+            100.0
+          ],
+          "81/4": [
+            0.0,
+            100.0
+          ]
+        },
+        "pins_with_dummy": 27,
+        "window_under_dummy_um2": {
+          "34/4": 422.68,
+          "42/4": 328.67,
+          "46/4": 380.11,
+          "81/4": 484.99
+        }
+      },
+      "window_um2": 843.32
+    },
     "lvs": {
       "checked_classes": [
         "RM1",
@@ -181,6 +290,46 @@
         "rules": {},
         "status": "clean"
       },
+      "landing": {
+        "density_percent": {
+          "Metal1": 72.09,
+          "Metal2": 59.21,
+          "Metal3": 72.09,
+          "Metal4": 72.09,
+          "Metal5": 72.09
+        },
+        "dummy_um2": {
+          "34/4": 6131.88,
+          "42/4": 6131.88,
+          "46/4": 6131.88,
+          "81/4": 6131.88
+        },
+        "pin_coverage_pct": {
+          "34/4": [
+            0.0,
+            0.0
+          ],
+          "42/4": [
+            0.0,
+            0.0
+          ],
+          "46/4": [
+            0.0,
+            0.0
+          ],
+          "81/4": [
+            0.0,
+            0.0
+          ]
+        },
+        "pins_with_dummy": 0,
+        "window_under_dummy_um2": {
+          "34/4": 0.0,
+          "42/4": 0.0,
+          "46/4": 0.0,
+          "81/4": 0.0
+        }
+      },
       "lvs": {
         "checked_classes": [
           "RM2",
@@ -231,6 +380,46 @@
       "curated": {
         "rules": {},
         "status": "clean"
+      },
+      "landing": {
+        "density_percent": {
+          "Metal1": 72.09,
+          "Metal2": 70.14,
+          "Metal3": 59.78,
+          "Metal4": 72.09,
+          "Metal5": 72.09
+        },
+        "dummy_um2": {
+          "34/4": 6131.88,
+          "42/4": 4283.29,
+          "46/4": 6131.88,
+          "81/4": 6131.88
+        },
+        "pin_coverage_pct": {
+          "34/4": [
+            0.0,
+            0.0
+          ],
+          "42/4": [
+            0.0,
+            0.0
+          ],
+          "46/4": [
+            0.0,
+            0.0
+          ],
+          "81/4": [
+            0.0,
+            0.0
+          ]
+        },
+        "pins_with_dummy": 0,
+        "window_under_dummy_um2": {
+          "34/4": 0.0,
+          "42/4": 0.0,
+          "46/4": 0.0,
+          "81/4": 0.0
+        }
       },
       "lvs": {
         "checked_classes": [
@@ -284,6 +473,46 @@
       "curated": {
         "rules": {},
         "status": "clean"
+      },
+      "landing": {
+        "density_percent": {
+          "Metal1": 72.09,
+          "Metal2": 70.14,
+          "Metal3": 70.71,
+          "Metal4": 59.78,
+          "Metal5": 72.09
+        },
+        "dummy_um2": {
+          "34/4": 6131.88,
+          "42/4": 6014.29,
+          "46/4": 4283.29,
+          "81/4": 6131.88
+        },
+        "pin_coverage_pct": {
+          "34/4": [
+            0.0,
+            0.0
+          ],
+          "42/4": [
+            0.0,
+            0.0
+          ],
+          "46/4": [
+            0.0,
+            0.0
+          ],
+          "81/4": [
+            0.0,
+            0.0
+          ]
+        },
+        "pins_with_dummy": 0,
+        "window_under_dummy_um2": {
+          "34/4": 0.0,
+          "42/4": 0.0,
+          "46/4": 0.0,
+          "81/4": 0.0
+        }
       },
       "lvs": {
         "checked_classes": [
@@ -365,6 +594,46 @@
         },
         "status": "match"
       },
+      "landing": {
+        "density_percent": {
+          "Metal1": 72.12,
+          "Metal2": 70.31,
+          "Metal3": 70.55,
+          "Metal4": 70.55,
+          "Metal5": 59.74
+        },
+        "dummy_um2": {
+          "34/4": 6134.16,
+          "42/4": 6000.49,
+          "46/4": 6000.49,
+          "81/4": 4296.49
+        },
+        "pin_coverage_pct": {
+          "34/4": [
+            0.0,
+            0.0
+          ],
+          "42/4": [
+            0.0,
+            0.0
+          ],
+          "46/4": [
+            0.0,
+            0.0
+          ],
+          "81/4": [
+            0.0,
+            0.0
+          ]
+        },
+        "pins_with_dummy": 0,
+        "window_under_dummy_um2": {
+          "34/4": 0.0,
+          "42/4": 0.0,
+          "46/4": 0.0,
+          "81/4": 0.0
+        }
+      },
       "lvs": {
         "checked_classes": [
           "RM2",
@@ -421,6 +690,46 @@
         "rules": {},
         "status": "clean"
       },
+      "landing": {
+        "density_percent": {
+          "Metal1": 55.81,
+          "Metal2": 55.99,
+          "Metal3": 72.09,
+          "Metal4": 72.09,
+          "Metal5": 72.09
+        },
+        "dummy_um2": {
+          "34/4": 4209.04,
+          "42/4": 6131.88,
+          "46/4": 6131.88,
+          "81/4": 6131.88
+        },
+        "pin_coverage_pct": {
+          "34/4": [
+            0.0,
+            0.0
+          ],
+          "42/4": [
+            0.0,
+            0.0
+          ],
+          "46/4": [
+            0.0,
+            0.0
+          ],
+          "81/4": [
+            0.0,
+            0.0
+          ]
+        },
+        "pins_with_dummy": 0,
+        "window_under_dummy_um2": {
+          "34/4": 0.0,
+          "42/4": 0.0,
+          "46/4": 0.0,
+          "81/4": 0.0
+        }
+      },
       "lvs": {
         "checked_classes": [
           "RM1",
@@ -474,6 +783,46 @@
         "rules": {},
         "status": "clean"
       },
+      "landing": {
+        "density_percent": {
+          "Metal1": 72.09,
+          "Metal2": 55.29,
+          "Metal3": 56.56,
+          "Metal4": 72.09,
+          "Metal5": 72.09
+        },
+        "dummy_um2": {
+          "34/4": 6131.88,
+          "42/4": 4284.29,
+          "46/4": 6131.88,
+          "81/4": 6131.88
+        },
+        "pin_coverage_pct": {
+          "34/4": [
+            0.0,
+            0.0
+          ],
+          "42/4": [
+            0.0,
+            0.0
+          ],
+          "46/4": [
+            0.0,
+            0.0
+          ],
+          "81/4": [
+            0.0,
+            0.0
+          ]
+        },
+        "pins_with_dummy": 0,
+        "window_under_dummy_um2": {
+          "34/4": 0.0,
+          "42/4": 0.0,
+          "46/4": 0.0,
+          "81/4": 0.0
+        }
+      },
       "lvs": {
         "checked_classes": [
           "RM2",
@@ -526,6 +875,46 @@
       "curated": {
         "rules": {},
         "status": "clean"
+      },
+      "landing": {
+        "density_percent": {
+          "Metal1": 72.09,
+          "Metal2": 70.14,
+          "Metal3": 55.81,
+          "Metal4": 56.56,
+          "Metal5": 72.09
+        },
+        "dummy_um2": {
+          "34/4": 6131.88,
+          "42/4": 4209.04,
+          "46/4": 4284.29,
+          "81/4": 6131.88
+        },
+        "pin_coverage_pct": {
+          "34/4": [
+            0.0,
+            0.0
+          ],
+          "42/4": [
+            0.0,
+            0.0
+          ],
+          "46/4": [
+            0.0,
+            0.0
+          ],
+          "81/4": [
+            0.0,
+            0.0
+          ]
+        },
+        "pins_with_dummy": 0,
+        "window_under_dummy_um2": {
+          "34/4": 0.0,
+          "42/4": 0.0,
+          "46/4": 0.0,
+          "81/4": 0.0
+        }
       },
       "lvs": {
         "checked_classes": [
@@ -585,6 +974,46 @@
       "curated_lvs": {
         "message": "could not parse reference netlist '<path> Can't find a value for a R, C or L device in <path> line 4 in Netlist.read (hint: a foundry-style resistor card with a model name and W<path> but no value token needs `reference.form: \"subckt-call\"` together with `reference.deck`, which rewrites it for the deck's resistor classes)",
         "status": "error"
+      },
+      "landing": {
+        "density_percent": {
+          "Metal1": 72.12,
+          "Metal2": 70.31,
+          "Metal3": 70.55,
+          "Metal4": 57.38,
+          "Metal5": 57.38
+        },
+        "dummy_um2": {
+          "34/4": 6134.16,
+          "42/4": 6000.49,
+          "46/4": 4296.49,
+          "81/4": 4296.49
+        },
+        "pin_coverage_pct": {
+          "34/4": [
+            0.0,
+            0.0
+          ],
+          "42/4": [
+            0.0,
+            0.0
+          ],
+          "46/4": [
+            0.0,
+            0.0
+          ],
+          "81/4": [
+            0.0,
+            0.0
+          ]
+        },
+        "pins_with_dummy": 0,
+        "window_under_dummy_um2": {
+          "34/4": 0.0,
+          "42/4": 0.0,
+          "46/4": 0.0,
+          "81/4": 0.0
+        }
       },
       "lvs": {
         "checked_classes": [
@@ -678,18 +1107,18 @@
     "open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
   },
   "sha256": {
-    "meander_via_bank.gds": "10366aee7d8bf6de2ad7213065d1050d55e046e863ae0c42bf2505d5469ca3a9",
+    "meander_via_bank.gds": "e6049c1bd6c4b5f064d3ffe8fde56d0f1f882d53a5e17a6145b5fc2656ccdf41",
     "meander_via_bank.lef": "560a69e2f590f0e51531e615b5e858991966a8a76491b9c9b5ed76bf92cb0676",
     "meander_via_bank.socket.json": "6bcb4960832f4f2603a3953b17c4899355f1e89238d654b34cd5036fb895c8bc",
     "meander_via_bank.spice": "6ee6651566406f08b8bc1986bd5d16e9f9cc6c8d786e5467184cee1f6704a658",
-    "resmet_m2.gds": "d42f19f8e9f0db4921b0488b37792e9a16998176fd27936e17b361746ab37788",
-    "resmet_m3.gds": "7cfc86d8b9cce1a69bbe2cbfcc078dbaa1a28967c6039437b104fa34ef8dc470",
-    "resmet_m4.gds": "788d889ecb997a50a0e044a4f067c9b6d3af6a8bff6a833a7e7d950aa74c62fa",
-    "resmet_m5.gds": "ef8806b2f2436ff840d28ed468cf744b89e4c783b6c73eb8bd7ddeccc0ab8393",
+    "resmet_m2.gds": "ba403f1dc33ae7314b9ed4faf5f4d921a3e11bbf18a156cecdf1ec7d8a3038d1",
+    "resmet_m3.gds": "680548c4b11c3a39401f5c659e6554f9142a828559bf6bb87c3492713b2bde31",
+    "resmet_m4.gds": "dcb0fc19071a2e4edf720cb2a36c15ae66f9c92060cdb9052d64afbad7165923",
+    "resmet_m5.gds": "6c4d6c55400661e49da7af687fd055cc47df9e77006f6583059ae30873b60883",
     "structures.json": "29bf51f13233277fb4b92627f3fe0f979f5830c3de251731480f953e7b94091e",
-    "vdaisy_v1.gds": "78192b1e49ec27be7d50e4a5cca34b3666dde620aab2623d6be24178649d177c",
-    "vdaisy_v2.gds": "65dcc9f277e0b0987823436f4896369a441cc46bf97bf26070eaa9d5cdea7ff5",
-    "vdaisy_v3.gds": "9dd88063deebb9bca55cbfdb660c60736c7c34ccaa4c4fcd891d5067cb41ebd4",
-    "vdaisy_v4.gds": "6a9461c6d2fe9799306fd1b205e5bf0110571c3a004ee0b42eb5bcb7070ffddc"
+    "vdaisy_v1.gds": "eac94554c9a9f2790679a7416fc8a3aaac94d3bb4080feb976fb8b68deb1670e",
+    "vdaisy_v2.gds": "16d81ef577c0d4b1918ea9a7f37cf966e0d3f7db17c43322eacc694f8679cbe3",
+    "vdaisy_v3.gds": "a1b4e8b0c22094b2e7761d029e0fdf92565d82fe487f4e34ea39f0d6d8b4c1cc",
+    "vdaisy_v4.gds": "36b9f9e1a685a06d983616e15330ec822d6ad1f79f264829dd2b9b24ddd3dc35"
   }
 }

@@ -3,8 +3,9 @@ committed GDS and the selection-bus contract (issue #115).
 
 The LEF pin rectangles are the drawn Metal2 pin squares and the obstructions
 are the drawn routing metal those pins do not claim, datatype 0 only: the
-dummy fill (datatype 4) is left to the integration step that cuts it around
-routing, as in the abstracts `klt lef-abstract` writes for the sibling banks.
+dummy fill (datatype 4) is not obstructed, as in the abstracts `klt
+lef-abstract` writes for the sibling banks, and the stream's own landing
+window (`layout/selection/landing.py`) keeps that fill off every pin.
 """
 
 import json
