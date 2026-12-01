@@ -410,6 +410,7 @@ def references(built, out):
         )
         bank += cards
         ports += [p for p in (g, t, b) if p != "sub"]
+    ports = list(dict.fromkeys(ports))
     bank = [f".subckt {BANK} {' '.join(ports)}", *bank, ".ends", ""]
     (out / "moscap_cells.spice").write_text("\n".join(cells))
     (out / "moscap_bank.spice").write_text("\n".join(bank))
