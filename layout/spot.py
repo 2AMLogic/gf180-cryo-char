@@ -582,6 +582,8 @@ _FIELDS = {"build": _build_fields, "precheck": _precheck_fields, "diecheck": _di
 
 def _die_from_build(record: dict) -> None:
     """``--as-die``: ``die.json`` names the GDS this record built."""
+    if record["status"] != "pass":
+        return
     if "artifact" not in record:
         raise DriverError(
             "--as-die needs the GDS in the artifact store: drop --no-artifact"
@@ -617,6 +619,8 @@ def _die_from_build(record: dict) -> None:
 
 def _die_prechecked_by(record: dict) -> None:
     """``--is-die``: ``die.json`` names this record as the die's precheck."""
+    if record["status"] != "pass":
+        return
     die = load_json(DIE)
     if not die:
         raise DriverError("there is no layout/die.json to point at this record")
@@ -630,7 +634,19 @@ def _die_prechecked_by(record: dict) -> None:
 
 
 def _die_diechecked_by(record: dict) -> None:
-    """``--is-die``: ``die.json`` names this record as the die's die check."""
+    """``--is-die``: ``die.json`` names this record as the die's die check.
+
+    A die check that did not pass is recorded, not pointed at (issue #159):
+    the gate reads ``die.json``, so naming failing evidence would only move
+    the failure from the driver to CI.
+    """
+    if record["status"] != "pass":
+        raise DriverError(
+            f"--is-die needs a passing die check, and {record['record_id']} is "
+            f"status {record['status']}: a failing die check is recorded, not "
+            "pointed at. Fix the findings and re-run layout/diecheck/run.sh, "
+            "then --is-die the record that passes"
+        )
     die = load_json(DIE)
     if not die:
         raise DriverError("there is no layout/die.json to point at this record")
@@ -778,7 +794,7 @@ def cmd_record(args: argparse.Namespace) -> int:
         shutil.rmtree(bundle)
         raise
     say(f"wrote {path}: status {record['status']}")
-    if record["status"] == "pass" and getattr(args, spec["die"]):
+    if getattr(args, spec["die"]):
         _POINT_DIE[stage](record)
     return 0 if record["status"] == "pass" else 1
 
