@@ -192,6 +192,123 @@ def cmd_precheck(argv: list[str]) -> None:
     )
 
 
+def _entry_key(mismatch: dict) -> tuple:
+    return (
+        mismatch.get("category"),
+        mismatch.get("description"),
+        json.dumps(mismatch.get("net"), sort_keys=True),
+        json.dumps(mismatch.get("instance"), sort_keys=True),
+    )
+
+
+def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open: int, rc_drc: int, rc_check: int, rc_check_open: int, break_pin: str) -> dict:
+    """The three verdicts of a die check, each read back from its own report.
+
+    ``pass`` needs all three: the compare matched (exit 0), the open control
+    mismatched with at least one entry the clean compare did not have, naming
+    the opened pin's net, and the deck found no violation. A native deck that
+    found nothing but was not given a coverage assertion exits 4
+    (``coverage_unknown``); that is a clean verdict without the proof of
+    coverage, and is recorded as the status it is.
+    """
+    lvs = load_json(out / "lvs.json")
+    control = load_json(out / "lvs-open.json") if rc_open >= 0 else None
+    drc = load_json(out / "drc.json")
+    pins = load_json(out / "pins.json")
+
+    def prov(report: dict) -> dict:
+        p = report.get("provenance") or {}
+        deck = p.get("deck") or {}
+        return {
+            "klt_version": p.get("klt_version"),
+            "klayout_version": p.get("klayout_version"),
+            "deck": deck.get("name"),
+            "deck_content_hash": deck.get("content_hash"),
+            "pdk": (p.get("pdk") or {}).get("version"),
+        }
+
+    lvs_match = rc_lvs == 0 and lvs["status"] == "match" and not lvs["error_count"]
+    opened = []
+    if control is not None:
+        baseline = {_entry_key(m) for m in lvs.get("mismatches") or []}
+        opened = [
+            m for m in control.get("mismatches") or []
+            if _entry_key(m) not in baseline and "OPEN_" in json.dumps(m.get("net"))
+        ]
+    control_failed = (
+        control is not None
+        and rc_open == 3
+        and control["status"] == "mismatch"
+        and bool(opened)
+    )
+    drc_clean = (
+        rc_drc in (0, 4)
+        and drc.get("status") in ("clean", "coverage_unknown")
+        and drc.get("violation_count") == 0
+    )
+    replayed = rc_check == 0 and (rc_open < 0 or rc_check_open == 0)
+    return {
+        "pass": lvs_match and control_failed and drc_clean and replayed,
+        "check": {
+            "exit_code": rc_check,
+            "open_exit_code": rc_check_open,
+            "status": (load_json(out / "lvs.check.json") or {}).get("status"),
+            "layout_scope": (lvs.get("layout") or {}).get("scope"),
+        },
+        "lvs": {
+            "status": lvs["status"],
+            "exit_code": rc_lvs,
+            "mismatch_count": lvs["mismatch_count"],
+            "error_count": lvs["error_count"],
+            "category_error_counts": lvs["category_error_counts"],
+            "counts": lvs["counts"],
+            "abstracted_cells": lvs.get("abstracted_cells"),
+            "provenance": prov(lvs),
+        },
+        "open_control": {
+            "break": break_pin or None,
+            "exit_code": rc_open,
+            "status": control["status"] if control else None,
+            "mismatch_count": control["mismatch_count"] if control else None,
+            "category_error_counts": control["category_error_counts"] if control else None,
+            "opened_net_entries": opened,
+        },
+        "drc": {
+            "status": drc.get("status"),
+            "exit_code": rc_drc,
+            "engine": drc.get("engine"),
+            "violation_count": drc.get("violation_count"),
+            "rule_counts": drc.get("rule_counts"),
+            "provenance": prov(drc),
+        },
+        "input": {"gds": gds_descriptor(gds), "def": gds_descriptor(def_path)},
+        "pins": {
+            "gds_sha256": pins["gds_sha256"],
+            "abstract_cells": pins["abstract_cells"],
+            "unlabelled": pins["unlabelled"],
+            "terminals": len(pins["terminals"]),
+        },
+        "options": {
+            "drc": {"decks": "all", "variant": pinned_name(out), "workers": 8},
+            "netlist": {"label_layers": {"well": None}},
+        },
+    }
+
+
+def pinned_name() -> str:
+    return load_json(LAYOUT_DIR / "toolchain.json")["wafer_space"]["pdk"]["name"]
+
+
+def cmd_diecheck(argv: list[str]) -> None:
+    out_arg, gds_arg, def_arg, rc_lvs, rc_open, rc_drc, rc_check, rc_check_open, break_pin = argv
+    out = Path(out_arg)
+    verdicts = diecheck_verdicts(
+        out, Path(gds_arg), Path(def_arg), int(rc_lvs), int(rc_open), int(rc_drc),
+        int(rc_check), int(rc_check_open), break_pin,
+    )
+    write_summary(out, "diecheck.json", verdicts, f"diecheck pass={verdicts['pass']}")
+
+
 def main(argv: list[str]) -> int:
     action, *rest = argv if argv else [""]
     if action == "pin" and len(rest) == 1:
@@ -202,9 +319,11 @@ def main(argv: list[str]) -> int:
         cmd_build(rest)
     elif action == "precheck" and len(rest) == 8:
         cmd_precheck(rest)
+    elif action == "diecheck" and len(rest) == 9:
+        cmd_diecheck(rest)
     else:
         raise SystemExit(
-            f"usage: summary.py {{pin|tools|build|precheck}} ... ({argv!r})"
+            f"usage: summary.py {{pin|tools|build|precheck|diecheck}} ... ({argv!r})"
         )
     return 0
 

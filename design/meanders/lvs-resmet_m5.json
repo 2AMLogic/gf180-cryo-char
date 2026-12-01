@@ -1,8 +1,8 @@
 {
   "schema_version": 3,
   "engine": "klayout-runset",
-  "layout": "/home/ubuntu/GitHub/gf180-cryo-char/.loom/worktrees/issue-113/design/meanders/resmet_m5.gds",
-  "reference": "/tmp/loom-nt/a99f01982683437b/tmp_qbiedhl/resmet_m5.spice",
+  "layout": "/home/ubuntu/GitHub/gf180-cryo-char/.loom/worktrees/issue-88/design/meanders/resmet_m5.gds",
+  "reference": "/tmp/loom-nt/ca4b41c8f8204c14/tmpnn724_ok/resmet_m5.spice",
   "top": "resmet_m5",
   "reference_top": "resmet_m5",
   "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
@@ -542,7 +542,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "/usr/bin/klayout",
     "netgen_binary": null,
-    "layout_sha256": "6c4d6c55400661e49da7af687fd055cc47df9e77006f6583059ae30873b60883",
+    "layout_sha256": "ef8806b2f2436ff840d28ed468cf744b89e4c783b6c73eb8bd7ddeccc0ab8393",
     "reference_sha256": "3394c86d986f64e7447f81b65a1c1b43f3f9f5dbbcdf90e39bc6c5436bccc8ba",
     "extracted_netlist": null
   },
@@ -558,7 +558,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:6c4d6c55400661e49da7af687fd055cc47df9e77006f6583059ae30873b60883",
+      "content_hash": "sha256:ef8806b2f2436ff840d28ed468cf744b89e4c783b6c73eb8bd7ddeccc0ab8393",
       "role": "layout"
     },
     "runset": {
@@ -607,10 +607,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$251' has no counterpart",
+      "description": "layout net '$262' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$251",
+        "layout": "$262",
         "reference": null
       },
       "device": null,
@@ -626,10 +626,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1062' has no counterpart",
+      "description": "layout net '$1121' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1062",
+        "layout": "$1121",
         "reference": null
       },
       "device": null,

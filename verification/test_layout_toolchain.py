@@ -31,6 +31,7 @@ positional arguments:
     stats               report area, density, and polygon/vertex counts of a
                         GDSII/OASIS stream
     drc                 run a headless DRC deck against a GDSII/OASIS stream
+    lvs                 compare a layout-derived netlist against a reference
     functional-verification
                         run a cocotb regression against Icarus/Verilator
     cells               report the cell hierarchy of a GDSII/OASIS stream
@@ -48,6 +49,7 @@ class PinFileTests(unittest.TestCase):
     def test_committed_pins_validate(self):
         pins = toolchain_pin.load(LAYOUT)
         self.assertEqual(pins["klt_required_commands"][0], "drc")
+        self.assertIn("lvs", pins["klt_required_commands"], "issue #91: the die check runs klt lvs")
         upstream = pins["wafer_space"]
         self.assertEqual(
             upstream["template"]["commit"], "d99f6e1ba14e549e80d5d83e113fbd82ed37ed5c"
@@ -106,7 +108,7 @@ class PinFileTests(unittest.TestCase):
         self.assertIn("update both together", message)
 
     def test_missing_klt_command_is_named(self):
-        pins = {"klt_required_commands": ["drc", "stats", "nope", "report", "cells"]}
+        pins = {"klt_required_commands": ["drc", "lvs", "stats", "nope", "report", "cells"]}
         self.assertEqual(
             toolchain_pin.missing_klt_commands(pins, KLT_HELP), ["nope", "report"]
         )
@@ -238,6 +240,51 @@ class CommittedLayoutTests(unittest.TestCase):
     def test_the_die_on_main_is_precheck_clean(self):
         self._assert_die_is_precheck_clean(LAYOUT)
 
+    def test_the_die_on_main_is_diecheck_clean(self):
+        """The die-check gate (issue #91): the GDS ``die.json`` names must have
+        a passing die-check record of the same sha256.
+
+        The gate ratchets on the first committed record. ``main``'s die today
+        is the empty template, whose counter core has no netlist source in
+        this repo, so no record can name it until the first integration lands
+        a populated die; from the moment one die-check record exists, every
+        die ``die.json`` names must have its own.
+        """
+        records = sorted((LAYOUT / "diecheck" / "records").glob("*/record.json"))
+        if not records:
+            self.skipTest(
+                "no die-check record committed yet (issue #91): the first one "
+                "turns this gate on for every die die.json names"
+            )
+        self._assert_die_is_diecheck_clean(LAYOUT)
+
+    def _assert_die_is_diecheck_clean(self, layout: Path) -> None:
+        pointer = layout / "die.json"
+        if not pointer.is_file():
+            self.skipTest("no die recorded on this branch yet")
+        die = json.loads(pointer.read_text())
+        gds_sha = die["gds"]["sha256"]
+        named = die.get("diecheck_record")
+        if not named:
+            self.fail(
+                f"layout/die.json names no die-check record for {gds_sha[:12]}: run "
+                "layout/diecheck/run.sh on the die's GDS and commit its record with "
+                "--is-die, as layout/README.md (Keeping `main` precheck-clean) prescribes"
+            )
+        path = layout / "diecheck" / "records" / named / "record.json"
+        if not path.is_file():
+            self.fail(f"layout/die.json names die-check record {named}, which is not committed")
+        record = json.loads(path.read_text())
+        self.assertEqual(record["status"], "pass", record["status"])
+        self.assertEqual(record["input"]["gds"]["sha256"], gds_sha)
+        self.assertEqual(record["lvs"]["status"], "match")
+        self.assertEqual(record["lvs"]["error_count"], 0)
+        self.assertEqual(record["drc"]["violation_count"], 0)
+        self.assertEqual(record["drc"]["status"], "clean", "a native deck needs its coverage asserted to be clean")
+        self.assertEqual(record["check"]["exit_code"], 0, "klt lvs --check did not replay")
+        opened = record["open_control"]["opened_net_entries"]
+        self.assertTrue(opened, "the negative control did not mismatch on the opened pin")
+
     def _assert_die_is_precheck_clean(self, layout: Path) -> None:
         pointer = layout / "die.json"
         if not pointer.is_file():
@@ -278,6 +325,46 @@ class CommittedLayoutTests(unittest.TestCase):
                 "the pin bump, as layout/README.md (Keeping `main` precheck-clean) "
                 "prescribes"
             )
+
+    def _with_diecheck_record(self, layout: Path, sha: str, status: str = "pass") -> None:
+        """Commit-shaped die-check record beside the standing copy's die."""
+        bundle = layout / "diecheck" / "records" / f"99999999-999999-{status}-{sha[:8]}"
+        bundle.mkdir(parents=True)
+        (bundle / "record.json").write_text(
+            json.dumps(
+                {
+                    "status": status,
+                    "input": {"gds": {"sha256": sha}},
+                    "lvs": {"status": "match", "error_count": 0},
+                    "drc": {"violation_count": 0, "status": "clean"},
+                    "check": {"exit_code": 0},
+                    "open_control": {"opened_net_entries": [{"net": {"reference": "OPEN_X_Y"}}]},
+                }
+            )
+        )
+
+    def test_the_diecheck_gate_bites_once_a_record_exists(self):
+        die_sha = json.loads((LAYOUT / "die.json").read_text())["gds"]["sha256"]
+        with tempfile.TemporaryDirectory() as tmp:
+            layout = self._standing_copy(tmp)
+            with self.assertRaises(AssertionError) as caught:
+                self._assert_die_is_diecheck_clean(layout)
+            self.assertIn("names no die-check record", str(caught.exception))
+            self._with_diecheck_record(layout, self._bumped(die_sha))
+            with self.assertRaises(AssertionError) as caught:
+                self._assert_die_is_diecheck_clean(layout)
+            self.assertIn("names no die-check record", str(caught.exception))
+            self._with_diecheck_record(layout, die_sha, status="fail")
+            named = f"99999999-999999-fail-{die_sha[:8]}"
+            self._rewrite(layout / "die.json", lambda die: die.update(diecheck_record=named))
+            with self.assertRaises(AssertionError):
+                self._assert_die_is_diecheck_clean(layout)
+            self._rewrite(layout / "diecheck" / "records" / named / "record.json", lambda r: r.update(status="pass"))
+            self._assert_die_is_diecheck_clean(layout)
+            self._rewrite(layout / "diecheck" / "records" / named / "record.json", lambda r: r["drc"].update(status="coverage_unknown"))
+            with self.assertRaises(AssertionError) as caught:
+                self._assert_die_is_diecheck_clean(layout)
+            self.assertIn("coverage asserted", str(caught.exception))
 
     def _standing_copy(self, tmp) -> Path:
         """A temp copy of what the die gate reads, its record holding the pin
@@ -493,6 +580,44 @@ PRECHECK_JOB = {
     "run_tag": "RUN_2026-11-26_13-44-39",
     "pass": True,
 }
+DEF_BYTES = b"stub routed.def bytes\n"
+DEF_SHA = hashlib.sha256(DEF_BYTES).hexdigest()
+DECK = {"klt_version": "0.9.2", "klayout_version": "0.30.12", "deck": "gf180mcu", "deck_content_hash": "sha256:" + "c" * 64, "pdk": None}
+DIECHECK_JOB = {
+    "pass": True,
+    "check": {"exit_code": 0, "open_exit_code": 0, "status": "match", "layout_scope": "repo"},
+    "lvs": {
+        "status": "match",
+        "exit_code": 0,
+        "mismatch_count": 0,
+        "error_count": 0,
+        "category_error_counts": {},
+        "counts": {"nets": {"layout": 300, "reference": 300, "matched": 300}, "devices": {"layout": 0, "reference": 0, "matched": 0}, "pins": {"layout": 74, "reference": 74, "matched": 1200}},
+        "abstracted_cells": [{"cell": "cryo_char_ctrl", "instance_count": 1, "pin_count": 114, "resolution_source": "in_cell_labels", "lef_path": None}],
+        "provenance": DECK,
+    },
+    "open_control": {
+        "break": "ctrl.clk",
+        "exit_code": 3,
+        "status": "mismatch",
+        "mismatch_count": 1,
+        "category_error_counts": {"net.merged": 1},
+        "opened_net_entries": [{"category": "net.merged", "severity": "error", "net": {"layout": None, "reference": "OPEN_CTRL_CLK"}}],
+    },
+    "drc": {
+        "status": "clean",
+        "exit_code": 0,
+        "engine": "klayout",
+        "violation_count": 0,
+        "rule_counts": {},
+        "provenance": {**DECK, "deck": "gf180mcu.drc", "pdk": "open_pdks " + "0" * 40},
+    },
+    "input": {"gds": {"name": "die.gds", "sha256": GDS_SHA, "bytes": len(GDS_BYTES)}, "def": {"name": "die.def", "sha256": DEF_SHA, "bytes": len(DEF_BYTES)}},
+    "pins": {"gds_sha256": GDS_SHA, "abstract_cells": ["cryo_char_ctrl"], "unlabelled": ["sealring"], "terminals": 74},
+    "options": {"drc": {"decks": "all", "variant": "gf180mcuD", "workers": 8}, "netlist": {"label_layers": {"well": None}}},
+    "wall_seconds": {"klt lvs": 1800, "klt drc": 2700},
+    "image": {"profile": "heavy", "schema": "eda-batch-image/1"},
+}
 COMMON_EVIDENCE = {
     "console.log",
     "tools.json",
@@ -582,6 +707,7 @@ class ShardRecordTests(unittest.TestCase):
         die: dict | None = None,
         options: tuple = (),
         submit_record: bool = True,
+        stub: dict = {},
     ) -> types.SimpleNamespace:
         spec = spot.STAGES[stage]
         runs = self.home / "runs"
@@ -638,6 +764,27 @@ class ShardRecordTests(unittest.TestCase):
                 "sha256": GDS_SHA,
                 "bytes": len(GDS_BYTES),
             }
+        elif stage == "diecheck":
+            staged["input"] = {
+                "label": "die",
+                "gds": {"name": "die.gds", "sha256": GDS_SHA, "bytes": len(GDS_BYTES)},
+                "def": {"name": "die.def", "sha256": DEF_SHA, "bytes": len(DEF_BYTES)},
+                "break": "ctrl.clk",
+            }
+            summary = DIECHECK_JOB if job is DEFAULT else job
+            if summary is not None:
+                self._json(out / "diecheck.json", summary)
+                self._json(out / "pins.json", {"abstract_cells": ["cryo_char_ctrl"]})
+                # the reports say what the summary says they say, unless a
+                # test hands in reports that disagree (``stub``)
+                reports = {
+                    "lvs": {"status": summary["lvs"]["status"], "mismatch_count": summary["lvs"]["mismatch_count"]},
+                    "lvs-open": {"status": summary["open_control"]["status"]},
+                    "drc": {"status": summary["drc"]["status"], "violation_count": summary["drc"]["violation_count"]},
+                }
+                for name, report in {**reports, **stub}.items():
+                    self._json(out / f"{name}.json", report)
+                (out / "chip_top.spice").write_text(".subckt chip_top\n.ends\n")
         if submit_record:
             self._json(runs / f"{group}.submit.json", staged)
         die_path = self.home / "layout" / "die.json"
@@ -716,6 +863,69 @@ class ShardRecordTests(unittest.TestCase):
 
     def _recovered(self) -> dict:
         return json.loads((self.home / "runs" / "g.submit.json").read_text())
+
+    def test_a_passing_diecheck_record_is_the_golden_one(self):
+        got = self.record("diecheck")
+        self.assertEqual(got.rc, 0)
+        self._assert_golden(got, "diecheck-pass")
+        self.assertEqual(got.record["schema"], records.SCHEMA_DIECHECK)
+        self.assertEqual(got.record["input"]["def"]["sha256"], DEF_SHA)
+        self.assertEqual(got.record["open_control"]["opened_net_entries"][0]["net"]["reference"], "OPEN_CTRL_CLK")
+        paths = {entry["path"] for entry in got.record["evidence"]}
+        self.assertLessEqual(COMMON_EVIDENCE | {"lvs.json", "lvs-open.json", "drc.json", "chip_top.spice", "pins.json", "diecheck.json"}, paths)
+        self.assertEqual(got.klt_calls, [])
+
+    def test_diecheck_exit_code_follows_the_three_verdicts_and_the_replay(self):
+        cases = [
+            ("the compare matched and the deck was clean", {}, 0, "pass"),
+            ("the compare mismatched", {"job": {**DIECHECK_JOB, "pass": False, "lvs": {**DIECHECK_JOB["lvs"], "status": "mismatch", "mismatch_count": 22}, "open_control": {**DIECHECK_JOB["open_control"], "status": "mismatch"}}}, 1, "fail"),
+            ("the deck found a violation", {"job": {**DIECHECK_JOB, "pass": False, "drc": {**DIECHECK_JOB["drc"], "violation_count": 418}}}, 1, "fail"),
+            ("Spot reclaimed the job", {"status": STATUS_RECLAIMED}, 1, "error"),
+            ("no diecheck.json came back", {"job": None}, 1, "error"),
+        ]
+        for what, changes, rc, status in cases:
+            with self.subTest(case=what):
+                self.fresh_home()
+                got = self.record("diecheck", **changes)
+                self.assertEqual(got.rc, rc)
+                self.assertEqual(got.record["status"], status)
+                self.assertEqual(records.check_intact(got.bundles[0]), [])
+
+    def test_diecheck_refuses_a_summary_that_disagrees_with_its_reports(self):
+        got = self.record("diecheck", stub={"lvs": {"status": "mismatch", "mismatch_count": 5}})
+        self.assertEqual(got.bundles, [])
+        self.assertIn("diecheck.json disagrees with the reports beside it", got.err)
+
+    def test_diecheck_refuses_a_job_that_checked_another_gds_or_def(self):
+        other = {**DIECHECK_JOB, "input": {**DIECHECK_JOB["input"], "def": {**DIECHECK_JOB["input"]["def"], "sha256": "e" * 64}}}
+        got = self.record("diecheck", job=other)
+        self.assertEqual(got.bundles, [])
+        self.assertIn("a different DEF than the one staged", got.err)
+
+    def test_is_die_points_die_json_at_the_die_check(self):
+        die = {"gds": {"sha256": GDS_SHA}, "build_record": "b", "precheck_record": "p"}
+        got = self.record("diecheck", die=die, options=("--is-die",))
+        self.assertEqual(got.rc, 0)
+        self.assertEqual(got.die["diecheck_record"], got.record["record_id"])
+        self.assertEqual(got.die["precheck_record"], "p")
+        self.assertIn(f"layout/die.json names die check {got.record['record_id']}", got.said[-1])
+        other = self.record("diecheck", die={"gds": {"sha256": "f" * 64}}, options=("--is-die",), when=SHARD_WHEN + dt.timedelta(seconds=1))
+        self.assertEqual(other.rc, 1)
+        self.assertIn("is not the GDS this record checked", other.err)
+
+    def test_a_new_build_drops_the_die_check_of_the_previous_die(self):
+        same = {"gds": {"name": "chip_top.gds", "sha256": GDS_SHA, "bytes": 1}, "precheck_record": "p", "diecheck_record": "d"}
+        kept = self.record("build", die=same, options=("--as-die",))
+        self.assertEqual((kept.die["precheck_record"], kept.die["diecheck_record"]), ("p", "d"))
+        moved = self.record("build", die={**same, "gds": {**same["gds"], "sha256": "f" * 64}}, options=("--as-die",), when=SHARD_WHEN + dt.timedelta(seconds=1))
+        self.assertIsNone(moved.die["diecheck_record"])
+
+    def test_a_diecheck_group_submitted_elsewhere_recovers_its_inputs(self):
+        got = self.record("diecheck", run=RECOVERED_RUN, status=RECOVERED_STATUS, submit_record=False)
+        self.assertEqual(got.rc, 0)
+        self.assertEqual(self._recovered()["input"]["gds"]["sha256"], GDS_SHA)
+        self.assertEqual(self._recovered()["input"]["break"], "ctrl.clk")
+        self.assertTrue(got.record["record_id"].endswith("-die"))
 
     def test_a_group_submitted_elsewhere_is_recorded_from_its_own_shard(self):
         """No ``<group>.submit.json`` on this host (issue #92): ``record``

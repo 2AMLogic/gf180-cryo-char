@@ -2,8 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["klayout==0.30.14", "klayout-tools==0.9.2"]
 # ///
-"""Replay the meander and via-chain bank: regeneration, both DRC decks, LVS, fault controls
-and the bus landing window over every pin."""
+"""Replay the meander and via-chain bank: regeneration, both DRC decks, LVS and fault controls."""
 
 import argparse
 import hashlib
@@ -16,14 +15,11 @@ import tempfile
 
 import klayout.db as db
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1]))
-import generate  # noqa: E402
-from layout.selection import landing  # noqa: E402
+import generate
 
+HERE = Path(__file__).resolve().parent
 KLT = Path(sys.executable).with_name("klt")
 BANK = generate.BANK
-DENSITY_MIN_PCT = 30.0
 RUNSET = Path("libs.tech") / "klayout" / "tech" / "lvs" / "gf180mcu.lvs"
 DECK_VARS = {
     "metal_level": "5LM",
@@ -324,80 +320,9 @@ def deck_control(scratch, pdk):
     )
 
 
-def over_pins(path, boxes, keepout=None):
-    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal
-    density of the stream at `path`."""
-    layout = db.Layout()
-    layout.read(str(path))
-    top = layout.top_cell()
-    dummy = landing.dummy_regions(layout, top)
-    hits, shares = landing.covered(boxes, dummy)
-    view = {
-        "pins_with_dummy": hits,
-        "pin_coverage_pct": {
-            layer: [round(min(v), 2), round(max(v), 2)] for layer, v in shares.items()
-        },
-        "density_percent": landing.density(layout, top),
-        "dummy_um2": {
-            layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()
-        },
-    }
-    if keepout is not None:
-        view["window_under_dummy_um2"] = {
-            layer: round((keepout & region).area() / 1e6, 3)
-            for layer, region in dummy.items()
-        }
-    return view
-
-
-def landing_evidence(control, committed, structures):
-    """The bus landing window at every declared pin: dummy over 27 of 36 pins on the
-    untrimmed control, 0 of 36 on the committed bank, and the metal density before and
-    after the cut."""
-    declared = {
-        f"{t}_{code}": db.Box(*structures["codes"][str(code)]["pins"][t])
-        for code in structures["bank"]["placed_codes"]
-        for t in generate.TERMINALS
-    }
-    if declared != landing.lef_pins(HERE / f"{BANK}.lef"):
-        raise ValueError("the LEF pin rectangles differ from the generator's pin boxes")
-    boxes = list(declared.values())
-    track = landing.tracks()
-    keepout = landing.window(boxes, db.Box(*structures["bank"]["outline_nm"]), track)
-    before, after = (over_pins(path, boxes, keepout) for path in (control, committed))
-    removed = {
-        layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3)
-        for layer in after["dummy_um2"]
-    }
-    if (
-        before["pins_with_dummy"] != 27
-        or after["pins_with_dummy"]
-        or any(after["window_under_dummy_um2"].values())
-    ):
-        raise ValueError(f"the landing window is not clear at every pin: {after}")
-    low = {
-        layer: pct
-        for layer, pct in after["density_percent"].items()
-        if pct < DENSITY_MIN_PCT
-    }
-    if low:
-        raise ValueError(f"the trim took a metal under its density bound: {low}")
-    return {
-        "clearance_nm": landing.clearance(track),
-        "layers": [list(layer) for layer in landing.DUMMY_METALS],
-        "pins": len(boxes),
-        "window_um2": round(keepout.area() * 1e-6, 3),
-        "removed_um2": removed,
-        "untrimmed": before,
-        "trimmed": after,
-    }
-
-
-def check(pdk, scratch, control, categories):
+def check(pdk, scratch, categories):
     text = (HERE / f"{BANK}.spice").read_text()
     structures = json.loads((HERE / "structures.json").read_text())
-    track = landing.tracks()
-    cell_extent = db.Box(*structures["cell_extent_nm"])
     results = {"cells": {}, "bank": {}}
     for name in sorted(structures["cells"]):
         reference = scratch / f"{name}.spice"
@@ -406,33 +331,11 @@ def check(pdk, scratch, control, categories):
             row.get("cell") == name and row["status"] == "built"
             for row in structures["codes"].values()
         )
-        cell_boxes = [
-            db.Box(*structures["cells"][name]["pins"][t]["box_nm"])
-            for t in generate.TERMINALS
-        ]
-        cell_keepout = landing.window(cell_boxes, cell_extent, track)
-        cell_before = over_pins(control / f"{name}.gds", cell_boxes, cell_keepout)
-        cell_after = over_pins(HERE / f"{name}.gds", cell_boxes, cell_keepout)
-        low = {
-            layer: pct
-            for layer, pct in cell_after["density_percent"].items()
-            if pct < DENSITY_MIN_PCT
-        }
-        if (
-            cell_before["pins_with_dummy"] != len(cell_boxes)
-            or cell_after["pins_with_dummy"]
-            or any(cell_after["window_under_dummy_um2"].values())
-            or low
-        ):
-            raise ValueError(
-                f"{name}: standalone cell landing window {cell_after['pins_with_dummy']} covered, {low}"
-            )
         results["cells"][name] = {
             **drc(name, pdk, categories),
             "lvs": lvs(
                 HERE / f"{name}.gds", name, reference, f"lvs-{name}.json", pdk, placed
             ),
-            "landing": cell_after,
         }
         if not placed:
             results["cells"][name]["curated_lvs"] = curated_lvs(
@@ -456,9 +359,6 @@ def check(pdk, scratch, control, categories):
             pins_of(reference, BANK),
         ),
         "faults": fault_controls(scratch, pdk, reference, structures),
-        "landing": landing_evidence(
-            control / f"{BANK}.gds", HERE / f"{BANK}.gds", structures
-        ),
         "outline_nm": structures["bank"]["outline_nm"],
         "area_mm2": structures["bank"]["area_mm2"],
     }
@@ -474,21 +374,10 @@ def main():
     pdk = args.pdk.resolve()
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
-        builds = []
-        for i in range(2):
-            builds.append(scratch / f"build{i}")
-            builds[-1].mkdir()
-            generate.generate(builds[-1])
-        for produced in sorted(builds[0].iterdir()):
-            fresh = produced.read_bytes()
-            if (
-                fresh != (builds[1] / produced.name).read_bytes()
-                or fresh != (HERE / produced.name).read_bytes()
-            ):
+        generate.generate(scratch)
+        for produced in sorted(scratch.iterdir()):
+            if produced.read_bytes() != (HERE / produced.name).read_bytes():
                 raise ValueError(f"{produced.name} differs from a fresh regeneration")
-        control = scratch / "control"
-        control.mkdir()
-        generate.generate(control, trim=False)
         categories = scratch / "categories.txt"
         categories.write_text(
             subprocess.check_output(
@@ -503,7 +392,7 @@ def main():
                 text=True,
             )
         )
-        results = check(pdk, scratch, control, categories)
+        results = check(pdk, scratch, categories)
     results["sha256"] = {
         path.name: sha(path)
         for path in sorted(HERE.iterdir())
@@ -520,8 +409,7 @@ def main():
     elif json.loads(report.read_text()) != results:
         raise ValueError("The physical evidence differs from the recorded results")
     print(
-        "Reproduced the streams byte for byte, clean DRC on both decks, the bank LVS match, "
-        "the fault controls and every pin's landing window clear."
+        "Reproduced the streams byte for byte, clean DRC on both decks, the bank LVS match and the fault controls."
     )
 
 

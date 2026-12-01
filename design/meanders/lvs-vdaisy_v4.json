@@ -1,8 +1,8 @@
 {
   "schema_version": 3,
   "engine": "klayout-runset",
-  "layout": "/home/ubuntu/GitHub/gf180-cryo-char/.loom/worktrees/issue-113/design/meanders/vdaisy_v4.gds",
-  "reference": "/tmp/loom-nt/a99f01982683437b/tmp_qbiedhl/vdaisy_v4.spice",
+  "layout": "/home/ubuntu/GitHub/gf180-cryo-char/.loom/worktrees/issue-88/design/meanders/vdaisy_v4.gds",
+  "reference": "/tmp/loom-nt/ca4b41c8f8204c14/tmpnn724_ok/vdaisy_v4.spice",
   "top": "vdaisy_v4",
   "reference_top": "vdaisy_v4",
   "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
@@ -544,7 +544,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "/usr/bin/klayout",
     "netgen_binary": null,
-    "layout_sha256": "36b9f9e1a685a06d983616e15330ec822d6ad1f79f264829dd2b9b24ddd3dc35",
+    "layout_sha256": "6a9461c6d2fe9799306fd1b205e5bf0110571c3a004ee0b42eb5bcb7070ffddc",
     "reference_sha256": "f08d94d848dd6b7e165a1b315eb3f17169de8c0de2be211e2cbb2f5569eff76e",
     "extracted_netlist": null
   },
@@ -560,7 +560,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:36b9f9e1a685a06d983616e15330ec822d6ad1f79f264829dd2b9b24ddd3dc35",
+      "content_hash": "sha256:6a9461c6d2fe9799306fd1b205e5bf0110571c3a004ee0b42eb5bcb7070ffddc",
       "role": "layout"
     },
     "runset": {
@@ -3523,10 +3523,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$277' has no counterpart",
+      "description": "layout net '$276' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$277",
+        "layout": "$276",
         "reference": null
       },
       "device": null,
@@ -3542,10 +3542,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$479' has no counterpart",
+      "description": "layout net '$288' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$479",
+        "layout": "$288",
         "reference": null
       },
       "device": null,
@@ -3561,10 +3561,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$480' has no counterpart",
+      "description": "layout net '$534' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$480",
+        "layout": "$534",
         "reference": null
       },
       "device": null,
@@ -3580,10 +3580,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$481' has no counterpart",
+      "description": "layout net '$535' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$481",
+        "layout": "$535",
         "reference": null
       },
       "device": null,
@@ -3599,10 +3599,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$482' has no counterpart",
+      "description": "layout net '$536' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$482",
+        "layout": "$536",
         "reference": null
       },
       "device": null,
@@ -3618,10 +3618,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$483' has no counterpart",
+      "description": "layout net '$537' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$483",
+        "layout": "$537",
         "reference": null
       },
       "device": null,
@@ -3637,10 +3637,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$484' has no counterpart",
+      "description": "layout net '$538' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$484",
+        "layout": "$538",
         "reference": null
       },
       "device": null,
@@ -3656,86 +3656,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$487' has no counterpart",
+      "description": "layout net '$541' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$487",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$488' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$488",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$489' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$489",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$490' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$490",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$491' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$491",
+        "layout": "$541",
         "reference": null
       },
       "device": null,
@@ -3827,10 +3751,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$546' has no counterpart",
+      "description": "layout net '$596' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$546",
+        "layout": "$596",
         "reference": null
       },
       "device": null,
@@ -3846,10 +3770,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$547' has no counterpart",
+      "description": "layout net '$597' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$547",
+        "layout": "$597",
         "reference": null
       },
       "device": null,
@@ -3865,10 +3789,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$551' has no counterpart",
+      "description": "layout net '$598' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$551",
+        "layout": "$598",
         "reference": null
       },
       "device": null,
@@ -3884,10 +3808,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$552' has no counterpart",
+      "description": "layout net '$599' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$552",
+        "layout": "$599",
         "reference": null
       },
       "device": null,
@@ -3903,10 +3827,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$553' has no counterpart",
+      "description": "layout net '$600' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$553",
+        "layout": "$600",
         "reference": null
       },
       "device": null,
@@ -3922,10 +3846,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$554' has no counterpart",
+      "description": "layout net '$601' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$554",
+        "layout": "$601",
         "reference": null
       },
       "device": null,
@@ -3941,10 +3865,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$555' has no counterpart",
+      "description": "layout net '$605' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$555",
+        "layout": "$605",
         "reference": null
       },
       "device": null,
@@ -3960,10 +3884,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$556' has no counterpart",
+      "description": "layout net '$606' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$556",
+        "layout": "$606",
         "reference": null
       },
       "device": null,
@@ -3979,10 +3903,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$557' has no counterpart",
+      "description": "layout net '$607' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$557",
+        "layout": "$607",
         "reference": null
       },
       "device": null,
@@ -3998,10 +3922,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$617' has no counterpart",
+      "description": "layout net '$608' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$617",
+        "layout": "$608",
         "reference": null
       },
       "device": null,
@@ -4017,10 +3941,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$618' has no counterpart",
+      "description": "layout net '$609' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$618",
+        "layout": "$609",
         "reference": null
       },
       "device": null,
@@ -4036,10 +3960,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$619' has no counterpart",
+      "description": "layout net '$610' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$619",
+        "layout": "$610",
         "reference": null
       },
       "device": null,
@@ -4055,10 +3979,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$620' has no counterpart",
+      "description": "layout net '$611' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$620",
+        "layout": "$611",
         "reference": null
       },
       "device": null,
@@ -4074,10 +3998,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$623' has no counterpart",
+      "description": "layout net '$671' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$623",
+        "layout": "$671",
         "reference": null
       },
       "device": null,
@@ -4093,10 +4017,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$624' has no counterpart",
+      "description": "layout net '$672' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$624",
+        "layout": "$672",
         "reference": null
       },
       "device": null,
@@ -4112,10 +4036,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$625' has no counterpart",
+      "description": "layout net '$673' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$625",
+        "layout": "$673",
         "reference": null
       },
       "device": null,
@@ -4131,10 +4055,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$703' has no counterpart",
+      "description": "layout net '$674' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$703",
+        "layout": "$674",
         "reference": null
       },
       "device": null,
@@ -4150,10 +4074,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$704' has no counterpart",
+      "description": "layout net '$677' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$704",
+        "layout": "$677",
         "reference": null
       },
       "device": null,
@@ -4169,10 +4093,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$705' has no counterpart",
+      "description": "layout net '$678' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$705",
+        "layout": "$678",
         "reference": null
       },
       "device": null,
@@ -4188,10 +4112,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$706' has no counterpart",
+      "description": "layout net '$756' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$706",
+        "layout": "$756",
         "reference": null
       },
       "device": null,
@@ -4207,10 +4131,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$707' has no counterpart",
+      "description": "layout net '$757' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$707",
+        "layout": "$757",
         "reference": null
       },
       "device": null,
@@ -4226,124 +4150,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$708' has no counterpart",
+      "description": "layout net '$758' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$708",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$712' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$712",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$713' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$713",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$714' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$714",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$715' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$715",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$716' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$716",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$717' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$717",
+        "layout": "$758",
         "reference": null
       },
       "device": null,
@@ -4416,10 +4226,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$762' has no counterpart",
+      "description": "layout net '$765' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$762",
+        "layout": "$765",
         "reference": null
       },
       "device": null,
@@ -4435,10 +4245,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$763' has no counterpart",
+      "description": "layout net '$766' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$763",
+        "layout": "$766",
         "reference": null
       },
       "device": null,
@@ -4454,10 +4264,29 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$764' has no counterpart",
+      "description": "layout net '$767' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$764",
+        "layout": "$767",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$768' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$768",
         "reference": null
       },
       "device": null,
@@ -4511,10 +4340,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$771' has no counterpart",
+      "description": "layout net '$812' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$771",
+        "layout": "$812",
         "reference": null
       },
       "device": null,
@@ -4530,10 +4359,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$772' has no counterpart",
+      "description": "layout net '$813' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$772",
+        "layout": "$813",
         "reference": null
       },
       "device": null,
@@ -4549,10 +4378,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$773' has no counterpart",
+      "description": "layout net '$814' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$773",
+        "layout": "$814",
         "reference": null
       },
       "device": null,
@@ -4568,10 +4397,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$774' has no counterpart",
+      "description": "layout net '$815' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$774",
+        "layout": "$815",
         "reference": null
       },
       "device": null,
@@ -4587,10 +4416,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$775' has no counterpart",
+      "description": "layout net '$816' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$775",
+        "layout": "$816",
         "reference": null
       },
       "device": null,
@@ -4610,63 +4439,6 @@
       "side": "layout",
       "net": {
         "layout": "$817",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$818' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$818",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$819' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$819",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$820' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$820",
         "reference": null
       },
       "device": null,
@@ -4739,10 +4511,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$886' has no counterpart",
+      "description": "layout net '$825' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$886",
+        "layout": "$825",
         "reference": null
       },
       "device": null,
@@ -4758,10 +4530,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$887' has no counterpart",
+      "description": "layout net '$826' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$887",
+        "layout": "$826",
         "reference": null
       },
       "device": null,
@@ -4777,10 +4549,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$888' has no counterpart",
+      "description": "layout net '$827' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$888",
+        "layout": "$827",
         "reference": null
       },
       "device": null,
@@ -4796,10 +4568,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$889' has no counterpart",
+      "description": "layout net '$828' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$889",
+        "layout": "$828",
         "reference": null
       },
       "device": null,
@@ -4815,10 +4587,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$890' has no counterpart",
+      "description": "layout net '$829' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$890",
+        "layout": "$829",
         "reference": null
       },
       "device": null,
@@ -4834,10 +4606,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$891' has no counterpart",
+      "description": "layout net '$871' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$891",
+        "layout": "$871",
         "reference": null
       },
       "device": null,
@@ -4853,10 +4625,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$895' has no counterpart",
+      "description": "layout net '$872' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$895",
+        "layout": "$872",
         "reference": null
       },
       "device": null,
@@ -4872,10 +4644,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$896' has no counterpart",
+      "description": "layout net '$873' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$896",
+        "layout": "$873",
         "reference": null
       },
       "device": null,
@@ -4891,10 +4663,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$897' has no counterpart",
+      "description": "layout net '$874' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$897",
+        "layout": "$874",
         "reference": null
       },
       "device": null,
@@ -4910,10 +4682,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$898' has no counterpart",
+      "description": "layout net '$876' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$898",
+        "layout": "$876",
         "reference": null
       },
       "device": null,
@@ -4929,10 +4701,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$899' has no counterpart",
+      "description": "layout net '$877' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$899",
+        "layout": "$877",
         "reference": null
       },
       "device": null,
@@ -4948,10 +4720,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$900' has no counterpart",
+      "description": "layout net '$939' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$900",
+        "layout": "$939",
         "reference": null
       },
       "device": null,
@@ -4967,10 +4739,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$901' has no counterpart",
+      "description": "layout net '$940' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$901",
+        "layout": "$940",
         "reference": null
       },
       "device": null,
@@ -4986,10 +4758,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$945' has no counterpart",
+      "description": "layout net '$941' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$945",
+        "layout": "$941",
         "reference": null
       },
       "device": null,
@@ -5005,10 +4777,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$946' has no counterpart",
+      "description": "layout net '$942' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$946",
+        "layout": "$942",
         "reference": null
       },
       "device": null,
@@ -5024,10 +4796,29 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$947' has no counterpart",
+      "description": "layout net '$943' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$947",
+        "layout": "$943",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$944' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$944",
         "reference": null
       },
       "device": null,
@@ -5100,6 +4891,82 @@
     {
       "category": "net.unmatched",
       "severity": "error",
+      "description": "layout net '$951' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$951",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$952' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$952",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$953' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$953",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$954' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$954",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
       "description": "layout net '$955' has no counterpart",
       "side": "layout",
       "net": {
@@ -5119,10 +4986,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$956' has no counterpart",
+      "description": "layout net '$999' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$956",
+        "layout": "$999",
         "reference": null
       },
       "device": null,
@@ -5138,10 +5005,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$957' has no counterpart",
+      "description": "layout net '$1000' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$957",
+        "layout": "$1000",
         "reference": null
       },
       "device": null,
@@ -5157,10 +5024,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$958' has no counterpart",
+      "description": "layout net '$1001' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$958",
+        "layout": "$1001",
         "reference": null
       },
       "device": null,
@@ -5176,10 +5043,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$959' has no counterpart",
+      "description": "layout net '$1002' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$959",
+        "layout": "$1002",
         "reference": null
       },
       "device": null,
@@ -5195,10 +5062,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$960' has no counterpart",
+      "description": "layout net '$1003' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$960",
+        "layout": "$1003",
         "reference": null
       },
       "device": null,
@@ -5214,10 +5081,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1046' has no counterpart",
+      "description": "layout net '$1004' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1046",
+        "layout": "$1004",
         "reference": null
       },
       "device": null,
@@ -5233,10 +5100,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1047' has no counterpart",
+      "description": "layout net '$1009' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1047",
+        "layout": "$1009",
         "reference": null
       },
       "device": null,
@@ -5252,10 +5119,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1048' has no counterpart",
+      "description": "layout net '$1010' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1048",
+        "layout": "$1010",
         "reference": null
       },
       "device": null,
@@ -5271,10 +5138,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1049' has no counterpart",
+      "description": "layout net '$1011' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1049",
+        "layout": "$1011",
         "reference": null
       },
       "device": null,
@@ -5290,10 +5157,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1050' has no counterpart",
+      "description": "layout net '$1012' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1050",
+        "layout": "$1012",
         "reference": null
       },
       "device": null,
@@ -5309,10 +5176,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1051' has no counterpart",
+      "description": "layout net '$1013' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1051",
+        "layout": "$1013",
         "reference": null
       },
       "device": null,
@@ -5328,10 +5195,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1052' has no counterpart",
+      "description": "layout net '$1014' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1052",
+        "layout": "$1014",
         "reference": null
       },
       "device": null,
@@ -5347,10 +5214,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1056' has no counterpart",
+      "description": "layout net '$1100' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1056",
+        "layout": "$1100",
         "reference": null
       },
       "device": null,
@@ -5366,10 +5233,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1057' has no counterpart",
+      "description": "layout net '$1101' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1057",
+        "layout": "$1101",
         "reference": null
       },
       "device": null,
@@ -5385,67 +5252,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1058' has no counterpart",
+      "description": "layout net '$1102' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1058",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$1059' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$1059",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$1060' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$1060",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$1061' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$1061",
+        "layout": "$1102",
         "reference": null
       },
       "device": null,
@@ -5537,10 +5347,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1107' has no counterpart",
+      "description": "layout net '$1110' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1107",
+        "layout": "$1110",
         "reference": null
       },
       "device": null,
@@ -5556,10 +5366,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1108' has no counterpart",
+      "description": "layout net '$1111' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1108",
+        "layout": "$1111",
         "reference": null
       },
       "device": null,
@@ -5575,10 +5385,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1109' has no counterpart",
+      "description": "layout net '$1112' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1109",
+        "layout": "$1112",
         "reference": null
       },
       "device": null,
@@ -5651,10 +5461,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1116' has no counterpart",
+      "description": "layout net '$1157' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1116",
+        "layout": "$1157",
         "reference": null
       },
       "device": null,
@@ -5670,10 +5480,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1117' has no counterpart",
+      "description": "layout net '$1158' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1117",
+        "layout": "$1158",
         "reference": null
       },
       "device": null,
@@ -5689,10 +5499,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1118' has no counterpart",
+      "description": "layout net '$1159' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1118",
+        "layout": "$1159",
         "reference": null
       },
       "device": null,
@@ -5746,10 +5556,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1164' has no counterpart",
+      "description": "layout net '$1162' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1164",
+        "layout": "$1162",
         "reference": null
       },
       "device": null,
@@ -5765,29 +5575,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1165' has no counterpart",
+      "description": "layout net '$1163' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1165",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "vdaisy_v4",
-        "reference": "VDAISY_V4"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$1166' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$1166",
+        "layout": "$1163",
         "reference": null
       },
       "device": null,
@@ -5822,10 +5613,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1238' has no counterpart",
+      "description": "layout net '$1168' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1238",
+        "layout": "$1168",
         "reference": null
       },
       "device": null,
@@ -5841,10 +5632,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1240' has no counterpart",
+      "description": "layout net '$1169' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1240",
+        "layout": "$1169",
         "reference": null
       },
       "device": null,
@@ -5860,10 +5651,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1241' has no counterpart",
+      "description": "layout net '$1170' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1241",
+        "layout": "$1170",
         "reference": null
       },
       "device": null,
@@ -5879,10 +5670,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1252' has no counterpart",
+      "description": "layout net '$1171' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1252",
+        "layout": "$1171",
         "reference": null
       },
       "device": null,
@@ -5898,10 +5689,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1253' has no counterpart",
+      "description": "layout net '$1172' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$1253",
+        "layout": "$1172",
         "reference": null
       },
       "device": null,
@@ -5917,10 +5708,219 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "nets '$276' / 'V0' were paired but their connectivity differs",
+      "description": "layout net '$1173' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1173",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1216' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1216",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1217' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1217",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1220' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1220",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1221' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1221",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1222' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1222",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1297' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1297",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1299' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1299",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1300' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1300",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1311' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1311",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1312' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1312",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "nets '$289' / 'V0' were paired but their connectivity differs",
       "side": "both",
       "net": {
-        "layout": "$276",
+        "layout": "$289",
         "reference": "V0"
       },
       "device": null,

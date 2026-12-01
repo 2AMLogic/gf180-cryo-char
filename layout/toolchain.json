@@ -105,10 +105,21 @@
     "~178 MB, past git's hard limit, and this repo uses no LFS. The bytes go",
     "to the fleet artifact store (`klt artifact put`); git keeps",
     "layout/artifacts.json, which names each by sha256, and layout/die.json,",
-    "which names the die main currently holds."
+    "which names the die main currently holds.",
+    "",
+    "--- #91 (2026-12-01): die-level LVS. klt_required_commands grows by",
+    "lvs, the one command layout/jobs/diecheck.sh adds to the precheck's",
+    "bootstrap: the reference netlist is generated in the job (layout/",
+    "netlist.py) and compared with the curated gf180mcu extraction deck,",
+    "so the compare needs no PDK; the DRC of the same job runs the PDK's",
+    "own deck that the precheck's Ciel delivery brings at the open_pdks",
+    "commit above. The klt pin does not move: 046ba74 is still v0.9.2",
+    "(signoff/klt-pin.txt), and `uvx --from klayout-tools==0.9.2 klt lvs",
+    "--help` lists --check, --rerun, --deck-file and --format json.",
+    "klt extract is not required: klt lvs extracts inline."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@046ba74652fc096bd97071fc3237f7159dd40183",
-  "klt_required_commands": ["drc", "stats", "cells", "diff", "artifact"],
+  "klt_required_commands": ["drc", "lvs", "stats", "cells", "diff", "artifact"],
   "klt_last_verified_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
   "klayout_package_min": "0.30",
   "die": {

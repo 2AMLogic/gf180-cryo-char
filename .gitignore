@@ -105,6 +105,9 @@ flow/out/
 # layout/: Spot-job scratch (staged tarballs, collected outputs, upstream
 # checkouts) never enters git; the GDS itself lives in the artifact store.
 layout/_work/
+# a staged input (the 178 MB die, its DEF) is never committed
+layout/diecheck/in/
+layout/diecheck/out/
 # layout/: raw job logs beside a record are committed evidence (append-only),
 # so they escape the *.log rule the same way sim/ corners do.
 !layout/*/records/**/*.log

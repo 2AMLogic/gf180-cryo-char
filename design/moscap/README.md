@@ -66,26 +66,10 @@ left edge and the twelve overlap cells in a right column with their pins on the 
 edge, 4 µm apart, inside a 306.24 × 351.24 µm outline (layer 63/0) that measures
 **107,564 µm²**. Every terminal leaves its cell as a via2 and a Metal3 pad and runs as a
 0.4 µm Metal3 stub to a landing at the bank edge; no stub crosses another cell. The
-34 bank pins follow the [selection readout](../../spec/selection-readout.md) and the
-[selection bus interface](../../layout/selection/README.md): pair 1 is every `*_g`,
-pair 2 every `*_sd`, pair 3 the four p-channel `*_b` (422, 439–441). The twelve
-p-substrate landings are never on a bus: the bank exposes them once as `sub`
-(see [Body and substrate](#body-and-substrate)), which the interface ties to VSS. The
-stream carries the pinned density fill so the full deck is clean; drop the
-`moscap_bank__density_fill` cell before die-level fill. [Placements and landings](geometry.json)
-
-[moscap_bank.socket.json](moscap_bank.socket.json) is the bank's `klt.socket/1`
-descriptor for the die integrator: the 34 landings under their contract names
-(`F1_417` … `F3_441` from the interface's `naming.dut_pin`, and `VSS` for `sub`) on
-Metal3 with their labels on 42/10, at the positions `geometry.json` records. The
-stream keeps its `s<code>_<role>` and `sub` labels — relabelling the pads would
-re-record every DRC and LVS run below — so only the socket translates. That is why
-`klt socket-check` reports the committed socket's 34 pins `missing` against the
-committed stream; the same descriptor under the stream's own labels passes every
-check (measured, KLT 0.9.3.dev), and `verification/test_bus_interface.py` checks the
-socket's names against the contract and its positions against `geometry.json`.
-The bank is the one family whose pins land on Metal3, the interface's trunk layer,
-one layer above its Metal2 pin layer. [Upstream gap](https://github.com/2AMLogic/klayout-tools/issues/8370)
+34 bank pins follow the [selection readout](../../spec/selection-readout.md): pair 1 is
+every `*_g`, pair 2 is every `*_sd` and `*_sdb`, pair 3 is every `*_b`. The stream carries
+the pinned density fill so the full deck is clean; drop the `moscap_bank__density_fill`
+cell before die-level fill. [Placements and landings](geometry.json)
 
 ## Body and substrate
 
@@ -96,9 +80,7 @@ nine NMOS overlap bodies and the strapped S/D/B of 417, 421 and 423. The bank th
 labels that node once as `sub` and lists the twelve code-named landings on it in
 `geometry.json`. The four p-channel cells keep separate N-well bodies (`s422_b`,
 `s439_b`, `s440_b`, `s441_b`). The selection network must not treat two `sub` landings
-as isolated terminals: the [bus interface](../../layout/selection/README.md) ties the
-node to VSS (`vss_roles` on its n-channel classes), so a built n-channel code carries
-bus pins for its `*_g` and, for an overlap cell, its `*_sd` only.
+as isolated terminals.
 
 ## Physical verification
 
@@ -161,7 +143,6 @@ uv run --script verify.py --pdk "$PDK_ROOT/gf180mcuD" --fill-script /path/to/fil
 
 The generator checks the SHA-256 of the shared GF180 fill script before using it and
 downloads it when `--fill-script` is omitted. `verify.py` regenerates every output into
-a scratch directory and compares the six recorded files and the socket descriptor byte
-for byte before running LVS, both DRC decks, the bare-PCell control and the negative
-controls; without `--record` it then
+a scratch directory and compares the six files byte for byte before running LVS, both
+DRC decks, the bare-PCell control and the negative controls; without `--record` it then
 compares the results with `verification.json`. [Pinned fill generator](https://github.com/2AMLogic/gf180-efuse-otp/blob/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py)

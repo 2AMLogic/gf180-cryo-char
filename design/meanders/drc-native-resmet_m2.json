@@ -3886,7 +3886,7 @@
       }
     },
     "input": {
-      "content_hash": "sha256:ba403f1dc33ae7314b9ed4faf5f4d921a3e11bbf18a156cecdf1ec7d8a3038d1",
+      "content_hash": "sha256:d42f19f8e9f0db4921b0488b37792e9a16998176fd27936e17b361746ab37788",
       "role": "layout"
     },
     "klayout_version_mismatch": true

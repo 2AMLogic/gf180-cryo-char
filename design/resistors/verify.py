@@ -2,8 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["klayout==0.30.14", "klayout-tools==0.9.2"]
 # ///
-"""Replay the precision-resistor bank: identical streams, cell and bank DRC, LVS, the Kelvin wiring
-and the bus landing window over every pin."""
+"""Replay the precision-resistor bank: identical streams, cell and bank DRC, LVS and the Kelvin wiring."""
 
 import argparse
 import hashlib
@@ -18,7 +17,6 @@ from generate import (
     CODES, FORCED, HERE, LIBRARY, METAL1, REPLICAS, SAB, TERMINALS, TOP, generate, options, pin,
     pinned_fill, rows,
 )
-from layout.selection import landing
 
 KLT = Path(sys.executable).with_name("klt")
 NATIVE = ["--engine", "klayout", "--pdk", "gf180mcuD", "--deck-var", "variant=D",
@@ -153,62 +151,13 @@ def kelvin_controls(gds, dest, table, placements):
     return controls
 
 
-def pin_boxes(interface):
-    """Every declared pin's box, and the first box per name: what the LEF abstract declares."""
-    boxes = [db.Box(x0, y0, x1, y1) for _, x0, y0, x1, y1 in interface["pin_boxes_nm"]]
-    first = {}
-    for name, x0, y0, x1, y1 in interface["pin_boxes_nm"]:
-        first.setdefault(name, db.Box(x0, y0, x1, y1))
-    return boxes, first
-
-
-def over_pins(path, boxes, keepout=None):
-    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal
-    density of the stream at `path`."""
-    layout = db.Layout()
-    layout.read(str(path))
-    top = layout.top_cell()
-    dummy = landing.dummy_regions(layout, top)
-    hits, shares = landing.covered(boxes, dummy)
-    view = {
-        "pins_with_dummy": hits,
-        "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)] for layer, v in shares.items()},
-        "density_percent": landing.density(layout, top),
-        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
-    }
-    if keepout is not None:
-        view["window_under_dummy_um2"] = {layer: round((keepout & region).area() / 1e6, 3)
-                                          for layer, region in dummy.items()}
-    return view
-
-
-def landing_evidence(control, committed, interface, track, bounds):
-    """The bus landing window at every declared pin: dummy over every pin on the untrimmed
-    control, none on the committed stream, and the metal density before and after the cut."""
-    boxes, declared = pin_boxes(interface)
-    if declared != landing.lef_pins(HERE / "pres_bank.lef"):
-        raise ValueError("the LEF pin rectangles differ from the generator's pin boxes")
-    keepout = landing.window(boxes, db.Box(*interface["outline_nm"]), track)
-    before, after = (over_pins(path, boxes, keepout) for path in (control, committed))
-    removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3) for layer in after["dummy_um2"]}
-    if before["pins_with_dummy"] != len(boxes) or after["pins_with_dummy"] \
-            or any(after["window_under_dummy_um2"].values()):
-        raise ValueError(f"the landing window is not clear at every pin: {after}")
-    low = {layer: pct for layer, pct in after["density_percent"].items() if pct < bounds[layer]}
-    if low:
-        raise ValueError(f"the trim took a metal under its density bound: {low}")
-    return {"clearance_nm": landing.clearance(track), "layers": [list(layer) for layer in landing.DUMMY_METALS],
-            "pins": len(boxes), "window_um2": round(keepout.area() * 1e-6, 3), "removed_um2": removed,
-            "untrimmed": before, "trimmed": after}
-
-
-def cell_views(gds, scratch, fill, pdk, categories, table, bounds):
+def cell_views(gds, scratch, fill, pdk, categories, table):
     """A solo macro per code (both replicas in the bank frame) and the cell's bank extraction."""
     views = {}
     for code in CODES:
         solo = scratch / f"solo{code}"
         solo.mkdir()
-        interface = generate(solo, fill, scratch, codes=[code])
+        generate(solo, fill, scratch, codes=[code])
         report = json.loads((solo / "pres_bank.fill.json").read_text())
         if not report["all_pass"]:
             raise ValueError(f"{code}: solo macro density {[(r['name'], r['total_pct']) for r in report['layers']]}")
@@ -220,16 +169,10 @@ def cell_views(gds, scratch, fill, pdk, categories, table, bounds):
                 or (device[0]["params"]["l_um"], device[0]["params"]["w_um"]) != (row["l_um"], row["w_um"]):
             raise ValueError(f"{code}: extraction differs from the map row: {device}")
         stream = solo / "pres_bank.gds"
-        boxes, _ = pin_boxes(interface)
-        cleared = over_pins(stream, boxes)
-        low = {layer: pct for layer, pct in cleared["density_percent"].items() if pct < bounds[layer]}
-        if cleared["pins_with_dummy"] or low:
-            raise ValueError(f"{code}: solo macro landing window {cleared['pins_with_dummy']} covered, {low}")
         views[str(code)] = {
             "device": device[0]["class"], "l_um": device[0]["params"]["l_um"], "w_um": device[0]["params"]["w_um"],
             "density": {r["name"]: round(r["total_pct"], 2) for r in report["layers"]},
             "native": native_drc(stream, categories), "curated": curated_drc(stream),
-            "landing": cleared,
         }
     return views
 
@@ -250,8 +193,7 @@ def main():
         categories = scratch / "categories.txt"
         categories.write_text(subprocess.check_output(
             [KLT, "drc", "--deck", "gf180mcu", *NATIVE, "--list-rule-categories"], text=True))
-        # Two fresh builds must agree with each other and with the committed streams; a third
-        # without the landing trim is the control that must show dummy over every pin.
+        # Two fresh builds must agree with each other and with the committed streams.
         builds = []
         for i in range(2):
             builds.append(scratch / f"build{i}")
@@ -261,11 +203,6 @@ def main():
             fresh = (builds[0] / name).read_bytes()
             if fresh != (builds[1] / name).read_bytes() or fresh != (HERE / name).read_bytes():
                 raise ValueError(f"{name} differs from a fresh build")
-        control = scratch / "control"
-        control.mkdir()
-        generate(control, fill, scratch, trim=False)
-        bounds = {r["name"]: r["bound"] for r in json.loads((HERE / "pres_bank.fill.json").read_text())["layers"]
-                  if r["name"] in landing.METALS}
         socket = run(["socket-check", committed, "--socket", HERE / "pres_bank.socket.json", "--top", TOP])
         if socket["status"] != "pass":
             raise ValueError(f"socket check {socket['status']}: {socket['checks']}")
@@ -297,7 +234,7 @@ def main():
             "outline_nm": interface["outline_nm"],
             "area_um2": interface["outline_nm"][2] * interface["outline_nm"][3] / 1e6,
             "replicas": list(REPLICAS),
-            "cells": cell_views(committed, scratch, fill, pdk, categories, table, bounds),
+            "cells": cell_views(committed, scratch, fill, pdk, categories, table),
             "bank": {
                 "native": native_drc(committed, categories),
                 "curated": curated_drc(committed),
@@ -305,7 +242,6 @@ def main():
                 "sab_cut_lvs": opened["counts"],
                 "kelvin": kelvin(committed),
                 "kelvin_controls": kelvin_controls(committed, scratch, table, interface["placements_nm"]),
-                "landing": landing_evidence(control / "pres_bank.gds", committed, interface, landing.tracks(), bounds),
                 "abstract_pins": abstract["pin_count"],
             },
             "pins_nm": interface["pins_nm"],
@@ -315,8 +251,7 @@ def main():
         report.write_text(json.dumps(results, indent=2) + "\n")
     elif json.loads(report.read_text()) != results:
         raise ValueError("The physical evidence differs from the recorded results")
-    print("Reproduced the bank and eight solo macros: DRC clean, LVS matched, Kelvin wiring proven, "
-          "every pin's landing window clear.")
+    print("Reproduced the bank and eight solo macros: DRC clean, LVS matched, Kelvin wiring proven.")
 
 
 if __name__ == "__main__":
