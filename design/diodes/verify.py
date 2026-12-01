@@ -178,7 +178,7 @@ def lvs(gds, top, reference, pins, classes, codes=(0,)):
         for entry in report["net_correspondence"]
         if entry["pin"]
     }
-    return report, anchored
+    return report, anchored, request
 
 
 def extract(gds, top, netlist):
@@ -295,7 +295,7 @@ def check_cell(code, summary, pdk, categories_file, declared, scratch):
     gds = HERE / f"{name}.gds"
     classes = device_classes([code])
     pins = sorted(summary["pins"])
-    report, anchored = lvs(gds, name, HERE / f"{name}.spice", pins, classes)
+    report, anchored, _ = lvs(gds, name, HERE / f"{name}.spice", pins, classes)
     counts = matched(report, anchored, len(pins), 5, pins)
     if anchored != {(pin, (pin,)) for pin in pins}:
         raise ValueError(f"{name}: pin correspondence differs {anchored}")
@@ -346,7 +346,7 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
     bank, gds = summary["bank"], HERE / f"{BANK}.gds"
     ports = bank_ports(specs)
     buses = sorted(set(bank["pins"]) - set(ports))
-    report, anchored = lvs(gds, BANK, HERE / f"{BANK}.spice", ports, CLASSES)
+    report, anchored, request = lvs(gds, BANK, HERE / f"{BANK}.spice", ports, CLASSES)
     counts = matched(report, anchored, 7, 20, ports)
     drawn = extract(gds, BANK, f"{BANK}.extracted.spice")
     if (
@@ -469,6 +469,7 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
         native,
         drawn,
         report,
+        request,
     )
 
 
@@ -478,7 +479,7 @@ def check_cut(code, specs, pdk, categories_file, declared, scratch, fill):
     summary = summary["bank"]
     pins = sorted(summary["pins"])
     ports = bank_ports(specs, cut={code})
-    report, anchored = lvs(
+    report, anchored, _ = lvs(
         replay / f"{BANK}.gds", BANK, replay / f"{BANK}.spice", ports, CLASSES
     )
     counts = matched(report, anchored, len(ports), 15, ports)
@@ -511,7 +512,9 @@ def severed_strap(scratch, ports):
     shapes.erase(stubs[2])
     severed = scratch / "severed.gds"
     layout.write(str(severed))
-    report, _ = lvs(severed, BANK, HERE / f"{BANK}.spice", ports, CLASSES, codes=(3,))
+    report, _, _ = lvs(
+        severed, BANK, HERE / f"{BANK}.spice", ports, CLASSES, codes=(3,)
+    )
     counts = report["counts"]
     if report["status"] != "mismatch" or (
         counts["nets"]["layout"],
@@ -533,6 +536,20 @@ def without(payload, path):
     return {
         k: without(v, path[1:]) if k == path[0] and isinstance(v, dict) else v
         for k, v in payload.items()
+    }
+
+
+def relative(request):
+    """The LVS request as sent, its two streams spelled relative to this directory.
+    A stream from anywhere else, such as a scratch directory, is refused."""
+
+    def under_here(section, key):
+        return str(Path(request[section][key]).relative_to(HERE))
+
+    return request | {
+        "layout": request["layout"] | {"file": under_here("layout", "file")},
+        "reference": request["reference"]
+        | {"netlist": under_here("reference", "netlist")},
     }
 
 
@@ -595,7 +612,7 @@ def main():
                 declared,
                 scratch,
             )
-        bank, native, drawn, matched_report = check_bank(
+        bank, native, drawn, matched_report, request = check_bank(
             summary, specs, pdk, categories_file, declared, scratch
         )
         cuts = {
@@ -605,33 +622,9 @@ def main():
             for code in CODES
         }
         severed = severed_strap(scratch, bank["terminals"])
-        request = {
-            "layout": {
-                "file": f"{BANK}.gds",
-                "deck": "gf180mcu",
-                "top": BANK,
-                "deck_options": {"metal_top": "11K"},
-                "declared_pins": bank["terminals"],
-                "rename_declared_pins": True,
-            },
-            "reference": {
-                "netlist": f"{BANK}.spice",
-                "top": BANK,
-                "form": "subckt-call",
-                "deck": "gf180mcu",
-            },
-            "options": {
-                "flatten_layout": True,
-                "flatten_reference": True,
-                "combine_devices": False,
-                "anchor_top_level_pins": True,
-                "compare_parameters": {name: ["A", "P"] for name in CLASSES},
-            },
-            "portable_paths": True,
-        }
         store_envelopes(
             {
-                "lvs.json": envelope(request),
+                "lvs.json": envelope(relative(request)),
                 "lvs.report.json": envelope(matched_report),
                 "extract.report.json": envelope(drawn),
                 "drc-native.json": envelope(native),
