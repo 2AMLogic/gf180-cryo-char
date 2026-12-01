@@ -154,6 +154,19 @@ that path and rejects a shorted bus, a sense branch on the bank side, a wire
 in place of a switch and a pin on a reserved code. That is a test of the
 probe, not layout evidence.
 
+## Pin landing window
+
+`landing.py` is the step every structure macro runs after its density fill so the
+stubs above can land (issue #113). The decks merge dummy metal into drawn metal
+and `DM.n.3` keeps dummy 2.0 µm from drawn metal on its own layer, so dummy fill
+over a pin is a `DM.n.3` violation waiting for the stub. The step grows every
+declared pin rectangle by half `width_um` plus 2.0 µm and cuts that window out
+of the Metal1, Metal3, Metal4 and Metal5 dummy layers; Metal2 dummy is already
+kept off the pin by the fill's own same-layer halo. The precision-resistor bank
+applies it (`design/resistors`); the meander bank adopts it once #107 merges,
+and the other macros that carry Metal2 pins (`ro_bank` and the ring and readout
+cells inside it) are measured in #125 and await the same step.
+
 ## Not in this contract
 
 Switch sizing and the bank generators (second PR); the routing tree, the

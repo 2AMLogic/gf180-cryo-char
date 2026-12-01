@@ -6,6 +6,8 @@ import unittest
 
 import klayout.db as db
 
+from layout.selection import landing
+
 ROOT = Path(__file__).resolve().parents[1]
 BANK = ROOT / "design/resistors"
 MAP = ROOT / "spec/structure-map.md"
@@ -118,6 +120,48 @@ class PrecisionResistorBank(unittest.TestCase):
         self.assertEqual((bridge["metal_components"], bridge["head_components"], bridge["lvs"]), (64, 32, "mismatch"))
         self.assertEqual(bridge["merged_metal_nets"], [["d456_0_F2", "d456_0_S1"]])
         self.assertEqual(bank["abstract_pins"], 65)
+
+    def test_dummy_fill_leaves_every_pins_landing_window(self):
+        """Issue #113's own measurement, replayed on the committed stream: the LEF pin
+        rectangles against every dummy-metal layer, then the window the track contract grows."""
+        bank, evidence = self.record["bank"], self.record["bank"]["landing"]
+        tracks = landing.tracks()
+        self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
+        self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))
+        self.assertEqual((tracks["width_um"], tracks["pitch_um"]), (1.0, 5.0))
+        pins = landing.lef_pins(BANK / "pres_bank.lef")
+        self.assertEqual(set(pins), set(self.pins))
+        dummy = landing.dummy_regions(self.layout, self.layout.top_cell())
+        self.assertEqual(sorted(dummy), ["34/4", "42/4", "46/4", "81/4"])
+        hits, _ = landing.covered(pins.values(), dummy)
+        self.assertEqual((hits, evidence["trimmed"]["pins_with_dummy"]), (0, 0))
+        window = landing.window(pins.values(), db.Box(*self.record["outline_nm"]), tracks)
+        for label, region in dummy.items():
+            self.assertEqual((window & region).area(), 0, label)
+            self.assertEqual(evidence["trimmed"]["window_under_dummy_um2"][label], 0)
+            self.assertGreater(evidence["untrimmed"]["window_under_dummy_um2"][label], 0)
+            self.assertAlmostEqual(evidence["untrimmed"]["dummy_um2"][label] - evidence["trimmed"]["dummy_um2"][label],
+                                   evidence["removed_um2"][label], places=3, msg=label)
+            fragments = evidence["removed_um2"][label] - evidence["untrimmed"]["window_under_dummy_um2"][label]
+            self.assertGreaterEqual(fragments, 0, label)
+            self.assertLess(fragments, 0.01 * evidence["removed_um2"][label], label)
+        self.assertEqual(evidence["pins"], len(self.record["pins_nm"]))
+        self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], evidence["pins"])
+        self.assertEqual(evidence["untrimmed"]["pin_coverage_pct"]["42/4"], [62.34, 100.0])
+        for label, pct in evidence["trimmed"]["density_percent"].items():
+            self.assertGreaterEqual(pct, 30, label)
+            self.assertLessEqual(pct, evidence["untrimmed"]["density_percent"][label], label)
+        self.assertEqual(evidence["trimmed"]["density_percent"]["Metal2"], evidence["untrimmed"]["density_percent"]["Metal2"])
+        self.assertLess(evidence["trimmed"]["density_percent"]["Metal1"], evidence["untrimmed"]["density_percent"]["Metal1"])
+        report = json.loads((BANK / "pres_bank.fill.json").read_text())
+        self.assertTrue(report["all_pass"])
+        for row in report["layers"]:
+            if row["name"] in evidence["untrimmed"]["density_percent"]:
+                self.assertAlmostEqual(row["total_pct"], evidence["untrimmed"]["density_percent"][row["name"]], places=2)
+        for code, cell in self.record["cells"].items():
+            self.assertEqual(cell["landing"]["pins_with_dummy"], 0, code)
+            self.assertGreaterEqual(min(cell["landing"]["density_percent"].values()), 30, code)
+            self.assertTrue(all(low == high == 0 for low, high in cell["landing"]["pin_coverage_pct"].values()), code)
 
     def test_the_macro_is_placeable_with_named_terminals(self):
         expected = {f"d{code}_{replica}_{role}" for code in CODES for replica in (0, 1) for role in ROLES}
