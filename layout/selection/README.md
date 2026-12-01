@@ -352,11 +352,13 @@ of the Metal1, Metal3, Metal4 and Metal5 dummy layers; Metal2 dummy is already
 kept off the pin by the fill's own same-layer halo. The precision-resistor
 bank (`design/resistors`), the meander and via-chain bank (`design/meanders`),
 the oscillator bank (`design/bank`, at its 26 declared Metal2 pads; the ring
-and readout cells inside it are covered by the bank's own fill) and the 29
-switch banks above (at their 2,353 declared pads on 0.8 µm pitch, where the
-pads of a column merge into one strip) apply it; the
-other macros that carry Metal2 pins (`area_diode_bank` and the supply pins of
-`isofet_bank`) are measured in #125 / #113 and await the same step.
+and readout cells inside it are covered by the bank's own fill),
+`area_diode_bank` (`design/diodes`, #148; its 9 bank pads and every specimen
+pad, trim on by default and `--no-trim` the untrimmed control, in the
+[diodes README](../../design/diodes/README.md#physical-verification)) and the
+29 switch banks above (at their 2,353 declared pads on 0.8 µm pitch, where the
+pads of a column merge into one strip) apply it; the supply pins of
+`isofet_bank` still await it: `design/isolated-fets` has no trim step yet.
 
 ## Not in this directory yet
 
