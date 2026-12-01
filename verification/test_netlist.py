@@ -83,10 +83,32 @@ class ReadDefTests(unittest.TestCase):
             netlist.read_def(DEF.replace("COMPONENTS 5 ;", "COMPONENTS 0 ;").split("SPECIALNETS")[0] + "END DESIGN")
 
 
+class DiecheckSummaryTests(unittest.TestCase):
+    def test_pinned_name_takes_no_argument_and_check_status_survives_missing_json(self):
+        from layout.jobs import summary
+        self.assertIsInstance(summary.pinned_name(), str)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(summary._check_status(Path(tmp) / "lvs.check.json"))
+            bad = Path(tmp) / "bad.json"
+            bad.write_text("not json")
+            self.assertIsNone(summary._check_status(bad))
+            good = Path(tmp) / "good.json"
+            good.write_text('{"status": "ok"}')
+            self.assertEqual(summary._check_status(good), "ok")
+
+
 class EmitTests(unittest.TestCase):
     def emit(self, **kw):
         defn = netlist.read_def(DEF)
         return netlist.emit(defn, PINS, netlist.place_terminals(defn, TERM), **kw)
+
+    def test_a_synthetic_floating_net_never_takes_a_real_net_name(self):
+        defn = netlist.read_def(DEF)
+        defn["nets"]["n1"] = []
+        text = netlist.emit(defn, PINS, netlist.place_terminals(defn, TERM))
+        floating = [t for l in text.splitlines() if l.startswith("X") for t in l.split() if t.startswith("n") and t[1:].isdigit()]
+        self.assertTrue(floating, "the fixture has no floating pin to name")
+        self.assertNotIn("n1", floating)
 
     def test_the_netlist_is_deterministic_and_sorted(self):
         text = self.emit()
@@ -202,14 +224,6 @@ def _quiet(*argv):
     import io
     with contextlib.redirect_stdout(io.StringIO()):
         return netlist.main(list(argv))
-
-
-def _klt():
-    try:
-        import klayout.db  # noqa: F401
-        return True
-    except ImportError:
-        return False
 
 
 def _klt():

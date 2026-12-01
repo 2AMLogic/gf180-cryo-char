@@ -110,9 +110,18 @@ else
 fi
 
 ws_phase "klt drc: $deck (decks=all), in the flake's dev shell for its klayout"
+klayout_bin="$(ws_nix_develop "$pdk_root/.." command -v klayout)"
+# A native deck is "coverage_unknown" until its rule categories are asserted:
+# list them from this deck and require exactly that set.
+ws_nix_develop "$pdk_root/.." env "$klt_bin" drc --engine klayout --deck-file "$deck" \
+	--klayout-binary "$klayout_bin" --pdk "$pdk_name" --pdk-root "$pdk_root" \
+	--deck-var "variant=$pdk_name" --deck-var decks=all --deck-var workers=8 \
+	--list-rule-categories >drc.categories.txt 2>>"$WS_OUT/console.log"
+[ -s drc.categories.txt ] || { ws_log "FATAL: no rule categories listed for $deck"; exit 1; }
 set +e
 ws_nix_develop "$pdk_root/.." env "$klt_bin" drc "$gds" --top "$(ws_pin die.top)" \
-	--engine klayout --deck-file "$deck" --klayout-binary "$(ws_nix_develop "$pdk_root/.." command -v klayout)" \
+	--engine klayout --deck-file "$deck" --klayout-binary "$klayout_bin" \
+	--expect-rule-categories-file drc.categories.txt \
 	--pdk "$pdk_name" --pdk-root "$pdk_root" --deck-var "variant=$pdk_name" \
 	--deck-var decks=all --deck-var workers=8 --min-klayout-version 0.30.9 \
 	--format json -o drc.json >>"$WS_OUT/console.log" 2>&1
@@ -123,10 +132,14 @@ ws_phase "klt lvs --check on both reports"
 set +e
 "$klt_bin" lvs --check lvs.json --format json >lvs.check.json 2>>"$WS_OUT/console.log"
 rc_check=$?
-"$klt_bin" lvs --check lvs-open.json --format json >lvs-open.check.json 2>>"$WS_OUT/console.log"
-rc_check_open=$?
+if [ -n "$break_pin" ]; then
+	"$klt_bin" lvs --check lvs-open.json --format json >lvs-open.check.json 2>>"$WS_OUT/console.log"
+	rc_check_open=$?
+else
+	rc_check_open=-1
+fi
 set -e
 
 ws_phase "summary: lvs exit $rc_lvs, open control exit $rc_open, drc exit $rc_drc, check exits $rc_check/$rc_check_open"
-"$klt_py" "$LAYOUT_JOBS_HELPER" diecheck "$out" "$gds" "$def" "$rc_lvs" "$rc_open" "$rc_drc" "$rc_check" "$rc_check_open" "${break_pin:-}"
+"$klt_py" "$LAYOUT_JOBS_HELPER" diecheck "$WS_OUT" "$gds" "$def" "$rc_lvs" "$rc_open" "$rc_drc" "$rc_check" "$rc_check_open" "${break_pin:-}"
 exit "$rc_lvs"

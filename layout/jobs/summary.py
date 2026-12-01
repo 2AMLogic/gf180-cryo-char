@@ -35,6 +35,14 @@ def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _check_status(path: Path):
+    """The status klt lvs --check printed, or None if it emitted no JSON."""
+    try:
+        return (load_json(path) or {}).get("status")
+    except (OSError, ValueError):
+        return None
+
+
 def first_json(*paths: Path):
     for path in paths:
         if path.is_file():
@@ -242,8 +250,8 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
         and bool(opened)
     )
     drc_clean = (
-        rc_drc in (0, 4)
-        and drc.get("status") in ("clean", "coverage_unknown")
+        rc_drc == 0
+        and drc.get("status") == "clean"
         and drc.get("violation_count") == 0
     )
     replayed = rc_check == 0 and (rc_open < 0 or rc_check_open == 0)
@@ -252,7 +260,7 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
         "check": {
             "exit_code": rc_check,
             "open_exit_code": rc_check_open,
-            "status": (load_json(out / "lvs.check.json") or {}).get("status"),
+            "status": _check_status(out / "lvs.check.json"),
             "layout_scope": (lvs.get("layout") or {}).get("scope"),
         },
         "lvs": {
@@ -289,7 +297,7 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
             "terminals": len(pins["terminals"]),
         },
         "options": {
-            "drc": {"decks": "all", "variant": pinned_name(out), "workers": 8},
+            "drc": {"decks": "all", "variant": pinned_name(), "workers": 8},
             "netlist": {"label_layers": {"well": None}},
         },
     }

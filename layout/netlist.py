@@ -240,6 +240,7 @@ def emit(
         del where[break_pin]
 
     floating = 0
+    taken = set(defn["nets"]) | set(where.values()) | set(ports)
 
     def net_of(instance: str, pin: str) -> str:
         nonlocal floating
@@ -247,7 +248,13 @@ def emit(
         if net is not None:
             return net
         floating += 1
-        return f"open_{instance}_{pin}" if break_pin == (instance, pin) else f"n{floating}"
+        if break_pin == (instance, pin):
+            return f"open_{instance}_{pin}"
+        name = f"n{floating}"
+        while name in taken:
+            name += "_"
+        taken.add(name)
+        return name
 
     body = []
     for master in sorted(set(masters.values())):
@@ -347,6 +354,7 @@ def _terminals(layout, top, cells: dict[str, list[str]]) -> list[dict]:
         point = db.Point(at.x, at.y)
         hits = set()
         origin = None
+        master = None
         for inst in top.each_inst():
             if not inst.bbox().contains(point):
                 continue
@@ -367,15 +375,11 @@ def _terminals(layout, top, cells: dict[str, list[str]]) -> list[dict]:
                         hits.add(s.text.string)
             disp = inst.trans.disp
             origin = [disp.x, disp.y]
+            master = cell.name
         if len(hits) != 1 or origin is None:
             raise NetlistError(
                 f"terminal {text} at ({at.x}, {at.y}) sits on pins {sorted(hits)}"
             )
-        master = next(
-            inst.cell.name
-            for inst in top.each_inst()
-            if [inst.trans.disp.x, inst.trans.disp.y] == origin
-        )
         found.append({"name": text, "master": master, "origin": origin, "pin": hits.pop()})
     return sorted(found, key=lambda t: (t["name"], t["origin"]))
 
