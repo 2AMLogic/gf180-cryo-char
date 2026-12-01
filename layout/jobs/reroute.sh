@@ -112,13 +112,13 @@ if [ "$rc_route" -eq 0 ]; then
 
 	ws_phase "klt drc: the released deck"
 	set +e
-	"$klt" drc "$macro.gds" --pdk gf180mcuD --deck gf180mcu --top cryo_char_ctrl --engine curated --format json -o "$macro/drc-curated.json" >>"$WS_OUT/console.log" 2>&1
+	"$klt" drc "$macro.gds" --pdk gf180mcuD --deck gf180mcu --top cryo_char_ctrl --engine curated --format json -o flow/readout/drc-curated.json >>"$WS_OUT/console.log" 2>&1
 	rc_drc_curated=$?
 	set -e
 	ws_phase "klt drc: the native deck, in the dev shell for its klayout"
 	klayout_bin="$(ws_nix_develop "$shuttle_pdk/.." command -v klayout)"
 	set +e
-	"$klt" drc "$macro.gds" --pdk gf180mcuD --top cryo_char_ctrl --engine klayout --klayout-binary "$klayout_bin" --format json -o "$macro/drc-klayout.json" >>"$WS_OUT/console.log" 2>&1
+	ws_nix_develop "$shuttle_pdk/.." env "$klt" drc "$macro.gds" --pdk gf180mcuD --top cryo_char_ctrl --engine klayout --klayout-binary "$klayout_bin" --format json -o flow/readout/drc-klayout.json >>"$WS_OUT/console.log" 2>&1
 	rc_drc_klayout=$?
 	set -e
 
@@ -136,7 +136,7 @@ if [ "$rc_route" -eq 0 ]; then
 
 	ws_phase "klt extract: the pinned extractor"
 	set +e
-	"$klt_extract" extract "$macro.gds" --pdk gf180mcuD --deck gf180mcu --top cryo_char_ctrl --deck-option metal_top=11K --parasitics --def-net-names --def-net-connections "$macro.def" --def-pins "$macro.def" --spef "$macro.spef" --no-netlist --format json -o "$macro/extraction.json" >>"$WS_OUT/console.log" 2>&1
+	"$klt_extract" extract "$macro.gds" --pdk gf180mcuD --deck gf180mcu --top cryo_char_ctrl --deck-option metal_top=11K --parasitics --def-net-names --def-net-connections "$macro.def" --def-pins "$macro.def" --spef "$macro.spef" --no-netlist --format json -o flow/readout/extraction.json >>"$WS_OUT/console.log" 2>&1
 	rc_extract=$?
 	set -e
 
@@ -158,7 +158,7 @@ fi
 ws_phase "collect the artifacts"
 mkdir -p "$WS_OUT/artifacts/flow/readout" "$WS_OUT/artifacts/flow/controller-integration"
 for name in route.json pnr.report.json cryo_char_ctrl.gds cryo_char_ctrl.def cryo_char_ctrl.lef cryo_char_ctrl.spef cryo_char_ctrl.asbuilt.v drc-curated.json drc-klayout.json lvs.report.json erc.report.json extraction.json timing.report.json timing-stress.report.json; do
-	[ -f "$macro/$name" ] && cp "$macro/$name" "$WS_OUT/artifacts/flow/readout/$name"
+	[ -f "flow/readout/$name" ] && cp "flow/readout/$name" "$WS_OUT/artifacts/flow/readout/$name"
 done
 [ -f flow/controller-integration/evidence.json ] && cp flow/controller-integration/evidence.json "$WS_OUT/artifacts/flow/controller-integration/"
 true
