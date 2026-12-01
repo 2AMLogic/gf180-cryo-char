@@ -28,6 +28,9 @@ from generate import (
     terminals,
 )  # noqa: E402
 
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.selection import landing  # noqa: E402
+
 KLT = Path(sys.executable).with_name("klt")
 # KLT resolves the pinned PDK from this environment, so every report it
 # writes names the deck as $PDK_ROOT/... instead of a host path.
@@ -87,9 +90,12 @@ def categories(scratch):
     return path, names
 
 
-def regenerate(pdk, scratch, fill, cut=(), bank_only=False):
-    """Run the generator into a scratch directory and return its output and summary."""
-    out = scratch / ("cut-" + "-".join(map(str, cut)) if cut else "replay")
+def regenerate(pdk, scratch, fill, cut=(), bank_only=False, trim=True):
+    """Run the generator into a scratch directory and return its output and summary;
+    `trim=False` leaves the fill over the pins, the untrimmed control for the landing check."""
+    out = scratch / (
+        "control" if not trim else "cut-" + "-".join(map(str, cut)) if cut else "replay"
+    )
     command = [
         "uv",
         "run",
@@ -106,6 +112,8 @@ def regenerate(pdk, scratch, fill, cut=(), bank_only=False):
         command += ["--cut", str(code)]
     if bank_only:
         command.append("--bank-only")
+    if not trim:
+        command.append("--no-trim")
     proc = subprocess.run(command, capture_output=True, text=True)
     summary = [
         line for line in proc.stdout.splitlines() if line.startswith("GEOMETRY ")
@@ -128,6 +136,64 @@ def compare_streams(replay):
     if socket.read_bytes() != (replay / socket.name).read_bytes():
         raise ValueError(f"{socket.name} differs from a fresh regeneration")
     return compared + [socket.name]
+
+
+def over_pins(path, boxes, keepout=None):
+    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal density of the
+    stream at `path`."""
+    layout = db.Layout()
+    layout.read(str(path))
+    top = layout.top_cell()
+    dummy = landing.dummy_regions(layout, top)
+    hits, shares = landing.covered(boxes, dummy)
+    view = {
+        "pins_with_dummy": hits,
+        "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)]
+                             for layer, v in shares.items()},
+        "density_percent": landing.density(layout, top),
+        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
+    }
+    if keepout is not None:
+        view["window_under_dummy_um2"] = {layer: round((keepout & region).area() / 1e6, 3)
+                                          for layer, region in dummy.items()}
+    return view
+
+
+def bounds(name):
+    """Each layer's density bound, from the stream's fill receipt."""
+    receipt = json.loads((HERE / f"{name}.fill.json").read_text())
+    return {row["name"]: row["bound"] for row in receipt["layers"]}
+
+
+def landing_evidence(control, name, pads, track, limits):
+    """The bus landing window at every declared pin pad of the stream `name`: dummy over
+    every pad on the untrimmed control, none on the committed stream, the window clear of
+    dummy, and the metal density before and after the cut against the fill's bounds. The
+    bank's pads must also be what its LEF abstract declares."""
+    boxes = [db.Box(*at) for at in pads.values()]
+    layout = db.Layout()
+    layout.read(str(HERE / f"{name}.gds"))
+    outline = layout.top_cell().bbox()
+    if name == BANK:
+        first = {}
+        for pin, at in pads.items():
+            first.setdefault(pin, db.Box(*at))
+        if first != landing.lef_pins(HERE / f"{BANK}.lef"):
+            raise ValueError("The LEF pin rectangles differ from the generator's declared pads")
+    keepout = landing.window(boxes, outline, track)
+    before, after = (over_pins(path, boxes, keepout) for path in (control, HERE / f"{name}.gds"))
+    removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3)
+               for layer in after["dummy_um2"]}
+    if (before["pins_with_dummy"] != len(boxes) or after["pins_with_dummy"]
+            or any(after["window_under_dummy_um2"].values())):
+        raise ValueError(f"{name}: the landing window is not clear at every pin: {after}")
+    low = {layer: pct for layer, pct in after["density_percent"].items() if pct < limits[layer]}
+    if low:
+        raise ValueError(f"{name}: the trim took a metal under its density bound: {low}")
+    return {"clearance_nm": landing.clearance(track),
+            "layers": [list(layer) for layer in landing.DUMMY_METALS], "pins": len(boxes),
+            "window_um2": round(keepout.area() * 1e-6, 3), "removed_um2": removed,
+            "untrimmed": before, "trimmed": after}
 
 
 def device_classes(codes):
@@ -601,9 +667,12 @@ def main():
             )
         categories_file, declared = categories(scratch)
         replay, summary = regenerate(pdk, scratch, fill)
+        control, _ = regenerate(pdk, scratch, fill, trim=False)
         compared = compare_streams(replay)
+        track = landing.tracks()
         cells = {}
         for code in CODES:
+            name = f"area_diode_{code}"
             cells[str(code)], _ = check_cell(
                 code,
                 summary["cells"][str(code)],
@@ -612,8 +681,15 @@ def main():
                 declared,
                 scratch,
             )
+            cells[str(code)]["landing"] = landing_evidence(
+                control / f"{name}.gds", name, summary["cells"][str(code)]["pads_nm"],
+                track, bounds(name),
+            )
         bank, native, drawn, matched_report, request = check_bank(
             summary, specs, pdk, categories_file, declared, scratch
+        )
+        bank["landing"] = landing_evidence(
+            control / f"{BANK}.gds", BANK, summary["bank"]["pads_nm"], track, bounds(BANK)
         )
         cuts = {
             str(code): check_cut(
@@ -647,7 +723,8 @@ def main():
         raise ValueError("The physical evidence differs from the recorded results")
     print(
         f"Reproduced {len(compared)} streams, four specimen LVS matches, the bank LVS match,"
-        " four cut banks, the severed-strap control and all DRC results."
+        " four cut banks, the severed-strap control, the landing window of every pin and all"
+        " DRC results."
     )
 
 
