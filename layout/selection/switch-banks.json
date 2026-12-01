@@ -63063,7 +63063,7 @@
  },
  "schema_version": 1,
  "sources": {
-  "interface_sha256": "1082f2e2b97e1cf486e9378dc64ba7962896fe18bbddc5460a1ab6a5883c7cd8",
+  "interface_sha256": "18c2af9472f15741a96f8b049a0fbc530748b030877032cdfe5f8840c1abda96",
   "switch_reference_sha256": "0e079aeec90ea03dc1fcd356c0b1da42a1fa74b1f5c24ed94cce2f1f34713b9f",
   "open_pdks_commit": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
   "klt": "0.9.2",
