@@ -19,6 +19,10 @@ from urllib.request import urlopen
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.records import sha256_file as digest  # noqa: E402
+from layout.selection import landing  # noqa: E402
+
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
 PINS = HERE / "pdk-pins.json"
 PCELLS = "libs.tech/klayout/tech/pymacros"
@@ -63,10 +67,6 @@ TARGET = re.compile(
     r"^(diode_(?:nd2ps|pd2nw)_06v0), (five) parallel ([\d.]+) × ([\d.]+) junctions,"
     r" area array$"
 )
-
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def specimens(cut=()):
@@ -358,7 +358,7 @@ def build_cell(layout, code, spec, junction, ring):
     plate_y = strap_low + STRAP // 2
     tap_y = tap_high - STRAP // 2
     anode, cathode = terminals(code, spec["device"])
-    exits = []
+    exits, pads = [], {}
     for y, net in (
         (plate_y, cathode if substrate_anode else anode),
         (tap_y, None if substrate_anode else cathode),
@@ -395,12 +395,19 @@ def build_cell(layout, code, spec, junction, ring):
         )
         label(layout, cell, METAL2, area[2] + grow[0] + EDGE - 500, y, net)
         exits.append((y, net))
+        pads[net] = db.Box(xs[-1] + 22500, y - 500, area[2] + grow[0] + EDGE, y + 500)
     # VSS rail along the left edge, joined to the ring's two Metal2 bars.
     height = area[3] - area[1] + 2 * (grow[1] + EDGE)
     box(
         layout,
         cell,
         METAL2,
+        area[0] - grow[0] - EDGE,
+        area[1] - grow[1] - EDGE,
+        area[0] - grow[0] - EDGE + RAIL,
+        area[3] + grow[1] + EDGE,
+    )
+    pads["VSS"] = db.Box(
         area[0] - grow[0] - EDGE,
         area[1] - grow[1] - EDGE,
         area[0] - grow[0] - EDGE + RAIL,
@@ -429,7 +436,8 @@ def build_cell(layout, code, spec, junction, ring):
     cell.transform(db.Trans(*shift))
     size = (area[2] - area[0] + 2 * (grow[0] + EDGE), height)
     exits = [(y + shift[1], net) for y, net in exits]
-    return cell, size, exits
+    pads = {net: box.moved(*shift) for net, box in pads.items()}
+    return cell, size, exits, pads
 
 
 def build_bank(layout, cells, specs, cut, size, exits):
@@ -444,7 +452,10 @@ def build_bank(layout, cells, specs, cut, size, exits):
     kept = [code for code in CODES if code not in cut]
     height = len(kept) * size[1] + (len(kept) - 1) * BANK_GAP
     box(layout, bank, METAL2, 0, 0, RAIL, height)
-    placements, pins = {}, {"VSS": (RAIL // 2, height - 2000)}
+    # The declared pad of every pin is the top-level Metal2 box under its label: the
+    # rail for the pins that sit on it, the exit line for the rest.
+    rail = db.Box(0, 0, RAIL, height)
+    placements, pins, pads = {}, {"VSS": (RAIL // 2, height - 2000)}, {"VSS": rail}
     label(layout, bank, METAL2, RAIL // 2, height - 2000, "VSS")
     for row, code in enumerate(kept):
         y = row * (size[1] + BANK_GAP)
@@ -457,12 +468,14 @@ def build_bank(layout, cells, specs, cut, size, exits):
             name = f"F{1 if net == anode else 2}_{code}"
             label(layout, bank, METAL2, width - 500, py, name)
             pins[name] = (width - 500, py)
+            pads[name] = db.Box(size[0], py - 500, width, py + 500)
         if anode == "VSS":
             # The anode of a substrate-junction specimen is the VSS rail.
             py = y + size[1] // 2 + 2500
             label(layout, bank, METAL2, RAIL // 2, py, f"F1_{code}")
             pins[f"F1_{code}"] = (RAIL // 2, py)
-    return bank, (width, height), placements, pins
+            pads[f"F1_{code}"] = rail
+    return bank, (width, height), placements, pins, pads
 
 
 def socket(bounds, pins):
@@ -484,7 +497,9 @@ def socket(bounds, pins):
     }
 
 
-def fill(stream, top, dest, report, script, scratch):
+def fill(stream, top, dest, report, script, scratch, pads, trim=True):
+    """Run the pinned fill script, then cut the landing window of `pads` out of its dummy
+    metal; `trim` off leaves the fill over the pins, the untrimmed control."""
     filled = scratch / "filled.gds"
     subprocess.run(
         [
@@ -504,6 +519,13 @@ def fill(stream, top, dest, report, script, scratch):
     layout = db.Layout()
     layout.read(str(filled))
     layout.cell("density_fill").name = f"{top}__density_fill"
+    if trim:
+        landing.trim(
+            layout,
+            layout.cell(f"{top}__density_fill"),
+            landing.window(list(pads.values()), layout.cell(top).bbox(),
+                           landing.tracks(), layout.dbu),
+        )
     layout.write(str(dest), options())
 
 
@@ -513,7 +535,7 @@ def options():
     return chosen
 
 
-def generate(pdk, out, cut, fill_script, cells_too=True):
+def generate(pdk, out, cut, fill_script, cells_too=True, trim=True):
     specs, dropped = specimens(cut)
     cell_refs, bank_ref = references(specs, cut)
     summary = {"cells": {}, "bank": {}, "dropped": dropped}
@@ -528,9 +550,9 @@ def generate(pdk, out, cut, fill_script, cells_too=True):
             raise ValueError(
                 f"The gLayout ring grows to {ring[1]} beyond its enclosed rectangle"
             )
-        cells, size, exits = {}, None, {}
+        cells, size, exits, pads = {}, None, {}, {}
         for code in CODES:
-            cells[code], size, exits[code] = build_cell(
+            cells[code], size, exits[code], pads[code] = build_cell(
                 layout, code, specs[code], leaves[specs[code]["device"]], ring
             )
             summary["cells"][code] = {
@@ -538,8 +560,12 @@ def generate(pdk, out, cut, fill_script, cells_too=True):
                 "area_um2": size[0] * size[1] / 1e6,
                 "pins": {net: [36, size[0] - 500, y] for y, net in exits[code]}
                 | {"VSS": [36, RAIL // 2, size[1] // 2]},
+                "pads_nm": {
+                    net: [box.left, box.bottom, box.right, box.top]
+                    for net, box in pads[code].items()
+                },
             }
-        bank, bounds, placements, pins = build_bank(
+        bank, bounds, placements, pins, bank_pads = build_bank(
             layout, cells, specs, cut, size, exits
         )
         summary["bank"] = {
@@ -547,16 +573,22 @@ def generate(pdk, out, cut, fill_script, cells_too=True):
             "area_um2": bounds[0] * bounds[1] / 1e6,
             "placements_nm": {code: list(at) for code, at in placements.items()},
             "pins": {name: [36, x, y] for name, (x, y) in pins.items()},
+            "pads_nm": {
+                name: [box.left, box.bottom, box.right, box.top]
+                for name, box in bank_pads.items()
+            },
         }
         for code in CODES if cells_too else ():
             single = db.Layout()
             single.dbu = 0.001
             single.create_cell(f"area_diode_{code}").copy_tree(cells[code])
-            stream(scratch, out, f"area_diode_{code}", single, fill_script)
+            stream(
+                scratch, out, f"area_diode_{code}", single, fill_script, pads[code], trim
+            )
             (out / f"area_diode_{code}.spice").write_text(
                 "\n".join(cell_refs[code]) + "\n"
             )
-        stream(scratch, out, BANK, layout, fill_script)
+        stream(scratch, out, BANK, layout, fill_script, bank_pads, trim)
         (out / f"{BANK}.spice").write_text("\n".join(bank_ref) + "\n")
         if not cut:
             (out / f"{BANK}.socket.json").write_text(
@@ -565,10 +597,19 @@ def generate(pdk, out, cut, fill_script, cells_too=True):
     return summary
 
 
-def stream(scratch, out, name, layout, script):
+def stream(scratch, out, name, layout, script, pads, trim=True):
     raw = scratch / f"{name}-raw.gds"
     layout.write(str(raw), options())
-    fill(raw, name, out / f"{name}.gds", out / f"{name}.fill.json", script, scratch)
+    fill(
+        raw,
+        name,
+        out / f"{name}.gds",
+        out / f"{name}.fill.json",
+        script,
+        scratch,
+        pads,
+        trim,
+    )
 
 
 def main():
@@ -588,6 +629,11 @@ def main():
         "--bank-only",
         action="store_true",
         help="skip the four standalone specimen streams",
+    )
+    parser.add_argument(
+        "--no-trim",
+        action="store_true",
+        help="leave the density fill over the pins: the untrimmed control for the landing check",
     )
     parser.add_argument(
         "--fill-script",
@@ -611,7 +657,12 @@ def main():
         fill_script = scratch / "fill_partitions.py"
         fill_script.write_bytes(code)
         summary = generate(
-            pdk, args.out, tuple(sorted(args.cut)), fill_script, not args.bank_only
+            pdk,
+            args.out,
+            tuple(sorted(args.cut)),
+            fill_script,
+            not args.bank_only,
+            not args.no_trim,
         )
     print("GEOMETRY " + json.dumps(summary))
 

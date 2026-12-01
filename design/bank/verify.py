@@ -2,7 +2,8 @@
 # requires-python = ">=3.10"
 # dependencies = ["klayout==0.30.14", "klayout-tools==0.9.2"]
 # ///
-"""Replay the oscillator bank: regeneration, transistor LVS, fault controls and both DRC decks."""
+"""Replay the oscillator bank: regeneration, transistor LVS, fault controls, both DRC decks
+and the bus landing window over every pin."""
 
 import argparse
 from collections import Counter
@@ -20,7 +21,9 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-sys.path.insert(0, str(HERE.parent / "rings"))
+sys.path.insert(0, str(ROOT))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.selection import landing  # noqa: E402
 
 
 def sibling(name, path):
@@ -31,12 +34,9 @@ def sibling(name, path):
 
 
 GENERATOR = sibling("bank_generate", HERE / "generate.py")
-RING_VERIFY = sibling("ring_verify", HERE.parent / "rings" / "verify.py")
 FILL_SHA256, FILL_SOURCE = GENERATOR.FILL_SHA256, GENERATOR.FILL_SOURCE
 LABEL, M2, M3, TOP = GENERATOR.LABEL, GENERATOR.M2, GENERATOR.M3, GENERATOR.TOP
-inputs, map_rows, specimens, sha = (
-    GENERATOR.inputs, GENERATOR.map_rows, GENERATOR.specimens, GENERATOR.sha)
-KLT, native_options, run = RING_VERIFY.KLT, RING_VERIFY.native_options, RING_VERIFY.run
+inputs, map_rows, specimens = GENERATOR.inputs, GENERATOR.map_rows, GENERATOR.specimens
 
 VIEWS = ("gds", "spice", "lef", "socket.json", "fill.json", "codes.json")
 CATEGORIES = 763
@@ -75,7 +75,7 @@ def terminals(spice):
 def lvs(gds, ref):
     """Match the bank against its map-derived netlist; return the matched counts."""
     pins = terminals(ref)
-    report = run(["lvs", "-"], request=request(gds, ref, pins))
+    report = run(["lvs", "-"], request=request(gds, ref, pins), cwd=HERE)
     if report["status"] != "match":
         raise ValueError(f"{gds.name}: transistor LVS did not match")
     counts = report["counts"]
@@ -104,12 +104,13 @@ def sever_receiver(gds, dest):
     return dest
 
 
-def regenerate(pdk, scratch, fill):
-    out = scratch / "regenerated"
-    subprocess.run(
-        [sys.executable, str(HERE / "generate.py"), "--pdk", str(pdk), "--out", str(out),
-         "--fill-script", str(fill)], check=True, stdout=subprocess.DEVNULL,
-    )
+def regenerate(pdk, scratch, fill, trim=True):
+    """Build the bank into scratch; `trim=False` leaves the fill over the pins, the untrimmed
+    control for the landing check."""
+    out = scratch / ("regenerated" if trim else "control")
+    command = [sys.executable, str(HERE / "generate.py"), "--pdk", str(pdk), "--out", str(out),
+               "--fill-script", str(fill)] + ([] if trim else ["--no-trim"])
+    subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
     return out
 
 
@@ -124,6 +125,26 @@ def compare(regenerated, record):
             raise ValueError(f"Regeneration differs for {TOP}.{view}")
 
 
+def landing_evidence(control, committed, pins, track, bounds):
+    """The bus landing window at every declared pin pad: dummy over every pad on the untrimmed
+    control, none on the committed stream, the LEF declaring the first pad of each net, and the
+    metal density before and after the cut."""
+    boxes, first = [], {}
+    for name, box in pins:
+        boxes.append(box)
+        first.setdefault(name, box)
+    layout = db.Layout()
+    layout.read(str(committed))
+    outline = layout.top_cell().bbox()
+    lef = landing.lef_pins(HERE / f"{TOP}.lef")
+    declared = {name: box.moved(-outline.left, -outline.bottom) for name, box in first.items()}
+    if declared != lef:
+        raise ValueError("The LEF pin rectangles differ from the generator's first pad per net")
+    keepout = landing.window(boxes, outline, track)
+    before, after = (landing.over_pins(path, boxes, keepout) for path in (control, committed))
+    return landing.clearance_evidence(before, after, boxes, keepout, track, bounds)
+
+
 def physical(pdk, categories, scratch, inherited):
     gds, ref = HERE / f"{TOP}.gds", HERE / f"{TOP}.spice"
     pins = terminals(ref)
@@ -132,7 +153,7 @@ def physical(pdk, categories, scratch, inherited):
     if {k: counts[k]["matched"] for k in expected} != expected:
         raise ValueError(f"{TOP}: unexpected LVS size: {counts}")
     severed = sever_receiver(gds, scratch / "severed.gds")
-    opened = run(["lvs", "-"], request=request(severed, ref, pins), codes=(3,))
+    opened = run(["lvs", "-"], request=request(severed, ref, pins), codes=(3,), cwd=HERE)
     if (opened["status"] != "mismatch"
             or opened["counts"]["nets"]["layout"] != expected["nets"] + 1):
         raise ValueError("The severed receiver escaped LVS")
@@ -141,7 +162,8 @@ def physical(pdk, categories, scratch, inherited):
             "extract", str(gds), "--deck", "gf180mcu", "--top", TOP, "--pdk", "gf180mcuD",
             "--pdk-root", str(pdk.parent), "--deck-option", "metal_top=11K",
             "--pins", ",".join(pins), "--parasitics", "-o", str(scratch / "bank.pex.spice"),
-        ]
+        ],
+        cwd=HERE
     )
     bodies = Counter((d["class"], d["nets"]["b"]) for d in ext["devices"])
     if bodies != {("nfet", "vss"): 1208, ("pfet", "vro"): 1176, ("pfet", "vprog"): 16}:
@@ -150,14 +172,15 @@ def physical(pdk, categories, scratch, inherited):
         raise ValueError("A PMOS body did not resolve to a named supply")
     native = run(
         ["drc", str(gds), "--deck", "gf180mcu", "--top", TOP, *native_options(pdk),
-         "--expect-rule-categories-file", str(categories)]
+         "--expect-rule-categories-file", str(categories)],
+        cwd=HERE
     )
     checked = set(native["coverage"]["rules_checked"])
     declared = set(categories.read_text().splitlines())
     if (native["status"] != "clean" or native["violation_count"] != 0
             or checked != declared or len(declared) != CATEGORIES):
         raise ValueError(f"{TOP}: incomplete or failing native DRC")
-    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", TOP], codes=(3,))
+    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", TOP], codes=(3,), cwd=HERE)
     if curated["rule_counts"] != inherited:
         raise ValueError(f"{TOP}: the curated deck findings differ from the inherited ones")
     layout = db.Layout()
@@ -318,6 +341,13 @@ def main():
         ))
         result = physical(pdk, categories, scratch, inherited)
         result["cut_control"] = cut_control(pdk, scratch, fill)
+        _, _, pins = GENERATOR.assemble(db.Layout(), cores, shifter, built, {})
+        bounds = {r["name"]: r["bound"]
+                  for r in json.loads((HERE / f"{TOP}.fill.json").read_text())["layers"]
+                  if r["name"] in landing.METALS}
+        result["landing"] = landing_evidence(
+            regenerate(pdk, scratch, fill, trim=False) / f"{TOP}.gds", HERE / f"{TOP}.gds",
+            pins, landing.tracks(), bounds)
     socket = json.loads((HERE / f"{TOP}.socket.json").read_text())
     result["placement"] = placement(socket, HERE / f"{TOP}.codes.json")
     result["lef"] = lef_view(socket)
@@ -338,7 +368,8 @@ def main():
         report.write_text(json.dumps(result, indent=2) + "\n")
     elif json.loads(report.read_text()) != result:
         raise ValueError("The bank evidence differs from the recorded results")
-    print("Reproduced the oscillator bank: byte-identical views, LVS, fault controls and DRC.")
+    print("Reproduced the oscillator bank: byte-identical views, LVS, fault controls, DRC and "
+          "every pin's landing window clear.")
 
 
 if __name__ == "__main__":

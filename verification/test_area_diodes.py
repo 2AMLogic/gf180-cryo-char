@@ -1,4 +1,3 @@
-import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -8,6 +7,8 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
+
+from layout.records import sha256_file as sha
 
 ROOT = Path(__file__).resolve().parents[1]
 DIODES = ROOT / "design/diodes"
@@ -28,10 +29,6 @@ GENERATOR_SPEC = importlib.util.spec_from_file_location(
     "diode_generate", DIODES / "generate.py"
 )
 HAS_KLAYOUT = importlib.util.find_spec("klayout") is not None
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def fill_totals(stream):
@@ -374,6 +371,56 @@ class EnvelopeReplay(unittest.TestCase):
             envelopes[name] = self.verify.envelope(report)
         return envelopes
 
+    def test_lvs_json_is_the_request_the_bank_lvs_sent(self):
+        """The committed request is the one lvs() hands klt, its two streams spelled as committed."""
+        sent = {}
+
+        def run(args, *, request, codes, cwd, env):
+            sent.update(request=request, codes=codes, cwd=cwd, env=env)
+            return {"net_correspondence": []}
+
+        gds, reference = (
+            self.here / "area_diode_bank.gds",
+            self.here / "area_diode_bank.spice",
+        )
+        with mock.patch.object(self.verify, "run", run):
+            _, _, request = self.verify.lvs(
+                gds, "area_diode_bank", reference, TERMINALS, self.verify.CLASSES
+            )
+        self.assertEqual(request, sent["request"])
+        self.assertEqual((sent["cwd"], sent["env"]), (self.verify.HERE, self.verify.PDK_ENV))
+        self.assertEqual(sent["request"]["layout"]["file"], str(gds))
+        rendered = self.verify.envelope(self.verify.relative(sent["request"]))
+        self.assertEqual(rendered, (DIODES / "lvs.json").read_text())
+
+    def test_a_stream_outside_this_directory_is_not_rendered_relative(self):
+        """A scratch stream, such as the severed strap, cannot be spelled into the evidence."""
+        sent = {
+            "layout": {"file": str(self.scratch / "severed.gds")},
+            "reference": {"netlist": str(self.here / "area_diode_bank.spice")},
+        }
+        with self.assertRaises(ValueError):
+            self.verify.relative(sent)
+
+    def test_severed_strap_still_reads_its_mismatch_from_lvs(self):
+        """The control that expects exit 3 still gets its report from lvs()."""
+        shutil.copy(DIODES / "area_diode_bank.gds", self.here / "area_diode_bank.gds")
+        seen = {}
+
+        def run(args, *, request, codes, cwd, env):
+            seen["codes"] = codes
+            return {
+                "net_correspondence": [],
+                "status": "mismatch",
+                "counts": {"nets": {"layout": 8, "reference": 7}},
+            }
+
+        with mock.patch.object(self.verify, "run", run):
+            counts = self.verify.severed_strap(self.scratch, TERMINALS)
+        self.assertEqual(seen["codes"], (3,))
+        nets = counts["nets"]
+        self.assertEqual((nets["layout"], nets["reference"]), (8, 7))
+
     def test_envelope_records_the_pdk_root_as_a_placeholder(self):
         report = {"deck": f"{self.PDK}/gf180mcuD/tech/gf180mcu.drc"}
         self.assertEqual(
@@ -395,8 +442,8 @@ class EnvelopeReplay(unittest.TestCase):
         for name, fields in volatile.items():
             fresh, recorded = json.loads(envelopes[name]), json.loads(committed[name])
             if "timing" in fields:
-                del recorded["timing"]
-            del recorded["provenance"]["pdk"]["ambiguous_sources"]
+                recorded.pop("timing", None)
+            recorded["provenance"]["pdk"].pop("ambiguous_sources", None)
             self.assertEqual(fresh, recorded)
         self.verify.store_envelopes(envelopes, self.scratch)
         self.assertEqual(self.committed(), committed)
@@ -429,10 +476,11 @@ class EnvelopeReplay(unittest.TestCase):
         )
 
     def test_volatile_fields_do_not_fail_the_replay(self):
-        """A committed wall clock or PDK search list no fresh run could repeat is not a difference."""
+        """A committed wall clock or PDK search list no fresh run could repeat is not a difference,
+        whether the committed file still carries them or is already a rendered envelope."""
         envelopes = self.replayed()
         committed = json.loads((self.here / "extract.report.json").read_text())
-        committed["timing"]["total_seconds"] = 0.001
+        committed["timing"] = {"total_seconds": 0.001}
         committed["provenance"]["pdk"]["ambiguous_sources"] = ["search root: /elsewhere"]
         (self.here / "extract.report.json").write_text(json.dumps(committed, indent=2) + "\n")
         self.verify.store_envelopes(envelopes, self.scratch)
@@ -534,6 +582,91 @@ class MapRows(unittest.TestCase):
     def test_cutting_every_code_is_refused(self):
         with self.assertRaisesRegex(ValueError, r"--cut removes every area diode"):
             self.specimens(cut=(445, 446, 450, 451))
+
+
+if HAS_KLAYOUT:
+    import klayout.db as db
+
+    from layout.selection import landing
+
+    PINS_PER_STREAM = {"445": 2, "446": 3, "450": 2, "451": 3, "bank": 9}
+
+    def declared_pads(stream):
+        """The committed stream, its top cell and the pad `klt lef-abstract` declares for each
+        `36/10` label: the one top-level Metal2 box under it."""
+        layout = db.Layout()
+        layout.read(str(DIODES / f"area_diode_{stream}.gds"))
+        top = layout.top_cell()
+        metal = layout.layer(36, 0)
+        pads = []
+        for shape in top.shapes(layout.layer(36, 10)).each():
+            if not shape.is_text():
+                continue
+            point = shape.text.trans.disp
+            under = [s.box for s in top.shapes(metal).each() if s.box.contains(point)]
+            if len(under) != 1:
+                raise ValueError(f"{stream}: {shape.text.string} sits on {len(under)} pads")
+            pads.append((shape.text.string, under[0]))
+        return layout, top, pads
+
+
+@unittest.skipUnless(HAS_KLAYOUT, "the landing measurement reads the streams with klayout.db")
+class LandingWindow(unittest.TestCase):
+    """Issue #148's measurement replayed on the committed streams without the PDK: dummy metal
+    over every declared pin pad, the window grown around it, and the recorded before/after."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.record = json.loads((DIODES / "verification.json").read_text())
+
+    def evidence(self, stream):
+        return self.record["bank"] if stream == "bank" else self.record["cells"][stream]
+
+    def bounds(self, stream):
+        receipt = json.loads((DIODES / f"area_diode_{stream}.fill.json").read_text())
+        return {row["name"]: row["bound"] for row in receipt["layers"]}
+
+    def test_dummy_fill_leaves_every_pins_landing_window(self):
+        for stream in STREAMS:
+            with self.subTest(stream=stream):
+                layout, top, pads = declared_pads(stream)
+                self.assertEqual(len(pads), PINS_PER_STREAM[stream])
+                boxes = [box for _, box in pads]
+                dummy = landing.dummy_regions(layout, top)
+                self.assertEqual(sorted(dummy), ["34/4", "42/4", "46/4", "81/4"])
+                hits, _ = landing.covered(boxes, dummy)
+                self.assertEqual(hits, 0)
+                keepout = landing.window(boxes, top.bbox(), landing.tracks())
+                self.assertFalse(any((keepout & region).area() for region in dummy.values()))
+
+    def test_the_bank_abstract_declares_the_pad_each_window_was_cut_around(self):
+        first = {}
+        for name, box in declared_pads("bank")[2]:
+            first.setdefault(name, box)
+        self.assertEqual(first, landing.lef_pins(DIODES / "area_diode_bank.lef"))
+
+    def test_the_record_carries_the_before_and_after(self):
+        for stream in STREAMS:
+            with self.subTest(stream=stream):
+                evidence = self.evidence(stream)["landing"]
+                pins = PINS_PER_STREAM[stream]
+                self.assertEqual(
+                    (evidence["pins"], evidence["layers"]),
+                    (pins, [list(layer) for layer in landing.DUMMY_METALS]),
+                )
+                self.assertEqual(evidence["clearance_nm"], landing.clearance(landing.tracks()))
+                self.assertEqual(
+                    (evidence["untrimmed"]["pins_with_dummy"], evidence["trimmed"]["pins_with_dummy"]),
+                    (pins, 0),
+                )
+                _, top, pads = declared_pads(stream)
+                keepout = landing.window([box for _, box in pads], top.bbox(), landing.tracks())
+                self.assertEqual(evidence["window_um2"], round(keepout.area() * 1e-6, 3))
+                density = landing.density(declared_pads(stream)[0], top)
+                self.assertEqual(evidence["trimmed"]["density_percent"], density)
+                for layer, bound in self.bounds(stream).items():
+                    if layer.startswith("Metal"):
+                        self.assertGreaterEqual(density[layer], bound, (stream, layer))
 
 
 if __name__ == "__main__":

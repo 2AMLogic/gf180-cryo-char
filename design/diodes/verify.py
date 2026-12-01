@@ -5,7 +5,6 @@
 """Replay the area-diode generator, then repeat extraction, LVS and both DRC decks."""
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -28,7 +27,10 @@ from generate import (
     terminals,
 )  # noqa: E402
 
-KLT = Path(sys.executable).with_name("klt")
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.selection import landing  # noqa: E402
+
 # KLT resolves the pinned PDK from this environment, so every report it
 # writes names the deck as $PDK_ROOT/... instead of a host path.
 PDK_ENV = None
@@ -38,39 +40,6 @@ CLASSES = {"diode_nd2ps_06v0": (445, 450), "diode_pd2nw_06v0": (446, 451)}
 STREAMS = ("gds", "spice", "fill.json")
 LABELS = (34, 36, 42, 46, 81)
 JUNCTION = {"area_um2": 1600.0, "perimeter_um": 160.0}
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run(
-        [KLT, *args, "--format", "json"],
-        cwd=HERE,
-        env=PDK_ENV,
-        input=json.dumps(request) if request else None,
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
-    return json.loads(proc.stdout)
-
-
-def native_options():
-    return [
-        "--engine",
-        "klayout",
-        "--pdk",
-        "gf180mcuD",
-        "--deck-var",
-        "variant=D",
-        "--deck-var",
-        "decks=all",
-        "--deck-var",
-        "threads=1",
-    ]
 
 
 def categories(scratch):
@@ -87,9 +56,12 @@ def categories(scratch):
     return path, names
 
 
-def regenerate(pdk, scratch, fill, cut=(), bank_only=False):
-    """Run the generator into a scratch directory and return its output and summary."""
-    out = scratch / ("cut-" + "-".join(map(str, cut)) if cut else "replay")
+def regenerate(pdk, scratch, fill, cut=(), bank_only=False, trim=True):
+    """Run the generator into a scratch directory and return its output and summary;
+    `trim=False` leaves the fill over the pins, the untrimmed control for the landing check."""
+    out = scratch / (
+        "control" if not trim else "cut-" + "-".join(map(str, cut)) if cut else "replay"
+    )
     command = [
         "uv",
         "run",
@@ -106,6 +78,8 @@ def regenerate(pdk, scratch, fill, cut=(), bank_only=False):
         command += ["--cut", str(code)]
     if bank_only:
         command.append("--bank-only")
+    if not trim:
+        command.append("--no-trim")
     proc = subprocess.run(command, capture_output=True, text=True)
     summary = [
         line for line in proc.stdout.splitlines() if line.startswith("GEOMETRY ")
@@ -128,6 +102,33 @@ def compare_streams(replay):
     if socket.read_bytes() != (replay / socket.name).read_bytes():
         raise ValueError(f"{socket.name} differs from a fresh regeneration")
     return compared + [socket.name]
+
+
+def bounds(name):
+    """Each layer's density bound, from the stream's fill receipt."""
+    receipt = json.loads((HERE / f"{name}.fill.json").read_text())
+    return {row["name"]: row["bound"] for row in receipt["layers"]}
+
+
+def landing_evidence(control, name, pads, track, limits):
+    """The bus landing window at every declared pin pad of the stream `name`: dummy over
+    every pad on the untrimmed control, none on the committed stream, the window clear of
+    dummy, and the metal density before and after the cut against the fill's bounds. The
+    bank's pads must also be what its LEF abstract declares."""
+    boxes = [db.Box(*at) for at in pads.values()]
+    layout = db.Layout()
+    layout.read(str(HERE / f"{name}.gds"))
+    outline = layout.top_cell().bbox()
+    if name == BANK:
+        first = {}
+        for pin, at in pads.items():
+            first.setdefault(pin, db.Box(*at))
+        if first != landing.lef_pins(HERE / f"{BANK}.lef"):
+            raise ValueError("The LEF pin rectangles differ from the generator's declared pads")
+    keepout = landing.window(boxes, outline, track)
+    before, after = (landing.over_pins(path, boxes, keepout)
+                     for path in (control, HERE / f"{name}.gds"))
+    return landing.clearance_evidence(before, after, boxes, keepout, track, limits, label=name)
 
 
 def device_classes(codes):
@@ -172,13 +173,13 @@ def lvs(gds, top, reference, pins, classes, codes=(0,)):
         },
         "portable_paths": True,
     }
-    report = run(["lvs", "-"], request=request, codes=codes)
+    report = run(["lvs", "-"], request=request, codes=codes, cwd=HERE, env=PDK_ENV)
     anchored = {
         (entry["layout"], tuple(entry["reference"].split("|")))
         for entry in report["net_correspondence"]
         if entry["pin"]
     }
-    return report, anchored
+    return report, anchored, request
 
 
 def extract(gds, top, netlist):
@@ -197,12 +198,14 @@ def extract(gds, top, netlist):
             "metal_top=11K",
             "-o",
             netlist,
-        ]
+        ],
+        cwd=HERE,
+        env=PDK_ENV
     )
 
 
 def both_decks(gds, top, pdk, categories_file, declared):
-    curated = run(["drc", gds, "--deck", "gf180mcu", "--top", top], codes=(0, 3))
+    curated = run(["drc", gds, "--deck", "gf180mcu", "--top", top], codes=(0, 3), cwd=HERE, env=PDK_ENV)
     native = run(
         [
             "drc",
@@ -216,6 +219,8 @@ def both_decks(gds, top, pdk, categories_file, declared):
             categories_file,
         ],
         codes=(0, 3),
+        cwd=HERE,
+        env=PDK_ENV,
     )
     if (
         curated["status"] != "clean"
@@ -295,7 +300,7 @@ def check_cell(code, summary, pdk, categories_file, declared, scratch):
     gds = HERE / f"{name}.gds"
     classes = device_classes([code])
     pins = sorted(summary["pins"])
-    report, anchored = lvs(gds, name, HERE / f"{name}.spice", pins, classes)
+    report, anchored, _ = lvs(gds, name, HERE / f"{name}.spice", pins, classes)
     counts = matched(report, anchored, len(pins), 5, pins)
     if anchored != {(pin, (pin,)) for pin in pins}:
         raise ValueError(f"{name}: pin correspondence differs {anchored}")
@@ -346,7 +351,7 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
     bank, gds = summary["bank"], HERE / f"{BANK}.gds"
     ports = bank_ports(specs)
     buses = sorted(set(bank["pins"]) - set(ports))
-    report, anchored = lvs(gds, BANK, HERE / f"{BANK}.spice", ports, CLASSES)
+    report, anchored, request = lvs(gds, BANK, HERE / f"{BANK}.spice", ports, CLASSES)
     counts = matched(report, anchored, 7, 20, ports)
     drawn = extract(gds, BANK, f"{BANK}.extracted.spice")
     if (
@@ -402,7 +407,7 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
         pin: ([36, 10], x / 1000, y / 1000) for pin, (_, x, y) in bank["pins"].items()
     }:
         raise ValueError(f"{socket.name} differs from the generator's pins")
-    checked = run(["socket-check", gds, "--socket", socket, "--top", BANK])
+    checked = run(["socket-check", gds, "--socket", socket, "--top", BANK], cwd=HERE, env=PDK_ENV)
     if checked["status"] != "pass":
         raise ValueError(f"socket check {checked['status']}: {checked['checks']}")
     lef = scratch / f"{BANK}.lef"
@@ -424,7 +429,9 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
             "X Y",
             "-o",
             lef,
-        ]
+        ],
+        cwd=HERE,
+        env=PDK_ENV
     )
     if (
         abstract["pin_count"] != len(bank["pins"])
@@ -469,6 +476,7 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
         native,
         drawn,
         report,
+        request,
     )
 
 
@@ -478,7 +486,7 @@ def check_cut(code, specs, pdk, categories_file, declared, scratch, fill):
     summary = summary["bank"]
     pins = sorted(summary["pins"])
     ports = bank_ports(specs, cut={code})
-    report, anchored = lvs(
+    report, anchored, _ = lvs(
         replay / f"{BANK}.gds", BANK, replay / f"{BANK}.spice", ports, CLASSES
     )
     counts = matched(report, anchored, len(ports), 15, ports)
@@ -511,7 +519,9 @@ def severed_strap(scratch, ports):
     shapes.erase(stubs[2])
     severed = scratch / "severed.gds"
     layout.write(str(severed))
-    report, _ = lvs(severed, BANK, HERE / f"{BANK}.spice", ports, CLASSES, codes=(3,))
+    report, _, _ = lvs(
+        severed, BANK, HERE / f"{BANK}.spice", ports, CLASSES, codes=(3,)
+    )
     counts = report["counts"]
     if report["status"] != "mismatch" or (
         counts["nets"]["layout"],
@@ -533,6 +543,20 @@ def without(payload, path):
     return {
         k: without(v, path[1:]) if k == path[0] and isinstance(v, dict) else v
         for k, v in payload.items()
+    }
+
+
+def relative(request):
+    """The LVS request as sent, its two streams spelled relative to this directory.
+    A stream from anywhere else, such as a scratch directory, is refused."""
+
+    def under_here(section, key):
+        return str(Path(request[section][key]).relative_to(HERE))
+
+    return request | {
+        "layout": request["layout"] | {"file": under_here("layout", "file")},
+        "reference": request["reference"]
+        | {"netlist": under_here("reference", "netlist")},
     }
 
 
@@ -584,9 +608,12 @@ def main():
             )
         categories_file, declared = categories(scratch)
         replay, summary = regenerate(pdk, scratch, fill)
+        control, _ = regenerate(pdk, scratch, fill, trim=False)
         compared = compare_streams(replay)
+        track = landing.tracks()
         cells = {}
         for code in CODES:
+            name = f"area_diode_{code}"
             cells[str(code)], _ = check_cell(
                 code,
                 summary["cells"][str(code)],
@@ -595,8 +622,15 @@ def main():
                 declared,
                 scratch,
             )
-        bank, native, drawn, matched_report = check_bank(
+            cells[str(code)]["landing"] = landing_evidence(
+                control / f"{name}.gds", name, summary["cells"][str(code)]["pads_nm"],
+                track, bounds(name),
+            )
+        bank, native, drawn, matched_report, request = check_bank(
             summary, specs, pdk, categories_file, declared, scratch
+        )
+        bank["landing"] = landing_evidence(
+            control / f"{BANK}.gds", BANK, summary["bank"]["pads_nm"], track, bounds(BANK)
         )
         cuts = {
             str(code): check_cut(
@@ -605,33 +639,9 @@ def main():
             for code in CODES
         }
         severed = severed_strap(scratch, bank["terminals"])
-        request = {
-            "layout": {
-                "file": f"{BANK}.gds",
-                "deck": "gf180mcu",
-                "top": BANK,
-                "deck_options": {"metal_top": "11K"},
-                "declared_pins": bank["terminals"],
-                "rename_declared_pins": True,
-            },
-            "reference": {
-                "netlist": f"{BANK}.spice",
-                "top": BANK,
-                "form": "subckt-call",
-                "deck": "gf180mcu",
-            },
-            "options": {
-                "flatten_layout": True,
-                "flatten_reference": True,
-                "combine_devices": False,
-                "anchor_top_level_pins": True,
-                "compare_parameters": {name: ["A", "P"] for name in CLASSES},
-            },
-            "portable_paths": True,
-        }
         store_envelopes(
             {
-                "lvs.json": envelope(request),
+                "lvs.json": envelope(relative(request)),
                 "lvs.report.json": envelope(matched_report),
                 "extract.report.json": envelope(drawn),
                 "drc-native.json": envelope(native),
@@ -654,7 +664,8 @@ def main():
         raise ValueError("The physical evidence differs from the recorded results")
     print(
         f"Reproduced {len(compared)} streams, four specimen LVS matches, the bank LVS match,"
-        " four cut banks, the severed-strap control and all DRC results."
+        " four cut banks, the severed-strap control, the landing window of every pin and all"
+        " DRC results."
     )
 
 

@@ -19,6 +19,8 @@ BUSES = {bus["name"]: bus for bus in INTERFACE["buses"]}
 CONNECTED = bus_interface.connected_addresses(INTERFACE)
 MOSCAP = ROOT / "design/moscap"
 MOSCAP_GEOMETRY = json.loads((MOSCAP / "geometry.json").read_text())
+ARRAYS = ROOT / "design/array-banks"
+ARRAY_INTERFACE = json.loads((ARRAYS / "interface.json").read_text())
 
 
 class ReplayTest(unittest.TestCase):
@@ -303,6 +305,83 @@ class SubstrateTest(unittest.TestCase):
     def test_the_four_isolated_n_well_bodies_keep_pair_3(self):
         for code in (422, 439, 440, 441):
             self.assertEqual(INTERFACE["codes"][str(code)]["pins"], {str(code): [f"F1_{code:03d}", f"F2_{code:03d}", f"F3_{code:03d}"]})
+
+
+class ArraySubstrateTest(unittest.TestCase):
+    """An array n-channel body is the chip's p-substrate: its bank ties every body to one VSS pad and brings
+    out no body terminal, so the contract holds that role at VSS instead of on pair 4 (issue #133). Which codes
+    are tied is read from the banks' own artifacts, `design/array-banks/interface.json` and the `array_*.spice`
+    references, never from a list of codes."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.banks, cls.tied, cls.roles = {}, {}, {}
+        for family, bank in ARRAY_INTERFACE["banks"].items():
+            lines = (ARRAYS / bank["reference"]).read_text().splitlines()
+            header = next(line for line in lines if line.startswith(".SUBCKT")).split()
+            ports = header[2:]
+            cls.banks[family] = dict(bank, ports=ports, instances=[line.split() for line in lines if line.startswith("Xc")])
+            for cell in bank["cells"].values():
+                cls.tied[cell["code"]] = "VSS" in ports
+                cls.roles[cell["code"]] = {p.split("_", 1)[1] for p in ports if p.startswith(f"c{cell['code']:03d}_")}
+
+    def codes(self, tied):
+        """The codes whose bank body is (`tied`) or is not the one VSS pad."""
+        return {code for code, is_tied in self.tied.items() if is_tied == tied}
+
+    def built_codes(self, worksheet):
+        """The built codes the structure map lists under `worksheet`."""
+        return {code for code, fields in bus_interface.map_rows().items()
+                if fields[1].split("!")[0] == worksheet and INTERFACE["codes"][str(code)]["status"] == "built"}
+
+    def test_the_banks_hold_exactly_the_built_array_fet_codes(self):
+        built = self.built_codes("FETModules")
+        self.assertEqual(built, set(self.tied))
+        self.assertEqual((len(built), len(self.codes(True)), len(self.codes(False))), (304, 176, 128))
+
+    def test_a_substrate_bank_has_one_vss_port_no_body_ports_and_only_n_channel_devices(self):
+        for family, bank in self.banks.items():
+            with self.subTest(family=family):
+                codes = {cell["code"] for cell in bank["cells"].values()}
+                tied = "VSS" in bank["ports"]
+                self.assertEqual(tied, bank["body"] == "VSS")
+                self.assertEqual(bank["ports"].count("VSS"), 1 if tied else 0)
+                self.assertEqual([p for p in bank["ports"] if p.endswith("_B")], [] if tied else sorted(f"c{c:03d}_B" for c in codes))
+                self.assertEqual("VSS" in bank["pins"], tied)
+                n_channel = {cell["code"] for cell in bank["cells"].values() if cell["model"].startswith("nfet")}
+                self.assertEqual(n_channel, codes if tied else set())
+
+    def test_every_instance_body_is_the_bank_vss_port_or_the_code_s_own_well_tie(self):
+        for family, bank in self.banks.items():
+            tied = "VSS" in bank["ports"]
+            self.assertEqual(len(bank["instances"]), len(bank["cells"]), family)
+            for instance in bank["instances"]:
+                code = int(instance[0][2:])
+                drain, gate, source, body = instance[1:5]
+                self.assertEqual((drain, gate, source), (f"c{code:03d}_D", f"c{code:03d}_G", f"c{code:03d}_S"))
+                self.assertEqual(body, "VSS" if tied else f"c{code:03d}_B")
+                self.assertIn(body, bank["ports"])
+
+    def test_the_contract_ties_exactly_the_bodies_the_banks_tie(self):
+        for code, tied in sorted(self.tied.items()):
+            with self.subTest(code=code):
+                entry = INTERFACE["codes"][str(code)]
+                cls = INTERFACE["classes"][entry["class"]]
+                self.assertEqual(bool(cls.get("vss_roles")), tied, entry["class"])
+                # A tied body leaves no per-code port: the bank's ports for the code are its bus terminals alone.
+                self.assertEqual(self.roles[code], {t["role"] for t in cls["terminals"]})
+                self.assertEqual(entry["pins"], {str(code): [f"{t['bus']}_{code:03d}" for t in cls["terminals"]]})
+
+    def test_pair_4_stays_on_the_p_channel_arrays_and_the_isolated_fets(self):
+        f4 = {int(code) for code, entry in INTERFACE["codes"].items()
+              if f"F4_{int(code):03d}" in entry.get("pins", {}).get(code, [])}
+        self.assertEqual(f4 & self.codes(True), set())
+        self.assertEqual(f4 & self.codes(False), self.codes(False))
+        isofets = self.built_codes("ISOFETs")
+        self.assertEqual((len(isofets), isofets <= f4), (16, True))
+        self.assertEqual({code for code in isofets if INTERFACE["codes"][str(code)]["class"] != "fet"}, set())
+        self.assertEqual({int(code) for code, entry in INTERFACE["codes"].items() if entry.get("class") == "fet_substrate"},
+                         self.codes(True))
 
 
 class MoscapSocketTest(unittest.TestCase):

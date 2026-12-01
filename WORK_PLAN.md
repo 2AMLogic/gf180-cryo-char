@@ -7,24 +7,27 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-11-26T07:05:00Z (snapshot; compare against live labels)_
+_Generated: 2026-12-01T03:59:50Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
-Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — only a human merge decision is missing.
+Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#79**: docs(spec): ratify decision 0002 as V2A and strike the V2B row *(held: champion ratification hold)*
 
 ## Very Important
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-_None._
+- **#64**: Track ratification of spec decision 0002 (VRO operating window) before the December 9 freeze
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
-- **#1**: Ratify the target spec
+- **#2**: Harness bootstrap: gLayout structure generators + ngspice characterization sweeps
+- **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(held)*
+- **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads
+- **#91**: Run die-level DRC and LVS on the populated chip_top and keep both clean at every integration
 
 ## Ready
 
@@ -42,31 +45,50 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#1**: Ratify the target spec
-- **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16
+- **#64**: Track ratification of spec decision 0002 (VRO operating window) before the December 9 freeze
+- **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads
+- **#91**: Run die-level DRC and LVS on the populated chip_top and keep both clean at every integration
+- **#93**: Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna
+- **#127**: Reconcile spec/structure-map.md and bus-interface.json with the meander cut of codes 468, 474, 481
+- **#142**: A Cut-prefixed structure-map row is labelled dropped by the contract and refused by the meander generator
+- **#150**: Dummy density fill covers the declared Metal2 pins and landing windows of sw_bank_00..sw_bank_62
+- **#159**: Die-check gate ratchets on 'any record exists', so committing a failing die-check record reds main
+- **#160**: design/meanders recorded reports: host-absolute leaves remain, and normalise() silently depends on klt's JSON writer format
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#9**: Ratify the GF180 port of the NIST MPW-5 characterization tile
+- **#124**: feat: add complementary bank and member enable outputs to the selector
 
 ## Approved (Awaiting Merge)
 
-PRs that passed review and are queued for Champion auto-merge (`loom:pr`).
+PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#79**: docs(spec): ratify decision 0002 as V2A and strike the V2B row — closes #64, #80 *(held: champion ratification hold)*
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
-- **#1**: Ratify the target spec *(curated)*
-- **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(curated)*
+- **#2**: Harness bootstrap: gLayout structure generators + ngspice characterization sweeps *(curated)*
+- **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(curated)* *(held)*
+- **#64**: Track ratification of spec decision 0002 (VRO operating window) before the December 9 freeze *(curated)*
+- **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads *(curated)*
+- **#91**: Run die-level DRC and LVS on the populated chip_top and keep both clean at every integration *(curated)*
+- **#93**: Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna *(curated)*
+- **#119**: Decoder must supply the switch banks' complementary controls: bank_enable_b and member_enable_b *(curated)* *(held)*
+- **#127**: Reconcile spec/structure-map.md and bus-interface.json with the meander cut of codes 468, 474, 481 *(curated)*
+- **#137**: Consolidate duplicated klt helpers (sha, run, KLT, native_options) across design/*/verify.py *(curated)*
+- **#142**: A Cut-prefixed structure-map row is labelled dropped by the contract and refused by the meander generator *(curated)*
+- **#150**: Dummy density fill covers the declared Metal2 pins and landing windows of sw_bank_00..sw_bank_62 *(curated)*
+- **#159**: Die-check gate ratchets on 'any record exists', so committing a failing die-check record reds main *(curated)*
+- **#160**: design/meanders recorded reports: host-absolute leaves remain, and normalise() silently depends on klt's JSON writer format *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#55**: Simplify sim/: generic sim/harness has no consumer besides its own synthetic test *(hermit)* *(held)*
+- **#137**: Consolidate duplicated klt helpers (sha, run, KLT, native_options) across design/*/verify.py *(hermit)*
 
 ## Epics
 
@@ -76,15 +98,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
-| Very important | 0 |
-| Important | 1 |
+| Operator merge-risk holds | 1 |
+| Very important | 1 |
+| Important | 4 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
-| Held, no other bucket | 2 |
+| In Progress (`loom:building`) | 9 |
+| Held, no other bucket | 6 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 0 |
-| Curated | 2 |
-| Architect / Hermit proposals | 0 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 13 |
+| Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

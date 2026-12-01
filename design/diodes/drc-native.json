@@ -3868,10 +3868,7 @@
     "pdk": {
       "name": "gf180mcuD",
       "source": "PDK_ROOT environment variable",
-      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
-      "ambiguous_sources": [
-        "search root: ~/.ciel"
-      ]
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
     },
     "deck": {
       "name": "gf180mcu.drc",
@@ -3889,7 +3886,7 @@
       }
     },
     "input": {
-      "content_hash": "sha256:0c1d45a503fc43b57913c6fb2a0a831067d86b9bf9498b16e6021ee6b8f43721",
+      "content_hash": "sha256:82462cb7b822271db921115f9eeb77b02564aeeb7a139f1e4a68459e3d34fa7e",
       "role": "layout"
     },
     "klayout_version_mismatch": true

@@ -6,7 +6,6 @@
 and the bus landing window over every pin."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -19,9 +18,9 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import generate  # noqa: E402
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
-KLT = Path(sys.executable).with_name("klt")
 BANK = generate.BANK
 DENSITY_MIN_PCT = 30.0
 RUNSET = Path("libs.tech") / "klayout" / "tech" / "lvs" / "gf180mcu.lvs"
@@ -34,41 +33,7 @@ DECK_VARS = {
 CATEGORIES = 763
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run(
-        [KLT, *args, "--format", "json"],
-        cwd=HERE,
-        input=json.dumps(request) if request else None,
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
-    return json.loads(proc.stdout)
-
-
-def native_options(pdk):
-    return [
-        "--engine",
-        "klayout",
-        "--pdk",
-        "gf180mcuD",
-        "--pdk-root",
-        str(pdk.parent),
-        "--deck-var",
-        "variant=D",
-        "--deck-var",
-        "decks=all",
-        "--deck-var",
-        "threads=1",
-    ]
-
-
-def drc(stream, pdk, categories):
+def drc(stream, pdk, categories, scratch):
     native = run(
         [
             "drc",
@@ -81,8 +46,9 @@ def drc(stream, pdk, categories):
             "--expect-rule-categories-file",
             str(categories),
             "-o",
-            f"drc-native-{stream}.json",
-        ]
+            str(scratch / f"drc-native-{stream}.json"),
+        ],
+        cwd=HERE
     )
     curated = run(
         [
@@ -93,8 +59,9 @@ def drc(stream, pdk, categories):
             "--top",
             stream,
             "-o",
-            f"drc-curated-{stream}.json",
-        ]
+            str(scratch / f"drc-curated-{stream}.json"),
+        ],
+        cwd=HERE
     )
     declared = set(categories.read_text().splitlines())
     if (
@@ -140,7 +107,7 @@ def lvs(layout, top, reference, report, pdk, match):
         "deck_vars": DECK_VARS,
         "options": {"runset_timeout_s": 1800},
     }
-    result = run(["lvs", "-", "-o", report], request=request, codes=(0, 3))
+    result = run(["lvs", "-", "-o", report], request=request, codes=(0, 3), cwd=HERE)
     counts = result["counts"]
     if match:
         # Hierarchical layout pins are named "<cell pin>|<net label>".
@@ -281,13 +248,28 @@ def fault_controls(scratch, pdk, reference, structures):
     short_stream = write(layout, scratch / "bank-short.gds")
     return {
         "meander_open": lvs(
-            opened_stream, BANK, reference, "lvs-bank-open-meander.json", pdk, False
+            opened_stream,
+            BANK,
+            reference,
+            str(scratch / "lvs-bank-open-meander.json"),
+            pdk,
+            False,
         ),
         "via_open": lvs(
-            via_stream, BANK, reference, "lvs-bank-open-via.json", pdk, False
+            via_stream,
+            BANK,
+            reference,
+            str(scratch / "lvs-bank-open-via.json"),
+            pdk,
+            False,
         ),
         "terminal_short": lvs(
-            short_stream, BANK, reference, "lvs-bank-short.json", pdk, False
+            short_stream,
+            BANK,
+            reference,
+            str(scratch / "lvs-bank-short.json"),
+            pdk,
+            False,
         ),
     }
 
@@ -318,36 +300,10 @@ def deck_control(scratch, pdk):
         write(layout, scratch / "deck-control.gds"),
         "t",
         reference,
-        "lvs-deck-control.json",
+        str(scratch / "lvs-deck-control.json"),
         pdk,
         False,
     )
-
-
-def over_pins(path, boxes, keepout=None):
-    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal
-    density of the stream at `path`."""
-    layout = db.Layout()
-    layout.read(str(path))
-    top = layout.top_cell()
-    dummy = landing.dummy_regions(layout, top)
-    hits, shares = landing.covered(boxes, dummy)
-    view = {
-        "pins_with_dummy": hits,
-        "pin_coverage_pct": {
-            layer: [round(min(v), 2), round(max(v), 2)] for layer, v in shares.items()
-        },
-        "density_percent": landing.density(layout, top),
-        "dummy_um2": {
-            layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()
-        },
-    }
-    if keepout is not None:
-        view["window_under_dummy_um2"] = {
-            layer: round((keepout & region).area() / 1e6, 3)
-            for layer, region in dummy.items()
-        }
-    return view
 
 
 def landing_evidence(control, committed, structures):
@@ -364,33 +320,9 @@ def landing_evidence(control, committed, structures):
     boxes = list(declared.values())
     track = landing.tracks()
     keepout = landing.window(boxes, db.Box(*structures["bank"]["outline_nm"]), track)
-    before, after = (over_pins(path, boxes, keepout) for path in (control, committed))
-    removed = {
-        layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3)
-        for layer in after["dummy_um2"]
-    }
-    if (
-        before["pins_with_dummy"] != 27
-        or after["pins_with_dummy"]
-        or any(after["window_under_dummy_um2"].values())
-    ):
-        raise ValueError(f"the landing window is not clear at every pin: {after}")
-    low = {
-        layer: pct
-        for layer, pct in after["density_percent"].items()
-        if pct < DENSITY_MIN_PCT
-    }
-    if low:
-        raise ValueError(f"the trim took a metal under its density bound: {low}")
-    return {
-        "clearance_nm": landing.clearance(track),
-        "layers": [list(layer) for layer in landing.DUMMY_METALS],
-        "pins": len(boxes),
-        "window_um2": round(keepout.area() * 1e-6, 3),
-        "removed_um2": removed,
-        "untrimmed": before,
-        "trimmed": after,
-    }
+    before, after = (landing.over_pins(path, boxes, keepout) for path in (control, committed))
+    return landing.clearance_evidence(before, after, boxes, keepout, track,
+                                      dict.fromkeys(landing.METALS, DENSITY_MIN_PCT), expected_hits=27)
 
 
 def check(pdk, scratch, control, categories):
@@ -411,8 +343,8 @@ def check(pdk, scratch, control, categories):
             for t in generate.TERMINALS
         ]
         cell_keepout = landing.window(cell_boxes, cell_extent, track)
-        cell_before = over_pins(control / f"{name}.gds", cell_boxes, cell_keepout)
-        cell_after = over_pins(HERE / f"{name}.gds", cell_boxes, cell_keepout)
+        cell_before = landing.over_pins(control / f"{name}.gds", cell_boxes, cell_keepout)
+        cell_after = landing.over_pins(HERE / f"{name}.gds", cell_boxes, cell_keepout)
         low = {
             layer: pct
             for layer, pct in cell_after["density_percent"].items()
@@ -428,9 +360,14 @@ def check(pdk, scratch, control, categories):
                 f"{name}: standalone cell landing window {cell_after['pins_with_dummy']} covered, {low}"
             )
         results["cells"][name] = {
-            **drc(name, pdk, categories),
+            **drc(name, pdk, categories, scratch),
             "lvs": lvs(
-                HERE / f"{name}.gds", name, reference, f"lvs-{name}.json", pdk, placed
+                HERE / f"{name}.gds",
+                name,
+                reference,
+                str(scratch / f"lvs-{name}.json"),
+                pdk,
+                placed,
             ),
             "landing": cell_after,
         }
@@ -439,20 +376,25 @@ def check(pdk, scratch, control, categories):
                 HERE / f"{name}.gds",
                 name,
                 reference,
-                f"lvs-{name}-curated.json",
+                str(scratch / f"lvs-{name}-curated.json"),
                 generate.TERMINALS,
             )
     reference = HERE / f"{BANK}.spice"
     results["bank"] = {
-        **drc(BANK, pdk, categories),
+        **drc(BANK, pdk, categories, scratch),
         "lvs": lvs(
-            HERE / f"{BANK}.gds", BANK, reference, f"lvs-{BANK}.json", pdk, True
+            HERE / f"{BANK}.gds",
+            BANK,
+            reference,
+            str(scratch / f"lvs-{BANK}.json"),
+            pdk,
+            True,
         ),
         "curated_lvs": curated_lvs(
             HERE / f"{BANK}.gds",
             BANK,
             reference,
-            f"lvs-{BANK}-curated.json",
+            str(scratch / f"lvs-{BANK}-curated.json"),
             pins_of(reference, BANK),
         ),
         "faults": fault_controls(scratch, pdk, reference, structures),
@@ -464,6 +406,52 @@ def check(pdk, scratch, control, categories):
     }
     results["deck_control"] = deck_control(scratch, pdk)
     return results
+
+
+def spelled(path, scratch):
+    """An input path as the record spells it, so neither the worktree nor the tempdir
+    reaches a recorded report: a committed input relative to the repository root, a
+    scratch-built one by its bare name. Any other location is refused."""
+    path = Path(path)
+    if path.is_relative_to(scratch):
+        return path.name
+    return str(path.relative_to(HERE.parents[1]))
+
+
+def normalise(path, scratch):
+    """The bytes of the KLT report at `path` with the two input paths the runset
+    engine records verbatim spelled stable. Every other byte is kept, which holds
+    only while klt writes the way json.dumps(indent=2) does: a report it wrote any
+    other way is refused, not rewritten. A report without those leaves, such as a DRC
+    report or the curated deck's scoped objects, is returned as klt wrote it."""
+    raw = path.read_bytes()
+    report = json.loads(raw)
+    leaves = {
+        key: spelled(report[key], scratch)
+        for key in ("layout", "reference")
+        if isinstance(report.get(key), str)
+    }
+    if not leaves:
+        return raw
+    if (json.dumps(report, indent=2) + "\n").encode() != raw:
+        raise ValueError(
+            f"{path.name}: klt wrote it in a form json.dumps(indent=2) does not reproduce, "
+            "so respelling its input paths would rewrite other bytes as well"
+        )
+    return (json.dumps(report | leaves, indent=2) + "\n").encode()
+
+
+def publish(results, scratch, record):
+    """Under --record, copy every KLT report from `scratch` into HERE next to the
+    verification record, its input paths normalised; a replay compares the record
+    and writes nothing."""
+    report = HERE / "verification.json"
+    if record:
+        for path in sorted(scratch.glob("drc-*.json")) + sorted(scratch.glob("lvs-*.json")):
+            (HERE / path.name).write_bytes(normalise(path, scratch))
+        report.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
+    elif json.loads(report.read_text()) != results:
+        raise ValueError("The physical evidence differs from the recorded results")
 
 
 def main():
@@ -504,21 +492,18 @@ def main():
             )
         )
         results = check(pdk, scratch, control, categories)
-    results["sha256"] = {
-        path.name: sha(path)
-        for path in sorted(HERE.iterdir())
-        if path.suffix in (".gds", ".lef", ".spice") or path.name == "structures.json"
-    }
-    results["pdk"] = {
-        "open_pdks": (pdk / "SOURCES").read_text().split()[1],
-        "lvs_engine": "klayout-runset",
-        "lvs_deck_vars": DECK_VARS,
-    }
-    report = HERE / "verification.json"
-    if args.record:
-        report.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
-    elif json.loads(report.read_text()) != results:
-        raise ValueError("The physical evidence differs from the recorded results")
+        results["sha256"] = {
+            path.name: sha(path)
+            for path in sorted(HERE.iterdir())
+            if path.suffix in (".gds", ".lef", ".spice")
+            or path.name in ("structures.json", f"{BANK}.socket.json")
+        }
+        results["pdk"] = {
+            "open_pdks": (pdk / "SOURCES").read_text().split()[1],
+            "lvs_engine": "klayout-runset",
+            "lvs_deck_vars": DECK_VARS,
+        }
+        publish(results, scratch, args.record)
     print(
         "Reproduced the streams byte for byte, clean DRC on both decks, the bank LVS match, "
         "the fault controls and every pin's landing window clear."

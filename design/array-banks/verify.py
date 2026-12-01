@@ -13,7 +13,6 @@ swapped-geometry negative control, and the native-Vt bank also against the PDK's
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -28,8 +27,10 @@ import klayout.db as db
 from generate import classify, read_map
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
+
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
-KLT = Path(sys.executable).with_name("klt")
 WORKERS = 2
 ARCHIVE_SHA = "3a2cd00d40a059ade77b36afbeb45bc819e77ca80858668226809e3e932a03e3"
 DENSITY_LAYERS = {"COMP": (22, 0), "POLY2": (30, 0), "Metal1": (34, 0), "Metal2": (36, 0),
@@ -37,36 +38,61 @@ DENSITY_LAYERS = {"COMP": (22, 0), "POLY2": (30, 0), "Metal1": (34, 0), "Metal2"
 TABLE_BEGIN, TABLE_END = "<!-- codes:begin -->", "<!-- codes:end -->"
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def envelope(report, pdk):
+    """Render a KLT envelope with the PDK install root recorded as $PDK_ROOT, as the committed decks do."""
+    return json.dumps(report, indent=2).replace(str(pdk.parent) + "/", "$PDK_ROOT/") + "\n"
 
 
-def envelope(name, report, pdk):
-    """Write a KLT envelope with the PDK install root recorded as $PDK_ROOT, as the committed decks do."""
-    text = json.dumps(report, indent=2).replace(str(pdk.parent) + "/", "$PDK_ROOT/")
-    (HERE / name).write_text(text + "\n")
+RUN_SPECIFIC = ("ambiguous_sources",)
 
 
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run([KLT, *args, "--format", "json"], cwd=HERE, input=json.dumps(request) if request else None,
-                          capture_output=True, text=True)
-    try:
-        report = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        raise RuntimeError(f"{args[:3]}: exit {proc.returncode}: {proc.stderr[-600:]}")
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args[:3]}: {json.dumps(report)[:900]}")
-    return report
+def reproducible(text):
+    """An envelope rendered as envelope() renders it, minus the provenance.pdk fields klt marks run-specific."""
+    report = json.loads(text)
+    pdk = report.get("provenance", {}).get("pdk")
+    if isinstance(pdk, dict):
+        for key in RUN_SPECIFIC:
+            pdk.pop(key, None)
+    return json.dumps(report, indent=2) + "\n"
 
 
-def native_options():
-    return ["--engine", "klayout", "--pdk", "gf180mcuD", "--deck-var", "variant=D",
-            "--deck-var", "decks=all,-density", "--deck-var", "threads=1"]
+def store_envelopes(envelopes, record):
+    """Under --record write the envelopes in place; on a replay, fail if any differs from its committed file."""
+    stale = []
+    for name, text in envelopes.items():
+        path = HERE / name
+        if record:
+            path.write_text(text)
+        elif not path.exists() or reproducible(path.read_text()) != reproducible(text):
+            stale.append(name)
+    if stale:
+        raise ValueError(f"Envelopes differ from the recorded results: {stale}")
+
+
+HOST_TOOLCHAIN = ("klayout_cli",)
+
+
+def physical(record):
+    """Drop the toolchain fields that name the host rather than the evidence, so a replay compares physical results only."""
+    toolchain = {k: v for k, v in record["toolchain"].items() if k not in HOST_TOOLCHAIN}
+    return {**record, "toolchain": toolchain}
+
+
+def differing(recorded, fresh, path=""):
+    """JSON paths at which a replay differs from the recorded results."""
+    if isinstance(recorded, dict) and isinstance(fresh, dict):
+        return [p for k in sorted(set(recorded) | set(fresh))
+                for p in differing(recorded.get(k), fresh.get(k), k if not path else f"{path}.{k}")]
+    if isinstance(recorded, list) and isinstance(fresh, list) and len(recorded) == len(fresh):
+        return [p for i, (a, b) in enumerate(zip(recorded, fresh)) for p in differing(a, b, f"{path}[{i}]")]
+    return [] if recorded == fresh else [path]
 
 
 def categories(pdk, scratch):
-    listing = subprocess.run([KLT, "drc", "--deck", "gf180mcu", *native_options(), "--list-rule-categories"],
-                             capture_output=True, text=True, check=True)
+    listing = subprocess.run(
+        [KLT, "drc", "--deck", "gf180mcu", *native_options(decks="all,-density"), "--list-rule-categories"],
+        capture_output=True, text=True, check=True,
+    )
     path = scratch / "categories.txt"
     path.write_text(listing.stdout)
     names = listing.stdout.split()
@@ -76,9 +102,9 @@ def categories(pdk, scratch):
 
 
 def drc(gds, top, pdk, manifest):
-    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top], codes=(0, 3))
-    native = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top, *native_options(),
-                  "--expect-rule-categories-file", str(manifest)], codes=(0, 3))
+    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top], codes=(0, 3), cwd=HERE)
+    native = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top, *native_options(decks="all,-density"),
+                  "--expect-rule-categories-file", str(manifest)], codes=(0, 3), cwd=HERE)
     if native["violation_count"] != len(native["violations"]):
         raise ValueError(f"{top}: truncated native report")
     return curated, native
@@ -102,14 +128,15 @@ def lvs_request(family, gds, reference, device_map=None):
 
 
 def lvs(family, gds, reference, *, device_map=None, fault=False):
-    report = run(["lvs", "-"], request=lvs_request(family, gds, reference, device_map), codes=(3,) if fault else (0,))
+    """Run one LVS compare, demand a complete match (or the swapped-geometry property fault) and return its report."""
+    report = run(["lvs", "-"], request=lvs_request(family, gds, reference, device_map), codes=(3,) if fault else (0,), cwd=HERE)
     counts = report["counts"]
     if fault:
         if report["status"] != "mismatch" or report["category_error_counts"].get("device.property", 0) < 2:
             raise ValueError(f"{family}: swapped geometry escaped LVS: {report['category_error_counts']}")
     elif report["status"] != "match" or any(len(set(c.values())) != 1 for c in counts.values()):
         raise ValueError(f"{family}: incomplete LVS: {counts}")
-    return counts if not fault else report["category_error_counts"]
+    return report
 
 
 def swapped(reference, dest):
@@ -140,7 +167,7 @@ def runset(family, gds, reference, pdk, dest, *, flavour="nfet_06v0_nvt"):
     request = {"layout": {"file": str(gds), "top": top}, "reference": {"netlist": str(path), "top": top},
                "engine": "klayout-runset", "deck_vars": {"top_lvl_pins": "true"},
                "deck_file": str(pdk / "libs.tech/klayout/tech/lvs/gf180mcu.lvs"), "portable_paths": True}
-    return run(["lvs", "-", "--no-progress"], request=request, codes=(0, 3))
+    return run(["lvs", "-", "--no-progress"], request=request, codes=(0, 3), cwd=HERE)
 
 
 def densities(gds):
@@ -204,15 +231,15 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
     curated, native = drc(gds, "array_" + family, pdk, manifest)
     if native["status"] != "clean" or native["violation_count"]:
         raise ValueError(f"{family}: the foundry deck reported {native['rule_counts']}")
-    for name, report in (("drc-native", native), ("drc-curated", curated)):
-        envelope(f"array_{family}.{name}.json", report, pdk)
+    envelopes = {f"array_{family}.{name}.json": envelope(report, pdk)
+                 for name, report in (("drc-native", native), ("drc-curated", curated))}
     device_map = {"nfet_06v0_nvt": "nfet"} if family == "nnative" else None
-    counts = lvs("array_" + family, gds, reference, device_map=device_map)
+    lvs_report = lvs("array_" + family, gds, reference, device_map=device_map)
+    counts = lvs_report["counts"]
+    envelopes[f"array_{family}.lvs.json"] = envelope(lvs_report, pdk)
     fault = scratch / f"array_{family}-swapped.spice"
     swapped(reference, fault)
-    fault_counts = lvs("array_" + family, gds, fault, fault=True, device_map=device_map)
-    envelope(f"array_{family}.lvs.json",
-             run(["lvs", "-"], request=lvs_request("array_" + family, gds, reference, device_map)), pdk)
+    fault_counts = lvs("array_" + family, gds, fault, fault=True, device_map=device_map)["category_error_counts"]
     devices = len(cells)
     if counts["devices"]["matched"] != devices or counts["nets"]["matched"] != len(bank["pins"]):
         raise ValueError(f"{family}: LVS counts differ from the interface: {counts}")
@@ -223,7 +250,7 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
         report = runset(family, gds, reference, pdk, scratch / "array_nnative.runset.spice")
         plain = runset(family, gds, reference, pdk, scratch / "array_nnative.plain.spice", flavour="nfet_06v0")
         for name, result in (("lvs-runset", report), ("lvs-runset-plain6v", plain)):
-            envelope(f"array_nnative.{name}.json", result, pdk)
+            envelopes[f"array_nnative.{name}.json"] = envelope(result, pdk)
         expected = {"nets": len(bank["pins"]), "devices": devices, "pins": len(bank["pins"])}
         if report["status"] != "match" or any(set(report["counts"][k].values()) != {n} for k, n in expected.items()):
             raise ValueError(f"native-Vt runset LVS failed: {report['counts']}")
@@ -245,7 +272,7 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
             "cells": cell_results,
         },
         "density": densities(gds),
-    }
+    }, envelopes
 
 
 def code_table(rows, interface, traces):
@@ -311,14 +338,15 @@ def main():
     missing = [c for c, e in codes.items() if e["status"] == "built" and not e["nist_trace"]]
     if len(missing) != 113 or any(codes[c]["family"] not in ("nthick", "pthick") and c != 134 for c in missing):
         raise ValueError("the no-trace set disagrees with the map's statement")
-    results = {}
+    results, envelopes = {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         manifest, names = categories(pdk, scratch)
         for family, bank in interface["banks"].items():
-            results[family] = check_bank(family, HERE / bank["gds"], HERE / bank["reference"], pdk, manifest, scratch,
-                                         interface)
-    version = run(["version"])
+            results[family], found = check_bank(family, HERE / bank["gds"], HERE / bank["reference"], pdk, manifest,
+                                                scratch, interface)
+            envelopes.update(found)
+    version = run(["version"], cwd=HERE)
     klayout = subprocess.run(["klayout", "-v"], capture_output=True, text=True).stdout.strip()
     record = {
         "toolchain": {"klt": version["version"], "klt_commit": version["git_commit"], "klayout_cli": klayout,
@@ -335,8 +363,13 @@ def main():
         report.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
         write_table(codes)
         print(f"Recorded {sum(f['devices'] for f in results.values())} cells and five banks.")
-    elif json.loads(report.read_text()) != record:
-        raise ValueError("The physical evidence differs from the recorded results")
+    else:
+        recorded = physical(json.loads(report.read_text()))
+        if recorded != physical(record):
+            raise ValueError(
+                f"The physical evidence differs from the recorded results: {differing(recorded, physical(record))}"
+            )
+    store_envelopes(envelopes, args.record)
     print("Reproduced cell and bank DRC, five LVS matches, five swapped-geometry faults and the native-Vt runset check.")
 
 

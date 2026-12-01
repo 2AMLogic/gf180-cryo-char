@@ -6,11 +6,9 @@
 and the bus landing window over every pin."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 
 import klayout.db as db
@@ -18,11 +16,9 @@ from generate import (
     CODES, FORCED, HERE, LIBRARY, METAL1, REPLICAS, SAB, TERMINALS, TOP, generate, options, pin,
     pinned_fill, rows,
 )
+from layout.klt import KLT, native_options, run, sha
 from layout.selection import landing
 
-KLT = Path(sys.executable).with_name("klt")
-NATIVE = ["--engine", "klayout", "--pdk", "gf180mcuD", "--deck-var", "variant=D",
-          "--deck-var", "decks=all", "--deck-var", "threads=1"]
 LABELS = '[{"name":"m1l","layer":[34,10],"conductor":"m1"},{"name":"m2l","layer":[36,10],"conductor":"m2"}]'
 # Metal alone: a terminal may share copper with nothing but its own pin.
 METAL = ('[{"name":"m1","layer":[34,0]},{"name":"m2","layer":[36,0]}]',
@@ -34,26 +30,9 @@ HEADS = ('[{"name":"head","layer":[30,0],"not":[[110,5]]},{"name":"m1","layer":[
          '{"name":"cont","layer":[33,0],"between":["head","m1"]}]')
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run(
-        [KLT, *args, "--format", "json"],
-        cwd=HERE,
-        input=json.dumps(request) if request else None,
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args[:2]}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
-    return json.loads(proc.stdout)
-
-
 def native_drc(gds, categories):
-    report = run(["drc", gds, "--deck", "gf180mcu", "--top", TOP, *NATIVE,
-                  "--expect-rule-categories-file", categories])
+    report = run(["drc", gds, "--deck", "gf180mcu", "--top", TOP, *native_options(),
+                  "--expect-rule-categories-file", categories], cwd=HERE)
     checked = report["coverage"]["rules_checked"]
     if report["status"] != "clean" or report["violation_count"] != 0 or len(checked) != 763:
         raise ValueError(f"{gds.parent.name}/{gds.name}: native DRC {report['status']} {report['rule_counts']}")
@@ -62,7 +41,7 @@ def native_drc(gds, categories):
 
 
 def curated_drc(gds):
-    report = run(["drc", gds, "--deck", "gf180mcu", "--top", TOP])
+    report = run(["drc", gds, "--deck", "gf180mcu", "--top", TOP], cwd=HERE)
     if report["status"] != "clean":
         raise ValueError(f"{gds.parent.name}/{gds.name}: curated DRC {report['rule_counts']}")
     return {"status": "clean", "rules": len(report["coverage"]["rules_checked"])}
@@ -81,7 +60,7 @@ def lvs_request(gds, reference):
 
 
 def lvs(gds, reference):
-    report = run(["lvs", "-"], request=lvs_request(gds, reference))
+    report = run(["lvs", "-"], request=lvs_request(gds, reference), cwd=HERE)
     counts = report["counts"]
     if report["status"] != "match" or set(counts["nets"].values()) != {33} \
             or set(counts["devices"].values()) != {16} or set(counts["pins"].values()) != {33}:
@@ -98,7 +77,7 @@ def lvs(gds, reference):
 
 def components(gds, stack):
     report = run(["components", gds, "--top", TOP, "--conductors", stack[0], "--vias", stack[1],
-                  "--label-layers", LABELS])
+                  "--label-layers", LABELS], cwd=HERE)
     return sorted(tuple(sorted(c["labels"])) for c in report["components"])
 
 
@@ -141,7 +120,7 @@ def kelvin_controls(gds, dest, table, placements):
     ):
         path = fault(gds, dest, name, boxes)
         metal = components(path, METAL)
-        report = run(["lvs", "-"], request=lvs_request(path, HERE / "pres_bank.spice"), codes=(0, 3))
+        report = run(["lvs", "-"], request=lvs_request(path, HERE / "pres_bank.spice"), codes=(0, 3), cwd=HERE)
         controls[name] = {
             "metal_components": len(metal), "head_components": len(components(path, HEADS)),
             "merged_metal_nets": [list(c) for c in metal if len(c) > 1],
@@ -162,26 +141,6 @@ def pin_boxes(interface):
     return boxes, first
 
 
-def over_pins(path, boxes, keepout=None):
-    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal
-    density of the stream at `path`."""
-    layout = db.Layout()
-    layout.read(str(path))
-    top = layout.top_cell()
-    dummy = landing.dummy_regions(layout, top)
-    hits, shares = landing.covered(boxes, dummy)
-    view = {
-        "pins_with_dummy": hits,
-        "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)] for layer, v in shares.items()},
-        "density_percent": landing.density(layout, top),
-        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
-    }
-    if keepout is not None:
-        view["window_under_dummy_um2"] = {layer: round((keepout & region).area() / 1e6, 3)
-                                          for layer, region in dummy.items()}
-    return view
-
-
 def landing_evidence(control, committed, interface, track, bounds):
     """The bus landing window at every declared pin: dummy over every pin on the untrimmed
     control, none on the committed stream, and the metal density before and after the cut."""
@@ -189,17 +148,8 @@ def landing_evidence(control, committed, interface, track, bounds):
     if declared != landing.lef_pins(HERE / "pres_bank.lef"):
         raise ValueError("the LEF pin rectangles differ from the generator's pin boxes")
     keepout = landing.window(boxes, db.Box(*interface["outline_nm"]), track)
-    before, after = (over_pins(path, boxes, keepout) for path in (control, committed))
-    removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3) for layer in after["dummy_um2"]}
-    if before["pins_with_dummy"] != len(boxes) or after["pins_with_dummy"] \
-            or any(after["window_under_dummy_um2"].values()):
-        raise ValueError(f"the landing window is not clear at every pin: {after}")
-    low = {layer: pct for layer, pct in after["density_percent"].items() if pct < bounds[layer]}
-    if low:
-        raise ValueError(f"the trim took a metal under its density bound: {low}")
-    return {"clearance_nm": landing.clearance(track), "layers": [list(layer) for layer in landing.DUMMY_METALS],
-            "pins": len(boxes), "window_um2": round(keepout.area() * 1e-6, 3), "removed_um2": removed,
-            "untrimmed": before, "trimmed": after}
+    before, after = (landing.over_pins(path, boxes, keepout) for path in (control, committed))
+    return landing.clearance_evidence(before, after, boxes, keepout, track, bounds)
 
 
 def cell_views(gds, scratch, fill, pdk, categories, table, bounds):
@@ -213,7 +163,7 @@ def cell_views(gds, scratch, fill, pdk, categories, table, bounds):
         if not report["all_pass"]:
             raise ValueError(f"{code}: solo macro density {[(r['name'], r['total_pct']) for r in report['layers']]}")
         extracted = run(["extract", gds, "--deck", "gf180mcu", "--top", f"pres_{code}",
-                         "--pdk", "gf180mcuD", "--pdk-root", pdk.parent, "-o", scratch / f"{code}.spice"])
+                         "--pdk", "gf180mcuD", "--pdk-root", pdk.parent, "-o", scratch / f"{code}.spice"], cwd=HERE)
         device = extracted["devices"]
         row = table[code]
         if len(device) != 1 or device[0]["class"] != row["device"] \
@@ -221,7 +171,7 @@ def cell_views(gds, scratch, fill, pdk, categories, table, bounds):
             raise ValueError(f"{code}: extraction differs from the map row: {device}")
         stream = solo / "pres_bank.gds"
         boxes, _ = pin_boxes(interface)
-        cleared = over_pins(stream, boxes)
+        cleared = landing.over_pins(stream, boxes)
         low = {layer: pct for layer, pct in cleared["density_percent"].items() if pct < bounds[layer]}
         if cleared["pins_with_dummy"] or low:
             raise ValueError(f"{code}: solo macro landing window {cleared['pins_with_dummy']} covered, {low}")
@@ -249,7 +199,7 @@ def main():
         fill.write_bytes(pinned_fill(args.fill_script))
         categories = scratch / "categories.txt"
         categories.write_text(subprocess.check_output(
-            [KLT, "drc", "--deck", "gf180mcu", *NATIVE, "--list-rule-categories"], text=True))
+            [KLT, "drc", "--deck", "gf180mcu", *native_options(), "--list-rule-categories"], text=True))
         # Two fresh builds must agree with each other and with the committed streams; a third
         # without the landing trim is the control that must show dummy over every pin.
         builds = []
@@ -266,13 +216,13 @@ def main():
         generate(control, fill, scratch, trim=False)
         bounds = {r["name"]: r["bound"] for r in json.loads((HERE / "pres_bank.fill.json").read_text())["layers"]
                   if r["name"] in landing.METALS}
-        socket = run(["socket-check", committed, "--socket", HERE / "pres_bank.socket.json", "--top", TOP])
+        socket = run(["socket-check", committed, "--socket", HERE / "pres_bank.socket.json", "--top", TOP], cwd=HERE)
         if socket["status"] != "pass":
             raise ValueError(f"socket check {socket['status']}: {socket['checks']}")
         lef = scratch / "pres_bank.lef"
         abstract = run(["lef-abstract", committed, "--socket", HERE / "pres_bank.socket.json", "--macro-name", TOP,
                         "--cell-library", LIBRARY, "--pdk", "gf180mcuD", "--pdk-root", pdk.parent, "--top", TOP,
-                        "--symmetry", "X Y", "-o", lef])
+                        "--symmetry", "X Y", "-o", lef], cwd=HERE)
         if abstract["pin_count"] != len(TERMINALS) + 1 or abstract["unroutable_pins"] \
                 or abstract["self_check"]["status"] != "pass":
             raise ValueError(f"abstract covers {abstract['pin_count']} pins: {abstract['self_check']}")
@@ -284,7 +234,7 @@ def main():
         layout.cell("pres_458").shapes(layout.layer(*SAB)).clear()
         cut = scratch / "sab_cut.gds"
         layout.write(str(cut), options())
-        opened = run(["lvs", "-"], request=lvs_request(cut, HERE / "pres_bank.spice"), codes=(3,))
+        opened = run(["lvs", "-"], request=lvs_request(cut, HERE / "pres_bank.spice"), codes=(3,), cwd=HERE)
         if opened["status"] != "mismatch" or (opened["counts"]["devices"]["layout"],
                                               opened["counts"]["devices"]["reference"]) != (14, 16):
             raise ValueError(f"the SAB cut escaped LVS: {opened['counts']}")
