@@ -4,6 +4,10 @@ from pathlib import Path
 import re
 import unittest
 
+import klayout.db as db
+
+from layout.selection import landing
+
 ROOT = Path(__file__).resolve().parents[1]
 CELL = ROOT / "design/isolated-fets"
 INHERENT = {
@@ -188,6 +192,66 @@ class IsolatedFets(unittest.TestCase):
                 re.search(rf"^\| {code} \|.*\| built \|$", table, re.M)
             )
         self.assertIn("No code is cut", table)
+
+    def test_dummy_fill_leaves_the_supply_pads_landing_window(self):
+        """Issue #171's own measurement on isofet_bank: the two declared Metal2 supply
+        pads against every dummy-metal layer, then the 2.5 um-grown window the track
+        contract reserves, with the untrimmed build as the control."""
+        tracks = landing.tracks()
+        evidence = self.record["bank"]["landing"]
+        pads = {name: db.Box(*at) for name, at in self.record["bank"]["pads_nm"].items()}
+        self.assertEqual(sorted(pads), ["vdd", "vss"])
+        layout = db.Layout()
+        layout.read(str(CELL / "isofet_bank.gds"))
+        top = layout.top_cell()
+        drawn = db.Region(top.shapes(layout.layer(36, 0)))
+        for name, box in pads.items():
+            pin = self.record["bank"]["pins"][name]
+            self.assertEqual((box.center().x, box.center().y), (pin["x_nm"], pin["y_nm"]))
+            self.assertEqual((db.Region(box) - drawn).area(), 0, name)
+        dummy = landing.dummy_regions(layout, top)
+        self.assertEqual(sorted(dummy), ["34/4", "42/4", "46/4", "81/4"])
+        hits, _ = landing.covered(pads.values(), dummy)
+        self.assertEqual(hits, 0)
+        window = landing.window(list(pads.values()), top.bbox(), tracks)
+        for label, region in dummy.items():
+            self.assertEqual((window & region).area(), 0, label)
+        for box in pads.values():
+            self.assertEqual((db.Region(box) - window).area(), 0)
+
+        self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
+        self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))
+        self.assertEqual(evidence["pins"], 2)
+        self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], 2)
+        self.assertEqual(evidence["trimmed"]["pins_with_dummy"], 0)
+        for label in dummy:
+            self.assertEqual(evidence["trimmed"]["window_under_dummy_um2"][label], 0)
+            self.assertGreater(evidence["untrimmed"]["window_under_dummy_um2"][label], 0)
+            for name in pads:
+                self.assertEqual(evidence["untrimmed"]["pin_coverage_pct"][label][name], 100.0)
+                self.assertEqual(evidence["trimmed"]["pin_coverage_pct"][label][name], 0.0)
+            self.assertAlmostEqual(
+                evidence["untrimmed"]["dummy_um2"][label]
+                - evidence["trimmed"]["dummy_um2"][label],
+                evidence["removed_um2"][label],
+                places=3,
+            )
+            self.assertAlmostEqual(evidence["removed_um2"][label], evidence["window_um2"], places=3)
+        for layer in ("Metal1", "Metal3", "Metal4", "Metal5"):
+            self.assertGreaterEqual(evidence["trimmed"]["density_percent"][layer], 30.0, layer)
+        self.assertEqual(
+            evidence["untrimmed"]["density_percent"]["Metal2"],
+            evidence["trimmed"]["density_percent"]["Metal2"],
+        )
+
+    def test_readmes_record_the_landing_window(self):
+        readme = (CELL / "README.md").read_text()
+        self.assertIn("(../../layout/selection/README.md#pin-landing-window)", readme)
+        section = (ROOT / "layout/selection/README.md").read_text().split(
+            "## Pin landing window"
+        )[1]
+        self.assertIn("isofet_bank", section)
+        self.assertNotIn("await", section)
 
     def test_pcell_pins_name_the_pinned_pcell_sources(self):
         pins = json.loads((CELL / "pcell-pins.json").read_text())
