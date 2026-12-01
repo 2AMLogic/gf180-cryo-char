@@ -135,7 +135,7 @@ if [ "$rc_route" -eq 0 ]; then
 
 	ws_phase "klt extract: the pinned extractor"
 	set +e
-	"$klt_extract" extract "$macro.gds" --pdk gf180mcuD --deck gf180mcu --top cryo_char_ctrl --deck-option metal_top=11K --parasitics --def-net-names --def-net-connections "$macro.def" --def-pins "$macro.def" --spef "$macro.spef" --no-netlist --format json -o flow/readout/extraction.json >>"$WS_OUT/console.log" 2>&1
+	"$klt_extract" extract "$macro.gds" --pdk gf180mcuD --deck gf180mcu --top cryo_char_ctrl --deck-option metal_top=11K --parasitics --def-net-names --def-net-connections "$macro.def" --def-pins "$macro.def" --spef "$macro.spef" --no-netlist --format json >flow/readout/extraction.json 2>>"$WS_OUT/console.log"
 	rc_extract=$?
 	set -e
 

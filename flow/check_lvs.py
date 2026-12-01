@@ -12,7 +12,7 @@ import tempfile
 
 import klayout.db as db
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from flow import reproduce  # noqa: E402
 
 MACRO = Path(__file__).resolve().parent / "readout"
@@ -142,7 +142,7 @@ def fault_controls(directory):
         if r".Q(\ring[7].count [0])" in m.group(1) and clock.search(m.group(1))
     )
     leaf = clock.search(match.group(1)).group(1)
-    neighbor = leaf[:-3] + "6]"
+    neighbor = leaf[:-2] + "6]"
     changed = directory / "wrong-bank.v"
     changed.write_text(
         source[: match.start(1)]

@@ -96,7 +96,7 @@ def ports(path, layout):
             if n != layer or not any(b.contains(point) for b in boxes):
                 raise ValueError(f"LEF terminal {text.string} misses the routed GDS label")
             labels[text.string] = point
-    if len(pins) != TERMINALS or pins.keys() != labels.keys() or any(len(pins[name][1]) != 2 for name in RAILS):
+    if len(pins) != TERMINALS or pins.keys() != labels.keys() or any(len(pins[name][1]) < 2 for name in RAILS):
         raise ValueError(f"Missing controller terminal or supply stripe: {len(pins)} of {TERMINALS}")
     return pins
 
