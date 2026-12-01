@@ -22,9 +22,10 @@ OPEN_PDKS_COMMIT = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 ADDRESS_WIDTH = 10
 BANK_SHIFT = 4
 PIN_ADDRESS_MAX = 999
-# Codes removed from the build at the freeze, each with the reason the README
+# Codes removed from the build, each with the reason the family's README
 # records. A cut code keeps its address reserved and has no pins.
-CUT = {}
+NPFET_01V8_UNCONFIRMED = "npfet_01v8 reading unconfirmed; the map forbids generating it before the source review"
+CUT = {code: NPFET_01V8_UNCONFIRMED for code in (418, 427, 428, 429)}
 RESERVED = {0: "Low-bank code 0 opens every branch.",
             **{code: "Codes 494-509 are reserved." for code in range(494, 510)}}
 CALIBRATION = {510: "open", 511: "short"}
@@ -37,17 +38,37 @@ CLASSES = {
         worksheets=("FETModules", "ISOFETs"), sense_contact="shared", replica=False,
         terminals=(("D", "F1"), ("G", "F2"), ("S", "F3"), ("B", "F4")),
         unconnected_roles=("X",),
-        source="Array and isolated FET: pair 1 D, 2 G, 3 S, 4 B. The isolated module's fifth source label X stays unconnected.",
+        source="Array p-channel and isolated FET: pair 1 D, 2 G, 3 S, 4 B, the body an N-well or LVPWELL of the "
+               "device's own, never the substrate. The isolated module's fifth source label X stays unconnected.",
+    ),
+    "fet_substrate": dict(
+        worksheets=("FETModules",), sense_contact="shared", replica=False,
+        terminals=(("D", "F1"), ("G", "F2"), ("S", "F3")), vss_roles=("B",),
+        source="Array n-channel FET: pair 1 D, 2 G, 3 S. The body is the p-substrate, tied to VSS on the bank's "
+               "one VSS pad, so there is no pair 4.",
     ),
     "moscap": dict(
         worksheets=("MOSCAPs",), sense_contact="shared", replica=False,
         terminals=(("G", "F1"), ("SDB", "F2")),
-        source="MOS capacitors: pair 1 gate, 2 common S/D; the body is strapped to S/D at the cell.",
+        source="MOS capacitors: pair 1 gate, 2 common S/D; the body is strapped to S/D at the cell, "
+               "on an isolated N-well for a p-channel plate.",
+    ),
+    "moscap_substrate": dict(
+        worksheets=("MOSCAPs",), sense_contact="shared", replica=False,
+        terminals=(("G", "F1"),), vss_roles=("SDB",),
+        source="N-channel MOS capacitors: pair 1 gate. The strapped S/D/B is the p-substrate and stays at VSS.",
     ),
     "moscap_body": dict(
         worksheets=("MOSCAPs", "MOSCAPOVLs"), sense_contact="shared", replica=False,
         terminals=(("G", "F1"), ("SD", "F2"), ("B", "F3")),
-        source="MOS and overlap capacitors: pair 1 gate, 2 common S/D, 3 body when separate.",
+        source="MOS and overlap capacitors: pair 1 gate, 2 common S/D, 3 body when separate. "
+               "A separate body is a p-channel N-well, which is isolated from the substrate.",
+    ),
+    "moscap_substrate_body": dict(
+        worksheets=("MOSCAPOVLs",), sense_contact="shared", replica=False,
+        terminals=(("G", "F1"), ("SD", "F2")), vss_roles=("B",),
+        source="N-channel overlap capacitors: pair 1 gate, 2 common S/D. "
+               "The body terminal is the p-substrate and stays at VSS, so there is no pair 3.",
     ),
     "diode": dict(
         worksheets=("AreaDiodes",), sense_contact="shared", replica=False,
@@ -111,10 +132,20 @@ def map_rows():
 
 
 def classify(worksheet, target):
-    if worksheet in ("FETModules", "ISOFETs"):
+    if worksheet == "ISOFETs":
         return "fet"
-    if worksheet == "MOSCAPs":
-        return "moscap_body" if "separate body" in target else "moscap"
+    if worksheet == "FETModules":
+        # An array n-channel body is the chip's p-substrate (spec/structure-map.md: a substrate body stays
+        # at VSS); a p-channel body is its own N-well with a per-code pad. A dropped row names no GF180
+        # device and takes the well class.
+        return "fet_substrate" if target.startswith("nfet_") else "fet"
+    if worksheet in ("MOSCAPs", "MOSCAPOVLs"):
+        # Only an n-channel body is the chip's p-substrate (spec/structure-map.md:
+        # a substrate body stays at VSS); a p-channel body is its own N-well. A
+        # dropped row names no GF180 device and takes the well classes.
+        name = "moscap_substrate" if target.startswith("nfet_") else "moscap"
+        # An overlap capacitor always brings its body out; a plate only when the row says so.
+        return name + "_body" if worksheet == "MOSCAPOVLs" or "separate body" in target else name
     for name, spec in CLASSES.items():
         if worksheet in spec["worksheets"]:
             return name
@@ -159,8 +190,9 @@ def build():
         entry = {"worksheets": list(spec["worksheets"]), "sense_contact": spec["sense_contact"],
                  "replica": spec["replica"],
                  "terminals": [{"role": role, "bus": bus} for role, bus in spec["terminals"]]}
-        if spec.get("unconnected_roles"):
-            entry["unconnected_roles"] = list(spec["unconnected_roles"])
+        for key in ("unconnected_roles", "vss_roles"):
+            if spec.get(key):
+                entry[key] = list(spec[key])
         entry["source"] = spec["source"]
         classes[name] = entry
     return {

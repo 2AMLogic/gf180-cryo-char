@@ -15,6 +15,13 @@ resistor and the body. Pins are Metal2 rectangles named after the analog
 selection bus interface: F2/S2 leave the bottom end along the lower slot
 edge and F1/S1 leave the top end along the upper slot edge.
 
+The bank also carries a `klt.socket/1` descriptor and a LEF abstract. The
+LEF pin rectangles are the drawn pin squares and the obstructions are the
+drawn routing metal those pins do not claim, so the empty band between the
+top pins and the outline stays open on Metal2 and Metal3 for the switch
+bank's trunk and Via2 stubs; dummy fill (datatype 4) is not obstructed, as
+in the abstracts `klt lef-abstract` writes for the sibling banks.
+
 Every stream carries its own density fill so the die-level density rules
 can be evaluated on a cell alone. Standalone cells sit in a fill margin;
 the bank fills its whole outline.
@@ -23,11 +30,14 @@ the bank fills its whole outline.
 import argparse
 import json
 from pathlib import Path
+import sys
 
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from layout.selection import landing  # noqa: E402
 MAP = ROOT / "spec" / "structure-map.md"
 BANK = "meander_via_bank"
 CODES = range(464, 482)
@@ -100,6 +110,8 @@ METAL_DUMMY = {34: (34, 4), 36: (36, 4), 42: (42, 4), 46: (46, 4), 81: (81, 4)}
 METAL_PASSES = ((8000, 1000), (3000, 1000), (1000, 1000))
 METAL_KEEP = 2200
 STACK_NAME = {v: k for k, v in STACK.items()}
+# LEF layer names against the GDS layer of the drawn metal each obstructs.
+LEF_LAYERS = (("Metal1", 34), ("Metal2", 36), ("Metal3", 42), ("Metal4", 46), ("Metal5", 81))
 
 
 def spice_length(nm):
@@ -444,7 +456,7 @@ def write(layout, path):
     layout.write(str(path), options)
 
 
-def generate(out):
+def generate(out, *, trim=True):
     rows = plan()
     order = [code for code, row in rows.items() if row["status"] in ("built", "cut")]
     placed = [code for code in order if rows[code]["status"] == "built"]
@@ -452,6 +464,7 @@ def generate(out):
         **{v[0]: (k, "meander") for k, v in MEANDERS.items()},
         **{v[0]: (k, "chain") for k, v in CHAINS.items()},
     }
+    tracks = landing.tracks()
     cells, infos, receipts = {}, {}, {}
     x1, y1 = -CELL_MARGIN, -CELL_MARGIN
     extent = (x1, y1, SLOT[0] + CELL_MARGIN, SLOT[1] + CELL_MARGIN)
@@ -463,6 +476,17 @@ def generate(out):
         receipts[name] = density_fill(layout, cell, db.Box(*extent))
         fill = layout.cell("density_fill")
         fill.name = f"{name}__density_fill"
+        if trim:
+            landing.trim(
+                layout,
+                fill,
+                landing.window(
+                    [db.Box(*p["box_nm"]) for p in info["pins"].values()],
+                    db.Box(*extent),
+                    tracks,
+                    layout.dbu,
+                ),
+            )
         write(layout, out / f"{name}.gds")
         info["fill"] = receipts[name]
         infos[name] = info
@@ -496,7 +520,19 @@ def generate(out):
             ]
         row["pins"] = {t: placements[code][t] for t in TERMINALS}
     receipts[BANK] = density_fill(layout, top, db.Box(0, 0, *size))
-    layout.cell("density_fill").name = f"{BANK}__density_fill"
+    fill = layout.cell("density_fill")
+    fill.name = f"{BANK}__density_fill"
+    if trim:
+        landing.trim(
+            layout,
+            fill,
+            landing.window(
+                [db.Box(*placements[code][t]) for code in placed for t in TERMINALS],
+                db.Box(0, 0, *size),
+                tracks,
+                layout.dbu,
+            ),
+        )
     write(layout, out / f"{BANK}.gds")
     pins = [f"{t}_{code}" for code in placed for t in TERMINALS]
     text = [
@@ -512,7 +548,10 @@ def generate(out):
     ]
     text += [".ends", ""]
     (out / f"{BANK}.spice").write_text("\n".join(text))
-    (out / f"{BANK}.lef").write_text(lef(placed, placements, size))
+    (out / f"{BANK}.lef").write_text(lef(layout, top, placed, placements, size))
+    (out / f"{BANK}.socket.json").write_text(
+        json.dumps(socket(placed, placements, size), indent=2) + "\n"
+    )
     metadata = {
         "schema_version": 1,
         "generator": "design/meanders/generate.py",
@@ -546,7 +585,71 @@ def generate(out):
     return metadata
 
 
-def lef(order, placements, size):
+def socket(placed, placements, size):
+    """The placeable macro's contract for `klt socket-check`: one pin per
+    Kelvin terminal of every placed code, named after the selection bus
+    interface and placed at the centre of its Metal2 square on the label
+    layer the stream carries the name on."""
+    return {
+        "schema": "klt.socket/1",
+        "name": BANK,
+        "outline": dict(
+            zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in (0, 0, *size)), strict=True)
+        ),
+        "pins": [
+            {
+                "name": f"{terminal}_{code}",
+                "layer": list(LABEL),
+                "x": (a + c) / 2000,
+                "y": (b + d) / 2000,
+            }
+            for code in placed
+            for terminal in TERMINALS
+            for a, b, c, d in (placements[code][terminal],)
+        ],
+    }
+
+
+def rect(box):
+    return (
+        f"RECT {microns(box.left)} {microns(box.bottom)}"
+        f" {microns(box.right)} {microns(box.top)} ;"
+    )
+
+
+def entries(region):
+    """LEF statements for a region: a RECT per rectangle, a POLYGON per other
+    contour, and the rectangles a shape with holes decomposes into, since a
+    LEF POLYGON is one contour."""
+    for shape in region.each():
+        box = shape.bbox()
+        if shape.holes():
+            yield from entries(db.Region(shape).decompose_trapezoids())
+        elif shape.area() == box.area():
+            yield rect(box)
+        else:
+            points = " ".join(
+                microns(v) for p in shape.each_point_hull() for v in (p.x, p.y)
+            )
+            yield f"POLYGON {points} ;"
+
+
+def obstacles(layout, top, pins):
+    """LEF OBS statements per routing layer: the drawn metal the pins do not
+    claim. Dummy fill (datatype 4) is not drawn metal and is left out, as in
+    the abstracts `klt lef-abstract` writes for the sibling banks, so the
+    empty band above the top pins stays open on Metal2 and Metal3 for the
+    switch bank's trunk and Via2 stubs."""
+    lines = []
+    for name, gds in LEF_LAYERS:
+        drawn = db.Region(layout.begin_shapes(top, layout.layer(gds, 0))).merged()
+        shapes = list(entries(drawn - pins))
+        if shapes:
+            lines += ["    LAYER " + name + " ;", *("      " + s for s in shapes)]
+    return lines
+
+
+def lef(layout, top, placed, placements, size):
     lines = [
         "VERSION 5.8 ;",
         "UNITS",
@@ -560,44 +663,22 @@ def lef(order, placements, size):
         "  SYMMETRY X Y ;",
         f"  SIZE {microns(size[0])} BY {microns(size[1])} ;",
     ]
-    rows = {}
-    for code in order:
+    pins = []
+    for code in placed:
         for terminal in TERMINALS:
             x1, y1, x2, y2 = placements[code][terminal]
-            rows.setdefault((y1, y2), []).append((x1, x2, f"{terminal}_{code}"))
+            pins.append(db.Box(x1, y1, x2, y2))
             lines += [
                 f"  PIN {terminal}_{code}",
                 "    DIRECTION INOUT ;",
                 "    USE SIGNAL ;",
                 "    PORT",
                 "      LAYER Metal2 ;",
-                f"        RECT {microns(x1)} {microns(y1)} {microns(x2)} {microns(y2)} ;",
+                f"        {rect(db.Box(x1, y1, x2, y2))}",
                 "    END",
                 f"  END {terminal}_{code}",
             ]
-    lines.append("  OBS")
-    for layer in ("Metal1", "Metal3", "Metal4", "Metal5"):
-        lines += [
-            "    LAYER " + layer + " ;",
-            f"      RECT 0 0 {microns(size[0])} {microns(size[1])} ;",
-        ]
-    lines.append("    LAYER Metal2 ;")
-    bands = []
-    lower = 0
-    for (y1, y2), pins in sorted(rows.items()):
-        bands.append((0, lower, size[0], y1))
-        x = 0
-        for x1, x2, _ in sorted(pins):
-            bands.append((x, y1, x1, y2))
-            x = x2
-        bands.append((x, y1, size[0], y2))
-        lower = y2
-    bands.append((0, lower, size[0], size[1]))
-    lines += [
-        f"      RECT {microns(a)} {microns(b)} {microns(c)} {microns(d)} ;"
-        for a, b, c, d in bands
-        if a != c and b != d
-    ]
+    lines += ["  OBS", *obstacles(layout, top, db.Region(pins))]
     lines += ["  END", f"END {BANK}", "END LIBRARY", ""]
     return "\n".join(lines)
 

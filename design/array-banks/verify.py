@@ -41,10 +41,22 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def envelope(name, report, pdk):
-    """Write a KLT envelope with the PDK install root recorded as $PDK_ROOT, as the committed decks do."""
-    text = json.dumps(report, indent=2).replace(str(pdk.parent) + "/", "$PDK_ROOT/")
-    (HERE / name).write_text(text + "\n")
+def envelope(report, pdk):
+    """Render a KLT envelope with the PDK install root recorded as $PDK_ROOT, as the committed decks do."""
+    return json.dumps(report, indent=2).replace(str(pdk.parent) + "/", "$PDK_ROOT/") + "\n"
+
+
+def store_envelopes(envelopes, record):
+    """Under --record write the envelopes in place; on a replay, fail if any differs from its committed file."""
+    stale = []
+    for name, text in envelopes.items():
+        path = HERE / name
+        if record:
+            path.write_text(text)
+        elif not path.exists() or path.read_text() != text:
+            stale.append(name)
+    if stale:
+        raise ValueError(f"Envelopes differ from the recorded results: {stale}")
 
 
 def run(args, *, request=None, codes=(0,)):
@@ -102,6 +114,7 @@ def lvs_request(family, gds, reference, device_map=None):
 
 
 def lvs(family, gds, reference, *, device_map=None, fault=False):
+    """Run one LVS compare, demand a complete match (or the swapped-geometry property fault) and return its report."""
     report = run(["lvs", "-"], request=lvs_request(family, gds, reference, device_map), codes=(3,) if fault else (0,))
     counts = report["counts"]
     if fault:
@@ -109,7 +122,7 @@ def lvs(family, gds, reference, *, device_map=None, fault=False):
             raise ValueError(f"{family}: swapped geometry escaped LVS: {report['category_error_counts']}")
     elif report["status"] != "match" or any(len(set(c.values())) != 1 for c in counts.values()):
         raise ValueError(f"{family}: incomplete LVS: {counts}")
-    return counts if not fault else report["category_error_counts"]
+    return report
 
 
 def swapped(reference, dest):
@@ -204,15 +217,15 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
     curated, native = drc(gds, "array_" + family, pdk, manifest)
     if native["status"] != "clean" or native["violation_count"]:
         raise ValueError(f"{family}: the foundry deck reported {native['rule_counts']}")
-    for name, report in (("drc-native", native), ("drc-curated", curated)):
-        envelope(f"array_{family}.{name}.json", report, pdk)
+    envelopes = {f"array_{family}.{name}.json": envelope(report, pdk)
+                 for name, report in (("drc-native", native), ("drc-curated", curated))}
     device_map = {"nfet_06v0_nvt": "nfet"} if family == "nnative" else None
-    counts = lvs("array_" + family, gds, reference, device_map=device_map)
+    lvs_report = lvs("array_" + family, gds, reference, device_map=device_map)
+    counts = lvs_report["counts"]
+    envelopes[f"array_{family}.lvs.json"] = envelope(lvs_report, pdk)
     fault = scratch / f"array_{family}-swapped.spice"
     swapped(reference, fault)
-    fault_counts = lvs("array_" + family, gds, fault, fault=True, device_map=device_map)
-    envelope(f"array_{family}.lvs.json",
-             run(["lvs", "-"], request=lvs_request("array_" + family, gds, reference, device_map)), pdk)
+    fault_counts = lvs("array_" + family, gds, fault, fault=True, device_map=device_map)["category_error_counts"]
     devices = len(cells)
     if counts["devices"]["matched"] != devices or counts["nets"]["matched"] != len(bank["pins"]):
         raise ValueError(f"{family}: LVS counts differ from the interface: {counts}")
@@ -223,7 +236,7 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
         report = runset(family, gds, reference, pdk, scratch / "array_nnative.runset.spice")
         plain = runset(family, gds, reference, pdk, scratch / "array_nnative.plain.spice", flavour="nfet_06v0")
         for name, result in (("lvs-runset", report), ("lvs-runset-plain6v", plain)):
-            envelope(f"array_nnative.{name}.json", result, pdk)
+            envelopes[f"array_nnative.{name}.json"] = envelope(result, pdk)
         expected = {"nets": len(bank["pins"]), "devices": devices, "pins": len(bank["pins"])}
         if report["status"] != "match" or any(set(report["counts"][k].values()) != {n} for k, n in expected.items()):
             raise ValueError(f"native-Vt runset LVS failed: {report['counts']}")
@@ -245,7 +258,7 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
             "cells": cell_results,
         },
         "density": densities(gds),
-    }
+    }, envelopes
 
 
 def code_table(rows, interface, traces):
@@ -311,13 +324,14 @@ def main():
     missing = [c for c, e in codes.items() if e["status"] == "built" and not e["nist_trace"]]
     if len(missing) != 113 or any(codes[c]["family"] not in ("nthick", "pthick") and c != 134 for c in missing):
         raise ValueError("the no-trace set disagrees with the map's statement")
-    results = {}
+    results, envelopes = {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         manifest, names = categories(pdk, scratch)
         for family, bank in interface["banks"].items():
-            results[family] = check_bank(family, HERE / bank["gds"], HERE / bank["reference"], pdk, manifest, scratch,
-                                         interface)
+            results[family], found = check_bank(family, HERE / bank["gds"], HERE / bank["reference"], pdk, manifest,
+                                                scratch, interface)
+            envelopes.update(found)
     version = run(["version"])
     klayout = subprocess.run(["klayout", "-v"], capture_output=True, text=True).stdout.strip()
     record = {
@@ -337,6 +351,7 @@ def main():
         print(f"Recorded {sum(f['devices'] for f in results.values())} cells and five banks.")
     elif json.loads(report.read_text()) != record:
         raise ValueError("The physical evidence differs from the recorded results")
+    store_envelopes(envelopes, args.record)
     print("Reproduced cell and bank DRC, five LVS matches, five swapped-geometry faults and the native-Vt runset check.")
 
 

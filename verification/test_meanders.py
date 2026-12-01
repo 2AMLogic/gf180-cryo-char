@@ -1,8 +1,16 @@
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
+import sys
+import tempfile
 import unittest
+from unittest import mock
+
+import klayout.db as db
+
+from layout.selection import landing
 
 ROOT = Path(__file__).resolve().parents[1]
 FAMILY = ROOT / "design" / "meanders"
@@ -103,6 +111,7 @@ class MeanderBank(unittest.TestCase):
             "meander_via_bank.gds",
             "meander_via_bank.lef",
             "meander_via_bank.spice",
+            "meander_via_bank.socket.json",
             "structures.json",
         }
         self.assertEqual(set(recorded), streams)
@@ -274,8 +283,196 @@ class MeanderBank(unittest.TestCase):
 
     def test_cut_reasons_are_per_cell(self):
         self.assertNotIn("cannot read rm4 cards, which vdaisy_v4", self.codes["468"]["reason"])
-        self.assertEqual(self.codes["468"]["reason"], self.codes["474"]["reason"])
+        self.assertEqual(self.codes["474"]["reason"], self.codes["468"]["reason"])
         self.assertIn("bank", self.codes["468"]["reason"])
         self.assertIn("vdaisy_v4 needs", self.codes["481"]["reason"])
         self.assertIsNone(self.codes["481"].get("slot"))
         self.assertEqual(self.structures["bank"]["reserved_codes"], [468, 474])
+
+    def test_dummy_fill_leaves_every_pins_landing_window(self):
+        """Issue #113's own measurement on meander_via_bank and the eight standalone
+        cell streams: the LEF / declared pin rectangles against every dummy-metal
+        layer, then the 2.5 um-grown window the track contract reserves."""
+        tracks = landing.tracks()
+        pins = landing.lef_pins(FAMILY / "meander_via_bank.lef")
+        declared = {
+            f"{t}_{code}": db.Box(*self.codes[str(code)]["pins"][t])
+            for code in PLACED
+            for t in TERMINALS
+        }
+        self.assertEqual(pins, declared)
+        self.assertEqual(len(pins), 36)
+        layout = db.Layout()
+        layout.read(str(FAMILY / "meander_via_bank.gds"))
+        dummy = landing.dummy_regions(layout, layout.top_cell())
+        self.assertEqual(sorted(dummy), ["34/4", "42/4", "46/4", "81/4"])
+        hits, _ = landing.covered(pins.values(), dummy)
+        self.assertEqual(hits, 0)
+        window = landing.window(
+            pins.values(), db.Box(*self.structures["bank"]["outline_nm"]), tracks
+        )
+        for label, region in dummy.items():
+            self.assertEqual((window & region).area(), 0, label)
+
+        evidence = self.record["bank"]["landing"]
+        self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
+        self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))
+        self.assertEqual(evidence["pins"], 36)
+        self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], 27)
+        self.assertEqual(evidence["trimmed"]["pins_with_dummy"], 0)
+        for label in dummy:
+            self.assertEqual(evidence["trimmed"]["window_under_dummy_um2"][label], 0)
+            self.assertGreater(evidence["untrimmed"]["window_under_dummy_um2"][label], 0)
+            self.assertAlmostEqual(
+                evidence["untrimmed"]["dummy_um2"][label]
+                - evidence["trimmed"]["dummy_um2"][label],
+                evidence["removed_um2"][label],
+                places=3,
+                msg=label,
+            )
+            self.assertGreaterEqual(
+                evidence["removed_um2"][label]
+                - evidence["untrimmed"]["window_under_dummy_um2"][label],
+                0,
+                label,
+            )
+        for label, pct in evidence["trimmed"]["density_percent"].items():
+            self.assertGreaterEqual(pct, 30.0, label)
+            self.assertLessEqual(
+                pct, evidence["untrimmed"]["density_percent"][label], label
+            )
+        self.assertEqual(
+            evidence["trimmed"]["density_percent"]["Metal2"],
+            evidence["untrimmed"]["density_percent"]["Metal2"],
+        )
+        pre_trim = self.structures["bank"]["fill"]["density_percent"]
+        for label, struct_key in (
+            ("Metal1", "Metal1"),
+            ("Metal2", "Metal2"),
+            ("Metal3", "Metal3"),
+            ("Metal4", "Metal4"),
+            ("Metal5", "MetalTop"),
+        ):
+            self.assertAlmostEqual(
+                pre_trim[struct_key],
+                evidence["untrimmed"]["density_percent"][label],
+                places=2,
+                msg=label,
+            )
+
+        cell_extent = db.Box(*self.structures["cell_extent_nm"])
+        for name, cell in self.record["cells"].items():
+            with self.subTest(cell=name):
+                cell_layout = db.Layout()
+                cell_layout.read(str(FAMILY / f"{name}.gds"))
+                cell_dummy = landing.dummy_regions(cell_layout, cell_layout.top_cell())
+                cell_boxes = [
+                    db.Box(*self.structures["cells"][name]["pins"][t]["box_nm"])
+                    for t in TERMINALS
+                ]
+                cell_hits, _ = landing.covered(cell_boxes, cell_dummy)
+                self.assertEqual(cell_hits, 0)
+                cell_window = landing.window(cell_boxes, cell_extent, tracks)
+                for label, region in cell_dummy.items():
+                    self.assertEqual((cell_window & region).area(), 0, label)
+                self.assertEqual(cell["landing"]["pins_with_dummy"], 0)
+                self.assertGreaterEqual(
+                    min(cell["landing"]["density_percent"].values()), 30.0
+                )
+                self.assertTrue(
+                    all(
+                        v == 0
+                        for v in cell["landing"]["window_under_dummy_um2"].values()
+                    )
+                )
+
+
+class ReportReplay(unittest.TestCase):
+    """Issue #130: a replay writes every KLT report into scratch and nothing under
+    HERE; --record copies the reports in byte for byte once every check passed."""
+
+    REPORTS = (
+        "drc-native-resmet_m2.json",
+        "drc-curated-resmet_m2.json",
+        "lvs-resmet_m2.json",
+        "lvs-deck-control.json",
+    )
+    SCRATCH_ONLY = ("categories.txt", "resmet_m2.spice", "deck-control.gds")
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(FAMILY))
+        spec = importlib.util.spec_from_file_location("meander_verify", FAMILY / "verify.py")
+        cls.verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.verify)
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.path.remove(str(FAMILY))
+        sys.modules.pop("generate", None)
+
+    def setUp(self):
+        here, scratch = tempfile.TemporaryDirectory(), tempfile.TemporaryDirectory()
+        for tmp in (here, scratch):
+            self.addCleanup(tmp.cleanup)
+        self.here, self.scratch = Path(here.name), Path(scratch.name)
+        self.results = {"cells": {}, "bank": {}, "deck_control": {}, "sha256": {}, "pdk": {}}
+        (self.here / "verification.json").write_text(
+            json.dumps(self.results, indent=2, sort_keys=True) + "\n"
+        )
+        for name in self.REPORTS:
+            (self.scratch / name).write_text(f'{{"fresh": "{name}"}}\n')
+            (self.here / name).write_text('{"committed": true}\n')
+        for name in self.SCRATCH_ONLY:
+            (self.scratch / name).write_text("scratch only\n")
+        patcher = mock.patch.object(self.verify, "HERE", self.here)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def committed(self):
+        """Every file under HERE by name and bytes, which a replay must leave as it found it."""
+        return {p.name: p.read_bytes() for p in self.here.iterdir()}
+
+    def test_faithful_replay_writes_nothing_under_here(self):
+        before = self.committed()
+        self.verify.publish(self.results, self.scratch, record=False)
+        self.assertEqual(self.committed(), before)
+
+    def test_drifted_replay_fails_and_still_writes_nothing(self):
+        before = self.committed()
+        with self.assertRaises(ValueError):
+            self.verify.publish({**self.results, "drift": 1}, self.scratch, record=False)
+        self.assertEqual(self.committed(), before)
+
+    def test_record_copies_every_report_byte_for_byte_and_nothing_else(self):
+        self.verify.publish(self.results, self.scratch, record=True)
+        after = self.committed()
+        for name in self.REPORTS:
+            self.assertEqual(after[name], (self.scratch / name).read_bytes(), name)
+        self.assertEqual(
+            after["verification.json"],
+            (json.dumps(self.results, indent=2, sort_keys=True) + "\n").encode(),
+        )
+        self.assertEqual(set(after), {*self.REPORTS, "verification.json"})
+
+    def test_drc_addresses_both_reports_in_scratch(self):
+        rules = [f"RULE.{i}" for i in range(self.verify.CATEGORIES)]
+        categories = self.scratch / "categories.txt"
+        categories.write_text("\n".join(rules) + "\n")
+        native = {
+            "status": "clean",
+            "violation_count": 0,
+            "coverage": {"rules_checked": rules},
+            "provenance": {"deck": "gf180mcu.drc"},
+        }
+        with mock.patch.object(
+            self.verify, "run", side_effect=[native, {"status": "clean", "rule_counts": {}}]
+        ) as run:
+            self.verify.drc("resmet_m2", Path("/pdk-root-under-test"), categories, self.scratch)
+        self.assertEqual(
+            [call.args[0][call.args[0].index("-o") + 1] for call in run.call_args_list],
+            [
+                str(self.scratch / "drc-native-resmet_m2.json"),
+                str(self.scratch / "drc-curated-resmet_m2.json"),
+            ],
+        )
