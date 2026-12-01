@@ -16,7 +16,10 @@ die, never hand-edited:
 * the GDS itself, for each cell's pin list and for the package terminals:
   klt resolves an abstract cell's pins from the in-cell labels on the deck's
   label layers, one pin per distinct text, so the generator reads the same
-  labels (``pins``).
+  labels (``pins``). A package terminal's DEF instance is named by the
+  stream assembler's own rule: a pad's DEF position is the lower left of its
+  LEF box, transformed and doubled, which for a rotated or mirrored pad is
+  not the cell's GDS origin (``place_terminals``).
 
 Two steps, so the heavy read happens once and the result is reviewable::
 
@@ -55,10 +58,23 @@ TERMINAL_METAL = (81, 0)
 # I/O library connects those domains). connect.py draws the straps from this
 # same table; a test keeps the two equal.
 SUPPLY_PAIRS = {"DVDD": "VDD", "DVSS": "VSS"}
+# How the stream assembler read a KLayout transform as a DEF orientation when
+# it accepted the frame's pads against the routed floorplan (assemble.py's
+# ORIENT; a test keeps the two equal).
+ORIENT = {
+    "r0": "N",
+    "r90": "W",
+    "r180": "S",
+    "r270": "E",
+    "m0": "FS",
+    "m45": "FW",
+    "m90": "FN",
+    "m135": "FE",
+}
 SCHEMA_PINS = "gf180-cryo-char.layout.die-pins/1"
 
 _COMPONENT = re.compile(
-    r"^\s*- (\S+) (\S+) \+ (?:FIXED|PLACED) \( (-?\d+) (-?\d+) \)", re.M
+    r"^\s*- (\S+) (\S+) \+ (?:FIXED|PLACED) \( (-?\d+) (-?\d+) \) (\S+)", re.M
 )
 _PIN = re.compile(r"\(\s*(\S+)\s+(\S+)\s*\)")
 
@@ -75,10 +91,11 @@ def _digest(path: Path) -> str:
 def read_def(text: str) -> dict:
     """``COMPONENTS``, ``NETS`` and ``SPECIALNETS`` of a routed DEF.
 
-    Returns ``{"components": {instance: master}, "nets": {name: [(instance,
+    Returns ``{"components": {instance: master}, "positions": {instance:
+    (x, y)}, "orientations": {instance: orient}, "nets": {name: [(instance,
     pin), ...]}, "wildcards": {name: [pin, ...]}}``; a ``( * PIN )`` entry
-    goes to ``wildcards``. Only the connection lists are read; the routing
-    itself is the layout's business.
+    goes to ``wildcards``. Only the connection lists and the placements are
+    read; the routing itself is the layout's business.
     """
 
     def section(name: str) -> str:
@@ -87,16 +104,15 @@ def read_def(text: str) -> dict:
             raise NetlistError(f"the DEF has no {name} section")
         return match.group(1)
 
-    components = {
-        instance: master
-        for instance, master, _, _ in _COMPONENT.findall(section("COMPONENTS"))
+    placed = {
+        instance: (master, int(x), int(y), orient)
+        for instance, master, x, y, orient in _COMPONENT.findall(section("COMPONENTS"))
     }
-    if not components:
+    if not placed:
         raise NetlistError("the DEF places no component")
-    positions = {
-        instance: (int(x), int(y))
-        for instance, _, x, y in _COMPONENT.findall(section("COMPONENTS"))
-    }
+    components = {instance: master for instance, (master, _, _, _) in placed.items()}
+    positions = {instance: (x, y) for instance, (_, x, y, _) in placed.items()}
+    orientations = {instance: orient for instance, (_, _, _, orient) in placed.items()}
     nets: dict[str, list[tuple[str, str]]] = {}
     wildcards: dict[str, list[str]] = {}
     for name in ("NETS", "SPECIALNETS"):
@@ -119,6 +135,7 @@ def read_def(text: str) -> dict:
     return {
         "components": components,
         "positions": positions,
+        "orientations": orientations,
         "nets": nets,
         "wildcards": wildcards,
     }
@@ -161,27 +178,80 @@ def connections(defn: dict, pins: dict) -> dict[tuple[str, str], str]:
     return where
 
 
-def place_terminals(defn: dict, terminals: list[dict]) -> list[dict]:
+def class_offset(defn: dict, instances: list[dict], master: str, rot: str) -> tuple[int, int]:
+    """The DEF offset, in DEF units, of every GDS instance of ``master`` whose
+    transform is ``rot`` from its DEF position.
+
+    ``assemble.py`` transferred the frame's pads as they stood and accepted
+    them against the routed floorplan at the lower left of each pad's LEF box,
+    transformed and doubled: a rotation or mirror moves that corner off the
+    cell's GDS origin (an ``r90`` 350 um pad sits 350 um off). The LEF box is
+    in neither the GDS nor the DEF, but every instance of one master and one
+    transform shares the one offset, so it is recovered here: the only
+    translation that puts the whole GDS class on the DEF instances of that
+    master and orientation. None, or more than one, is a DEF and a GDS that do
+    not describe one placement.
+    """
+    orient = ORIENT.get(rot)
+    if orient is None:
+        raise NetlistError(f"unknown transform {rot!r} on a {master}")
+    gds = sorted(
+        (2 * i["origin"][0], 2 * i["origin"][1])
+        for i in instances
+        if i["master"] == master and i["rot"] == rot
+    )
+    on_def = sorted(
+        defn["positions"][instance]
+        for instance, m in defn["components"].items()
+        if m == master and defn["orientations"][instance] == orient
+    )
+    if len(gds) != len(on_def) or not gds:
+        raise NetlistError(
+            f"{master} instances lying {orient}: {len(gds)} in the GDS and "
+            f"{len(on_def)} in the DEF"
+        )
+    first = gds[0]
+    good = {
+        (d[0] - first[0], d[1] - first[1])
+        for d in on_def
+        if sorted((g[0] + d[0] - first[0], g[1] + d[1] - first[1]) for g in gds) == on_def
+    }
+    if len(good) != 1:
+        raise NetlistError(
+            f"the {master} instances lying {orient} land on the DEF {len(good)} ways"
+        )
+    return good.pop()
+
+
+def place_terminals(defn: dict, terminals: list[dict], instances: list[dict]) -> list[dict]:
     """Name the DEF instance each package terminal sits on.
 
-    The GDS carries no instance names, so ``pins`` records a terminal's
-    master and the GDS origin of the instance it sits on; ``assemble.py``
-    places every pad cell at the DEF position halved (the DEF is in half the
-    stream's nanometres), which is what matches a name to it.
+    ``instances`` is every labelled instance ``pins`` found on top (master,
+    transform code, GDS origin). A terminal's pad is placed by
+    :func:`class_offset`, the stream assembler's rule, and must land on
+    exactly one DEF instance of its master and orientation.
     """
+    if not instances:
+        raise NetlistError(
+            "pins.json predates placed instances: run layout.netlist pins again"
+        )
     placed = []
+    offsets: dict[tuple[str, str], tuple[int, int]] = {}
     for terminal in terminals:
+        master, rot = terminal["master"], terminal["rot"]
+        if (master, rot) not in offsets:
+            offsets[master, rot] = class_offset(defn, instances, master, rot)
         x, y = terminal["origin"]
+        cx, cy = offsets[master, rot]
+        at = (2 * x + cx, 2 * y + cy)
         hits = [
             instance
-            for instance, master in defn["components"].items()
-            if master == terminal["master"]
-            and abs(defn["positions"][instance][0] - 2 * x) <= 1
-            and abs(defn["positions"][instance][1] - 2 * y) <= 1
+            for instance, m in defn["components"].items()
+            if m == master and defn["positions"][instance] == at
         ]
         if len(hits) != 1:
             raise NetlistError(
-                f"terminal {terminal['name']} sits on a {terminal['master']} at "
+                f"terminal {terminal['name']} sits on a {master} at "
                 f"({x}, {y}) nm, which matches {len(hits)} placed instances"
             )
         placed.append({**terminal, "instance": hits[0]})
@@ -314,6 +384,7 @@ def cmd_pins(argv: list[str]) -> int:
         "unlabelled": unlabelled,
         "cells": cells,
         "terminals": terminals,
+        "instances": _instances(top, cells),
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
@@ -355,6 +426,7 @@ def _terminals(layout, top, cells: dict[str, list[str]]) -> list[dict]:
         hits = set()
         origin = None
         master = None
+        rot = None
         for inst in top.each_inst():
             if not inst.bbox().contains(point):
                 continue
@@ -376,12 +448,34 @@ def _terminals(layout, top, cells: dict[str, list[str]]) -> list[dict]:
             disp = inst.trans.disp
             origin = [disp.x, disp.y]
             master = cell.name
+            rot = inst.trans.to_s().split()[0]
         if len(hits) != 1 or origin is None:
             raise NetlistError(
                 f"terminal {text} at ({at.x}, {at.y}) sits on pins {sorted(hits)}"
             )
-        found.append({"name": text, "master": master, "origin": origin, "pin": hits.pop()})
+        found.append(
+            {"name": text, "master": master, "origin": origin, "pin": hits.pop(), "rot": rot}
+        )
     return sorted(found, key=lambda t: (t["name"], t["origin"]))
+
+
+def _instances(top, cells: dict[str, list[str]]) -> list[dict]:
+    """Every instance on top of a labelled master: master, transform code and
+    GDS origin, the population ``place_terminals`` recovers each class's DEF
+    offset from."""
+    placed = []
+    for inst in top.each_inst():
+        if inst.cell.name not in cells:
+            continue
+        disp = inst.trans.disp
+        placed.append(
+            {
+                "master": inst.cell.name,
+                "origin": [disp.x, disp.y],
+                "rot": inst.trans.to_s().split()[0],
+            }
+        )
+    return sorted(placed, key=lambda i: (i["master"], i["origin"]))
 
 
 def cmd_emit(argv: list[str]) -> int:
@@ -395,7 +489,7 @@ def cmd_emit(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     defn = read_def(args.def_file.read_text())
     pins_doc = json.loads(args.pins.read_text())
-    terminals = place_terminals(defn, pins_doc["terminals"])
+    terminals = place_terminals(defn, pins_doc["terminals"], pins_doc.get("instances"))
     lines = emit(
         defn,
         pins_doc["cells"],
