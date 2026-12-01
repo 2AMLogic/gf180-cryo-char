@@ -17,7 +17,7 @@ submit the work to the Spot batch fleet and bring the evidence back.
 | `build/records/`, `precheck/records/`, `diecheck/records/` | Evidence records, append-only. |
 | `die.json` | The die `main` holds: its GDS by sha256 and the records behind it. |
 | `artifacts.json` | Every GDS this repo has stored, by sha256. |
-| `selection/` | The analog selection path (#90): `bus-interface.json` names every force/sense pin by selection address and fixes the bus layer, pitch and track order, derived from `spec/` and replayed in CI; `probe.py` checks a selection-path netlist against it; `switch_banks.py` builds the 29 transmission-gate bank macros from the PDK PCells at the spec's switch geometry and records DRC, LVS, the probe and a dummy-free landing window at every pin on them (`switch-banks.json`, `switch_banks.gds`, `banks/*.lef`). |
+| `selection/` | The analog selection path (#90): `bus-interface.json` names every force/sense pin by selection address and fixes the bus layer, pitch and track order, derived from `spec/` and replayed in CI; `probe.py` checks a selection-path netlist against it; `switch_banks.py` builds the 29 transmission-gate bank macros from the PDK PCells at the spec's switch geometry and records DRC, LVS, the probe and a dummy-free landing window at every pin on them (`switch-banks.json`, `switch_banks.gds`, `banks/*.lef`); `route.py` places the banks under the north edge, routes them to the nine analog pads and the four MIM specimens, and records the hierarchical extraction, the probe, the sense-bus clearance, both DRC decks and the off-branch loading against the readout budget (`routing.json`, `routing.gds`). |
 | `_work/` | Scratch, never committed: staged tarballs and collected job outputs. |
 
 ## Run a job

@@ -1,0 +1,312 @@
+"""The analog selection routing (issue #90, PR 3): the committed record names the
+shipped stream, every bus is one extracted net from its pad landing to the pin of
+every bank that carries it, the four MIM specimens reach their force and Kelvin
+sense pins through bank 28, the routed path passes the connectivity probe where a
+cut riser and a trunk short fail it, the sense buses keep their measured clearance
+to the decoder and oscillator regions, the DRC record holds the whole-top density
+rules alone and saw its own spacing control, and the stream places every bank,
+riser, landing and fill window the record describes."""
+
+import hashlib
+import json
+import unittest
+from pathlib import Path
+
+from layout.selection import bus_interface, probe
+
+try:  # the pinned klt install brings the binding; the stream checks skip without it
+    import klayout.db as db
+    from layout.selection import route
+except ImportError:
+    db = route = None
+
+ROOT = Path(__file__).resolve().parents[1]
+SELECTION = ROOT / "layout/selection"
+RECORD = json.loads((SELECTION / "routing.json").read_text())
+BANKS = json.loads((SELECTION / "switch-banks.json").read_text())["banks"]
+INTERFACE = bus_interface.load()
+FLOOR = RECORD["floorplan"]
+PLACED = FLOOR["banks"]
+BUSES = ("F1", "S1", "F2", "S2", "F3", "S3", "F4", "S4", "GUARD")
+MIM_NETS = {f"{side}_{code}" for side in ("F1", "F2") for code in ("452", "453", "454", "455")}
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def box_distance(a, b):
+    dx, dy = max(a[0] - b[2], b[0] - a[2], 0), max(a[1] - b[3], b[1] - a[3], 0)
+    return (dx * dx + dy * dy) ** 0.5
+
+
+def banks_with_pin(bus):
+    return sorted(name for name, bank in BANKS.items() if any(pin == bus for pin, _, _ in bank["pins_nm"]))
+
+
+class RecordTest(unittest.TestCase):
+    def test_record_names_the_shipped_views(self):
+        self.assertEqual(RECORD["files"]["gds_sha256"], sha(SELECTION / "routing.gds"))
+        self.assertEqual(RECORD["sources"]["interface_sha256"], sha(bus_interface.JSON))
+        self.assertEqual(RECORD["sources"]["banks_gds_sha256"], sha(SELECTION / "switch_banks.gds"))
+        self.assertEqual(RECORD["sources"]["banks_record_sha256"], sha(SELECTION / "switch-banks.json"))
+        self.assertEqual(RECORD["sources"]["mim_abstract_sha256"], sha(SELECTION / "mim-abstract.json"))
+        self.assertEqual(RECORD["sources"]["open_pdks_commit"], INTERFACE["sources"]["open_pdks_commit"])
+        self.assertEqual(RECORD["sources"]["klt"], "0.9.2")
+
+    def test_the_probe_passes_on_the_routed_path_and_sees_both_faults(self):
+        self.assertEqual(RECORD["probe"], [])
+        cut, short = RECORD["controls"]["cut_riser"], RECORD["controls"]["trunk_short"]
+        self.assertGreaterEqual(cut["probe_count"], 1)
+        self.assertTrue(any(v.startswith("bank 05: F1 must be reached through exactly one isolation switch")
+                            for v in cut["probe"]), cut["probe"])
+        self.assertGreaterEqual(short["probe_count"], 1)
+        self.assertTrue(any(v.startswith("force/sense short: F1 ") for v in short["probe"]), short["probe"])
+
+    def test_every_bus_is_one_net_from_its_landing_to_every_bank_that_carries_it(self):
+        pad_of = {bus["name"]: bus["analog_pad"] for bus in INTERFACE["buses"]}
+        for bus in BUSES:
+            entry = RECORD["connectivity"]["buses"][bus]
+            self.assertEqual(entry["banks"], banks_with_pin(bus), bus)
+            self.assertEqual(entry["pins_on_net"], 1 + len(banks_with_pin(bus)), bus)
+            self.assertEqual(entry["analog_pad"], pad_of[bus])
+            landing = next(p for p in FLOOR["pads"] if p["bus"] == bus)
+            self.assertEqual(entry["landing_um"], [landing["stub_x_nm"] / 1000, (route.PAD_Y0 + route.BAR[2] + 1000) / 1000]
+                             if route else entry["landing_um"])
+            self.assertEqual(landing["stub_x_nm"], landing["x0_nm"] + 37500)
+        self.assertEqual(RECORD["connectivity"]["buses"]["GUARD"]["banks"], [])
+
+    def test_the_trunk_is_the_contract(self):
+        pad_of = {bus["name"]: bus["analog_pad"] for bus in INTERFACE["buses"]}
+        trunk = FLOOR["trunk"]
+        self.assertEqual(trunk["order"], INTERFACE["tracks"]["order"])
+        self.assertEqual((trunk["pitch_nm"], trunk["width_nm"]), (5000, 1000))
+        self.assertEqual((trunk["layer"], trunk["stub_layer"]), ("Metal3", "Metal2"))
+        self.assertEqual([bus for bus in trunk["order"] if bus == "GUARD"], ["GUARD"] * 5)
+        pads = {p["bus"]: p for p in FLOOR["pads"]}
+        for bus, pad in pad_of.items():
+            self.assertEqual(pads[bus]["analog_pad"], pad)
+        self.assertEqual([p["analog_pad"] for p in sorted(FLOOR["pads"], key=lambda p: p["x0_nm"])],
+                         sorted(pad_of.values()))
+        self.assertEqual(FLOOR["fingers_x_nm"][0], [15340, 17880])
+        self.assertEqual(len(FLOOR["fingers_x_nm"]), INTERFACE["pad"]["core_access"]["fingers"])
+
+    def test_every_bank_is_placed_once_inside_the_core_without_overlap(self):
+        self.assertEqual(sorted(PLACED), sorted(BANKS))
+        core = FLOOR["core_nm"]
+        boxes = []
+        for name, at in PLACED.items():
+            self.assertEqual([at["w"], at["h"]], BANKS[name]["outline_nm"][2:], name)
+            box = [at["x"], at["y"], at["x"] + at["w"], at["y"] + at["h"]]
+            self.assertTrue(core[0] <= box[0] and box[2] <= core[2] and core[1] <= box[1] and box[3] <= core[3], name)
+            self.assertEqual(FLOOR["rows"][at["row"]]["y_nm"], at["y"], name)
+            self.assertIn(int(name), FLOOR["rows"][at["row"]]["banks"])
+            self.assertLess(box[3], FLOOR["trunk"]["track0_y_nm"] - 500, name)
+            boxes.append((box, name))
+        for i, (a, na) in enumerate(boxes):
+            for b, nb in boxes[i + 1:]:
+                self.assertFalse(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3], (na, nb))
+        self.assertEqual(PLACED["28"]["row"], 2)
+        self.assertEqual(PLACED["28"]["x"], min(at["x"] for at in PLACED.values()))
+
+    def test_the_risers_of_a_bank_pass_through_windows_in_the_fill_of_every_bank_above(self):
+        for name, at in PLACED.items():
+            c0, c1 = at["riser_column_nm"]
+            self.assertLess(c0, c1)
+            for above, upper in PLACED.items():
+                if upper["row"] >= at["row"]:
+                    continue
+                expected = [[max(c0, upper["x"]), upper["y"] - 1000, min(c1, upper["x"] + upper["w"]),
+                             upper["y"] + upper["h"] + 1000]] if c1 > upper["x"] and c0 < upper["x"] + upper["w"] else []
+                got = [w for w in upper["fill_windows_nm"] if w[0] >= upper["x"] and w[2] <= upper["x"] + upper["w"]
+                       and w[1] == upper["y"] - 1000 and w[3] == upper["y"] + upper["h"] + 1000
+                       and w[0] >= max(c0, upper["x"]) - 1 and w[2] <= min(c1, upper["x"] + upper["w"]) + 1]
+                self.assertEqual(len(got), len(expected), (name, above))
+        self.assertEqual(sum(len(at["fill_windows_nm"]) for at in PLACED.values()),
+                         sum(1 for n, at in PLACED.items() for m, low in PLACED.items()
+                             if low["row"] > at["row"] and low["riser_column_nm"][1] > at["x"]
+                             and low["riser_column_nm"][0] < at["x"] + at["w"]))
+
+    def test_every_mim_specimen_reaches_its_force_and_kelvin_pins_through_bank_28(self):
+        self.assertEqual(set(RECORD["connectivity"]["mim"]), MIM_NETS)
+        at28 = PLACED["28"]
+        pins28 = {pin: (x, y) for pin, x, y in BANKS["28"]["pins_nm"]}
+        for net in sorted(MIM_NETS):
+            entry = RECORD["connectivity"]["mim"][net]
+            self.assertEqual(entry["bank"], "28")
+            self.assertEqual(entry["bank_pin_um"], [(at28["x"] + pins28[net][0]) / 1000, (at28["y"] + pins28[net][1]) / 1000])
+            route_entry = RECORD["routing"]["mim"][net]
+            self.assertEqual(route_entry["pins"], [f"F{net[1]}", f"S{net[1]}"])
+            self.assertEqual(route_entry["approach_layer"], "Metal5" if net[1] == "1" else "Metal3")
+            self.assertEqual(entry["approach_um"], [route_entry["approach_x_nm"] / 1000, route_entry["horizontal_y_nm"] / 1000])
+            self.assertTrue(all(RECORD["mim_reach"][net]["pins"].values()), net)
+        mim = FLOOR["mim"]
+        self.assertEqual(mim["454"]["y_nm"], 3100000)
+        self.assertEqual(mim["455"]["y_nm"], 3100000)
+        for code in ("452", "453"):
+            self.assertEqual(mim[code]["y_nm"] + mim[code]["size_nm"][1], FLOOR["rows"][2]["y_nm"] - 40000)
+        self.assertGreater(mim["452"]["y_nm"], mim["454"]["y_nm"] + mim["454"]["size_nm"][1])
+
+    def test_the_sense_buses_keep_their_measured_clearance(self):
+        """The lowest sense metal is a bottom-row bank's own sense track, so the
+        measured minimum is the nearest bottom-row outline to each region; the
+        trunk, stubs and landings all sit north of the rows."""
+        bottom = [at for at in PLACED.values() if at["row"] == 2]
+        for name, region in FLOOR["regions_nm"].items():
+            entry = RECORD["clearance"][name]
+            self.assertEqual(entry["region_nm"], region)
+            distances = sorted({round(box_distance([at["x"], at["y"], at["x"] + at["w"], at["y"] + at["h"]], region) / 1000, 3)
+                                for at in bottom})
+            self.assertEqual(entry["min_distance_um"], distances[0], name)
+            closest = [at for at in bottom if round(box_distance([at["x"], at["y"], at["x"] + at["w"], at["y"] + at["h"]], region) / 1000, 3)
+                       == entry["min_distance_um"]]
+            self.assertIn(tuple(entry["closest_shape_nm"]), {(at["x"], at["y"], at["x"] + at["w"], at["y"] + at["h"]) for at in closest}, name)
+            self.assertGreater(entry["min_distance_um"], 1000)
+            self.assertLess(region[3], FLOOR["rows"][2]["y_nm"])
+
+    def test_the_drc_record_holds_the_whole_top_density_rules_alone_and_saw_its_control(self):
+        native, curated = RECORD["drc"]["native"], RECORD["drc"]["curated"]
+        self.assertEqual(set(native["rule_counts"]), {"DCF.1b", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3", "PL.8"})
+        self.assertEqual(native["status"], "density_only")
+        self.assertEqual(native["violations"], 8)
+        self.assertEqual(native["declared_categories"], 771)
+        self.assertIn("M2.2a", native["control"]["rules"])
+        self.assertEqual((curated["status"], curated["violations"]), ("clean", 0))
+
+    def test_the_record_is_honest_about_what_is_name_joined(self):
+        self.assertEqual(RECORD["name_joined"]["nets"], ["vdd", "vss", "men<m>", "men_b<m>"])
+        self.assertEqual(RECORD["extraction"]["switches"], 2642)
+        self.assertEqual(RECORD["extraction"]["devices"], 2 * RECORD["extraction"]["switches"])
+        self.assertEqual(RECORD["routing"]["risers"], sum(1 for bank in BANKS.values() for pin, _, _ in bank["pins_nm"]
+                                                          if pin in BUSES and pin != "GUARD"))
+
+    def test_the_loading_block_counts_every_off_branch_of_the_extracted_tree(self):
+        """Replayed from the bank record: per bus, the isolation switches of the other
+        banks and the other member switches of the selected code's bank, on its force
+        buses and, for a shared-contact class, its sense buses."""
+        import csv
+        loading = RECORD["loading"]
+        dc = [r for r in csv.DictReader((ROOT / "sim/switch-loading/measurements.csv").open())
+              if float(r["pmos_gate_v"]) == 3.3 and float(r["far_v"]) == 3.3]
+        ac = [r for r in csv.DictReader((ROOT / "sim/switch-loading/ac-loading.csv").open()) if r["branches"] == "1"]
+        self.assertEqual(loading["per_branch"]["dc_a"], max(abs(float(r["terminal_a"])) for r in dc))
+        self.assertEqual(loading["per_branch"]["dc_condition"]["process"], "ff")
+        self.assertEqual(loading["per_branch"]["ac_pa"], max(float(r["magnitude_pa"]) for r in ac))
+        for bus, n in loading["banks_on"].items():
+            self.assertEqual(n, len(banks_with_pin(bus)), bus)
+        isolation = {(sw["local_bus"], name) for name, bank in BANKS.items() for sw in bank["switches"] if sw["name"].startswith("iso_")}
+        members = {}
+        for name, bank in BANKS.items():
+            for sw in bank["switches"]:
+                if not sw["name"].startswith("iso_"):
+                    members[sw["local_bus"]] = members.get(sw["local_bus"], 0) + 1
+        per = loading["per_branch"]
+        built = {entry["class"] for entry in INTERFACE["codes"].values() if entry.get("pins")} - {"calibration"}
+        self.assertEqual(set(loading["classes"]), built)
+        for name, entry in loading["classes"].items():
+            shared = INTERFACE["classes"][name]["sense_contact"] == "shared"
+            worst = 0
+            for code, bank in INTERFACE["codes"].items():
+                if bank.get("class") != name or not bank.get("pins"):
+                    continue
+                for address, pins in bank["pins"].items():
+                    number = f"{int(address) >> 4:02d}"
+                    count = 0
+                    for pin in pins:
+                        buses = [pin[:2]] + ([f"S{pin[1]}"] if pin[0] == "F" and shared else [])
+                        for bus in buses:
+                            count += sum(1 for b, _ in isolation if b.startswith(bus + "_")) - 1 + members[f"{bus}_B{number}"] - 1
+                    worst = max(worst, count)
+            self.assertEqual(entry["worst"]["off_branches"], worst, name)
+            loading_pa = worst * (abs(per["dc_a"]) * 1e12 if entry["kind"] == "dc" else per["ac_pa"])
+            self.assertEqual(entry["loading_pa"], round(loading_pa, 4), name)
+            self.assertEqual(entry["verdict"], "within" if loading_pa <= entry["allocation_pa"] else "miss", name)
+        self.assertEqual([c for c, e in loading["classes"].items() if e["verdict"] == "within"], ["ro"])
+
+    def test_the_probe_tolerates_a_foreign_label_on_a_shorted_net(self):
+        """A bank-suffixed pin label on a net that joins force and sense is reported,
+        not dereferenced: the routed model carries such labels on every bus."""
+        model = {"nets": [["F1", "S1", "F1@00", "S1@00"], ["F1_B00"], ["S1_B00"], ["F1_001"]],
+                 "switches": [{"a": "F1_B00", "b": "F1@00", "control": "ben00"},
+                              {"a": "S1_B00", "b": "S1@00", "control": "ben00"},
+                              {"a": "F1_001", "b": "F1_B00", "control": "men01"}]}
+        violations = probe.run(model, INTERFACE)
+        self.assertTrue(any(v.startswith("force/sense short: F1 ") for v in violations), violations)
+
+
+@unittest.skipIf(db is None, "the pinned klayout binding is not installed")
+class StreamTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.layout = db.Layout()
+        cls.layout.read(str(SELECTION / "routing.gds"))
+        cls.top = cls.layout.cell("selection_top")
+        cls.original = db.Layout()
+        cls.original.read(str(SELECTION / "switch_banks.gds"))
+
+    def test_the_stream_places_every_routed_bank_once_at_its_recorded_origin(self):
+        self.assertEqual(self.layout.dbu, 0.001)
+        self.assertEqual([c.name for c in self.layout.top_cells()], ["selection_top"])
+        placed = sorted((i.cell.name, i.trans.disp.x, i.trans.disp.y) for i in self.top.each_inst()
+                        if i.cell.name.startswith("sw_bank_"))
+        self.assertEqual(placed, sorted((f"sw_bank_{n}", at["x"], at["y"]) for n, at in PLACED.items()))
+        for name, at in PLACED.items():
+            cell = self.layout.cell(f"sw_bank_{name}")
+            self.assertEqual(cell.bbox(), db.Box(0, 0, at["w"], at["h"]), name)
+            self.assertEqual(sum(1 for i in cell.each_inst() if i.cell.name == "sw_tg"), len(BANKS[name]["switches"]))
+
+    def test_the_routed_banks_differ_from_the_recorded_banks_only_by_their_fill_windows(self):
+        dummy = (46, 4)
+        for name, at in PLACED.items():
+            source = db.Region(self.original.cell(f"sw_bank_{name}__density_fill").shapes(self.original.layer(*dummy)))
+            fill = self.layout.cell(f"sw_bank_{name}__density_fill")
+            cut = db.Region([db.Box(w[0] - at["x"], w[1] - at["y"], w[2] - at["x"], w[3] - at["y"])
+                             for w in at["fill_windows_nm"]])
+            routed = db.Region(fill.shapes(self.layout.layer(*dummy))).merged()
+            self.assertTrue((routed ^ (source - cut).merged()).is_empty(), name)
+            other = {str(self.layout.get_info(li)) for li in self.layout.layer_indexes()}
+            self.assertLessEqual({str(self.original.get_info(li)) for li in self.original.layer_indexes()}, other)
+            self.assertIn("46/0", other)
+
+    def test_every_riser_carries_its_bank_pin_to_its_trunk_track_through_the_stack(self):
+        regs = route.regions(self.layout, self.top)
+        for name, at in PLACED.items():
+            for pin, x, y in BANKS[name]["pins_nm"]:
+                if pin not in BUSES or pin == "GUARD":
+                    continue
+                reached = route.trace(regs, route.METAL2, (at["x"] + x - 200, at["y"] + y - 400, at["x"] + x + 200, at["y"] + y - 200))
+                k = FLOOR["trunk"]["order"].index(pin)
+                yc = FLOOR["trunk"]["track0_y_nm"] + k * FLOOR["trunk"]["pitch_nm"]
+                track = db.Box(FLOOR["trunk"]["x_nm"][0], yc - 500, FLOOR["trunk"]["x_nm"][1], yc + 500)
+                self.assertFalse(reached[route.METAL3].interacting(db.Region(db.Box(track.left + 1000, track.bottom, track.left + 2000, track.top))).is_empty(), (name, pin))
+                self.assertFalse(reached[route.METAL4].is_empty(), (name, pin))
+
+    def test_every_pad_landing_spans_the_pad_fingers_and_reaches_every_guard_track(self):
+        regs = route.regions(self.layout, self.top)
+        for pad in FLOOR["pads"]:
+            x0 = pad["x0_nm"]
+            landing = pad["landing_nm"]
+            self.assertLessEqual(landing[0], x0 + route.FINGERS[0][0])
+            self.assertGreaterEqual(landing[2], x0 + route.FINGERS[-1][1])
+            self.assertEqual(landing[3], route.PAD_Y0 + route.BAR[3])
+            self.assertLess(landing[1], route.PAD_Y0)
+        guard = FLOOR["trunk"]["order"].count("GUARD")
+        pad = next(p for p in FLOOR["pads"] if p["bus"] == "GUARD")
+        reached = route.trace(regs, route.METAL2, (pad["stub_x_nm"] - 200, route.PAD_Y0 + route.BAR[2] + 1000,
+                                                   pad["stub_x_nm"] + 200, route.PAD_Y0 + route.BAR[2] + 2000))
+        ys = [FLOOR["trunk"]["track0_y_nm"] + k * FLOOR["trunk"]["pitch_nm"] for k, bus in enumerate(FLOOR["trunk"]["order"]) if bus == "GUARD"]
+        for yc in ys:
+            self.assertFalse(reached[route.METAL3].interacting(db.Region(db.Box(2300000, yc - 500, 2301000, yc + 500))).is_empty(), yc)
+        self.assertEqual(guard, 5)
+
+    def test_the_mim_pin_rectangles_are_on_the_net_of_their_bank_pin(self):
+        abstract = json.loads((SELECTION / "mim-abstract.json").read_text())
+        reach = route.mim_reach(self.layout, self.top, {"banks": {int(n): at for n, at in PLACED.items()},
+                                                        "mim_y_nm": {c: m["y_nm"] for c, m in FLOOR["mim"].items()}},
+                                {28: {"pins": BANKS["28"]["pins_nm"], "outline": BANKS["28"]["outline_nm"]}}, abstract,
+                                RECORD["routing"]["mim"])
+        self.assertEqual(reach, RECORD["mim_reach"])
+
+
+if __name__ == "__main__":
+    unittest.main()
