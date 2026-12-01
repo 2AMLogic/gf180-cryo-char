@@ -1,8 +1,12 @@
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
+import sys
+import tempfile
 import unittest
+from unittest import mock
 
 import klayout.db as db
 
@@ -381,3 +385,94 @@ class MeanderBank(unittest.TestCase):
                         for v in cell["landing"]["window_under_dummy_um2"].values()
                     )
                 )
+
+
+class ReportReplay(unittest.TestCase):
+    """Issue #130: a replay writes every KLT report into scratch and nothing under
+    HERE; --record copies the reports in byte for byte once every check passed."""
+
+    REPORTS = (
+        "drc-native-resmet_m2.json",
+        "drc-curated-resmet_m2.json",
+        "lvs-resmet_m2.json",
+        "lvs-deck-control.json",
+    )
+    SCRATCH_ONLY = ("categories.txt", "resmet_m2.spice", "deck-control.gds")
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(FAMILY))
+        spec = importlib.util.spec_from_file_location("meander_verify", FAMILY / "verify.py")
+        cls.verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.verify)
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.path.remove(str(FAMILY))
+        sys.modules.pop("generate", None)
+
+    def setUp(self):
+        here, scratch = tempfile.TemporaryDirectory(), tempfile.TemporaryDirectory()
+        for tmp in (here, scratch):
+            self.addCleanup(tmp.cleanup)
+        self.here, self.scratch = Path(here.name), Path(scratch.name)
+        self.results = {"cells": {}, "bank": {}, "deck_control": {}, "sha256": {}, "pdk": {}}
+        (self.here / "verification.json").write_text(
+            json.dumps(self.results, indent=2, sort_keys=True) + "\n"
+        )
+        for name in self.REPORTS:
+            (self.scratch / name).write_text(f'{{"fresh": "{name}"}}\n')
+            (self.here / name).write_text('{"committed": true}\n')
+        for name in self.SCRATCH_ONLY:
+            (self.scratch / name).write_text("scratch only\n")
+        patcher = mock.patch.object(self.verify, "HERE", self.here)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def committed(self):
+        """Every file under HERE by name and bytes, which a replay must leave as it found it."""
+        return {p.name: p.read_bytes() for p in self.here.iterdir()}
+
+    def test_faithful_replay_writes_nothing_under_here(self):
+        before = self.committed()
+        self.verify.publish(self.results, self.scratch, record=False)
+        self.assertEqual(self.committed(), before)
+
+    def test_drifted_replay_fails_and_still_writes_nothing(self):
+        before = self.committed()
+        with self.assertRaises(ValueError):
+            self.verify.publish({**self.results, "drift": 1}, self.scratch, record=False)
+        self.assertEqual(self.committed(), before)
+
+    def test_record_copies_every_report_byte_for_byte_and_nothing_else(self):
+        self.verify.publish(self.results, self.scratch, record=True)
+        after = self.committed()
+        for name in self.REPORTS:
+            self.assertEqual(after[name], (self.scratch / name).read_bytes(), name)
+        self.assertEqual(
+            after["verification.json"],
+            (json.dumps(self.results, indent=2, sort_keys=True) + "\n").encode(),
+        )
+        self.assertEqual(set(after), {*self.REPORTS, "verification.json"})
+
+    def test_drc_addresses_both_reports_in_scratch(self):
+        rules = [f"RULE.{i}" for i in range(self.verify.CATEGORIES)]
+        categories = self.scratch / "categories.txt"
+        categories.write_text("\n".join(rules) + "\n")
+        native = {
+            "status": "clean",
+            "violation_count": 0,
+            "coverage": {"rules_checked": rules},
+            "provenance": {"deck": "gf180mcu.drc"},
+        }
+        with mock.patch.object(
+            self.verify, "run", side_effect=[native, {"status": "clean", "rule_counts": {}}]
+        ) as run:
+            self.verify.drc("resmet_m2", Path("/pdk-root-under-test"), categories, self.scratch)
+        self.assertEqual(
+            [call.args[0][call.args[0].index("-o") + 1] for call in run.call_args_list],
+            [
+                str(self.scratch / "drc-native-resmet_m2.json"),
+                str(self.scratch / "drc-curated-resmet_m2.json"),
+            ],
+        )
