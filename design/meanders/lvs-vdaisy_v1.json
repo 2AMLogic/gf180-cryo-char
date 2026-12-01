@@ -5,7 +5,7 @@
   "reference": "vdaisy_v1.spice",
   "top": "vdaisy_v1",
   "reference_top": "vdaisy_v1",
-  "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+  "deck_file": "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
   "deck_vars": {
     "metal_level": "5LM",
     "metal_top": "11K",
@@ -556,7 +556,7 @@
       "role": "layout"
     },
     "runset": {
-      "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+      "deck_file": "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
       "deck_vars": {
         "metal_level": "5LM",
         "metal_top": "11K",
