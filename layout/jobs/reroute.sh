@@ -117,7 +117,8 @@ if [ "$rc_route" -eq 0 ]; then
 	set -e
 	ws_phase "klt drc: the native deck, in the dev shell for its klayout"
 	set +e
-	ws_nix_develop "$shuttle_pdk/.." env "PDK_ROOT=$route_pdk" "$klt" drc "$macro.gds" --pdk gf180mcuD --top cryo_char_ctrl --engine klayout --format json -o flow/readout/drc-klayout.json >>"$WS_OUT/console.log" 2>&1
+	klayout_bin="$(ws_nix_develop "$shuttle_pdk/.." bash -c "command -v klayout")"
+	ws_nix_develop "$shuttle_pdk/.." env "PDK_ROOT=$route_pdk" "$klt" drc "$macro.gds" --pdk gf180mcuD --top cryo_char_ctrl --engine klayout --klayout-binary "$klayout_bin" --format json -o flow/readout/drc-klayout.json >>"$WS_OUT/console.log" 2>&1
 	rc_drc_klayout=$?
 	set -e
 
@@ -147,7 +148,7 @@ if [ "$rc_route" -eq 0 ]; then
 
 	ws_phase "controller integration: the five-macro floorplan"
 	set +e
-	OPENROAD="$(command -v openroad)" "$klt_py" flow/controller-integration/verify.py --route-pdk "$route_pdk/gf180mcuD" --shuttle-pdk "$shuttle_pdk" --mim-lef layout/reroute/in/mim_kelvin.lef --output flow/controller-integration/evidence.json >>"$WS_OUT/console.log" 2>&1
+	OPENROAD="$(command -v openroad)" "$klt_py" flow/controller-integration/verify.py --route-pdk "$route_pdk/gf180mcuD" --shuttle-pdk "$shuttle_pdk/gf180mcuD" --mim-lef layout/reroute/in/mim_kelvin.lef --output flow/controller-integration/evidence.json >>"$WS_OUT/console.log" 2>&1
 	rc_controller=$?
 	set -e
 else
