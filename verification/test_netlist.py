@@ -47,8 +47,39 @@ PINS = {
     "gf180mcu_fd_io__dvdd": ["DVDD", "DVSS", "VSS"],
 }
 TERM = [
-    {"name": "bidir_PAD[8]", "master": "gf180mcu_fd_io__bi_24t", "origin": [2468500, 26000], "pin": "PAD"},
-    {"name": "VDD", "master": "gf180mcu_fd_io__dvdd", "origin": [2703660, -34000], "pin": "DVDD"},
+    {"name": "bidir_PAD[8]", "master": "gf180mcu_fd_io__bi_24t", "rot": "r0", "origin": [2468500, 26000], "pin": "PAD"},
+    {"name": "VDD", "master": "gf180mcu_fd_io__dvdd", "rot": "r0", "origin": [2703660, -34000], "pin": "DVDD"},
+]
+# Every labelled instance on top, as ``pins`` records them: master, transform
+# code and GDS origin in nanometres.
+IO = [
+    {"master": "cryo_char_ctrl", "rot": "r0", "origin": [3200000, 3800000]},
+    {"master": "gf180mcu_fd_io__bi_24t", "rot": "r0", "origin": [2468500, 26000]},
+    {"master": "mim_1", "rot": "r0", "origin": [500, 1000]},
+    {"master": "gf180mcu_fd_sc_mcu7t5v0__tiel", "rot": "r0", "origin": [2519440, 552720]},
+    {"master": "gf180mcu_fd_io__dvdd", "rot": "r0", "origin": [2703660, -34000]},
+]
+# Two dvdd pads of the five-macro die's right edge, as the stream placed them
+# (``r90``) and as its routed DEF names them: the DEF position is the lower
+# left of the LEF box (75 x 350 um) rotated, not the cell's GDS origin.
+ROTATED = """
+VERSION 5.8 ;
+UNITS DISTANCE MICRONS 2000 ;
+COMPONENTS 2 ;
+    - pad1131 gf180mcu_fd_io__dvdd + FIXED ( 7112000 1038000 ) W ;
+    - pad898 gf180mcu_fd_io__dvdd + FIXED ( 7112000 4414000 ) W ;
+END COMPONENTS
+SPECIALNETS 1 ;
+    - VDD ( * VDD ) + USE POWER ;
+END SPECIALNETS
+NETS 1 ;
+    - vdd_core ( pad1131 DVDD ) ( pad898 DVDD ) + USE SIGNAL ;
+END NETS
+END DESIGN
+"""
+ROTATED_IO = [
+    {"master": "gf180mcu_fd_io__dvdd", "rot": "r90", "origin": [3906000, 519000]},
+    {"master": "gf180mcu_fd_io__dvdd", "rot": "r90", "origin": [3906000, 2207000]},
 ]
 
 
@@ -62,6 +93,7 @@ def pins_doc(cells=PINS, terminals=TERM):
         "unlabelled": ["sealring"],
         "cells": cells,
         "terminals": terminals,
+        "instances": IO,
     }
 
 
@@ -81,6 +113,8 @@ class ReadDefTests(unittest.TestCase):
             netlist.read_def(DEF.replace("( pad7 CS )", "( ghost CS )"))
         with self.assertRaises(netlist.NetlistError):
             netlist.read_def(DEF.replace("COMPONENTS 5 ;", "COMPONENTS 0 ;").split("SPECIALNETS")[0] + "END DESIGN")
+        with self.assertRaisesRegex(netlist.NetlistError, "declares 5 components, read 4"):
+            netlist.read_def(DEF.replace("( 5407320 -68000 ) N ;", "( 5407320 -68000 ) ;"))
 
 
 class DiecheckSummaryTests(unittest.TestCase):
@@ -100,12 +134,12 @@ class DiecheckSummaryTests(unittest.TestCase):
 class EmitTests(unittest.TestCase):
     def emit(self, **kw):
         defn = netlist.read_def(DEF)
-        return netlist.emit(defn, PINS, netlist.place_terminals(defn, TERM), **kw)
+        return netlist.emit(defn, PINS, netlist.place_terminals(defn, TERM, IO), **kw)
 
     def test_a_synthetic_floating_net_never_takes_a_real_net_name(self):
         defn = netlist.read_def(DEF)
         defn["nets"]["n1"] = []
-        text = netlist.emit(defn, PINS, netlist.place_terminals(defn, TERM))
+        text = netlist.emit(defn, PINS, netlist.place_terminals(defn, TERM, IO))
         floating = [t for l in text.splitlines() if l.startswith("X") for t in l.split() if t.startswith("n") and t[1:].isdigit()]
         self.assertTrue(floating, "the fixture has no floating pin to name")
         self.assertNotIn("n1", floating)
@@ -144,13 +178,49 @@ class EmitTests(unittest.TestCase):
 
     def test_terminals_name_the_def_instance_under_the_label(self):
         defn = netlist.read_def(DEF)
-        placed = netlist.place_terminals(defn, TERM)
+        placed = netlist.place_terminals(defn, TERM, IO)
         self.assertEqual([(t["name"], t["instance"], t["pin"]) for t in placed], [("bidir_PAD[8]", "pad7", "PAD"), ("VDD", "dvdd0", "DVDD")])
-        with self.assertRaisesRegex(netlist.NetlistError, "matches 0 placed"):
-            netlist.place_terminals(defn, [{**TERM[0], "origin": [1, 1]}])
         twice = DEF.replace("spec_1 mim_1_kelvin + FIXED ( 1000 2000 )", "spec_1 gf180mcu_fd_io__dvdd + FIXED ( 5407320 -68000 )")
-        with self.assertRaisesRegex(netlist.NetlistError, "matches 2 placed"):
-            netlist.place_terminals(netlist.read_def(twice), TERM[1:])
+        with self.assertRaisesRegex(netlist.NetlistError, "1 in the GDS and 2 in the DEF"):
+            netlist.place_terminals(netlist.read_def(twice), TERM[1:], IO)
+        with self.assertRaisesRegex(netlist.NetlistError, "predates placed instances"):
+            netlist.place_terminals(defn, TERM, None)
+
+    def test_a_rotated_pad_is_named_by_its_lef_box_not_its_origin(self):
+        """The five-macro die's right-edge pads (``r90``): ``assemble.py`` checks
+        the frame against the DEF at the lower left of each pad's LEF box, which
+        a rotation moves off the cell's GDS origin, so the origin rule of the
+        fixture's ``r0`` pads names none of them (issue #91, first full-die run)."""
+        defn = netlist.read_def(ROTATED)
+        self.assertEqual(defn["orientations"], {"pad1131": "W", "pad898": "W"})
+        terminals = [
+            {**TERM[1], "rot": "r90", "origin": [3906000, 2207000], "name": "VDD_B"},
+            {**TERM[1], "rot": "r90", "origin": [3906000, 519000]},
+        ]
+        placed = netlist.place_terminals(defn, terminals, ROTATED_IO)
+        self.assertEqual([(t["name"], t["instance"]) for t in placed], [("VDD_B", "pad898"), ("VDD", "pad1131")])
+        with self.assertRaisesRegex(netlist.NetlistError, "matches 0 placed"):
+            netlist.place_terminals(defn, [{**terminals[1], "origin": [3906000, 2629000]}], ROTATED_IO)
+        # The same two pads, but the DEF places one of them one slot off: no
+        # single translation puts both GDS instances on DEF instances.
+        shifted = ROTATED.replace("( 7112000 4414000 ) W", "( 7112000 4836000 ) W")
+        with self.assertRaisesRegex(netlist.NetlistError, "0 ways"):
+            netlist.place_terminals(netlist.read_def(shifted), terminals, ROTATED_IO)
+        # A DEF that names one orientation and a GDS that places another.
+        with self.assertRaisesRegex(netlist.NetlistError, "2 in the GDS and 0 in the DEF"):
+            netlist.place_terminals(netlist.read_def(ROTATED.replace(") W ;", ") N ;")), terminals, ROTATED_IO)
+        # A GDS class with a member the DEF does not place.
+        with self.assertRaisesRegex(netlist.NetlistError, "3 in the GDS and 2 in the DEF"):
+            netlist.place_terminals(defn, terminals, ROTATED_IO + [{**ROTATED_IO[0], "origin": [3906000, 4106000]}])
+
+    def test_the_orientation_codes_are_the_stream_assembler_s(self):
+        """``ORIENT`` here must read a transform the way ``assemble.py`` did when
+        it accepted the frame's pads against the routed floorplan."""
+        source = (REPO / "flow" / "shuttle-stream" / "assemble.py").read_text()
+        table = re.search(r"^ORIENT = \{(.*?)^\}", source, re.M | re.S).group(1)
+        expected = dict(re.findall(r'"(\w+)":\s*"(\w+)"', table))
+        self.assertEqual(netlist.ORIENT, expected)
+        self.assertEqual(len(netlist.ORIENT), 8)
 
     def test_the_kelvin_abstract_names_the_gds_cell(self):
         self.assertEqual(netlist.gds_master("mim_1_kelvin", PINS), "mim_1")
@@ -256,10 +326,13 @@ class FixturePinsTests(unittest.TestCase):
         self.assertEqual(
             doc["terminals"],
             [
-                {"name": "VDD", "master": "gf180mcu_fd_io__dvdd", "origin": [2703660, -34000], "pin": "DVDD"},
-                {"name": "bidir_PAD[8]", "master": "gf180mcu_fd_io__bi_24t", "origin": [2468500, 26000], "pin": "PAD"},
+                {"name": "VDD", "master": "gf180mcu_fd_io__dvdd", "origin": [2703660, -34000], "pin": "DVDD", "rot": "r0"},
+                {"name": "bidir_PAD[8]", "master": "gf180mcu_fd_io__bi_24t", "origin": [2468500, 26000], "pin": "PAD", "rot": "r0"},
             ],
         )
+        self.assertEqual(len(doc["instances"]), 10)
+        self.assertIn({"master": "gf180mcu_fd_io__dvdd", "origin": [2703660, -34000], "rot": "r0"}, doc["instances"])
+        self.assertEqual({i["rot"] for i in doc["instances"]}, {"r0"})
         self.assertEqual(doc["gds_sha256"], netlist._digest(FIXTURE / "chip_top.gds"))
 
     def test_the_fixture_def_generates_the_reference(self):
