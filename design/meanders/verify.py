@@ -68,7 +68,7 @@ def native_options(pdk):
     ]
 
 
-def drc(stream, pdk, categories):
+def drc(stream, pdk, categories, scratch):
     native = run(
         [
             "drc",
@@ -81,7 +81,7 @@ def drc(stream, pdk, categories):
             "--expect-rule-categories-file",
             str(categories),
             "-o",
-            f"drc-native-{stream}.json",
+            str(scratch / f"drc-native-{stream}.json"),
         ]
     )
     curated = run(
@@ -93,7 +93,7 @@ def drc(stream, pdk, categories):
             "--top",
             stream,
             "-o",
-            f"drc-curated-{stream}.json",
+            str(scratch / f"drc-curated-{stream}.json"),
         ]
     )
     declared = set(categories.read_text().splitlines())
@@ -281,13 +281,28 @@ def fault_controls(scratch, pdk, reference, structures):
     short_stream = write(layout, scratch / "bank-short.gds")
     return {
         "meander_open": lvs(
-            opened_stream, BANK, reference, "lvs-bank-open-meander.json", pdk, False
+            opened_stream,
+            BANK,
+            reference,
+            str(scratch / "lvs-bank-open-meander.json"),
+            pdk,
+            False,
         ),
         "via_open": lvs(
-            via_stream, BANK, reference, "lvs-bank-open-via.json", pdk, False
+            via_stream,
+            BANK,
+            reference,
+            str(scratch / "lvs-bank-open-via.json"),
+            pdk,
+            False,
         ),
         "terminal_short": lvs(
-            short_stream, BANK, reference, "lvs-bank-short.json", pdk, False
+            short_stream,
+            BANK,
+            reference,
+            str(scratch / "lvs-bank-short.json"),
+            pdk,
+            False,
         ),
     }
 
@@ -318,7 +333,7 @@ def deck_control(scratch, pdk):
         write(layout, scratch / "deck-control.gds"),
         "t",
         reference,
-        "lvs-deck-control.json",
+        str(scratch / "lvs-deck-control.json"),
         pdk,
         False,
     )
@@ -428,9 +443,14 @@ def check(pdk, scratch, control, categories):
                 f"{name}: standalone cell landing window {cell_after['pins_with_dummy']} covered, {low}"
             )
         results["cells"][name] = {
-            **drc(name, pdk, categories),
+            **drc(name, pdk, categories, scratch),
             "lvs": lvs(
-                HERE / f"{name}.gds", name, reference, f"lvs-{name}.json", pdk, placed
+                HERE / f"{name}.gds",
+                name,
+                reference,
+                str(scratch / f"lvs-{name}.json"),
+                pdk,
+                placed,
             ),
             "landing": cell_after,
         }
@@ -439,20 +459,25 @@ def check(pdk, scratch, control, categories):
                 HERE / f"{name}.gds",
                 name,
                 reference,
-                f"lvs-{name}-curated.json",
+                str(scratch / f"lvs-{name}-curated.json"),
                 generate.TERMINALS,
             )
     reference = HERE / f"{BANK}.spice"
     results["bank"] = {
-        **drc(BANK, pdk, categories),
+        **drc(BANK, pdk, categories, scratch),
         "lvs": lvs(
-            HERE / f"{BANK}.gds", BANK, reference, f"lvs-{BANK}.json", pdk, True
+            HERE / f"{BANK}.gds",
+            BANK,
+            reference,
+            str(scratch / f"lvs-{BANK}.json"),
+            pdk,
+            True,
         ),
         "curated_lvs": curated_lvs(
             HERE / f"{BANK}.gds",
             BANK,
             reference,
-            f"lvs-{BANK}-curated.json",
+            str(scratch / f"lvs-{BANK}-curated.json"),
             pins_of(reference, BANK),
         ),
         "faults": fault_controls(scratch, pdk, reference, structures),
@@ -464,6 +489,18 @@ def check(pdk, scratch, control, categories):
     }
     results["deck_control"] = deck_control(scratch, pdk)
     return results
+
+
+def publish(results, scratch, record):
+    """Under --record, copy every KLT report from `scratch` into HERE next to the
+    verification record; a replay compares the record and writes nothing."""
+    report = HERE / "verification.json"
+    if record:
+        for path in sorted(scratch.glob("drc-*.json")) + sorted(scratch.glob("lvs-*.json")):
+            (HERE / path.name).write_bytes(path.read_bytes())
+        report.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
+    elif json.loads(report.read_text()) != results:
+        raise ValueError("The physical evidence differs from the recorded results")
 
 
 def main():
@@ -504,22 +541,18 @@ def main():
             )
         )
         results = check(pdk, scratch, control, categories)
-    results["sha256"] = {
-        path.name: sha(path)
-        for path in sorted(HERE.iterdir())
-        if path.suffix in (".gds", ".lef", ".spice")
-        or path.name in ("structures.json", f"{BANK}.socket.json")
-    }
-    results["pdk"] = {
-        "open_pdks": (pdk / "SOURCES").read_text().split()[1],
-        "lvs_engine": "klayout-runset",
-        "lvs_deck_vars": DECK_VARS,
-    }
-    report = HERE / "verification.json"
-    if args.record:
-        report.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
-    elif json.loads(report.read_text()) != results:
-        raise ValueError("The physical evidence differs from the recorded results")
+        results["sha256"] = {
+            path.name: sha(path)
+            for path in sorted(HERE.iterdir())
+            if path.suffix in (".gds", ".lef", ".spice")
+            or path.name in ("structures.json", f"{BANK}.socket.json")
+        }
+        results["pdk"] = {
+            "open_pdks": (pdk / "SOURCES").read_text().split()[1],
+            "lvs_engine": "klayout-runset",
+            "lvs_deck_vars": DECK_VARS,
+        }
+        publish(results, scratch, args.record)
     print(
         "Reproduced the streams byte for byte, clean DRC on both decks, the bank LVS match, "
         "the fault controls and every pin's landing window clear."

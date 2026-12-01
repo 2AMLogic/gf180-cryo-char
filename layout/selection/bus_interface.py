@@ -38,7 +38,14 @@ CLASSES = {
         worksheets=("FETModules", "ISOFETs"), sense_contact="shared", replica=False,
         terminals=(("D", "F1"), ("G", "F2"), ("S", "F3"), ("B", "F4")),
         unconnected_roles=("X",),
-        source="Array and isolated FET: pair 1 D, 2 G, 3 S, 4 B. The isolated module's fifth source label X stays unconnected.",
+        source="Array p-channel and isolated FET: pair 1 D, 2 G, 3 S, 4 B, the body an N-well or LVPWELL of the "
+               "device's own, never the substrate. The isolated module's fifth source label X stays unconnected.",
+    ),
+    "fet_substrate": dict(
+        worksheets=("FETModules",), sense_contact="shared", replica=False,
+        terminals=(("D", "F1"), ("G", "F2"), ("S", "F3")), vss_roles=("B",),
+        source="Array n-channel FET: pair 1 D, 2 G, 3 S. The body is the p-substrate, tied to VSS on the bank's "
+               "one VSS pad, so there is no pair 4.",
     ),
     "moscap": dict(
         worksheets=("MOSCAPs",), sense_contact="shared", replica=False,
@@ -125,8 +132,13 @@ def map_rows():
 
 
 def classify(worksheet, target):
-    if worksheet in ("FETModules", "ISOFETs"):
+    if worksheet == "ISOFETs":
         return "fet"
+    if worksheet == "FETModules":
+        # An array n-channel body is the chip's p-substrate (spec/structure-map.md: a substrate body stays
+        # at VSS); a p-channel body is its own N-well with a per-code pad. A dropped row names no GF180
+        # device and takes the well class.
+        return "fet_substrate" if target.startswith("nfet_") else "fet"
     if worksheet in ("MOSCAPs", "MOSCAPOVLs"):
         # Only an n-channel body is the chip's p-substrate (spec/structure-map.md:
         # a substrate body stays at VSS); a p-channel body is its own N-well. A
