@@ -11,6 +11,27 @@ _None yet._
 
 ### 2026-12-01
 
+- **PR #183**: fix: make the rings and array-banks replays independent of the host
+- **PR #182**: refactor(landing): consolidate four over_pins copies into landing.py
+- **PR #179**: refactor: move the klt replay helpers into layout/klt.py
+- **PR #175**: fix(isolated-fets): cut the pin landing window out of isofet_bank's dummy fill
+- **PR #172**: feat(layout): route the selection switch banks to the analog pads and the four MIM specimens
+- **PR #169**: docs: list area_diode_bank as landing-trimmed, leave only isofet_bank awaiting
+- **PR #168**: fix: give the failing die-check fixture a coherent DRC summary
+- **PR #167**: fix(verification): name the passing die-check record when die.json points at none
+- **PR #163**: fix: die-check gate keys on the die, not on record existence
+- **PR #162**: fix: make meanders normalise() refuse a report klt wrote in another JSON form
+- **PR #157**: fix(selection): cut the pin landing window out of the switch banks' dummy fill
+- **Issue #178** (closed): rings and array-banks replays fail on the pinned klt 0.9.2 / klayout 0.30.14 (anonymous PEX net numbering; host toolchain in verification.json)
+- **Issue #177** (closed): Move the four over_pins() copies into layout/selection/landing.py
+- **Issue #171** (closed): isofet_bank's Metal2 supply pins never get the pin landing window cut out of its dummy fill
+- **Issue #166** (closed): layout/selection/README.md still lists area_diode_bank as awaiting the pin landing step
+- **Issue #165** (closed): Die-check gate tells you to 'fix the findings' when the die's record already passed but die.json does not name it
+- **Issue #164** (closed): diecheck-fail fixture records 418 violations with drc.status clean and exit_code 0
+- **Issue #160** (closed): design/meanders recorded reports: host-absolute leaves remain, and normalise() silently depends on klt's JSON writer format
+- **Issue #159** (closed): Die-check gate ratchets on 'any record exists', so committing a failing die-check record reds main
+- **Issue #150** (closed): Dummy density fill covers the declared Metal2 pins and landing windows of sw_bank_00..sw_bank_62
+- **Issue #137** (closed): Consolidate duplicated klt helpers (sha, run, KLT, native_options) across design/*/verify.py
 - **PR #158**: fix(meanders): spell runset LVS report input paths stable on --record
 - **PR #154**: docs(bank): record the 7t/9t full-code cut smoke run behind the 12t controls
 - **PR #140**: feat(layout): generate the chip_top reference netlist and run die-level LVS and DRC on Spot
