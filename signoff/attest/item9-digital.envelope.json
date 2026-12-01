@@ -73,7 +73,7 @@
         "role": "testbench",
         "path": "verification/selector_cocotb.py",
         "passed": true,
-        "content_hash": "sha256:2aa24a15f78a1148b97a912c803a64a76bc6af39f92cac35f95a88d58914751f"
+        "content_hash": "sha256:6610f92f81d2565577802aee47828320a65ef5884dfe45e325c997f2b4ea0d21"
       },
       {
         "check": "present",
