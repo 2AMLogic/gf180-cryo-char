@@ -888,7 +888,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:ef8806b2f2436ff840d28ed468cf744b89e4c783b6c73eb8bd7ddeccc0ab8393",
+      "content_hash": "sha256:6c4d6c55400661e49da7af687fd055cc47df9e77006f6583059ae30873b60883",
       "role": "layout"
     },
     "klayout_version_mismatch": true

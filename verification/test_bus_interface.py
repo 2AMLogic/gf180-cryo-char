@@ -4,6 +4,7 @@ ratified pad order, the structure map and the selector RTL, and its
 connectivity probe accepts the contract topology and rejects a shorted
 force/sense branch."""
 
+import json
 import os
 import re
 import tempfile
@@ -16,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 INTERFACE = bus_interface.load()
 BUSES = {bus["name"]: bus for bus in INTERFACE["buses"]}
 CONNECTED = bus_interface.connected_addresses(INTERFACE)
+MOSCAP = ROOT / "design/moscap"
+MOSCAP_GEOMETRY = json.loads((MOSCAP / "geometry.json").read_text())
 
 
 class ReplayTest(unittest.TestCase):
@@ -141,12 +144,14 @@ class CoverageTest(unittest.TestCase):
         for code, fields in rows.items():
             with self.subTest(code=code):
                 entry = codes[str(code)]
-                dropped = fields[-1].startswith(("Dropped", "Cut"))
-                self.assertIn(entry["status"], ("dropped", "cut") if dropped else ("built", "cut"))
-                if dropped:
-                    self.assertEqual(entry.get("pins", {}), {}, "a reserved code has no pins")
-                else:
+                if fields[-1].startswith(("Dropped", "Cut")):
+                    self.assertEqual(entry["status"], "dropped", "the map's own disposition")
+                self.assertIn(entry["status"], ("dropped", "cut", "built"))
+                if entry["status"] == "built":
                     self.assertIn(str(code), entry["pins"], "a built code has its primary address")
+                else:
+                    self.assertEqual(entry.get("pins", {}), {}, "a dropped, cut or reserved code has no pins")
+                    self.assertTrue(entry["reason"], code)
                 worksheet = fields[1].split("!")[0]
                 self.assertIn(worksheet, INTERFACE["classes"][entry["class"]]["worksheets"], f"code {code} class")
 
@@ -174,8 +179,12 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(re.findall(r"code >= (\d+) && code <= (\d+)", replica_expr), [("456", "463")])
         primary = expression("primary").replace("&&", " and ").replace("||", " or ")
         supported = {code for code in range(512) if eval(f"({primary})")}  # noqa: S307 - the repo's own RTL
-        replicas = {code for code in range(456, 464) if code in supported} | (ring & supported)
-        self.assertEqual(CONNECTED, supported | {code + 512 for code in replicas})
+        # A cut code stays a primary code: the selector disconnects it through its
+        # CUT_PATHS synthesis mask, not by editing `primary` (layout/selection/README.md).
+        self.assertLessEqual(set(bus_interface.CUT), supported)
+        live = supported - set(bus_interface.CUT)
+        replicas = {code for code in range(456, 464) if code in live} | (ring & live)
+        self.assertEqual(CONNECTED, live | {code + 512 for code in replicas})
         self.assertEqual(bus_interface.replica_codes(INTERFACE), replicas)
 
 
@@ -228,6 +237,101 @@ class ProbeTest(unittest.TestCase):
         self.model["switches"].append({"a": "F1_016", "b": "F2_B01", "control": "bank01_member00"})
         violations = probe.run(self.model, INTERFACE)
         self.assertIn("F1_016: carries 3 switches, expected 2", violations)
+
+
+class CutTest(unittest.TestCase):
+    def test_cut_matches_the_moscap_record(self):
+        cut = {int(code): cell["reason"] for code, cell in MOSCAP_GEOMETRY["cells"].items() if cell["status"] == "cut"}
+        self.assertEqual(bus_interface.CUT, cut)
+        self.assertEqual(set(cut), {418, 427, 428, 429})
+
+    def test_a_cut_code_keeps_its_address_reserved_without_pins(self):
+        for code, reason in bus_interface.CUT.items():
+            with self.subTest(code=code):
+                self.assertEqual(INTERFACE["codes"][str(code)]["status"], "cut")
+                self.assertEqual(INTERFACE["codes"][str(code)]["reason"], reason)
+                self.assertNotIn("pins", INTERFACE["codes"][str(code)])
+                self.assertNotIn(code, CONNECTED)
+                self.assertNotIn(code, bus_interface.replica_codes(INTERFACE))
+
+
+class SubstrateTest(unittest.TestCase):
+    """The chip's p-substrate stays at VSS: no selection switch reaches it (spec/structure-map.md)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.built = {int(code): cell for code, cell in MOSCAP_GEOMETRY["cells"].items() if cell["status"] == "built"}
+
+    def classes(self, code):
+        entry = INTERFACE["codes"][str(code)]
+        return entry, INTERFACE["classes"][entry["class"]]
+
+    def test_a_vss_role_is_never_a_bus_terminal(self):
+        for name, cls in INTERFACE["classes"].items():
+            self.assertEqual(set(cls.get("vss_roles", ())) & {t["role"] for t in cls["terminals"]}, set(), name)
+
+    def test_the_twelve_p_substrate_landings_are_exactly_the_roles_tied_to_vss(self):
+        tied = {f"s{code}_{role.lower()}" for code in self.built for role in self.classes(code)[1].get("vss_roles", ())}
+        self.assertEqual(tied, set(MOSCAP_GEOMETRY["bank"]["substrate_landings"]))
+        self.assertEqual(tied, {"s417_sdb", "s421_sdb", "s423_sdb"}
+                         | {f"s{code}_b" for code in (424, 425, 426, 436, 437, 438, 442, 443, 444)})
+
+    def test_an_n_channel_body_is_tied_to_vss_and_a_p_channel_body_is_a_bus_terminal(self):
+        for code, cell in self.built.items():
+            with self.subTest(code=code):
+                entry, cls = self.classes(code)
+                n_channel = cell["device"].startswith("nfet")
+                self.assertEqual(bool(cls.get("vss_roles")), n_channel, entry["class"])
+                # The measured cell terminals are the bus pins plus the roles tied to VSS.
+                roles = {pin.split("_")[1].upper() for pin in cell["pins"]}
+                self.assertEqual(roles, {t["role"] for t in cls["terminals"]} | set(cls.get("vss_roles", ())))
+
+    def test_the_strapped_n_channel_plates_expose_only_their_gate(self):
+        for code in (417, 421, 423):
+            self.assertEqual(INTERFACE["codes"][str(code)]["pins"], {str(code): [f"F1_{code:03d}"]})
+
+    def test_the_n_channel_overlap_cells_have_no_pair_3(self):
+        for code in (424, 425, 426, 436, 437, 438, 442, 443, 444):
+            self.assertEqual(INTERFACE["codes"][str(code)]["pins"], {str(code): [f"F1_{code:03d}", f"F2_{code:03d}"]})
+
+    def test_the_four_isolated_n_well_bodies_keep_pair_3(self):
+        for code in (422, 439, 440, 441):
+            self.assertEqual(INTERFACE["codes"][str(code)]["pins"], {str(code): [f"F1_{code:03d}", f"F2_{code:03d}", f"F3_{code:03d}"]})
+
+
+class MoscapSocketTest(unittest.TestCase):
+    """`design/moscap/moscap_bank.socket.json` is the bank's landings under their contract names."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.bank = MOSCAP_GEOMETRY["bank"]
+        cls.socket = json.loads((MOSCAP / "moscap_bank.socket.json").read_text())
+        cls.pins = {pin["name"]: pin for pin in cls.socket["pins"]}
+
+    @staticmethod
+    def label(name):
+        """The stream label a socket name translates: the bank's one `sub` node for VSS,
+        else `s<code>_<role>` with the role the contract's class gives that bus."""
+        if name == "VSS":
+            return "sub"
+        bus, address = name.split("_")
+        terminals = INTERFACE["classes"][INTERFACE["codes"][address]["class"]]["terminals"]
+        return f"s{int(address)}_{next(t['role'] for t in terminals if t['bus'] == bus).lower()}"
+
+    def test_every_built_moscap_code_is_pinned_by_its_contract_pins(self):
+        contract = {pin for code in range(417, 445) for pins in INTERFACE["codes"][str(code)].get("pins", {}).values() for pin in pins}
+        self.assertEqual(set(self.pins) - {"VSS"}, contract)
+        self.assertEqual(len(contract), 33)
+
+    def test_the_socket_pins_sit_on_the_measured_landings_on_the_metal3_pin_layer(self):
+        self.assertEqual((self.socket["schema"], self.socket["name"]), ("klt.socket/1", "moscap_bank"))
+        self.assertEqual(self.socket["outline"], dict(zip(("x0", "y0", "x1", "y1"), self.bank["outline_um"], strict=True)))
+        self.assertEqual({self.label(name) for name in self.pins}, set(self.bank["pins_nm"]))
+        self.assertEqual(len(self.pins), 34)
+        for name, pin in self.pins.items():
+            x, y = self.bank["pins_nm"][self.label(name)]
+            # The bank lands every pin on Metal3 (the contract's trunk layer), labels on 42/10.
+            self.assertEqual((pin["layer"], pin["x"], pin["y"]), ([42, 10], x / 1000, y / 1000), name)
 
 
 if __name__ == "__main__":
