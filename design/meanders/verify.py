@@ -503,17 +503,24 @@ def spelled(path, scratch):
 
 def normalise(path, scratch):
     """The bytes of the KLT report at `path` with the two input paths the runset
-    engine records verbatim spelled stable. Every other byte is kept, and a report
-    without those leaves, such as a DRC report or the curated deck's scoped objects,
-    is returned as klt wrote it."""
-    report = json.loads(path.read_bytes())
+    engine records verbatim spelled stable. Every other byte is kept, which holds
+    only while klt writes the way json.dumps(indent=2) does: a report it wrote any
+    other way is refused, not rewritten. A report without those leaves, such as a DRC
+    report or the curated deck's scoped objects, is returned as klt wrote it."""
+    raw = path.read_bytes()
+    report = json.loads(raw)
     leaves = {
         key: spelled(report[key], scratch)
         for key in ("layout", "reference")
         if isinstance(report.get(key), str)
     }
     if not leaves:
-        return path.read_bytes()
+        return raw
+    if (json.dumps(report, indent=2) + "\n").encode() != raw:
+        raise ValueError(
+            f"{path.name}: klt wrote it in a form json.dumps(indent=2) does not reproduce, "
+            "so respelling its input paths would rewrite other bytes as well"
+        )
     return (json.dumps(report | leaves, indent=2) + "\n").encode()
 
 
