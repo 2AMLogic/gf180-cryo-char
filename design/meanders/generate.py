@@ -58,11 +58,13 @@ CHAINS = {
 # Cells whose codes are cut from the bank. Their streams are still generated
 # and checked; their slots stay reserved so no other code moves.
 CUT = {
-    "resmet_m5": "LVS not matched: the pinned native LVS deck isolates every "
+    "resmet_m5": "LVS bank-level: no single pinned deck can compare a bank "
+    "that mixes rm4 with tm11k. The pinned native LVS deck isolates every "
     "top-metal resistor terminal (top_metal_con is a separate region object "
-    "from metal5_con and connects only to via4); the curated deck cannot "
-    "read rm4 cards, which vdaisy_v4 needs. Reinstate when a pinned deck "
-    "compares tm11k together with rm4.",
+    "from metal5_con and connects only to via4), so this cell cannot be "
+    "placed; the curated deck matches this cell alone but cannot read the "
+    "rm4 cards the placed codes need. Reinstate when a pinned deck compares "
+    "tm11k together with rm4.",
     "vdaisy_v4": "LVS not matched: the pinned native LVS deck isolates every "
     "top-metal resistor terminal (top_metal_con is a separate region object "
     "from metal5_con and connects only to via4); the curated deck cannot "

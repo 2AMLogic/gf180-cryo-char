@@ -256,3 +256,26 @@ class MeanderBank(unittest.TestCase):
                 self.assertEqual(resistors[1][1:3], ("S1", f"v{runs - 2}"))
                 self.assertIn(resistors[1][3], models)
                 self.assertEqual(resistors[-2][1:3], ("v0", "S2"))
+
+    def test_bank_pins_agree_with_the_bus_interface_contract(self):
+        contract = json.loads((ROOT / "layout" / "selection" / "bus-interface.json").read_text())["codes"]
+        placed = set(self.structures["bank"]["placed_codes"])
+        for code in placed:
+            self.assertEqual(contract[str(code)]["status"], "built")
+            expected = [f"{bus}_{code:03d}" for bus in ("F1", "S1", "F2", "S2")]
+            self.assertEqual(contract[str(code)]["pins"][str(code)], expected)
+        # The contract still lists the three cut codes as built (the map is
+        # untouched, so the reconciliation is owned by a separate issue); pin
+        # that divergence so it cannot grow or shrink silently.
+        cut = {int(c) for c, v in self.codes.items() if v["status"] == "cut"}
+        built = {int(c) for c, v in contract.items() if v["status"] == "built" and 464 <= int(c) <= 481}
+        self.assertEqual(cut, {468, 474, 481})
+        self.assertEqual(built - placed, cut)
+
+    def test_cut_reasons_are_per_cell(self):
+        self.assertNotIn("cannot read rm4 cards, which vdaisy_v4", self.codes["468"]["reason"])
+        self.assertEqual(self.codes["468"]["reason"], self.codes["474"]["reason"])
+        self.assertIn("bank", self.codes["468"]["reason"])
+        self.assertIn("vdaisy_v4 needs", self.codes["481"]["reason"])
+        self.assertIsNone(self.codes["481"].get("slot"))
+        self.assertEqual(self.structures["bank"]["reserved_codes"], [468, 474])
