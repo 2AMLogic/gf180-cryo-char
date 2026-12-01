@@ -31,6 +31,16 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def address_ranges(addrs):
+    runs = []
+    for a in addrs:
+        if runs and a == runs[-1][1] + 1:
+            runs[-1][1] = a
+        else:
+            runs.append([a, a])
+    return ", ".join(f"{lo}–{hi}" if hi > lo else str(lo) for lo, hi in runs)
+
+
 def spec_cards():
     cards = {}
     for line in (ROOT / "spec/switch-reference.spice").read_text().splitlines():
@@ -53,6 +63,29 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual(RECORD["sources"]["interface_sha256"], sha(bus_interface.JSON))
         self.assertEqual(RECORD["sources"]["open_pdks_commit"], INTERFACE["sources"]["open_pdks_commit"])
         self.assertEqual(RECORD["sources"]["klt"], "0.9.2")
+
+    def test_readme_replay_revision_is_the_recorded_pdk(self):
+        text = (SELECTION / "README.md").read_text()
+        m = re.search(r"open_pdks `([0-9a-f]+)`", text.split("### Replay", 1)[1])
+        self.assertIsNotNone(m)
+        self.assertEqual(m[1], RECORD["sources"]["open_pdks_commit"])
+
+    def test_readme_bank_table_matches_the_record(self):
+        rows = {}
+        for line in (SELECTION / "README.md").read_text().splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) == 8 and re.fullmatch(r"\d\d", cells[0]):
+                rows[cells[0]] = cells
+        self.assertEqual(sorted(rows), sorted(BANKS))
+        for name, bank in BANKS.items():
+            with self.subTest(bank=name):
+                addrs = sorted(m["address"] for m in bank["members"].values())
+                lvs = bank["lvs"]
+                w, h = (bank["outline_nm"][2] // 1000, bank["outline_nm"][3] // 1000)
+                self.assertEqual(rows[name][1:], [
+                    address_ranges(addrs), str(len(addrs)), str(bank["slots"]), str(len(bank["buses"])),
+                    str(len(bank["switches"])), f"{w} × {h}",
+                    f"{lvs['nets']['layout']} / {lvs['devices']['layout']} / {lvs['pins']['layout']}"])
 
     def test_the_switch_is_the_spec_reference(self):
         for kind, card in spec_cards().items():

@@ -269,7 +269,7 @@ density rules is about half of each outline.
 
 ### Replay
 
-Use the gf180mcuD variant of open_pdks `f6eeac7dad085ffcc829cc829ccfd721f7b4ce39edcf7`
+Use the gf180mcuD variant of open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`
 and KLayout CLI on PATH. The script pins KLT 0.9.2, the KLayout 0.30.14
 binding and the SHA-256 of the shared GF180 fill script; it builds every bank
 twice and requires identical bytes before it checks anything. A full record
