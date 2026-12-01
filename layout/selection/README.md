@@ -104,8 +104,12 @@ from the build is listed in `CUT` in `bus_interface.py` with its reason, which
 makes it `cut` with no pins: the address stays reserved and the selector's
 `CUT_PATHS` synthesis mask is set to match when the controller is rebuilt.
 `CUT` holds 418 and 427-429, the four `npfet_01v8` codes the MOS-capacitor
-bank withholds pending the map's source review, and `test_bus_interface.py`
-checks the set and its reasons against `design/moscap/geometry.json`. A
+bank withholds pending the map's source review, and 468, 474 and 481, the two
+`resmet_m5` meanders and the `vdaisy_v4` chain that
+[0003](../../spec/0003-meander-cut-codes.md) cuts because no pinned LVS deck
+compares `rm4` with `tm11k` in one bank. `test_bus_interface.py` checks the
+MOS-capacitor set and its reasons against `design/moscap/geometry.json`, and
+`test_meanders.py` checks the meander set against the bank. A
 dropped, cut or reserved address has no pin anywhere in the design.
 
 ## Tracks

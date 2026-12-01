@@ -241,8 +241,9 @@ class ProbeTest(unittest.TestCase):
 
 class CutTest(unittest.TestCase):
     def test_cut_matches_the_moscap_record(self):
+        moscap = {int(code) for code in MOSCAP_GEOMETRY["cells"]}
         cut = {int(code): cell["reason"] for code, cell in MOSCAP_GEOMETRY["cells"].items() if cell["status"] == "cut"}
-        self.assertEqual(bus_interface.CUT, cut)
+        self.assertEqual({code: reason for code, reason in bus_interface.CUT.items() if code in moscap}, cut)
         self.assertEqual(set(cut), {418, 427, 428, 429})
 
     def test_a_cut_code_keeps_its_address_reserved_without_pins(self):

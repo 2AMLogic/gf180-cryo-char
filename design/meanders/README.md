@@ -22,7 +22,7 @@ The BEOL resistance family of the [structure map](../../spec/structure-map.md), 
 | 469, 475 | Restmet6/12 | M6 | — | dropped: five routing metals |
 | 477 | VDAISY1 | LI–M1 | — | dropped: no LI–M1 interconnect |
 
-The six dropped codes quote the map. MetalTop is `Metal5` (`81/0`) on the 5LM, 11K stack. Every cut or dropped code keeps its selection code reserved. `spec/structure-map.md` and `layout/selection/bus-interface.json` still list 468, 474 and 481 as built (48 pins promised, 36 exposed); reconciliation is tracked in [#127](https://github.com/2AMLogic/gf180-cryo-char/issues/127) and `verification/test_meanders.py` pins the divergence. The deck defect is filed as [klayout-tools #8371](https://github.com/2AMLogic/klayout-tools/issues/8371). [Machine-readable table](structures.json)
+The six dropped codes quote the map. MetalTop is `Metal5` (`81/0`) on the 5LM, 11K stack. Every cut or dropped code keeps its selection code reserved. [0003](../../spec/0003-meander-cut-codes.md) reconciles `spec/structure-map.md` and `layout/selection/bus-interface.json` with the cut ([#127](https://github.com/2AMLogic/gf180-cryo-char/issues/127)): the contract lists the three codes as cut and promises the 36 pins the bank exposes, and `verification/test_meanders.py` checks that they agree. The deck defect is filed as [klayout-tools #8371](https://github.com/2AMLogic/klayout-tools/issues/8371). [Machine-readable table](structures.json)
 
 ## Cells
 

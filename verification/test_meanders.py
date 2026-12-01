@@ -264,17 +264,22 @@ class MeanderBank(unittest.TestCase):
     def test_bank_pins_agree_with_the_bus_interface_contract(self):
         contract = json.loads((ROOT / "layout" / "selection" / "bus-interface.json").read_text())["codes"]
         placed = set(self.structures["bank"]["placed_codes"])
-        for code in placed:
-            self.assertEqual(contract[str(code)]["status"], "built")
-            expected = [f"{bus}_{code:03d}" for bus in ("F1", "S1", "F2", "S2")]
-            self.assertEqual(contract[str(code)]["pins"][str(code)], expected)
-        # The contract still lists the three cut codes as built (the map is
-        # untouched, so the reconciliation is owned by a separate issue); pin
-        # that divergence so it cannot grow or shrink silently.
         cut = {int(c) for c, v in self.codes.items() if v["status"] == "cut"}
-        built = {int(c) for c, v in contract.items() if v["status"] == "built" and 464 <= int(c) <= 481}
         self.assertEqual(cut, {468, 474, 481})
-        self.assertEqual(built - placed, cut)
+        family = {int(c): v for c, v in contract.items() if 464 <= int(c) <= 481}
+        self.assertEqual({c for c, v in family.items() if v["status"] == "built"}, placed,
+                         "the contract's built codes of rows 464-481 are the bank's placed codes")
+        self.assertEqual({c for c, v in family.items() if v["status"] == "cut"}, cut)
+        self.assertEqual({c for c, v in family.items() if v["status"] == "dropped"}, DROPPED)
+        for code in placed:
+            expected = [f"{bus}_{code:03d}" for bus in TERMINALS]
+            self.assertEqual(family[code]["pins"], {str(code): expected})
+        for code in cut:
+            self.assertEqual(family[code].get("pins", {}), {})
+        promised = [family[code]["pins"][str(code)][i] for code in placed for i in range(4)]
+        lef_pins = re.findall(r"^  PIN (\S+)", (FAMILY / "meander_via_bank.lef").read_text(), re.M)
+        self.assertEqual(sorted(promised), sorted(lef_pins), "the contract promises exactly the bank's pins")
+        self.assertEqual(len(promised), 36)
 
     def test_cut_reasons_are_per_cell(self):
         self.assertNotIn("cannot read rm4 cards, which vdaisy_v4", self.codes["468"]["reason"])
