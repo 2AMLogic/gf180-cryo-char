@@ -679,7 +679,8 @@
   },
   "sha256": {
     "meander_via_bank.gds": "10366aee7d8bf6de2ad7213065d1050d55e046e863ae0c42bf2505d5469ca3a9",
-    "meander_via_bank.lef": "5ee012af8d108deab1686f38dbf1d9345814c8cbdebaf28c483472f896cb03ec",
+    "meander_via_bank.lef": "560a69e2f590f0e51531e615b5e858991966a8a76491b9c9b5ed76bf92cb0676",
+    "meander_via_bank.socket.json": "6bcb4960832f4f2603a3953b17c4899355f1e89238d654b34cd5036fb895c8bc",
     "meander_via_bank.spice": "6ee6651566406f08b8bc1986bd5d16e9f9cc6c8d786e5467184cee1f6704a658",
     "resmet_m2.gds": "d42f19f8e9f0db4921b0488b37792e9a16998176fd27936e17b361746ab37788",
     "resmet_m3.gds": "7cfc86d8b9cce1a69bbe2cbfcc078dbaa1a28967c6039437b104fa34ef8dc470",

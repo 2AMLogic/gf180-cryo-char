@@ -45,7 +45,13 @@ Pins are 1 µm Metal2 squares named after the analog selection bus interface of 
 
 ## Bank
 
-`meander_via_bank` is one north-edge macro of 11 slots on a 56 µm pitch, **616.0 × 48.6 µm, 0.0299 mm²**, outline (0, 0)–(616000, 48600) nm, nine placed codes and two reserved slots. Removing or reinstating a code never moves another one. The LEF abstract has `ORIGIN 0 0`, 36 Metal2 pins and obstructions on every routing layer. [GDS](meander_via_bank.gds) · [LEF](meander_via_bank.lef) · [Reference SPICE](meander_via_bank.spice)
+`meander_via_bank` is one north-edge macro of 11 slots on a 56 µm pitch, **616.0 × 48.6 µm, 0.0299 mm²**, outline (0, 0)–(616000, 48600) nm, nine placed codes and two reserved slots. Removing or reinstating a code never moves another one. The LEF abstract has `ORIGIN 0 0` and 36 Metal2 pins. [GDS](meander_via_bank.gds) · [LEF](meander_via_bank.lef) · [Socket](meander_via_bank.socket.json) · [Reference SPICE](meander_via_bank.spice)
+
+### Socket and LEF abstract
+
+[`meander_via_bank.socket.json`](meander_via_bank.socket.json) is the bank's `klt.socket/1` descriptor, the same shape as [`pres_bank.socket.json`](../resistors/pres_bank.socket.json): one pin per Kelvin terminal of the nine placed codes, named after `naming.dut_pin` in [`bus-interface.json`](../../layout/selection/bus-interface.json) and placed at the centre of its 1 µm square on the label layer `36/10`, where the stream carries the name. The reserved and dropped codes expose nothing. `klt socket-check` passes on the committed pair.
+
+The LEF pin rectangles are the drawn pin squares, and the obstructions are the drawn routing metal those pins do not claim (datatype 0; one `RECT` or `POLYGON` per merged shape), the convention of the `klt lef-abstract` abstracts the sibling banks ship: dummy fill (`/4`) is not obstructed and is left to the integration step that cuts it around routing. The pins are interior, 1 µm inside the outline, so the switch bank of #90 lands on them with its Metal3 trunk and Via2 stubs, which the abstract leaves open: no Metal2 or Metal3 obstruction covers a pin, the band above the top pins (y = 48.0–48.6 µm, empty drawn and filled) or the band below the bottom pins (y = 0–1 µm, drawn-empty). The pin rectangles are not extended to the outline as `pres_bank.lef`'s are: there the extension is drawn Metal2 (100 % occupied from pad to edge), while here it would declare metal the stream does not have and a Via2 landed in it would be an open. `verification/test_meander_socket.py` measures all of this against the committed GDS and the bus contract.
 
 ## Physical verification
 
@@ -68,4 +74,4 @@ uv run --script generate.py --out /tmp/cryo-meander-rebuild
 uv run --script verify.py --pdk "$PDK_ROOT/gf180mcuD"
 ```
 
-`verify.py` regenerates every stream into a scratch directory and compares the GDS, LEF, SPICE and `structures.json` byte for byte, then repeats both DRC decks, the LVS runs and the fault controls against the committed reports. `--record` rewrites the reports and the verification record. These are layout and extraction results; no structure has been measured.
+`verify.py` regenerates every stream into a scratch directory and compares the GDS, LEF, socket, SPICE and `structures.json` byte for byte, then repeats both DRC decks, the LVS runs and the fault controls against the committed reports. `--record` rewrites the reports and the verification record. These are layout and extraction results; no structure has been measured.

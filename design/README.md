@@ -18,4 +18,4 @@ The [MOS and overlap capacitor bank](moscap/README.md) generates the sixteen bui
 
 The [area diodes](diodes/README.md) provide the four built specimens of map codes 445–451 and their placeable bank with socket and LEF abstract, drawn against the selection bus interface, with byte-replayable generation, native DRC, LVS against the map rows and the tie wiring of each diode class.
 
-The [metal meanders and via chains](meanders/README.md) provide the Kelvin BEOL resistance cells of codes 465–481 and their north-edge bank, with native DRC on both decks, runset LVS, fault controls and the per-code built/cut/dropped table.
+The [metal meanders and via chains](meanders/README.md) provide the Kelvin BEOL resistance cells of codes 465–481 and their north-edge bank with socket and LEF abstract, with native DRC on both decks, runset LVS, fault controls and the per-code built/cut/dropped table.
