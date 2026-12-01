@@ -1,0 +1,5973 @@
+{
+  "schema_version": 3,
+  "engine": "klayout-runset",
+  "layout": "/home/ubuntu/GitHub/gf180-cryo-char/.loom/worktrees/issue-113/design/meanders/vdaisy_v4.gds",
+  "reference": "/tmp/loom-nt/a99f01982683437b/tmp_qbiedhl/vdaisy_v4.spice",
+  "top": "vdaisy_v4",
+  "reference_top": "vdaisy_v4",
+  "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+  "deck_vars": {
+    "metal_level": "5LM",
+    "metal_top": "11K",
+    "run_mode": "flat",
+    "top_lvl_pins": "true"
+  },
+  "options": {
+    "runset_timeout_s": 1800
+  },
+  "hints_applied": null,
+  "status": "mismatch",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "no subcircuit instance in the runset's extracted netlist declares a power/ground-named pin -- the extraction carries no instance-level power connectivity to check",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": null,
+  "device_parameter_coverage": null,
+  "coverage": {
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "RM2",
+      "RM4",
+      "TM11K",
+      "rm2",
+      "rm4",
+      "tm11k"
+    ],
+    "skipped": [
+      {
+        "id": "cap_mim_2f0fF",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_03v3_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_06v0_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_03v3_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_06v0_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_dw2ps_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_dw2ps_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nd2ps_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nd2ps_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nw2ps_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nw2ps_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pd2nw_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pd2nw_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pw2dw_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pw2dw_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "efuse",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_03v3_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_05v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_05v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_06v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_06v0_nvt",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_10v0_asym",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nplus_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nplus_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x02p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x04p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x08p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x16p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_05p00x05p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_10p00x10p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npolyf_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npolyf_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nwell",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_03v3_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_05v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_05v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_06v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_10v0_asym",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_05p00x00p42",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_05p00x05p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_10p00x00p42",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_10p00x10p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pplus_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pplus_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_u_1k",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_u_1k_6p0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pwell",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rm1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rm3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "sc_diode",
+        "reason": "declared_not_recognized"
+      }
+    ],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "declared_device_classes": {
+      "layout": [
+        "cap_mim_2f0fF",
+        "cap_nmos_03v3",
+        "cap_nmos_03v3_b",
+        "cap_nmos_06v0",
+        "cap_nmos_06v0_b",
+        "cap_pmos_03v3",
+        "cap_pmos_03v3_b",
+        "cap_pmos_06v0",
+        "cap_pmos_06v0_b",
+        "diode_dw2ps_03v3",
+        "diode_dw2ps_06v0",
+        "diode_nd2ps_03v3",
+        "diode_nd2ps_06v0",
+        "diode_nw2ps_03v3",
+        "diode_nw2ps_06v0",
+        "diode_pd2nw_03v3",
+        "diode_pd2nw_06v0",
+        "diode_pw2dw_03v3",
+        "diode_pw2dw_06v0",
+        "efuse",
+        "nfet_03v3",
+        "nfet_03v3_dss",
+        "nfet_05v0",
+        "nfet_05v0_dss",
+        "nfet_06v0",
+        "nfet_06v0_dss",
+        "nfet_06v0_nvt",
+        "nfet_10v0_asym",
+        "nplus_s",
+        "nplus_u",
+        "npn_00p54x02p00",
+        "npn_00p54x04p00",
+        "npn_00p54x08p00",
+        "npn_00p54x16p00",
+        "npn_05p00x05p00",
+        "npn_10p00x10p00",
+        "npolyf_s",
+        "npolyf_u",
+        "nwell",
+        "pfet_03v3",
+        "pfet_03v3_dss",
+        "pfet_05v0",
+        "pfet_05v0_dss",
+        "pfet_06v0",
+        "pfet_06v0_dss",
+        "pfet_10v0_asym",
+        "pnp_05p00x00p42",
+        "pnp_05p00x05p00",
+        "pnp_10p00x00p42",
+        "pnp_10p00x10p00",
+        "pplus_s",
+        "pplus_u",
+        "ppolyf_s",
+        "ppolyf_u",
+        "ppolyf_u_1k",
+        "ppolyf_u_1k_6p0",
+        "pwell",
+        "rm1",
+        "rm2",
+        "rm3",
+        "rm4",
+        "sc_diode",
+        "tm11k"
+      ],
+      "reference": [
+        "RM2",
+        "RM4",
+        "TM11K"
+      ]
+    },
+    "recognized_device_classes": {
+      "layout": [
+        "rm2",
+        "rm4",
+        "tm11k"
+      ],
+      "reference": [
+        "RM2",
+        "RM4",
+        "TM11K"
+      ]
+    },
+    "declared_not_recognized": [
+      "cap_mim_2f0fF",
+      "cap_nmos_03v3",
+      "cap_nmos_03v3_b",
+      "cap_nmos_06v0",
+      "cap_nmos_06v0_b",
+      "cap_pmos_03v3",
+      "cap_pmos_03v3_b",
+      "cap_pmos_06v0",
+      "cap_pmos_06v0_b",
+      "diode_dw2ps_03v3",
+      "diode_dw2ps_06v0",
+      "diode_nd2ps_03v3",
+      "diode_nd2ps_06v0",
+      "diode_nw2ps_03v3",
+      "diode_nw2ps_06v0",
+      "diode_pd2nw_03v3",
+      "diode_pd2nw_06v0",
+      "diode_pw2dw_03v3",
+      "diode_pw2dw_06v0",
+      "efuse",
+      "nfet_03v3",
+      "nfet_03v3_dss",
+      "nfet_05v0",
+      "nfet_05v0_dss",
+      "nfet_06v0",
+      "nfet_06v0_dss",
+      "nfet_06v0_nvt",
+      "nfet_10v0_asym",
+      "nplus_s",
+      "nplus_u",
+      "npn_00p54x02p00",
+      "npn_00p54x04p00",
+      "npn_00p54x08p00",
+      "npn_00p54x16p00",
+      "npn_05p00x05p00",
+      "npn_10p00x10p00",
+      "npolyf_s",
+      "npolyf_u",
+      "nwell",
+      "pfet_03v3",
+      "pfet_03v3_dss",
+      "pfet_05v0",
+      "pfet_05v0_dss",
+      "pfet_06v0",
+      "pfet_06v0_dss",
+      "pfet_10v0_asym",
+      "pnp_05p00x00p42",
+      "pnp_05p00x05p00",
+      "pnp_10p00x00p42",
+      "pnp_10p00x10p00",
+      "pplus_s",
+      "pplus_u",
+      "ppolyf_s",
+      "ppolyf_u",
+      "ppolyf_u_1k",
+      "ppolyf_u_1k_6p0",
+      "pwell",
+      "rm1",
+      "rm3",
+      "sc_diode"
+    ]
+  },
+  "device_census": {
+    "layout": {
+      "rm2": 2,
+      "rm4": 32,
+      "tm11k": 32
+    },
+    "reference": {
+      "RM2": 2,
+      "TM11K": 32,
+      "RM4": 32
+    }
+  },
+  "mismatch_count": 253,
+  "error_count": 253,
+  "category_counts": {
+    "device.property": 63,
+    "net.unmatched": 190
+  },
+  "category_error_counts": {
+    "device.property": 63,
+    "net.unmatched": 190
+  },
+  "counts": {
+    "nets": {
+      "layout": 131,
+      "reference": 67,
+      "matched": 3
+    },
+    "devices": {
+      "layout": 66,
+      "reference": 66,
+      "matched": 3
+    },
+    "pins": {
+      "layout": 4,
+      "reference": 4,
+      "matched": 4
+    }
+  },
+  "device_classes": [
+    "cap_mim_2f0fF",
+    "cap_nmos_03v3",
+    "cap_nmos_03v3_b",
+    "cap_nmos_06v0",
+    "cap_nmos_06v0_b",
+    "cap_pmos_03v3",
+    "cap_pmos_03v3_b",
+    "cap_pmos_06v0",
+    "cap_pmos_06v0_b",
+    "diode_dw2ps_03v3",
+    "diode_dw2ps_06v0",
+    "diode_nd2ps_03v3",
+    "diode_nd2ps_06v0",
+    "diode_nw2ps_03v3",
+    "diode_nw2ps_06v0",
+    "diode_pd2nw_03v3",
+    "diode_pd2nw_06v0",
+    "diode_pw2dw_03v3",
+    "diode_pw2dw_06v0",
+    "efuse",
+    "nfet_03v3",
+    "nfet_03v3_dss",
+    "nfet_05v0",
+    "nfet_05v0_dss",
+    "nfet_06v0",
+    "nfet_06v0_dss",
+    "nfet_06v0_nvt",
+    "nfet_10v0_asym",
+    "nplus_s",
+    "nplus_u",
+    "npn_00p54x02p00",
+    "npn_00p54x04p00",
+    "npn_00p54x08p00",
+    "npn_00p54x16p00",
+    "npn_05p00x05p00",
+    "npn_10p00x10p00",
+    "npolyf_s",
+    "npolyf_u",
+    "nwell",
+    "pfet_03v3",
+    "pfet_03v3_dss",
+    "pfet_05v0",
+    "pfet_05v0_dss",
+    "pfet_06v0",
+    "pfet_06v0_dss",
+    "pfet_10v0_asym",
+    "pnp_05p00x00p42",
+    "pnp_05p00x05p00",
+    "pnp_10p00x00p42",
+    "pnp_10p00x10p00",
+    "pplus_s",
+    "pplus_u",
+    "ppolyf_s",
+    "ppolyf_u",
+    "ppolyf_u_1k",
+    "ppolyf_u_1k_6p0",
+    "pwell",
+    "rm1",
+    "rm2",
+    "rm3",
+    "rm4",
+    "sc_diode",
+    "tm11k"
+  ],
+  "environment": {
+    "engine": "klayout-runset",
+    "engine_version": "0.30.12",
+    "klayout_binary": "/usr/bin/klayout",
+    "netgen_binary": null,
+    "layout_sha256": "36b9f9e1a685a06d983616e15330ec822d6ad1f79f264829dd2b9b24ddd3dc35",
+    "reference_sha256": "f08d94d848dd6b7e165a1b315eb3f17169de8c0de2be211e2cbb2f5569eff76e",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.9.2",
+    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "gf180mcu.lvs",
+      "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+      "released": null
+    },
+    "input": {
+      "content_hash": "sha256:36b9f9e1a685a06d983616e15330ec822d6ad1f79f264829dd2b9b24ddd3dc35",
+      "role": "layout"
+    },
+    "runset": {
+      "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+      "deck_vars": {
+        "metal_level": "5LM",
+        "metal_top": "11K",
+        "run_mode": "flat",
+        "top_lvl_pins": "true"
+      },
+      "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+      "klayout_application_version": "0.30.12",
+      "exit_status": 0,
+      "engine_error_lines": []
+    }
+  },
+  "mismatches": [
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '5' / '20' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "5",
+        "reference": "20",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '4' / '40' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "4",
+        "reference": "40",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '34' / '38' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "34",
+        "reference": "38",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '33' / '36' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "33",
+        "reference": "36",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '32' / '34' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "32",
+        "reference": "34",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '31' / '32' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "31",
+        "reference": "32",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '30' / '30' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "30",
+        "reference": "30",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '29' / '28' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "29",
+        "reference": "28",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '28' / '26' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "28",
+        "reference": "26",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '27' / '24' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "27",
+        "reference": "24",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '26' / '22' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "26",
+        "reference": "22",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '25' / '62' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "25",
+        "reference": "62",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '24' / '18' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "24",
+        "reference": "18",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '23' / '16' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "23",
+        "reference": "16",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '22' / '14' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "22",
+        "reference": "14",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '21' / '12' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "21",
+        "reference": "12",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '19' / '10' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "19",
+        "reference": "10",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '20' / '8' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "20",
+        "reference": "8",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '6' / '6' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "6",
+        "reference": "6",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '7' / '4' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "7",
+        "reference": "4",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '8' / '2' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "8",
+        "reference": "2",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '9' / '48' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "9",
+        "reference": "48",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '10' / '54' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "10",
+        "reference": "54",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '11' / '42' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "11",
+        "reference": "42",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '12' / '52' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "12",
+        "reference": "52",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '13' / '56' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "13",
+        "reference": "56",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '14' / '50' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "14",
+        "reference": "50",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '15' / '58' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "15",
+        "reference": "58",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '16' / '46' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "16",
+        "reference": "46",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '17' / '44' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "17",
+        "reference": "44",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '18' / '60' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "18",
+        "reference": "60",
+        "class": "rm4"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '51' / '61' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "51",
+        "reference": "61",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '52' / '1' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "52",
+        "reference": "1",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '53' / '17' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "53",
+        "reference": "17",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '54' / '55' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "54",
+        "reference": "55",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '55' / '63' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "55",
+        "reference": "63",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '56' / '3' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "56",
+        "reference": "3",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '57' / '15' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "57",
+        "reference": "15",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '58' / '13' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "58",
+        "reference": "13",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '59' / '57' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "59",
+        "reference": "57",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '60' / '11' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "60",
+        "reference": "11",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '61' / '5' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "61",
+        "reference": "5",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '62' / '21' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "62",
+        "reference": "21",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '63' / '9' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "63",
+        "reference": "9",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '64' / '59' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "64",
+        "reference": "59",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '65' / '7' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "65",
+        "reference": "7",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '66' / '31' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "66",
+        "reference": "31",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '50' / '41' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "50",
+        "reference": "41",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '49' / '43' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "49",
+        "reference": "43",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '48' / '39' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "48",
+        "reference": "39",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '47' / '37' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "47",
+        "reference": "37",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '46' / '45' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "46",
+        "reference": "45",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '45' / '35' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "45",
+        "reference": "35",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '44' / '33' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "44",
+        "reference": "33",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '43' / '47' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "43",
+        "reference": "47",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '42' / '19' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "42",
+        "reference": "19",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '41' / '29' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "41",
+        "reference": "29",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '40' / '49' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "40",
+        "reference": "49",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '39' / '27' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "39",
+        "reference": "27",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '38' / '25' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "38",
+        "reference": "25",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '37' / '51' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "37",
+        "reference": "51",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '36' / '23' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "36",
+        "reference": "23",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '35' / '53' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "35",
+        "reference": "53",
+        "class": "tm11k"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 40.0,
+          "W": 0.44
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V1' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V1"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V10' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V10"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V11' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V11"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V12' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V12"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V13' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V13"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V14' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V14"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V15' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V15"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V16' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V16"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V17' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V17"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V18' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V18"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V19' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V19"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V2' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V2"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V20' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V20"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V21' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V21"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V22' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V22"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V23' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V23"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V24' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V24"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V25' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V25"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V26' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V26"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V27' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V27"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V28' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V28"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V29' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V29"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V3' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V3"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V30' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V30"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V31' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V31"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V32' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V32"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V33' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V33"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V34' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V34"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V35' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V35"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V36' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V36"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V37' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V37"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V38' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V38"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V39' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V39"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V4' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V4"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V40' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V40"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V41' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V41"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V42' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V42"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V43' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V43"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V44' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V44"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V45' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V45"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V46' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V46"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V47' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V47"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V48' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V48"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V49' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V49"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V5' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V5"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V50' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V50"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V51' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V51"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V52' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V52"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V53' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V53"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V54' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V54"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V55' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V55"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V56' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V56"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V57' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V57"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V58' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V58"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V59' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V59"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V6' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V6"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V60' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V60"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V61' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V61"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V62' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V62"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V7' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V7"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V8' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V8"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'V9' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "V9"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$277' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$277",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$479' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$479",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$480' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$480",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$481' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$481",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$482' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$482",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$483' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$483",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$484' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$484",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$487' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$487",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$488' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$488",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$489' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$489",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$490' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$490",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$491' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$491",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$542' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$542",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$543' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$543",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$544' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$544",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$545' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$545",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$546' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$546",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$547' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$547",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$551' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$551",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$552' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$552",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$553' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$553",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$554' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$554",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$555' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$555",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$556' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$556",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$557' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$557",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$617' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$617",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$618' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$618",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$619' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$619",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$620' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$620",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$623' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$623",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$624' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$624",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$625' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$625",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$703' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$703",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$704' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$704",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$705' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$705",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$706' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$706",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$707' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$707",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$708' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$708",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$712' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$712",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$713' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$713",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$714' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$714",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$715' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$715",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$716' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$716",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$717' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$717",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$759' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$759",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$760' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$760",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$761' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$761",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$762' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$762",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$763' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$763",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$764' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$764",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$769' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$769",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$770' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$770",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$771' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$771",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$772' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$772",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$773' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$773",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$774' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$774",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$775' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$775",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$817' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$817",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$818' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$818",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$819' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$819",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$820' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$820",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$822' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$822",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$823' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$823",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$824' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$824",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$886' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$886",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$887' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$887",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$888' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$888",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$889' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$889",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$890' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$890",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$891' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$891",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$895' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$895",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$896' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$896",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$897' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$897",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$898' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$898",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$899' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$899",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$900' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$900",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$901' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$901",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$945' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$945",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$946' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$946",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$947' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$947",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$948' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$948",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$949' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$949",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$950' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$950",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$955' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$955",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$956' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$956",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$957' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$957",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$958' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$958",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$959' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$959",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$960' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$960",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1046' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1046",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1047' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1047",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1048' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1048",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1049' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1049",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1050' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1050",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1051' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1051",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1052' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1052",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1056' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1056",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1057' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1057",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1058' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1058",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1059' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1059",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1060' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1060",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1061' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1061",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1103' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1103",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1104' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1104",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1105' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1105",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1106' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1106",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1107' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1107",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1108' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1108",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1109' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1109",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1113' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1113",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1114' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1114",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1115' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1115",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1116' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1116",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1117' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1117",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1118' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1118",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1160' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1160",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1161' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1161",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1164' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1164",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1165' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1165",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1166' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1166",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1167' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1167",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1238' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1238",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1240' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1240",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1241' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1241",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1252' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1252",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net '$1253' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "$1253",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "nets '$276' / 'V0' were paired but their connectivity differs",
+      "side": "both",
+      "net": {
+        "layout": "$276",
+        "reference": "V0"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "nets 'S1' / 'S1' were paired but their connectivity differs",
+      "side": "both",
+      "net": {
+        "layout": "S1",
+        "reference": "S1"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "vdaisy_v4",
+        "reference": "VDAISY_V4"
+      },
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "F1",
+      "reference": "F1",
+      "pin": true
+    },
+    {
+      "layout": "F2",
+      "reference": "F2",
+      "pin": true
+    },
+    {
+      "layout": "S2",
+      "reference": "S2",
+      "pin": true
+    }
+  ]
+}

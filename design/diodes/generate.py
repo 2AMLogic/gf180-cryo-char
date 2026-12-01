@@ -70,8 +70,12 @@ def digest(path):
 
 
 def specimens(cut=()):
-    """Split the seven area-diode rows of the map into built, dropped and cut codes."""
-    built, dropped, cut_rows = {}, {}, {}
+    """Split the seven area-diode rows of the map into built and dropped codes.
+
+    Cuts are CLI-only: `--cut` omits a built code from the bank and its map
+    row stays built, so a row marked `Cut` is refused.
+    """
+    built, dropped = {}, {}
     for line in MAP.read_text().splitlines():
         match = ROW.match(line)
         if not match:
@@ -93,16 +97,13 @@ def specimens(cut=()):
         elif target.startswith("Dropped"):
             dropped[code] = target
         elif target.startswith("Cut"):
-            cut_rows[code] = target
-        else:
             raise ValueError(
-                f"Map row {code} is neither built, dropped nor cut: {target}"
+                f"Map row {code} is cut in the map: cuts are CLI-only, so keep the row"
+                f" built and pass --cut {code}"
             )
-    if (
-        set(built) != set(CODES)
-        or set(dropped) != {447, 448, 449}
-        or set(cut_rows) - set(cut)
-    ):
+        else:
+            raise ValueError(f"Map row {code} is neither built nor dropped: {target}")
+    if set(built) != set(CODES) or set(dropped) != {447, 448, 449}:
         raise ValueError(
             f"The area-diode rows changed: {sorted(built)} {sorted(dropped)}"
         )
@@ -114,7 +115,9 @@ def specimens(cut=()):
     for code in cut:
         if code not in built:
             raise ValueError(f"Code {code} is not a built area diode")
-    return built, dropped, cut_rows
+    if set(cut) == set(built):
+        raise ValueError(f"--cut removes every area diode: keep one of {sorted(built)}")
+    return built, dropped
 
 
 def terminals(code, device):
@@ -511,9 +514,9 @@ def options():
 
 
 def generate(pdk, out, cut, fill_script, cells_too=True):
-    specs, dropped, cut_rows = specimens(cut)
+    specs, dropped = specimens(cut)
     cell_refs, bank_ref = references(specs, cut)
-    summary = {"cells": {}, "bank": {}, "dropped": dropped, "cut": cut_rows}
+    summary = {"cells": {}, "bank": {}, "dropped": dropped}
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         layout = db.Layout()

@@ -1,8 +1,13 @@
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
+import shutil
+import sys
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 DIODES = ROOT / "design/diodes"
@@ -18,10 +23,20 @@ CELL_OUTLINE = [0, 0, 235480, 99120]
 BANK_OUTLINE = [0, 0, 240480, 426480]
 PLACEMENTS = {"445": [0, 0], "446": [0, 109120], "450": [0, 218240], "451": [0, 327360]}
 TERMINALS = ["VSS", "C445", "A446", "C446", "C450", "A451", "C451"]
+STREAMS = ("445", "446", "450", "451", "bank")
+GENERATOR_SPEC = importlib.util.spec_from_file_location(
+    "diode_generate", DIODES / "generate.py"
+)
+HAS_KLAYOUT = importlib.util.find_spec("klayout") is not None
 
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def fill_totals(stream):
+    receipt = json.loads((DIODES / f"area_diode_{stream}.fill.json").read_text())
+    return {row["name"]: (row["total_pct"], row["rule"]) for row in receipt["layers"]}
 
 
 def map_rows():
@@ -284,6 +299,241 @@ class AreaDiodes(unittest.TestCase):
             (severed["nets"]["layout"], severed["nets"]["reference"]), (8, 7)
         )
         self.assertEqual(severed["devices"]["matched"], 19)
+
+    def test_readme_fill_percentages_match_the_receipts(self):
+        totals = {stream: fill_totals(stream) for stream in STREAMS}
+        specimens = [totals[stream] for stream in STREAMS[:-1]]
+        for layer in ("COMP", "Poly2"):
+            self.assertEqual(len({f"{s[layer][0]:.1f}" for s in specimens}), 1, layer)
+        metals = [
+            (value, layer, rule)
+            for stream in totals.values()
+            for layer, (value, rule) in stream.items()
+            if layer.startswith("Metal")
+        ]
+        low, high = min(metals, key=lambda m: m[0]), max(metals, key=lambda m: m[0])
+        bank = totals["bank"]
+        readme = (DIODES / "README.md").read_text()
+        sentence = re.search(
+            r"The fill meets every global bound with margin: (.+? %)\.", readme
+        )
+        self.assertIsNotNone(sentence)
+        self.assertEqual(
+            sentence.group(1),
+            f"COMP {specimens[0]['COMP'][0]:.1f} % and Poly2 {specimens[0]['Poly2'][0]:.1f} %"
+            f" per specimen, {bank['COMP'][0]:.1f} % and {bank['Poly2'][0]:.1f} % in the bank,"
+            f" and every metal between {low[0]:.1f} % ({low[1]}, {low[2]}) and {high[0]:.1f} %",
+        )
+
+
+@unittest.skipUnless(HAS_KLAYOUT, "design/diodes/verify.py imports klayout.db")
+class EnvelopeReplay(unittest.TestCase):
+    """verify.py writes the LVS request and three KLT reports only under --record; a replay compares each."""
+
+    ENVELOPES = ("lvs.json", "lvs.report.json", "extract.report.json", "drc-native.json")
+    PDK = Path("/pdk-root-under-test")
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(DIODES))
+        spec = importlib.util.spec_from_file_location("diode_verify", DIODES / "verify.py")
+        cls.verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.verify)
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.path.remove(str(DIODES))
+        sys.modules.pop("generate", None)
+
+    def setUp(self):
+        here, scratch = tempfile.TemporaryDirectory(), tempfile.TemporaryDirectory()
+        for tmp in (here, scratch):
+            self.addCleanup(tmp.cleanup)
+        self.here, self.scratch = Path(here.name), Path(scratch.name)
+        for name in self.ENVELOPES:
+            shutil.copy(DIODES / name, self.here / name)
+        for target, value in (("HERE", self.here), ("PDK_ROOT", self.PDK), ("RECORD", False)):
+            patcher = mock.patch.object(self.verify, target, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def committed(self):
+        """Every file under HERE by name and text, which a replay must leave exactly as it found it."""
+        return {p.name: p.read_text() for p in self.here.iterdir()}
+
+    def replayed(self, altered=()):
+        """Render the envelopes as verify.py does from the committed content, with the given fields changed."""
+        envelopes = {}
+        for name in self.ENVELOPES:
+            report = json.loads((self.here / name).read_text())
+            for _, keys, value in [a for a in altered if a[0] == name]:
+                node = report
+                for key in keys[:-1]:
+                    node = node[key]
+                node[keys[-1]] = value
+            envelopes[name] = self.verify.envelope(report)
+        return envelopes
+
+    def test_envelope_records_the_pdk_root_as_a_placeholder(self):
+        report = {"deck": f"{self.PDK}/gf180mcuD/tech/gf180mcu.drc"}
+        self.assertEqual(
+            self.verify.envelope(report),
+            '{\n  "deck": "$PDK_ROOT/gf180mcuD/tech/gf180mcu.drc"\n}\n',
+        )
+
+    def test_faithful_replay_regenerates_into_scratch_and_leaves_the_record_alone(self):
+        committed = self.committed()
+        envelopes = self.replayed()
+        # The two envelopes without volatile fields render byte for byte as committed.
+        for name in ("lvs.json", "lvs.report.json"):
+            self.assertEqual(envelopes[name], committed[name])
+        # The other two carry volatile fields; the render drops those and nothing else.
+        volatile = {
+            "extract.report.json": ("timing", "ambiguous_sources"),
+            "drc-native.json": ("ambiguous_sources",),
+        }
+        for name, fields in volatile.items():
+            fresh, recorded = json.loads(envelopes[name]), json.loads(committed[name])
+            if "timing" in fields:
+                del recorded["timing"]
+            del recorded["provenance"]["pdk"]["ambiguous_sources"]
+            self.assertEqual(fresh, recorded)
+        self.verify.store_envelopes(envelopes, self.scratch)
+        self.assertEqual(self.committed(), committed)
+        self.assertEqual(
+            {p.name: p.read_text() for p in self.scratch.iterdir()}, envelopes
+        )
+
+    def test_envelope_drops_the_volatile_fields(self):
+        """The wall clock and the other PDK roots searched cannot reproduce; nothing else is dropped."""
+        payload = {
+            "status": "extracted",
+            "timing": {"total_seconds": 1.413},
+            "provenance": {
+                "pdk": {"name": "gf180mcuD", "ambiguous_sources": ["search root: ~/.ciel"]},
+                "klt_version": "0.9.2",
+            },
+            "devices": [{"params": {"area_um2": 1600.0}, "timing": "kept"}],
+        }
+        rendered = self.verify.envelope(payload)
+        self.assertEqual(
+            rendered,
+            '{\n  "status": "extracted",\n  "provenance": {\n    "pdk": {\n      "name": "gf180mcuD"\n'
+            '    },\n    "klt_version": "0.9.2"\n  },\n  "devices": [\n    {\n      "params": {\n'
+            '        "area_um2": 1600.0\n      },\n      "timing": "kept"\n    }\n  ]\n}\n',
+        )
+        self.assertEqual(payload["timing"], {"total_seconds": 1.413})
+        self.assertEqual(
+            self.verify.envelope({"provenance": {"pdk": None, "klt_version": "0.9.2"}}),
+            '{\n  "provenance": {\n    "pdk": null,\n    "klt_version": "0.9.2"\n  }\n}\n',
+        )
+
+    def test_volatile_fields_do_not_fail_the_replay(self):
+        """A committed wall clock or PDK search list no fresh run could repeat is not a difference."""
+        envelopes = self.replayed()
+        committed = json.loads((self.here / "extract.report.json").read_text())
+        committed["timing"]["total_seconds"] = 0.001
+        committed["provenance"]["pdk"]["ambiguous_sources"] = ["search root: /elsewhere"]
+        (self.here / "extract.report.json").write_text(json.dumps(committed, indent=2) + "\n")
+        self.verify.store_envelopes(envelopes, self.scratch)
+
+    def test_unreadable_envelope_fails_the_replay(self):
+        envelopes = self.replayed()
+        (self.here / "extract.report.json").write_text("{not json")
+        with self.assertRaises(ValueError) as caught:
+            self.verify.store_envelopes(envelopes, self.scratch)
+        self.assertIn("extract.report.json", str(caught.exception))
+
+    def test_altered_field_fails_the_replay_naming_every_file(self):
+        """A field no other test binds, such as a provenance commit or a mismatch severity, fails the replay."""
+        altered = (
+            ("lvs.json", ("options", "anchor_top_level_pins"), False),
+            ("lvs.report.json", ("mismatches", 0, "severity"), "error"),
+            ("extract.report.json", ("provenance", "klt_git_commit"), "0" * 40),
+            ("drc-native.json", ("provenance", "klt_git_commit"), "0" * 40),
+        )
+        committed = self.committed()
+        self.assertNotEqual(self.replayed(altered), committed)
+        with self.assertRaises(ValueError) as caught:
+            self.verify.store_envelopes(self.replayed(altered), self.scratch)
+        for name in self.ENVELOPES:
+            self.assertIn(name, str(caught.exception))
+        self.assertEqual(self.committed(), committed)
+
+    def test_one_altered_envelope_is_named_alone(self):
+        """A drift confined to one envelope names that file and no other."""
+        name = "drc-native.json"
+        envelopes = self.replayed(((name, ("provenance", "klt_git_commit"), "0" * 40),))
+        with self.assertRaises(ValueError) as caught:
+            self.verify.store_envelopes(envelopes, self.scratch)
+        self.assertIn(name, str(caught.exception))
+        for other in set(self.ENVELOPES) - {name}:
+            self.assertNotIn(other, str(caught.exception))
+
+    def test_missing_envelope_fails_the_replay(self):
+        envelopes = self.replayed()
+        (self.here / "drc-native.json").unlink()
+        with self.assertRaises(ValueError) as caught:
+            self.verify.store_envelopes(envelopes, self.scratch)
+        self.assertIn("drc-native.json", str(caught.exception))
+
+    def test_record_writes_every_envelope_with_the_pdk_root_normalised(self):
+        host_spelled = f"{self.PDK}/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+        envelopes = self.replayed((("drc-native.json", ("deck",), host_spelled),))
+        self.verify.RECORD = True
+        self.verify.store_envelopes(envelopes, self.scratch)
+        self.assertEqual(self.committed(), envelopes)
+        published = self.committed()["drc-native.json"]
+        self.assertIn(
+            "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc", published
+        )
+        self.assertNotIn(str(self.PDK), published)
+
+
+@unittest.skipUnless(HAS_KLAYOUT, "design/diodes/generate.py imports klayout.db")
+class MapRows(unittest.TestCase):
+    """specimens() without a PDK: the row split and the CLI-only cut contract."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.generate = importlib.util.module_from_spec(GENERATOR_SPEC)
+        GENERATOR_SPEC.loader.exec_module(cls.generate)
+
+    def specimens(self, cut=(), cut_row=None):
+        """Run specimens() against the committed map, or with row `cut_row` marked Cut."""
+        text = MAP.read_text()
+        if cut_row is not None:
+            lines = []
+            for line in text.splitlines(keepends=True):
+                cells = line.split("|")
+                if len(cells) == 9 and cells[1].strip() == str(cut_row):
+                    cells[-2] = " Cut — test freeze cut "
+                    line = "|".join(cells)
+                lines.append(line)
+            text = "".join(lines)
+        with tempfile.TemporaryDirectory() as tmp:
+            edited = Path(tmp) / "structure-map.md"
+            edited.write_text(text)
+            with mock.patch.object(self.generate, "MAP", edited):
+                return self.generate.specimens(cut)
+
+    def test_the_committed_map_splits_into_four_built_and_three_dropped(self):
+        built, dropped = self.specimens()
+        self.assertEqual(sorted(built), [445, 446, 450, 451])
+        self.assertEqual(sorted(dropped), [447, 448, 449])
+        self.assertEqual(sorted(self.specimens(cut=(445,))[0]), [445, 446, 450, 451])
+
+    def test_a_cut_map_row_is_refused_and_the_cut_stays_on_the_cli(self):
+        for cut in ((), (445,)):
+            with (
+                self.subTest(cut=cut),
+                self.assertRaisesRegex(ValueError, r"CLI-only.*--cut 445"),
+            ):
+                self.specimens(cut=cut, cut_row=445)
+
+    def test_cutting_every_code_is_refused(self):
+        with self.assertRaisesRegex(ValueError, r"--cut removes every area diode"):
+            self.specimens(cut=(445, 446, 450, 451))
 
 
 if __name__ == "__main__":

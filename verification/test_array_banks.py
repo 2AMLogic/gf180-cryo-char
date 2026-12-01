@@ -13,6 +13,8 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 BANKS = ROOT / "design" / "array-banks"
 MAP = ROOT / "spec" / "structure-map.md"
+CONTRACT = ROOT / "layout" / "selection" / "bus-interface.json"
+LABEL = [36, 10]
 FAMILIES = {
     "nthin": (1, 80, "nfet_03v3"),
     "pthin": (81, 152, "pfet_03v3"),
@@ -25,6 +27,10 @@ TAP_RULES = {
     "nplus.enclosing.comp.1", "nplus.space.pcomp.1", "nplus.space.pcomp.far.1",
     "pplus.enclosing.comp.1", "pplus.enclosing.comp.far.1", "pplus.space.ncomp.1",
 }
+
+
+def centre(box):
+    return (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
 
 
 def map_targets():
@@ -161,6 +167,54 @@ class ArrayBanks(unittest.TestCase):
             )
 
 
+class ArrayBankSockets(unittest.TestCase):
+    """Each macro's `klt.socket/1` descriptor is `interface.json`'s pad list named against #90."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.interface = json.loads((BANKS / "interface.json").read_text())
+        cls.contract = json.loads(CONTRACT.read_text())
+        template = cls.contract["naming"]["dut_pin"]
+        buses = {t["role"]: t["bus"] for t in cls.contract["classes"]["fet"]["terminals"]}
+        cls.contract_pin = {(int(code), role): template.format(bus=bus, address=int(code))
+                            for code, e in cls.contract["codes"].items()
+                            if e["status"] == "built" and e["class"] == "fet" for role, bus in buses.items()}
+        cls.listed = {p for e in cls.contract["codes"].values() for pins in e.get("pins", {}).values() for p in pins}
+
+    def sockets(self):
+        return {family: json.loads((BANKS / f"{bank['top']}.socket.json").read_text())
+                for family, bank in self.interface["banks"].items()}
+
+    def test_every_socket_pin_is_a_contract_pin_at_its_interface_box(self):
+        self.assertEqual(self.interface["pin_layer"], self.contract["tracks"]["pin_layer"]["gds"])
+        self.assertEqual(self.interface["label_layer"], LABEL)
+        for family, bank in self.interface["banks"].items():
+            socket = self.sockets()[family]
+            self.assertEqual((socket["schema"], socket["name"]), ("klt.socket/1", bank["top"]), family)
+            self.assertEqual(socket["outline"], dict(zip(("x0", "y0", "x1", "y1"),
+                                                         (v / 1000 for v in (0, 0, *bank["outline_nm"])))))
+            expected = []
+            for label, box in bank["pins"].items():
+                name = "VSS"
+                if label != "VSS":
+                    name = self.contract_pin.get((int(label[1:4]), label[5:]))
+                    self.assertIn(name, self.listed, (family, label))
+                expected.append((name, LABEL, *centre(box)))
+            declared = [(p["name"], p["layer"], round(p["x"] * 1000), round(p["y"] * 1000)) for p in socket["pins"]]
+            self.assertEqual(declared, expected, family)
+
+    def test_the_body_of_an_n_channel_code_is_the_bank_vss(self):
+        seen = set()
+        for family, bank in self.interface["banks"].items():
+            names = {p["name"] for p in self.sockets()[family]["pins"]}
+            shared = family.startswith("n")
+            self.assertEqual("VSS" in names, shared, family)
+            self.assertEqual(any(n.startswith("F4_") for n in names), not shared, family)
+            self.assertEqual({int(n[3:]) for n in names - {"VSS"}}, {c["code"] for c in bank["cells"].values()}, family)
+            seen |= names
+        self.assertFalse({f"F{k}_{c:03d}" for k in (1, 2, 3, 4) for c in DROPPED} & seen)
+
+
 class EnvelopeReplay(unittest.TestCase):
     """verify.py writes the 17 KLT envelopes only under --record; a replay compares each with its committed file."""
 
@@ -180,14 +234,15 @@ class EnvelopeReplay(unittest.TestCase):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.here = Path(scratch.name)
-        for path in BANKS.glob("array_*.json"):
-            shutil.copy(path, self.here / path.name)
+        for pattern in ("array_*.drc-*.json", "array_*.lvs*.json"):
+            for path in BANKS.glob(pattern):
+                shutil.copy(path, self.here / path.name)
         patcher = mock.patch.object(self.verify, "HERE", self.here)
         patcher.start()
         self.addCleanup(patcher.stop)
 
     def committed(self):
-        return {p.name: p.read_text() for p in self.here.glob("array_*.json")}
+        return {p.name: p.read_text() for p in self.here.iterdir()}
 
     def test_envelope_records_the_pdk_root_as_a_placeholder(self):
         report = {"deck": "/pdk/gf180mcuD/tech/gf180mcu.drc"}
