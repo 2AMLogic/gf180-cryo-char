@@ -50,13 +50,22 @@ Precision resistors (456-463) and the four retained ring libraries (482, 483,
 
 ## Pin names
 
-Every pin is `{bus}_{address}` with the address in three decimal digits:
+Every pin is `{bus}_{address}` with the address in exactly three decimal
+digits, so a pin address is at most 999 although the selection address is ten
+bits:
 
 | Net | Name | Example |
 |---|---|---|
 | Pad net, top level | `{bus}` | `F1`, `GUARD` |
 | Bank-local bus, between the isolation switch and the member switches | `{bus}_B{bank:02d}` | `F1_B02` |
 | DUT pin, shared by the structure macro and the switch bank | `{bus}_{address:03d}` | `F1_045`, `S1_968` |
+
+The 999 bound is recorded, not an accident of the present map: `probe.py` and
+the tests parse three digits, and `bus_interface.py` refuses to generate a pin
+above 999, so a class with a replica takes codes up to 487. The largest
+connected address is 999 (ring 487 + 512); restoring a ring code from 488-493
+with its replica would land at 1000-1005 and takes a contract change, not a
+silent fourth digit.
 
 A DUT pin is named for the bus pair and the contact role, so the name carries
 its destination:

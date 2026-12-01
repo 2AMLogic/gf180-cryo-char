@@ -1,0 +1,842 @@
+{
+  "schema_version": 4,
+  "file": {
+    "path": "design/diodes/area_diode_bank.gds",
+    "scope": "repo"
+  },
+  "deck": "gf180mcu",
+  "top": "area_diode_bank",
+  "dbu_um": 0.001,
+  "netlist_path": "area_diode_bank.extracted.spice",
+  "netlist_sha256": "e6cac81064dd157c9f0595a9051a51da77ba7926f541db9a335b44e66e715c55",
+  "netlist_normalized_sha256": "937be81efbfc1038b803725ba691c79bfb5e1b4fc0027c531cce825c8d67d949",
+  "status": "extracted",
+  "device_count": 20,
+  "net_count": 7,
+  "pin_count": 7,
+  "device_counts": {
+    "diode_nd2ps_06v0": 10,
+    "diode_pd2nw_06v0": 10
+  },
+  "dummy_devices_dropped": 0,
+  "ignored_layers": [
+    {
+      "layer": 22,
+      "datatype": 4,
+      "shapes": 406
+    },
+    {
+      "layer": 30,
+      "datatype": 4,
+      "shapes": 406
+    },
+    {
+      "layer": 34,
+      "datatype": 4,
+      "shapes": 1021
+    },
+    {
+      "layer": 36,
+      "datatype": 4,
+      "shapes": 1890
+    },
+    {
+      "layer": 42,
+      "datatype": 4,
+      "shapes": 1482
+    },
+    {
+      "layer": 46,
+      "datatype": 4,
+      "shapes": 1482
+    },
+    {
+      "layer": 81,
+      "datatype": 4,
+      "shapes": 1482
+    },
+    {
+      "layer": 204,
+      "datatype": 0,
+      "shapes": 1
+    }
+  ],
+  "device_recognition_only_layers": [
+    {
+      "layer": 55,
+      "datatype": 0,
+      "shapes": 2
+    },
+    {
+      "layer": 115,
+      "datatype": 5,
+      "shapes": 2
+    }
+  ],
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "bjt",
+    "cap_mim_2f0_m4m5_noshield",
+    "cap_nmos_03v3",
+    "cap_nmos_03v3_dn",
+    "cap_pmos_03v3",
+    "cap_pmos_03v3_dn",
+    "cap_nmos_06v0",
+    "cap_nmos_06v0_dn",
+    "cap_pmos_06v0",
+    "cap_pmos_06v0_dn",
+    "cap_nmos_03v3_b",
+    "cap_pmos_03v3_b",
+    "cap_nmos_06v0_b",
+    "cap_pmos_06v0_b",
+    "resistor",
+    "diode_nd2ps_06v0",
+    "diode_pd2nw_06v0"
+  ],
+  "devices": [
+    {
+      "name": "$1",
+      "class": "diode_nd2ps_06v0",
+      "nets": {
+        "a": "F1_445|F1_450|VSS",
+        "c": "C445|F2_445"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_445",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_nd2ps_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$10",
+      "class": "diode_nd2ps_06v0",
+      "nets": {
+        "a": "F1_445|F1_450|VSS",
+        "c": "C450|F2_450"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_450",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_nd2ps_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$11",
+      "class": "diode_pd2nw_06v0",
+      "nets": {
+        "a": "A446|F1_446",
+        "c": "C446|F2_446"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_446",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_pd2nw_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$12",
+      "class": "diode_pd2nw_06v0",
+      "nets": {
+        "a": "A446|F1_446",
+        "c": "C446|F2_446"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_446",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_pd2nw_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$13",
+      "class": "diode_pd2nw_06v0",
+      "nets": {
+        "a": "A446|F1_446",
+        "c": "C446|F2_446"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_446",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_pd2nw_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$14",
+      "class": "diode_pd2nw_06v0",
+      "nets": {
+        "a": "A446|F1_446",
+        "c": "C446|F2_446"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_446",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_pd2nw_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$15",
+      "class": "diode_pd2nw_06v0",
+      "nets": {
+        "a": "A446|F1_446",
+        "c": "C446|F2_446"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_446",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_pd2nw_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$16",
+      "class": "diode_pd2nw_06v0",
+      "nets": {
+        "a": "A451|F1_451",
+        "c": "C451|F2_451"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_451",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_pd2nw_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$17",
+      "class": "diode_pd2nw_06v0",
+      "nets": {
+        "a": "A451|F1_451",
+        "c": "C451|F2_451"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_451",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_pd2nw_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$18",
+      "class": "diode_pd2nw_06v0",
+      "nets": {
+        "a": "A451|F1_451",
+        "c": "C451|F2_451"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_451",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_pd2nw_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$19",
+      "class": "diode_pd2nw_06v0",
+      "nets": {
+        "a": "A451|F1_451",
+        "c": "C451|F2_451"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_451",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_pd2nw_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$2",
+      "class": "diode_nd2ps_06v0",
+      "nets": {
+        "a": "F1_445|F1_450|VSS",
+        "c": "C445|F2_445"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_445",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_nd2ps_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$20",
+      "class": "diode_pd2nw_06v0",
+      "nets": {
+        "a": "A451|F1_451",
+        "c": "C451|F2_451"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_451",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_pd2nw_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$3",
+      "class": "diode_nd2ps_06v0",
+      "nets": {
+        "a": "F1_445|F1_450|VSS",
+        "c": "C445|F2_445"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_445",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_nd2ps_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$4",
+      "class": "diode_nd2ps_06v0",
+      "nets": {
+        "a": "F1_445|F1_450|VSS",
+        "c": "C445|F2_445"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_445",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_nd2ps_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$5",
+      "class": "diode_nd2ps_06v0",
+      "nets": {
+        "a": "F1_445|F1_450|VSS",
+        "c": "C445|F2_445"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_445",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_nd2ps_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$6",
+      "class": "diode_nd2ps_06v0",
+      "nets": {
+        "a": "F1_445|F1_450|VSS",
+        "c": "C450|F2_450"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_450",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_nd2ps_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$7",
+      "class": "diode_nd2ps_06v0",
+      "nets": {
+        "a": "F1_445|F1_450|VSS",
+        "c": "C450|F2_450"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_450",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_nd2ps_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$8",
+      "class": "diode_nd2ps_06v0",
+      "nets": {
+        "a": "F1_445|F1_450|VSS",
+        "c": "C450|F2_450"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_450",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_nd2ps_06v0",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$9",
+      "class": "diode_nd2ps_06v0",
+      "nets": {
+        "a": "F1_445|F1_450|VSS",
+        "c": "C450|F2_450"
+      },
+      "params": {
+        "area_um2": 1600.0,
+        "perimeter_um": 160.0
+      },
+      "instance_path": [
+        {
+          "cell": "area_diode_450",
+          "array_index": null
+        },
+        {
+          "cell": "junction_diode_nd2ps_06v0",
+          "array_index": null
+        }
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "A446|F1_446",
+      "pin": true,
+      "device_count": 5,
+      "net_id": 4,
+      "pin_index": 0,
+      "label_positions_um": [
+        {
+          "text": "A446",
+          "x_um": 234.98,
+          "y_um": 181.305
+        },
+        {
+          "text": "F1_446",
+          "x_um": 239.98,
+          "y_um": 181.305
+        }
+      ]
+    },
+    {
+      "name": "A451|F1_451",
+      "pin": true,
+      "device_count": 5,
+      "net_id": 7,
+      "pin_index": 1,
+      "label_positions_um": [
+        {
+          "text": "A451",
+          "x_um": 234.98,
+          "y_um": 399.545
+        },
+        {
+          "text": "F1_451",
+          "x_um": 239.98,
+          "y_um": 399.545
+        }
+      ]
+    },
+    {
+      "name": "C445|F2_445",
+      "pin": true,
+      "device_count": 5,
+      "net_id": 2,
+      "pin_index": 2,
+      "label_positions_um": [
+        {
+          "text": "C445",
+          "x_um": 234.98,
+          "y_um": 72.185
+        },
+        {
+          "text": "F2_445",
+          "x_um": 239.98,
+          "y_um": 72.185
+        }
+      ]
+    },
+    {
+      "name": "C446|F2_446",
+      "pin": true,
+      "device_count": 5,
+      "net_id": 3,
+      "pin_index": 3,
+      "label_positions_um": [
+        {
+          "text": "C446",
+          "x_um": 234.98,
+          "y_um": 136.68
+        },
+        {
+          "text": "F2_446",
+          "x_um": 239.98,
+          "y_um": 136.68
+        }
+      ]
+    },
+    {
+      "name": "C450|F2_450",
+      "pin": true,
+      "device_count": 5,
+      "net_id": 5,
+      "pin_index": 4,
+      "label_positions_um": [
+        {
+          "text": "C450",
+          "x_um": 234.98,
+          "y_um": 290.425
+        },
+        {
+          "text": "F2_450",
+          "x_um": 239.98,
+          "y_um": 290.425
+        }
+      ]
+    },
+    {
+      "name": "C451|F2_451",
+      "pin": true,
+      "device_count": 5,
+      "net_id": 6,
+      "pin_index": 5,
+      "label_positions_um": [
+        {
+          "text": "C451",
+          "x_um": 234.98,
+          "y_um": 354.92
+        },
+        {
+          "text": "F2_451",
+          "x_um": 239.98,
+          "y_um": 354.92
+        }
+      ]
+    },
+    {
+      "name": "F1_445|F1_450|VSS",
+      "pin": true,
+      "device_count": 10,
+      "net_id": 8,
+      "pin_index": 6,
+      "label_positions_um": [
+        {
+          "text": "F1_445",
+          "x_um": 0.5,
+          "y_um": 52.06
+        },
+        {
+          "text": "F1_450",
+          "x_um": 0.5,
+          "y_um": 270.3
+        },
+        {
+          "text": "VSS",
+          "x_um": 0.5,
+          "y_um": 49.56
+        },
+        {
+          "text": "VSS",
+          "x_um": 0.5,
+          "y_um": 158.68
+        },
+        {
+          "text": "VSS",
+          "x_um": 0.5,
+          "y_um": 267.8
+        },
+        {
+          "text": "VSS",
+          "x_um": 0.5,
+          "y_um": 376.92
+        },
+        {
+          "text": "VSS",
+          "x_um": 0.5,
+          "y_um": 424.48
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "net 'A446|F1_446' merges 2 distinct labels (A446, F1_446) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
+    "net 'A451|F1_451' merges 2 distinct labels (A451, F1_451) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
+    "net 'C445|F2_445' merges 2 distinct labels (C445, F2_445) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
+    "net 'C446|F2_446' merges 2 distinct labels (C446, F2_446) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
+    "net 'C450|F2_450' merges 2 distinct labels (C450, F2_450) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
+    "net 'C451|F2_451' merges 2 distinct labels (C451, F2_451) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
+    "net 'F1_445|F1_450|VSS' merges 3 distinct labels (F1_445, F1_450, VSS) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
+    "8 layers (22/4, 30/4, 34/4, 36/4, 42/4, 46/4, 81/4, 204/0) carrying 8170 shapes are outside 'gf180mcu' deck's connectivity graph -- this geometry is invisible to extraction, so a net routed only through it extracts as multiple disconnected nets instead of one, which will silently mismatch a downstream `klt lvs` reference netlist -- see ignored_layers[] for the full per-layer shape counts. See docs/cli/extract.md's 'ignored_layers' field documentation."
+  ],
+  "black_box_regions": [],
+  "abstracted_cells": [],
+  "unmodelled_poly": [],
+  "merged_net_labels": [
+    {
+      "net": "A446|F1_446",
+      "labels": [
+        "A446",
+        "F1_446"
+      ]
+    },
+    {
+      "net": "A451|F1_451",
+      "labels": [
+        "A451",
+        "F1_451"
+      ]
+    },
+    {
+      "net": "C445|F2_445",
+      "labels": [
+        "C445",
+        "F2_445"
+      ]
+    },
+    {
+      "net": "C446|F2_446",
+      "labels": [
+        "C446",
+        "F2_446"
+      ]
+    },
+    {
+      "net": "C450|F2_450",
+      "labels": [
+        "C450",
+        "F2_450"
+      ]
+    },
+    {
+      "net": "C451|F2_451",
+      "labels": [
+        "C451",
+        "F2_451"
+      ]
+    },
+    {
+      "net": "F1_445|F1_450|VSS",
+      "labels": [
+        "F1_445",
+        "F1_450",
+        "VSS"
+      ]
+    }
+  ],
+  "split_net_labels": [],
+  "voltage_domain_warnings": [],
+  "missing_flavour_markers": [],
+  "unsupported_devices": [],
+  "unbiased_pmos_body_nets": [],
+  "single_terminal_nets": [],
+  "dead_metal": [],
+  "matched_device_groups": [],
+  "def_pin_promotion": null,
+  "pin_renames": null,
+  "rename_declared_pins": false,
+  "declared_pins": null,
+  "def_pins": null,
+  "label_layers": null,
+  "device_models": null,
+  "probes": [],
+  "pdk": {
+    "variant": "gf180mcuD",
+    "root": {
+      "path": null,
+      "scope": "external"
+    },
+    "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+  },
+  "provenance": {
+    "klt_version": "0.9.2",
+    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "gf180mcuD",
+      "source": "PDK_ROOT environment variable",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "ambiguous_sources": [
+        "search root: ~/.ciel"
+      ]
+    },
+    "deck": {
+      "name": "gf180mcu",
+      "content_hash": "sha256:c3f2cce49000857a3a71cb65203aabf0eb27cd0ee6b1c60e29792355c455c4b1",
+      "released": true,
+      "options": {
+        "metal_top": "11K",
+        "mim_cap": "cap_mim_2f0_m4m5_noshield",
+        "poly_res": "1k"
+      },
+      "options_explicit": {
+        "metal_top": true,
+        "mim_cap": false,
+        "poly_res": false
+      },
+      "options_hash": "sha256:89cb6001bb2512394da175a3e1f170dfa7b97d8a9470378e9fc2180f6358e7d2"
+    },
+    "input": {
+      "content_hash": "sha256:0c1d45a503fc43b57913c6fb2a0a831067d86b9bf9498b16e6021ee6b8f43721",
+      "role": "layout"
+    }
+  },
+  "parasitics": null,
+  "spef_path": null,
+  "subcircuit": null,
+  "metrics": {
+    "extract__device__count": 20,
+    "extract__net__count": 7,
+    "extract__pin__count": 7
+  },
+  "timing": {
+    "stages": {
+      "read_layout": 0.006,
+      "device_extraction": 1.314,
+      "diagnostics": 0.0,
+      "netlist_write": 0.001,
+      "netlist_hash": 0.0,
+      "netlist_normalized_hash": 0.0
+    },
+    "total_seconds": 1.413,
+    "unattributed_seconds": 0.091
+  }
+}
