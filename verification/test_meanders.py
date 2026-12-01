@@ -107,6 +107,7 @@ class MeanderBank(unittest.TestCase):
             "meander_via_bank.gds",
             "meander_via_bank.lef",
             "meander_via_bank.spice",
+            "meander_via_bank.socket.json",
             "structures.json",
         }
         self.assertEqual(set(recorded), streams)

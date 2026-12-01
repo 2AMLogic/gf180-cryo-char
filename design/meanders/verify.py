@@ -507,7 +507,8 @@ def main():
     results["sha256"] = {
         path.name: sha(path)
         for path in sorted(HERE.iterdir())
-        if path.suffix in (".gds", ".lef", ".spice") or path.name == "structures.json"
+        if path.suffix in (".gds", ".lef", ".spice")
+        or path.name in ("structures.json", f"{BANK}.socket.json")
     }
     results["pdk"] = {
         "open_pdks": (pdk / "SOURCES").read_text().split()[1],

@@ -177,11 +177,12 @@ and `DM.n.3` keeps dummy 2.0 µm from drawn metal on its own layer, so dummy fil
 over a pin is a `DM.n.3` violation waiting for the stub. The step grows every
 declared pin rectangle by half `width_um` plus 2.0 µm and cuts that window out
 of the Metal1, Metal3, Metal4 and Metal5 dummy layers; Metal2 dummy is already
-kept off the pin by the fill's own same-layer halo. Both the precision-resistor
-bank (`design/resistors`) and the meander and via-chain bank (`design/meanders`)
-apply it; the other macros that carry Metal2 pins (`ro_bank` and the ring and
-readout cells inside it, `area_diode_bank`, and the supply pins of `isofet_bank`)
-are measured in #125 / #113 and await the same step.
+kept off the pin by the fill's own same-layer halo. The precision-resistor
+bank (`design/resistors`), the meander and via-chain bank (`design/meanders`) and
+the oscillator bank (`design/bank`, at its 26 declared Metal2 pads; the ring and
+readout cells inside it are covered by the bank's own fill) apply it; the other
+macros that carry Metal2 pins (`area_diode_bank` and the supply pins of
+`isofet_bank`) are measured in #125 / #113 and await the same step.
 
 ## Not in this contract
 

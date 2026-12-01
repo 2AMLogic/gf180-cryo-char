@@ -1,9 +1,14 @@
 import hashlib
+import importlib.util
 import json
 from collections import Counter
 from pathlib import Path
 import re
+import shutil
+import sys
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 BANKS = ROOT / "design" / "array-banks"
@@ -208,6 +213,88 @@ class ArrayBankSockets(unittest.TestCase):
             self.assertEqual({int(n[3:]) for n in names - {"VSS"}}, {c["code"] for c in bank["cells"].values()}, family)
             seen |= names
         self.assertFalse({f"F{k}_{c:03d}" for k in (1, 2, 3, 4) for c in DROPPED} & seen)
+
+
+class EnvelopeReplay(unittest.TestCase):
+    """verify.py writes the 17 KLT envelopes only under --record; a replay compares each with its committed file."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(BANKS))
+        spec = importlib.util.spec_from_file_location("array_banks_verify", BANKS / "verify.py")
+        cls.verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.verify)
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.path.remove(str(BANKS))
+        sys.modules.pop("generate", None)
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.here = Path(scratch.name)
+        for pattern in ("array_*.drc-*.json", "array_*.lvs*.json"):
+            for path in BANKS.glob(pattern):
+                shutil.copy(path, self.here / path.name)
+        patcher = mock.patch.object(self.verify, "HERE", self.here)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def committed(self):
+        return {p.name: p.read_text() for p in self.here.iterdir()}
+
+    def test_envelope_records_the_pdk_root_as_a_placeholder(self):
+        report = {"deck": "/pdk/gf180mcuD/tech/gf180mcu.drc"}
+        self.assertEqual(self.verify.envelope(report, Path("/pdk/gf180mcuD")),
+                         '{\n  "deck": "$PDK_ROOT/gf180mcuD/tech/gf180mcu.drc"\n}\n')
+
+    def test_faithful_replay_writes_nothing(self):
+        envelopes = {name: self.verify.envelope(json.loads(text), Path("/pdk/gf180mcuD"))
+                     for name, text in self.committed().items()}
+        self.assertEqual(len(envelopes), 17)
+        self.assertEqual(envelopes, self.committed())
+        with mock.patch.object(Path, "write_text") as write:
+            self.verify.store_envelopes(envelopes, record=False)
+        write.assert_not_called()
+
+    def test_altered_field_fails_the_replay(self):
+        """A field no other test binds, such as a curated violation's source cell, still fails the replay."""
+        altered = {
+            "array_nnative.drc-curated.json": (("violations", 0, "source_cell"), "nnative_c999"),
+            "array_nnative.lvs.json": (("mismatches", 0, "severity"), "error"),
+            "array_nnative.lvs-runset-plain6v.json": (("category_counts", "net.unmatched"), 241),
+        }
+        committed = self.committed()
+        envelopes = dict(committed)
+        for name, (path, value) in altered.items():
+            report = json.loads(envelopes[name])
+            node = report
+            for key in path[:-1]:
+                node = node[key]
+            node[path[-1]] = value
+            envelopes[name] = json.dumps(report, indent=2) + "\n"
+        with self.assertRaises(ValueError) as caught:
+            self.verify.store_envelopes(envelopes, record=False)
+        for name in altered:
+            self.assertIn(name, str(caught.exception))
+        self.assertEqual(self.committed(), committed)
+
+    def test_missing_envelope_fails_the_replay(self):
+        envelopes = self.committed()
+        (self.here / "array_nthin.lvs.json").unlink()
+        with self.assertRaises(ValueError) as caught:
+            self.verify.store_envelopes(envelopes, record=False)
+        self.assertIn("array_nthin.lvs.json", str(caught.exception))
+
+    def test_record_writes_the_envelopes(self):
+        envelopes = self.committed()
+        name = "array_pthin.lvs.json"
+        report = json.loads(envelopes[name])
+        report["environment"]["engine_version"] = "0.30.99"
+        envelopes[name] = json.dumps(report, indent=2) + "\n"
+        self.verify.store_envelopes(envelopes, record=True)
+        self.assertEqual(self.committed(), envelopes)
 
 
 if __name__ == "__main__":
