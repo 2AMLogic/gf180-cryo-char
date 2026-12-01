@@ -239,7 +239,7 @@ extract` reads every transistor at the reference card's W, L, AD, AS, PD and
 PS, every NMOS body on `vss` and every PMOS body on `vdd`; the extracted
 netlist passes the probe against the interface narrowed to that bank; the
 abstract covers every pin. The complete path, assembled from the 29
-extractions joined on the pins the die shares, is 3,062 switches and 6,124
+extractions joined on the pins the die shares, is 3,016 switches and 6,032
 transistors and passes the probe whole. Two faults drawn on bank 00's real
 layout are caught by both the probe and LVS: a Metal3 strap between the
 `F1_B00` and `S1_B00` tracks (a force/sense short) and a Metal2 wire from a
@@ -268,8 +268,8 @@ DUT spine to its source branch (a switch bypassed).
 | 23 | 368–383 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
 | 24 | 384–399 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
 | 25 | 400–415 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 26 | 416–418, 421–429 | 12 | 4 | 8 | 74 | 247 × 101 | 77 / 148 / 69 |
-| 27 | 436–446 | 11 | 3 | 6 | 68 | 232 × 87 | 69 / 136 / 63 |
+| 26 | 416–417, 421–426 | 8 | 4 | 8 | 40 | 187 × 101 | 52 / 80 / 44 |
+| 27 | 436–446 | 11 | 3 | 6 | 56 | 232 × 87 | 63 / 112 / 57 |
 | 28 | 450–463 | 14 | 2 | 4 | 60 | 263 × 59 | 84 / 120 / 80 |
 | 29 | 465–468, 471–474, 478–479 | 10 | 2 | 4 | 44 | 203 × 59 | 72 / 88 / 68 |
 | 30 | 480–484, 487 | 6 | 2 | 4 | 28 | 143 × 59 | 40 / 56 / 36 |
@@ -278,7 +278,7 @@ DUT spine to its source branch (a switch bypassed).
 | 62 | 994–996, 999 | 4 | 2 | 4 | 20 | 113 × 59 | 28 / 40 / 24 |
 
 
-The 29 macros take 728,225 µm², 0.73 mm², about 5.6 % of the 3,047 × 4,233
+The 29 macros take 722,165 µm², 0.72 mm², about 5.6 % of the 3,047 × 4,233
 µm core; the density-fill band that lets a standalone macro clear the deck's
 density rules is about half of each outline.
 
