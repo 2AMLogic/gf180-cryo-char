@@ -24,6 +24,8 @@ from layout.selection import landing  # noqa: E402
 BANK = generate.BANK
 DENSITY_MIN_PCT = 30.0
 RUNSET = Path("libs.tech") / "klayout" / "tech" / "lvs" / "gf180mcu.lvs"
+DECKS = ("deck", "deck_file")
+DECK_ROOT = "$PDK_ROOT"
 DECK_VARS = {
     "metal_level": "5LM",
     "metal_top": "11K",
@@ -418,12 +420,42 @@ def spelled(path, scratch):
     return str(path.relative_to(HERE.parents[1]))
 
 
-def normalise(path, scratch):
-    """The bytes of the KLT report at `path` with the two input paths the runset
-    engine records verbatim spelled stable. Every other byte is kept, which holds
-    only while klt writes the way json.dumps(indent=2) does: a report it wrote any
-    other way is refused, not rewritten. A report without those leaves, such as a DRC
-    report or the curated deck's scoped objects, is returned as klt wrote it."""
+def deck_spelled(value, pdk):
+    """A `deck` or `deck_file` leaf as the record spells it. klt names the curated deck
+    without a path and writes the PDK's own as the file it ran, under the PDK verify.py
+    was given: that file becomes `$PDK_ROOT/<variant>/<path under it>`, klt's token for
+    a file under the install root it is passed as `--pdk-root`. Any other path is
+    refused: it would name a deck this record cannot pin, by its host location."""
+    if not value.startswith("/"):
+        return value
+    root, file = pdk.resolve(), Path(value).resolve()
+    if not file.is_relative_to(root):
+        raise ValueError(f"{value}: a deck outside the PDK at {root}")
+    return f"{DECK_ROOT}/{root.name}/{file.relative_to(root)}"
+
+
+def respell(node, pdk):
+    """`node` with every `deck` / `deck_file` string leaf under it spelled stable, at any
+    depth: a DRC report names its deck at the top level and again under `native_deck`,
+    an LVS report at the top level and under `provenance.runset`."""
+    if isinstance(node, dict):
+        return {
+            key: deck_spelled(value, pdk)
+            if key in DECKS and isinstance(value, str)
+            else respell(value, pdk)
+            for key, value in node.items()
+        }
+    if isinstance(node, list):
+        return [respell(item, pdk) for item in node]
+    return node
+
+
+def normalise(path, scratch, pdk):
+    """The bytes of the KLT report at `path` with the paths klt records verbatim spelled
+    stable: the runset engine's two input paths and the deck files. Every other byte is
+    kept, which holds only while klt writes the way json.dumps(indent=2) does: a report
+    it wrote any other way is refused, not rewritten. A report with nothing to spell,
+    such as the curated deck's reports, is returned as klt wrote it."""
     raw = path.read_bytes()
     report = json.loads(raw)
     leaves = {
@@ -431,24 +463,25 @@ def normalise(path, scratch):
         for key in ("layout", "reference")
         if isinstance(report.get(key), str)
     }
-    if not leaves:
+    decks = respell(report, pdk)
+    if not leaves and decks == report:
         return raw
     if (json.dumps(report, indent=2) + "\n").encode() != raw:
         raise ValueError(
             f"{path.name}: klt wrote it in a form json.dumps(indent=2) does not reproduce, "
             "so respelling its input paths would rewrite other bytes as well"
         )
-    return (json.dumps(report | leaves, indent=2) + "\n").encode()
+    return (json.dumps(decks | leaves, indent=2) + "\n").encode()
 
 
-def publish(results, scratch, record):
+def publish(results, scratch, record, pdk):
     """Under --record, copy every KLT report from `scratch` into HERE next to the
     verification record, its input paths normalised; a replay compares the record
     and writes nothing."""
     report = HERE / "verification.json"
     if record:
         for path in sorted(scratch.glob("drc-*.json")) + sorted(scratch.glob("lvs-*.json")):
-            (HERE / path.name).write_bytes(normalise(path, scratch))
+            (HERE / path.name).write_bytes(normalise(path, scratch, pdk))
         report.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
     elif json.loads(report.read_text()) != results:
         raise ValueError("The physical evidence differs from the recorded results")
@@ -473,7 +506,13 @@ def main():
                 fresh != (builds[1] / produced.name).read_bytes()
                 or fresh != (HERE / produced.name).read_bytes()
             ):
-                raise ValueError(f"{produced.name} differs from a fresh regeneration")
+                raise ValueError(
+                    f"{produced.name} differs from a fresh regeneration or from the committed "
+                    "bytes. The committed streams are reproduced byte for byte on Linux only "
+                    "(verified on arm64 and amd64): on macOS arm64 the GDS files come out the "
+                    "same size and geometrically equal but not byte-identical, for an unexplained "
+                    "reason; the LEF, SPICE, socket and structures.json match there (README, Replay)"
+                )
         control = scratch / "control"
         control.mkdir()
         generate.generate(control, trim=False)
@@ -503,7 +542,7 @@ def main():
             "lvs_engine": "klayout-runset",
             "lvs_deck_vars": DECK_VARS,
         }
-        publish(results, scratch, args.record)
+        publish(results, scratch, args.record, pdk)
     print(
         "Reproduced the streams byte for byte, clean DRC on both decks, the bank LVS match, "
         "the fault controls and every pin's landing window clear."
