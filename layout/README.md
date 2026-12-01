@@ -240,7 +240,7 @@ layout/reroute/run.sh record layout/_work/runs/GROUP/s00
   under `flow/readout/` and `flow/controller-integration/` by hand, unchanged;
   the record is the evidence that those bytes are a replay, not an edit.
 
-The re-route has launched seven times as of 2026-12-01. Three runs were
+The re-route has launched eight times as of 2026-12-01. Three runs were
 stopped by the job script's own bugs (a relative flake path, a report path,
 a shell builtin where `nix develop` execs a binary), each within two
 minutes of the bootstrap; two completed and let the verdicts surface bugs
@@ -253,11 +253,16 @@ three klt installs, 95 s the route itself, and the rest verification (LVS
 with its controls 40 s, extraction 31 s, native DRC 29 s). The route is
 single-threaded OpenROAD on a 650-cell macro and the verification is
 KLayout. The passing runs produced byte-identical DEF, GDS, LEF, SPEF,
-as-built netlist and `route.json`; only the reports that embed the job's path or an
-OpenROAD invocation id differ between runs. Two records are kept:
-`20261201-160534-d2f2f6d-readout` ran the recipe before the extraction
-record was slimmed by `flow/extract_readout.py`, and
-`20261201-162337-a6b98ab-readout` is the committed recipe's own run.
+as-built netlist and `route.json`; only the reports that embed the job's
+path or an OpenROAD invocation id differ between runs. Two records are
+kept: `20261201-160534-d2f2f6d-readout` ran the recipe before the
+extraction record was slimmed by `flow/extract_readout.py`, and
+`20261201-162337-a6b98ab-readout` is the recipe before the final
+`--reroute` phase was added. That phase's own run, group
+`cryo123-reroute-20261201T162815Z`, was launched and had not come back
+when this was written (a Spot reclaim waits for the captain's two-hourly
+reconcile): `layout/reroute/run.sh collect` that group and `record` its
+shard, and that record is the replay's evidence.
 
 ### Checking a committed report
 
