@@ -217,6 +217,62 @@ class OverPinsTest(unittest.TestCase):
             self.assertEqual(view[key], plain[key], key)
 
 
+class ClearanceEvidenceTest(unittest.TestCase):
+    FLOOR = dict.fromkeys(landing.METALS, 0.0)
+
+    def views(self):
+        """A one-pin macro under two dummy slabs, measured before and after `trim` cuts the
+        window out: each slab loses exactly its overlap with the window, so every recorded
+        number comes from the cut rather than the list lengths."""
+        pins = [db.Box(1000, 7000, 1400, 10000)]
+        pieces = {name: [db.Box(0, 5000, 20000, 10000)] for name in ("42/4", "46/4")}
+        layout, _, fill = macro(pins, pieces)
+        keepout = landing.window(pins, OUTLINE, TRACKS)
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        paths = [Path(scratch.name) / f"{step}.gds" for step in ("untrimmed", "trimmed")]
+        layout.write(str(paths[0]))
+        landing.trim(layout, fill, keepout)
+        layout.write(str(paths[1]))
+        before, after = (landing.over_pins(path, pins, keepout) for path in paths)
+        return before, after, pins, keepout
+
+    def test_it_records_the_cut_with_both_views_and_the_window(self):
+        before, after, pins, keepout = self.views()
+        evidence = landing.clearance_evidence(before, after, pins, keepout, TRACKS, self.FLOOR)
+        self.assertEqual(list(evidence), ["clearance_nm", "layers", "pins", "window_um2", "removed_um2",
+                                          "untrimmed", "trimmed"])
+        self.assertEqual(evidence["clearance_nm"], 2500)
+        self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
+        self.assertEqual(evidence["pins"], 1)
+        self.assertEqual(evidence["window_um2"], 21.45)
+        self.assertEqual(evidence["removed_um2"], {"42/4": 19.5, "46/4": 19.5})
+        self.assertIs(evidence["untrimmed"], before)
+        self.assertIs(evidence["trimmed"], after)
+
+    def test_it_refuses_dummy_left_in_the_window_with_the_label_ahead_of_the_message(self):
+        before, _, pins, keepout = self.views()
+        with self.assertRaisesRegex(ValueError, "^the landing window is not clear at every pin: "):
+            landing.clearance_evidence(before, before, pins, keepout, TRACKS, self.FLOOR)
+        with self.assertRaisesRegex(ValueError, "^area_diode_bank: the landing window is not clear"):
+            landing.clearance_evidence(before, before, pins, keepout, TRACKS, self.FLOOR,
+                                       label="area_diode_bank")
+
+    def test_it_refuses_a_control_without_dummy_over_the_expected_pins(self):
+        _, after, pins, keepout = self.views()
+        with self.assertRaisesRegex(ValueError, "^the landing window is not clear at every pin: "):
+            landing.clearance_evidence(after, after, pins, keepout, TRACKS, self.FLOOR)
+        cleared = landing.clearance_evidence(after, after, pins, keepout, TRACKS, self.FLOOR, expected_hits=0)
+        self.assertEqual(cleared["removed_um2"], {"42/4": 0.0, "46/4": 0.0})
+
+    def test_it_refuses_a_trimmed_density_under_its_bound_with_the_label_ahead_of_the_message(self):
+        before, after, pins, keepout = self.views()
+        bounds = dict(self.FLOOR, Metal4=99.0)
+        with self.assertRaisesRegex(ValueError, r"^pres_bank: the trim took a metal under its density bound: "
+                                                r"\{'Metal4': 84\.74\}$"):
+            landing.clearance_evidence(before, after, pins, keepout, TRACKS, bounds, label="pres_bank")
+
+
 class ContractTest(unittest.TestCase):
     def test_the_window_is_sized_from_the_committed_bus_interface(self):
         tracks = landing.tracks()
