@@ -4,7 +4,7 @@ The [ring-oscillator level shifter](ro-crossing/README.md) includes the transist
 
 The [three oscillator layouts](rings/README.md) provide the 143-stage cores for the eight physical ring specimens, with full native DRC, transistor LVS and extracted receiver measurements.
 
-The [oscillator bank](bank/README.md) places the eight ring specimens with their level shifters in the two placement groups of the structure map, names its terminals by selection code, and records transistor LVS, both DRC decks, the per-code table and its placement as a placeable macro.
+The [oscillator bank](bank/README.md) places the eight ring specimens with their level shifters in the two placement groups of the structure map, names its terminals by selection code, and records transistor LVS, both DRC decks, the per-code table, its placement and a dummy-free landing window at every pin as a placeable macro.
 
 The [oscillator readout switch](ro-isolation/README.md) compares physical read and current-measurement modes with the bare cores and records the VRO points that exceed the current allowance.
 
@@ -18,4 +18,4 @@ The [MOS and overlap capacitor bank](moscap/README.md) generates the sixteen bui
 
 The [area diodes](diodes/README.md) provide the four built specimens of map codes 445–451 and their placeable bank with socket and LEF abstract, drawn against the selection bus interface, with byte-replayable generation, native DRC, LVS against the map rows and the tie wiring of each diode class.
 
-The [metal meanders and via chains](meanders/README.md) provide the Kelvin BEOL resistance cells of codes 465–481 and their north-edge bank, with native DRC on both decks, runset LVS, fault controls, the per-code built/cut/dropped table and a dummy-free landing window at every pin.
+The [metal meanders and via chains](meanders/README.md) provide the Kelvin BEOL resistance cells of codes 465–481 and their north-edge bank with socket and LEF abstract, with native DRC on both decks, runset LVS, fault controls, the per-code built/cut/dropped table and a dummy-free landing window at every pin.
