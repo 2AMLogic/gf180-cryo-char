@@ -57,13 +57,14 @@ ws_log "$(cat "$WS_OUT/openroad-version.txt") at $(command -v openroad)"
 
 ws_phase "bootstrap: nix, the shuttle PDK, the tool record"
 ws_bootstrap layout/vendor/template
+template="$PWD/layout/vendor/template"
 shuttle_pdk="$PWD/layout/vendor/template/gf180mcu"
 
 route_commit="$(ws_pin reroute.route_pdk_open_pdks_commit)"
 route_pdk="$PWD/layout/vendor/route-pdk"
 ws_phase "fetch the route PDK (open_pdks $route_commit) with Ciel"
 mkdir -p "$route_pdk"
-ws_nix_develop layout/vendor/template ciel enable "$route_commit" --pdk-root "$route_pdk" --pdk gf180mcuD --include-libraries all >>"$WS_OUT/console.log" 2>&1
+ws_nix_develop "$template" ciel enable "$route_commit" --pdk-root "$route_pdk" --pdk gf180mcuD --include-libraries all >>"$WS_OUT/console.log" 2>&1
 ws_pdk_check "$route_pdk" gf180mcuD "$route_commit" >>"$WS_OUT/console.log" 2>&1
 export PDK_ROOT="$route_pdk"
 
@@ -74,7 +75,7 @@ klt_install() {
 	# A VCS install needs git on PATH; the dev shell's PATH is the fallback.
 	python3 -m venv "$pin_home/$1"
 	"$pin_home/$1/bin/pip" install -q "$2" "klayout==$klayout_pin" >>"$WS_OUT/console.log" 2>&1 \
-		|| ws_nix_develop layout/vendor/template "$pin_home/$1/bin/pip" install -q "$2" "klayout==$klayout_pin" >>"$WS_OUT/console.log" 2>&1
+		|| ws_nix_develop "$template" "$pin_home/$1/bin/pip" install -q "$2" "klayout==$klayout_pin" >>"$WS_OUT/console.log" 2>&1
 }
 klt_install route "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@$(ws_pin reroute.klt_route_commit)"
 klt_install signoff "$(cat signoff/klt-pin.txt)"
