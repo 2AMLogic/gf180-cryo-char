@@ -374,6 +374,55 @@ class EnvelopeReplay(unittest.TestCase):
             envelopes[name] = self.verify.envelope(report)
         return envelopes
 
+    def test_lvs_json_is_the_request_the_bank_lvs_sent(self):
+        """The committed request is the one lvs() hands klt, its two streams spelled as committed."""
+        sent = {}
+
+        def run(args, *, request, codes):
+            sent.update(request=request, codes=codes)
+            return {"net_correspondence": []}
+
+        gds, reference = (
+            self.here / "area_diode_bank.gds",
+            self.here / "area_diode_bank.spice",
+        )
+        with mock.patch.object(self.verify, "run", run):
+            _, _, request = self.verify.lvs(
+                gds, "area_diode_bank", reference, TERMINALS, self.verify.CLASSES
+            )
+        self.assertEqual(request, sent["request"])
+        self.assertEqual(sent["request"]["layout"]["file"], str(gds))
+        rendered = self.verify.envelope(self.verify.relative(sent["request"]))
+        self.assertEqual(rendered, (DIODES / "lvs.json").read_text())
+
+    def test_a_stream_outside_this_directory_is_not_rendered_relative(self):
+        """A scratch stream, such as the severed strap, cannot be spelled into the evidence."""
+        sent = {
+            "layout": {"file": str(self.scratch / "severed.gds")},
+            "reference": {"netlist": str(self.here / "area_diode_bank.spice")},
+        }
+        with self.assertRaises(ValueError):
+            self.verify.relative(sent)
+
+    def test_severed_strap_still_reads_its_mismatch_from_lvs(self):
+        """The control that expects exit 3 still gets its report from lvs()."""
+        shutil.copy(DIODES / "area_diode_bank.gds", self.here / "area_diode_bank.gds")
+        seen = {}
+
+        def run(args, *, request, codes):
+            seen["codes"] = codes
+            return {
+                "net_correspondence": [],
+                "status": "mismatch",
+                "counts": {"nets": {"layout": 8, "reference": 7}},
+            }
+
+        with mock.patch.object(self.verify, "run", run):
+            counts = self.verify.severed_strap(self.scratch, TERMINALS)
+        self.assertEqual(seen["codes"], (3,))
+        nets = counts["nets"]
+        self.assertEqual((nets["layout"], nets["reference"]), (8, 7))
+
     def test_envelope_records_the_pdk_root_as_a_placeholder(self):
         report = {"deck": f"{self.PDK}/gf180mcuD/tech/gf180mcu.drc"}
         self.assertEqual(
