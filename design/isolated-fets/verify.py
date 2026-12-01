@@ -5,7 +5,6 @@
 """Replay the isolated-FET cells and record their DRC, LVS, well connections and drawn W/L."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -33,7 +32,9 @@ from generate import (  # noqa: E402
     stream_options,
 )
 
-KLT = Path(sys.executable).with_name("klt")
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
+
 LVS_RUNSET = "libs.tech/klayout/tech/lvs/gf180mcu.lvs"
 OPEN_PDKS = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 RUNSET_VARS = {
@@ -64,43 +65,9 @@ INHERENT = (
 BUS_PAIR = {"d": 1, "g": 2, "s": 3, "b": 4}
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def parse_box(text):
     """The box a generator record stored as its KLayout string."""
     return db.Box(*map(int, re.findall(r"-?\d+", text)))
-
-
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run(
-        [KLT, *args, "--format", "json"],
-        cwd=HERE,
-        input=json.dumps(request) if request else None,
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
-    return json.loads(proc.stdout)
-
-
-def native_options(pdk):
-    return [
-        "--engine",
-        "klayout",
-        "--pdk",
-        "gf180mcuD",
-        "--pdk-root",
-        pdk.parent,
-        "--deck-var",
-        "variant=D",
-        "--deck-var",
-        "decks=all",
-        "--deck-var",
-        "threads=1",
-    ]
 
 
 def native_drc(top, pdk, categories, path):
@@ -115,7 +82,8 @@ def native_drc(top, pdk, categories, path):
             *native_options(pdk),
             "--expect-rule-categories-file",
             categories,
-        ]
+        ],
+        cwd=HERE
     )
     checked = report["coverage"]["rules_checked"]
     if (
@@ -176,7 +144,8 @@ def check_drc(
         native_top or name, pdk, categories, native_path or f"{name}.gds"
     )
     curated = run(
-        ["drc", f"{name}.gds", "--deck", "gf180mcu", "--top", name], codes=(3,)
+        ["drc", f"{name}.gds", "--deck", "gf180mcu", "--top", name], codes=(3,),
+        cwd=HERE
     )
     if curated["rule_counts"] != {rule: fets for rule in INHERENT}:
         raise ValueError(
@@ -211,7 +180,8 @@ def control(pdk, scratch):
         path = scratch / f"{cell.name}.gds"
         layout.write(str(path), stream_options())
         report = run(
-            ["drc", str(path), "--deck", "gf180mcu", "--top", cell.name], codes=(3,)
+            ["drc", str(path), "--deck", "gf180mcu", "--top", cell.name], codes=(3,),
+            cwd=HERE
         )
         if report["rule_counts"] != {rule: 1 for rule in INHERENT}:
             raise ValueError(
@@ -231,7 +201,7 @@ def lvs(pdk, built):
         "deck_vars": RUNSET_VARS,
         "portable_paths": True,
     }
-    report = run(["lvs", "-"], request=request)
+    report = run(["lvs", "-"], request=request, cwd=HERE)
     counts = report["counts"]
     expected = {"devices": len(built), "nets": 4 * len(built), "pins": 4 * len(built)}
     if report["status"] != "match" or any(

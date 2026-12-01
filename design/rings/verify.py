@@ -6,7 +6,6 @@
 
 import argparse
 from collections import Counter
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -16,24 +15,8 @@ import tempfile
 import klayout.db as db
 from generate import HERE, LIBRARIES, PUBLIC, inputs
 
-KLT = Path(sys.executable).with_name("klt")
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run(
-        [KLT, *args, "--format", "json"],
-        cwd=HERE,
-        input=json.dumps(request) if request else None,
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
-    return json.loads(proc.stdout)
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
 
 
 def lvs(family, gds, fault=False):
@@ -65,7 +48,7 @@ def lvs(family, gds, fault=False):
         # The 5 V library wrappers use the 6 V MOS model cards. The layout
         # deck recognizes their physical N/P classes and compares each W/L.
         req["reference"]["device_map"] = {"nfet_05v0": "nfet", "pfet_05v0": "pfet"}
-    report = run(["lvs", "-"], request=req, codes=(3,) if fault else (0,))
+    report = run(["lvs", "-"], request=req, codes=(3,) if fault else (0,), cwd=HERE)
     counts = report["counts"]
     if fault:
         if report["status"] != "mismatch" or (
@@ -106,23 +89,6 @@ def cut_feedback(gds, dest):
     layout.write(str(dest))
 
 
-def native_options(pdk):
-    return [
-        "--engine",
-        "klayout",
-        "--pdk",
-        "gf180mcuD",
-        "--pdk-root",
-        pdk.parent,
-        "--deck-var",
-        "variant=D",
-        "--deck-var",
-        "decks=all",
-        "--deck-var",
-        "threads=1",
-    ]
-
-
 def library_curated_control(pdk):
     library = LIBRARIES["12t"]
     source = inputs(pdk, "12t")["gds"]
@@ -131,6 +97,7 @@ def library_curated_control(pdk):
         r = run(
             ["drc", source, "--deck", "gf180mcu", "--top", library + "__" + name],
             codes=(3,),
+            cwd=HERE,
         )
         for rule in ("nplus.enclosing.comp.1", "pplus.space.ncomp.1"):
             counts[rule] += qty * r["rule_counts"][rule]
@@ -165,7 +132,8 @@ def check(family, pdk, categories, scratch, library_control):
             "--parasitics",
             "-o",
             pex,
-        ]
+        ],
+        cwd=HERE
     )
     if pex.read_bytes() != stem.with_suffix(".pex.spice").read_bytes():
         raise ValueError(f"{name}: the simulated netlist differs from fresh extraction")
@@ -175,6 +143,7 @@ def check(family, pdk, categories, scratch, library_control):
     curated = run(
         ["drc", gds, "--deck", "gf180mcu", "--top", name],
         codes=(3,) if family == "12t" else (0,),
+        cwd=HERE,
     )
     if curated["rule_counts"] != (library_control if family == "12t" else {}):
         raise ValueError(f"{name}: the curated deck reported additional findings")
@@ -189,7 +158,8 @@ def check(family, pdk, categories, scratch, library_control):
             *native_options(pdk),
             "--expect-rule-categories-file",
             categories,
-        ]
+        ],
+        cwd=HERE
     )
     declared = set(categories.read_text().splitlines())
     if (

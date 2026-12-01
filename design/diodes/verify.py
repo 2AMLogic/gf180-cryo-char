@@ -5,7 +5,6 @@
 """Replay the area-diode generator, then repeat extraction, LVS and both DRC decks."""
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -29,9 +28,9 @@ from generate import (
 )  # noqa: E402
 
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
-KLT = Path(sys.executable).with_name("klt")
 # KLT resolves the pinned PDK from this environment, so every report it
 # writes names the deck as $PDK_ROOT/... instead of a host path.
 PDK_ENV = None
@@ -41,39 +40,6 @@ CLASSES = {"diode_nd2ps_06v0": (445, 450), "diode_pd2nw_06v0": (446, 451)}
 STREAMS = ("gds", "spice", "fill.json")
 LABELS = (34, 36, 42, 46, 81)
 JUNCTION = {"area_um2": 1600.0, "perimeter_um": 160.0}
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run(
-        [KLT, *args, "--format", "json"],
-        cwd=HERE,
-        env=PDK_ENV,
-        input=json.dumps(request) if request else None,
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
-    return json.loads(proc.stdout)
-
-
-def native_options():
-    return [
-        "--engine",
-        "klayout",
-        "--pdk",
-        "gf180mcuD",
-        "--deck-var",
-        "variant=D",
-        "--deck-var",
-        "decks=all",
-        "--deck-var",
-        "threads=1",
-    ]
 
 
 def categories(scratch):
@@ -238,7 +204,7 @@ def lvs(gds, top, reference, pins, classes, codes=(0,)):
         },
         "portable_paths": True,
     }
-    report = run(["lvs", "-"], request=request, codes=codes)
+    report = run(["lvs", "-"], request=request, codes=codes, cwd=HERE, env=PDK_ENV)
     anchored = {
         (entry["layout"], tuple(entry["reference"].split("|")))
         for entry in report["net_correspondence"]
@@ -263,12 +229,14 @@ def extract(gds, top, netlist):
             "metal_top=11K",
             "-o",
             netlist,
-        ]
+        ],
+        cwd=HERE,
+        env=PDK_ENV
     )
 
 
 def both_decks(gds, top, pdk, categories_file, declared):
-    curated = run(["drc", gds, "--deck", "gf180mcu", "--top", top], codes=(0, 3))
+    curated = run(["drc", gds, "--deck", "gf180mcu", "--top", top], codes=(0, 3), cwd=HERE, env=PDK_ENV)
     native = run(
         [
             "drc",
@@ -282,6 +250,8 @@ def both_decks(gds, top, pdk, categories_file, declared):
             categories_file,
         ],
         codes=(0, 3),
+        cwd=HERE,
+        env=PDK_ENV,
     )
     if (
         curated["status"] != "clean"
@@ -468,7 +438,7 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
         pin: ([36, 10], x / 1000, y / 1000) for pin, (_, x, y) in bank["pins"].items()
     }:
         raise ValueError(f"{socket.name} differs from the generator's pins")
-    checked = run(["socket-check", gds, "--socket", socket, "--top", BANK])
+    checked = run(["socket-check", gds, "--socket", socket, "--top", BANK], cwd=HERE, env=PDK_ENV)
     if checked["status"] != "pass":
         raise ValueError(f"socket check {checked['status']}: {checked['checks']}")
     lef = scratch / f"{BANK}.lef"
@@ -490,7 +460,9 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
             "X Y",
             "-o",
             lef,
-        ]
+        ],
+        cwd=HERE,
+        env=PDK_ENV
     )
     if (
         abstract["pin_count"] != len(bank["pins"])

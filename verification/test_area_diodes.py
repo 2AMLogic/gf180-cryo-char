@@ -378,8 +378,8 @@ class EnvelopeReplay(unittest.TestCase):
         """The committed request is the one lvs() hands klt, its two streams spelled as committed."""
         sent = {}
 
-        def run(args, *, request, codes):
-            sent.update(request=request, codes=codes)
+        def run(args, *, request, codes, cwd, env):
+            sent.update(request=request, codes=codes, cwd=cwd, env=env)
             return {"net_correspondence": []}
 
         gds, reference = (
@@ -391,6 +391,7 @@ class EnvelopeReplay(unittest.TestCase):
                 gds, "area_diode_bank", reference, TERMINALS, self.verify.CLASSES
             )
         self.assertEqual(request, sent["request"])
+        self.assertEqual((sent["cwd"], sent["env"]), (self.verify.HERE, self.verify.PDK_ENV))
         self.assertEqual(sent["request"]["layout"]["file"], str(gds))
         rendered = self.verify.envelope(self.verify.relative(sent["request"]))
         self.assertEqual(rendered, (DIODES / "lvs.json").read_text())
@@ -409,7 +410,7 @@ class EnvelopeReplay(unittest.TestCase):
         shutil.copy(DIODES / "area_diode_bank.gds", self.here / "area_diode_bank.gds")
         seen = {}
 
-        def run(args, *, request, codes):
+        def run(args, *, request, codes, cwd, env):
             seen["codes"] = codes
             return {
                 "net_correspondence": [],
