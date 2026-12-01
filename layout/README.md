@@ -237,9 +237,24 @@ layout/reroute/run.sh record layout/_work/runs/GROUP/s00
   under `flow/readout/` and `flow/controller-integration/` by hand, unchanged;
   the record is the evidence that those bytes are a replay, not an edit.
 
-The first re-route has not been made as of 2026-12-01. The route is
+The re-route has launched seven times as of 2026-12-01. Three runs were
+stopped by the job script's own bugs (a relative flake path, a report path,
+a shell builtin where `nix develop` execs a binary), each within two
+minutes of the bootstrap; two completed and let the verdicts surface bugs
+in the flow scripts (a `sys.path` root one level high, an `-o` that `klt
+extract` refuses with `--no-netlist`, a rail that now reaches the edge with
+three rectangles, a PDK directory one level short); two passed. A passing
+run takes about 400 s of wall on `m7i.4xlarge` Spot, of which about 80 s is
+the Nix and shuttle PDK bootstrap, 15 s Ciel for the route pin, 60 s the
+three klt installs, 95 s the route itself, and the rest verification (LVS
+with its controls 40 s, extraction 31 s, native DRC 29 s). The route is
 single-threaded OpenROAD on a 650-cell macro and the verification is
-KLayout; the job should fit the heavy window well inside its 7200 s cap.
+KLayout. The passing runs produced byte-identical DEF, GDS, LEF, SPEF,
+as-built netlist and `route.json`; only the reports that embed the job's path or an
+OpenROAD invocation id differ between runs. Two records are kept:
+`20261201-160534-d2f2f6d-readout` ran the recipe before the extraction
+record was slimmed by `flow/extract_readout.py`, and
+`20261201-162337-a6b98ab-readout` is the committed recipe's own run.
 
 ### Checking a committed report
 
