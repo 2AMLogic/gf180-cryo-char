@@ -29,7 +29,7 @@ run = subprocess.run(
 if not report.is_file():
     sys.exit(run.stderr or "The checker did not produce a fault report")
 fault = json.loads(report.read_text())
-expected_cuts = sum(count for pad in pads.values() for finger in pad["fingers"] for _, count in finger["cuts"])
+expected_cuts = sum(count for record in pads.values() for finger in record["fingers"] for _, count in finger["cuts"])
 if run.returncode == 0 or fault["failed"] != [f"{pad}/0"] or fault["cut_count"] != expected_cuts:
     sys.exit(f"Unexpected result for an open strap at {pad}/0")
 print(f"Opening {pad}/0 removed exactly one of the 108 continuous pad straps.")

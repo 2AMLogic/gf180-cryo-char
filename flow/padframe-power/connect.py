@@ -16,6 +16,8 @@ import sys
 
 import klayout.db as db
 
+import cut_plan
+
 src, template, out = map(Path, sys.argv[1:])
 out.mkdir(exist_ok=True)
 metadata = (
@@ -36,7 +38,8 @@ assert layout.dbu == 0.001
 PAD_REACH = 900
 STRIPE_CLEARANCE = PAD_REACH + 2 * 280
 # A 0.28 um wire of this length completes a stacked single-cut landing pad, whose two
-# 0.28 x 0.38 um rectangles overlap in a 0.1344 um2 cross, past the 0.1444 um2 minimum.
+# 0.28 x 0.38 um rectangles overlap in a 0.1344 um2 cross, under the 0.1444 um2 minimum:
+# the union with the 0.6 um stub is 0.196 um2.
 STUB_HALF_LENGTH = 600
 ring_geometry = {}
 mesh_stripes = {}
@@ -205,5 +208,6 @@ for net, lines in wires.items():
     assert count == 1
 assert len(trace) == 18 and sum(len(row["fingers"]) for row in trace.values()) == 108, (len(trace), sum(len(row["fingers"]) for row in trace.values()))
 assert Counter(row["net"] for row in trace.values()) == {"VDD": 8, "VSS": 10}
+cut_plan.check(trace)
 (out / "trial.def").write_text(design)
 (out / "pads.json").write_text(json.dumps(trace, indent=2) + "\n")

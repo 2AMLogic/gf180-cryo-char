@@ -15,6 +15,8 @@ ENTRY_POINTS = ("replay.sh", "review.artifacts.json")
 CONNECT = (FLOW / "connect.py").read_text()
 FINGERS = (FLOW / "check_fingers.py").read_text()
 OPEN = (FLOW / "check_open.py").read_text()
+sys.path.insert(0, str(FLOW))
+import cut_plan  # noqa: E402
 
 
 def digest_check(argument):
@@ -127,3 +129,24 @@ class PadframePowerTests(unittest.TestCase):
         self.assertIn('"ring_layer": ring_layer, "cuts": cuts}', CONNECT)
         self.assertIn('expected = sorted(map(tuple, finger["cuts"]))', FINGERS)
         self.assertIn('for _, count in finger["cuts"]', OPEN)
+
+    def plan(self, fallback=2):
+        """Return 108 fingers over 18 pads shaped like the recorded plan: 96 Metal4 ring, 12 Metal5 ring."""
+        fingers = [{"pad_m2": [i, 0], "ring_layer": "Metal4" if i < 96 else "Metal5",
+                    "cuts": [[n, 4] for n in range(2, 4 if i < 96 else 5)]} for i in range(108)]
+        for finger in fingers[96:96 + fallback]:
+            finger["cuts"] = [[2, 4], [3, 2], [4, 2]]
+        return {f"pad{k}": {"fingers": fingers[k * 6:k * 6 + 6]} for k in range(18)}
+
+    def test_cut_plan_pins_the_904_cut_population_independently(self):
+        cut_plan.check(self.plan())
+        for broken in (self.plan(fallback=12), self.plan(fallback=0)):
+            with self.subTest(fallback=sum(f["cuts"] == cut_plan.FALLBACK for p in broken.values() for f in p["fingers"])):
+                with self.assertRaises(AssertionError):
+                    cut_plan.check(broken)
+        shifted = self.plan()
+        shifted["pad0"]["fingers"][0]["cuts"] = [[2, 4]]
+        with self.assertRaises(AssertionError):
+            cut_plan.check(shifted)
+        self.assertIn("cut_plan.check(trace)", CONNECT)
+        self.assertIn("cut_plan.check(pads)", FINGERS)

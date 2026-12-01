@@ -7,12 +7,15 @@ from pathlib import Path
 
 import klayout.db as db
 
+import cut_plan
+
 p = argparse.ArgumentParser(description=__doc__)
 for key in ("routed", "template", "technology", "out"):
     p.add_argument(key, type=Path)
 args = p.parse_args()
 base = args.routed.parent
 pads = json.loads((base / "pads.json").read_text())
+cut_plan.check(pads)
 tech = db.Technology()
 tech.load(str(args.technology))
 options = tech.load_layout_options
