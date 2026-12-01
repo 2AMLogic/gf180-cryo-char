@@ -16,6 +16,9 @@ from urllib.request import urlopen
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.selection import landing as bus_landing  # noqa: E402
+
 ISOLATION = HERE.parent / "ro-isolation"
 CROSSING = HERE.parent / "ro-crossing"
 MAP = HERE.parent.parent / "spec" / "structure-map.md"
@@ -173,10 +176,11 @@ def signal_x(index):
 
 
 def place(layout, name, members, cores, shifter):
-    """Instantiate and route one placement group. Returns its pin labels, rail columns and top."""
+    """Instantiate and route one placement group. Returns its pin labels, rail columns, top
+    and the Metal2 pad each label sits on."""
     _, shift_cell, shift_labels = shifter
     group = layout.create_cell(name)
-    pads, columns, placed, bottom = {}, {}, [], 0
+    pads, columns, placed, bottom, pins = {}, {}, [], 0, []
     for slot, (code, family) in enumerate(members):
         _, core, labels, stub = cores[family]
         base = db.Point(CORE_X, bottom - core.bbox().bottom)
@@ -243,9 +247,9 @@ def place(layout, name, members, cores, shifter):
             else:
                 box(group, layout, M4, junction, end, WIDTH)
                 landing(group, layout, end, (M2, M3, M4))
-            group.shapes(layout.layer(*M2)).insert(
-                db.Box(x - WIDTH // 2, PIN_BOTTOM, x + WIDTH // 2, PIN_BOTTOM + 1000)
-            )
+            pad_box = db.Box(x - WIDTH // 2, PIN_BOTTOM, x + WIDTH // 2, PIN_BOTTOM + 1000)
+            group.shapes(layout.layer(*M2)).insert(pad_box)
+            pins.append((net, pad_box))
             pads[net] = db.Point(x, PIN_BOTTOM + 200)
 
     top = bottom + NORTH
@@ -255,9 +259,9 @@ def place(layout, name, members, cores, shifter):
         for net, column, edge in (("read", READ_X, PIN_BOTTOM), ("read_b", READ_B_X, PIN_BOTTOM),
                                   ("vss", VSS_X, top - 1000), ("vro", vro_x, top - 1000),
                                   ("vprog", VPROG_X, top - 1000)):
-            group.shapes(layout.layer(*M2)).insert(
-                db.Box(column - 450, edge, column + 450, edge + 1000)
-            )
+            pad_box = db.Box(column - 450, edge, column + 450, edge + 1000)
+            group.shapes(layout.layer(*M2)).insert(pad_box)
+            pins.append((net, pad_box))
             columns[net] = column
             pads[net] = db.Point(column + 400, edge + (200 if edge == PIN_BOTTOM else 500))
         box(group, layout, M2, db.Point(VSS_X, first["base"]), db.Point(VSS_X, top), RAIL)
@@ -273,10 +277,12 @@ def place(layout, name, members, cores, shifter):
             box(group, layout, M2, db.Point(column, PIN_BOTTOM), db.Point(column, top), RAIL)
         start = first["base"] + cores[first["family"]][2]["rx"].y + 16000
         box(group, layout, M2, db.Point(VPROG_X, start), db.Point(VPROG_X, top), RAIL)
-    return pads, columns, top
+    return pads, columns, top, pins
 
 
 def assemble(layout, cores, shifter, built, cut):
+    """Build the unfilled bank; returns its terminal names, the per-group member tables and
+    every declared pin pad with its net, in top-cell coordinates."""
     check_groups(built, cut)
     top = layout.create_cell(TOP)
     members = {name: [(None if code + REPLICA * replica in cut else code + REPLICA * replica, family)
@@ -288,11 +294,12 @@ def assemble(layout, cores, shifter, built, cut):
         if family in placed:
             merge(layout, cores[family][0], cores[family][1], skip)
     merge(layout, shifter[0], shifter[1], set())
-    pads, columns, offsets = [], [], []
+    pads, columns, pins = [], [], []
     for name in GROUPS:
-        group_pads, group_columns, _ = place(layout, name, members[name], cores, shifter)
+        group_pads, group_columns, _, group_pins = place(layout, name, members[name], cores, shifter)
         pads.append(group_pads)
         columns.append(group_columns)
+        pins.append(group_pins)
     width = VPROG_X + RAIL // 2 - (VSS_X - RAIL // 2)
     offsets = (0, width + GROUP_GAP)
     for name, offset in zip(GROUPS, offsets):
@@ -308,7 +315,9 @@ def assemble(layout, cores, shifter, built, cut):
             landing(top, layout, db.Point(group_columns[net] + offset, y), (M2, M3, M4))
         box(top, layout, M4, db.Point(columns[0][net], y),
             db.Point(columns[1][net] + offsets[1], y), WIDTH)
-    return names, members
+    pins = [(net, box.moved(offset, 0))
+            for group_pins, offset in zip(pins, offsets) for net, box in group_pins]
+    return names, members, pins
 
 
 def reference(dest, names, members, rows):
@@ -402,6 +411,9 @@ def main():
     parser.add_argument("--cut", action="append", default=[], metavar="ADDRESS=REASON",
                         help="built specimen to leave unbuilt, with the reason recorded under "
                              "its code; its pins are omitted")
+    parser.add_argument("--no-trim", action="store_true",
+                        help="leave the density fill over the pins: the untrimmed control for "
+                             "the landing-window check")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     rows = map_rows()
@@ -411,7 +423,7 @@ def main():
     cores, shifter = inputs()
     layout = db.Layout()
     layout.dbu = 0.001
-    names, members = assemble(layout, cores, shifter, built, cut)
+    names, members, pins = assemble(layout, cores, shifter, built, cut)
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         if args.fill_script:
@@ -435,9 +447,13 @@ def main():
         layout = db.Layout()
         layout.read(str(filled))
         layout.cell("density_fill").name = f"{TOP}__density_fill"
+        top = layout.top_cell()
+        if not args.no_trim:
+            bus_landing.trim(layout, layout.cell(f"{TOP}__density_fill"),
+                             bus_landing.window([box for _, box in pins], top.bbox(),
+                                                bus_landing.tracks(), layout.dbu))
         stream = args.out / f"{TOP}.gds"
         layout.write(str(stream), options)
-        top = layout.top_cell()
         points = {}
         for shape in top.shapes(layout.layer(*LABEL)).each():
             if shape.is_text():
