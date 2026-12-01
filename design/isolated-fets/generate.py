@@ -24,8 +24,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.selection import landing as bus_landing  # noqa: E402
+from spec.structure_map import MAP, read_map  # noqa: E402
 
-MAP = ROOT / "spec/structure-map.md"
 PINS = HERE / "pcell-pins.json"
 TOP = "isofet_bank"
 FILL_SOURCE = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
@@ -60,22 +60,19 @@ TERMINALS = ("d", "g", "s", "b")
 def rows():
     """The sixteen isolated-transistor rows of the structure map."""
     out = []
-    for line in MAP.read_text().splitlines():
-        if "| ISOFETs!" not in line:
+    for row in read_map(MAP).values():
+        if row.worksheet != "ISOFETs":
             continue
-        code, _, _, _, geometry, terminals, target = (
-            entry.strip() for entry in line.strip("|").split("|")
-        )
-        model, width, length = re.match(r"(\w+), ([\d.]+) × ([\d.]+)", target).groups()
-        source = re.match(r"W=([\d.]+) L=([\d.]+)", geometry).groups()
-        pins = dict(re.findall(r"(\d+)=([A-Z])\d", terminals))
+        model, width, length = re.match(r"(\w+), ([\d.]+) × ([\d.]+)", row.target).groups()
+        source = re.match(r"W=([\d.]+) L=([\d.]+)", row.geometry).groups()
+        pins = dict(re.findall(r"(\d+)=([A-Z])\d", row.terminals))
         if sorted(pins.values()) != sorted("BDGSX"):
             raise ValueError(
-                f"Unexpected isolated-FET terminals at {code}: {terminals}"
+                f"Unexpected isolated-FET terminals at {row.code}: {row.terminals}"
             )
         out.append(
             dict(
-                code=int(code),
+                code=row.code,
                 model=model,
                 w=float(width),
                 l=float(length),
