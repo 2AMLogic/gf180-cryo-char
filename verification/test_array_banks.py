@@ -170,10 +170,10 @@ class ArrayBankSockets(unittest.TestCase):
         cls.interface = json.loads((BANKS / "interface.json").read_text())
         cls.contract = json.loads(CONTRACT.read_text())
         template = cls.contract["naming"]["dut_pin"]
-        buses = {t["role"]: t["bus"] for t in cls.contract["classes"]["fet"]["terminals"]}
-        cls.contract_pin = {(int(code), role): template.format(bus=bus, address=int(code))
+        cls.contract_pin = {(int(code), t["role"]): template.format(bus=t["bus"], address=int(code))
                             for code, e in cls.contract["codes"].items()
-                            if e["status"] == "built" and e["class"] == "fet" for role, bus in buses.items()}
+                            if e["status"] == "built" and "FETModules" in cls.contract["classes"][e["class"]]["worksheets"]
+                            for t in cls.contract["classes"][e["class"]]["terminals"]}
         cls.listed = {p for e in cls.contract["codes"].values() for pins in e.get("pins", {}).values() for p in pins}
 
     def sockets(self):

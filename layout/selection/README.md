@@ -67,9 +67,13 @@ silent fourth digit.
 A DUT pin is named for the bus pair and the contact role, so the name carries
 its destination:
 
-- FET, code 45 (bank 2, member 13): `F1_045` is the drain, `F2_045` the
-  gate, `F3_045` the source, `F4_045` the body. Each is one contact; the force
-  switch from `F{k}_B02` and the sense switch to `S{k}_B02` both attach to it.
+- Array n-channel FET, code 45 (bank 2, member 13): `F1_045` is the drain,
+  `F2_045` the gate, `F3_045` the source; the body is the p-substrate at VSS
+  and has no pin. Each is one contact; the force switch from `F{k}_B02` and
+  the sense switch to `S{k}_B02` both attach to it. Array p-channel FET, code
+  305: `F1_305`, `F2_305`, `F3_305` and `F4_305`, the last its own N-well.
+  Isolated FET, code 401: the same four, `F4_401` its contacted LVPWELL in a
+  DNWELL.
 - Precision resistor, code 456 and its replica: `F1_456`, `S1_456`, `F2_456`,
   `S2_456` and `F1_968`, `S1_968`, `F2_968`, `S2_968`. Force and sense are
   separate contacts inside the force connections.
@@ -84,16 +88,22 @@ its destination:
 
 Per class, the JSON lists the terminal roles and their bus; `X` on the
 isolated FETs and every supply tie (DNWELL pickup to VDD, guard to VSS,
-well ties) are outside this interface. The isolated NMOS body is `F4_{code}`
-through the buses and is not the substrate. A class's `vss_roles` are the
-terminals it holds at VSS instead of on a bus: only an n-channel body is the
-chip's p-substrate, so the MOS-capacitor bank's three n-channel plates
-(`moscap_substrate`: 417, 421, 423) carry a bus pin for the gate alone and its
-nine n-channel overlap cells (`moscap_substrate_body`) for the gate and the
-common S/D, while the four p-channel N-well bodies (422, 439-441,
-`moscap_body`) are isolated and keep pair 3. The map forbids a selection
-switch on the substrate, and `test_bus_interface.py` checks the twelve tied
-landings against `design/moscap/geometry.json`.
+well ties) are outside this interface. An array n-channel FET's body is the
+chip's p-substrate, tied to VSS on its bank's one `VSS` pad; the isolated
+NMOS body is `F4_{code}` through the buses and is not the substrate. A
+class's `vss_roles` are the terminals it holds at VSS instead of on a bus:
+only an n-channel body is the chip's p-substrate, so the array banks' 176
+n-channel codes (`fet_substrate`: 1-80, 249-304, 361-400) carry bus pins for
+D, G and S alone, and the MOS-capacitor bank's three n-channel plates
+(`moscap_substrate`: 417, 421, 423) carry a bus pin for the gate alone and
+its nine n-channel overlap cells (`moscap_substrate_body`) for the gate and
+the common S/D. The array banks' 128 p-channel codes (`fet`, each body in an
+N-well of its own) keep pair 4, as the four p-channel N-well bodies of the
+capacitor bank (422, 439-441, `moscap_body`) keep pair 3. The map forbids a
+selection switch on the substrate, and `test_bus_interface.py` checks the
+twelve tied landings against `design/moscap/geometry.json` and the array
+split against `design/array-banks/interface.json` and the banks'
+`array_*.spice` references.
 
 ## Status of every code
 
