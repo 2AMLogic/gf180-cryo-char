@@ -36,7 +36,8 @@ class MimSpecimensTest(unittest.TestCase):
                     self.assertEqual(row["lvs"][item], dict(layout=total, matched=total, reference=total))
                 self.assertEqual(row["open_lvs"]["nets"]["layout"], 3)
                 self.assertLess(row["open_lvs"]["devices"]["matched"], count)
-                self.assertEqual((row["drc_categories"], row["drc_violations"]), (763, 0))
+                expected = 771 if code in ("454", "455") else 763  # unfilled: plus 8 die-level density rules
+                self.assertEqual((row["drc_categories"], row["drc_violations"]), (expected, 0))
                 self.assertEqual((row["curated_categories"], row["curated_violations"]), (25, 0))
 
     def test_extracted_ac_grid(self):

@@ -12,7 +12,7 @@ import klayout.db as db
 # Dimensions in nm, from spec/structure-map.md. The first plate is centered at
 # (0, 0). Each of the 5 by 4 windows is indexed by the same plate-center anchor.
 WINDOW = 175_000
-PITCH = 260_000
+PITCH = 175_000
 PLATES = {454: (5_000, 12_400, 14, 4_400), 455: (10_000, 20_000, 9, 2_500)}
 
 

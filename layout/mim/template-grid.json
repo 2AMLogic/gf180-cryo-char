@@ -2,7 +2,7 @@
   "build_record": "20261126-130323-f191663-template",
   "build_record_sha256": "aa194d83f52abb6e877ec96fb705ace4c15ebe084048a6d5305b44aa5bf6bfc8",
   "gds_sha256": "6a97d4cbd25f4feccf44ed9ac0887d6254208b83050c3e8934672e35d3e8a8a8",
-  "lef_sha256": "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0",
+  "lef_sha256": "04a1945bdfb742bf7352a43ee46d46fe480b03315157e5bbaba72a59b19d50bc",
   "core_nm": [
     442400,
     442960,
@@ -487,19 +487,19 @@
     },
     "mim_454_kelvin": {
       "size_nm": [
-        1277000,
-        1036200
+        937000,
+        781200
       ],
-      "minimum_crossings_native_orientation": 26,
-      "minimum_crossings_quarter_turn": 34
+      "minimum_crossings_native_orientation": 20,
+      "minimum_crossings_quarter_turn": 24
     },
     "mim_455_kelvin": {
       "size_nm": [
-        1280800,
-        1040000
+        940800,
+        785000
       ],
-      "minimum_crossings_native_orientation": 27,
-      "minimum_crossings_quarter_turn": 34
+      "minimum_crossings_native_orientation": 20,
+      "minimum_crossings_quarter_turn": 24
     }
   }
 }

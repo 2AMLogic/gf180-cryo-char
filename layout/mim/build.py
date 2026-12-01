@@ -17,7 +17,14 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 CODES = (452, 453, 454, 455)
 FILL_URL = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
+# Exit status of fill_partitions.py when its fill cannot meet a density rule.
+FILL_BELOW_TARGET = 5
 FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
+# Pitch of the repeated perimeter windows in µm. The window is 175 µm square, so
+# 175 µm abuts neighbours with no gap; spec/mim-perimeter-placement.md derives
+# it from the die-level density rule (layout/mim/die_density.py), and a wider
+# pitch is available for the sweep through build.py --window-pitch.
+WINDOW_PITCH_UM = 175
 
 
 def dimensions(code):
@@ -37,7 +44,7 @@ def options():
     return opts
 
 
-def assemble(code, units, output):
+def assemble(code, units, output, window_pitch=WINDOW_PITCH_UM):
     side, pitch, columns, rows, across, down = dimensions(code)
     layout = db.Layout()
     layout.dbu = 0.001
@@ -56,27 +63,19 @@ def assemble(code, units, output):
         db.DBox(tap_x - 0.13, -0.13, tap_x + 0.13, 0.13)
     )
     top = layout.create_cell(f"mim_{code}")
-    # Standalone cell DRC enforces global density over the macro extent (DCF.1b
-    # >= 25% COMP, PL.8 >= 14% Poly2, M1.4-M5.4 / MT.3 > 30% metal), while DM.8
-    # requires 6 um from dummy metal to FuseTop (75/0, the option-B top plate)
-    # and fill_partitions.py applies the same 6 um FuseTop halo to FEOL fill.
-    # Inside each 14x14 (166.2 um) or 9x9 (170.0 um) window, adjacent FuseTop
-    # plates sit 7.4 um or 10.0 um apart (< 12 um), excluding all fill inside
-    # the windows. A bare 175 um window pitch leaves 8.8 um / 5.0 um between
-    # windows (< 12 um) and fails standalone density (M3.4 15.13% / 13.64%).
-    # With the 0.8 um Metal3 row buses (DM.3 2 um halo), code 455 first clears
-    # M3.4 > 30% at 249 um pitch (30.02%); 260 um gives ~2% M3.4 margin (32.24%
-    # on 454, 32.33% on 455). Anchoring each grid at (260*ix, 260*iy) omits the
-    # unmarked 175 um frame (a uniform 4.4 / 2.5 um translation absorbed by the
-    # outer bus margins with identical inter-plate and inter-window spacing).
-    xs = [260 * window + pitch * i for window in range(across) for i in range(columns)]
-    ys = [260 * window + pitch * i for window in range(down) for i in range(rows)]
+    # Plate grids are anchored at (pitch*ix, pitch*iy) without an unmarked
+    # window frame: a uniform 4.4 / 2.5 um translation absorbed by the outer bus
+    # margins, leaving every inter-plate and inter-window spacing unchanged.
+    # Density is a die-level rule (spec/mim-perimeter-placement.md), so the pitch
+    # is not chosen to satisfy it on the standalone macro.
+    xs = [window_pitch * window + pitch * i for window in range(across) for i in range(columns)]
+    ys = [window_pitch * window + pitch * i for window in range(down) for i in range(rows)]
     for iy in range(down):
         for ix in range(across):
             top.insert(
                 db.CellInstArray(
                     unit.cell_index(),
-                    db.Trans(260000 * ix, 260000 * iy),
+                    db.Trans(round(window_pitch * 1000) * ix, round(window_pitch * 1000) * iy),
                     db.Vector(round(pitch * 1000), 0),
                     db.Vector(0, round(pitch * 1000)),
                     columns,
@@ -108,6 +107,10 @@ def main():
         "--units", type=Path, help="existing output from glayout_units.py"
     )
     parser.add_argument(
+        "--window-pitch", type=float, default=WINDOW_PITCH_UM,
+        help="window pitch in µm (default: the selected pitch)",
+    )
+    parser.add_argument(
         "--fill-script", type=Path, help="offline copy of the pinned fill generator"
     )
     args = parser.parse_args()
@@ -131,8 +134,8 @@ def main():
             name = f"mim_{code}"
             raw = tmp / f"{name}.gds"
             filled = tmp / f"{name}.filled.gds"
-            assemble(code, units, raw)
-            subprocess.run(
+            assemble(code, units, raw, args.window_pitch)
+            done = subprocess.run(
                 [
                     sys.executable,
                     fill,
@@ -144,9 +147,17 @@ def main():
                     name,
                     "--report",
                     tmp / f"{name}.fill.json",
-                ],
-                check=True,
+                ]
             )
+            if done.returncode == FILL_BELOW_TARGET:
+                # The generator writes nothing when the macro alone cannot reach
+                # the die-level density thresholds. Those rules are checked on
+                # the integrated die (layout/mim/die_density.py), so deliver
+                # the placed and routed stream without a density_fill cell.
+                print(f"{name}: standalone density target unmet; stream left unfilled")
+                raw.replace(args.output / f"{name}.gds")
+                continue
+            done.check_returncode()
             layout = db.Layout()
             layout.read(str(filled))
             layout.cell("density_fill").name = f"{name}__density_fill"

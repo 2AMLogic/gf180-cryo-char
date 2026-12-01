@@ -8,6 +8,7 @@ import unittest
 MIM = Path(__file__).resolve().parents[1] / "layout/mim"
 CODES = {"452", "453", "454", "455"}
 LAYERS = {"F1": "Metal5", "S1": "Metal5", "F2": "Metal3", "S2": "Metal3"}
+DIE_LEVEL = {"DCF.1b", "PL.8", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3"}
 
 
 class KelvinEvidenceTest(unittest.TestCase):
@@ -86,8 +87,18 @@ class KelvinEvidenceTest(unittest.TestCase):
                 )
                 self.assertEqual(access[code]["isolated_by_cut"], sorted(LAYERS))
                 self.assertIs(access[code]["interplate_short_detected"], True)
-                for name, count in (("native", 763), ("curated", 25)):
-                    self.assertEqual(drc[code][name]["rule_categories"], count)
+                # Perimeter streams are unfilled: the native deck also declares
+                # the eight die-level density rules, which they report alone.
+                unfilled = code in {"454", "455"}
+                self.assertEqual(
+                    drc[code]["native"]["rule_categories"], 771 if unfilled else 763
+                )
+                self.assertEqual(
+                    drc[code]["native"].get("die_level_density_violations", []),
+                    sorted(DIE_LEVEL) if unfilled else [],
+                )
+                self.assertEqual(drc[code]["curated"]["rule_categories"], 25)
+                for name in ("native", "curated"):
                     self.assertEqual(drc[code][name]["violations"], 0)
 
     def test_lef_contains_each_complete_macro_and_terminal(self):

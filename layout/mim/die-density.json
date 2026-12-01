@@ -1,0 +1,157 @@
+{
+  "schema": "gf180-cryo-char.mim.die-density/1",
+  "deck": "gf180mcuD open_pdks f6eeac7 rule_decks/density.rb: layer area / extent area",
+  "template_precheck_record": "20261126-151012-c937349-die",
+  "die_area_um2": 20139704,
+  "core_area_um2": 12901980.672,
+  "built_pitch_um": 175,
+  "assumption": "macros add no density and displace fully covered template area",
+  "pitches": {
+    "175": {
+      "macro_footprint_um2": 1545080.4,
+      "perimeter_macros_footprint_um2": 1470512.4,
+      "perimeter_macros_percent_of_core": 11.3976,
+      "footprint_percent_of_die": 7.6718,
+      "rules": [
+        {
+          "rule": "DCF.1b",
+          "template_percent": 46.392294311400995,
+          "minimum_percent": 25,
+          "worst_case_percent": 38.7205,
+          "margin_points": 13.7205,
+          "pass": true
+        },
+        {
+          "rule": "PL.8",
+          "template_percent": 36.18148714201559,
+          "minimum_percent": 14,
+          "worst_case_percent": 28.5097,
+          "margin_points": 14.5097,
+          "pass": true
+        },
+        {
+          "rule": "M1.4",
+          "template_percent": 43.88004792428429,
+          "minimum_percent": 30,
+          "worst_case_percent": 36.2082,
+          "margin_points": 6.2082,
+          "pass": true
+        },
+        {
+          "rule": "M2.4",
+          "template_percent": 41.50139349770483,
+          "minimum_percent": 30,
+          "worst_case_percent": 33.8296,
+          "margin_points": 3.8296,
+          "pass": true
+        },
+        {
+          "rule": "M3.4",
+          "template_percent": 46.97741372797236,
+          "minimum_percent": 30,
+          "worst_case_percent": 39.3056,
+          "margin_points": 9.3056,
+          "pass": true
+        },
+        {
+          "rule": "M4.4",
+          "template_percent": 51.00584713493803,
+          "minimum_percent": 30,
+          "worst_case_percent": 43.334,
+          "margin_points": 13.334,
+          "pass": true
+        },
+        {
+          "rule": "M5.4",
+          "template_percent": 43.78825397170187,
+          "minimum_percent": 30,
+          "worst_case_percent": 36.1164,
+          "margin_points": 6.1164,
+          "pass": true
+        },
+        {
+          "rule": "MT.3",
+          "template_percent": 43.78825397170187,
+          "minimum_percent": 30,
+          "worst_case_percent": 36.1164,
+          "margin_points": 6.1164,
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    "260": {
+      "macro_footprint_um2": 2729827.4,
+      "perimeter_macros_footprint_um2": 2655259.4,
+      "perimeter_macros_percent_of_core": 20.5802,
+      "footprint_percent_of_die": 13.5545,
+      "rules": [
+        {
+          "rule": "DCF.1b",
+          "template_percent": 46.392294311400995,
+          "minimum_percent": 25,
+          "worst_case_percent": 32.8378,
+          "margin_points": 7.8378,
+          "pass": true
+        },
+        {
+          "rule": "PL.8",
+          "template_percent": 36.18148714201559,
+          "minimum_percent": 14,
+          "worst_case_percent": 22.627,
+          "margin_points": 8.627,
+          "pass": true
+        },
+        {
+          "rule": "M1.4",
+          "template_percent": 43.88004792428429,
+          "minimum_percent": 30,
+          "worst_case_percent": 30.3256,
+          "margin_points": 0.3256,
+          "pass": true
+        },
+        {
+          "rule": "M2.4",
+          "template_percent": 41.50139349770483,
+          "minimum_percent": 30,
+          "worst_case_percent": 27.9469,
+          "margin_points": -2.0531,
+          "pass": false
+        },
+        {
+          "rule": "M3.4",
+          "template_percent": 46.97741372797236,
+          "minimum_percent": 30,
+          "worst_case_percent": 33.423,
+          "margin_points": 3.423,
+          "pass": true
+        },
+        {
+          "rule": "M4.4",
+          "template_percent": 51.00584713493803,
+          "minimum_percent": 30,
+          "worst_case_percent": 37.4514,
+          "margin_points": 7.4514,
+          "pass": true
+        },
+        {
+          "rule": "M5.4",
+          "template_percent": 43.78825397170187,
+          "minimum_percent": 30,
+          "worst_case_percent": 30.2338,
+          "margin_points": 0.2338,
+          "pass": true
+        },
+        {
+          "rule": "MT.3",
+          "template_percent": 43.78825397170187,
+          "minimum_percent": 30,
+          "worst_case_percent": 30.2338,
+          "margin_points": 0.2338,
+          "pass": true
+        }
+      ],
+      "all_pass": false
+    }
+  }
+}

@@ -18,6 +18,12 @@ from build import CODES, HERE, dimensions, options
 sys.path.insert(0, str(HERE.parent))
 from toolchain_pin import check_macro as check_toolchain
 
+# Rules the deck evaluates as one ratio over the extent of the checked layout.
+# On the integrated die they are checked by layout/mim/die_density.py and the
+# precheck; a standalone macro that leaves the fill to the die flow reports them.
+DIE_LEVEL_RULES = frozenset(
+    {"DCF.1b", "PL.8", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3"}
+)
 KLT = Path(sys.executable).with_name("klt")
 MODEL = "cap_mim_2f0_m4m5_noshield"
 
@@ -110,6 +116,14 @@ def verify(code, native_args, categories, tmp):
     if opened["status"] != "mismatch" or opened["counts"]["nets"]["layout"] != 3:
         raise ValueError(f"Row open escaped the comparison on {name}")
 
+    # The deck declares a die-level density category only when it fires, so an
+    # unfilled stream's expected inventory is the 763 plus exactly those eight.
+    unfilled = "density_fill" not in {c.name.split("__")[-1] for c in layout.each_cell()}
+    expected = set(categories.read_text().splitlines())
+    if unfilled:
+        expected |= DIE_LEVEL_RULES
+    expect_file = tmp / f"{name}.categories.txt"
+    expect_file.write_text("\n".join(sorted(expected)) + "\n")
     native = run(
         [
             "drc",
@@ -118,15 +132,16 @@ def verify(code, native_args, categories, tmp):
             name,
             *native_args,
             "--expect-rule-categories-file",
-            categories,
-        ]
+            expect_file,
+        ],
+        expected=3 if unfilled else 0,
     )
+    reported = set(native["rule_counts"])
     if (
-        native["status"] != "clean"
-        or native["violation_count"]
+        native["violation_count"] != sum(native["rule_counts"].values())
+        or reported != (DIE_LEVEL_RULES if unfilled else set())
         or not native["coverage"]["known"]
-        or set(native["coverage"]["checked"])
-        != set(categories.read_text().splitlines())
+        or set(native["coverage"]["checked"]) != expected
     ):
         raise ValueError(f"Incomplete native DRC coverage for {name}")
     curated = run(["drc", gds, "--top", name, "--deck", "gf180mcu"])
@@ -147,7 +162,8 @@ def verify(code, native_args, categories, tmp):
         "curated_categories": len(curated["coverage"]["checked"]),
         "curated_violations": curated["violation_count"],
         "drc_categories": len(native["coverage"]["checked"]),
-        "drc_violations": native["violation_count"],
+        "drc_violations": sum(n for r, n in native["rule_counts"].items() if r not in DIE_LEVEL_RULES),
+        "die_level_density_reported": sorted(reported),
         "drc_deck": native["provenance"]["deck"]["content_hash"],
         "drc_deck_tree": native["provenance"]["deck"]["tree"]["content_hash"],
     }
@@ -192,7 +208,7 @@ def main():
     elif json.loads(target.read_text()) != result:
         raise ValueError("Geometry, LVS or DRC evidence changed")
     print(
-        "Four specimens matched, including complete 763-category DRC and four row-open controls."
+        "Four specimens matched, including complete native DRC (die-level density rules reported only by the unfilled perimeter streams) and four row-open controls."
     )
 
 

@@ -49,6 +49,7 @@
     "curated_violations": 0,
     "drc_categories": 763,
     "drc_violations": 0,
+    "die_level_density_reported": [],
     "drc_deck": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
     "drc_deck_tree": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4"
   },
@@ -102,13 +103,14 @@
     "curated_violations": 0,
     "drc_categories": 763,
     "drc_violations": 0,
+    "die_level_density_reported": [],
     "drc_deck": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
     "drc_deck_tree": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4"
   },
   "454": {
-    "sha256": "7471af0139ad8011b35d831268dcac5f14fdc8c657505599250a5226b2539cf5",
-    "width_um": 1277.0,
-    "height_um": 1036.2,
+    "sha256": "bc805e09b87879a0fbbb9187c636397b28e120bd4481e7fa39beeaff4f3e956e",
+    "width_um": 937.0,
+    "height_um": 781.2,
     "unit_side_um": 5,
     "units": 3920,
     "total_plate_area_um2": 98000,
@@ -153,15 +155,25 @@
     },
     "curated_categories": 25,
     "curated_violations": 0,
-    "drc_categories": 763,
+    "drc_categories": 771,
     "drc_violations": 0,
+    "die_level_density_reported": [
+      "DCF.1b",
+      "M1.4",
+      "M2.4",
+      "M3.4",
+      "M4.4",
+      "M5.4",
+      "MT.3",
+      "PL.8"
+    ],
     "drc_deck": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
     "drc_deck_tree": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4"
   },
   "455": {
-    "sha256": "3abba5e9bb3cb0accc567f9c1d101e3268f8240c23a89fe9deb06bdf1048b3ac",
-    "width_um": 1280.8,
-    "height_um": 1040.0,
+    "sha256": "abfa083db6e9d3eb5e84fc5afdbe3479f40a75574a43e9dd5db60808391864a3",
+    "width_um": 940.8,
+    "height_um": 785.0,
     "unit_side_um": 10,
     "units": 1620,
     "total_plate_area_um2": 162000,
@@ -206,8 +218,18 @@
     },
     "curated_categories": 25,
     "curated_violations": 0,
-    "drc_categories": 763,
+    "drc_categories": 771,
     "drc_violations": 0,
+    "die_level_density_reported": [
+      "DCF.1b",
+      "M1.4",
+      "M2.4",
+      "M3.4",
+      "M4.4",
+      "M5.4",
+      "MT.3",
+      "PL.8"
+    ],
     "drc_deck": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
     "drc_deck_tree": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4"
   }

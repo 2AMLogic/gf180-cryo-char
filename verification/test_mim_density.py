@@ -1,0 +1,43 @@
+"""Die-level density bound behind the 175 um perimeter-window pitch."""
+import json
+from pathlib import Path
+import runpy
+import unittest
+
+MIM = Path(__file__).resolve().parents[1] / "layout/mim"
+D = runpy.run_path(str(MIM / "die_density.py"))
+DIE_LEVEL = {"DCF.1b", "PL.8", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3"}
+
+
+class DieDensityTests(unittest.TestCase):
+    def test_committed_record_matches_its_inputs(self):
+        self.assertEqual(json.loads((MIM / "die-density.json").read_text()), D["build"]())
+
+    def test_rule_set_matches_what_unfilled_streams_report(self):
+        self.assertEqual({r for r, _, _ in D["RULES"]}, DIE_LEVEL)
+        verified = json.loads((MIM / "verification.json").read_text())
+        for code in D["PERIMETER_CODES"]:
+            self.assertEqual(set(verified[code]["die_level_density_reported"]), DIE_LEVEL)
+            self.assertEqual(verified[code]["drc_violations"], 0)
+        for code in ("452", "453"):
+            self.assertEqual(verified[code]["die_level_density_reported"], [])
+
+    def test_selected_pitch_keeps_every_rule_in_the_worst_case(self):
+        record = json.loads((MIM / "die-density.json").read_text())
+        self.assertTrue(record["pitches"]["175"]["all_pass"])
+        for row in record["pitches"]["175"]["rules"]:
+            self.assertGreater(row["margin_points"], 3)
+
+    def test_wider_pitch_scaling_reproduces_the_260_um_outlines(self):
+        # README of the 260 um build: 1,277.0 x 1,036.2 and 1,280.8 x 1,040.0 um.
+        built = D["outlines_um"](json.loads((MIM / "power-grid.json").read_text()))
+        for code, size in (("454", (1277.0, 1036.2)), ("455", (1280.8, 1040.0))):
+            w, h = built[code]
+            self.assertAlmostEqual(w + 4 * 85, size[0], places=3)
+            self.assertAlmostEqual(h + 3 * 85, size[1], places=3)
+
+    def test_negative_control_a_footprint_that_is_too_large_fails(self):
+        _, ratios = D["template_ratios"]()
+        share, rows = D["evaluate"](ratios, 100.0, 40.0)
+        self.assertEqual(share, 40.0)
+        self.assertFalse(any(r["pass"] for r in rows))
