@@ -28,7 +28,10 @@ from gdsfactory.config import CONF
 from klayout import db
 
 HERE = Path(__file__).resolve().parent
-MAP = HERE.parents[1] / "spec/structure-map.md"
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from spec.structure_map import MAP, read_map  # noqa: E402
+
 PDK_COMMIT = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 CODES = range(417, 445)
 BANK = "moscap_bank"
@@ -57,10 +60,6 @@ WIDE_GATE = 10.0
 CELL_GAP = 4.0
 COLUMN_GAP = 10.0
 MARGIN = 10.0
-ROW = re.compile(
-    r"^\| (?P<code>\d+) \| (?P<sheet>\S+) \| (?P<module>\S+) \| (?P<source>\S+) \| "
-    r"(?P<geometry>.*?) \| (?P<terminals>.*?) \| (?P<target>.*?) \|$"
-)
 TARGET = re.compile(
     r"^(?P<device>nfet_\w+|pfet_\w+), (?:(?P<five>five) parallel )?(?P<w>[\d.]+) × (?P<l>[\d.]+) "
     r"(?P<unit>plates|per finger)(?:, (?P<count>\d+) parallel)?(?:; nf=(?P<nf>\d+) per plate)?; (?P<notes>.+)$"
@@ -84,12 +83,9 @@ def rows():
     text = MAP.read_text()
     gated = "An independent source review must confirm this before generation" in text
     found = {}
-    for line in text.splitlines():
-        match = ROW.match(line)
-        if not match or int(match["code"]) not in CODES:
-            continue
-        row = match.groupdict()
-        row["code"] = int(row["code"])
+    for code, cells in read_map(MAP, codes=CODES).items():
+        row = dict(code=code, sheet=cells.cell, module=cells.module, source=cells.device,
+                   geometry=cells.geometry, terminals=cells.terminals, target=cells.target)
         target = TARGET.match(row["target"])
         if target:
             row.update(target.groupdict())
@@ -124,8 +120,6 @@ def rows():
             row["status"] = "dropped"
             row["reason"] = row["target"].split(" — ", 1)[1].rstrip(".")
         found[row["code"]] = row
-    if set(found) != set(CODES):
-        raise ValueError("The map does not carry every code 417-444")
     return [found[c] for c in CODES]
 
 
@@ -510,7 +504,6 @@ def main():
     built = [r for r in table if r["status"] == "built"]
     sys.path.insert(0, str(args.pdk.resolve() / "libs.tech/klayout/tech/pymacros"))
     from cells import fet as library
-    sys.path.insert(0, str(HERE.parents[1]))
     from layout.selection import bus_interface
 
     CONF.on_layer_missmatch = "warn"
