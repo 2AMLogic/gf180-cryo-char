@@ -1,4 +1,3 @@
-import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -8,6 +7,8 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
+
+from layout.records import sha256_file as sha
 
 ROOT = Path(__file__).resolve().parents[1]
 DIODES = ROOT / "design/diodes"
@@ -28,10 +29,6 @@ GENERATOR_SPEC = importlib.util.spec_from_file_location(
     "diode_generate", DIODES / "generate.py"
 )
 HAS_KLAYOUT = importlib.util.find_spec("klayout") is not None
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def fill_totals(stream):

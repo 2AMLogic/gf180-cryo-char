@@ -7,11 +7,11 @@ to the decoder and oscillator regions, the DRC record holds the whole-top densit
 rules alone and saw its own spacing control, and the stream places every bank,
 riser, landing and fill window the record describes."""
 
-import hashlib
 import json
 import unittest
 from pathlib import Path
 
+from layout.records import sha256_file as sha
 from layout.selection import bus_interface, probe
 
 try:  # the pinned klt install brings the binding; the stream checks skip without it
@@ -29,10 +29,6 @@ FLOOR = RECORD["floorplan"]
 PLACED = FLOOR["banks"]
 BUSES = ("F1", "S1", "F2", "S2", "F3", "S3", "F4", "S4", "GUARD")
 MIM_NETS = {f"{side}_{code}" for side in ("F1", "F2") for code in ("452", "453", "454", "455")}
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def banks_with_pin(bus):

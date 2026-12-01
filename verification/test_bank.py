@@ -1,5 +1,4 @@
 import contextlib
-import hashlib
 import importlib.util
 import io
 import json
@@ -11,6 +10,7 @@ from unittest import mock
 
 import klayout.db as db
 
+from layout.records import sha256_file as digest
 from layout.selection import landing
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,10 +19,6 @@ REPLICA = 512
 BUILT = {482: "7t", 483: "9t", 484: "9t", 487: "12t"}
 CUT_REASONS = {"487": "freeze cut control, port=3", "999": "freeze cut control, port=7"}
 GROUPS = {"ro_bank_r1": {482, 483, 484, 487}, "ro_bank_r2": {994, 995, 996, 999}}
-
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def map_rows():

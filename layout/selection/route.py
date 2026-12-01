@@ -23,7 +23,6 @@ Prose and the floorplan: README.md beside it.
 """
 
 import argparse
-import hashlib
 import json
 import re
 import subprocess
@@ -36,6 +35,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import bus_interface, probe  # noqa: E402
 from layout.selection import switch_banks as banks_module  # noqa: E402
 
@@ -83,10 +83,6 @@ MIM_SIZES = {"452": (286800, 130000), "453": (286800, 130000), "454": (1277000, 
 MIM_X = {"452": 860000, "453": 2475000, "454": 625000, "455": 2090000}  # flow/shuttle-stream floor/full.def
 DECODER = (1600000, 1900000, 1844420, 2144420)  # cryo_char_ctrl at the controller-integration trial placement
 OSCILLATOR = (1600000, 2200000, 1801320, 2603860)  # ro_bank at the placement design/bank/README.md records
-
-
-def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def run(args, *, request=None, codes=(0,)):

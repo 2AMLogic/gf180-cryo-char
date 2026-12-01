@@ -2,12 +2,16 @@
 
 import argparse
 from collections import Counter
-import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 
 import klayout.db as db
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.records import sha256_file as digest  # noqa: E402
 
 STACK = {
     "Metal1": 34,
@@ -48,11 +52,6 @@ def stream(path):
     if layout.dbu != 0.001:
         raise ValueError(f"Unexpected scale in {path}")
     return layout
-
-
-def digest(path):
-    with path.open("rb") as data:
-        return hashlib.file_digest(data, "sha256").hexdigest()
 
 
 class Masters:

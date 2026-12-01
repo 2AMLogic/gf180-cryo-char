@@ -35,6 +35,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import bus_interface, landing, probe  # noqa: E402
 
 KLT = Path(sys.executable).with_name("klt")
@@ -92,10 +93,6 @@ TRACK_DY = 500
 PAD_W, PAD_H, EXIT_PITCH, EXIT0 = 500, 800, 800, 1000
 RAIL = 300
 VSS_W, VDD_W = 500, 2500                  # supply buses inside the west margin
-
-
-def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def klt_version():
