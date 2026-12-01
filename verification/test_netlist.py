@@ -113,6 +113,8 @@ class ReadDefTests(unittest.TestCase):
             netlist.read_def(DEF.replace("( pad7 CS )", "( ghost CS )"))
         with self.assertRaises(netlist.NetlistError):
             netlist.read_def(DEF.replace("COMPONENTS 5 ;", "COMPONENTS 0 ;").split("SPECIALNETS")[0] + "END DESIGN")
+        with self.assertRaisesRegex(netlist.NetlistError, "declares 5 components, read 4"):
+            netlist.read_def(DEF.replace("( 5407320 -68000 ) N ;", "( 5407320 -68000 ) ;"))
 
 
 class DiecheckSummaryTests(unittest.TestCase):

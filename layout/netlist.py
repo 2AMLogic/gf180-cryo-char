@@ -74,7 +74,7 @@ ORIENT = {
 SCHEMA_PINS = "gf180-cryo-char.layout.die-pins/1"
 
 _COMPONENT = re.compile(
-    r"^\s*- (\S+) (\S+) \+ (?:FIXED|PLACED) \( (-?\d+) (-?\d+) \) (\S+)", re.M
+    r"^\s*- (\S+) (\S+) \+ (?:FIXED|PLACED) \( (-?\d+) (-?\d+) \) (\w+)", re.M
 )
 _PIN = re.compile(r"\(\s*(\S+)\s+(\S+)\s*\)")
 
@@ -98,26 +98,32 @@ def read_def(text: str) -> dict:
     read; the routing itself is the layout's business.
     """
 
-    def section(name: str) -> str:
-        match = re.search(rf"^{name} \d+ ;\n(.*?)^END {name}", text, re.M | re.S)
+    def section(name: str) -> tuple[int, str]:
+        match = re.search(rf"^{name} (\d+) ;\n(.*?)^END {name}", text, re.M | re.S)
         if match is None:
             raise NetlistError(f"the DEF has no {name} section")
-        return match.group(1)
+        return int(match.group(1)), match.group(2)
 
+    declared, components_body = section("COMPONENTS")
     placed = {
         instance: (master, int(x), int(y), orient)
-        for instance, master, x, y, orient in _COMPONENT.findall(section("COMPONENTS"))
+        for instance, master, x, y, orient in _COMPONENT.findall(components_body)
     }
     if not placed:
         raise NetlistError("the DEF places no component")
+    if len(placed) != declared:
+        raise NetlistError(
+            f"the DEF declares {declared} components, read {len(placed)}"
+        )
     components = {instance: master for instance, (master, _, _, _) in placed.items()}
     positions = {instance: (x, y) for instance, (_, x, y, _) in placed.items()}
     orientations = {instance: orient for instance, (_, _, _, orient) in placed.items()}
     nets: dict[str, list[tuple[str, str]]] = {}
     wildcards: dict[str, list[str]] = {}
     for name in ("NETS", "SPECIALNETS"):
+        _, body_section = section(name)
         for entry in re.finditer(
-            r"^\s*- (\S+) (.*?)(?=^\s*- |^\s*\+ |\Z)", section(name), re.M | re.S
+            r"^\s*- (\S+) (.*?)(?=^\s*- |^\s*\+ |\Z)", body_section, re.M | re.S
         ):
             net, body = entry.group(1), entry.group(2)
             connections = _PIN.findall(body)
