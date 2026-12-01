@@ -11,11 +11,14 @@ module cryo_char_ctrl #(
     output wire ready, ro_out,
     output wire [63:0] bank_enable,
     output wire [15:0] member_enable,
+    output wire [63:0] bank_enable_b,
+    output wire [15:0] member_enable_b,
     output wire [7:0] ring_enable
 );
     cryo_selector #(.CUT_PATHS(CUT_PATHS)) select_path (
         .clk(clk), .rst_n(rst_n), .meas_en(meas_en), .addr(addr), .ro_en(ro_en),
         .ready(ready), .bank_enable(bank_enable), .member_enable(member_enable),
+        .bank_enable_b(bank_enable_b), .member_enable_b(member_enable_b),
         .ring_enable(ring_enable)
     );
 
