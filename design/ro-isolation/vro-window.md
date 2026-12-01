@@ -51,3 +51,5 @@ python3 design/ro-isolation/vro-window.py --output /tmp/vro-window.csv
 ```
 
 The first form compares the derived rows with the committed record. No simulator or PDK is needed.
+
+Appended 2026-11-30 (issue #81, decision 0002 V2A follow-up): the 1.8 V qualification — TT/SS corners, read-mode capture, the halved-step check and Monte Carlo with the per-family verdict — is recorded in [vro-window-1p8v.md](vro-window-1p8v.md), derived from [measurements-1p8v.csv](measurements-1p8v.csv). No row above was edited.
