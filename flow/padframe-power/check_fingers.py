@@ -76,7 +76,7 @@ for pad, info in pads.items():
             stripe = db.Box(min(x, a), y - 3999, max(x, a), y + 3999)
         intact = (db.Region(stripe) - metal2[info["net"]]).is_empty()
         via = sorted(vias[a, b].items())
-        expected = [(i, 4) for i in range(2, int(finger["ring_layer"][-1]))]
+        expected = sorted(map(tuple, finger["cuts"]))
         row = {"pad_port": on_pad, "complete_stripe": intact, "via_cuts": via}
         key = f"{pad}/{n}"
         results[key] = row

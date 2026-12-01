@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/padframe-power"
 REPLAY = (FLOW / "replay.sh").read_text()
 ENTRY_POINTS = ("replay.sh", "review.artifacts.json")
+CONNECT = (FLOW / "connect.py").read_text()
+FINGERS = (FLOW / "check_fingers.py").read_text()
+OPEN = (FLOW / "check_open.py").read_text()
 
 
 def digest_check(argument):
@@ -104,3 +107,23 @@ class PadframePowerTests(unittest.TestCase):
                     result = run({"physical": nominal, "short": short} | {name: faulty})
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn(message, result.stderr)
+
+    def test_straps_and_stacks_land_precheck_legal_geometry(self):
+        """The DEF edits that removed the #93 findings stay in the connect step (issue #93)."""
+        # The reader gives special-net wires no end extension: carry each strap to its via's far pad edge.
+        self.assertIn("PAD_REACH = 900", CONNECT)
+        self.assertRegex(CONNECT, r"NEW Metal2 8000 \+ SHAPE STRIPE \( \{x\} \{y\} \) \( \{x \+ dx\} \{y \+ dy\} \)")
+        # A 2x2 landing pad is 0.45 um wide and needs 0.28 um to a Metal4 stripe, from both polarities.
+        self.assertIn("STRIPE_CLEARANCE = PAD_REACH + 2 * 280", CONNECT)
+        self.assertIn('mesh_stripes["VDD"] + mesh_stripes["VSS"]', CONNECT)
+        self.assertIn('cuts = [(2, 4), (3, 2), (4, 2)]', CONNECT)
+        self.assertIn('"Via{n}_2CUT_V"', CONNECT)
+        # Every one of the 47 VDD and 47 VSS tie-bank stacks gets a 0.28 um wire on Metal2 and on Metal3.
+        self.assertIn("STUB_HALF_LENGTH = 600", CONNECT)
+        self.assertIn('assert len(tie_stacks[net]) == 47', CONNECT)
+        self.assertRegex(CONNECT, r"NEW Metal2 560 \+ SHAPE STRIPE \( \{x\} \{y - STUB_HALF_LENGTH\} \)")
+        self.assertRegex(CONNECT, r"NEW Metal3 560 \+ SHAPE STRIPE \( \{x - STUB_HALF_LENGTH\} \{y\} \)")
+        # The per-finger cut plan is recorded and is what both checkers count.
+        self.assertIn('"ring_layer": ring_layer, "cuts": cuts}', CONNECT)
+        self.assertIn('expected = sorted(map(tuple, finger["cuts"]))', FINGERS)
+        self.assertIn('for _, count in finger["cuts"]', OPEN)
