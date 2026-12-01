@@ -5,12 +5,12 @@ the spec, every bank is DRC-clean, LVS-matched and probe-clean, the extracted
 path passes the connectivity probe where two physical faults fail it, and the
 dummy fill leaves every declared pin's landing window clear (issue #150)."""
 
-import hashlib
 import json
 import re
 import unittest
 from pathlib import Path
 
+from layout.records import sha256_file as sha
 from layout.selection import bus_interface, probe
 
 try:  # the pinned klt install brings the binding; the stream checks skip without it
@@ -27,10 +27,6 @@ INTERFACE = bus_interface.load()
 CONNECTED = bus_interface.connected_addresses(INTERFACE)
 BANKS = RECORD["banks"]
 GLOBAL = ("F1", "S1", "F2", "S2", "F3", "S3", "F4", "S4")
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def address_ranges(addrs):

@@ -20,6 +20,7 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.records import sha256_file as digest  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
@@ -66,10 +67,6 @@ TARGET = re.compile(
     r"^(diode_(?:nd2ps|pd2nw)_06v0), (five) parallel ([\d.]+) × ([\d.]+) junctions,"
     r" area array$"
 )
-
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def specimens(cut=()):

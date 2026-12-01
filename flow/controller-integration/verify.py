@@ -5,17 +5,20 @@
 """Rebuild the controller LEF and test its two supplies in a five-macro shuttle floorplan."""
 import argparse
 from collections import Counter
-import hashlib
 import json
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.records import sha256_file as sha  # noqa: E402
+
 ROUTE = HERE.parent / "readout"
 PDK = {"route": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7", "shuttle": "792ef67037d74c8c51811eab3ce23cf793491296"}
 SCL = "gf180mcu_fd_sc_mcu7t5v0"
@@ -25,10 +28,6 @@ RAILS = ("VDD", "VSS")
 MIM_LEF_SHA = "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0"
 CORE_AREA = ("442.4", "442.96", "3489.92", "4676.56")
 DBU_PER_UM = 2000
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def run_openroad(work, name, commands, negative=False):
