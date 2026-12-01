@@ -13,7 +13,6 @@ swapped-geometry negative control, and the native-Vt bank also against the PDK's
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -28,17 +27,15 @@ import klayout.db as db
 from generate import classify, read_map
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
+
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
-KLT = Path(sys.executable).with_name("klt")
 WORKERS = 2
 ARCHIVE_SHA = "3a2cd00d40a059ade77b36afbeb45bc819e77ca80858668226809e3e932a03e3"
 DENSITY_LAYERS = {"COMP": (22, 0), "POLY2": (30, 0), "Metal1": (34, 0), "Metal2": (36, 0),
                   "Metal3": (42, 0), "Metal4": (46, 0), "Metal5": (81, 0), "MetalTop": (53, 0)}
 TABLE_BEGIN, TABLE_END = "<!-- codes:begin -->", "<!-- codes:end -->"
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def envelope(report, pdk):
@@ -59,26 +56,11 @@ def store_envelopes(envelopes, record):
         raise ValueError(f"Envelopes differ from the recorded results: {stale}")
 
 
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run([KLT, *args, "--format", "json"], cwd=HERE, input=json.dumps(request) if request else None,
-                          capture_output=True, text=True)
-    try:
-        report = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        raise RuntimeError(f"{args[:3]}: exit {proc.returncode}: {proc.stderr[-600:]}")
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args[:3]}: {json.dumps(report)[:900]}")
-    return report
-
-
-def native_options():
-    return ["--engine", "klayout", "--pdk", "gf180mcuD", "--deck-var", "variant=D",
-            "--deck-var", "decks=all,-density", "--deck-var", "threads=1"]
-
-
 def categories(pdk, scratch):
-    listing = subprocess.run([KLT, "drc", "--deck", "gf180mcu", *native_options(), "--list-rule-categories"],
-                             capture_output=True, text=True, check=True)
+    listing = subprocess.run(
+        [KLT, "drc", "--deck", "gf180mcu", *native_options(decks="all,-density"), "--list-rule-categories"],
+        capture_output=True, text=True, check=True,
+    )
     path = scratch / "categories.txt"
     path.write_text(listing.stdout)
     names = listing.stdout.split()
@@ -88,9 +70,9 @@ def categories(pdk, scratch):
 
 
 def drc(gds, top, pdk, manifest):
-    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top], codes=(0, 3))
-    native = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top, *native_options(),
-                  "--expect-rule-categories-file", str(manifest)], codes=(0, 3))
+    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top], codes=(0, 3), cwd=HERE)
+    native = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top, *native_options(decks="all,-density"),
+                  "--expect-rule-categories-file", str(manifest)], codes=(0, 3), cwd=HERE)
     if native["violation_count"] != len(native["violations"]):
         raise ValueError(f"{top}: truncated native report")
     return curated, native
@@ -115,7 +97,7 @@ def lvs_request(family, gds, reference, device_map=None):
 
 def lvs(family, gds, reference, *, device_map=None, fault=False):
     """Run one LVS compare, demand a complete match (or the swapped-geometry property fault) and return its report."""
-    report = run(["lvs", "-"], request=lvs_request(family, gds, reference, device_map), codes=(3,) if fault else (0,))
+    report = run(["lvs", "-"], request=lvs_request(family, gds, reference, device_map), codes=(3,) if fault else (0,), cwd=HERE)
     counts = report["counts"]
     if fault:
         if report["status"] != "mismatch" or report["category_error_counts"].get("device.property", 0) < 2:
@@ -153,7 +135,7 @@ def runset(family, gds, reference, pdk, dest, *, flavour="nfet_06v0_nvt"):
     request = {"layout": {"file": str(gds), "top": top}, "reference": {"netlist": str(path), "top": top},
                "engine": "klayout-runset", "deck_vars": {"top_lvl_pins": "true"},
                "deck_file": str(pdk / "libs.tech/klayout/tech/lvs/gf180mcu.lvs"), "portable_paths": True}
-    return run(["lvs", "-", "--no-progress"], request=request, codes=(0, 3))
+    return run(["lvs", "-", "--no-progress"], request=request, codes=(0, 3), cwd=HERE)
 
 
 def densities(gds):
@@ -332,7 +314,7 @@ def main():
             results[family], found = check_bank(family, HERE / bank["gds"], HERE / bank["reference"], pdk, manifest,
                                                 scratch, interface)
             envelopes.update(found)
-    version = run(["version"])
+    version = run(["version"], cwd=HERE)
     klayout = subprocess.run(["klayout", "-v"], capture_output=True, text=True).stdout.strip()
     record = {
         "toolchain": {"klt": version["version"], "klt_commit": version["git_commit"], "klayout_cli": klayout,

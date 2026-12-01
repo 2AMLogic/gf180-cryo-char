@@ -21,8 +21,8 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-sys.path.insert(0, str(HERE.parent / "rings"))
 sys.path.insert(0, str(ROOT))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 
@@ -34,12 +34,9 @@ def sibling(name, path):
 
 
 GENERATOR = sibling("bank_generate", HERE / "generate.py")
-RING_VERIFY = sibling("ring_verify", HERE.parent / "rings" / "verify.py")
 FILL_SHA256, FILL_SOURCE = GENERATOR.FILL_SHA256, GENERATOR.FILL_SOURCE
 LABEL, M2, M3, TOP = GENERATOR.LABEL, GENERATOR.M2, GENERATOR.M3, GENERATOR.TOP
-inputs, map_rows, specimens, sha = (
-    GENERATOR.inputs, GENERATOR.map_rows, GENERATOR.specimens, GENERATOR.sha)
-KLT, native_options, run = RING_VERIFY.KLT, RING_VERIFY.native_options, RING_VERIFY.run
+inputs, map_rows, specimens = GENERATOR.inputs, GENERATOR.map_rows, GENERATOR.specimens
 
 VIEWS = ("gds", "spice", "lef", "socket.json", "fill.json", "codes.json")
 CATEGORIES = 763
@@ -78,7 +75,7 @@ def terminals(spice):
 def lvs(gds, ref):
     """Match the bank against its map-derived netlist; return the matched counts."""
     pins = terminals(ref)
-    report = run(["lvs", "-"], request=request(gds, ref, pins))
+    report = run(["lvs", "-"], request=request(gds, ref, pins), cwd=HERE)
     if report["status"] != "match":
         raise ValueError(f"{gds.name}: transistor LVS did not match")
     counts = report["counts"]
@@ -188,7 +185,7 @@ def physical(pdk, categories, scratch, inherited):
     if {k: counts[k]["matched"] for k in expected} != expected:
         raise ValueError(f"{TOP}: unexpected LVS size: {counts}")
     severed = sever_receiver(gds, scratch / "severed.gds")
-    opened = run(["lvs", "-"], request=request(severed, ref, pins), codes=(3,))
+    opened = run(["lvs", "-"], request=request(severed, ref, pins), codes=(3,), cwd=HERE)
     if (opened["status"] != "mismatch"
             or opened["counts"]["nets"]["layout"] != expected["nets"] + 1):
         raise ValueError("The severed receiver escaped LVS")
@@ -197,7 +194,8 @@ def physical(pdk, categories, scratch, inherited):
             "extract", str(gds), "--deck", "gf180mcu", "--top", TOP, "--pdk", "gf180mcuD",
             "--pdk-root", str(pdk.parent), "--deck-option", "metal_top=11K",
             "--pins", ",".join(pins), "--parasitics", "-o", str(scratch / "bank.pex.spice"),
-        ]
+        ],
+        cwd=HERE
     )
     bodies = Counter((d["class"], d["nets"]["b"]) for d in ext["devices"])
     if bodies != {("nfet", "vss"): 1208, ("pfet", "vro"): 1176, ("pfet", "vprog"): 16}:
@@ -206,14 +204,15 @@ def physical(pdk, categories, scratch, inherited):
         raise ValueError("A PMOS body did not resolve to a named supply")
     native = run(
         ["drc", str(gds), "--deck", "gf180mcu", "--top", TOP, *native_options(pdk),
-         "--expect-rule-categories-file", str(categories)]
+         "--expect-rule-categories-file", str(categories)],
+        cwd=HERE
     )
     checked = set(native["coverage"]["rules_checked"])
     declared = set(categories.read_text().splitlines())
     if (native["status"] != "clean" or native["violation_count"] != 0
             or checked != declared or len(declared) != CATEGORIES):
         raise ValueError(f"{TOP}: incomplete or failing native DRC")
-    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", TOP], codes=(3,))
+    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", TOP], codes=(3,), cwd=HERE)
     if curated["rule_counts"] != inherited:
         raise ValueError(f"{TOP}: the curated deck findings differ from the inherited ones")
     layout = db.Layout()

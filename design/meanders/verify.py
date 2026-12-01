@@ -6,7 +6,6 @@
 and the bus landing window over every pin."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -19,9 +18,9 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import generate  # noqa: E402
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
-KLT = Path(sys.executable).with_name("klt")
 BANK = generate.BANK
 DENSITY_MIN_PCT = 30.0
 RUNSET = Path("libs.tech") / "klayout" / "tech" / "lvs" / "gf180mcu.lvs"
@@ -32,40 +31,6 @@ DECK_VARS = {
     "top_lvl_pins": "true",
 }
 CATEGORIES = 763
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run(
-        [KLT, *args, "--format", "json"],
-        cwd=HERE,
-        input=json.dumps(request) if request else None,
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
-    return json.loads(proc.stdout)
-
-
-def native_options(pdk):
-    return [
-        "--engine",
-        "klayout",
-        "--pdk",
-        "gf180mcuD",
-        "--pdk-root",
-        str(pdk.parent),
-        "--deck-var",
-        "variant=D",
-        "--deck-var",
-        "decks=all",
-        "--deck-var",
-        "threads=1",
-    ]
 
 
 def drc(stream, pdk, categories, scratch):
@@ -82,7 +47,8 @@ def drc(stream, pdk, categories, scratch):
             str(categories),
             "-o",
             str(scratch / f"drc-native-{stream}.json"),
-        ]
+        ],
+        cwd=HERE
     )
     curated = run(
         [
@@ -94,7 +60,8 @@ def drc(stream, pdk, categories, scratch):
             stream,
             "-o",
             str(scratch / f"drc-curated-{stream}.json"),
-        ]
+        ],
+        cwd=HERE
     )
     declared = set(categories.read_text().splitlines())
     if (
@@ -140,7 +107,7 @@ def lvs(layout, top, reference, report, pdk, match):
         "deck_vars": DECK_VARS,
         "options": {"runset_timeout_s": 1800},
     }
-    result = run(["lvs", "-", "-o", report], request=request, codes=(0, 3))
+    result = run(["lvs", "-", "-o", report], request=request, codes=(0, 3), cwd=HERE)
     counts = result["counts"]
     if match:
         # Hierarchical layout pins are named "<cell pin>|<net label>".
@@ -503,17 +470,24 @@ def spelled(path, scratch):
 
 def normalise(path, scratch):
     """The bytes of the KLT report at `path` with the two input paths the runset
-    engine records verbatim spelled stable. Every other byte is kept, and a report
-    without those leaves, such as a DRC report or the curated deck's scoped objects,
-    is returned as klt wrote it."""
-    report = json.loads(path.read_bytes())
+    engine records verbatim spelled stable. Every other byte is kept, which holds
+    only while klt writes the way json.dumps(indent=2) does: a report it wrote any
+    other way is refused, not rewritten. A report without those leaves, such as a DRC
+    report or the curated deck's scoped objects, is returned as klt wrote it."""
+    raw = path.read_bytes()
+    report = json.loads(raw)
     leaves = {
         key: spelled(report[key], scratch)
         for key in ("layout", "reference")
         if isinstance(report.get(key), str)
     }
     if not leaves:
-        return path.read_bytes()
+        return raw
+    if (json.dumps(report, indent=2) + "\n").encode() != raw:
+        raise ValueError(
+            f"{path.name}: klt wrote it in a form json.dumps(indent=2) does not reproduce, "
+            "so respelling its input paths would rewrite other bytes as well"
+        )
     return (json.dumps(report | leaves, indent=2) + "\n").encode()
 
 

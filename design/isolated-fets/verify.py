@@ -5,7 +5,6 @@
 """Replay the isolated-FET cells and record their DRC, LVS, well connections and drawn W/L."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -33,7 +32,10 @@ from generate import (  # noqa: E402
     stream_options,
 )
 
-KLT = Path(sys.executable).with_name("klt")
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.selection import landing  # noqa: E402
+
 LVS_RUNSET = "libs.tech/klayout/tech/lvs/gf180mcu.lvs"
 OPEN_PDKS = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 RUNSET_VARS = {
@@ -64,43 +66,9 @@ INHERENT = (
 BUS_PAIR = {"d": 1, "g": 2, "s": 3, "b": 4}
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def parse_box(text):
     """The box a generator record stored as its KLayout string."""
     return db.Box(*map(int, re.findall(r"-?\d+", text)))
-
-
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run(
-        [KLT, *args, "--format", "json"],
-        cwd=HERE,
-        input=json.dumps(request) if request else None,
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
-    return json.loads(proc.stdout)
-
-
-def native_options(pdk):
-    return [
-        "--engine",
-        "klayout",
-        "--pdk",
-        "gf180mcuD",
-        "--pdk-root",
-        pdk.parent,
-        "--deck-var",
-        "variant=D",
-        "--deck-var",
-        "decks=all",
-        "--deck-var",
-        "threads=1",
-    ]
 
 
 def native_drc(top, pdk, categories, path):
@@ -115,7 +83,8 @@ def native_drc(top, pdk, categories, path):
             *native_options(pdk),
             "--expect-rule-categories-file",
             categories,
-        ]
+        ],
+        cwd=HERE
     )
     checked = report["coverage"]["rules_checked"]
     if (
@@ -176,7 +145,8 @@ def check_drc(
         native_top or name, pdk, categories, native_path or f"{name}.gds"
     )
     curated = run(
-        ["drc", f"{name}.gds", "--deck", "gf180mcu", "--top", name], codes=(3,)
+        ["drc", f"{name}.gds", "--deck", "gf180mcu", "--top", name], codes=(3,),
+        cwd=HERE
     )
     if curated["rule_counts"] != {rule: fets for rule in INHERENT}:
         raise ValueError(
@@ -211,7 +181,8 @@ def control(pdk, scratch):
         path = scratch / f"{cell.name}.gds"
         layout.write(str(path), stream_options())
         report = run(
-            ["drc", str(path), "--deck", "gf180mcu", "--top", cell.name], codes=(3,)
+            ["drc", str(path), "--deck", "gf180mcu", "--top", cell.name], codes=(3,),
+            cwd=HERE
         )
         if report["rule_counts"] != {rule: 1 for rule in INHERENT}:
             raise ValueError(
@@ -231,7 +202,7 @@ def lvs(pdk, built):
         "deck_vars": RUNSET_VARS,
         "portable_paths": True,
     }
-    report = run(["lvs", "-"], request=request)
+    report = run(["lvs", "-"], request=request, cwd=HERE)
     counts = report["counts"]
     expected = {"devices": len(built), "nets": 4 * len(built), "pins": 4 * len(built)}
     if report["status"] != "match" or any(
@@ -351,8 +322,57 @@ def pins(record, placed, rails):
     return out
 
 
-def verify(pdk, scratch, fill_script, record, placed, rails, reports):
-    """Every check on the regenerated views; returns the verification record."""
+def over_pins(path, boxes, keepout):
+    """Dummy metal over each pad in `boxes` and under `keepout`, and the metal
+    density of the stream at `path`."""
+    layout = db.Layout()
+    layout.read(str(path))
+    top = layout.top_cell()
+    dummy = landing.dummy_regions(layout, top)
+    hits, shares = landing.covered(list(boxes.values()), dummy)
+    return {
+        "pins_with_dummy": hits,
+        "pin_coverage_pct": {
+            layer: {name: round(v, 2) for name, v in zip(boxes, vals)}
+            for layer, vals in shares.items()
+        },
+        "density_percent": landing.density(layout, top),
+        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
+        "window_under_dummy_um2": {layer: round((keepout & region).area() / 1e6, 3)
+                                   for layer, region in dummy.items()},
+    }
+
+
+def landing_evidence(untrimmed, pads, track, limits):
+    """The bus landing window at the bank's two declared Metal2 supply pads: each pad
+    whole inside its window once clipped to the outline, dummy over every pad on the
+    untrimmed control, none on the committed stream, the window clear of dummy, and the
+    metal density before and after the cut against the fill's bounds."""
+    boxes = {name: db.Box(*at) for name, at in pads.items()}
+    stream = HERE / f"{TOP}.gds"
+    layout = db.Layout()
+    layout.read(str(stream))
+    keepout = landing.window(list(boxes.values()), layout.top_cell().bbox(), track, layout.dbu)
+    if any((db.Region(box) - keepout).area() for box in boxes.values()):
+        raise ValueError(f"{TOP}: the outline clip drops part of a supply pad from its window")
+    before, after = (over_pins(path, boxes, keepout) for path in (untrimmed, stream))
+    removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3)
+               for layer in after["dummy_um2"]}
+    if (before["pins_with_dummy"] != len(boxes) or after["pins_with_dummy"]
+            or any(after["window_under_dummy_um2"].values())):
+        raise ValueError(f"{TOP}: the landing window is not clear at every pin: {after}")
+    low = {layer: pct for layer, pct in after["density_percent"].items() if pct < limits[layer]}
+    if low:
+        raise ValueError(f"{TOP}: the trim took a metal under its density bound: {low}")
+    return {"clearance_nm": landing.clearance(track),
+            "layers": [list(layer) for layer in landing.DUMMY_METALS], "pins": len(boxes),
+            "window_um2": round(keepout.area() * 1e-6, 3), "removed_um2": removed,
+            "untrimmed": before, "trimmed": after}
+
+
+def verify(pdk, scratch, fill_script, record, placed, rails, reports, untrimmed):
+    """Every check on the regenerated views, `untrimmed` being the `--no-trim` control's
+    bank stream; returns the verification record."""
     categories = scratch / "categories.txt"
     categories.write_text(
         subprocess.check_output(
@@ -435,6 +455,8 @@ def verify(pdk, scratch, fill_script, record, placed, rails, reports):
         ):
             raise ValueError(f"{code}: well connections {wells}")
     outline = parse_box(record["bounding_box_nm"])
+    limits = {r["name"]: r["bound"] for r in record["fill"]["layers"]}
+    evidence = landing_evidence(untrimmed, record["pads"], landing.tracks(), limits)
     return dict(
         cells={
             str(code): dict(
@@ -461,12 +483,14 @@ def verify(pdk, scratch, fill_script, record, placed, rails, reports):
             bounding_box_nm=record["bounding_box_nm"],
             area_um2=outline.width() * outline.height() / 1e6,
             pins=pins(record, placed, rails),
+            pads_nm=record["pads"],
             drc=bank,
             lvs=dict(
                 status=report["status"],
                 counts=report["counts"],
                 deck_content_hash=report["provenance"]["deck"]["content_hash"],
             ),
+            landing=evidence,
         ),
         controls=control(pdk, scratch),
     )
@@ -493,6 +517,8 @@ def main():
         fill_script = scratch / "fill_partitions.py"
         fill_script.write_bytes(pinned_fill(args.fill_script))
         record = generate(pdk, scratch / "build", scratch / "pcell", fill_script)
+        untrimmed = scratch / "untrimmed"
+        generate(pdk, untrimmed, scratch / "pcell", fill_script, trim=False)
         names = [
             *(f"isofet_{c}.gds" for c in record["cells"]),
             f"{TOP}.gds",
@@ -518,6 +544,7 @@ def main():
                 record["placed"],
                 record["rails"],
                 reports if args.record else None,
+                untrimmed / f"{TOP}.gds",
             ),
         )
     report = HERE / "verification.json"
@@ -527,7 +554,8 @@ def main():
         raise ValueError("The physical evidence differs from the recorded results")
     print(
         f"Verified {len(result['cells'])} isolated-FET cells and the bank: "
-        "native and curated DRC, transistor LVS, well connections and drawn W/L."
+        "native and curated DRC, transistor LVS, well connections, drawn W/L "
+        "and the supply pads' landing window."
     )
 
 
