@@ -2136,13 +2136,16 @@
     1844420,
     2144420
    ],
-   "min_distance_um": 2180.58,
-   "closest_shape_nm": [
-    1690000,
-    4325000,
-    1997000,
-    4412000
-   ]
+   "min_distance_um": 957.33,
+   "closest_net": "F2_455",
+   "closest_layer": "42/0",
+   "closest_edge_nm": [
+    483750,
+    3101750,
+    2090800,
+    3101750
+   ],
+   "bank_outline_min_distance_um": 2180.58
   },
   "oscillator": {
    "region_nm": [
@@ -2151,13 +2154,16 @@
     1801320,
     2603860
    ],
-   "min_distance_um": 1721.14,
-   "closest_shape_nm": [
-    1690000,
-    4325000,
-    1997000,
-    4412000
-   ]
+   "min_distance_um": 497.89,
+   "closest_net": "F2_455",
+   "closest_layer": "42/0",
+   "closest_edge_nm": [
+    483750,
+    3101750,
+    2090800,
+    3101750
+   ],
+   "bank_outline_min_distance_um": 1721.14
   }
  },
  "name_joined": {

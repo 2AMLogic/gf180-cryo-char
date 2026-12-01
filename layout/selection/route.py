@@ -416,39 +416,62 @@ def mim_routes(floor, info, abstract, pen):
     return routes
 
 
-def lengths(pen):
-    """Drawn length per net and layer, in micrometres, for the resistance record."""
-    out = {}
-    for net, layers in sorted(pen.nets.items()):
-        out[net] = {f"{k[0]}/{k[1]}": round(sum(p.perimeter() for p in v.merged().each()) * 0.0 / 2, 3) for k, v in layers.items()}
-    return out
-
-
 def box_distance(a, b):
     """Euclidean distance between two boxes, 0 when they overlap."""
     dx, dy = max(a.left - b.right, b.left - a.right, 0), max(a.bottom - b.top, b.bottom - a.top, 0)
     return int(round((dx * dx + dy * dy) ** 0.5))
 
 
-def clearance(pen, floor, info):
-    """Minimum distance from the sense-bus metal (the four global sense nets as
-    drawn, plus the outlines of the banks that carry bank-local sense tracks) to
-    the decoder and the oscillator regions."""
-    sense = db.Region()
-    for net, layers in pen.nets.items():
-        if net in ("S1", "S2", "S3", "S4"):
-            for layer, region in layers.items():
-                if layer in (METAL2, METAL3):
-                    sense += region
-    for n, at in sorted(floor["banks"].items()):
-        w, h = info[n]["outline"][2], info[n]["outline"][3]
-        sense += db.Region(db.Box(at["x"], at["y"], at["x"] + w, at["y"] + h))
+def sense_metal(layout, top, floor, info, routes):
+    """The drawn metal of every sense-carrying net, read back from the stream:
+    the global sense nets S1-S4 traced from their trunk tracks through every
+    layer (trunk, stubs, Metal4 risers, bank pin pads), and each MIM DUT net
+    traced from both pin rectangles of its specimen, which carry the Kelvin
+    sense contact. Returns [(net, layer, box)] over the merged polygons'
+    edges of the merged polygons, as [(net, layer, edge_box)]."""
+    regs = regions(layout, top)
+    tracks = bus_interface.load()["tracks"]["order"]
+    seeds = []
+    for k, bus in enumerate(tracks):
+        if bus in ("S1", "S2", "S3", "S4"):
+            yc = TRUNK_Y0 + k * TRUNK_PITCH
+            seeds.append((bus, METAL3, (TRUNK_X0 + 1000, yc - 500, TRUNK_X0 + 2000, yc + 500)))
+    abstract = json.loads(MIM_ABSTRACT.read_text())
+    for net, r in sorted(routes.items()):
+        m = abstract["macros"][r["mim"]]
+        mx, my = MIM_X[r["code"]], floor["mim_y_nm"][r["code"]]
+        for pin in r["pins"]:
+            p = m["pins"][pin]
+            x0, y0, x1, y1 = p["rect_nm"]
+            seeds.append((net, {"Metal3": METAL3, "Metal5": METAL5}[p["layer"]], (mx + x0 + 1, my + y0 + 1, mx + x1 - 1, my + y1 - 1)))
+    out = []
+    for net, layer, seed in seeds:
+        reached = trace(regs, layer, seed)
+        for lay, region in reached.items():
+            if lay in (METAL2, METAL3, METAL4, METAL5):
+                for p in region.merged().each():
+                    for e in p.each_edge():  # every edge is axis-parallel: its bounding box is the edge
+                        out.append((net, lay, e.bbox()))
+    return out
+
+
+def clearance(layout, top, floor, info, routes):
+    """Minimum distance from the drawn sense metal, read from the stream, to the
+    decoder and the oscillator regions (`min_distance_um`, with the net, layer and
+    edge of the nearest shape, which lies on drawn metal of the stream), and, as a separate
+    conservative bound, from the outlines of the banks that carry bank-local sense
+    tracks (`bank_outline_min_distance_um`)."""
+    metal = sense_metal(layout, top, floor, info, routes)
+    outlines = [db.Box(at["x"], at["y"], at["x"] + at["w"], at["y"] + at["h"]) for n, at in sorted(floor["banks"].items())]
     out = {}
     for name, box in (("decoder", DECODER), ("oscillator", OSCILLATOR)):
-        best = min(((box_distance(p.bbox(), db.Box(*box)), p.bbox()) for p in sense.each()), key=lambda t: t[0])
-        b = best[1]
-        out[name] = {"region_nm": list(box), "min_distance_um": round(best[0] * 0.001, 3),
-                     "closest_shape_nm": [b.left, b.bottom, b.right, b.top]}
+        region = db.Box(*box)
+        d, net, layer, b = min(((box_distance(b, region), net, layer, b) for net, layer, b in metal), key=lambda t: (t[0], t[1], t[2], t[3].left, t[3].bottom))
+        bank = min(box_distance(o, region) for o in outlines)
+        out[name] = {"region_nm": list(box), "min_distance_um": round(d * 0.001, 3),
+                     "closest_net": net, "closest_layer": f"{layer[0]}/{layer[1]}",
+                     "closest_edge_nm": [b.left, b.bottom, b.right, b.top],
+                     "bank_outline_min_distance_um": round(bank * 0.001, 3)}
     return out
 
 
@@ -855,7 +878,7 @@ def main():
                                  "controls at their worst condition; a whole-tree simulation with mismatch Monte Carlo "
                                  "is the remaining step", **population(model, interface)},
             "controls": controls(sibling, floor, info, pdk_root, scratch, interface, bank_models),
-            "clearance": clearance(pen, floor, info),
+            "clearance": clearance(layout, top, floor, info, routes),
             "name_joined": {"nets": ["vdd", "vss", "men<m>", "men_b<m>"], "ben": "per bank (ben00..ben62), not shared",
                             "reason": "the supplies and the decoder controls are not routed here: the supply grid is #91's "
                                       "integration and the complements come from the decoder (#119, #124)"},

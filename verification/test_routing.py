@@ -35,11 +35,6 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def box_distance(a, b):
-    dx, dy = max(a[0] - b[2], b[0] - a[2], 0), max(a[1] - b[3], b[1] - a[3], 0)
-    return (dx * dx + dy * dy) ** 0.5
-
-
 def banks_with_pin(bus):
     return sorted(name for name, bank in BANKS.items() if any(pin == bus for pin, _, _ in bank["pins_nm"]))
 
@@ -146,23 +141,6 @@ class RecordTest(unittest.TestCase):
         for code in ("452", "453"):
             self.assertEqual(mim[code]["y_nm"] + mim[code]["size_nm"][1], FLOOR["rows"][2]["y_nm"] - 40000)
         self.assertGreater(mim["452"]["y_nm"], mim["454"]["y_nm"] + mim["454"]["size_nm"][1])
-
-    def test_the_sense_buses_keep_their_measured_clearance(self):
-        """The lowest sense metal is a bottom-row bank's own sense track, so the
-        measured minimum is the nearest bottom-row outline to each region; the
-        trunk, stubs and landings all sit north of the rows."""
-        bottom = [at for at in PLACED.values() if at["row"] == 2]
-        for name, region in FLOOR["regions_nm"].items():
-            entry = RECORD["clearance"][name]
-            self.assertEqual(entry["region_nm"], region)
-            distances = sorted({round(box_distance([at["x"], at["y"], at["x"] + at["w"], at["y"] + at["h"]], region) / 1000, 3)
-                                for at in bottom})
-            self.assertEqual(entry["min_distance_um"], distances[0], name)
-            closest = [at for at in bottom if round(box_distance([at["x"], at["y"], at["x"] + at["w"], at["y"] + at["h"]], region) / 1000, 3)
-                       == entry["min_distance_um"]]
-            self.assertIn(tuple(entry["closest_shape_nm"]), {(at["x"], at["y"], at["x"] + at["w"], at["y"] + at["h"]) for at in closest}, name)
-            self.assertGreater(entry["min_distance_um"], 1000)
-            self.assertLess(region[3], FLOOR["rows"][2]["y_nm"])
 
     def test_the_drc_record_holds_the_whole_top_density_rules_alone_and_saw_its_control(self):
         native, curated = RECORD["drc"]["native"], RECORD["drc"]["curated"]
@@ -298,6 +276,43 @@ class StreamTest(unittest.TestCase):
         for yc in ys:
             self.assertFalse(reached[route.METAL3].interacting(db.Region(db.Box(2300000, yc - 500, 2301000, yc + 500))).is_empty(), yc)
         self.assertEqual(guard, 5)
+
+    def test_the_sense_metal_keeps_its_measured_clearance_in_the_stream(self):
+        """Recomputed from routing.gds: every sense-carrying net traced through the
+        stack from its own seed, the minimum over all of its edges, and the recorded
+        nearest edge is a drawn edge of that net on that layer."""
+        regs = route.regions(self.layout, self.top)
+        order = INTERFACE["tracks"]["order"]
+        seeds = [(bus, route.METAL3, (route.TRUNK_X0 + 1000, route.TRUNK_Y0 + k * route.TRUNK_PITCH - 500,
+                                      route.TRUNK_X0 + 2000, route.TRUNK_Y0 + k * route.TRUNK_PITCH + 500))
+                 for k, bus in enumerate(order) if bus in ("S1", "S2", "S3", "S4")]
+        for net, entry in RECORD["routing"]["mim"].items():
+            macro = json.loads((SELECTION / "mim-abstract.json").read_text())["macros"][entry["mim"]]
+            for pin in entry["pins"]:
+                p = macro["pins"][pin]
+                x0, y0, x1, y1 = p["rect_nm"]
+                mx, my = route.MIM_X[entry["code"]], FLOOR["mim"][entry["code"]]["y_nm"]
+                seeds.append((net, {"Metal3": route.METAL3, "Metal5": route.METAL5}[p["layer"]],
+                              (mx + x0 + 1, my + y0 + 1, mx + x1 - 1, my + y1 - 1)))
+        self.assertEqual({s[0] for s in seeds}, MIM_NETS | {"S1", "S2", "S3", "S4"})
+        edges = []
+        for net, layer, seed in seeds:
+            for lay, region in route.trace(regs, layer, seed).items():
+                if lay in (route.METAL2, route.METAL3, route.METAL4, route.METAL5):
+                    edges += [(net, lay, e) for p in region.merged().each() for e in p.each_edge()]
+        self.assertGreater(len(edges), 100)
+        for name, region in FLOOR["regions_nm"].items():
+            entry = RECORD["clearance"][name]
+            self.assertEqual(entry["region_nm"], region)
+            box = [region[0], region[1], region[2], region[3]]
+            nearest = min(round(route.box_distance(e.bbox(), db.Box(*box)) * 0.001, 3) for _, _, e in edges)
+            self.assertEqual(entry["min_distance_um"], nearest, name)
+            e = db.Box(*entry["closest_edge_nm"])
+            self.assertEqual(round(route.box_distance(e, db.Box(*box)) * 0.001, 3), entry["min_distance_um"], name)
+            hits = [(n, l) for n, l, g in edges if g.bbox() == e]
+            self.assertIn((entry["closest_net"], tuple(int(v) for v in entry["closest_layer"].split("/"))), hits, name)
+            self.assertLess(entry["min_distance_um"], entry["bank_outline_min_distance_um"], name)
+            self.assertLess(region[3], FLOOR["rows"][2]["y_nm"])
 
     def test_the_mim_pin_rectangles_are_on_the_net_of_their_bank_pin(self):
         abstract = json.loads((SELECTION / "mim-abstract.json").read_text())
