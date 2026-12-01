@@ -22,6 +22,9 @@
 #                                the pinned extractor
 #   time_readout.py              timing.report.json, timing-stress.report.json
 #   verify.py                    the five-macro floorplan evidence
+#   reproduce.py --reroute       a second, independent route compared with the
+#                                bytes --record just wrote: the replay CI
+#                                cannot run, since it needs the image's OpenROAD
 #
 # Two PDKs are read. The route pin (open_pdks at reroute.route_pdk_open_pdks_commit,
 # which Ciel delivers in the dev shell) serves everything under flow/readout;
@@ -97,7 +100,7 @@ set +e
 KLT="$klt_route" "$klt_route_py" flow/reproduce.py --record >>"$WS_OUT/console.log" 2>&1
 rc_route=$?
 set -e
-rc_drc_curated=-1 rc_drc_klayout=-1 rc_lvs=-1 rc_erc=-1 rc_extract=-1 rc_sta=-1 rc_controller=-1
+rc_drc_curated=-1 rc_drc_klayout=-1 rc_lvs=-1 rc_erc=-1 rc_extract=-1 rc_sta=-1 rc_controller=-1 rc_replay=-1
 macro=flow/readout/cryo_char_ctrl
 
 if [ "$rc_route" -eq 0 ]; then
@@ -152,6 +155,12 @@ if [ "$rc_route" -eq 0 ]; then
 	OPENROAD="$(command -v openroad)" "$klt_py" flow/controller-integration/verify.py --route-pdk "$route_pdk/gf180mcuD" --shuttle-pdk "$shuttle_pdk/gf180mcuD" --mim-lef layout/reroute/in/mim_kelvin.lef --output flow/controller-integration/evidence.json >>"$WS_OUT/console.log" 2>&1
 	rc_controller=$?
 	set -e
+
+	ws_phase "replay: reproduce.py --reroute against the bytes just recorded"
+	set +e
+	KLT="$klt_route" "$klt_route_py" flow/reproduce.py --reroute >>"$WS_OUT/console.log" 2>&1
+	rc_replay=$?
+	set -e
 else
 	ws_log "the route did not complete (exit $rc_route); no macro to verify"
 fi
@@ -164,6 +173,6 @@ done
 [ -f flow/controller-integration/evidence.json ] && cp flow/controller-integration/evidence.json "$WS_OUT/artifacts/flow/controller-integration/"
 true
 
-ws_phase "summary: route $rc_route, drc $rc_drc_curated/$rc_drc_klayout, lvs $rc_lvs, erc $rc_erc, extract $rc_extract, sta $rc_sta, controller $rc_controller"
-python3 "$LAYOUT_JOBS_HELPER" reroute "$WS_OUT" "$rc_route" "$rc_drc_curated" "$rc_drc_klayout" "$rc_lvs" "$rc_erc" "$rc_extract" "$rc_sta" "$rc_controller"
+ws_phase "summary: route $rc_route, drc $rc_drc_curated/$rc_drc_klayout, lvs $rc_lvs, erc $rc_erc, extract $rc_extract, sta $rc_sta, controller $rc_controller, replay $rc_replay"
+python3 "$LAYOUT_JOBS_HELPER" reroute "$WS_OUT" "$rc_route" "$rc_drc_curated" "$rc_drc_klayout" "$rc_lvs" "$rc_erc" "$rc_extract" "$rc_sta" "$rc_controller" "$rc_replay"
 exit "$rc_route"

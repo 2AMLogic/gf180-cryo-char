@@ -222,7 +222,10 @@ layout/reroute/run.sh record layout/_work/runs/GROUP/s00
   released klt beside them, then runs `flow/reproduce.py --record`, the
   abstract LEF, both DRC decks, LVS with its two fault controls, ERC with its
   open-contact control, extraction, both timing cases and
-  `controller-integration/verify.py`. OpenROAD is the image's own
+  `controller-integration/verify.py`, and finally `flow/reproduce.py
+  --reroute`: a second, independent route compared with the bytes `--record`
+  just wrote, which is the replay the acceptance names and CI cannot run.
+  OpenROAD is the image's own
   `/usr/local/bin/openroad`, never the dev shell's: the route's toolchain of
   record is the heavy image, so `reroute.openroad_version` is read from the
   image's record and the 2026-11-26 route's worker Docker pin is history.

@@ -399,7 +399,8 @@ def reroute_verdicts(out: Path, rc: dict[str, int]) -> dict:
         if p.is_file()
     ]
     return {
-        "pass": all((route_ok, curated_ok, native_ok, lvs_ok, erc_ok, extract_ok, sta_ok, integration_ok)),
+        "replay_ok": rc["replay"] == 0,
+        "pass": all((route_ok, curated_ok, native_ok, lvs_ok, erc_ok, extract_ok, sta_ok, integration_ok, rc["replay"] == 0)),
         "route": route,
         "drc": {
             "curated": {"status": curated.get("status"), "violation_count": curated.get("violation_count"),
@@ -436,7 +437,7 @@ def reroute_verdicts(out: Path, rc: dict[str, int]) -> dict:
 
 def cmd_reroute(argv: list[str]) -> None:
     out_arg, *codes = argv
-    names = ("route", "drc_curated", "drc_klayout", "lvs", "erc", "extract", "sta", "controller")
+    names = ("route", "drc_curated", "drc_klayout", "lvs", "erc", "extract", "sta", "controller", "replay")
     rc = dict(zip(names, map(int, codes)))
     out = Path(out_arg)
     verdicts = reroute_verdicts(out, rc)
@@ -465,7 +466,7 @@ def main(argv: list[str]) -> int:
         cmd_precheck(rest)
     elif action == "diecheck" and len(rest) == 9:
         cmd_diecheck(rest)
-    elif action == "reroute" and len(rest) == 9:
+    elif action == "reroute" and len(rest) == 10:
         cmd_reroute(rest)
     else:
         raise SystemExit(
