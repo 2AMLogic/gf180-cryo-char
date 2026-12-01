@@ -1,0 +1,49 @@
+"""The one klt invocation, native-deck option list and evidence hash that every
+``design/<name>/verify.py`` replays through (issue #137).
+
+``klt`` is the pinned ``klayout-tools`` CLI, resolved beside the running interpreter so a
+PEP 723 ``uv run --script`` finds the one its header pinned.
+"""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from layout.records import sha256_file
+
+KLT = Path(sys.executable).with_name("klt")
+sha = sha256_file
+
+
+def native_options(pdk=None, decks="all"):
+    """The foundry GF180D deck options. Without ``pdk`` klt resolves the PDK from the
+    environment, so its reports name the deck as ``$PDK_ROOT`` rather than a host path."""
+    options = ["--engine", "klayout", "--pdk", "gf180mcuD"]
+    if pdk is not None:
+        options += ["--pdk-root", str(pdk.parent)]
+    return options + [
+        "--deck-var", "variant=D", "--deck-var", f"decks={decks}", "--deck-var", "threads=1",
+    ]
+
+
+def run(args, *, request=None, codes=(0,), cwd=None, env=None):
+    """``klt <args> --format json`` with ``request`` on stdin, in ``cwd`` under ``env`` (both
+    inherited from this process when unset). ``codes`` are the exit codes that carry a report;
+    any other exit code, or stdout that is not JSON, raises ``RuntimeError``."""
+    proc = subprocess.run(
+        [KLT, *args, "--format", "json"],
+        cwd=cwd,
+        env=env,
+        input=json.dumps(request) if request else None,
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode not in codes:
+        raise RuntimeError(f"{args}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
+    try:
+        return json.loads(proc.stdout)
+    except json.JSONDecodeError as error:
+        raise RuntimeError(
+            f"{args}: exit {proc.returncode} printed no JSON report: {proc.stderr[-600:]}"
+        ) from error

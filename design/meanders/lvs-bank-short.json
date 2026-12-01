@@ -1,0 +1,2454 @@
+{
+  "schema_version": 3,
+  "engine": "klayout-runset",
+  "layout": "bank-short.gds",
+  "reference": "design/meanders/meander_via_bank.spice",
+  "top": "meander_via_bank",
+  "reference_top": "meander_via_bank",
+  "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+  "deck_vars": {
+    "metal_level": "5LM",
+    "metal_top": "11K",
+    "run_mode": "flat",
+    "top_lvl_pins": "true"
+  },
+  "options": {
+    "runset_timeout_s": 1800
+  },
+  "hints_applied": null,
+  "status": "mismatch",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "no subcircuit instance in the runset's extracted netlist declares a power/ground-named pin -- the extraction carries no instance-level power connectivity to check",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": null,
+  "device_parameter_coverage": null,
+  "coverage": {
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "RM1",
+      "RM2",
+      "RM3",
+      "RM4",
+      "rm1",
+      "rm2",
+      "rm3",
+      "rm4"
+    ],
+    "skipped": [
+      {
+        "id": "TM11K",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_mim_2f0fF",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_03v3_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_nmos_06v0_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_03v3_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "cap_pmos_06v0_b",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_dw2ps_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_dw2ps_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nd2ps_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nd2ps_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nw2ps_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_nw2ps_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pd2nw_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pd2nw_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pw2dw_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diode_pw2dw_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "efuse",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_03v3_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_05v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_05v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_06v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_06v0_nvt",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nfet_10v0_asym",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nplus_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nplus_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x02p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x04p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x08p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_00p54x16p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_05p00x05p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn_10p00x10p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npolyf_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npolyf_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nwell",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_03v3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_03v3_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_05v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_05v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_06v0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_06v0_dss",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pfet_10v0_asym",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_05p00x00p42",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_05p00x05p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_10p00x00p42",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnp_10p00x10p00",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pplus_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pplus_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_s",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_u",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_u_1k",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ppolyf_u_1k_6p0",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pwell",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "sc_diode",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "tm11k",
+        "reason": "declared_not_recognized"
+      }
+    ],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "declared_device_classes": {
+      "layout": [
+        "cap_mim_2f0fF",
+        "cap_nmos_03v3",
+        "cap_nmos_03v3_b",
+        "cap_nmos_06v0",
+        "cap_nmos_06v0_b",
+        "cap_pmos_03v3",
+        "cap_pmos_03v3_b",
+        "cap_pmos_06v0",
+        "cap_pmos_06v0_b",
+        "diode_dw2ps_03v3",
+        "diode_dw2ps_06v0",
+        "diode_nd2ps_03v3",
+        "diode_nd2ps_06v0",
+        "diode_nw2ps_03v3",
+        "diode_nw2ps_06v0",
+        "diode_pd2nw_03v3",
+        "diode_pd2nw_06v0",
+        "diode_pw2dw_03v3",
+        "diode_pw2dw_06v0",
+        "efuse",
+        "nfet_03v3",
+        "nfet_03v3_dss",
+        "nfet_05v0",
+        "nfet_05v0_dss",
+        "nfet_06v0",
+        "nfet_06v0_dss",
+        "nfet_06v0_nvt",
+        "nfet_10v0_asym",
+        "nplus_s",
+        "nplus_u",
+        "npn_00p54x02p00",
+        "npn_00p54x04p00",
+        "npn_00p54x08p00",
+        "npn_00p54x16p00",
+        "npn_05p00x05p00",
+        "npn_10p00x10p00",
+        "npolyf_s",
+        "npolyf_u",
+        "nwell",
+        "pfet_03v3",
+        "pfet_03v3_dss",
+        "pfet_05v0",
+        "pfet_05v0_dss",
+        "pfet_06v0",
+        "pfet_06v0_dss",
+        "pfet_10v0_asym",
+        "pnp_05p00x00p42",
+        "pnp_05p00x05p00",
+        "pnp_10p00x00p42",
+        "pnp_10p00x10p00",
+        "pplus_s",
+        "pplus_u",
+        "ppolyf_s",
+        "ppolyf_u",
+        "ppolyf_u_1k",
+        "ppolyf_u_1k_6p0",
+        "pwell",
+        "rm1",
+        "rm2",
+        "rm3",
+        "rm4",
+        "sc_diode",
+        "tm11k"
+      ],
+      "reference": [
+        "RM1",
+        "RM2",
+        "RM3",
+        "RM4",
+        "TM11K"
+      ]
+    },
+    "recognized_device_classes": {
+      "layout": [
+        "rm1",
+        "rm2",
+        "rm3",
+        "rm4"
+      ],
+      "reference": [
+        "RM1",
+        "RM2",
+        "RM3",
+        "RM4"
+      ]
+    },
+    "declared_not_recognized": [
+      "TM11K",
+      "cap_mim_2f0fF",
+      "cap_nmos_03v3",
+      "cap_nmos_03v3_b",
+      "cap_nmos_06v0",
+      "cap_nmos_06v0_b",
+      "cap_pmos_03v3",
+      "cap_pmos_03v3_b",
+      "cap_pmos_06v0",
+      "cap_pmos_06v0_b",
+      "diode_dw2ps_03v3",
+      "diode_dw2ps_06v0",
+      "diode_nd2ps_03v3",
+      "diode_nd2ps_06v0",
+      "diode_nw2ps_03v3",
+      "diode_nw2ps_06v0",
+      "diode_pd2nw_03v3",
+      "diode_pd2nw_06v0",
+      "diode_pw2dw_03v3",
+      "diode_pw2dw_06v0",
+      "efuse",
+      "nfet_03v3",
+      "nfet_03v3_dss",
+      "nfet_05v0",
+      "nfet_05v0_dss",
+      "nfet_06v0",
+      "nfet_06v0_dss",
+      "nfet_06v0_nvt",
+      "nfet_10v0_asym",
+      "nplus_s",
+      "nplus_u",
+      "npn_00p54x02p00",
+      "npn_00p54x04p00",
+      "npn_00p54x08p00",
+      "npn_00p54x16p00",
+      "npn_05p00x05p00",
+      "npn_10p00x10p00",
+      "npolyf_s",
+      "npolyf_u",
+      "nwell",
+      "pfet_03v3",
+      "pfet_03v3_dss",
+      "pfet_05v0",
+      "pfet_05v0_dss",
+      "pfet_06v0",
+      "pfet_06v0_dss",
+      "pfet_10v0_asym",
+      "pnp_05p00x00p42",
+      "pnp_05p00x05p00",
+      "pnp_10p00x00p42",
+      "pnp_10p00x10p00",
+      "pplus_s",
+      "pplus_u",
+      "ppolyf_s",
+      "ppolyf_u",
+      "ppolyf_u_1k",
+      "ppolyf_u_1k_6p0",
+      "pwell",
+      "sc_diode",
+      "tm11k"
+    ]
+  },
+  "device_census": {
+    "layout": {
+      "rm1": 46,
+      "rm2": 111,
+      "rm3": 93,
+      "rm4": 47
+    },
+    "reference": {
+      "RM2": 111,
+      "RM3": 93,
+      "RM4": 47,
+      "RM1": 46
+    }
+  },
+  "mismatch_count": 17,
+  "error_count": 17,
+  "category_counts": {
+    "device.property": 3,
+    "net.unmatched": 7,
+    "pin.unmatched": 7
+  },
+  "category_error_counts": {
+    "device.property": 3,
+    "net.unmatched": 7,
+    "pin.unmatched": 7
+  },
+  "counts": {
+    "nets": {
+      "layout": 305,
+      "reference": 306,
+      "matched": 302
+    },
+    "devices": {
+      "layout": 297,
+      "reference": 297,
+      "matched": 294
+    },
+    "pins": {
+      "layout": 35,
+      "reference": 36,
+      "matched": 32
+    }
+  },
+  "device_classes": [
+    "cap_mim_2f0fF",
+    "cap_nmos_03v3",
+    "cap_nmos_03v3_b",
+    "cap_nmos_06v0",
+    "cap_nmos_06v0_b",
+    "cap_pmos_03v3",
+    "cap_pmos_03v3_b",
+    "cap_pmos_06v0",
+    "cap_pmos_06v0_b",
+    "diode_dw2ps_03v3",
+    "diode_dw2ps_06v0",
+    "diode_nd2ps_03v3",
+    "diode_nd2ps_06v0",
+    "diode_nw2ps_03v3",
+    "diode_nw2ps_06v0",
+    "diode_pd2nw_03v3",
+    "diode_pd2nw_06v0",
+    "diode_pw2dw_03v3",
+    "diode_pw2dw_06v0",
+    "efuse",
+    "nfet_03v3",
+    "nfet_03v3_dss",
+    "nfet_05v0",
+    "nfet_05v0_dss",
+    "nfet_06v0",
+    "nfet_06v0_dss",
+    "nfet_06v0_nvt",
+    "nfet_10v0_asym",
+    "nplus_s",
+    "nplus_u",
+    "npn_00p54x02p00",
+    "npn_00p54x04p00",
+    "npn_00p54x08p00",
+    "npn_00p54x16p00",
+    "npn_05p00x05p00",
+    "npn_10p00x10p00",
+    "npolyf_s",
+    "npolyf_u",
+    "nwell",
+    "pfet_03v3",
+    "pfet_03v3_dss",
+    "pfet_05v0",
+    "pfet_05v0_dss",
+    "pfet_06v0",
+    "pfet_06v0_dss",
+    "pfet_10v0_asym",
+    "pnp_05p00x00p42",
+    "pnp_05p00x05p00",
+    "pnp_10p00x00p42",
+    "pnp_10p00x10p00",
+    "pplus_s",
+    "pplus_u",
+    "ppolyf_s",
+    "ppolyf_u",
+    "ppolyf_u_1k",
+    "ppolyf_u_1k_6p0",
+    "pwell",
+    "rm1",
+    "rm2",
+    "rm3",
+    "rm4",
+    "sc_diode",
+    "tm11k"
+  ],
+  "environment": {
+    "engine": "klayout-runset",
+    "engine_version": "0.30.12",
+    "klayout_binary": "/usr/bin/klayout",
+    "netgen_binary": null,
+    "layout_sha256": "f6106fbce8e873be929be45f237cc0e7cf8171f8f64c24dd23817dead804e465",
+    "reference_sha256": "6ee6651566406f08b8bc1986bd5d16e9f9cc6c8d786e5467184cee1f6704a658",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.9.2",
+    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "gf180mcu.lvs",
+      "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+      "released": null
+    },
+    "input": {
+      "content_hash": "sha256:f6106fbce8e873be929be45f237cc0e7cf8171f8f64c24dd23817dead804e465",
+      "role": "layout"
+    },
+    "runset": {
+      "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+      "deck_vars": {
+        "metal_level": "5LM",
+        "metal_top": "11K",
+        "run_mode": "flat",
+        "top_lvl_pins": "true"
+      },
+      "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+      "klayout_application_version": "0.30.12",
+      "exit_status": 0,
+      "engine_error_lines": []
+    }
+  },
+  "mismatches": [
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '52' / '471.LEAD1' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "52",
+        "reference": "471.LEAD1",
+        "class": "rm2"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 2.0,
+          "W": 0.28
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '54' / '471.LEAD2' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "54",
+        "reference": "471.LEAD2",
+        "class": "rm2"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 2.0,
+          "W": 0.28
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "devices '53' / '471.BODY' were paired but do not compare equal",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "53",
+        "reference": "471.BODY",
+        "class": "rm2"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 2859.6000000000004,
+          "W": 0.28
+        },
+        "reference_parameters": {
+          "R": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'F1_471' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "F1_471"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'F2_471' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "F2_471"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'S1_471' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "S1_471"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'S2_471' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "S2_471"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net 'F1,F1_471' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "F1,F1_471",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net 'F2,F2_471,S2,S2_471' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "F2,F2_471,S2,S2_471",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "layout net 'S1,S1_471' has no counterpart",
+      "side": "layout",
+      "net": {
+        "layout": "S1,S1_471",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "error",
+      "description": "pin 'F1_471' of circuit 'meander_via_bank' is not matched",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "F1_471"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "error",
+      "description": "pin 'F2_471' of circuit 'meander_via_bank' is not matched",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "F2_471"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "error",
+      "description": "pin 'S1_471' of circuit 'meander_via_bank' is not matched",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "S1_471"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "error",
+      "description": "pin 'S2_471' of circuit 'meander_via_bank' is not matched",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "S2_471"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "error",
+      "description": "pin 'F1,F1_471' of circuit 'meander_via_bank' is not matched",
+      "side": "layout",
+      "net": {
+        "layout": "F1,F1_471",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "error",
+      "description": "pin 'F2,F2_471,S2,S2_471' of circuit 'meander_via_bank' is not matched",
+      "side": "layout",
+      "net": {
+        "layout": "F2,F2_471,S2,S2_471",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "error",
+      "description": "pin 'S1,S1_471' of circuit 'meander_via_bank' is not matched",
+      "side": "layout",
+      "net": {
+        "layout": "S1,S1_471",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "meander_via_bank",
+        "reference": "MEANDER_VIA_BANK"
+      },
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "\\$156",
+      "reference": "478_V0",
+      "pin": false
+    },
+    {
+      "layout": "\\$145",
+      "reference": "478_V1",
+      "pin": false
+    },
+    {
+      "layout": "\\$822",
+      "reference": "478_V10",
+      "pin": false
+    },
+    {
+      "layout": "\\$807",
+      "reference": "478_V11",
+      "pin": false
+    },
+    {
+      "layout": "\\$825",
+      "reference": "478_V12",
+      "pin": false
+    },
+    {
+      "layout": "\\$802",
+      "reference": "478_V13",
+      "pin": false
+    },
+    {
+      "layout": "\\$823",
+      "reference": "478_V14",
+      "pin": false
+    },
+    {
+      "layout": "\\$806",
+      "reference": "478_V15",
+      "pin": false
+    },
+    {
+      "layout": "\\$821",
+      "reference": "478_V16",
+      "pin": false
+    },
+    {
+      "layout": "\\$803",
+      "reference": "478_V17",
+      "pin": false
+    },
+    {
+      "layout": "\\$819",
+      "reference": "478_V18",
+      "pin": false
+    },
+    {
+      "layout": "\\$805",
+      "reference": "478_V19",
+      "pin": false
+    },
+    {
+      "layout": "\\$155",
+      "reference": "478_V2",
+      "pin": false
+    },
+    {
+      "layout": "\\$820",
+      "reference": "478_V20",
+      "pin": false
+    },
+    {
+      "layout": "\\$804",
+      "reference": "478_V21",
+      "pin": false
+    },
+    {
+      "layout": "\\$818",
+      "reference": "478_V22",
+      "pin": false
+    },
+    {
+      "layout": "\\$810",
+      "reference": "478_V23",
+      "pin": false
+    },
+    {
+      "layout": "\\$826",
+      "reference": "478_V24",
+      "pin": false
+    },
+    {
+      "layout": "\\$811",
+      "reference": "478_V25",
+      "pin": false
+    },
+    {
+      "layout": "\\$824",
+      "reference": "478_V26",
+      "pin": false
+    },
+    {
+      "layout": "\\$1408",
+      "reference": "478_V27",
+      "pin": false
+    },
+    {
+      "layout": "\\$1421",
+      "reference": "478_V28",
+      "pin": false
+    },
+    {
+      "layout": "\\$1409",
+      "reference": "478_V29",
+      "pin": false
+    },
+    {
+      "layout": "\\$147",
+      "reference": "478_V3",
+      "pin": false
+    },
+    {
+      "layout": "\\$1424",
+      "reference": "478_V30",
+      "pin": false
+    },
+    {
+      "layout": "\\$1406",
+      "reference": "478_V31",
+      "pin": false
+    },
+    {
+      "layout": "\\$1417",
+      "reference": "478_V32",
+      "pin": false
+    },
+    {
+      "layout": "\\$1403",
+      "reference": "478_V33",
+      "pin": false
+    },
+    {
+      "layout": "\\$1415",
+      "reference": "478_V34",
+      "pin": false
+    },
+    {
+      "layout": "\\$1401",
+      "reference": "478_V35",
+      "pin": false
+    },
+    {
+      "layout": "\\$1418",
+      "reference": "478_V36",
+      "pin": false
+    },
+    {
+      "layout": "\\$1405",
+      "reference": "478_V37",
+      "pin": false
+    },
+    {
+      "layout": "\\$1419",
+      "reference": "478_V38",
+      "pin": false
+    },
+    {
+      "layout": "\\$1400",
+      "reference": "478_V39",
+      "pin": false
+    },
+    {
+      "layout": "\\$154",
+      "reference": "478_V4",
+      "pin": false
+    },
+    {
+      "layout": "\\$1420",
+      "reference": "478_V40",
+      "pin": false
+    },
+    {
+      "layout": "\\$1404",
+      "reference": "478_V41",
+      "pin": false
+    },
+    {
+      "layout": "\\$1422",
+      "reference": "478_V42",
+      "pin": false
+    },
+    {
+      "layout": "\\$1399",
+      "reference": "478_V43",
+      "pin": false
+    },
+    {
+      "layout": "\\$1416",
+      "reference": "478_V44",
+      "pin": false
+    },
+    {
+      "layout": "\\$1402",
+      "reference": "478_V45",
+      "pin": false
+    },
+    {
+      "layout": "\\$1423",
+      "reference": "478_V46",
+      "pin": false
+    },
+    {
+      "layout": "\\$1407",
+      "reference": "478_V47",
+      "pin": false
+    },
+    {
+      "layout": "\\$1999",
+      "reference": "478_V48",
+      "pin": false
+    },
+    {
+      "layout": "\\$1989",
+      "reference": "478_V49",
+      "pin": false
+    },
+    {
+      "layout": "\\$146",
+      "reference": "478_V5",
+      "pin": false
+    },
+    {
+      "layout": "\\$2001",
+      "reference": "478_V50",
+      "pin": false
+    },
+    {
+      "layout": "\\$1988",
+      "reference": "478_V51",
+      "pin": false
+    },
+    {
+      "layout": "\\$2000",
+      "reference": "478_V52",
+      "pin": false
+    },
+    {
+      "layout": "\\$1987",
+      "reference": "478_V53",
+      "pin": false
+    },
+    {
+      "layout": "\\$2007",
+      "reference": "478_V54",
+      "pin": false
+    },
+    {
+      "layout": "\\$1986",
+      "reference": "478_V55",
+      "pin": false
+    },
+    {
+      "layout": "\\$2004",
+      "reference": "478_V56",
+      "pin": false
+    },
+    {
+      "layout": "\\$1985",
+      "reference": "478_V57",
+      "pin": false
+    },
+    {
+      "layout": "\\$2005",
+      "reference": "478_V58",
+      "pin": false
+    },
+    {
+      "layout": "\\$1984",
+      "reference": "478_V59",
+      "pin": false
+    },
+    {
+      "layout": "\\$153",
+      "reference": "478_V6",
+      "pin": false
+    },
+    {
+      "layout": "\\$2006",
+      "reference": "478_V60",
+      "pin": false
+    },
+    {
+      "layout": "\\$1992",
+      "reference": "478_V61",
+      "pin": false
+    },
+    {
+      "layout": "\\$2003",
+      "reference": "478_V62",
+      "pin": false
+    },
+    {
+      "layout": "\\$1990",
+      "reference": "478_V63",
+      "pin": false
+    },
+    {
+      "layout": "\\$1998",
+      "reference": "478_V64",
+      "pin": false
+    },
+    {
+      "layout": "\\$1983",
+      "reference": "478_V65",
+      "pin": false
+    },
+    {
+      "layout": "\\$2002",
+      "reference": "478_V66",
+      "pin": false
+    },
+    {
+      "layout": "\\$1991",
+      "reference": "478_V67",
+      "pin": false
+    },
+    {
+      "layout": "\\$2580",
+      "reference": "478_V68",
+      "pin": false
+    },
+    {
+      "layout": "\\$2563",
+      "reference": "478_V69",
+      "pin": false
+    },
+    {
+      "layout": "\\$809",
+      "reference": "478_V7",
+      "pin": false
+    },
+    {
+      "layout": "\\$2579",
+      "reference": "478_V70",
+      "pin": false
+    },
+    {
+      "layout": "\\$2567",
+      "reference": "478_V71",
+      "pin": false
+    },
+    {
+      "layout": "\\$2582",
+      "reference": "478_V72",
+      "pin": false
+    },
+    {
+      "layout": "\\$2568",
+      "reference": "478_V73",
+      "pin": false
+    },
+    {
+      "layout": "\\$2575",
+      "reference": "478_V74",
+      "pin": false
+    },
+    {
+      "layout": "\\$2562",
+      "reference": "478_V75",
+      "pin": false
+    },
+    {
+      "layout": "\\$2576",
+      "reference": "478_V76",
+      "pin": false
+    },
+    {
+      "layout": "\\$2569",
+      "reference": "478_V77",
+      "pin": false
+    },
+    {
+      "layout": "\\$2577",
+      "reference": "478_V78",
+      "pin": false
+    },
+    {
+      "layout": "\\$2571",
+      "reference": "478_V79",
+      "pin": false
+    },
+    {
+      "layout": "\\$817",
+      "reference": "478_V8",
+      "pin": false
+    },
+    {
+      "layout": "\\$2574",
+      "reference": "478_V80",
+      "pin": false
+    },
+    {
+      "layout": "\\$2570",
+      "reference": "478_V81",
+      "pin": false
+    },
+    {
+      "layout": "\\$2572",
+      "reference": "478_V82",
+      "pin": false
+    },
+    {
+      "layout": "\\$2565",
+      "reference": "478_V83",
+      "pin": false
+    },
+    {
+      "layout": "\\$2573",
+      "reference": "478_V84",
+      "pin": false
+    },
+    {
+      "layout": "\\$2564",
+      "reference": "478_V85",
+      "pin": false
+    },
+    {
+      "layout": "\\$2578",
+      "reference": "478_V86",
+      "pin": false
+    },
+    {
+      "layout": "\\$2566",
+      "reference": "478_V87",
+      "pin": false
+    },
+    {
+      "layout": "\\$2581",
+      "reference": "478_V88",
+      "pin": false
+    },
+    {
+      "layout": "\\$3331",
+      "reference": "478_V89",
+      "pin": false
+    },
+    {
+      "layout": "\\$808",
+      "reference": "478_V9",
+      "pin": false
+    },
+    {
+      "layout": "\\$171",
+      "reference": "479_V0",
+      "pin": false
+    },
+    {
+      "layout": "\\$163",
+      "reference": "479_V1",
+      "pin": false
+    },
+    {
+      "layout": "\\$847",
+      "reference": "479_V10",
+      "pin": false
+    },
+    {
+      "layout": "\\$837",
+      "reference": "479_V11",
+      "pin": false
+    },
+    {
+      "layout": "\\$848",
+      "reference": "479_V12",
+      "pin": false
+    },
+    {
+      "layout": "\\$834",
+      "reference": "479_V13",
+      "pin": false
+    },
+    {
+      "layout": "\\$846",
+      "reference": "479_V14",
+      "pin": false
+    },
+    {
+      "layout": "\\$836",
+      "reference": "479_V15",
+      "pin": false
+    },
+    {
+      "layout": "\\$845",
+      "reference": "479_V16",
+      "pin": false
+    },
+    {
+      "layout": "\\$835",
+      "reference": "479_V17",
+      "pin": false
+    },
+    {
+      "layout": "\\$849",
+      "reference": "479_V18",
+      "pin": false
+    },
+    {
+      "layout": "\\$833",
+      "reference": "479_V19",
+      "pin": false
+    },
+    {
+      "layout": "\\$172",
+      "reference": "479_V2",
+      "pin": false
+    },
+    {
+      "layout": "\\$850",
+      "reference": "479_V20",
+      "pin": false
+    },
+    {
+      "layout": "\\$829",
+      "reference": "479_V21",
+      "pin": false
+    },
+    {
+      "layout": "\\$843",
+      "reference": "479_V22",
+      "pin": false
+    },
+    {
+      "layout": "\\$831",
+      "reference": "479_V23",
+      "pin": false
+    },
+    {
+      "layout": "\\$851",
+      "reference": "479_V24",
+      "pin": false
+    },
+    {
+      "layout": "\\$832",
+      "reference": "479_V25",
+      "pin": false
+    },
+    {
+      "layout": "\\$844",
+      "reference": "479_V26",
+      "pin": false
+    },
+    {
+      "layout": "\\$1431",
+      "reference": "479_V27",
+      "pin": false
+    },
+    {
+      "layout": "\\$1448",
+      "reference": "479_V28",
+      "pin": false
+    },
+    {
+      "layout": "\\$1434",
+      "reference": "479_V29",
+      "pin": false
+    },
+    {
+      "layout": "\\$162",
+      "reference": "479_V3",
+      "pin": false
+    },
+    {
+      "layout": "\\$1451",
+      "reference": "479_V30",
+      "pin": false
+    },
+    {
+      "layout": "\\$1435",
+      "reference": "479_V31",
+      "pin": false
+    },
+    {
+      "layout": "\\$1446",
+      "reference": "479_V32",
+      "pin": false
+    },
+    {
+      "layout": "\\$1426",
+      "reference": "479_V33",
+      "pin": false
+    },
+    {
+      "layout": "\\$1445",
+      "reference": "479_V34",
+      "pin": false
+    },
+    {
+      "layout": "\\$1430",
+      "reference": "479_V35",
+      "pin": false
+    },
+    {
+      "layout": "\\$1442",
+      "reference": "479_V36",
+      "pin": false
+    },
+    {
+      "layout": "\\$1433",
+      "reference": "479_V37",
+      "pin": false
+    },
+    {
+      "layout": "\\$1449",
+      "reference": "479_V38",
+      "pin": false
+    },
+    {
+      "layout": "\\$1429",
+      "reference": "479_V39",
+      "pin": false
+    },
+    {
+      "layout": "\\$169",
+      "reference": "479_V4",
+      "pin": false
+    },
+    {
+      "layout": "\\$1447",
+      "reference": "479_V40",
+      "pin": false
+    },
+    {
+      "layout": "\\$1428",
+      "reference": "479_V41",
+      "pin": false
+    },
+    {
+      "layout": "\\$1444",
+      "reference": "479_V42",
+      "pin": false
+    },
+    {
+      "layout": "\\$1436",
+      "reference": "479_V43",
+      "pin": false
+    },
+    {
+      "layout": "\\$1443",
+      "reference": "479_V44",
+      "pin": false
+    },
+    {
+      "layout": "\\$1427",
+      "reference": "479_V45",
+      "pin": false
+    },
+    {
+      "layout": "\\$1450",
+      "reference": "479_V46",
+      "pin": false
+    },
+    {
+      "layout": "\\$1432",
+      "reference": "479_V47",
+      "pin": false
+    },
+    {
+      "layout": "\\$2032",
+      "reference": "479_V48",
+      "pin": false
+    },
+    {
+      "layout": "\\$2014",
+      "reference": "479_V49",
+      "pin": false
+    },
+    {
+      "layout": "\\$161",
+      "reference": "479_V5",
+      "pin": false
+    },
+    {
+      "layout": "\\$2025",
+      "reference": "479_V50",
+      "pin": false
+    },
+    {
+      "layout": "\\$2013",
+      "reference": "479_V51",
+      "pin": false
+    },
+    {
+      "layout": "\\$2026",
+      "reference": "479_V52",
+      "pin": false
+    },
+    {
+      "layout": "\\$2012",
+      "reference": "479_V53",
+      "pin": false
+    },
+    {
+      "layout": "\\$2030",
+      "reference": "479_V54",
+      "pin": false
+    },
+    {
+      "layout": "\\$2011",
+      "reference": "479_V55",
+      "pin": false
+    },
+    {
+      "layout": "\\$2031",
+      "reference": "479_V56",
+      "pin": false
+    },
+    {
+      "layout": "\\$2015",
+      "reference": "479_V57",
+      "pin": false
+    },
+    {
+      "layout": "\\$2028",
+      "reference": "479_V58",
+      "pin": false
+    },
+    {
+      "layout": "\\$2016",
+      "reference": "479_V59",
+      "pin": false
+    },
+    {
+      "layout": "\\$170",
+      "reference": "479_V6",
+      "pin": false
+    },
+    {
+      "layout": "\\$2024",
+      "reference": "479_V60",
+      "pin": false
+    },
+    {
+      "layout": "\\$2017",
+      "reference": "479_V61",
+      "pin": false
+    },
+    {
+      "layout": "\\$2027",
+      "reference": "479_V62",
+      "pin": false
+    },
+    {
+      "layout": "\\$2010",
+      "reference": "479_V63",
+      "pin": false
+    },
+    {
+      "layout": "\\$2029",
+      "reference": "479_V64",
+      "pin": false
+    },
+    {
+      "layout": "\\$2009",
+      "reference": "479_V65",
+      "pin": false
+    },
+    {
+      "layout": "\\$2033",
+      "reference": "479_V66",
+      "pin": false
+    },
+    {
+      "layout": "\\$2018",
+      "reference": "479_V67",
+      "pin": false
+    },
+    {
+      "layout": "\\$2600",
+      "reference": "479_V68",
+      "pin": false
+    },
+    {
+      "layout": "\\$2589",
+      "reference": "479_V69",
+      "pin": false
+    },
+    {
+      "layout": "\\$830",
+      "reference": "479_V7",
+      "pin": false
+    },
+    {
+      "layout": "\\$2596",
+      "reference": "479_V70",
+      "pin": false
+    },
+    {
+      "layout": "\\$2588",
+      "reference": "479_V71",
+      "pin": false
+    },
+    {
+      "layout": "\\$2595",
+      "reference": "479_V72",
+      "pin": false
+    },
+    {
+      "layout": "\\$2586",
+      "reference": "479_V73",
+      "pin": false
+    },
+    {
+      "layout": "\\$2594",
+      "reference": "479_V74",
+      "pin": false
+    },
+    {
+      "layout": "\\$2583",
+      "reference": "479_V75",
+      "pin": false
+    },
+    {
+      "layout": "\\$2598",
+      "reference": "479_V76",
+      "pin": false
+    },
+    {
+      "layout": "\\$2585",
+      "reference": "479_V77",
+      "pin": false
+    },
+    {
+      "layout": "\\$2593",
+      "reference": "479_V78",
+      "pin": false
+    },
+    {
+      "layout": "\\$2591",
+      "reference": "479_V79",
+      "pin": false
+    },
+    {
+      "layout": "\\$852",
+      "reference": "479_V8",
+      "pin": false
+    },
+    {
+      "layout": "\\$2602",
+      "reference": "479_V80",
+      "pin": false
+    },
+    {
+      "layout": "\\$2590",
+      "reference": "479_V81",
+      "pin": false
+    },
+    {
+      "layout": "\\$2601",
+      "reference": "479_V82",
+      "pin": false
+    },
+    {
+      "layout": "\\$2587",
+      "reference": "479_V83",
+      "pin": false
+    },
+    {
+      "layout": "\\$2597",
+      "reference": "479_V84",
+      "pin": false
+    },
+    {
+      "layout": "\\$2584",
+      "reference": "479_V85",
+      "pin": false
+    },
+    {
+      "layout": "\\$2603",
+      "reference": "479_V86",
+      "pin": false
+    },
+    {
+      "layout": "\\$2592",
+      "reference": "479_V87",
+      "pin": false
+    },
+    {
+      "layout": "\\$2599",
+      "reference": "479_V88",
+      "pin": false
+    },
+    {
+      "layout": "\\$3356",
+      "reference": "479_V89",
+      "pin": false
+    },
+    {
+      "layout": "\\$828",
+      "reference": "479_V9",
+      "pin": false
+    },
+    {
+      "layout": "\\$182",
+      "reference": "480_V0",
+      "pin": false
+    },
+    {
+      "layout": "\\$181",
+      "reference": "480_V1",
+      "pin": false
+    },
+    {
+      "layout": "\\$877",
+      "reference": "480_V10",
+      "pin": false
+    },
+    {
+      "layout": "\\$862",
+      "reference": "480_V11",
+      "pin": false
+    },
+    {
+      "layout": "\\$878",
+      "reference": "480_V12",
+      "pin": false
+    },
+    {
+      "layout": "\\$864",
+      "reference": "480_V13",
+      "pin": false
+    },
+    {
+      "layout": "\\$879",
+      "reference": "480_V14",
+      "pin": false
+    },
+    {
+      "layout": "\\$861",
+      "reference": "480_V15",
+      "pin": false
+    },
+    {
+      "layout": "\\$875",
+      "reference": "480_V16",
+      "pin": false
+    },
+    {
+      "layout": "\\$866",
+      "reference": "480_V17",
+      "pin": false
+    },
+    {
+      "layout": "\\$874",
+      "reference": "480_V18",
+      "pin": false
+    },
+    {
+      "layout": "\\$863",
+      "reference": "480_V19",
+      "pin": false
+    },
+    {
+      "layout": "\\$183",
+      "reference": "480_V2",
+      "pin": false
+    },
+    {
+      "layout": "\\$871",
+      "reference": "480_V20",
+      "pin": false
+    },
+    {
+      "layout": "\\$860",
+      "reference": "480_V21",
+      "pin": false
+    },
+    {
+      "layout": "\\$873",
+      "reference": "480_V22",
+      "pin": false
+    },
+    {
+      "layout": "\\$868",
+      "reference": "480_V23",
+      "pin": false
+    },
+    {
+      "layout": "\\$872",
+      "reference": "480_V24",
+      "pin": false
+    },
+    {
+      "layout": "\\$865",
+      "reference": "480_V25",
+      "pin": false
+    },
+    {
+      "layout": "\\$870",
+      "reference": "480_V26",
+      "pin": false
+    },
+    {
+      "layout": "\\$1461",
+      "reference": "480_V27",
+      "pin": false
+    },
+    {
+      "layout": "\\$1469",
+      "reference": "480_V28",
+      "pin": false
+    },
+    {
+      "layout": "\\$1460",
+      "reference": "480_V29",
+      "pin": false
+    },
+    {
+      "layout": "\\$179",
+      "reference": "480_V3",
+      "pin": false
+    },
+    {
+      "layout": "\\$1477",
+      "reference": "480_V30",
+      "pin": false
+    },
+    {
+      "layout": "\\$1459",
+      "reference": "480_V31",
+      "pin": false
+    },
+    {
+      "layout": "\\$1471",
+      "reference": "480_V32",
+      "pin": false
+    },
+    {
+      "layout": "\\$1468",
+      "reference": "480_V33",
+      "pin": false
+    },
+    {
+      "layout": "\\$1473",
+      "reference": "480_V34",
+      "pin": false
+    },
+    {
+      "layout": "\\$1466",
+      "reference": "480_V35",
+      "pin": false
+    },
+    {
+      "layout": "\\$1476",
+      "reference": "480_V36",
+      "pin": false
+    },
+    {
+      "layout": "\\$1465",
+      "reference": "480_V37",
+      "pin": false
+    },
+    {
+      "layout": "\\$1472",
+      "reference": "480_V38",
+      "pin": false
+    },
+    {
+      "layout": "\\$1467",
+      "reference": "480_V39",
+      "pin": false
+    },
+    {
+      "layout": "\\$185",
+      "reference": "480_V4",
+      "pin": false
+    },
+    {
+      "layout": "\\$1474",
+      "reference": "480_V40",
+      "pin": false
+    },
+    {
+      "layout": "\\$1462",
+      "reference": "480_V41",
+      "pin": false
+    },
+    {
+      "layout": "\\$1470",
+      "reference": "480_V42",
+      "pin": false
+    },
+    {
+      "layout": "\\$1463",
+      "reference": "480_V43",
+      "pin": false
+    },
+    {
+      "layout": "\\$1478",
+      "reference": "480_V44",
+      "pin": false
+    },
+    {
+      "layout": "\\$1464",
+      "reference": "480_V45",
+      "pin": false
+    },
+    {
+      "layout": "\\$1475",
+      "reference": "480_V46",
+      "pin": false
+    },
+    {
+      "layout": "\\$1458",
+      "reference": "480_V47",
+      "pin": false
+    },
+    {
+      "layout": "\\$2061",
+      "reference": "480_V48",
+      "pin": false
+    },
+    {
+      "layout": "\\$2045",
+      "reference": "480_V49",
+      "pin": false
+    },
+    {
+      "layout": "\\$180",
+      "reference": "480_V5",
+      "pin": false
+    },
+    {
+      "layout": "\\$2055",
+      "reference": "480_V50",
+      "pin": false
+    },
+    {
+      "layout": "\\$2048",
+      "reference": "480_V51",
+      "pin": false
+    },
+    {
+      "layout": "\\$2059",
+      "reference": "480_V52",
+      "pin": false
+    },
+    {
+      "layout": "\\$2050",
+      "reference": "480_V53",
+      "pin": false
+    },
+    {
+      "layout": "\\$2052",
+      "reference": "480_V54",
+      "pin": false
+    },
+    {
+      "layout": "\\$2042",
+      "reference": "480_V55",
+      "pin": false
+    },
+    {
+      "layout": "\\$2057",
+      "reference": "480_V56",
+      "pin": false
+    },
+    {
+      "layout": "\\$2043",
+      "reference": "480_V57",
+      "pin": false
+    },
+    {
+      "layout": "\\$2054",
+      "reference": "480_V58",
+      "pin": false
+    },
+    {
+      "layout": "\\$2046",
+      "reference": "480_V59",
+      "pin": false
+    },
+    {
+      "layout": "\\$184",
+      "reference": "480_V6",
+      "pin": false
+    },
+    {
+      "layout": "\\$2053",
+      "reference": "480_V60",
+      "pin": false
+    },
+    {
+      "layout": "\\$2047",
+      "reference": "480_V61",
+      "pin": false
+    },
+    {
+      "layout": "\\$2056",
+      "reference": "480_V62",
+      "pin": false
+    },
+    {
+      "layout": "\\$2051",
+      "reference": "480_V63",
+      "pin": false
+    },
+    {
+      "layout": "\\$2058",
+      "reference": "480_V64",
+      "pin": false
+    },
+    {
+      "layout": "\\$2044",
+      "reference": "480_V65",
+      "pin": false
+    },
+    {
+      "layout": "\\$2060",
+      "reference": "480_V66",
+      "pin": false
+    },
+    {
+      "layout": "\\$2049",
+      "reference": "480_V67",
+      "pin": false
+    },
+    {
+      "layout": "\\$2624",
+      "reference": "480_V68",
+      "pin": false
+    },
+    {
+      "layout": "\\$2609",
+      "reference": "480_V69",
+      "pin": false
+    },
+    {
+      "layout": "\\$867",
+      "reference": "480_V7",
+      "pin": false
+    },
+    {
+      "layout": "\\$2626",
+      "reference": "480_V70",
+      "pin": false
+    },
+    {
+      "layout": "\\$2616",
+      "reference": "480_V71",
+      "pin": false
+    },
+    {
+      "layout": "\\$2627",
+      "reference": "480_V72",
+      "pin": false
+    },
+    {
+      "layout": "\\$2617",
+      "reference": "480_V73",
+      "pin": false
+    },
+    {
+      "layout": "\\$2625",
+      "reference": "480_V74",
+      "pin": false
+    },
+    {
+      "layout": "\\$2618",
+      "reference": "480_V75",
+      "pin": false
+    },
+    {
+      "layout": "\\$2620",
+      "reference": "480_V76",
+      "pin": false
+    },
+    {
+      "layout": "\\$2610",
+      "reference": "480_V77",
+      "pin": false
+    },
+    {
+      "layout": "\\$2622",
+      "reference": "480_V78",
+      "pin": false
+    },
+    {
+      "layout": "\\$2613",
+      "reference": "480_V79",
+      "pin": false
+    },
+    {
+      "layout": "\\$876",
+      "reference": "480_V8",
+      "pin": false
+    },
+    {
+      "layout": "\\$2621",
+      "reference": "480_V80",
+      "pin": false
+    },
+    {
+      "layout": "\\$2615",
+      "reference": "480_V81",
+      "pin": false
+    },
+    {
+      "layout": "\\$2619",
+      "reference": "480_V82",
+      "pin": false
+    },
+    {
+      "layout": "\\$2611",
+      "reference": "480_V83",
+      "pin": false
+    },
+    {
+      "layout": "\\$2629",
+      "reference": "480_V84",
+      "pin": false
+    },
+    {
+      "layout": "\\$2612",
+      "reference": "480_V85",
+      "pin": false
+    },
+    {
+      "layout": "\\$2628",
+      "reference": "480_V86",
+      "pin": false
+    },
+    {
+      "layout": "\\$2614",
+      "reference": "480_V87",
+      "pin": false
+    },
+    {
+      "layout": "\\$2623",
+      "reference": "480_V88",
+      "pin": false
+    },
+    {
+      "layout": "\\$3377",
+      "reference": "480_V89",
+      "pin": false
+    },
+    {
+      "layout": "\\$869",
+      "reference": "480_V9",
+      "pin": false
+    },
+    {
+      "layout": "F1|F1_465",
+      "reference": "F1_465",
+      "pin": true
+    },
+    {
+      "layout": "F1|F1_466",
+      "reference": "F1_466",
+      "pin": true
+    },
+    {
+      "layout": "F1|F1_467",
+      "reference": "F1_467",
+      "pin": true
+    },
+    {
+      "layout": "F1|F1_472",
+      "reference": "F1_472",
+      "pin": true
+    },
+    {
+      "layout": "F1|F1_473",
+      "reference": "F1_473",
+      "pin": true
+    },
+    {
+      "layout": "F1|F1_478",
+      "reference": "F1_478",
+      "pin": true
+    },
+    {
+      "layout": "F1|F1_479",
+      "reference": "F1_479",
+      "pin": true
+    },
+    {
+      "layout": "F1|F1_480",
+      "reference": "F1_480",
+      "pin": true
+    },
+    {
+      "layout": "F2|F2_465",
+      "reference": "F2_465",
+      "pin": true
+    },
+    {
+      "layout": "F2|F2_466",
+      "reference": "F2_466",
+      "pin": true
+    },
+    {
+      "layout": "F2|F2_467",
+      "reference": "F2_467",
+      "pin": true
+    },
+    {
+      "layout": "F2|F2_472",
+      "reference": "F2_472",
+      "pin": true
+    },
+    {
+      "layout": "F2|F2_473",
+      "reference": "F2_473",
+      "pin": true
+    },
+    {
+      "layout": "F2|F2_478",
+      "reference": "F2_478",
+      "pin": true
+    },
+    {
+      "layout": "F2|F2_479",
+      "reference": "F2_479",
+      "pin": true
+    },
+    {
+      "layout": "F2|F2_480",
+      "reference": "F2_480",
+      "pin": true
+    },
+    {
+      "layout": "S1|S1_465",
+      "reference": "S1_465",
+      "pin": true
+    },
+    {
+      "layout": "S1|S1_466",
+      "reference": "S1_466",
+      "pin": true
+    },
+    {
+      "layout": "S1|S1_467",
+      "reference": "S1_467",
+      "pin": true
+    },
+    {
+      "layout": "S1|S1_472",
+      "reference": "S1_472",
+      "pin": true
+    },
+    {
+      "layout": "S1|S1_473",
+      "reference": "S1_473",
+      "pin": true
+    },
+    {
+      "layout": "S1|S1_478",
+      "reference": "S1_478",
+      "pin": true
+    },
+    {
+      "layout": "S1|S1_479",
+      "reference": "S1_479",
+      "pin": true
+    },
+    {
+      "layout": "S1|S1_480",
+      "reference": "S1_480",
+      "pin": true
+    },
+    {
+      "layout": "S2|S2_465",
+      "reference": "S2_465",
+      "pin": true
+    },
+    {
+      "layout": "S2|S2_466",
+      "reference": "S2_466",
+      "pin": true
+    },
+    {
+      "layout": "S2|S2_467",
+      "reference": "S2_467",
+      "pin": true
+    },
+    {
+      "layout": "S2|S2_472",
+      "reference": "S2_472",
+      "pin": true
+    },
+    {
+      "layout": "S2|S2_473",
+      "reference": "S2_473",
+      "pin": true
+    },
+    {
+      "layout": "S2|S2_478",
+      "reference": "S2_478",
+      "pin": true
+    },
+    {
+      "layout": "S2|S2_479",
+      "reference": "S2_479",
+      "pin": true
+    },
+    {
+      "layout": "S2|S2_480",
+      "reference": "S2_480",
+      "pin": true
+    }
+  ]
+}

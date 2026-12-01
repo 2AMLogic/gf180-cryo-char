@@ -3,12 +3,46 @@
   "kind": "mixed-signal",
   "partition_boundary": {
     "analog": "Planned devices under test and analog measurement paths from the selected device to the force and sense pads. The selection switches receive control from the digital partition. Decision 0001 and spec/structure-map.md define the device map and pad connections.",
-    "digital": "Planned control that selects which structure is connected to the measurement pads. The signals cross into the analog partition at the selection switches. Decision 0001 and spec/die-plan.md define the selection interface and physical pin assignments."
+    "digital": "The digital controller decodes the address and drives bank, member and oscillator enables. It divides eight buffered logic-domain ring inputs to drive RO_OUT. The analog partition supplies those buffered crossings and the switch and pad connections. Decision 0001 and spec/die-plan.md define the selection interface and physical pin assignments."
   },
   "evidence": {
     "10": {
       "file": "signoff/attest/item10.envelope.json",
-      "content_hash": "sha256:45e5ed5b111ba1ca0678bd7e65c2f2e0e841902eabe33a889deda200c130c704"
-    }
+      "content_hash": "sha256:3b2585c895f9c5a71bd4baee2fcd3db4e2fcb8e11e65e382b57740dcf12495c5"
+    },
+    "9.digital": {
+      "file": "signoff/attest/item9-digital.envelope.json",
+      "content_hash": "sha256:e85b5b347ee37bc3715f05822f330e23adb7ba9b9de91e3abb48f25851482999"
+    },
+    "9.analog": {
+      "file": "signoff/attest/item9-analog.envelope.json",
+      "content_hash": "sha256:b82f462cf8fd065e44087584daed2cccf4c14745b97ac99f5b9ff1eae04b2146"
+    },
+    "1.digital": {
+      "file": "signoff/attest/item1-digital.envelope.json",
+      "content_hash": "sha256:48192424bf6d328c92e45ad2ca58797d2c1e58efc8c3ec5e3324565809049a86"
+    },
+    "2.digital": {
+      "file": "signoff/attest/item2-digital.envelope.json",
+      "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33"
+    },
+    "4.digital": {
+      "file": "flow/readout/lvs.report.json",
+      "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33"
+    },
+    "11.digital": [
+      {
+        "file": "flow/readout/erc.report.json",
+        "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33"
+      },
+      {
+        "file": "flow/readout/lvs.report.json",
+        "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33"
+      },
+      {
+        "file": "flow/readout/pnr.report.json",
+        "content_hash": "sha256:4c515f6fbdecf9cfdcea46d4da7518cb708d566d87aec863a71dfe5792f03e88"
+      }
+    ]
   }
 }

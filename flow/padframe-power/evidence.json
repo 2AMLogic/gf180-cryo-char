@@ -1,0 +1,30 @@
+{
+  "io_instances": 1140,
+  "power_bonds": 8,
+  "ground_bonds": 10,
+  "metal2_fingers": 108,
+  "via_cuts": 912,
+  "named_probes": 91036,
+  "final_routing_violations": 0,
+  "sha256": {
+    "routed.def": "53c20239d5c4955c2e4f8a7a0d9fb53dd99be33a89b73ea0b3234810777f3d20",
+    "pads.json": "0875789572112cfd483ede2fae207f99b53641c36ec6f2b3944dc9bb04965ad6",
+    "fingers.json": "81ccc28839f272c938af90779cd38eae3ff95862ff272039d27dd4c3323ea0b2"
+  },
+  "coverage": {
+    "fields": {
+      "io_instances": "replay.sh",
+      "power_bonds": "replay.sh",
+      "ground_bonds": "replay.sh",
+      "metal2_fingers": "replay.sh",
+      "via_cuts": "replay.sh",
+      "named_probes": "review.artifacts.json",
+      "final_routing_violations": "replay.sh",
+      "sha256": "replay.sh"
+    },
+    "controls": {
+      "open_strap": "replay.sh",
+      "metal4_bridge": "review.artifacts.json"
+    }
+  }
+}

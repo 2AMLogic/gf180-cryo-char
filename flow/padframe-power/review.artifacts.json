@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "sha256": "083376361e53a0455eb582deea2623bf2eb50e51e70d5db33f9add6008424a3f",
+      "size": 96303,
+      "kind": "evidence",
+      "producer": {
+        "tool": "OpenROAD",
+        "version": "26Q3-1510-g6cb3f2b704",
+        "loom.repo": "2AMLogic/gf180-cryo-char",
+        "commit": "4934360697dd5767c0a7ebd52c30ab1e654305e5"
+      },
+      "uri": "artifact:evidence/2AMLogic__gf180-cryo-char/08/083376361e53a0455eb582deea2623bf2eb50e51e70d5db33f9add6008424a3f",
+      "name": "cryo-pad-power-replay.tar.zst",
+      "media_type": "application/zstd"
+    }
+  ]
+}

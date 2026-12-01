@@ -1,0 +1,8133 @@
+{
+  "schema_version": 3,
+  "file": {
+    "path": "design/array-banks/array_nthick.gds",
+    "scope": "repo"
+  },
+  "deck": "gf180mcu",
+  "dbu_um": 0.001,
+  "status": "violations",
+  "violation_count": 224,
+  "rule_counts": {
+    "nplus.enclosing.comp.1": 56,
+    "nplus.space.pcomp.far.1": 56,
+    "pplus.enclosing.comp.far.1": 56,
+    "pplus.space.ncomp.1": 56
+  },
+  "metrics": {
+    "drc__error__count": 224
+  },
+  "violations": [
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c249",
+      "source_path": [
+        "nthick_c249"
+      ],
+      "bbox": {
+        "left": 2580,
+        "bottom": 550,
+        "right": 2580,
+        "top": 1370
+      },
+      "polygon": [
+        [
+          2580,
+          550
+        ],
+        [
+          2580,
+          1370
+        ],
+        [
+          2580,
+          710
+        ],
+        [
+          2580,
+          1210
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c259",
+      "source_path": [
+        "nthick_c259"
+      ],
+      "bbox": {
+        "left": 2580,
+        "bottom": 51350,
+        "right": 2580,
+        "top": 52270
+      },
+      "polygon": [
+        [
+          2580,
+          51350
+        ],
+        [
+          2580,
+          52270
+        ],
+        [
+          2580,
+          51510
+        ],
+        [
+          2580,
+          52110
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c260",
+      "source_path": [
+        "nthick_c260"
+      ],
+      "bbox": {
+        "left": 2860,
+        "bottom": 56530,
+        "right": 2860,
+        "top": 57450
+      },
+      "polygon": [
+        [
+          2860,
+          56530
+        ],
+        [
+          2860,
+          57450
+        ],
+        [
+          2860,
+          56690
+        ],
+        [
+          2860,
+          57290
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c250",
+      "source_path": [
+        "nthick_c250"
+      ],
+      "bbox": {
+        "left": 2910,
+        "bottom": 5630,
+        "right": 2910,
+        "top": 6450
+      },
+      "polygon": [
+        [
+          2910,
+          5630
+        ],
+        [
+          2910,
+          6450
+        ],
+        [
+          2910,
+          5790
+        ],
+        [
+          2910,
+          6290
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c251",
+      "source_path": [
+        "nthick_c251"
+      ],
+      "bbox": {
+        "left": 3160,
+        "bottom": 10710,
+        "right": 3160,
+        "top": 11530
+      },
+      "polygon": [
+        [
+          3160,
+          10710
+        ],
+        [
+          3160,
+          11530
+        ],
+        [
+          3160,
+          10870
+        ],
+        [
+          3160,
+          11370
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c261",
+      "source_path": [
+        "nthick_c261"
+      ],
+      "bbox": {
+        "left": 3160,
+        "bottom": 61710,
+        "right": 3160,
+        "top": 62630
+      },
+      "polygon": [
+        [
+          3160,
+          61710
+        ],
+        [
+          3160,
+          62630
+        ],
+        [
+          3160,
+          61870
+        ],
+        [
+          3160,
+          62470
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c252",
+      "source_path": [
+        "nthick_c252"
+      ],
+      "bbox": {
+        "left": 3660,
+        "bottom": 15790,
+        "right": 3660,
+        "top": 16610
+      },
+      "polygon": [
+        [
+          3660,
+          15790
+        ],
+        [
+          3660,
+          16610
+        ],
+        [
+          3660,
+          15950
+        ],
+        [
+          3660,
+          16450
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c253",
+      "source_path": [
+        "nthick_c253"
+      ],
+      "bbox": {
+        "left": 5160,
+        "bottom": 20870,
+        "right": 5160,
+        "top": 21690
+      },
+      "polygon": [
+        [
+          5160,
+          20870
+        ],
+        [
+          5160,
+          21690
+        ],
+        [
+          5160,
+          21030
+        ],
+        [
+          5160,
+          21530
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c262",
+      "source_path": [
+        "nthick_c262"
+      ],
+      "bbox": {
+        "left": 5160,
+        "bottom": 66890,
+        "right": 5160,
+        "top": 67810
+      },
+      "polygon": [
+        [
+          5160,
+          66890
+        ],
+        [
+          5160,
+          67810
+        ],
+        [
+          5160,
+          67050
+        ],
+        [
+          5160,
+          67650
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c254",
+      "source_path": [
+        "nthick_c254"
+      ],
+      "bbox": {
+        "left": 7160,
+        "bottom": 25950,
+        "right": 7160,
+        "top": 26770
+      },
+      "polygon": [
+        [
+          7160,
+          25950
+        ],
+        [
+          7160,
+          26770
+        ],
+        [
+          7160,
+          26110
+        ],
+        [
+          7160,
+          26610
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c255",
+      "source_path": [
+        "nthick_c255"
+      ],
+      "bbox": {
+        "left": 9160,
+        "bottom": 31030,
+        "right": 9160,
+        "top": 31850
+      },
+      "polygon": [
+        [
+          9160,
+          31030
+        ],
+        [
+          9160,
+          31850
+        ],
+        [
+          9160,
+          31190
+        ],
+        [
+          9160,
+          31690
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c256",
+      "source_path": [
+        "nthick_c256"
+      ],
+      "bbox": {
+        "left": 12160,
+        "bottom": 36110,
+        "right": 12160,
+        "top": 36930
+      },
+      "polygon": [
+        [
+          12160,
+          36110
+        ],
+        [
+          12160,
+          36930
+        ],
+        [
+          12160,
+          36270
+        ],
+        [
+          12160,
+          36770
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c257",
+      "source_path": [
+        "nthick_c257"
+      ],
+      "bbox": {
+        "left": 17160,
+        "bottom": 41190,
+        "right": 17160,
+        "top": 42010
+      },
+      "polygon": [
+        [
+          17160,
+          41190
+        ],
+        [
+          17160,
+          42010
+        ],
+        [
+          17160,
+          41350
+        ],
+        [
+          17160,
+          41850
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c258",
+      "source_path": [
+        "nthick_c258"
+      ],
+      "bbox": {
+        "left": 22160,
+        "bottom": 46270,
+        "right": 22160,
+        "top": 47090
+      },
+      "polygon": [
+        [
+          22160,
+          46270
+        ],
+        [
+          22160,
+          47090
+        ],
+        [
+          22160,
+          46430
+        ],
+        [
+          22160,
+          46930
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c266",
+      "source_path": [
+        "nthick_c266"
+      ],
+      "bbox": {
+        "left": 34870,
+        "bottom": 16090,
+        "right": 34870,
+        "top": 17210
+      },
+      "polygon": [
+        [
+          34870,
+          16090
+        ],
+        [
+          34870,
+          17210
+        ],
+        [
+          34870,
+          16250
+        ],
+        [
+          34870,
+          17050
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c271",
+      "source_path": [
+        "nthick_c271"
+      ],
+      "bbox": {
+        "left": 34870,
+        "bottom": 42990,
+        "right": 34870,
+        "top": 44310
+      },
+      "polygon": [
+        [
+          34870,
+          42990
+        ],
+        [
+          34870,
+          44310
+        ],
+        [
+          34870,
+          43150
+        ],
+        [
+          34870,
+          44150
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c267",
+      "source_path": [
+        "nthick_c267"
+      ],
+      "bbox": {
+        "left": 35200,
+        "bottom": 21470,
+        "right": 35200,
+        "top": 22590
+      },
+      "polygon": [
+        [
+          35200,
+          21470
+        ],
+        [
+          35200,
+          22590
+        ],
+        [
+          35200,
+          21630
+        ],
+        [
+          35200,
+          22430
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c272",
+      "source_path": [
+        "nthick_c272"
+      ],
+      "bbox": {
+        "left": 35200,
+        "bottom": 48570,
+        "right": 35200,
+        "top": 49890
+      },
+      "polygon": [
+        [
+          35200,
+          48570
+        ],
+        [
+          35200,
+          49890
+        ],
+        [
+          35200,
+          48730
+        ],
+        [
+          35200,
+          49730
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c268",
+      "source_path": [
+        "nthick_c268"
+      ],
+      "bbox": {
+        "left": 35450,
+        "bottom": 26850,
+        "right": 35450,
+        "top": 27970
+      },
+      "polygon": [
+        [
+          35450,
+          26850
+        ],
+        [
+          35450,
+          27970
+        ],
+        [
+          35450,
+          27010
+        ],
+        [
+          35450,
+          27810
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c273",
+      "source_path": [
+        "nthick_c273"
+      ],
+      "bbox": {
+        "left": 35450,
+        "bottom": 54150,
+        "right": 35450,
+        "top": 55470
+      },
+      "polygon": [
+        [
+          35450,
+          54150
+        ],
+        [
+          35450,
+          55470
+        ],
+        [
+          35450,
+          54310
+        ],
+        [
+          35450,
+          55310
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c269",
+      "source_path": [
+        "nthick_c269"
+      ],
+      "bbox": {
+        "left": 35950,
+        "bottom": 32230,
+        "right": 35950,
+        "top": 33350
+      },
+      "polygon": [
+        [
+          35950,
+          32230
+        ],
+        [
+          35950,
+          33350
+        ],
+        [
+          35950,
+          32390
+        ],
+        [
+          35950,
+          33190
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c274",
+      "source_path": [
+        "nthick_c274"
+      ],
+      "bbox": {
+        "left": 35950,
+        "bottom": 59730,
+        "right": 35950,
+        "top": 61050
+      },
+      "polygon": [
+        [
+          35950,
+          59730
+        ],
+        [
+          35950,
+          61050
+        ],
+        [
+          35950,
+          59890
+        ],
+        [
+          35950,
+          60890
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c275",
+      "source_path": [
+        "nthick_c275"
+      ],
+      "bbox": {
+        "left": 37450,
+        "bottom": 65310,
+        "right": 37450,
+        "top": 66630
+      },
+      "polygon": [
+        [
+          37450,
+          65310
+        ],
+        [
+          37450,
+          66630
+        ],
+        [
+          37450,
+          65470
+        ],
+        [
+          37450,
+          66470
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c263",
+      "source_path": [
+        "nthick_c263"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 550,
+        "right": 39450,
+        "top": 1470
+      },
+      "polygon": [
+        [
+          39450,
+          550
+        ],
+        [
+          39450,
+          1470
+        ],
+        [
+          39450,
+          710
+        ],
+        [
+          39450,
+          1310
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c270",
+      "source_path": [
+        "nthick_c270"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 37610,
+        "right": 39450,
+        "top": 38730
+      },
+      "polygon": [
+        [
+          39450,
+          37610
+        ],
+        [
+          39450,
+          38730
+        ],
+        [
+          39450,
+          37770
+        ],
+        [
+          39450,
+          38570
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c276",
+      "source_path": [
+        "nthick_c276"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 70890,
+        "right": 39450,
+        "top": 72210
+      },
+      "polygon": [
+        [
+          39450,
+          70890
+        ],
+        [
+          39450,
+          72210
+        ],
+        [
+          39450,
+          71050
+        ],
+        [
+          39450,
+          72050
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c264",
+      "source_path": [
+        "nthick_c264"
+      ],
+      "bbox": {
+        "left": 49450,
+        "bottom": 5730,
+        "right": 49450,
+        "top": 6650
+      },
+      "polygon": [
+        [
+          49450,
+          5730
+        ],
+        [
+          49450,
+          6650
+        ],
+        [
+          49450,
+          5890
+        ],
+        [
+          49450,
+          6490
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c265",
+      "source_path": [
+        "nthick_c265"
+      ],
+      "bbox": {
+        "left": 54450,
+        "bottom": 10910,
+        "right": 54450,
+        "top": 11830
+      },
+      "polygon": [
+        [
+          54450,
+          10910
+        ],
+        [
+          54450,
+          11830
+        ],
+        [
+          54450,
+          11070
+        ],
+        [
+          54450,
+          11670
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c280",
+      "source_path": [
+        "nthick_c280"
+      ],
+      "bbox": {
+        "left": 67160,
+        "bottom": 17290,
+        "right": 67160,
+        "top": 19610
+      },
+      "polygon": [
+        [
+          67160,
+          17290
+        ],
+        [
+          67160,
+          19610
+        ],
+        [
+          67160,
+          17450
+        ],
+        [
+          67160,
+          19450
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c287",
+      "source_path": [
+        "nthick_c287"
+      ],
+      "bbox": {
+        "left": 67160,
+        "bottom": 63350,
+        "right": 67160,
+        "top": 67670
+      },
+      "polygon": [
+        [
+          67160,
+          63350
+        ],
+        [
+          67160,
+          67670
+        ],
+        [
+          67160,
+          63510
+        ],
+        [
+          67160,
+          67510
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c281",
+      "source_path": [
+        "nthick_c281"
+      ],
+      "bbox": {
+        "left": 67490,
+        "bottom": 23870,
+        "right": 67490,
+        "top": 26190
+      },
+      "polygon": [
+        [
+          67490,
+          23870
+        ],
+        [
+          67490,
+          26190
+        ],
+        [
+          67490,
+          24030
+        ],
+        [
+          67490,
+          26030
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c288",
+      "source_path": [
+        "nthick_c288"
+      ],
+      "bbox": {
+        "left": 67490,
+        "bottom": 71930,
+        "right": 67490,
+        "top": 76250
+      },
+      "polygon": [
+        [
+          67490,
+          71930
+        ],
+        [
+          67490,
+          76250
+        ],
+        [
+          67490,
+          72090
+        ],
+        [
+          67490,
+          76090
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c282",
+      "source_path": [
+        "nthick_c282"
+      ],
+      "bbox": {
+        "left": 67740,
+        "bottom": 30450,
+        "right": 67740,
+        "top": 32770
+      },
+      "polygon": [
+        [
+          67740,
+          30450
+        ],
+        [
+          67740,
+          32770
+        ],
+        [
+          67740,
+          30610
+        ],
+        [
+          67740,
+          32610
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c289",
+      "source_path": [
+        "nthick_c289"
+      ],
+      "bbox": {
+        "left": 67740,
+        "bottom": 80510,
+        "right": 67740,
+        "top": 84830
+      },
+      "polygon": [
+        [
+          67740,
+          80510
+        ],
+        [
+          67740,
+          84830
+        ],
+        [
+          67740,
+          80670
+        ],
+        [
+          67740,
+          84670
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c283",
+      "source_path": [
+        "nthick_c283"
+      ],
+      "bbox": {
+        "left": 68240,
+        "bottom": 37030,
+        "right": 68240,
+        "top": 39350
+      },
+      "polygon": [
+        [
+          68240,
+          37030
+        ],
+        [
+          68240,
+          39350
+        ],
+        [
+          68240,
+          37190
+        ],
+        [
+          68240,
+          39190
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c290",
+      "source_path": [
+        "nthick_c290"
+      ],
+      "bbox": {
+        "left": 68240,
+        "bottom": 89090,
+        "right": 68240,
+        "top": 93410
+      },
+      "polygon": [
+        [
+          68240,
+          89090
+        ],
+        [
+          68240,
+          93410
+        ],
+        [
+          68240,
+          89250
+        ],
+        [
+          68240,
+          93250
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c284",
+      "source_path": [
+        "nthick_c284"
+      ],
+      "bbox": {
+        "left": 69740,
+        "bottom": 43610,
+        "right": 69740,
+        "top": 45930
+      },
+      "polygon": [
+        [
+          69740,
+          43610
+        ],
+        [
+          69740,
+          45930
+        ],
+        [
+          69740,
+          43770
+        ],
+        [
+          69740,
+          45770
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c285",
+      "source_path": [
+        "nthick_c285"
+      ],
+      "bbox": {
+        "left": 71740,
+        "bottom": 50190,
+        "right": 71740,
+        "top": 52510
+      },
+      "polygon": [
+        [
+          71740,
+          50190
+        ],
+        [
+          71740,
+          52510
+        ],
+        [
+          71740,
+          50350
+        ],
+        [
+          71740,
+          52350
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c277",
+      "source_path": [
+        "nthick_c277"
+      ],
+      "bbox": {
+        "left": 73740,
+        "bottom": 550,
+        "right": 73740,
+        "top": 1870
+      },
+      "polygon": [
+        [
+          73740,
+          550
+        ],
+        [
+          73740,
+          1870
+        ],
+        [
+          73740,
+          710
+        ],
+        [
+          73740,
+          1710
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c286",
+      "source_path": [
+        "nthick_c286"
+      ],
+      "bbox": {
+        "left": 73740,
+        "bottom": 56770,
+        "right": 73740,
+        "top": 59090
+      },
+      "polygon": [
+        [
+          73740,
+          56770
+        ],
+        [
+          73740,
+          59090
+        ],
+        [
+          73740,
+          56930
+        ],
+        [
+          73740,
+          58930
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c278",
+      "source_path": [
+        "nthick_c278"
+      ],
+      "bbox": {
+        "left": 76740,
+        "bottom": 6130,
+        "right": 76740,
+        "top": 7450
+      },
+      "polygon": [
+        [
+          76740,
+          6130
+        ],
+        [
+          76740,
+          7450
+        ],
+        [
+          76740,
+          6290
+        ],
+        [
+          76740,
+          7290
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c279",
+      "source_path": [
+        "nthick_c279"
+      ],
+      "bbox": {
+        "left": 86740,
+        "bottom": 11710,
+        "right": 86740,
+        "top": 13030
+      },
+      "polygon": [
+        [
+          86740,
+          11710
+        ],
+        [
+          86740,
+          13030
+        ],
+        [
+          86740,
+          11870
+        ],
+        [
+          86740,
+          12870
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c294",
+      "source_path": [
+        "nthick_c294"
+      ],
+      "bbox": {
+        "left": 99450,
+        "bottom": 26290,
+        "right": 99450,
+        "top": 34610
+      },
+      "polygon": [
+        [
+          99450,
+          26290
+        ],
+        [
+          99450,
+          34610
+        ],
+        [
+          99450,
+          26450
+        ],
+        [
+          99450,
+          34450
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c301",
+      "source_path": [
+        "nthick_c301"
+      ],
+      "bbox": {
+        "left": 99450,
+        "bottom": 114350,
+        "right": 99450,
+        "top": 134670
+      },
+      "polygon": [
+        [
+          99450,
+          114350
+        ],
+        [
+          99450,
+          134670
+        ],
+        [
+          99450,
+          114510
+        ],
+        [
+          99450,
+          134510
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c295",
+      "source_path": [
+        "nthick_c295"
+      ],
+      "bbox": {
+        "left": 100030,
+        "bottom": 38870,
+        "right": 100030,
+        "top": 47190
+      },
+      "polygon": [
+        [
+          100030,
+          38870
+        ],
+        [
+          100030,
+          47190
+        ],
+        [
+          100030,
+          39030
+        ],
+        [
+          100030,
+          47030
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c302",
+      "source_path": [
+        "nthick_c302"
+      ],
+      "bbox": {
+        "left": 100530,
+        "bottom": 138930,
+        "right": 100530,
+        "top": 159250
+      },
+      "polygon": [
+        [
+          100530,
+          138930
+        ],
+        [
+          100530,
+          159250
+        ],
+        [
+          100530,
+          139090
+        ],
+        [
+          100530,
+          159090
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c291",
+      "source_path": [
+        "nthick_c291"
+      ],
+      "bbox": {
+        "left": 102030,
+        "bottom": 550,
+        "right": 102030,
+        "top": 4870
+      },
+      "polygon": [
+        [
+          102030,
+          550
+        ],
+        [
+          102030,
+          4870
+        ],
+        [
+          102030,
+          710
+        ],
+        [
+          102030,
+          4710
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c296",
+      "source_path": [
+        "nthick_c296"
+      ],
+      "bbox": {
+        "left": 102030,
+        "bottom": 51450,
+        "right": 102030,
+        "top": 59770
+      },
+      "polygon": [
+        [
+          102030,
+          51450
+        ],
+        [
+          102030,
+          59770
+        ],
+        [
+          102030,
+          51610
+        ],
+        [
+          102030,
+          59610
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c292",
+      "source_path": [
+        "nthick_c292"
+      ],
+      "bbox": {
+        "left": 104030,
+        "bottom": 9130,
+        "right": 104030,
+        "top": 13450
+      },
+      "polygon": [
+        [
+          104030,
+          9130
+        ],
+        [
+          104030,
+          13450
+        ],
+        [
+          104030,
+          9290
+        ],
+        [
+          104030,
+          13290
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c297",
+      "source_path": [
+        "nthick_c297"
+      ],
+      "bbox": {
+        "left": 104030,
+        "bottom": 64030,
+        "right": 104030,
+        "top": 72350
+      },
+      "polygon": [
+        [
+          104030,
+          64030
+        ],
+        [
+          104030,
+          72350
+        ],
+        [
+          104030,
+          64190
+        ],
+        [
+          104030,
+          72190
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c293",
+      "source_path": [
+        "nthick_c293"
+      ],
+      "bbox": {
+        "left": 106030,
+        "bottom": 17710,
+        "right": 106030,
+        "top": 22030
+      },
+      "polygon": [
+        [
+          106030,
+          17710
+        ],
+        [
+          106030,
+          22030
+        ],
+        [
+          106030,
+          17870
+        ],
+        [
+          106030,
+          21870
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c298",
+      "source_path": [
+        "nthick_c298"
+      ],
+      "bbox": {
+        "left": 106030,
+        "bottom": 76610,
+        "right": 106030,
+        "top": 84930
+      },
+      "polygon": [
+        [
+          106030,
+          76610
+        ],
+        [
+          106030,
+          84930
+        ],
+        [
+          106030,
+          76770
+        ],
+        [
+          106030,
+          84770
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c299",
+      "source_path": [
+        "nthick_c299"
+      ],
+      "bbox": {
+        "left": 109030,
+        "bottom": 89190,
+        "right": 109030,
+        "top": 97510
+      },
+      "polygon": [
+        [
+          109030,
+          89190
+        ],
+        [
+          109030,
+          97510
+        ],
+        [
+          109030,
+          89350
+        ],
+        [
+          109030,
+          97350
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c303",
+      "source_path": [
+        "nthick_c303"
+      ],
+      "bbox": {
+        "left": 109030,
+        "bottom": 163510,
+        "right": 109030,
+        "top": 183830
+      },
+      "polygon": [
+        [
+          109030,
+          163510
+        ],
+        [
+          109030,
+          183830
+        ],
+        [
+          109030,
+          163670
+        ],
+        [
+          109030,
+          183670
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c300",
+      "source_path": [
+        "nthick_c300"
+      ],
+      "bbox": {
+        "left": 119030,
+        "bottom": 101770,
+        "right": 119030,
+        "top": 110090
+      },
+      "polygon": [
+        [
+          119030,
+          101770
+        ],
+        [
+          119030,
+          110090
+        ],
+        [
+          119030,
+          101930
+        ],
+        [
+          119030,
+          109930
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.enclosing.comp.1",
+      "description": "minimum Nplus implant extension beyond NCOMP (n-type diffusion)",
+      "check": "enclosed",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c304",
+      "source_path": [
+        "nthick_c304"
+      ],
+      "bbox": {
+        "left": 119030,
+        "bottom": 188090,
+        "right": 119030,
+        "top": 208410
+      },
+      "polygon": [
+        [
+          119030,
+          188090
+        ],
+        [
+          119030,
+          208410
+        ],
+        [
+          119030,
+          188250
+        ],
+        [
+          119030,
+          208250
+        ]
+      ]
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c249",
+      "source_path": [
+        "nthick_c249"
+      ],
+      "bbox": {
+        "left": 2580,
+        "bottom": 630,
+        "right": 2580,
+        "top": 1290
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c259",
+      "source_path": [
+        "nthick_c259"
+      ],
+      "bbox": {
+        "left": 2580,
+        "bottom": 51430,
+        "right": 2580,
+        "top": 52190
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c260",
+      "source_path": [
+        "nthick_c260"
+      ],
+      "bbox": {
+        "left": 2860,
+        "bottom": 56610,
+        "right": 2860,
+        "top": 57370
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c250",
+      "source_path": [
+        "nthick_c250"
+      ],
+      "bbox": {
+        "left": 2910,
+        "bottom": 5710,
+        "right": 2910,
+        "top": 6370
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c251",
+      "source_path": [
+        "nthick_c251"
+      ],
+      "bbox": {
+        "left": 3160,
+        "bottom": 10790,
+        "right": 3160,
+        "top": 11450
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c261",
+      "source_path": [
+        "nthick_c261"
+      ],
+      "bbox": {
+        "left": 3160,
+        "bottom": 61790,
+        "right": 3160,
+        "top": 62550
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c252",
+      "source_path": [
+        "nthick_c252"
+      ],
+      "bbox": {
+        "left": 3660,
+        "bottom": 15870,
+        "right": 3660,
+        "top": 16530
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c253",
+      "source_path": [
+        "nthick_c253"
+      ],
+      "bbox": {
+        "left": 5160,
+        "bottom": 20950,
+        "right": 5160,
+        "top": 21610
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c262",
+      "source_path": [
+        "nthick_c262"
+      ],
+      "bbox": {
+        "left": 5160,
+        "bottom": 66970,
+        "right": 5160,
+        "top": 67730
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c254",
+      "source_path": [
+        "nthick_c254"
+      ],
+      "bbox": {
+        "left": 7160,
+        "bottom": 26030,
+        "right": 7160,
+        "top": 26690
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c255",
+      "source_path": [
+        "nthick_c255"
+      ],
+      "bbox": {
+        "left": 9160,
+        "bottom": 31110,
+        "right": 9160,
+        "top": 31770
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c256",
+      "source_path": [
+        "nthick_c256"
+      ],
+      "bbox": {
+        "left": 12160,
+        "bottom": 36190,
+        "right": 12160,
+        "top": 36850
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c257",
+      "source_path": [
+        "nthick_c257"
+      ],
+      "bbox": {
+        "left": 17160,
+        "bottom": 41270,
+        "right": 17160,
+        "top": 41930
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c258",
+      "source_path": [
+        "nthick_c258"
+      ],
+      "bbox": {
+        "left": 22160,
+        "bottom": 46350,
+        "right": 22160,
+        "top": 47010
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c266",
+      "source_path": [
+        "nthick_c266"
+      ],
+      "bbox": {
+        "left": 34870,
+        "bottom": 16170,
+        "right": 34870,
+        "top": 17130
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c271",
+      "source_path": [
+        "nthick_c271"
+      ],
+      "bbox": {
+        "left": 34870,
+        "bottom": 43070,
+        "right": 34870,
+        "top": 44230
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c267",
+      "source_path": [
+        "nthick_c267"
+      ],
+      "bbox": {
+        "left": 35200,
+        "bottom": 21550,
+        "right": 35200,
+        "top": 22510
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c272",
+      "source_path": [
+        "nthick_c272"
+      ],
+      "bbox": {
+        "left": 35200,
+        "bottom": 48650,
+        "right": 35200,
+        "top": 49810
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c268",
+      "source_path": [
+        "nthick_c268"
+      ],
+      "bbox": {
+        "left": 35450,
+        "bottom": 26930,
+        "right": 35450,
+        "top": 27890
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c273",
+      "source_path": [
+        "nthick_c273"
+      ],
+      "bbox": {
+        "left": 35450,
+        "bottom": 54230,
+        "right": 35450,
+        "top": 55390
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c269",
+      "source_path": [
+        "nthick_c269"
+      ],
+      "bbox": {
+        "left": 35950,
+        "bottom": 32310,
+        "right": 35950,
+        "top": 33270
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c274",
+      "source_path": [
+        "nthick_c274"
+      ],
+      "bbox": {
+        "left": 35950,
+        "bottom": 59810,
+        "right": 35950,
+        "top": 60970
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c275",
+      "source_path": [
+        "nthick_c275"
+      ],
+      "bbox": {
+        "left": 37450,
+        "bottom": 65390,
+        "right": 37450,
+        "top": 66550
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c263",
+      "source_path": [
+        "nthick_c263"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 630,
+        "right": 39450,
+        "top": 1390
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c270",
+      "source_path": [
+        "nthick_c270"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 37690,
+        "right": 39450,
+        "top": 38650
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c276",
+      "source_path": [
+        "nthick_c276"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 70970,
+        "right": 39450,
+        "top": 72130
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c264",
+      "source_path": [
+        "nthick_c264"
+      ],
+      "bbox": {
+        "left": 49450,
+        "bottom": 5810,
+        "right": 49450,
+        "top": 6570
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c265",
+      "source_path": [
+        "nthick_c265"
+      ],
+      "bbox": {
+        "left": 54450,
+        "bottom": 10990,
+        "right": 54450,
+        "top": 11750
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c280",
+      "source_path": [
+        "nthick_c280"
+      ],
+      "bbox": {
+        "left": 67160,
+        "bottom": 17370,
+        "right": 67160,
+        "top": 19530
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c287",
+      "source_path": [
+        "nthick_c287"
+      ],
+      "bbox": {
+        "left": 67160,
+        "bottom": 63430,
+        "right": 67160,
+        "top": 67590
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c281",
+      "source_path": [
+        "nthick_c281"
+      ],
+      "bbox": {
+        "left": 67490,
+        "bottom": 23950,
+        "right": 67490,
+        "top": 26110
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c288",
+      "source_path": [
+        "nthick_c288"
+      ],
+      "bbox": {
+        "left": 67490,
+        "bottom": 72010,
+        "right": 67490,
+        "top": 76170
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c282",
+      "source_path": [
+        "nthick_c282"
+      ],
+      "bbox": {
+        "left": 67740,
+        "bottom": 30530,
+        "right": 67740,
+        "top": 32690
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c289",
+      "source_path": [
+        "nthick_c289"
+      ],
+      "bbox": {
+        "left": 67740,
+        "bottom": 80590,
+        "right": 67740,
+        "top": 84750
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c283",
+      "source_path": [
+        "nthick_c283"
+      ],
+      "bbox": {
+        "left": 68240,
+        "bottom": 37110,
+        "right": 68240,
+        "top": 39270
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c290",
+      "source_path": [
+        "nthick_c290"
+      ],
+      "bbox": {
+        "left": 68240,
+        "bottom": 89170,
+        "right": 68240,
+        "top": 93330
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c284",
+      "source_path": [
+        "nthick_c284"
+      ],
+      "bbox": {
+        "left": 69740,
+        "bottom": 43690,
+        "right": 69740,
+        "top": 45850
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c285",
+      "source_path": [
+        "nthick_c285"
+      ],
+      "bbox": {
+        "left": 71740,
+        "bottom": 50270,
+        "right": 71740,
+        "top": 52430
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c277",
+      "source_path": [
+        "nthick_c277"
+      ],
+      "bbox": {
+        "left": 73740,
+        "bottom": 630,
+        "right": 73740,
+        "top": 1790
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c286",
+      "source_path": [
+        "nthick_c286"
+      ],
+      "bbox": {
+        "left": 73740,
+        "bottom": 56850,
+        "right": 73740,
+        "top": 59010
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c278",
+      "source_path": [
+        "nthick_c278"
+      ],
+      "bbox": {
+        "left": 76740,
+        "bottom": 6210,
+        "right": 76740,
+        "top": 7370
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c279",
+      "source_path": [
+        "nthick_c279"
+      ],
+      "bbox": {
+        "left": 86740,
+        "bottom": 11790,
+        "right": 86740,
+        "top": 12950
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c294",
+      "source_path": [
+        "nthick_c294"
+      ],
+      "bbox": {
+        "left": 99450,
+        "bottom": 26370,
+        "right": 99450,
+        "top": 34530
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c301",
+      "source_path": [
+        "nthick_c301"
+      ],
+      "bbox": {
+        "left": 99450,
+        "bottom": 114430,
+        "right": 99450,
+        "top": 134590
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c295",
+      "source_path": [
+        "nthick_c295"
+      ],
+      "bbox": {
+        "left": 100030,
+        "bottom": 38950,
+        "right": 100030,
+        "top": 47110
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c302",
+      "source_path": [
+        "nthick_c302"
+      ],
+      "bbox": {
+        "left": 100530,
+        "bottom": 139010,
+        "right": 100530,
+        "top": 159170
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c291",
+      "source_path": [
+        "nthick_c291"
+      ],
+      "bbox": {
+        "left": 102030,
+        "bottom": 630,
+        "right": 102030,
+        "top": 4790
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c296",
+      "source_path": [
+        "nthick_c296"
+      ],
+      "bbox": {
+        "left": 102030,
+        "bottom": 51530,
+        "right": 102030,
+        "top": 59690
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c292",
+      "source_path": [
+        "nthick_c292"
+      ],
+      "bbox": {
+        "left": 104030,
+        "bottom": 9210,
+        "right": 104030,
+        "top": 13370
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c297",
+      "source_path": [
+        "nthick_c297"
+      ],
+      "bbox": {
+        "left": 104030,
+        "bottom": 64110,
+        "right": 104030,
+        "top": 72270
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c293",
+      "source_path": [
+        "nthick_c293"
+      ],
+      "bbox": {
+        "left": 106030,
+        "bottom": 17790,
+        "right": 106030,
+        "top": 21950
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c298",
+      "source_path": [
+        "nthick_c298"
+      ],
+      "bbox": {
+        "left": 106030,
+        "bottom": 76690,
+        "right": 106030,
+        "top": 84850
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c299",
+      "source_path": [
+        "nthick_c299"
+      ],
+      "bbox": {
+        "left": 109030,
+        "bottom": 89270,
+        "right": 109030,
+        "top": 97430
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c303",
+      "source_path": [
+        "nthick_c303"
+      ],
+      "bbox": {
+        "left": 109030,
+        "bottom": 163590,
+        "right": 109030,
+        "top": 183750
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c300",
+      "source_path": [
+        "nthick_c300"
+      ],
+      "bbox": {
+        "left": 119030,
+        "bottom": 101850,
+        "right": 119030,
+        "top": 110010
+      },
+      "polygon": null
+    },
+    {
+      "rule": "nplus.space.pcomp.far.1",
+      "description": "minimum Nplus implant space to PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "separation",
+      "layer": "Nplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c304",
+      "source_path": [
+        "nthick_c304"
+      ],
+      "bbox": {
+        "left": 119030,
+        "bottom": 188170,
+        "right": 119030,
+        "top": 208330
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c249",
+      "source_path": [
+        "nthick_c249"
+      ],
+      "bbox": {
+        "left": 2580,
+        "bottom": 690,
+        "right": 2580,
+        "top": 1230
+      },
+      "polygon": [
+        [
+          2580,
+          690
+        ],
+        [
+          2580,
+          1210
+        ],
+        [
+          2580,
+          710
+        ],
+        [
+          2580,
+          1230
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c259",
+      "source_path": [
+        "nthick_c259"
+      ],
+      "bbox": {
+        "left": 2580,
+        "bottom": 51490,
+        "right": 2580,
+        "top": 52130
+      },
+      "polygon": [
+        [
+          2580,
+          51490
+        ],
+        [
+          2580,
+          52110
+        ],
+        [
+          2580,
+          51510
+        ],
+        [
+          2580,
+          52130
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c260",
+      "source_path": [
+        "nthick_c260"
+      ],
+      "bbox": {
+        "left": 2860,
+        "bottom": 56670,
+        "right": 2860,
+        "top": 57310
+      },
+      "polygon": [
+        [
+          2860,
+          56670
+        ],
+        [
+          2860,
+          57290
+        ],
+        [
+          2860,
+          56690
+        ],
+        [
+          2860,
+          57310
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c250",
+      "source_path": [
+        "nthick_c250"
+      ],
+      "bbox": {
+        "left": 2910,
+        "bottom": 5770,
+        "right": 2910,
+        "top": 6310
+      },
+      "polygon": [
+        [
+          2910,
+          5770
+        ],
+        [
+          2910,
+          6290
+        ],
+        [
+          2910,
+          5790
+        ],
+        [
+          2910,
+          6310
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c251",
+      "source_path": [
+        "nthick_c251"
+      ],
+      "bbox": {
+        "left": 3160,
+        "bottom": 10850,
+        "right": 3160,
+        "top": 11390
+      },
+      "polygon": [
+        [
+          3160,
+          10850
+        ],
+        [
+          3160,
+          11370
+        ],
+        [
+          3160,
+          10870
+        ],
+        [
+          3160,
+          11390
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c261",
+      "source_path": [
+        "nthick_c261"
+      ],
+      "bbox": {
+        "left": 3160,
+        "bottom": 61850,
+        "right": 3160,
+        "top": 62490
+      },
+      "polygon": [
+        [
+          3160,
+          61850
+        ],
+        [
+          3160,
+          62470
+        ],
+        [
+          3160,
+          61870
+        ],
+        [
+          3160,
+          62490
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c252",
+      "source_path": [
+        "nthick_c252"
+      ],
+      "bbox": {
+        "left": 3660,
+        "bottom": 15930,
+        "right": 3660,
+        "top": 16470
+      },
+      "polygon": [
+        [
+          3660,
+          15930
+        ],
+        [
+          3660,
+          16450
+        ],
+        [
+          3660,
+          15950
+        ],
+        [
+          3660,
+          16470
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c253",
+      "source_path": [
+        "nthick_c253"
+      ],
+      "bbox": {
+        "left": 5160,
+        "bottom": 21010,
+        "right": 5160,
+        "top": 21550
+      },
+      "polygon": [
+        [
+          5160,
+          21010
+        ],
+        [
+          5160,
+          21530
+        ],
+        [
+          5160,
+          21030
+        ],
+        [
+          5160,
+          21550
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c262",
+      "source_path": [
+        "nthick_c262"
+      ],
+      "bbox": {
+        "left": 5160,
+        "bottom": 67030,
+        "right": 5160,
+        "top": 67670
+      },
+      "polygon": [
+        [
+          5160,
+          67030
+        ],
+        [
+          5160,
+          67650
+        ],
+        [
+          5160,
+          67050
+        ],
+        [
+          5160,
+          67670
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c254",
+      "source_path": [
+        "nthick_c254"
+      ],
+      "bbox": {
+        "left": 7160,
+        "bottom": 26090,
+        "right": 7160,
+        "top": 26630
+      },
+      "polygon": [
+        [
+          7160,
+          26090
+        ],
+        [
+          7160,
+          26610
+        ],
+        [
+          7160,
+          26110
+        ],
+        [
+          7160,
+          26630
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c255",
+      "source_path": [
+        "nthick_c255"
+      ],
+      "bbox": {
+        "left": 9160,
+        "bottom": 31170,
+        "right": 9160,
+        "top": 31710
+      },
+      "polygon": [
+        [
+          9160,
+          31170
+        ],
+        [
+          9160,
+          31690
+        ],
+        [
+          9160,
+          31190
+        ],
+        [
+          9160,
+          31710
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c256",
+      "source_path": [
+        "nthick_c256"
+      ],
+      "bbox": {
+        "left": 12160,
+        "bottom": 36250,
+        "right": 12160,
+        "top": 36790
+      },
+      "polygon": [
+        [
+          12160,
+          36250
+        ],
+        [
+          12160,
+          36770
+        ],
+        [
+          12160,
+          36270
+        ],
+        [
+          12160,
+          36790
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c257",
+      "source_path": [
+        "nthick_c257"
+      ],
+      "bbox": {
+        "left": 17160,
+        "bottom": 41330,
+        "right": 17160,
+        "top": 41870
+      },
+      "polygon": [
+        [
+          17160,
+          41330
+        ],
+        [
+          17160,
+          41850
+        ],
+        [
+          17160,
+          41350
+        ],
+        [
+          17160,
+          41870
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c258",
+      "source_path": [
+        "nthick_c258"
+      ],
+      "bbox": {
+        "left": 22160,
+        "bottom": 46410,
+        "right": 22160,
+        "top": 46950
+      },
+      "polygon": [
+        [
+          22160,
+          46410
+        ],
+        [
+          22160,
+          46930
+        ],
+        [
+          22160,
+          46430
+        ],
+        [
+          22160,
+          46950
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c266",
+      "source_path": [
+        "nthick_c266"
+      ],
+      "bbox": {
+        "left": 34870,
+        "bottom": 16230,
+        "right": 34870,
+        "top": 17070
+      },
+      "polygon": [
+        [
+          34870,
+          16230
+        ],
+        [
+          34870,
+          17050
+        ],
+        [
+          34870,
+          16250
+        ],
+        [
+          34870,
+          17070
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c271",
+      "source_path": [
+        "nthick_c271"
+      ],
+      "bbox": {
+        "left": 34870,
+        "bottom": 43130,
+        "right": 34870,
+        "top": 44170
+      },
+      "polygon": [
+        [
+          34870,
+          43130
+        ],
+        [
+          34870,
+          44150
+        ],
+        [
+          34870,
+          43150
+        ],
+        [
+          34870,
+          44170
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c267",
+      "source_path": [
+        "nthick_c267"
+      ],
+      "bbox": {
+        "left": 35200,
+        "bottom": 21610,
+        "right": 35200,
+        "top": 22450
+      },
+      "polygon": [
+        [
+          35200,
+          21610
+        ],
+        [
+          35200,
+          22430
+        ],
+        [
+          35200,
+          21630
+        ],
+        [
+          35200,
+          22450
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c272",
+      "source_path": [
+        "nthick_c272"
+      ],
+      "bbox": {
+        "left": 35200,
+        "bottom": 48710,
+        "right": 35200,
+        "top": 49750
+      },
+      "polygon": [
+        [
+          35200,
+          48710
+        ],
+        [
+          35200,
+          49730
+        ],
+        [
+          35200,
+          48730
+        ],
+        [
+          35200,
+          49750
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c268",
+      "source_path": [
+        "nthick_c268"
+      ],
+      "bbox": {
+        "left": 35450,
+        "bottom": 26990,
+        "right": 35450,
+        "top": 27830
+      },
+      "polygon": [
+        [
+          35450,
+          26990
+        ],
+        [
+          35450,
+          27810
+        ],
+        [
+          35450,
+          27010
+        ],
+        [
+          35450,
+          27830
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c273",
+      "source_path": [
+        "nthick_c273"
+      ],
+      "bbox": {
+        "left": 35450,
+        "bottom": 54290,
+        "right": 35450,
+        "top": 55330
+      },
+      "polygon": [
+        [
+          35450,
+          54290
+        ],
+        [
+          35450,
+          55310
+        ],
+        [
+          35450,
+          54310
+        ],
+        [
+          35450,
+          55330
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c269",
+      "source_path": [
+        "nthick_c269"
+      ],
+      "bbox": {
+        "left": 35950,
+        "bottom": 32370,
+        "right": 35950,
+        "top": 33210
+      },
+      "polygon": [
+        [
+          35950,
+          32370
+        ],
+        [
+          35950,
+          33190
+        ],
+        [
+          35950,
+          32390
+        ],
+        [
+          35950,
+          33210
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c274",
+      "source_path": [
+        "nthick_c274"
+      ],
+      "bbox": {
+        "left": 35950,
+        "bottom": 59870,
+        "right": 35950,
+        "top": 60910
+      },
+      "polygon": [
+        [
+          35950,
+          59870
+        ],
+        [
+          35950,
+          60890
+        ],
+        [
+          35950,
+          59890
+        ],
+        [
+          35950,
+          60910
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c275",
+      "source_path": [
+        "nthick_c275"
+      ],
+      "bbox": {
+        "left": 37450,
+        "bottom": 65450,
+        "right": 37450,
+        "top": 66490
+      },
+      "polygon": [
+        [
+          37450,
+          65450
+        ],
+        [
+          37450,
+          66470
+        ],
+        [
+          37450,
+          65470
+        ],
+        [
+          37450,
+          66490
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c263",
+      "source_path": [
+        "nthick_c263"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 690,
+        "right": 39450,
+        "top": 1330
+      },
+      "polygon": [
+        [
+          39450,
+          690
+        ],
+        [
+          39450,
+          1310
+        ],
+        [
+          39450,
+          710
+        ],
+        [
+          39450,
+          1330
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c270",
+      "source_path": [
+        "nthick_c270"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 37750,
+        "right": 39450,
+        "top": 38590
+      },
+      "polygon": [
+        [
+          39450,
+          37750
+        ],
+        [
+          39450,
+          38570
+        ],
+        [
+          39450,
+          37770
+        ],
+        [
+          39450,
+          38590
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c276",
+      "source_path": [
+        "nthick_c276"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 71030,
+        "right": 39450,
+        "top": 72070
+      },
+      "polygon": [
+        [
+          39450,
+          71030
+        ],
+        [
+          39450,
+          72050
+        ],
+        [
+          39450,
+          71050
+        ],
+        [
+          39450,
+          72070
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c264",
+      "source_path": [
+        "nthick_c264"
+      ],
+      "bbox": {
+        "left": 49450,
+        "bottom": 5870,
+        "right": 49450,
+        "top": 6510
+      },
+      "polygon": [
+        [
+          49450,
+          5870
+        ],
+        [
+          49450,
+          6490
+        ],
+        [
+          49450,
+          5890
+        ],
+        [
+          49450,
+          6510
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c265",
+      "source_path": [
+        "nthick_c265"
+      ],
+      "bbox": {
+        "left": 54450,
+        "bottom": 11050,
+        "right": 54450,
+        "top": 11690
+      },
+      "polygon": [
+        [
+          54450,
+          11050
+        ],
+        [
+          54450,
+          11670
+        ],
+        [
+          54450,
+          11070
+        ],
+        [
+          54450,
+          11690
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c280",
+      "source_path": [
+        "nthick_c280"
+      ],
+      "bbox": {
+        "left": 67160,
+        "bottom": 17430,
+        "right": 67160,
+        "top": 19470
+      },
+      "polygon": [
+        [
+          67160,
+          17430
+        ],
+        [
+          67160,
+          19450
+        ],
+        [
+          67160,
+          17450
+        ],
+        [
+          67160,
+          19470
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c287",
+      "source_path": [
+        "nthick_c287"
+      ],
+      "bbox": {
+        "left": 67160,
+        "bottom": 63490,
+        "right": 67160,
+        "top": 67530
+      },
+      "polygon": [
+        [
+          67160,
+          63490
+        ],
+        [
+          67160,
+          67510
+        ],
+        [
+          67160,
+          63510
+        ],
+        [
+          67160,
+          67530
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c281",
+      "source_path": [
+        "nthick_c281"
+      ],
+      "bbox": {
+        "left": 67490,
+        "bottom": 24010,
+        "right": 67490,
+        "top": 26050
+      },
+      "polygon": [
+        [
+          67490,
+          24010
+        ],
+        [
+          67490,
+          26030
+        ],
+        [
+          67490,
+          24030
+        ],
+        [
+          67490,
+          26050
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c288",
+      "source_path": [
+        "nthick_c288"
+      ],
+      "bbox": {
+        "left": 67490,
+        "bottom": 72070,
+        "right": 67490,
+        "top": 76110
+      },
+      "polygon": [
+        [
+          67490,
+          72070
+        ],
+        [
+          67490,
+          76090
+        ],
+        [
+          67490,
+          72090
+        ],
+        [
+          67490,
+          76110
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c282",
+      "source_path": [
+        "nthick_c282"
+      ],
+      "bbox": {
+        "left": 67740,
+        "bottom": 30590,
+        "right": 67740,
+        "top": 32630
+      },
+      "polygon": [
+        [
+          67740,
+          30590
+        ],
+        [
+          67740,
+          32610
+        ],
+        [
+          67740,
+          30610
+        ],
+        [
+          67740,
+          32630
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c289",
+      "source_path": [
+        "nthick_c289"
+      ],
+      "bbox": {
+        "left": 67740,
+        "bottom": 80650,
+        "right": 67740,
+        "top": 84690
+      },
+      "polygon": [
+        [
+          67740,
+          80650
+        ],
+        [
+          67740,
+          84670
+        ],
+        [
+          67740,
+          80670
+        ],
+        [
+          67740,
+          84690
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c283",
+      "source_path": [
+        "nthick_c283"
+      ],
+      "bbox": {
+        "left": 68240,
+        "bottom": 37170,
+        "right": 68240,
+        "top": 39210
+      },
+      "polygon": [
+        [
+          68240,
+          37170
+        ],
+        [
+          68240,
+          39190
+        ],
+        [
+          68240,
+          37190
+        ],
+        [
+          68240,
+          39210
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c290",
+      "source_path": [
+        "nthick_c290"
+      ],
+      "bbox": {
+        "left": 68240,
+        "bottom": 89230,
+        "right": 68240,
+        "top": 93270
+      },
+      "polygon": [
+        [
+          68240,
+          89230
+        ],
+        [
+          68240,
+          93250
+        ],
+        [
+          68240,
+          89250
+        ],
+        [
+          68240,
+          93270
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c284",
+      "source_path": [
+        "nthick_c284"
+      ],
+      "bbox": {
+        "left": 69740,
+        "bottom": 43750,
+        "right": 69740,
+        "top": 45790
+      },
+      "polygon": [
+        [
+          69740,
+          43750
+        ],
+        [
+          69740,
+          45770
+        ],
+        [
+          69740,
+          43770
+        ],
+        [
+          69740,
+          45790
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c285",
+      "source_path": [
+        "nthick_c285"
+      ],
+      "bbox": {
+        "left": 71740,
+        "bottom": 50330,
+        "right": 71740,
+        "top": 52370
+      },
+      "polygon": [
+        [
+          71740,
+          50330
+        ],
+        [
+          71740,
+          52350
+        ],
+        [
+          71740,
+          50350
+        ],
+        [
+          71740,
+          52370
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c277",
+      "source_path": [
+        "nthick_c277"
+      ],
+      "bbox": {
+        "left": 73740,
+        "bottom": 690,
+        "right": 73740,
+        "top": 1730
+      },
+      "polygon": [
+        [
+          73740,
+          690
+        ],
+        [
+          73740,
+          1710
+        ],
+        [
+          73740,
+          710
+        ],
+        [
+          73740,
+          1730
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c286",
+      "source_path": [
+        "nthick_c286"
+      ],
+      "bbox": {
+        "left": 73740,
+        "bottom": 56910,
+        "right": 73740,
+        "top": 58950
+      },
+      "polygon": [
+        [
+          73740,
+          56910
+        ],
+        [
+          73740,
+          58930
+        ],
+        [
+          73740,
+          56930
+        ],
+        [
+          73740,
+          58950
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c278",
+      "source_path": [
+        "nthick_c278"
+      ],
+      "bbox": {
+        "left": 76740,
+        "bottom": 6270,
+        "right": 76740,
+        "top": 7310
+      },
+      "polygon": [
+        [
+          76740,
+          6270
+        ],
+        [
+          76740,
+          7290
+        ],
+        [
+          76740,
+          6290
+        ],
+        [
+          76740,
+          7310
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c279",
+      "source_path": [
+        "nthick_c279"
+      ],
+      "bbox": {
+        "left": 86740,
+        "bottom": 11850,
+        "right": 86740,
+        "top": 12890
+      },
+      "polygon": [
+        [
+          86740,
+          11850
+        ],
+        [
+          86740,
+          12870
+        ],
+        [
+          86740,
+          11870
+        ],
+        [
+          86740,
+          12890
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c294",
+      "source_path": [
+        "nthick_c294"
+      ],
+      "bbox": {
+        "left": 99450,
+        "bottom": 26430,
+        "right": 99450,
+        "top": 34470
+      },
+      "polygon": [
+        [
+          99450,
+          26430
+        ],
+        [
+          99450,
+          34450
+        ],
+        [
+          99450,
+          26450
+        ],
+        [
+          99450,
+          34470
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c301",
+      "source_path": [
+        "nthick_c301"
+      ],
+      "bbox": {
+        "left": 99450,
+        "bottom": 114490,
+        "right": 99450,
+        "top": 134530
+      },
+      "polygon": [
+        [
+          99450,
+          114490
+        ],
+        [
+          99450,
+          134510
+        ],
+        [
+          99450,
+          114510
+        ],
+        [
+          99450,
+          134530
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c295",
+      "source_path": [
+        "nthick_c295"
+      ],
+      "bbox": {
+        "left": 100030,
+        "bottom": 39010,
+        "right": 100030,
+        "top": 47050
+      },
+      "polygon": [
+        [
+          100030,
+          39010
+        ],
+        [
+          100030,
+          47030
+        ],
+        [
+          100030,
+          39030
+        ],
+        [
+          100030,
+          47050
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c302",
+      "source_path": [
+        "nthick_c302"
+      ],
+      "bbox": {
+        "left": 100530,
+        "bottom": 139070,
+        "right": 100530,
+        "top": 159110
+      },
+      "polygon": [
+        [
+          100530,
+          139070
+        ],
+        [
+          100530,
+          159090
+        ],
+        [
+          100530,
+          139090
+        ],
+        [
+          100530,
+          159110
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c291",
+      "source_path": [
+        "nthick_c291"
+      ],
+      "bbox": {
+        "left": 102030,
+        "bottom": 690,
+        "right": 102030,
+        "top": 4730
+      },
+      "polygon": [
+        [
+          102030,
+          690
+        ],
+        [
+          102030,
+          4710
+        ],
+        [
+          102030,
+          710
+        ],
+        [
+          102030,
+          4730
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c296",
+      "source_path": [
+        "nthick_c296"
+      ],
+      "bbox": {
+        "left": 102030,
+        "bottom": 51590,
+        "right": 102030,
+        "top": 59630
+      },
+      "polygon": [
+        [
+          102030,
+          51590
+        ],
+        [
+          102030,
+          59610
+        ],
+        [
+          102030,
+          51610
+        ],
+        [
+          102030,
+          59630
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c292",
+      "source_path": [
+        "nthick_c292"
+      ],
+      "bbox": {
+        "left": 104030,
+        "bottom": 9270,
+        "right": 104030,
+        "top": 13310
+      },
+      "polygon": [
+        [
+          104030,
+          9270
+        ],
+        [
+          104030,
+          13290
+        ],
+        [
+          104030,
+          9290
+        ],
+        [
+          104030,
+          13310
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c297",
+      "source_path": [
+        "nthick_c297"
+      ],
+      "bbox": {
+        "left": 104030,
+        "bottom": 64170,
+        "right": 104030,
+        "top": 72210
+      },
+      "polygon": [
+        [
+          104030,
+          64170
+        ],
+        [
+          104030,
+          72190
+        ],
+        [
+          104030,
+          64190
+        ],
+        [
+          104030,
+          72210
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c293",
+      "source_path": [
+        "nthick_c293"
+      ],
+      "bbox": {
+        "left": 106030,
+        "bottom": 17850,
+        "right": 106030,
+        "top": 21890
+      },
+      "polygon": [
+        [
+          106030,
+          17850
+        ],
+        [
+          106030,
+          21870
+        ],
+        [
+          106030,
+          17870
+        ],
+        [
+          106030,
+          21890
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c298",
+      "source_path": [
+        "nthick_c298"
+      ],
+      "bbox": {
+        "left": 106030,
+        "bottom": 76750,
+        "right": 106030,
+        "top": 84790
+      },
+      "polygon": [
+        [
+          106030,
+          76750
+        ],
+        [
+          106030,
+          84770
+        ],
+        [
+          106030,
+          76770
+        ],
+        [
+          106030,
+          84790
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c299",
+      "source_path": [
+        "nthick_c299"
+      ],
+      "bbox": {
+        "left": 109030,
+        "bottom": 89330,
+        "right": 109030,
+        "top": 97370
+      },
+      "polygon": [
+        [
+          109030,
+          89330
+        ],
+        [
+          109030,
+          97350
+        ],
+        [
+          109030,
+          89350
+        ],
+        [
+          109030,
+          97370
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c303",
+      "source_path": [
+        "nthick_c303"
+      ],
+      "bbox": {
+        "left": 109030,
+        "bottom": 163650,
+        "right": 109030,
+        "top": 183690
+      },
+      "polygon": [
+        [
+          109030,
+          163650
+        ],
+        [
+          109030,
+          183670
+        ],
+        [
+          109030,
+          163670
+        ],
+        [
+          109030,
+          183690
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c300",
+      "source_path": [
+        "nthick_c300"
+      ],
+      "bbox": {
+        "left": 119030,
+        "bottom": 101910,
+        "right": 119030,
+        "top": 109950
+      },
+      "polygon": [
+        [
+          119030,
+          101910
+        ],
+        [
+          119030,
+          109930
+        ],
+        [
+          119030,
+          101930
+        ],
+        [
+          119030,
+          109950
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.enclosing.comp.far.1",
+      "description": "minimum Pplus implant extension beyond PCOMP (p-type diffusion) at least 0.429um from any Nwell/Dnwell",
+      "check": "enclosed",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c304",
+      "source_path": [
+        "nthick_c304"
+      ],
+      "bbox": {
+        "left": 119030,
+        "bottom": 188230,
+        "right": 119030,
+        "top": 208270
+      },
+      "polygon": [
+        [
+          119030,
+          188230
+        ],
+        [
+          119030,
+          208250
+        ],
+        [
+          119030,
+          188250
+        ],
+        [
+          119030,
+          208270
+        ]
+      ]
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c249",
+      "source_path": [
+        "nthick_c249"
+      ],
+      "bbox": {
+        "left": 2580,
+        "bottom": 550,
+        "right": 2580,
+        "top": 1370
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c259",
+      "source_path": [
+        "nthick_c259"
+      ],
+      "bbox": {
+        "left": 2580,
+        "bottom": 51350,
+        "right": 2580,
+        "top": 52270
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c260",
+      "source_path": [
+        "nthick_c260"
+      ],
+      "bbox": {
+        "left": 2860,
+        "bottom": 56530,
+        "right": 2860,
+        "top": 57450
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c250",
+      "source_path": [
+        "nthick_c250"
+      ],
+      "bbox": {
+        "left": 2910,
+        "bottom": 5630,
+        "right": 2910,
+        "top": 6450
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c251",
+      "source_path": [
+        "nthick_c251"
+      ],
+      "bbox": {
+        "left": 3160,
+        "bottom": 10710,
+        "right": 3160,
+        "top": 11530
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c261",
+      "source_path": [
+        "nthick_c261"
+      ],
+      "bbox": {
+        "left": 3160,
+        "bottom": 61710,
+        "right": 3160,
+        "top": 62630
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c252",
+      "source_path": [
+        "nthick_c252"
+      ],
+      "bbox": {
+        "left": 3660,
+        "bottom": 15790,
+        "right": 3660,
+        "top": 16610
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c253",
+      "source_path": [
+        "nthick_c253"
+      ],
+      "bbox": {
+        "left": 5160,
+        "bottom": 20870,
+        "right": 5160,
+        "top": 21690
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c262",
+      "source_path": [
+        "nthick_c262"
+      ],
+      "bbox": {
+        "left": 5160,
+        "bottom": 66890,
+        "right": 5160,
+        "top": 67810
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c254",
+      "source_path": [
+        "nthick_c254"
+      ],
+      "bbox": {
+        "left": 7160,
+        "bottom": 25950,
+        "right": 7160,
+        "top": 26770
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c255",
+      "source_path": [
+        "nthick_c255"
+      ],
+      "bbox": {
+        "left": 9160,
+        "bottom": 31030,
+        "right": 9160,
+        "top": 31850
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c256",
+      "source_path": [
+        "nthick_c256"
+      ],
+      "bbox": {
+        "left": 12160,
+        "bottom": 36110,
+        "right": 12160,
+        "top": 36930
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c257",
+      "source_path": [
+        "nthick_c257"
+      ],
+      "bbox": {
+        "left": 17160,
+        "bottom": 41190,
+        "right": 17160,
+        "top": 42010
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c258",
+      "source_path": [
+        "nthick_c258"
+      ],
+      "bbox": {
+        "left": 22160,
+        "bottom": 46270,
+        "right": 22160,
+        "top": 47090
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c266",
+      "source_path": [
+        "nthick_c266"
+      ],
+      "bbox": {
+        "left": 34870,
+        "bottom": 16090,
+        "right": 34870,
+        "top": 17210
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c271",
+      "source_path": [
+        "nthick_c271"
+      ],
+      "bbox": {
+        "left": 34870,
+        "bottom": 42990,
+        "right": 34870,
+        "top": 44310
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c267",
+      "source_path": [
+        "nthick_c267"
+      ],
+      "bbox": {
+        "left": 35200,
+        "bottom": 21470,
+        "right": 35200,
+        "top": 22590
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c272",
+      "source_path": [
+        "nthick_c272"
+      ],
+      "bbox": {
+        "left": 35200,
+        "bottom": 48570,
+        "right": 35200,
+        "top": 49890
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c268",
+      "source_path": [
+        "nthick_c268"
+      ],
+      "bbox": {
+        "left": 35450,
+        "bottom": 26850,
+        "right": 35450,
+        "top": 27970
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c273",
+      "source_path": [
+        "nthick_c273"
+      ],
+      "bbox": {
+        "left": 35450,
+        "bottom": 54150,
+        "right": 35450,
+        "top": 55470
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c269",
+      "source_path": [
+        "nthick_c269"
+      ],
+      "bbox": {
+        "left": 35950,
+        "bottom": 32230,
+        "right": 35950,
+        "top": 33350
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c274",
+      "source_path": [
+        "nthick_c274"
+      ],
+      "bbox": {
+        "left": 35950,
+        "bottom": 59730,
+        "right": 35950,
+        "top": 61050
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c275",
+      "source_path": [
+        "nthick_c275"
+      ],
+      "bbox": {
+        "left": 37450,
+        "bottom": 65310,
+        "right": 37450,
+        "top": 66630
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c263",
+      "source_path": [
+        "nthick_c263"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 550,
+        "right": 39450,
+        "top": 1470
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c270",
+      "source_path": [
+        "nthick_c270"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 37610,
+        "right": 39450,
+        "top": 38730
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c276",
+      "source_path": [
+        "nthick_c276"
+      ],
+      "bbox": {
+        "left": 39450,
+        "bottom": 70890,
+        "right": 39450,
+        "top": 72210
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c264",
+      "source_path": [
+        "nthick_c264"
+      ],
+      "bbox": {
+        "left": 49450,
+        "bottom": 5730,
+        "right": 49450,
+        "top": 6650
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c265",
+      "source_path": [
+        "nthick_c265"
+      ],
+      "bbox": {
+        "left": 54450,
+        "bottom": 10910,
+        "right": 54450,
+        "top": 11830
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c280",
+      "source_path": [
+        "nthick_c280"
+      ],
+      "bbox": {
+        "left": 67160,
+        "bottom": 17290,
+        "right": 67160,
+        "top": 19610
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c287",
+      "source_path": [
+        "nthick_c287"
+      ],
+      "bbox": {
+        "left": 67160,
+        "bottom": 63350,
+        "right": 67160,
+        "top": 67670
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c281",
+      "source_path": [
+        "nthick_c281"
+      ],
+      "bbox": {
+        "left": 67490,
+        "bottom": 23870,
+        "right": 67490,
+        "top": 26190
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c288",
+      "source_path": [
+        "nthick_c288"
+      ],
+      "bbox": {
+        "left": 67490,
+        "bottom": 71930,
+        "right": 67490,
+        "top": 76250
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c282",
+      "source_path": [
+        "nthick_c282"
+      ],
+      "bbox": {
+        "left": 67740,
+        "bottom": 30450,
+        "right": 67740,
+        "top": 32770
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c289",
+      "source_path": [
+        "nthick_c289"
+      ],
+      "bbox": {
+        "left": 67740,
+        "bottom": 80510,
+        "right": 67740,
+        "top": 84830
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c283",
+      "source_path": [
+        "nthick_c283"
+      ],
+      "bbox": {
+        "left": 68240,
+        "bottom": 37030,
+        "right": 68240,
+        "top": 39350
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c290",
+      "source_path": [
+        "nthick_c290"
+      ],
+      "bbox": {
+        "left": 68240,
+        "bottom": 89090,
+        "right": 68240,
+        "top": 93410
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c284",
+      "source_path": [
+        "nthick_c284"
+      ],
+      "bbox": {
+        "left": 69740,
+        "bottom": 43610,
+        "right": 69740,
+        "top": 45930
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c285",
+      "source_path": [
+        "nthick_c285"
+      ],
+      "bbox": {
+        "left": 71740,
+        "bottom": 50190,
+        "right": 71740,
+        "top": 52510
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c277",
+      "source_path": [
+        "nthick_c277"
+      ],
+      "bbox": {
+        "left": 73740,
+        "bottom": 550,
+        "right": 73740,
+        "top": 1870
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c286",
+      "source_path": [
+        "nthick_c286"
+      ],
+      "bbox": {
+        "left": 73740,
+        "bottom": 56770,
+        "right": 73740,
+        "top": 59090
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c278",
+      "source_path": [
+        "nthick_c278"
+      ],
+      "bbox": {
+        "left": 76740,
+        "bottom": 6130,
+        "right": 76740,
+        "top": 7450
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c279",
+      "source_path": [
+        "nthick_c279"
+      ],
+      "bbox": {
+        "left": 86740,
+        "bottom": 11710,
+        "right": 86740,
+        "top": 13030
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c294",
+      "source_path": [
+        "nthick_c294"
+      ],
+      "bbox": {
+        "left": 99450,
+        "bottom": 26290,
+        "right": 99450,
+        "top": 34610
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c301",
+      "source_path": [
+        "nthick_c301"
+      ],
+      "bbox": {
+        "left": 99450,
+        "bottom": 114350,
+        "right": 99450,
+        "top": 134670
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c295",
+      "source_path": [
+        "nthick_c295"
+      ],
+      "bbox": {
+        "left": 100030,
+        "bottom": 38870,
+        "right": 100030,
+        "top": 47190
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c302",
+      "source_path": [
+        "nthick_c302"
+      ],
+      "bbox": {
+        "left": 100530,
+        "bottom": 138930,
+        "right": 100530,
+        "top": 159250
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c291",
+      "source_path": [
+        "nthick_c291"
+      ],
+      "bbox": {
+        "left": 102030,
+        "bottom": 550,
+        "right": 102030,
+        "top": 4870
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c296",
+      "source_path": [
+        "nthick_c296"
+      ],
+      "bbox": {
+        "left": 102030,
+        "bottom": 51450,
+        "right": 102030,
+        "top": 59770
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c292",
+      "source_path": [
+        "nthick_c292"
+      ],
+      "bbox": {
+        "left": 104030,
+        "bottom": 9130,
+        "right": 104030,
+        "top": 13450
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c297",
+      "source_path": [
+        "nthick_c297"
+      ],
+      "bbox": {
+        "left": 104030,
+        "bottom": 64030,
+        "right": 104030,
+        "top": 72350
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c293",
+      "source_path": [
+        "nthick_c293"
+      ],
+      "bbox": {
+        "left": 106030,
+        "bottom": 17710,
+        "right": 106030,
+        "top": 22030
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c298",
+      "source_path": [
+        "nthick_c298"
+      ],
+      "bbox": {
+        "left": 106030,
+        "bottom": 76610,
+        "right": 106030,
+        "top": 84930
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c299",
+      "source_path": [
+        "nthick_c299"
+      ],
+      "bbox": {
+        "left": 109030,
+        "bottom": 89190,
+        "right": 109030,
+        "top": 97510
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c303",
+      "source_path": [
+        "nthick_c303"
+      ],
+      "bbox": {
+        "left": 109030,
+        "bottom": 163510,
+        "right": 109030,
+        "top": 183830
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c300",
+      "source_path": [
+        "nthick_c300"
+      ],
+      "bbox": {
+        "left": 119030,
+        "bottom": 101770,
+        "right": 119030,
+        "top": 110090
+      },
+      "polygon": null
+    },
+    {
+      "rule": "pplus.space.ncomp.1",
+      "description": "minimum Pplus implant space to NCOMP (n-type diffusion)",
+      "check": "separation",
+      "layer": "Pplus",
+      "cell": "array_nthick",
+      "source_cell": "nthick_c304",
+      "source_path": [
+        "nthick_c304"
+      ],
+      "bbox": {
+        "left": 119030,
+        "bottom": 188090,
+        "right": 119030,
+        "top": 208410
+      },
+      "polygon": null
+    }
+  ],
+  "coverage": {
+    "deck_layers": [
+      "11/39",
+      "12/0",
+      "21/0",
+      "22/0",
+      "24/0",
+      "30/0",
+      "31/0",
+      "32/0",
+      "33/0",
+      "34/0",
+      "35/0",
+      "36/0",
+      "37/0",
+      "38/0",
+      "40/0",
+      "41/0",
+      "42/0",
+      "46/0",
+      "49/0",
+      "53/0",
+      "55/0",
+      "62/0",
+      "75/0",
+      "80/5",
+      "81/0",
+      "100/8",
+      "110/5",
+      "112/1",
+      "115/5",
+      "117/5",
+      "117/10",
+      "125/5",
+      "127/5",
+      "167/5",
+      "204/0",
+      "210/0",
+      "226/0",
+      "241/0"
+    ],
+    "layers_checked": [
+      "22/0",
+      "30/0",
+      "31/0",
+      "32/0",
+      "33/0",
+      "34/0",
+      "35/0",
+      "36/0",
+      "55/0"
+    ],
+    "layers_in_stream_without_rules": [
+      "36/10"
+    ],
+    "rules_checked": [
+      "comp.coverage.1",
+      "comp.enclosing.contact.1",
+      "comp.ongrid.1",
+      "comp.space.1",
+      "comp.space.mv.1",
+      "comp.tap_distance.psub.mv.1",
+      "comp.width.1",
+      "comp.width.mv.1",
+      "contact.ongrid.1",
+      "contact.space.1",
+      "contact.width.1",
+      "dualgate.ongrid.1",
+      "dualgate.space.1",
+      "dualgate.width.1",
+      "metal1.enclosing.contact.1",
+      "metal1.enclosing.via1.1",
+      "metal1.ongrid.1",
+      "metal1.space.1",
+      "metal1.width.1",
+      "metal2.enclosing.via1.1",
+      "metal2.ongrid.1",
+      "metal2.space.1",
+      "metal2.width.1",
+      "nplus.enclosing.comp.1",
+      "nplus.enclosing.poly2.1",
+      "nplus.ongrid.1",
+      "nplus.space.1",
+      "nplus.space.pcomp.1",
+      "nplus.space.pcomp.far.1",
+      "nplus.width.1",
+      "poly2.enclosing.contact.1",
+      "poly2.ongrid.1",
+      "poly2.space.1",
+      "poly2.width.1",
+      "pplus.enclosing.comp.far.1",
+      "pplus.enclosing.poly2.1",
+      "pplus.ongrid.1",
+      "pplus.space.1",
+      "pplus.space.ncomp.1",
+      "pplus.width.1",
+      "via1.ongrid.1",
+      "via1.space.1",
+      "via1.width.1"
+    ],
+    "rules_skipped": [
+      "bjt.separation.comp.1",
+      "cap_mk.ongrid.1",
+      "comp.separation.guard_ring_mk.1",
+      "comp.tap_distance.nwell.lv.1",
+      "comp.tap_distance.nwell.mv.1",
+      "comp.tap_distance.psub.lv.1",
+      "diode_mk.ongrid.1",
+      "dnwell.ongrid.1",
+      "drc_bjt.ongrid.1",
+      "efuse_mk.enclosing.lvs_source.1",
+      "efuse_mk.ongrid.1",
+      "efuse_mk.space.1",
+      "esd.area.1",
+      "esd.holes_area.1",
+      "esd.overlap.comp.1",
+      "esd.separation.nplus.1",
+      "esd.separation.pplus.1",
+      "esd.space.1",
+      "esd.width.1",
+      "fusetop.ongrid.1",
+      "ldmos_xtor.enclosing.mvpsd.1",
+      "metal1.separation.guard_ring_mk.1",
+      "metal2.enclosing.via2.1",
+      "metal2.separation.guard_ring_mk.1",
+      "metal3.enclosing.via2.1",
+      "metal3.enclosing.via3.1",
+      "metal3.ongrid.1",
+      "metal3.separation.guard_ring_mk.1",
+      "metal3.space.1",
+      "metal3.width.1",
+      "metal4.enclosing.via3.1",
+      "metal4.enclosing.via4.1",
+      "metal4.ongrid.1",
+      "metal4.separation.guard_ring_mk.1",
+      "metal4.space.1",
+      "metal4.width.1",
+      "metal5.enclosing.via4.1",
+      "metal5.ongrid.1",
+      "metal5.separation.guard_ring_mk.1",
+      "metal5.space.1",
+      "metal5.width.1",
+      "metaltop.ongrid.1",
+      "metaltop.separation.guard_ring_mk.1",
+      "metaltop.space.1",
+      "metaltop.width.1",
+      "mim.enclosing.fusetop.1",
+      "mim.enclosing.via4.1",
+      "mim.space.1",
+      "mim_l_mk.ongrid.1",
+      "mvpsd.ongrid.1",
+      "mvsd.ongrid.1",
+      "mvsd.separation.dnwell.1",
+      "mvsd.width.1",
+      "nwell.enclosing.comp.1",
+      "nwell.ongrid.1",
+      "nwell.separation.guard_ring_mk.1",
+      "nwell.space.1",
+      "pad.enclosing.metal5.1",
+      "pad.ongrid.1",
+      "plfuse.ongrid.1",
+      "plfuse.separation.comp.1",
+      "plfuse.separation.esd.1",
+      "plfuse.separation.nplus.1",
+      "plfuse.separation.resistor.1",
+      "plfuse.separation.sab.1",
+      "poly2.enclosing.sab.1",
+      "poly2.separation.guard_ring_mk.1",
+      "pplus.enclosing.comp.1",
+      "res_mk.ongrid.1",
+      "resistor.ongrid.1",
+      "sab.ongrid.1",
+      "sab.separation.contact.1",
+      "sab.space.1",
+      "sab.width.1",
+      "via2.ongrid.1",
+      "via2.space.1",
+      "via2.width.1",
+      "via3.ongrid.1",
+      "via3.space.1",
+      "via3.width.1",
+      "via4.ongrid.1",
+      "via4.space.1",
+      "via4.width.1"
+    ],
+    "voltage_domain_warnings": [
+      {
+        "marker": "55/0",
+        "description": "Dualgate (55/0) marks gf180mcu's 5V/6V thick-oxide voltage domain. This curated deck models it for the DF.1a/DF.3a COMP width/space rules, the Dualgate DV.2/DV.5 width/space rules (issue #3791) and (issue #1111) MOS device recognition/model binding (nfet_06v0/pfet_06v0 under --pdk) only; the other Dualgate DV rules and _MV columns are listed in coverage.unmodeled_rules, and every other DRC rule still applies the 3.3V/_LV thresholds regardless of Dualgate's presence (e.g. DF.6 COMP extend beyond gate 0.24 vs. 0.40, PL.5a/PL.5b field poly to COMP 0.10 vs. 0.30 -- all in um, and neither transcribed in this deck yet). The DF.13/DF.14 tap-distance rules read it as the MV (15 um) selector (comp.tap_distance.{nwell,psub}.mv.1)."
+      }
+    ],
+    "unchecked_rules": [],
+    "marker_blind_layers_in_stream": [],
+    "deck_scope": [
+      "10.4.2 MIM Option B",
+      "10.7 DRC_BJT Mark Layer",
+      "7.12 Contact",
+      "7.13 Metaln",
+      "7.14 Vian",
+      "7.15 MetalTop",
+      "7.4 Nwell",
+      "7.5 Comp",
+      "7.7 Poly2",
+      "7.8 Nplus",
+      "7.9 Pplus",
+      "9.1 Bond Pad",
+      "EF",
+      "ESD",
+      "GR",
+      "MDN",
+      "MDP",
+      "OFFGRID",
+      "SB"
+    ],
+    "unmodeled_rules": [
+      "CO.6a",
+      "CO.6b",
+      "DF.15a_MV",
+      "DF.15b_MV",
+      "DF.16_MV",
+      "DF.17_MV",
+      "DF.19_MV",
+      "DF.1b_MV",
+      "DF.2a_MV",
+      "DF.3c_MV",
+      "DF.4a_MV",
+      "DF.4b_MV",
+      "DF.4c_MV",
+      "DF.4d_MV",
+      "DF.4e_MV",
+      "DF.5_MV",
+      "DF.6_MV",
+      "DF.7_MV",
+      "DF.8_MV",
+      "DV.1",
+      "DV.3",
+      "DV.6",
+      "DV.7",
+      "DV.8",
+      "DV.9",
+      "EF.01",
+      "EF.02",
+      "EF.03",
+      "EF.04a",
+      "EF.04b",
+      "EF.04c",
+      "EF.04d",
+      "EF.05",
+      "EF.06",
+      "EF.07",
+      "EF.08",
+      "EF.09",
+      "EF.10",
+      "EF.11",
+      "EF.12",
+      "EF.13",
+      "EF.15",
+      "EF.16a",
+      "EF.16b",
+      "EF.18",
+      "EF.19",
+      "EF.21",
+      "EF.22a",
+      "EF.22b",
+      "ESD.10",
+      "ESD.3a",
+      "ESD.3b",
+      "ESD.4a",
+      "ESD.6",
+      "ESD.7",
+      "ESD.9",
+      "ESD.pl",
+      "GR.1",
+      "GR.11",
+      "GR.3",
+      "GR.4",
+      "GR.6",
+      "LPW.1_MV",
+      "LPW.2a_MV",
+      "LPW.2b_MV",
+      "M1.2b",
+      "M2.2b",
+      "M3.2b",
+      "M4.2b",
+      "M5.2b",
+      "MDN.10a",
+      "MDN.10b",
+      "MDN.10c",
+      "MDN.10d",
+      "MDN.10ei",
+      "MDN.10eii",
+      "MDN.10f",
+      "MDN.11",
+      "MDN.12",
+      "MDN.13a",
+      "MDN.13b",
+      "MDN.13c",
+      "MDN.13d",
+      "MDN.15a",
+      "MDN.15b",
+      "MDN.17",
+      "MDN.2a",
+      "MDN.2b",
+      "MDN.3a",
+      "MDN.3b",
+      "MDN.4a",
+      "MDN.4b",
+      "MDN.5ai",
+      "MDN.5aii",
+      "MDN.5b",
+      "MDN.5c",
+      "MDN.6",
+      "MDN.6a",
+      "MDN.7",
+      "MDN.7a",
+      "MDN.8a",
+      "MDN.8b",
+      "MDN.9",
+      "MDP.1",
+      "MDP.10",
+      "MDP.10a",
+      "MDP.10b",
+      "MDP.11",
+      "MDP.12",
+      "MDP.13a",
+      "MDP.13b",
+      "MDP.13c",
+      "MDP.15",
+      "MDP.16a",
+      "MDP.16b",
+      "MDP.17a",
+      "MDP.17c",
+      "MDP.1a",
+      "MDP.2",
+      "MDP.3",
+      "MDP.3ai",
+      "MDP.3aii",
+      "MDP.3b",
+      "MDP.3c",
+      "MDP.3d",
+      "MDP.4",
+      "MDP.4a",
+      "MDP.4b",
+      "MDP.5",
+      "MDP.5a",
+      "MDP.6a",
+      "MDP.7",
+      "MDP.8",
+      "MDP.9a",
+      "MDP.9b",
+      "MDP.9c",
+      "MDP.9d",
+      "MDP.9ei",
+      "MDP.9eii",
+      "MDP.9f",
+      "MSLOT.1",
+      "MSLOT.2",
+      "MSLOT.3",
+      "MSLOT.4",
+      "MSLOT.5",
+      "MSLOT.6",
+      "MSLOT.7",
+      "MSLOT.8",
+      "MT.2b",
+      "MT.3",
+      "MT.4",
+      "MT30.1a",
+      "MT30.1b",
+      "MT30.2",
+      "MT30.3",
+      "MT30.4",
+      "MT30.5",
+      "MT30.6",
+      "MT30.7",
+      "MT30.8",
+      "NW.1a_MV",
+      "NW.1b_MV",
+      "NW.2a_MV",
+      "NW.2b_MV",
+      "NW.5_MV",
+      "NW.6_MV",
+      "NW.7_MV",
+      "PAD.1",
+      "PAD.10",
+      "PAD.11",
+      "PAD.12",
+      "PAD.13",
+      "PAD.14",
+      "PAD.15",
+      "PAD.16",
+      "PAD.17",
+      "PAD.18",
+      "PAD.19a",
+      "PAD.19b",
+      "PAD.2",
+      "PAD.20",
+      "PAD.5",
+      "PAD.6",
+      "PAD.7",
+      "PAD.8",
+      "PAD.9",
+      "PL.1_MV",
+      "PL.1a_MV",
+      "PL.2_MV",
+      "PL.3b_MV",
+      "PL.4_MV",
+      "PL.5a_MV",
+      "PL.5b_MV",
+      "PL.7_MV",
+      "V1.3c",
+      "V1.3d",
+      "V1.4b",
+      "V1.4c",
+      "V2.3c",
+      "V2.3d",
+      "V2.4b",
+      "V2.4c",
+      "V3.3c",
+      "V3.3d",
+      "V3.4b",
+      "V3.4c",
+      "V4.3c",
+      "V4.3d",
+      "V4.4b",
+      "V4.4c"
+    ],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "comp.coverage.1",
+      "comp.enclosing.contact.1",
+      "comp.ongrid.1",
+      "comp.space.1",
+      "comp.space.mv.1",
+      "comp.tap_distance.psub.mv.1",
+      "comp.width.1",
+      "comp.width.mv.1",
+      "contact.ongrid.1",
+      "contact.space.1",
+      "contact.width.1",
+      "dualgate.ongrid.1",
+      "dualgate.space.1",
+      "dualgate.width.1",
+      "metal1.enclosing.contact.1",
+      "metal1.enclosing.via1.1",
+      "metal1.ongrid.1",
+      "metal1.space.1",
+      "metal1.width.1",
+      "metal2.enclosing.via1.1",
+      "metal2.ongrid.1",
+      "metal2.space.1",
+      "metal2.width.1",
+      "nplus.enclosing.comp.1",
+      "nplus.enclosing.poly2.1",
+      "nplus.ongrid.1",
+      "nplus.space.1",
+      "nplus.space.pcomp.1",
+      "nplus.space.pcomp.far.1",
+      "nplus.width.1",
+      "poly2.enclosing.contact.1",
+      "poly2.ongrid.1",
+      "poly2.space.1",
+      "poly2.width.1",
+      "pplus.enclosing.comp.far.1",
+      "pplus.enclosing.poly2.1",
+      "pplus.ongrid.1",
+      "pplus.space.1",
+      "pplus.space.ncomp.1",
+      "pplus.width.1",
+      "via1.ongrid.1",
+      "via1.space.1",
+      "via1.width.1"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "bjt.separation.comp.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "cap_mk.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "comp.separation.guard_ring_mk.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "comp.tap_distance.nwell.lv.1",
+        "reason": "inapplicable_empty_checked_region"
+      },
+      {
+        "id": "comp.tap_distance.nwell.mv.1",
+        "reason": "inapplicable_empty_checked_region"
+      },
+      {
+        "id": "comp.tap_distance.psub.lv.1",
+        "reason": "inapplicable_empty_checked_region"
+      },
+      {
+        "id": "diode_mk.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "dnwell.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "drc_bjt.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "efuse_mk.enclosing.lvs_source.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "efuse_mk.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "efuse_mk.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "esd.area.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "esd.holes_area.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "esd.overlap.comp.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "esd.separation.nplus.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "esd.separation.pplus.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "esd.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "esd.width.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "fusetop.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "ldmos_xtor.enclosing.mvpsd.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal1.separation.guard_ring_mk.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal2.enclosing.via2.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal2.separation.guard_ring_mk.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal3.enclosing.via2.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal3.enclosing.via3.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal3.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal3.separation.guard_ring_mk.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal3.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal3.width.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal4.enclosing.via3.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal4.enclosing.via4.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal4.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal4.separation.guard_ring_mk.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal4.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal4.width.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal5.enclosing.via4.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal5.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal5.separation.guard_ring_mk.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal5.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metal5.width.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metaltop.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metaltop.separation.guard_ring_mk.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metaltop.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "metaltop.width.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "mim.enclosing.fusetop.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "mim.enclosing.via4.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "mim.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "mim_l_mk.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "mvpsd.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "mvsd.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "mvsd.separation.dnwell.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "mvsd.width.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "nwell.enclosing.comp.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "nwell.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "nwell.separation.guard_ring_mk.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "nwell.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "pad.enclosing.metal5.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "pad.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "plfuse.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "plfuse.separation.comp.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "plfuse.separation.esd.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "plfuse.separation.nplus.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "plfuse.separation.resistor.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "plfuse.separation.sab.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "poly2.enclosing.sab.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "poly2.separation.guard_ring_mk.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "pplus.enclosing.comp.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "res_mk.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "resistor.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "sab.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "sab.separation.contact.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "sab.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "sab.width.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "via2.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "via2.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "via2.width.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "via3.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "via3.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "via3.width.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "via4.ongrid.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "via4.space.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "via4.width.1",
+        "reason": "no_applicable_geometry"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "source_cell_rollup": [
+    {
+      "source_cell": "nthick_c249",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c249",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c249",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c249",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c250",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c250",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c250",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c250",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c251",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c251",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c251",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c251",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c252",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c252",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c252",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c252",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c253",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c253",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c253",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c253",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c254",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c254",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c254",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c254",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c255",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c255",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c255",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c255",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c256",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c256",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c256",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c256",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c257",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c257",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c257",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c257",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c258",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c258",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c258",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c258",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c259",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c259",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c259",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c259",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c260",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c260",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c260",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c260",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c261",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c261",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c261",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c261",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c262",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c262",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c262",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c262",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c263",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c263",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c263",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c263",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c264",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c264",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c264",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c264",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c265",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c265",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c265",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c265",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c266",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c266",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c266",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c266",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c267",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c267",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c267",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c267",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c268",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c268",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c268",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c268",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c269",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c269",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c269",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c269",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c270",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c270",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c270",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c270",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c271",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c271",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c271",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c271",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c272",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c272",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c272",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c272",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c273",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c273",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c273",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c273",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c274",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c274",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c274",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c274",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c275",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c275",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c275",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c275",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c276",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c276",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c276",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c276",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c277",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c277",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c277",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c277",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c278",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c278",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c278",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c278",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c279",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c279",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c279",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c279",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c280",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c280",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c280",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c280",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c281",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c281",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c281",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c281",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c282",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c282",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c282",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c282",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c283",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c283",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c283",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c283",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c284",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c284",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c284",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c284",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c285",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c285",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c285",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c285",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c286",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c286",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c286",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c286",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c287",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c287",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c287",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c287",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c288",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c288",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c288",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c288",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c289",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c289",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c289",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c289",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c290",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c290",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c290",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c290",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c291",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c291",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c291",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c291",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c292",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c292",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c292",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c292",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c293",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c293",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c293",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c293",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c294",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c294",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c294",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c294",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c295",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c295",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c295",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c295",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c296",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c296",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c296",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c296",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c297",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c297",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c297",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c297",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c298",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c298",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c298",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c298",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c299",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c299",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c299",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c299",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c300",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c300",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c300",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c300",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c301",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c301",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c301",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c301",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c302",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c302",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c302",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c302",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c303",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c303",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c303",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c303",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c304",
+      "rule": "nplus.enclosing.comp.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c304",
+      "rule": "nplus.space.pcomp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c304",
+      "rule": "pplus.enclosing.comp.far.1",
+      "count": 1,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "nthick_c304",
+      "rule": "pplus.space.ncomp.1",
+      "count": 1,
+      "waived_count": 0
+    }
+  ],
+  "provenance": {
+    "klt_version": "0.9.2",
+    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "gf180mcu",
+      "content_hash": "sha256:c3f2cce49000857a3a71cb65203aabf0eb27cd0ee6b1c60e29792355c455c4b1",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:e1b477ce99886beeecf720ccd168b8ab1bab148e9a978fc8f9fb3131dd5ffe7f",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  }
+}

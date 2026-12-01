@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "kind": "t1-attestation-inventory",
+  "t1_item": 9,
+  "description": "Cold-start digital control simulation covers all addresses and freeze masks, and divide-by-1,024, reset and inactive edges for all eight physical oscillator channels. The RTL bench uses no process models.",
+  "testbenches": [
+    "rtl/README.md",
+    "rtl/cryo_char_ctrl.v",
+    "rtl/regenerate.py",
+    "rtl/selector.v",
+    "spec/selection-readout.md",
+    "spec/structure-map.md",
+    "signoff/iverilog-pin.txt",
+    "verification/requirements.txt",
+    "verification/selector_cocotb.py",
+    "verification/tb_ring_readout.v",
+    "verification/test_selector.py"
+  ],
+  "cold_start": {
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "verification",
+      "-p",
+      "test_selector.py"
+    ]
+  },
+  "pins": {
+    "pdk": {
+      "name": "gf180mcuD",
+      "revision": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+    },
+    "tools": {
+      "cocotb": "2.0.1",
+      "iverilog": "12.0-3",
+      "klayout-tools": "0.9.2"
+    }
+  }
+}
