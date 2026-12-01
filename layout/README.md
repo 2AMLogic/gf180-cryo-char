@@ -272,8 +272,8 @@ that is not cleared. CI fails on exactly that: `npm test` requires the GDS in
 `die.json` to have a passing precheck record with the same sha256, and to be
 in `artifacts.json`. Do both in one PR.
 
-The die check is the fifth step, and from the first committed die-check
-record on it is required the same way:
+The die check is the fifth step, and from the first die check of a
+precheck-clean GDS on it is required the same way:
 
 ```
 layout/diecheck/run.sh submit --gds layout/_work/runs/GROUP/files/build/out/chip_top.gds \
@@ -283,11 +283,14 @@ layout/diecheck/run.sh collect GROUP && layout/diecheck/run.sh record .../s00 --
 
 `npm test` requires the GDS in `die.json` to have a passing die-check record
 of the same sha256, with a matched compare, a control that mismatched on the
-opened pin, a clean deck and a replayed report. Until the first record is
-committed the gate skips and says so: `main`'s die is the empty template,
-whose example core has no netlist source in this repo. The first integration
-that moves `die.json` to a populated die lands its record in the same PR;
-there is no way back to a skipped gate, since records are append-only.
+opened pin, a clean deck and a replayed report. Until the first die check of
+a precheck-clean GDS is committed the gate skips and says so: `main`'s die
+is the empty template, whose example core has no netlist source in this
+repo, and a die check of a GDS that fails its precheck (below) is evidence
+about a candidate, recorded and committed, that demands nothing of the die.
+The first integration that moves `die.json` to a populated die lands its
+record in the same PR; there is no way back to a skipped gate, since records
+are append-only.
 
 A populated die that fails its precheck is recorded, not pointed at: its
 record is committed with `status: fail` and the findings in its `metrics`

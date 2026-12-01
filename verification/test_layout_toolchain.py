@@ -253,19 +253,40 @@ class CommittedLayoutTests(unittest.TestCase):
         """The die-check gate (issue #91): the GDS ``die.json`` names must have
         a passing die-check record of the same sha256.
 
-        The gate ratchets on the first committed record. ``main``'s die today
-        is the empty template, whose counter core has no netlist source in
-        this repo, so no record can name it until the first integration lands
-        a populated die; from the moment one die-check record exists, every
-        die ``die.json`` names must have its own.
+        The gate ratchets on the first committed die check of a die that
+        could be pointed at. ``main``'s die today is the empty template, whose
+        example core has no netlist source in this repo, so no record can name
+        it until the first integration lands a populated die; and only a GDS a
+        passing precheck record names can ever be that die (the precheck gate
+        below), so a die check of a GDS that fails its precheck is evidence
+        about a candidate, recorded and committed, that demands nothing of the
+        die. From the first die check of a precheck-clean GDS on, every die
+        ``die.json`` names must have its own.
         """
-        records = sorted((LAYOUT / "diecheck" / "records").glob("*/record.json"))
-        if not records:
+        if not self._diecheck_gate_is_on(LAYOUT):
             self.skipTest(
-                "no die-check record committed yet (issue #91): the first one "
-                "turns this gate on for every die die.json names"
+                "no die-check record of a precheck-clean GDS committed yet "
+                "(issue #91): the first one turns this gate on for every die "
+                "die.json names"
             )
         self._assert_die_is_diecheck_clean(LAYOUT)
+
+    def _diecheck_gate_is_on(self, layout: Path) -> bool:
+        """Whether a committed die check names a GDS a passing precheck names."""
+        prechecked = {
+            record["input"]["sha256"]
+            for record in self._records(layout / "precheck" / "records")
+            if record.get("status") == "pass"
+        }
+        return any(
+            record.get("input", {}).get("gds", {}).get("sha256") in prechecked
+            for record in self._records(layout / "diecheck" / "records")
+        )
+
+    def _records(self, records_dir: Path) -> list[dict]:
+        return [
+            json.loads(path.read_text()) for path in sorted(records_dir.glob("*/record.json"))
+        ]
 
     def _assert_die_is_diecheck_clean(self, layout: Path) -> None:
         pointer = layout / "die.json"
@@ -374,6 +395,33 @@ class CommittedLayoutTests(unittest.TestCase):
             with self.assertRaises(AssertionError) as caught:
                 self._assert_die_is_diecheck_clean(layout)
             self.assertIn("coverage asserted", str(caught.exception))
+
+    def _with_precheck_record(self, layout: Path, sha: str, status: str) -> None:
+        bundle = layout / "precheck" / "records" / f"99999999-999999-{status}-{sha[:8]}"
+        bundle.mkdir(parents=True)
+        (bundle / "record.json").write_text(
+            json.dumps({"status": status, "input": {"sha256": sha}})
+        )
+
+    def test_the_diecheck_gate_turns_on_at_a_precheck_clean_candidate(self):
+        """The five-macro die (2026-11-30) fails its precheck, so it is recorded
+        and ``die.json`` stays on the template; its die check is evidence about
+        a candidate and demands no record of the template, which has no netlist
+        source. The first die check of a precheck-clean GDS could be pointed
+        at, and turns the gate on."""
+        die_sha = json.loads((LAYOUT / "die.json").read_text())["gds"]["sha256"]
+        candidate, clean = self._bumped(die_sha), "c" * 64
+        with tempfile.TemporaryDirectory() as tmp:
+            layout = self._standing_copy(tmp)
+            self.assertFalse(self._diecheck_gate_is_on(layout))
+            self._with_diecheck_record(layout, candidate)
+            self.assertFalse(self._diecheck_gate_is_on(layout), "no precheck names it")
+            self._with_precheck_record(layout, candidate, "fail")
+            self.assertFalse(self._diecheck_gate_is_on(layout), "a failing precheck names a candidate, not a die")
+            self._with_precheck_record(layout, clean, "pass")
+            self.assertFalse(self._diecheck_gate_is_on(layout), "clean, but never die-checked")
+            self._with_diecheck_record(layout, clean)
+            self.assertTrue(self._diecheck_gate_is_on(layout))
 
     def _standing_copy(self, tmp) -> Path:
         """A temp copy of what the die gate reads, its record holding the pin
