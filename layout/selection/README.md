@@ -249,7 +249,7 @@ extract` reads every transistor at the reference card's W, L, AD, AS, PD and
 PS, every NMOS body on `vss` and every PMOS body on `vdd`; the extracted
 netlist passes the probe against the interface narrowed to that bank; the
 abstract covers every pin. The complete path, assembled from the 29
-extractions joined on the pins the die shares, is 3,016 switches and 6,032
+extractions joined on the pins the die shares, is 2,642 switches and 5,284
 transistors and passes the probe whole. Two faults drawn on bank 00's real
 layout are caught by both the probe and LVS: a Metal3 strap between the
 `F1_B00` and `S1_B00` tracks (a force/sense short) and a Metal2 wire from a
@@ -261,7 +261,7 @@ interface reaches a pin with one Via2 stub from a 1.0 µm trunk on Metal3, and
 the decks merge dummy metal into drawn metal, so dummy fill over a pin is
 metal the stub lands on: `DM.n.3` keeps dummy 2.0 µm from drawn metal on its
 own layer. The pinned fill kept Metal2 dummy off the pins but covered all
-**2,551** pads the 29 abstracts declare with Metal4 and Metal5 dummy at
+**2,353** pads the 29 abstracts declare with Metal4 and Metal5 dummy at
 100 %, all but the 29 west `vss` pads with Metal1 dummy, and the 58 supply
 pads with Metal3 dummy.
 `switch_banks.py` records the Metal2 pad under every pin label and, once the
@@ -275,13 +275,13 @@ the generator refuses a bank whose abstract declares any other rectangle; the
 east `vss` pad, which the descriptor does not name, stays as drawn. On the
 0.8 µm exit pitch the pads of a column merge into one strip, so the cut takes
 a 3.3 µm-deep band out of the fill along the top and bottom edges of every
-column rather than 2,551 holes: 30,392.5 µm² over the 29 banks, 4.21 % of
-their 722,165 µm². The
-untrimmed fill is the control: 2,551 of 2,551 pads under dummy; the committed
-stream has **0 of 2,551** on all four layers and every window clear. The cut
+column rather than 2,353 holes: 29,869.8 µm² over the 29 banks, 4.41 % of
+their 676,987 µm². The
+untrimmed fill is the control: 2,353 of 2,353 pads under dummy; the committed
+stream has **0 of 2,353** on all four layers and every window clear. The cut
 takes Metal1 from at least 52.06 % to at least 47.56 %, Metal3 at its
 tightest on `sw_bank_28` from 31.45 to 30.60 %, and Metal4 and Metal5 from at
-least 86.86 % to at least 82.79 %, every metal above the fill script's 30 %
+least 87.01 % to at least 82.94 %, every metal above the fill script's 30 %
 bound, which the generator checks after the cut; Metal2 is untouched, its
 own-layer halo already keeping it off the pins. Both decks stay clean on the
 trimmed macros. Per-bank figures: `landing` in the record, replayed with the
@@ -289,27 +289,27 @@ stream checks in CI.
 
 | Bank | Addresses | Members | Slots | Buses | Switches | Outline (µm) | LVS nets / devices / pins |
 |---|---|---:|---:|---:|---:|---|---|
-| 00 | 1–15 | 15 | 4 | 8 | 128 | 292 × 101 | 110 / 256 / 102 |
-| 01 | 16–31 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 02 | 32–47 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 03 | 48–63 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 04 | 64–79 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 05 | 80–95 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 00 | 1–15 | 15 | 3 | 6 | 96 | 292 × 87 | 91 / 192 / 85 |
+| 01 | 16–31 | 16 | 3 | 6 | 102 | 307 × 87 | 96 / 204 / 90 |
+| 02 | 32–47 | 16 | 3 | 6 | 102 | 307 × 87 | 96 / 204 / 90 |
+| 03 | 48–63 | 16 | 3 | 6 | 102 | 307 × 87 | 96 / 204 / 90 |
+| 04 | 64–79 | 16 | 3 | 6 | 102 | 307 × 87 | 96 / 204 / 90 |
+| 05 | 80–95 | 16 | 4 | 8 | 134 | 307 × 101 | 115 / 268 / 107 |
 | 06 | 96–111 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
 | 07 | 112–127 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
 | 08 | 128–143 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
 | 09 | 144–152 | 9 | 4 | 8 | 80 | 202 × 101 | 74 / 160 / 66 |
-| 15 | 249–255 | 7 | 4 | 8 | 64 | 172 × 101 | 62 / 128 / 54 |
-| 16 | 256–271 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 17 | 272–287 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 18 | 288–303 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 19 | 304–319 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 15 | 249–255 | 7 | 3 | 6 | 48 | 172 × 87 | 51 / 96 / 45 |
+| 16 | 256–271 | 16 | 3 | 6 | 102 | 307 × 87 | 96 / 204 / 90 |
+| 17 | 272–287 | 16 | 3 | 6 | 102 | 307 × 87 | 96 / 204 / 90 |
+| 18 | 288–303 | 16 | 3 | 6 | 102 | 307 × 87 | 96 / 204 / 90 |
+| 19 | 304–319 | 16 | 4 | 8 | 134 | 307 × 101 | 115 / 268 / 107 |
 | 20 | 320–335 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
 | 21 | 336–351 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 22 | 352–367 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 23 | 368–383 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 24 | 384–399 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
-| 25 | 400–415 | 16 | 4 | 8 | 136 | 307 × 101 | 116 / 272 / 108 |
+| 22 | 352–367 | 16 | 4 | 8 | 122 | 307 × 101 | 109 / 244 / 101 |
+| 23 | 368–383 | 16 | 3 | 6 | 102 | 307 × 87 | 96 / 204 / 90 |
+| 24 | 384–399 | 16 | 3 | 6 | 102 | 307 × 87 | 96 / 204 / 90 |
+| 25 | 400–415 | 16 | 4 | 8 | 134 | 307 × 101 | 115 / 268 / 107 |
 | 26 | 416–417, 421–426 | 8 | 4 | 8 | 40 | 187 × 101 | 52 / 80 / 44 |
 | 27 | 436–446 | 11 | 3 | 6 | 56 | 232 × 87 | 63 / 112 / 57 |
 | 28 | 450–463 | 14 | 2 | 4 | 60 | 263 × 59 | 84 / 120 / 80 |
@@ -320,7 +320,7 @@ stream checks in CI.
 | 62 | 994–996, 999 | 4 | 2 | 4 | 20 | 113 × 59 | 28 / 40 / 24 |
 
 
-The 29 macros take 722,165 µm², 0.72 mm², about 5.6 % of the 3,047 × 4,233
+The 29 macros take 676,987 µm², 0.68 mm², about 5.3 % of the 3,047 × 4,233
 µm core; the density-fill band that lets a standalone macro clear the deck's
 density rules is about half of each outline.
 
@@ -353,7 +353,7 @@ kept off the pin by the fill's own same-layer halo. The precision-resistor
 bank (`design/resistors`), the meander and via-chain bank (`design/meanders`),
 the oscillator bank (`design/bank`, at its 26 declared Metal2 pads; the ring
 and readout cells inside it are covered by the bank's own fill) and the 29
-switch banks above (at their 2,551 declared pads on 0.8 µm pitch, where the
+switch banks above (at their 2,353 declared pads on 0.8 µm pitch, where the
 pads of a column merge into one strip) apply it; the
 other macros that carry Metal2 pins (`area_diode_bank` and the supply pins of
 `isofet_bank`) are measured in #125 / #113 and await the same step.
