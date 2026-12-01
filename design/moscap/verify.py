@@ -5,7 +5,6 @@
 """Replay the generator byte for byte, then LVS and both DRC decks on every cell and the bank."""
 
 import argparse
-import hashlib
 import json
 import re
 import subprocess
@@ -16,7 +15,9 @@ from pathlib import Path
 from klayout import db
 
 HERE = Path(__file__).resolve().parent
-KLT = Path(sys.executable).with_name("klt")
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
+
 BANK = "moscap_bank"
 RUNSET = "libs.tech/klayout/tech/lvs/gf180mcu.lvs"
 OUTPUTS = (
@@ -44,41 +45,6 @@ BULK_TIE_MARKERS = {
 RUNSET_PATH = None
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def run(args, request=None, codes=(0,)):
-    proc = subprocess.run(
-        [KLT, *args, "--format", "json"],
-        cwd=HERE,
-        input=json.dumps(request) if request else None,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args[:4]}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
-    return json.loads(proc.stdout)
-
-
-def native(pdk, decks):
-    return [
-        "--engine",
-        "klayout",
-        "--pdk",
-        "gf180mcuD",
-        "--pdk-root",
-        str(pdk.parent),
-        "--deck-var",
-        "variant=D",
-        "--deck-var",
-        f"decks={decks}",
-        "--deck-var",
-        "threads=1",
-    ]
-
-
 def lvs(gds, top, netlist, scratch, reference=None):
     """Compare with the PDK's own LVS runset, which recognises every device flavour,
     and read the netlist it extracted so body terminals can be asserted too."""
@@ -96,7 +62,7 @@ def lvs(gds, top, netlist, scratch, reference=None):
         },
         "portable_paths": True,
     }
-    report = run(["lvs", "-"], request, codes=(0, 3))
+    report = run(["lvs", "-"], request=request, codes=(0, 3), cwd=HERE)
     bodies, sizes = {}, set()
     for line in target.read_text().splitlines():
         card = line.split()
@@ -166,7 +132,7 @@ def floating_body(gds, top, netlist, scratch, body):
 
 
 def drc(gds, top, pdk, categories, decks):
-    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top], codes=(0, 3))
+    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top], codes=(0, 3), cwd=HERE)
     report = run(
         [
             "drc",
@@ -175,11 +141,12 @@ def drc(gds, top, pdk, categories, decks):
             "gf180mcu",
             "--top",
             top,
-            *native(pdk, decks),
+            *native_options(pdk, decks),
             "--expect-rule-categories-file",
             str(categories),
         ],
         codes=(0, 3),
+        cwd=HERE,
     )
     declared = set(report["coverage"]["rules_checked"])
     if (
@@ -214,7 +181,8 @@ def pcell_control(gds, geometry):
         if row["status"] != "built":
             continue
         report = run(
-            ["drc", str(gds), "--deck", "gf180mcu", "--top", row["pcell"]], codes=(0, 3)
+            ["drc", str(gds), "--deck", "gf180mcu", "--top", row["pcell"]], codes=(0, 3),
+            cwd=HERE
         )
         expected = 4 if row["bulk"] == "Bulk Tie" else 0
         if (
@@ -308,7 +276,7 @@ def main():
                     "drc",
                     "--deck",
                     "gf180mcu",
-                    *native(pdk, "all"),
+                    *native_options(pdk),
                     "--list-rule-categories",
                 ],
                 text=True,
