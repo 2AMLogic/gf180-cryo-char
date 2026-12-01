@@ -1,0 +1,7779 @@
+{
+  "codes": {
+    "1": {
+      "cell": "nthin_c001",
+      "family": "nthin",
+      "ident": "nthin/1_1",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c001_D",
+        "G": "c001_G",
+        "S": "c001_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.36
+    },
+    "10": {
+      "cell": "nthin_c010",
+      "family": "nthin",
+      "ident": "nthin/2_2",
+      "l_um": 8.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c010_D",
+        "G": "c010_G",
+        "S": "c010_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "100": {
+      "cell": "pthin_c100",
+      "family": "pthin",
+      "ident": "pthin/13_4",
+      "l_um": 0.38,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c100_B",
+        "D": "c100_D",
+        "G": "c100_G",
+        "S": "c100_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.64
+    },
+    "101": {
+      "cell": "pthin_c101",
+      "family": "pthin",
+      "ident": "pthin/13_5",
+      "l_um": 0.63,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c101_B",
+        "D": "c101_D",
+        "G": "c101_G",
+        "S": "c101_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.64
+    },
+    "102": {
+      "cell": "pthin_c102",
+      "family": "pthin",
+      "ident": "pthin/13_6",
+      "l_um": 1.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c102_B",
+        "D": "c102_D",
+        "G": "c102_G",
+        "S": "c102_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.64
+    },
+    "103": {
+      "cell": "pthin_c103",
+      "family": "pthin",
+      "ident": "pthin/13_7",
+      "l_um": 4.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c103_B",
+        "D": "c103_D",
+        "G": "c103_G",
+        "S": "c103_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.64
+    },
+    "104": {
+      "cell": "pthin_c104",
+      "family": "pthin",
+      "ident": "pthin/13_8",
+      "l_um": 20.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c104_B",
+        "D": "c104_D",
+        "G": "c104_G",
+        "S": "c104_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.64
+    },
+    "105": {
+      "cell": "pthin_c105",
+      "family": "pthin",
+      "ident": "pthin/14_1",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c105_B",
+        "D": "c105_D",
+        "G": "c105_G",
+        "S": "c105_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.84
+    },
+    "106": {
+      "cell": "pthin_c106",
+      "family": "pthin",
+      "ident": "pthin/14_2",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c106_B",
+        "D": "c106_D",
+        "G": "c106_G",
+        "S": "c106_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "107": {
+      "cell": "pthin_c107",
+      "family": "pthin",
+      "ident": "pthin/14_3",
+      "l_um": 0.31,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c107_B",
+        "D": "c107_D",
+        "G": "c107_G",
+        "S": "c107_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "108": {
+      "cell": "pthin_c108",
+      "family": "pthin",
+      "ident": "pthin/14_4",
+      "l_um": 0.38,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c108_B",
+        "D": "c108_D",
+        "G": "c108_G",
+        "S": "c108_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "109": {
+      "cell": "pthin_c109",
+      "family": "pthin",
+      "ident": "pthin/14_5",
+      "l_um": 0.63,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c109_B",
+        "D": "c109_D",
+        "G": "c109_G",
+        "S": "c109_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "11": {
+      "cell": "nthin_c011",
+      "family": "nthin",
+      "ident": "nthin/2_3",
+      "l_um": 20.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c011_D",
+        "G": "c011_G",
+        "S": "c011_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "110": {
+      "cell": "pthin_c110",
+      "family": "pthin",
+      "ident": "pthin/14_6",
+      "l_um": 1.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c110_B",
+        "D": "c110_D",
+        "G": "c110_G",
+        "S": "c110_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "111": {
+      "cell": "pthin_c111",
+      "family": "pthin",
+      "ident": "pthin/14_7",
+      "l_um": 2.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c111_B",
+        "D": "c111_D",
+        "G": "c111_G",
+        "S": "c111_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "112": {
+      "cell": "pthin_c112",
+      "family": "pthin",
+      "ident": "pthin/14_8",
+      "l_um": 4.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c112_B",
+        "D": "c112_D",
+        "G": "c112_G",
+        "S": "c112_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "113": {
+      "cell": "pthin_c113",
+      "family": "pthin",
+      "ident": "pthin/15_1",
+      "l_um": 8.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c113_B",
+        "D": "c113_D",
+        "G": "c113_G",
+        "S": "c113_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "114": {
+      "cell": "pthin_c114",
+      "family": "pthin",
+      "ident": "pthin/15_2",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c114_B",
+        "D": "c114_D",
+        "G": "c114_G",
+        "S": "c114_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 1.26
+    },
+    "115": {
+      "cell": "pthin_c115",
+      "family": "pthin",
+      "ident": "pthin/15_3",
+      "l_um": 1.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c115_B",
+        "D": "c115_D",
+        "G": "c115_G",
+        "S": "c115_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 1.26
+    },
+    "116": {
+      "cell": "pthin_c116",
+      "family": "pthin",
+      "ident": "pthin/15_4",
+      "l_um": 20.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c116_B",
+        "D": "c116_D",
+        "G": "c116_G",
+        "S": "c116_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 1.26
+    },
+    "117": {
+      "cell": "pthin_c117",
+      "family": "pthin",
+      "ident": "pthin/15_5",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c117_B",
+        "D": "c117_D",
+        "G": "c117_G",
+        "S": "c117_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 1.65
+    },
+    "118": {
+      "cell": "pthin_c118",
+      "family": "pthin",
+      "ident": "pthin/15_6",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c118_B",
+        "D": "c118_D",
+        "G": "c118_G",
+        "S": "c118_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "119": {
+      "cell": "pthin_c119",
+      "family": "pthin",
+      "ident": "pthin/15_7",
+      "l_um": 0.31,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c119_B",
+        "D": "c119_D",
+        "G": "c119_G",
+        "S": "c119_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "12": {
+      "cell": "nthin_c012",
+      "family": "nthin",
+      "ident": "nthin/2_4",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c012_D",
+        "G": "c012_G",
+        "S": "c012_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.52
+    },
+    "120": {
+      "cell": "pthin_c120",
+      "family": "pthin",
+      "ident": "pthin/15_8",
+      "l_um": 0.38,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c120_B",
+        "D": "c120_D",
+        "G": "c120_G",
+        "S": "c120_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "121": {
+      "cell": "pthin_c121",
+      "family": "pthin",
+      "ident": "pthin/16_1",
+      "l_um": 0.63,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c121_B",
+        "D": "c121_D",
+        "G": "c121_G",
+        "S": "c121_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "122": {
+      "cell": "pthin_c122",
+      "family": "pthin",
+      "ident": "pthin/16_2",
+      "l_um": 1.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c122_B",
+        "D": "c122_D",
+        "G": "c122_G",
+        "S": "c122_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "123": {
+      "cell": "pthin_c123",
+      "family": "pthin",
+      "ident": "pthin/16_3",
+      "l_um": 4.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c123_B",
+        "D": "c123_D",
+        "G": "c123_G",
+        "S": "c123_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "124": {
+      "cell": "pthin_c124",
+      "family": "pthin",
+      "ident": "pthin/16_4",
+      "l_um": 8.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c124_B",
+        "D": "c124_D",
+        "G": "c124_G",
+        "S": "c124_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "125": {
+      "cell": "pthin_c125",
+      "family": "pthin",
+      "ident": "pthin/16_5",
+      "l_um": 20.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c125_B",
+        "D": "c125_D",
+        "G": "c125_G",
+        "S": "c125_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "126": {
+      "cell": "pthin_c126",
+      "family": "pthin",
+      "ident": "pthin/16_6",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c126_B",
+        "D": "c126_D",
+        "G": "c126_G",
+        "S": "c126_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "127": {
+      "cell": "pthin_c127",
+      "family": "pthin",
+      "ident": "pthin/16_7",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c127_B",
+        "D": "c127_D",
+        "G": "c127_G",
+        "S": "c127_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "128": {
+      "cell": "pthin_c128",
+      "family": "pthin",
+      "ident": "pthin/16_8",
+      "l_um": 0.31,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c128_B",
+        "D": "c128_D",
+        "G": "c128_G",
+        "S": "c128_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "129": {
+      "cell": "pthin_c129",
+      "family": "pthin",
+      "ident": "pthin/17_1",
+      "l_um": 0.38,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c129_B",
+        "D": "c129_D",
+        "G": "c129_G",
+        "S": "c129_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "13": {
+      "cell": "nthin_c013",
+      "family": "nthin",
+      "ident": "nthin/2_5",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c013_D",
+        "G": "c013_G",
+        "S": "c013_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.54
+    },
+    "130": {
+      "cell": "pthin_c130",
+      "family": "pthin",
+      "ident": "pthin/17_2",
+      "l_um": 0.63,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c130_B",
+        "D": "c130_D",
+        "G": "c130_G",
+        "S": "c130_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "131": {
+      "cell": "pthin_c131",
+      "family": "pthin",
+      "ident": "pthin/17_3",
+      "l_um": 1.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c131_B",
+        "D": "c131_D",
+        "G": "c131_G",
+        "S": "c131_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "132": {
+      "cell": "pthin_c132",
+      "family": "pthin",
+      "ident": "pthin/17_4",
+      "l_um": 2.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c132_B",
+        "D": "c132_D",
+        "G": "c132_G",
+        "S": "c132_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "133": {
+      "cell": "pthin_c133",
+      "family": "pthin",
+      "ident": "pthin/17_5",
+      "l_um": 4.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c133_B",
+        "D": "c133_D",
+        "G": "c133_G",
+        "S": "c133_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "134": {
+      "cell": "pthin_c134",
+      "family": "pthin",
+      "ident": "pthin/17_6",
+      "l_um": 8.13,
+      "model": "pfet_03v3",
+      "nist_trace": false,
+      "pins": {
+        "B": "c134_B",
+        "D": "c134_D",
+        "G": "c134_G",
+        "S": "c134_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "135": {
+      "cell": "pthin_c135",
+      "family": "pthin",
+      "ident": "pthin/17_7",
+      "l_um": 20.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c135_B",
+        "D": "c135_D",
+        "G": "c135_G",
+        "S": "c135_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "136": {
+      "cell": "pthin_c136",
+      "family": "pthin",
+      "ident": "pthin/17_8",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c136_B",
+        "D": "c136_D",
+        "G": "c136_G",
+        "S": "c136_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "137": {
+      "cell": "pthin_c137",
+      "family": "pthin",
+      "ident": "pthin/18_1",
+      "l_um": 0.31,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c137_B",
+        "D": "c137_D",
+        "G": "c137_G",
+        "S": "c137_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "138": {
+      "cell": "pthin_c138",
+      "family": "pthin",
+      "ident": "pthin/18_2",
+      "l_um": 0.38,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c138_B",
+        "D": "c138_D",
+        "G": "c138_G",
+        "S": "c138_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "139": {
+      "cell": "pthin_c139",
+      "family": "pthin",
+      "ident": "pthin/18_3",
+      "l_um": 0.63,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c139_B",
+        "D": "c139_D",
+        "G": "c139_G",
+        "S": "c139_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "14": {
+      "cell": "nthin_c014",
+      "family": "nthin",
+      "ident": "nthin/2_6",
+      "l_um": 0.31,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c014_D",
+        "G": "c014_G",
+        "S": "c014_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.54
+    },
+    "140": {
+      "cell": "pthin_c140",
+      "family": "pthin",
+      "ident": "pthin/18_4",
+      "l_um": 1.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c140_B",
+        "D": "c140_D",
+        "G": "c140_G",
+        "S": "c140_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "141": {
+      "cell": "pthin_c141",
+      "family": "pthin",
+      "ident": "pthin/18_5",
+      "l_um": 2.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c141_B",
+        "D": "c141_D",
+        "G": "c141_G",
+        "S": "c141_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "142": {
+      "cell": "pthin_c142",
+      "family": "pthin",
+      "ident": "pthin/18_6",
+      "l_um": 4.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c142_B",
+        "D": "c142_D",
+        "G": "c142_G",
+        "S": "c142_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "143": {
+      "cell": "pthin_c143",
+      "family": "pthin",
+      "ident": "pthin/18_7",
+      "l_um": 8.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c143_B",
+        "D": "c143_D",
+        "G": "c143_G",
+        "S": "c143_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "144": {
+      "cell": "pthin_c144",
+      "family": "pthin",
+      "ident": "pthin/18_8",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c144_B",
+        "D": "c144_D",
+        "G": "c144_G",
+        "S": "c144_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "145": {
+      "cell": "pthin_c145",
+      "family": "pthin",
+      "ident": "pthin/19_1",
+      "l_um": 0.31,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c145_B",
+        "D": "c145_D",
+        "G": "c145_G",
+        "S": "c145_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "146": {
+      "cell": "pthin_c146",
+      "family": "pthin",
+      "ident": "pthin/19_2",
+      "l_um": 0.38,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c146_B",
+        "D": "c146_D",
+        "G": "c146_G",
+        "S": "c146_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "147": {
+      "cell": "pthin_c147",
+      "family": "pthin",
+      "ident": "pthin/19_3",
+      "l_um": 0.63,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c147_B",
+        "D": "c147_D",
+        "G": "c147_G",
+        "S": "c147_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "148": {
+      "cell": "pthin_c148",
+      "family": "pthin",
+      "ident": "pthin/19_4",
+      "l_um": 1.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c148_B",
+        "D": "c148_D",
+        "G": "c148_G",
+        "S": "c148_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "149": {
+      "cell": "pthin_c149",
+      "family": "pthin",
+      "ident": "pthin/19_5",
+      "l_um": 2.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c149_B",
+        "D": "c149_D",
+        "G": "c149_G",
+        "S": "c149_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "15": {
+      "cell": "nthin_c015",
+      "family": "nthin",
+      "ident": "nthin/2_7",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c015_D",
+        "G": "c015_G",
+        "S": "c015_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "150": {
+      "cell": "pthin_c150",
+      "family": "pthin",
+      "ident": "pthin/19_6",
+      "l_um": 4.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c150_B",
+        "D": "c150_D",
+        "G": "c150_G",
+        "S": "c150_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "151": {
+      "cell": "pthin_c151",
+      "family": "pthin",
+      "ident": "pthin/19_7",
+      "l_um": 8.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c151_B",
+        "D": "c151_D",
+        "G": "c151_G",
+        "S": "c151_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "152": {
+      "cell": "pthin_c152",
+      "family": "pthin",
+      "ident": "pthin/19_8",
+      "l_um": 20.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c152_B",
+        "D": "c152_D",
+        "G": "c152_G",
+        "S": "c152_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "153": {
+      "ident": "nthin_lvt/20_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "154": {
+      "ident": "nthin_lvt/20_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "155": {
+      "ident": "nthin_lvt/20_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "156": {
+      "ident": "nthin_lvt/20_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "157": {
+      "ident": "nthin_lvt/20_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "158": {
+      "ident": "nthin_lvt/20_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "159": {
+      "ident": "nthin_lvt/20_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "16": {
+      "cell": "nthin_c016",
+      "family": "nthin",
+      "ident": "nthin/2_8",
+      "l_um": 0.38,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c016_D",
+        "G": "c016_G",
+        "S": "c016_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "160": {
+      "ident": "nthin_lvt/20_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "161": {
+      "ident": "nthin_lvt/21_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "162": {
+      "ident": "nthin_lvt/21_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "163": {
+      "ident": "nthin_lvt/21_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "164": {
+      "ident": "nthin_lvt/21_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "165": {
+      "ident": "nthin_lvt/21_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "166": {
+      "ident": "nthin_lvt/21_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "167": {
+      "ident": "nthin_lvt/21_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "168": {
+      "ident": "nthin_lvt/21_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "169": {
+      "ident": "nthin_lvt/22_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "17": {
+      "cell": "nthin_c017",
+      "family": "nthin",
+      "ident": "nthin/3_1",
+      "l_um": 0.63,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c017_D",
+        "G": "c017_G",
+        "S": "c017_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "170": {
+      "ident": "nthin_lvt/22_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "171": {
+      "ident": "nthin_lvt/22_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "172": {
+      "ident": "nthin_lvt/22_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "173": {
+      "ident": "nthin_lvt/22_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "174": {
+      "ident": "nthin_lvt/22_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "175": {
+      "ident": "nthin_lvt/22_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "176": {
+      "ident": "nthin_lvt/22_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "177": {
+      "ident": "nthin_lvt/23_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "178": {
+      "ident": "nthin_lvt/23_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "179": {
+      "ident": "nthin_lvt/23_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "18": {
+      "cell": "nthin_c018",
+      "family": "nthin",
+      "ident": "nthin/3_2",
+      "l_um": 1.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c018_D",
+        "G": "c018_G",
+        "S": "c018_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "180": {
+      "ident": "nthin_lvt/23_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "181": {
+      "ident": "nthin_lvt/23_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "182": {
+      "ident": "nthin_lvt/23_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "183": {
+      "ident": "nthin_lvt/23_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "184": {
+      "ident": "nthin_lvt/23_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "185": {
+      "ident": "nthin_lvt/24_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "186": {
+      "ident": "nthin_lvt/24_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "187": {
+      "ident": "nthin_lvt/24_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "188": {
+      "ident": "nthin_lvt/24_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "189": {
+      "ident": "nthin_lvt/24_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "19": {
+      "cell": "nthin_c019",
+      "family": "nthin",
+      "ident": "nthin/3_3",
+      "l_um": 2.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c019_D",
+        "G": "c019_G",
+        "S": "c019_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "190": {
+      "ident": "nthin_lvt/24_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "191": {
+      "ident": "nthin_lvt/24_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "192": {
+      "ident": "nthin_lvt/24_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "193": {
+      "ident": "nthin_lvt/25_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "194": {
+      "ident": "nthin_lvt/25_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "195": {
+      "ident": "nthin_lvt/25_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "196": {
+      "ident": "nthin_lvt/25_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "197": {
+      "ident": "nthin_lvt/25_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "198": {
+      "ident": "nthin_lvt/25_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "199": {
+      "ident": "nthin_lvt/25_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "2": {
+      "cell": "nthin_c002",
+      "family": "nthin",
+      "ident": "nthin/1_2",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c002_D",
+        "G": "c002_G",
+        "S": "c002_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.39
+    },
+    "20": {
+      "cell": "nthin_c020",
+      "family": "nthin",
+      "ident": "nthin/3_4",
+      "l_um": 4.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c020_D",
+        "G": "c020_G",
+        "S": "c020_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "200": {
+      "ident": "nthin_lvt/25_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "201": {
+      "ident": "nthin_lvt/26_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "202": {
+      "ident": "nthin_lvt/26_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "203": {
+      "ident": "nthin_lvt/26_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "204": {
+      "ident": "nthin_lvt/26_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "205": {
+      "ident": "nthin_lvt/26_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "206": {
+      "ident": "nthin_lvt/26_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "207": {
+      "ident": "nthin_lvt/26_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "208": {
+      "ident": "nthin_lvt/26_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "209": {
+      "ident": "pthin_lvt/27_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "21": {
+      "cell": "nthin_c021",
+      "family": "nthin",
+      "ident": "nthin/3_5",
+      "l_um": 8.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c021_D",
+        "G": "c021_G",
+        "S": "c021_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "210": {
+      "ident": "pthin_lvt/27_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "211": {
+      "ident": "pthin_lvt/27_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "212": {
+      "ident": "pthin_lvt/27_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "213": {
+      "ident": "pthin_lvt/27_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "214": {
+      "ident": "pthin_lvt/27_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "215": {
+      "ident": "pthin_lvt/27_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "216": {
+      "ident": "pthin_lvt/27_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "217": {
+      "ident": "pthin_lvt/28_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "218": {
+      "ident": "pthin_lvt/28_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "219": {
+      "ident": "pthin_lvt/28_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "22": {
+      "cell": "nthin_c022",
+      "family": "nthin",
+      "ident": "nthin/3_6",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c022_D",
+        "G": "c022_G",
+        "S": "c022_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "220": {
+      "ident": "pthin_lvt/28_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "221": {
+      "ident": "pthin_lvt/28_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "222": {
+      "ident": "pthin_lvt/28_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "223": {
+      "ident": "pthin_lvt/28_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "224": {
+      "ident": "pthin_lvt/28_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "225": {
+      "ident": "pthin_lvt/29_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "226": {
+      "ident": "pthin_lvt/29_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "227": {
+      "ident": "pthin_lvt/29_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "228": {
+      "ident": "pthin_lvt/29_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "229": {
+      "ident": "pthin_lvt/29_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "23": {
+      "cell": "nthin_c023",
+      "family": "nthin",
+      "ident": "nthin/3_7",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c023_D",
+        "G": "c023_G",
+        "S": "c023_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.61
+    },
+    "230": {
+      "ident": "pthin_lvt/29_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "231": {
+      "ident": "pthin_lvt/29_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "232": {
+      "ident": "pthin_lvt/29_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "233": {
+      "ident": "pthin_lvt/30_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "234": {
+      "ident": "pthin_lvt/30_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "235": {
+      "ident": "pthin_lvt/30_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "236": {
+      "ident": "pthin_lvt/30_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "237": {
+      "ident": "pthin_lvt/30_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "238": {
+      "ident": "pthin_lvt/30_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "239": {
+      "ident": "pthin_lvt/30_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "24": {
+      "cell": "nthin_c024",
+      "family": "nthin",
+      "ident": "nthin/3_8",
+      "l_um": 0.38,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c024_D",
+        "G": "c024_G",
+        "S": "c024_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.61
+    },
+    "240": {
+      "ident": "pthin_lvt/30_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "241": {
+      "ident": "pthin_lvt/31_1",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "242": {
+      "ident": "pthin_lvt/31_2",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "243": {
+      "ident": "pthin_lvt/31_3",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "244": {
+      "ident": "pthin_lvt/31_4",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "245": {
+      "ident": "pthin_lvt/31_5",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "246": {
+      "ident": "pthin_lvt/31_6",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "247": {
+      "ident": "pthin_lvt/31_7",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "248": {
+      "ident": "pthin_lvt/31_8",
+      "nist_trace": true,
+      "reason": "no matching threshold-implant option for this structure in GF180D",
+      "status": "dropped"
+    },
+    "249": {
+      "cell": "nthick_c249",
+      "family": "nthick",
+      "ident": "nthick/32_1",
+      "l_um": 0.7,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c249_D",
+        "G": "c249_G",
+        "S": "c249_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "25": {
+      "cell": "nthin_c025",
+      "family": "nthin",
+      "ident": "nthin/4_1",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c025_D",
+        "G": "c025_G",
+        "S": "c025_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.64
+    },
+    "250": {
+      "cell": "nthick_c250",
+      "family": "nthick",
+      "ident": "nthick/32_2",
+      "l_um": 1.03,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c250_D",
+        "G": "c250_G",
+        "S": "c250_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "251": {
+      "cell": "nthick_c251",
+      "family": "nthick",
+      "ident": "nthick/32_3",
+      "l_um": 1.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c251_D",
+        "G": "c251_G",
+        "S": "c251_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "252": {
+      "cell": "nthick_c252",
+      "family": "nthick",
+      "ident": "nthick/32_4",
+      "l_um": 1.78,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c252_D",
+        "G": "c252_G",
+        "S": "c252_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "253": {
+      "cell": "nthick_c253",
+      "family": "nthick",
+      "ident": "nthick/32_5",
+      "l_um": 3.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c253_D",
+        "G": "c253_G",
+        "S": "c253_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "254": {
+      "cell": "nthick_c254",
+      "family": "nthick",
+      "ident": "nthick/32_6",
+      "l_um": 5.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c254_D",
+        "G": "c254_G",
+        "S": "c254_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "255": {
+      "cell": "nthick_c255",
+      "family": "nthick",
+      "ident": "nthick/32_7",
+      "l_um": 7.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c255_D",
+        "G": "c255_G",
+        "S": "c255_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "256": {
+      "cell": "nthick_c256",
+      "family": "nthick",
+      "ident": "nthick/32_8",
+      "l_um": 10.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c256_D",
+        "G": "c256_G",
+        "S": "c256_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "257": {
+      "cell": "nthick_c257",
+      "family": "nthick",
+      "ident": "nthick/33_1",
+      "l_um": 15.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c257_D",
+        "G": "c257_G",
+        "S": "c257_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "258": {
+      "cell": "nthick_c258",
+      "family": "nthick",
+      "ident": "nthick/33_2",
+      "l_um": 20.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c258_D",
+        "G": "c258_G",
+        "S": "c258_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "259": {
+      "cell": "nthick_c259",
+      "family": "nthick",
+      "ident": "nthick/33_3",
+      "l_um": 0.7,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c259_D",
+        "G": "c259_G",
+        "S": "c259_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "26": {
+      "cell": "nthin_c026",
+      "family": "nthin",
+      "ident": "nthin/4_2",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c026_D",
+        "G": "c026_G",
+        "S": "c026_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.65
+    },
+    "260": {
+      "cell": "nthick_c260",
+      "family": "nthick",
+      "ident": "nthick/33_4",
+      "l_um": 0.98,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c260_D",
+        "G": "c260_G",
+        "S": "c260_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "261": {
+      "cell": "nthick_c261",
+      "family": "nthick",
+      "ident": "nthick/33_5",
+      "l_um": 1.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c261_D",
+        "G": "c261_G",
+        "S": "c261_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "262": {
+      "cell": "nthick_c262",
+      "family": "nthick",
+      "ident": "nthick/33_6",
+      "l_um": 3.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c262_D",
+        "G": "c262_G",
+        "S": "c262_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "263": {
+      "cell": "nthick_c263",
+      "family": "nthick",
+      "ident": "nthick/33_7",
+      "l_um": 5.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c263_D",
+        "G": "c263_G",
+        "S": "c263_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "264": {
+      "cell": "nthick_c264",
+      "family": "nthick",
+      "ident": "nthick/33_8",
+      "l_um": 15.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c264_D",
+        "G": "c264_G",
+        "S": "c264_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "265": {
+      "cell": "nthick_c265",
+      "family": "nthick",
+      "ident": "nthick/34_1",
+      "l_um": 20.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c265_D",
+        "G": "c265_G",
+        "S": "c265_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "266": {
+      "cell": "nthick_c266",
+      "family": "nthick",
+      "ident": "nthick/34_2",
+      "l_um": 0.7,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c266_D",
+        "G": "c266_G",
+        "S": "c266_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "267": {
+      "cell": "nthick_c267",
+      "family": "nthick",
+      "ident": "nthick/34_3",
+      "l_um": 1.03,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c267_D",
+        "G": "c267_G",
+        "S": "c267_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "268": {
+      "cell": "nthick_c268",
+      "family": "nthick",
+      "ident": "nthick/34_4",
+      "l_um": 1.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c268_D",
+        "G": "c268_G",
+        "S": "c268_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "269": {
+      "cell": "nthick_c269",
+      "family": "nthick",
+      "ident": "nthick/34_5",
+      "l_um": 1.78,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c269_D",
+        "G": "c269_G",
+        "S": "c269_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "27": {
+      "cell": "nthin_c027",
+      "family": "nthin",
+      "ident": "nthin/4_3",
+      "l_um": 0.31,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c027_D",
+        "G": "c027_G",
+        "S": "c027_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.65
+    },
+    "270": {
+      "cell": "nthick_c270",
+      "family": "nthick",
+      "ident": "nthick/34_6",
+      "l_um": 5.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c270_D",
+        "G": "c270_G",
+        "S": "c270_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "271": {
+      "cell": "nthick_c271",
+      "family": "nthick",
+      "ident": "nthick/34_7",
+      "l_um": 0.7,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c271_D",
+        "G": "c271_G",
+        "S": "c271_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "272": {
+      "cell": "nthick_c272",
+      "family": "nthick",
+      "ident": "nthick/34_8",
+      "l_um": 1.03,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c272_D",
+        "G": "c272_G",
+        "S": "c272_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "273": {
+      "cell": "nthick_c273",
+      "family": "nthick",
+      "ident": "nthick/35_1",
+      "l_um": 1.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c273_D",
+        "G": "c273_G",
+        "S": "c273_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "274": {
+      "cell": "nthick_c274",
+      "family": "nthick",
+      "ident": "nthick/35_2",
+      "l_um": 1.78,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c274_D",
+        "G": "c274_G",
+        "S": "c274_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "275": {
+      "cell": "nthick_c275",
+      "family": "nthick",
+      "ident": "nthick/35_3",
+      "l_um": 3.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c275_D",
+        "G": "c275_G",
+        "S": "c275_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "276": {
+      "cell": "nthick_c276",
+      "family": "nthick",
+      "ident": "nthick/35_4",
+      "l_um": 5.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c276_D",
+        "G": "c276_G",
+        "S": "c276_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "277": {
+      "cell": "nthick_c277",
+      "family": "nthick",
+      "ident": "nthick/35_5",
+      "l_um": 7.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c277_D",
+        "G": "c277_G",
+        "S": "c277_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "278": {
+      "cell": "nthick_c278",
+      "family": "nthick",
+      "ident": "nthick/35_6",
+      "l_um": 10.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c278_D",
+        "G": "c278_G",
+        "S": "c278_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "279": {
+      "cell": "nthick_c279",
+      "family": "nthick",
+      "ident": "nthick/35_7",
+      "l_um": 20.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c279_D",
+        "G": "c279_G",
+        "S": "c279_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "28": {
+      "cell": "nthin_c028",
+      "family": "nthin",
+      "ident": "nthin/4_4",
+      "l_um": 0.38,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c028_D",
+        "G": "c028_G",
+        "S": "c028_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.65
+    },
+    "280": {
+      "cell": "nthick_c280",
+      "family": "nthick",
+      "ident": "nthick/35_8",
+      "l_um": 0.7,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c280_D",
+        "G": "c280_G",
+        "S": "c280_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "281": {
+      "cell": "nthick_c281",
+      "family": "nthick",
+      "ident": "nthick/36_1",
+      "l_um": 1.03,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c281_D",
+        "G": "c281_G",
+        "S": "c281_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "282": {
+      "cell": "nthick_c282",
+      "family": "nthick",
+      "ident": "nthick/36_2",
+      "l_um": 1.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c282_D",
+        "G": "c282_G",
+        "S": "c282_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "283": {
+      "cell": "nthick_c283",
+      "family": "nthick",
+      "ident": "nthick/36_3",
+      "l_um": 1.78,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c283_D",
+        "G": "c283_G",
+        "S": "c283_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "284": {
+      "cell": "nthick_c284",
+      "family": "nthick",
+      "ident": "nthick/36_4",
+      "l_um": 3.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c284_D",
+        "G": "c284_G",
+        "S": "c284_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "285": {
+      "cell": "nthick_c285",
+      "family": "nthick",
+      "ident": "nthick/36_5",
+      "l_um": 5.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c285_D",
+        "G": "c285_G",
+        "S": "c285_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "286": {
+      "cell": "nthick_c286",
+      "family": "nthick",
+      "ident": "nthick/36_6",
+      "l_um": 7.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c286_D",
+        "G": "c286_G",
+        "S": "c286_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "287": {
+      "cell": "nthick_c287",
+      "family": "nthick",
+      "ident": "nthick/36_7",
+      "l_um": 0.7,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c287_D",
+        "G": "c287_G",
+        "S": "c287_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "288": {
+      "cell": "nthick_c288",
+      "family": "nthick",
+      "ident": "nthick/36_8",
+      "l_um": 1.03,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c288_D",
+        "G": "c288_G",
+        "S": "c288_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "289": {
+      "cell": "nthick_c289",
+      "family": "nthick",
+      "ident": "nthick/37_1",
+      "l_um": 1.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c289_D",
+        "G": "c289_G",
+        "S": "c289_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "29": {
+      "cell": "nthin_c029",
+      "family": "nthin",
+      "ident": "nthin/4_5",
+      "l_um": 0.63,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c029_D",
+        "G": "c029_G",
+        "S": "c029_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.65
+    },
+    "290": {
+      "cell": "nthick_c290",
+      "family": "nthick",
+      "ident": "nthick/37_2",
+      "l_um": 1.78,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c290_D",
+        "G": "c290_G",
+        "S": "c290_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "291": {
+      "cell": "nthick_c291",
+      "family": "nthick",
+      "ident": "nthick/37_3",
+      "l_um": 3.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c291_D",
+        "G": "c291_G",
+        "S": "c291_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "292": {
+      "cell": "nthick_c292",
+      "family": "nthick",
+      "ident": "nthick/37_4",
+      "l_um": 5.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c292_D",
+        "G": "c292_G",
+        "S": "c292_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "293": {
+      "cell": "nthick_c293",
+      "family": "nthick",
+      "ident": "nthick/37_5",
+      "l_um": 7.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c293_D",
+        "G": "c293_G",
+        "S": "c293_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "294": {
+      "cell": "nthick_c294",
+      "family": "nthick",
+      "ident": "nthick/37_6",
+      "l_um": 0.7,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c294_D",
+        "G": "c294_G",
+        "S": "c294_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "295": {
+      "cell": "nthick_c295",
+      "family": "nthick",
+      "ident": "nthick/37_7",
+      "l_um": 1.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c295_D",
+        "G": "c295_G",
+        "S": "c295_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "296": {
+      "cell": "nthick_c296",
+      "family": "nthick",
+      "ident": "nthick/37_8",
+      "l_um": 3.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c296_D",
+        "G": "c296_G",
+        "S": "c296_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "297": {
+      "cell": "nthick_c297",
+      "family": "nthick",
+      "ident": "nthick/38_1",
+      "l_um": 5.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c297_D",
+        "G": "c297_G",
+        "S": "c297_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "298": {
+      "cell": "nthick_c298",
+      "family": "nthick",
+      "ident": "nthick/38_2",
+      "l_um": 7.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c298_D",
+        "G": "c298_G",
+        "S": "c298_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "299": {
+      "cell": "nthick_c299",
+      "family": "nthick",
+      "ident": "nthick/38_3",
+      "l_um": 10.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c299_D",
+        "G": "c299_G",
+        "S": "c299_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "3": {
+      "cell": "nthin_c003",
+      "family": "nthin",
+      "ident": "nthin/1_3",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c003_D",
+        "G": "c003_G",
+        "S": "c003_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "30": {
+      "cell": "nthin_c030",
+      "family": "nthin",
+      "ident": "nthin/4_6",
+      "l_um": 1.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c030_D",
+        "G": "c030_G",
+        "S": "c030_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.65
+    },
+    "300": {
+      "cell": "nthick_c300",
+      "family": "nthick",
+      "ident": "nthick/38_4",
+      "l_um": 20.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c300_D",
+        "G": "c300_G",
+        "S": "c300_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "301": {
+      "cell": "nthick_c301",
+      "family": "nthick",
+      "ident": "nthick/38_5",
+      "l_um": 0.7,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c301_D",
+        "G": "c301_G",
+        "S": "c301_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 20.0
+    },
+    "302": {
+      "cell": "nthick_c302",
+      "family": "nthick",
+      "ident": "nthick/38_6",
+      "l_um": 1.78,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c302_D",
+        "G": "c302_G",
+        "S": "c302_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 20.0
+    },
+    "303": {
+      "cell": "nthick_c303",
+      "family": "nthick",
+      "ident": "nthick/38_7",
+      "l_um": 10.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c303_D",
+        "G": "c303_G",
+        "S": "c303_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 20.0
+    },
+    "304": {
+      "cell": "nthick_c304",
+      "family": "nthick",
+      "ident": "nthick/38_8",
+      "l_um": 20.28,
+      "model": "nfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "VSS",
+        "D": "c304_D",
+        "G": "c304_G",
+        "S": "c304_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 20.0
+    },
+    "305": {
+      "cell": "pthick_c305",
+      "family": "pthick",
+      "ident": "pthick/39_1",
+      "l_um": 0.55,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c305_B",
+        "D": "c305_D",
+        "G": "c305_G",
+        "S": "c305_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "306": {
+      "cell": "pthick_c306",
+      "family": "pthick",
+      "ident": "pthick/39_2",
+      "l_um": 0.88,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c306_B",
+        "D": "c306_D",
+        "G": "c306_G",
+        "S": "c306_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "307": {
+      "cell": "pthick_c307",
+      "family": "pthick",
+      "ident": "pthick/39_3",
+      "l_um": 1.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c307_B",
+        "D": "c307_D",
+        "G": "c307_G",
+        "S": "c307_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "308": {
+      "cell": "pthick_c308",
+      "family": "pthick",
+      "ident": "pthick/39_4",
+      "l_um": 1.63,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c308_B",
+        "D": "c308_D",
+        "G": "c308_G",
+        "S": "c308_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "309": {
+      "cell": "pthick_c309",
+      "family": "pthick",
+      "ident": "pthick/39_5",
+      "l_um": 3.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c309_B",
+        "D": "c309_D",
+        "G": "c309_G",
+        "S": "c309_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "31": {
+      "cell": "nthin_c031",
+      "family": "nthin",
+      "ident": "nthin/4_7",
+      "l_um": 2.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c031_D",
+        "G": "c031_G",
+        "S": "c031_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.65
+    },
+    "310": {
+      "cell": "pthick_c310",
+      "family": "pthick",
+      "ident": "pthick/39_6",
+      "l_um": 5.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c310_B",
+        "D": "c310_D",
+        "G": "c310_G",
+        "S": "c310_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "311": {
+      "cell": "pthick_c311",
+      "family": "pthick",
+      "ident": "pthick/39_7",
+      "l_um": 7.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c311_B",
+        "D": "c311_D",
+        "G": "c311_G",
+        "S": "c311_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "312": {
+      "cell": "pthick_c312",
+      "family": "pthick",
+      "ident": "pthick/39_8",
+      "l_um": 10.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c312_B",
+        "D": "c312_D",
+        "G": "c312_G",
+        "S": "c312_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "313": {
+      "cell": "pthick_c313",
+      "family": "pthick",
+      "ident": "pthick/40_1",
+      "l_um": 15.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c313_B",
+        "D": "c313_D",
+        "G": "c313_G",
+        "S": "c313_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "314": {
+      "cell": "pthick_c314",
+      "family": "pthick",
+      "ident": "pthick/40_2",
+      "l_um": 20.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c314_B",
+        "D": "c314_D",
+        "G": "c314_G",
+        "S": "c314_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.5
+    },
+    "315": {
+      "cell": "pthick_c315",
+      "family": "pthick",
+      "ident": "pthick/40_3",
+      "l_um": 0.55,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c315_B",
+        "D": "c315_D",
+        "G": "c315_G",
+        "S": "c315_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "316": {
+      "cell": "pthick_c316",
+      "family": "pthick",
+      "ident": "pthick/40_4",
+      "l_um": 0.83,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c316_B",
+        "D": "c316_D",
+        "G": "c316_G",
+        "S": "c316_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "317": {
+      "cell": "pthick_c317",
+      "family": "pthick",
+      "ident": "pthick/40_5",
+      "l_um": 1.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c317_B",
+        "D": "c317_D",
+        "G": "c317_G",
+        "S": "c317_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "318": {
+      "cell": "pthick_c318",
+      "family": "pthick",
+      "ident": "pthick/40_6",
+      "l_um": 3.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c318_B",
+        "D": "c318_D",
+        "G": "c318_G",
+        "S": "c318_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "319": {
+      "cell": "pthick_c319",
+      "family": "pthick",
+      "ident": "pthick/40_7",
+      "l_um": 5.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c319_B",
+        "D": "c319_D",
+        "G": "c319_G",
+        "S": "c319_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "32": {
+      "cell": "nthin_c032",
+      "family": "nthin",
+      "ident": "nthin/4_8",
+      "l_um": 4.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c032_D",
+        "G": "c032_G",
+        "S": "c032_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.65
+    },
+    "320": {
+      "cell": "pthick_c320",
+      "family": "pthick",
+      "ident": "pthick/40_8",
+      "l_um": 15.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c320_B",
+        "D": "c320_D",
+        "G": "c320_G",
+        "S": "c320_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "321": {
+      "cell": "pthick_c321",
+      "family": "pthick",
+      "ident": "pthick/41_1",
+      "l_um": 20.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c321_B",
+        "D": "c321_D",
+        "G": "c321_G",
+        "S": "c321_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.6
+    },
+    "322": {
+      "cell": "pthick_c322",
+      "family": "pthick",
+      "ident": "pthick/41_2",
+      "l_um": 0.55,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c322_B",
+        "D": "c322_D",
+        "G": "c322_G",
+        "S": "c322_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "323": {
+      "cell": "pthick_c323",
+      "family": "pthick",
+      "ident": "pthick/41_3",
+      "l_um": 0.88,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c323_B",
+        "D": "c323_D",
+        "G": "c323_G",
+        "S": "c323_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "324": {
+      "cell": "pthick_c324",
+      "family": "pthick",
+      "ident": "pthick/41_4",
+      "l_um": 1.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c324_B",
+        "D": "c324_D",
+        "G": "c324_G",
+        "S": "c324_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "325": {
+      "cell": "pthick_c325",
+      "family": "pthick",
+      "ident": "pthick/41_5",
+      "l_um": 5.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c325_B",
+        "D": "c325_D",
+        "G": "c325_G",
+        "S": "c325_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "326": {
+      "cell": "pthick_c326",
+      "family": "pthick",
+      "ident": "pthick/41_6",
+      "l_um": 7.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c326_B",
+        "D": "c326_D",
+        "G": "c326_G",
+        "S": "c326_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "327": {
+      "cell": "pthick_c327",
+      "family": "pthick",
+      "ident": "pthick/41_7",
+      "l_um": 0.55,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c327_B",
+        "D": "c327_D",
+        "G": "c327_G",
+        "S": "c327_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "328": {
+      "cell": "pthick_c328",
+      "family": "pthick",
+      "ident": "pthick/41_8",
+      "l_um": 0.88,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c328_B",
+        "D": "c328_D",
+        "G": "c328_G",
+        "S": "c328_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "329": {
+      "cell": "pthick_c329",
+      "family": "pthick",
+      "ident": "pthick/42_1",
+      "l_um": 1.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c329_B",
+        "D": "c329_D",
+        "G": "c329_G",
+        "S": "c329_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "33": {
+      "cell": "nthin_c033",
+      "family": "nthin",
+      "ident": "nthin/5_1",
+      "l_um": 8.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c033_D",
+        "G": "c033_G",
+        "S": "c033_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.65
+    },
+    "330": {
+      "cell": "pthick_c330",
+      "family": "pthick",
+      "ident": "pthick/42_2",
+      "l_um": 1.63,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c330_B",
+        "D": "c330_D",
+        "G": "c330_G",
+        "S": "c330_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "331": {
+      "cell": "pthick_c331",
+      "family": "pthick",
+      "ident": "pthick/42_3",
+      "l_um": 3.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c331_B",
+        "D": "c331_D",
+        "G": "c331_G",
+        "S": "c331_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "332": {
+      "cell": "pthick_c332",
+      "family": "pthick",
+      "ident": "pthick/42_4",
+      "l_um": 5.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c332_B",
+        "D": "c332_D",
+        "G": "c332_G",
+        "S": "c332_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "333": {
+      "cell": "pthick_c333",
+      "family": "pthick",
+      "ident": "pthick/42_5",
+      "l_um": 7.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c333_B",
+        "D": "c333_D",
+        "G": "c333_G",
+        "S": "c333_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "334": {
+      "cell": "pthick_c334",
+      "family": "pthick",
+      "ident": "pthick/42_6",
+      "l_um": 10.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c334_B",
+        "D": "c334_D",
+        "G": "c334_G",
+        "S": "c334_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "335": {
+      "cell": "pthick_c335",
+      "family": "pthick",
+      "ident": "pthick/42_7",
+      "l_um": 20.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c335_B",
+        "D": "c335_D",
+        "G": "c335_G",
+        "S": "c335_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "336": {
+      "cell": "pthick_c336",
+      "family": "pthick",
+      "ident": "pthick/42_8",
+      "l_um": 0.55,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c336_B",
+        "D": "c336_D",
+        "G": "c336_G",
+        "S": "c336_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "337": {
+      "cell": "pthick_c337",
+      "family": "pthick",
+      "ident": "pthick/43_1",
+      "l_um": 0.88,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c337_B",
+        "D": "c337_D",
+        "G": "c337_G",
+        "S": "c337_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "338": {
+      "cell": "pthick_c338",
+      "family": "pthick",
+      "ident": "pthick/43_2",
+      "l_um": 1.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c338_B",
+        "D": "c338_D",
+        "G": "c338_G",
+        "S": "c338_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "339": {
+      "cell": "pthick_c339",
+      "family": "pthick",
+      "ident": "pthick/43_3",
+      "l_um": 1.63,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c339_B",
+        "D": "c339_D",
+        "G": "c339_G",
+        "S": "c339_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "34": {
+      "cell": "nthin_c034",
+      "family": "nthin",
+      "ident": "nthin/5_2",
+      "l_um": 20.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c034_D",
+        "G": "c034_G",
+        "S": "c034_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.65
+    },
+    "340": {
+      "cell": "pthick_c340",
+      "family": "pthick",
+      "ident": "pthick/43_4",
+      "l_um": 3.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c340_B",
+        "D": "c340_D",
+        "G": "c340_G",
+        "S": "c340_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "341": {
+      "cell": "pthick_c341",
+      "family": "pthick",
+      "ident": "pthick/43_5",
+      "l_um": 5.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c341_B",
+        "D": "c341_D",
+        "G": "c341_G",
+        "S": "c341_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "342": {
+      "cell": "pthick_c342",
+      "family": "pthick",
+      "ident": "pthick/43_6",
+      "l_um": 7.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c342_B",
+        "D": "c342_D",
+        "G": "c342_G",
+        "S": "c342_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "343": {
+      "cell": "pthick_c343",
+      "family": "pthick",
+      "ident": "pthick/43_7",
+      "l_um": 0.55,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c343_B",
+        "D": "c343_D",
+        "G": "c343_G",
+        "S": "c343_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "344": {
+      "cell": "pthick_c344",
+      "family": "pthick",
+      "ident": "pthick/43_8",
+      "l_um": 0.88,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c344_B",
+        "D": "c344_D",
+        "G": "c344_G",
+        "S": "c344_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "345": {
+      "cell": "pthick_c345",
+      "family": "pthick",
+      "ident": "pthick/44_1",
+      "l_um": 1.63,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c345_B",
+        "D": "c345_D",
+        "G": "c345_G",
+        "S": "c345_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "346": {
+      "cell": "pthick_c346",
+      "family": "pthick",
+      "ident": "pthick/44_2",
+      "l_um": 3.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c346_B",
+        "D": "c346_D",
+        "G": "c346_G",
+        "S": "c346_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "347": {
+      "cell": "pthick_c347",
+      "family": "pthick",
+      "ident": "pthick/44_3",
+      "l_um": 5.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c347_B",
+        "D": "c347_D",
+        "G": "c347_G",
+        "S": "c347_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "348": {
+      "cell": "pthick_c348",
+      "family": "pthick",
+      "ident": "pthick/44_4",
+      "l_um": 7.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c348_B",
+        "D": "c348_D",
+        "G": "c348_G",
+        "S": "c348_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 4.0
+    },
+    "349": {
+      "cell": "pthick_c349",
+      "family": "pthick",
+      "ident": "pthick/44_5",
+      "l_um": 0.55,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c349_B",
+        "D": "c349_D",
+        "G": "c349_G",
+        "S": "c349_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "35": {
+      "cell": "nthin_c035",
+      "family": "nthin",
+      "ident": "nthin/5_3",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c035_D",
+        "G": "c035_G",
+        "S": "c035_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.74
+    },
+    "350": {
+      "cell": "pthick_c350",
+      "family": "pthick",
+      "ident": "pthick/44_6",
+      "l_um": 1.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c350_B",
+        "D": "c350_D",
+        "G": "c350_G",
+        "S": "c350_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "351": {
+      "cell": "pthick_c351",
+      "family": "pthick",
+      "ident": "pthick/44_7",
+      "l_um": 3.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c351_B",
+        "D": "c351_D",
+        "G": "c351_G",
+        "S": "c351_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "352": {
+      "cell": "pthick_c352",
+      "family": "pthick",
+      "ident": "pthick/44_8",
+      "l_um": 5.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c352_B",
+        "D": "c352_D",
+        "G": "c352_G",
+        "S": "c352_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "353": {
+      "cell": "pthick_c353",
+      "family": "pthick",
+      "ident": "pthick/45_1",
+      "l_um": 7.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c353_B",
+        "D": "c353_D",
+        "G": "c353_G",
+        "S": "c353_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "354": {
+      "cell": "pthick_c354",
+      "family": "pthick",
+      "ident": "pthick/45_2",
+      "l_um": 10.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c354_B",
+        "D": "c354_D",
+        "G": "c354_G",
+        "S": "c354_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "355": {
+      "cell": "pthick_c355",
+      "family": "pthick",
+      "ident": "pthick/45_3",
+      "l_um": 20.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c355_B",
+        "D": "c355_D",
+        "G": "c355_G",
+        "S": "c355_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 8.0
+    },
+    "356": {
+      "cell": "pthick_c356",
+      "family": "pthick",
+      "ident": "pthick/45_4",
+      "l_um": 0.55,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c356_B",
+        "D": "c356_D",
+        "G": "c356_G",
+        "S": "c356_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 20.0
+    },
+    "357": {
+      "cell": "pthick_c357",
+      "family": "pthick",
+      "ident": "pthick/45_5",
+      "l_um": 1.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c357_B",
+        "D": "c357_D",
+        "G": "c357_G",
+        "S": "c357_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 20.0
+    },
+    "358": {
+      "cell": "pthick_c358",
+      "family": "pthick",
+      "ident": "pthick/45_6",
+      "l_um": 5.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c358_B",
+        "D": "c358_D",
+        "G": "c358_G",
+        "S": "c358_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 20.0
+    },
+    "359": {
+      "cell": "pthick_c359",
+      "family": "pthick",
+      "ident": "pthick/45_7",
+      "l_um": 10.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c359_B",
+        "D": "c359_D",
+        "G": "c359_G",
+        "S": "c359_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 20.0
+    },
+    "36": {
+      "cell": "nthin_c036",
+      "family": "nthin",
+      "ident": "nthin/5_4",
+      "l_um": 0.38,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c036_D",
+        "G": "c036_G",
+        "S": "c036_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.74
+    },
+    "360": {
+      "cell": "pthick_c360",
+      "family": "pthick",
+      "ident": "pthick/45_8",
+      "l_um": 20.13,
+      "model": "pfet_06v0",
+      "nist_trace": false,
+      "pins": {
+        "B": "c360_B",
+        "D": "c360_D",
+        "G": "c360_G",
+        "S": "c360_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 20.0
+    },
+    "361": {
+      "cell": "nnative_c361",
+      "family": "nnative",
+      "ident": "nnative/46_1",
+      "l_um": 1.8,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c361_D",
+        "G": "c361_G",
+        "S": "c361_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "362": {
+      "cell": "nnative_c362",
+      "family": "nnative",
+      "ident": "nnative/46_2",
+      "l_um": 2.08,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c362_D",
+        "G": "c362_G",
+        "S": "c362_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "363": {
+      "cell": "nnative_c363",
+      "family": "nnative",
+      "ident": "nnative/46_3",
+      "l_um": 2.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c363_D",
+        "G": "c363_G",
+        "S": "c363_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "364": {
+      "cell": "nnative_c364",
+      "family": "nnative",
+      "ident": "nnative/46_4",
+      "l_um": 3.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c364_D",
+        "G": "c364_G",
+        "S": "c364_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "365": {
+      "cell": "nnative_c365",
+      "family": "nnative",
+      "ident": "nnative/46_5",
+      "l_um": 5.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c365_D",
+        "G": "c365_G",
+        "S": "c365_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "366": {
+      "cell": "nnative_c366",
+      "family": "nnative",
+      "ident": "nnative/46_6",
+      "l_um": 9.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c366_D",
+        "G": "c366_G",
+        "S": "c366_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "367": {
+      "cell": "nnative_c367",
+      "family": "nnative",
+      "ident": "nnative/46_7",
+      "l_um": 21.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c367_D",
+        "G": "c367_G",
+        "S": "c367_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.8
+    },
+    "368": {
+      "cell": "nnative_c368",
+      "family": "nnative",
+      "ident": "nnative/46_8",
+      "l_um": 1.8,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c368_D",
+        "G": "c368_G",
+        "S": "c368_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.9
+    },
+    "369": {
+      "cell": "nnative_c369",
+      "family": "nnative",
+      "ident": "nnative/47_1",
+      "l_um": 2.08,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c369_D",
+        "G": "c369_G",
+        "S": "c369_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.9
+    },
+    "37": {
+      "cell": "nthin_c037",
+      "family": "nthin",
+      "ident": "nthin/5_5",
+      "l_um": 8.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c037_D",
+        "G": "c037_G",
+        "S": "c037_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.74
+    },
+    "370": {
+      "cell": "nnative_c370",
+      "family": "nnative",
+      "ident": "nnative/47_2",
+      "l_um": 2.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c370_D",
+        "G": "c370_G",
+        "S": "c370_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.9
+    },
+    "371": {
+      "cell": "nnative_c371",
+      "family": "nnative",
+      "ident": "nnative/47_3",
+      "l_um": 3.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c371_D",
+        "G": "c371_G",
+        "S": "c371_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.9
+    },
+    "372": {
+      "cell": "nnative_c372",
+      "family": "nnative",
+      "ident": "nnative/47_4",
+      "l_um": 5.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c372_D",
+        "G": "c372_G",
+        "S": "c372_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.9
+    },
+    "373": {
+      "cell": "nnative_c373",
+      "family": "nnative",
+      "ident": "nnative/47_5",
+      "l_um": 9.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c373_D",
+        "G": "c373_G",
+        "S": "c373_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.9
+    },
+    "374": {
+      "cell": "nnative_c374",
+      "family": "nnative",
+      "ident": "nnative/47_6",
+      "l_um": 1.8,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c374_D",
+        "G": "c374_G",
+        "S": "c374_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 1.1
+    },
+    "375": {
+      "cell": "nnative_c375",
+      "family": "nnative",
+      "ident": "nnative/47_7",
+      "l_um": 2.08,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c375_D",
+        "G": "c375_G",
+        "S": "c375_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 1.1
+    },
+    "376": {
+      "cell": "nnative_c376",
+      "family": "nnative",
+      "ident": "nnative/47_8",
+      "l_um": 2.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c376_D",
+        "G": "c376_G",
+        "S": "c376_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 1.1
+    },
+    "377": {
+      "cell": "nnative_c377",
+      "family": "nnative",
+      "ident": "nnative/48_1",
+      "l_um": 3.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c377_D",
+        "G": "c377_G",
+        "S": "c377_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 1.1
+    },
+    "378": {
+      "cell": "nnative_c378",
+      "family": "nnative",
+      "ident": "nnative/48_2",
+      "l_um": 5.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c378_D",
+        "G": "c378_G",
+        "S": "c378_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 1.1
+    },
+    "379": {
+      "cell": "nnative_c379",
+      "family": "nnative",
+      "ident": "nnative/48_3",
+      "l_um": 9.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c379_D",
+        "G": "c379_G",
+        "S": "c379_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 1.1
+    },
+    "38": {
+      "cell": "nthin_c038",
+      "family": "nthin",
+      "ident": "nthin/5_6",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c038_D",
+        "G": "c038_G",
+        "S": "c038_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.84
+    },
+    "380": {
+      "cell": "nnative_c380",
+      "family": "nnative",
+      "ident": "nnative/48_4",
+      "l_um": 21.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c380_D",
+        "G": "c380_G",
+        "S": "c380_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 1.1
+    },
+    "381": {
+      "cell": "nnative_c381",
+      "family": "nnative",
+      "ident": "nnative/48_5",
+      "l_um": 1.8,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c381_D",
+        "G": "c381_G",
+        "S": "c381_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 1.3
+    },
+    "382": {
+      "cell": "nnative_c382",
+      "family": "nnative",
+      "ident": "nnative/48_6",
+      "l_um": 2.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c382_D",
+        "G": "c382_G",
+        "S": "c382_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 1.3
+    },
+    "383": {
+      "cell": "nnative_c383",
+      "family": "nnative",
+      "ident": "nnative/48_7",
+      "l_um": 2.88,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c383_D",
+        "G": "c383_G",
+        "S": "c383_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 1.3
+    },
+    "384": {
+      "cell": "nnative_c384",
+      "family": "nnative",
+      "ident": "nnative/48_8",
+      "l_um": 3.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c384_D",
+        "G": "c384_G",
+        "S": "c384_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 1.3
+    },
+    "385": {
+      "cell": "nnative_c385",
+      "family": "nnative",
+      "ident": "nnative/49_1",
+      "l_um": 5.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c385_D",
+        "G": "c385_G",
+        "S": "c385_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 1.3
+    },
+    "386": {
+      "cell": "nnative_c386",
+      "family": "nnative",
+      "ident": "nnative/49_2",
+      "l_um": 9.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c386_D",
+        "G": "c386_G",
+        "S": "c386_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 1.3
+    },
+    "387": {
+      "cell": "nnative_c387",
+      "family": "nnative",
+      "ident": "nnative/49_3",
+      "l_um": 1.8,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c387_D",
+        "G": "c387_G",
+        "S": "c387_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 5.3
+    },
+    "388": {
+      "cell": "nnative_c388",
+      "family": "nnative",
+      "ident": "nnative/49_4",
+      "l_um": 2.08,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c388_D",
+        "G": "c388_G",
+        "S": "c388_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 5.3
+    },
+    "389": {
+      "cell": "nnative_c389",
+      "family": "nnative",
+      "ident": "nnative/49_5",
+      "l_um": 2.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c389_D",
+        "G": "c389_G",
+        "S": "c389_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 5.3
+    },
+    "39": {
+      "cell": "nthin_c039",
+      "family": "nthin",
+      "ident": "nthin/5_7",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c039_D",
+        "G": "c039_G",
+        "S": "c039_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "390": {
+      "cell": "nnative_c390",
+      "family": "nnative",
+      "ident": "nnative/49_6",
+      "l_um": 2.88,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c390_D",
+        "G": "c390_G",
+        "S": "c390_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 5.3
+    },
+    "391": {
+      "cell": "nnative_c391",
+      "family": "nnative",
+      "ident": "nnative/49_7",
+      "l_um": 3.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c391_D",
+        "G": "c391_G",
+        "S": "c391_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 5.3
+    },
+    "392": {
+      "cell": "nnative_c392",
+      "family": "nnative",
+      "ident": "nnative/49_8",
+      "l_um": 5.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c392_D",
+        "G": "c392_G",
+        "S": "c392_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 5.3
+    },
+    "393": {
+      "cell": "nnative_c393",
+      "family": "nnative",
+      "ident": "nnative/50_1",
+      "l_um": 9.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c393_D",
+        "G": "c393_G",
+        "S": "c393_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 5.3
+    },
+    "394": {
+      "cell": "nnative_c394",
+      "family": "nnative",
+      "ident": "nnative/50_2",
+      "l_um": 1.8,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c394_D",
+        "G": "c394_G",
+        "S": "c394_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 7.3
+    },
+    "395": {
+      "cell": "nnative_c395",
+      "family": "nnative",
+      "ident": "nnative/50_3",
+      "l_um": 1.88,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c395_D",
+        "G": "c395_G",
+        "S": "c395_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 7.3
+    },
+    "396": {
+      "cell": "nnative_c396",
+      "family": "nnative",
+      "ident": "nnative/50_4",
+      "l_um": 2.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c396_D",
+        "G": "c396_G",
+        "S": "c396_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 7.3
+    },
+    "397": {
+      "cell": "nnative_c397",
+      "family": "nnative",
+      "ident": "nnative/50_5",
+      "l_um": 2.88,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c397_D",
+        "G": "c397_G",
+        "S": "c397_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 7.3
+    },
+    "398": {
+      "cell": "nnative_c398",
+      "family": "nnative",
+      "ident": "nnative/50_6",
+      "l_um": 3.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c398_D",
+        "G": "c398_G",
+        "S": "c398_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 7.3
+    },
+    "399": {
+      "cell": "nnative_c399",
+      "family": "nnative",
+      "ident": "nnative/50_7",
+      "l_um": 9.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c399_D",
+        "G": "c399_G",
+        "S": "c399_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 7.3
+    },
+    "4": {
+      "cell": "nthin_c004",
+      "family": "nthin",
+      "ident": "nthin/1_4",
+      "l_um": 0.31,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c004_D",
+        "G": "c004_G",
+        "S": "c004_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "40": {
+      "cell": "nthin_c040",
+      "family": "nthin",
+      "ident": "nthin/5_8",
+      "l_um": 0.31,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c040_D",
+        "G": "c040_G",
+        "S": "c040_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "400": {
+      "cell": "nnative_c400",
+      "family": "nnative",
+      "ident": "nnative/50_8",
+      "l_um": 21.38,
+      "model": "nfet_06v0_nvt",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c400_D",
+        "G": "c400_G",
+        "S": "c400_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 7.3
+    },
+    "41": {
+      "cell": "nthin_c041",
+      "family": "nthin",
+      "ident": "nthin/6_1",
+      "l_um": 0.38,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c041_D",
+        "G": "c041_G",
+        "S": "c041_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "42": {
+      "cell": "nthin_c042",
+      "family": "nthin",
+      "ident": "nthin/6_2",
+      "l_um": 1.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c042_D",
+        "G": "c042_G",
+        "S": "c042_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "43": {
+      "cell": "nthin_c043",
+      "family": "nthin",
+      "ident": "nthin/6_3",
+      "l_um": 2.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c043_D",
+        "G": "c043_G",
+        "S": "c043_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "44": {
+      "cell": "nthin_c044",
+      "family": "nthin",
+      "ident": "nthin/6_4",
+      "l_um": 4.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c044_D",
+        "G": "c044_G",
+        "S": "c044_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "45": {
+      "cell": "nthin_c045",
+      "family": "nthin",
+      "ident": "nthin/6_5",
+      "l_um": 8.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c045_D",
+        "G": "c045_G",
+        "S": "c045_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 1.0
+    },
+    "46": {
+      "cell": "nthin_c046",
+      "family": "nthin",
+      "ident": "nthin/6_6",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c046_D",
+        "G": "c046_G",
+        "S": "c046_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 1.26
+    },
+    "47": {
+      "cell": "nthin_c047",
+      "family": "nthin",
+      "ident": "nthin/6_7",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c047_D",
+        "G": "c047_G",
+        "S": "c047_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "48": {
+      "cell": "nthin_c048",
+      "family": "nthin",
+      "ident": "nthin/6_8",
+      "l_um": 0.31,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c048_D",
+        "G": "c048_G",
+        "S": "c048_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "49": {
+      "cell": "nthin_c049",
+      "family": "nthin",
+      "ident": "nthin/7_1",
+      "l_um": 0.38,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c049_D",
+        "G": "c049_G",
+        "S": "c049_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "5": {
+      "cell": "nthin_c005",
+      "family": "nthin",
+      "ident": "nthin/1_5",
+      "l_um": 0.38,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c005_D",
+        "G": "c005_G",
+        "S": "c005_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "50": {
+      "cell": "nthin_c050",
+      "family": "nthin",
+      "ident": "nthin/7_2",
+      "l_um": 1.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c050_D",
+        "G": "c050_G",
+        "S": "c050_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "51": {
+      "cell": "nthin_c051",
+      "family": "nthin",
+      "ident": "nthin/7_3",
+      "l_um": 2.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c051_D",
+        "G": "c051_G",
+        "S": "c051_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "52": {
+      "cell": "nthin_c052",
+      "family": "nthin",
+      "ident": "nthin/7_4",
+      "l_um": 4.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c052_D",
+        "G": "c052_G",
+        "S": "c052_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "53": {
+      "cell": "nthin_c053",
+      "family": "nthin",
+      "ident": "nthin/7_5",
+      "l_um": 8.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c053_D",
+        "G": "c053_G",
+        "S": "c053_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "54": {
+      "cell": "nthin_c054",
+      "family": "nthin",
+      "ident": "nthin/7_6",
+      "l_um": 20.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c054_D",
+        "G": "c054_G",
+        "S": "c054_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 1.68
+    },
+    "55": {
+      "cell": "nthin_c055",
+      "family": "nthin",
+      "ident": "nthin/7_7",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c055_D",
+        "G": "c055_G",
+        "S": "c055_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 2.0
+    },
+    "56": {
+      "cell": "nthin_c056",
+      "family": "nthin",
+      "ident": "nthin/7_8",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c056_D",
+        "G": "c056_G",
+        "S": "c056_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "57": {
+      "cell": "nthin_c057",
+      "family": "nthin",
+      "ident": "nthin/8_1",
+      "l_um": 0.31,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c057_D",
+        "G": "c057_G",
+        "S": "c057_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "58": {
+      "cell": "nthin_c058",
+      "family": "nthin",
+      "ident": "nthin/8_2",
+      "l_um": 0.38,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c058_D",
+        "G": "c058_G",
+        "S": "c058_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "59": {
+      "cell": "nthin_c059",
+      "family": "nthin",
+      "ident": "nthin/8_3",
+      "l_um": 0.63,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c059_D",
+        "G": "c059_G",
+        "S": "c059_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "6": {
+      "cell": "nthin_c006",
+      "family": "nthin",
+      "ident": "nthin/1_6",
+      "l_um": 0.63,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c006_D",
+        "G": "c006_G",
+        "S": "c006_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "60": {
+      "cell": "nthin_c060",
+      "family": "nthin",
+      "ident": "nthin/8_4",
+      "l_um": 1.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c060_D",
+        "G": "c060_G",
+        "S": "c060_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "61": {
+      "cell": "nthin_c061",
+      "family": "nthin",
+      "ident": "nthin/8_5",
+      "l_um": 2.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c061_D",
+        "G": "c061_G",
+        "S": "c061_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "62": {
+      "cell": "nthin_c062",
+      "family": "nthin",
+      "ident": "nthin/8_6",
+      "l_um": 4.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c062_D",
+        "G": "c062_G",
+        "S": "c062_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "63": {
+      "cell": "nthin_c063",
+      "family": "nthin",
+      "ident": "nthin/8_7",
+      "l_um": 8.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c063_D",
+        "G": "c063_G",
+        "S": "c063_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 3.0
+    },
+    "64": {
+      "cell": "nthin_c064",
+      "family": "nthin",
+      "ident": "nthin/8_8",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c064_D",
+        "G": "c064_G",
+        "S": "c064_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "65": {
+      "cell": "nthin_c065",
+      "family": "nthin",
+      "ident": "nthin/9_1",
+      "l_um": 0.31,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c065_D",
+        "G": "c065_G",
+        "S": "c065_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "66": {
+      "cell": "nthin_c066",
+      "family": "nthin",
+      "ident": "nthin/9_2",
+      "l_um": 0.38,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c066_D",
+        "G": "c066_G",
+        "S": "c066_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "67": {
+      "cell": "nthin_c067",
+      "family": "nthin",
+      "ident": "nthin/9_3",
+      "l_um": 0.63,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c067_D",
+        "G": "c067_G",
+        "S": "c067_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "68": {
+      "cell": "nthin_c068",
+      "family": "nthin",
+      "ident": "nthin/9_4",
+      "l_um": 1.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c068_D",
+        "G": "c068_G",
+        "S": "c068_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "69": {
+      "cell": "nthin_c069",
+      "family": "nthin",
+      "ident": "nthin/9_5",
+      "l_um": 2.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c069_D",
+        "G": "c069_G",
+        "S": "c069_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "7": {
+      "cell": "nthin_c007",
+      "family": "nthin",
+      "ident": "nthin/1_7",
+      "l_um": 1.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c007_D",
+        "G": "c007_G",
+        "S": "c007_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "70": {
+      "cell": "nthin_c070",
+      "family": "nthin",
+      "ident": "nthin/9_6",
+      "l_um": 4.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c070_D",
+        "G": "c070_G",
+        "S": "c070_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "71": {
+      "cell": "nthin_c071",
+      "family": "nthin",
+      "ident": "nthin/9_7",
+      "l_um": 8.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c071_D",
+        "G": "c071_G",
+        "S": "c071_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 5.0
+    },
+    "72": {
+      "cell": "nthin_c072",
+      "family": "nthin",
+      "ident": "nthin/9_8",
+      "l_um": 0.28,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c072_D",
+        "G": "c072_G",
+        "S": "c072_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "73": {
+      "cell": "nthin_c073",
+      "family": "nthin",
+      "ident": "nthin/10_1",
+      "l_um": 0.31,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c073_D",
+        "G": "c073_G",
+        "S": "c073_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "74": {
+      "cell": "nthin_c074",
+      "family": "nthin",
+      "ident": "nthin/10_2",
+      "l_um": 0.38,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c074_D",
+        "G": "c074_G",
+        "S": "c074_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "75": {
+      "cell": "nthin_c075",
+      "family": "nthin",
+      "ident": "nthin/10_3",
+      "l_um": 0.63,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c075_D",
+        "G": "c075_G",
+        "S": "c075_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "76": {
+      "cell": "nthin_c076",
+      "family": "nthin",
+      "ident": "nthin/10_4",
+      "l_um": 1.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c076_D",
+        "G": "c076_G",
+        "S": "c076_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "77": {
+      "cell": "nthin_c077",
+      "family": "nthin",
+      "ident": "nthin/10_5",
+      "l_um": 2.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c077_D",
+        "G": "c077_G",
+        "S": "c077_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "78": {
+      "cell": "nthin_c078",
+      "family": "nthin",
+      "ident": "nthin/10_6",
+      "l_um": 4.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c078_D",
+        "G": "c078_G",
+        "S": "c078_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "79": {
+      "cell": "nthin_c079",
+      "family": "nthin",
+      "ident": "nthin/10_7",
+      "l_um": 8.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c079_D",
+        "G": "c079_G",
+        "S": "c079_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "8": {
+      "cell": "nthin_c008",
+      "family": "nthin",
+      "ident": "nthin/1_8",
+      "l_um": 2.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c008_D",
+        "G": "c008_G",
+        "S": "c008_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "80": {
+      "cell": "nthin_c080",
+      "family": "nthin",
+      "ident": "nthin/10_8",
+      "l_um": 20.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c080_D",
+        "G": "c080_G",
+        "S": "c080_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 7.0
+    },
+    "81": {
+      "cell": "pthin_c081",
+      "family": "pthin",
+      "ident": "pthin/11_1",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c081_B",
+        "D": "c081_D",
+        "G": "c081_G",
+        "S": "c081_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "82": {
+      "cell": "pthin_c082",
+      "family": "pthin",
+      "ident": "pthin/11_2",
+      "l_um": 0.31,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c082_B",
+        "D": "c082_D",
+        "G": "c082_G",
+        "S": "c082_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "83": {
+      "cell": "pthin_c083",
+      "family": "pthin",
+      "ident": "pthin/11_3",
+      "l_um": 0.38,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c083_B",
+        "D": "c083_D",
+        "G": "c083_G",
+        "S": "c083_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "84": {
+      "cell": "pthin_c084",
+      "family": "pthin",
+      "ident": "pthin/11_4",
+      "l_um": 0.63,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c084_B",
+        "D": "c084_D",
+        "G": "c084_G",
+        "S": "c084_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "85": {
+      "cell": "pthin_c085",
+      "family": "pthin",
+      "ident": "pthin/11_5",
+      "l_um": 1.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c085_B",
+        "D": "c085_D",
+        "G": "c085_G",
+        "S": "c085_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "86": {
+      "cell": "pthin_c086",
+      "family": "pthin",
+      "ident": "pthin/11_6",
+      "l_um": 2.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c086_B",
+        "D": "c086_D",
+        "G": "c086_G",
+        "S": "c086_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "87": {
+      "cell": "pthin_c087",
+      "family": "pthin",
+      "ident": "pthin/11_7",
+      "l_um": 4.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c087_B",
+        "D": "c087_D",
+        "G": "c087_G",
+        "S": "c087_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "88": {
+      "cell": "pthin_c088",
+      "family": "pthin",
+      "ident": "pthin/11_8",
+      "l_um": 8.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c088_B",
+        "D": "c088_D",
+        "G": "c088_G",
+        "S": "c088_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "89": {
+      "cell": "pthin_c089",
+      "family": "pthin",
+      "ident": "pthin/12_1",
+      "l_um": 20.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c089_B",
+        "D": "c089_D",
+        "G": "c089_G",
+        "S": "c089_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "9": {
+      "cell": "nthin_c009",
+      "family": "nthin",
+      "ident": "nthin/2_1",
+      "l_um": 4.13,
+      "model": "nfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "VSS",
+        "D": "c009_D",
+        "G": "c009_G",
+        "S": "c009_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.42
+    },
+    "90": {
+      "cell": "pthin_c090",
+      "family": "pthin",
+      "ident": "pthin/12_2",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c090_B",
+        "D": "c090_D",
+        "G": "c090_G",
+        "S": "c090_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "91": {
+      "cell": "pthin_c091",
+      "family": "pthin",
+      "ident": "pthin/12_3",
+      "l_um": 0.38,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c091_B",
+        "D": "c091_D",
+        "G": "c091_G",
+        "S": "c091_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "92": {
+      "cell": "pthin_c092",
+      "family": "pthin",
+      "ident": "pthin/12_4",
+      "l_um": 0.63,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c092_B",
+        "D": "c092_D",
+        "G": "c092_G",
+        "S": "c092_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "6": "S",
+        "7": "D"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "93": {
+      "cell": "pthin_c093",
+      "family": "pthin",
+      "ident": "pthin/12_5",
+      "l_um": 1.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c093_B",
+        "D": "c093_D",
+        "G": "c093_G",
+        "S": "c093_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "7": "S",
+        "8": "D"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "94": {
+      "cell": "pthin_c094",
+      "family": "pthin",
+      "ident": "pthin/12_6",
+      "l_um": 2.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c094_B",
+        "D": "c094_D",
+        "G": "c094_G",
+        "S": "c094_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "8": "S",
+        "9": "D"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "95": {
+      "cell": "pthin_c095",
+      "family": "pthin",
+      "ident": "pthin/12_7",
+      "l_um": 4.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c095_B",
+        "D": "c095_D",
+        "G": "c095_G",
+        "S": "c095_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "D",
+        "2": "G",
+        "9": "S"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "96": {
+      "cell": "pthin_c096",
+      "family": "pthin",
+      "ident": "pthin/12_8",
+      "l_um": 8.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c096_B",
+        "D": "c096_D",
+        "G": "c096_G",
+        "S": "c096_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "10": "S",
+        "11": "D",
+        "2": "G"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "97": {
+      "cell": "pthin_c097",
+      "family": "pthin",
+      "ident": "pthin/13_1",
+      "l_um": 20.13,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c097_B",
+        "D": "c097_D",
+        "G": "c097_G",
+        "S": "c097_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "3": "S",
+        "4": "D"
+      },
+      "status": "built",
+      "w_um": 0.55
+    },
+    "98": {
+      "cell": "pthin_c098",
+      "family": "pthin",
+      "ident": "pthin/13_2",
+      "l_um": 0.28,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c098_B",
+        "D": "c098_D",
+        "G": "c098_G",
+        "S": "c098_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "4": "S",
+        "5": "D"
+      },
+      "status": "built",
+      "w_um": 0.64
+    },
+    "99": {
+      "cell": "pthin_c099",
+      "family": "pthin",
+      "ident": "pthin/13_3",
+      "l_um": 0.31,
+      "model": "pfet_03v3",
+      "nist_trace": true,
+      "pins": {
+        "B": "c099_B",
+        "D": "c099_D",
+        "G": "c099_G",
+        "S": "c099_S"
+      },
+      "source_pins": {
+        "1": "B",
+        "2": "G",
+        "5": "S",
+        "6": "D"
+      },
+      "status": "built",
+      "w_um": 0.64
+    }
+  },
+  "families": {
+    "nnative": {
+      "area_um2": 16712.19,
+      "body": "VSS",
+      "density": {
+        "COMP": 0.0489,
+        "Metal1": 0.0394,
+        "Metal2": 0.1034,
+        "Metal3": 0.0,
+        "Metal4": 0.0,
+        "Metal5": 0.0,
+        "MetalTop": 0.0,
+        "POLY2": 0.0466
+      },
+      "devices": 40,
+      "drc": {
+        "bank": {
+          "curated": {
+            "rules": {
+              "nplus.enclosing.comp.1": 40,
+              "nplus.space.pcomp.far.1": 40,
+              "pplus.enclosing.comp.far.1": 40,
+              "pplus.space.ncomp.1": 40
+            },
+            "status": "violations"
+          },
+          "native": {
+            "checked_categories": 763,
+            "deck": {
+              "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+              "name": "gf180mcu.drc",
+              "options": {
+                "decks": "all,-density",
+                "threads": "1",
+                "variant": "D"
+              },
+              "released": false,
+              "tree": {
+                "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+                "file_count": 6,
+                "release": null
+              }
+            },
+            "status": "clean",
+            "violations": 0
+          }
+        },
+        "cells": {
+          "curated_markers": {
+            "nplus.enclosing.comp.1": 40,
+            "nplus.space.pcomp.far.1": 40,
+            "pplus.enclosing.comp.far.1": 40,
+            "pplus.space.ncomp.1": 40
+          },
+          "curated_rules_per_cell": {
+            "{\"nplus.enclosing.comp.1\": 1, \"nplus.space.pcomp.far.1\": 1, \"pplus.enclosing.comp.far.1\": 1, \"pplus.space.ncomp.1\": 1}": 40
+          },
+          "native": {
+            "clean": 40,
+            "total": 40
+          }
+        }
+      },
+      "gds_sha256": "abe4cc805922370a519750ddcc11568a07229db7fde1f08dc8cfc37e0e67d1c8",
+      "lvs": {
+        "devices": {
+          "layout": 40,
+          "matched": 40,
+          "reference": 40
+        },
+        "nets": {
+          "layout": 121,
+          "matched": 121,
+          "reference": 121
+        },
+        "pins": {
+          "layout": 121,
+          "matched": 121,
+          "reference": 121
+        }
+      },
+      "lvs_runset": {
+        "counts": {
+          "devices": {
+            "layout": 40,
+            "matched": 40,
+            "reference": 40
+          },
+          "nets": {
+            "layout": 121,
+            "matched": 121,
+            "reference": 121
+          },
+          "pins": {
+            "layout": 121,
+            "matched": 121,
+            "reference": 121
+          }
+        },
+        "deck_file": {
+          "path": null,
+          "scope": "external"
+        },
+        "deck_sha256": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+        "plain_6v_reference": "mismatch",
+        "status": "match"
+      },
+      "lvs_swapped_geometry": {
+        "device.property": 4,
+        "hints.rejected": 6
+      },
+      "outline_nm": [
+        109230,
+        153000
+      ],
+      "pins": 121,
+      "reference_sha256": "63303467f75babe4706c4b8d6308132329f11d30fdc6af33d6626ca3f2518217"
+    },
+    "nthick": {
+      "area_um2": 27347.6112,
+      "body": "VSS",
+      "density": {
+        "COMP": 0.0631,
+        "Metal1": 0.0351,
+        "Metal2": 0.0832,
+        "Metal3": 0.0,
+        "Metal4": 0.0,
+        "Metal5": 0.0,
+        "MetalTop": 0.0,
+        "POLY2": 0.0577
+      },
+      "devices": 56,
+      "drc": {
+        "bank": {
+          "curated": {
+            "rules": {
+              "nplus.enclosing.comp.1": 56,
+              "nplus.space.pcomp.far.1": 56,
+              "pplus.enclosing.comp.far.1": 56,
+              "pplus.space.ncomp.1": 56
+            },
+            "status": "violations"
+          },
+          "native": {
+            "checked_categories": 763,
+            "deck": {
+              "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+              "name": "gf180mcu.drc",
+              "options": {
+                "decks": "all,-density",
+                "threads": "1",
+                "variant": "D"
+              },
+              "released": false,
+              "tree": {
+                "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+                "file_count": 6,
+                "release": null
+              }
+            },
+            "status": "clean",
+            "violations": 0
+          }
+        },
+        "cells": {
+          "curated_markers": {
+            "nplus.enclosing.comp.1": 56,
+            "nplus.space.pcomp.far.1": 56,
+            "pplus.enclosing.comp.far.1": 56,
+            "pplus.space.ncomp.1": 56
+          },
+          "curated_rules_per_cell": {
+            "{\"nplus.enclosing.comp.1\": 1, \"nplus.space.pcomp.far.1\": 1, \"pplus.enclosing.comp.far.1\": 1, \"pplus.space.ncomp.1\": 1}": 56
+          },
+          "native": {
+            "clean": 56,
+            "total": 56
+          }
+        }
+      },
+      "gds_sha256": "e1b477ce99886beeecf720ccd168b8ab1bab148e9a978fc8f9fb3131dd5ffe7f",
+      "lvs": {
+        "devices": {
+          "layout": 56,
+          "matched": 56,
+          "reference": 56
+        },
+        "nets": {
+          "layout": 169,
+          "matched": 169,
+          "reference": 169
+        },
+        "pins": {
+          "layout": 169,
+          "matched": 169,
+          "reference": 169
+        }
+      },
+      "lvs_runset": null,
+      "lvs_swapped_geometry": {
+        "device.property": 4,
+        "hints.rejected": 6
+      },
+      "outline_nm": [
+        127960,
+        213720
+      ],
+      "pins": 169,
+      "reference_sha256": "d44504c4e77e1426cfc031d60dad5c3b9a67cf7b4044f9fc0162753f6e84561d"
+    },
+    "nthin": {
+      "area_um2": 24549.3248,
+      "body": "VSS",
+      "density": {
+        "COMP": 0.0353,
+        "Metal1": 0.045,
+        "Metal2": 0.1305,
+        "Metal3": 0.0,
+        "Metal4": 0.0,
+        "Metal5": 0.0,
+        "MetalTop": 0.0,
+        "POLY2": 0.0307
+      },
+      "devices": 80,
+      "drc": {
+        "bank": {
+          "curated": {
+            "rules": {
+              "nplus.enclosing.comp.1": 80,
+              "nplus.space.pcomp.far.1": 80,
+              "pplus.enclosing.comp.far.1": 80,
+              "pplus.space.ncomp.1": 80
+            },
+            "status": "violations"
+          },
+          "native": {
+            "checked_categories": 763,
+            "deck": {
+              "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+              "name": "gf180mcu.drc",
+              "options": {
+                "decks": "all,-density",
+                "threads": "1",
+                "variant": "D"
+              },
+              "released": false,
+              "tree": {
+                "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+                "file_count": 6,
+                "release": null
+              }
+            },
+            "status": "clean",
+            "violations": 0
+          }
+        },
+        "cells": {
+          "curated_markers": {
+            "nplus.enclosing.comp.1": 80,
+            "nplus.space.pcomp.far.1": 80,
+            "pplus.enclosing.comp.far.1": 80,
+            "pplus.space.ncomp.1": 80
+          },
+          "curated_rules_per_cell": {
+            "{\"nplus.enclosing.comp.1\": 1, \"nplus.space.pcomp.far.1\": 1, \"pplus.enclosing.comp.far.1\": 1, \"pplus.space.ncomp.1\": 1}": 80
+          },
+          "native": {
+            "clean": 80,
+            "total": 80
+          }
+        }
+      },
+      "gds_sha256": "9697894336699f3de9fefbfd6eca2b812cf0cc8161439a9dc6e7caecf922076c",
+      "lvs": {
+        "devices": {
+          "layout": 80,
+          "matched": 80,
+          "reference": 80
+        },
+        "nets": {
+          "layout": 241,
+          "matched": 241,
+          "reference": 241
+        },
+        "pins": {
+          "layout": 241,
+          "matched": 241,
+          "reference": 241
+        }
+      },
+      "lvs_runset": null,
+      "lvs_swapped_geometry": {
+        "device.property": 4,
+        "hints.rejected": 6
+      },
+      "outline_nm": [
+        124540,
+        197120
+      ],
+      "pins": 241,
+      "reference_sha256": "787177845cc0445161dbc74c60b9971b566dee54c9d0b42497654fef80c936f4"
+    },
+    "pthick": {
+      "area_um2": 36012.0064,
+      "body": "per-code well tie",
+      "density": {
+        "COMP": 0.0512,
+        "Metal1": 0.0095,
+        "Metal2": 0.0897,
+        "Metal3": 0.0,
+        "Metal4": 0.0,
+        "Metal5": 0.0,
+        "MetalTop": 0.0,
+        "POLY2": 0.0457
+      },
+      "devices": 56,
+      "drc": {
+        "bank": {
+          "curated": {
+            "rules": {
+              "nplus.enclosing.comp.1": 56,
+              "nplus.space.pcomp.1": 56,
+              "pplus.enclosing.comp.1": 56,
+              "pplus.space.ncomp.1": 56
+            },
+            "status": "violations"
+          },
+          "native": {
+            "checked_categories": 763,
+            "deck": {
+              "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+              "name": "gf180mcu.drc",
+              "options": {
+                "decks": "all,-density",
+                "threads": "1",
+                "variant": "D"
+              },
+              "released": false,
+              "tree": {
+                "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+                "file_count": 6,
+                "release": null
+              }
+            },
+            "status": "clean",
+            "violations": 0
+          }
+        },
+        "cells": {
+          "curated_markers": {
+            "nplus.enclosing.comp.1": 56,
+            "nplus.space.pcomp.1": 56,
+            "pplus.enclosing.comp.1": 56,
+            "pplus.space.ncomp.1": 56
+          },
+          "curated_rules_per_cell": {
+            "{\"nplus.enclosing.comp.1\": 1, \"nplus.space.pcomp.1\": 1, \"pplus.enclosing.comp.1\": 1, \"pplus.space.ncomp.1\": 1}": 56
+          },
+          "native": {
+            "clean": 56,
+            "total": 56
+          }
+        }
+      },
+      "gds_sha256": "94ae3e282571bade4c99cdaa46c31187de08a49b2d095a7ddd1f7ff68557891b",
+      "lvs": {
+        "devices": {
+          "layout": 56,
+          "matched": 56,
+          "reference": 56
+        },
+        "nets": {
+          "layout": 224,
+          "matched": 224,
+          "reference": 224
+        },
+        "pins": {
+          "layout": 224,
+          "matched": 224,
+          "reference": 224
+        }
+      },
+      "lvs_runset": null,
+      "lvs_swapped_geometry": {
+        "device.property": 4,
+        "hints.rejected": 8
+      },
+      "outline_nm": [
+        145280,
+        247880
+      ],
+      "pins": 224,
+      "reference_sha256": "06c44d4fc5251e40e7ebf6f4931473cb49918aea6ce21e3648d49135c2681079"
+    },
+    "pthin": {
+      "area_um2": 28804.464,
+      "body": "per-code well tie",
+      "density": {
+        "COMP": 0.0335,
+        "Metal1": 0.0097,
+        "Metal2": 0.1408,
+        "Metal3": 0.0,
+        "Metal4": 0.0,
+        "Metal5": 0.0,
+        "MetalTop": 0.0,
+        "POLY2": 0.0305
+      },
+      "devices": 72,
+      "drc": {
+        "bank": {
+          "curated": {
+            "rules": {
+              "nplus.enclosing.comp.1": 72,
+              "nplus.space.pcomp.1": 72,
+              "pplus.enclosing.comp.1": 72,
+              "pplus.space.ncomp.1": 72
+            },
+            "status": "violations"
+          },
+          "native": {
+            "checked_categories": 763,
+            "deck": {
+              "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+              "name": "gf180mcu.drc",
+              "options": {
+                "decks": "all,-density",
+                "threads": "1",
+                "variant": "D"
+              },
+              "released": false,
+              "tree": {
+                "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+                "file_count": 6,
+                "release": null
+              }
+            },
+            "status": "clean",
+            "violations": 0
+          }
+        },
+        "cells": {
+          "curated_markers": {
+            "nplus.enclosing.comp.1": 72,
+            "nplus.space.pcomp.1": 72,
+            "pplus.enclosing.comp.1": 72,
+            "pplus.space.ncomp.1": 72
+          },
+          "curated_rules_per_cell": {
+            "{\"nplus.enclosing.comp.1\": 1, \"nplus.space.pcomp.1\": 1, \"pplus.enclosing.comp.1\": 1, \"pplus.space.ncomp.1\": 1}": 72
+          },
+          "native": {
+            "clean": 72,
+            "total": 72
+          }
+        }
+      },
+      "gds_sha256": "1a2c79107562895eae84de6b3e55a583337e53d82aa40f4acbab2ffeb5a44114",
+      "lvs": {
+        "devices": {
+          "layout": 72,
+          "matched": 72,
+          "reference": 72
+        },
+        "nets": {
+          "layout": 288,
+          "matched": 288,
+          "reference": 288
+        },
+        "pins": {
+          "layout": 288,
+          "matched": 288,
+          "reference": 288
+        }
+      },
+      "lvs_runset": null,
+      "lvs_swapped_geometry": {
+        "device.property": 4,
+        "hints.rejected": 8
+      },
+      "outline_nm": [
+        140400,
+        205160
+      ],
+      "pins": 288,
+      "reference_sha256": "14ba4810078be15f4b032cfd2315fed47e712095eda7d4c935f6c2c3c389cc16"
+    }
+  },
+  "toolchain": {
+    "drc_deck": {
+      "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+      "name": "gf180mcu.drc",
+      "options": {
+        "decks": "all,-density",
+        "threads": "1",
+        "variant": "D"
+      },
+      "released": false,
+      "tree": {
+        "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+        "file_count": 6,
+        "release": null
+      }
+    },
+    "drc_decks": "all except density: DCF.1b, DCF.1d, PL.8, M1.4-M5.4 and MT.3 are whole-die rules",
+    "klayout_cli": "KLayout 0.30.12",
+    "klt": "0.9.2",
+    "klt_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+    "nist_archive_checked": true,
+    "pdk": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "rule_categories": 763
+  }
+}
