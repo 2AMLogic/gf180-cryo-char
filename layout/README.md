@@ -204,7 +204,7 @@ a job it kills, and `record` has no `run.json` to recover a submit record
 from. That is what `--budget` is for. Where the compare's time goes, measured
 on the same inputs under the pinned klt on one core (a local probe, not a
 record): `read_layout` 1.5 s, layer preparation 129 s, the label walks about
-3 min, `LayoutToNetlist.extract_netlist()` about 15.7 min, the probing of
+3 min, `LayoutToNetlist.extract_netlist()` about 11 min, the probing of
 5,891 abstract pins 25 s, and then `_detect_dead_metal`, klt's dead-metal
 report, which the compare never reads and which is quadratic in the nets and
 in the dead components: it had not finished 10 min later, and on Spot the
