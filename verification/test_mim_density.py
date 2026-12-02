@@ -11,7 +11,10 @@ DIE_LEVEL = {"DCF.1b", "PL.8", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3"}
 
 class DieDensityTests(unittest.TestCase):
     def test_committed_record_matches_its_inputs(self):
-        self.assertEqual(json.loads((MIM / "die-density.json").read_text()), D["build"]())
+        record = json.loads((MIM / "die-density.json").read_text())
+        self.assertEqual(record, D["build"]())
+        pdk_short = json.loads((MIM.parent / "toolchain.json").read_text())["wafer_space"]["pdk"]["open_pdks_commit"][:7]
+        self.assertIn(f"open_pdks {pdk_short}", record["deck"])
 
     def test_rule_set_matches_what_unfilled_streams_report(self):
         self.assertEqual({r for r, _, _ in D["RULES"]}, DIE_LEVEL)

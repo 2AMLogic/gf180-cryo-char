@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Bound the die-level density rules for the MIM macros at each window pitch.
 
-The pinned native deck (open_pdks f6eeac7, ``rule_decks/density.rb``) evaluates
-DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4 and MT.3 as one ratio,
-``layer area / extent.sized(0).area``, over the extent of the layout it is run
-on. On the submitted die that extent is the full 3,932 x 5,122 um slot (decision
+The gating die-precheck native deck (``wafer_space.pdk.open_pdks_commit`` =
+open_pdks 792ef67 / ``gf180mcu_fd_pv@a561909c``, ``rule_decks/density.rb``;
+its eight global-ratio rules are byte-identical to the macro flow's open_pdks
+f6eeac7 / ``gf180mcu_fd_pv@e766ad19``, while 792ef67 also executes local COMP
+void check ``DCF.1a``) evaluates DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4
+and MT.3 as one ratio, ``layer area / extent.sized(0).area``, over the extent
+of the layout it is run on. On the submitted die that extent is the full 3,932 x 5,122 um slot (decision
 0001 T1), not any one macro. This script combines two committed records:
 
 * the template die's measured ratios, read from the precheck record named by
@@ -75,6 +78,11 @@ def template_ratios():
 def die_area_um2():
     die = json.loads((ROOT / "layout/toolchain.json").read_text())["die"]
     return die["width_um"] * die["height_um"]
+
+
+def gating_pdk_commit():
+    pdk = json.loads((ROOT / "layout/toolchain.json").read_text())["wafer_space"]["pdk"]
+    return pdk["open_pdks_commit"]
 
 
 def outlines_um(grid):
@@ -149,9 +157,10 @@ def build():
     core_um2 = (core[2] - core[0]) * (core[3] - core[1]) / grid["dbu_per_um"] ** 2
     die_um2 = die_area_um2()
     built_footprint = footprint_um2(built, BUILT_PITCH_UM)
+    pdk_short = gating_pdk_commit()[:7]
     report = {
         "schema": "gf180-cryo-char.mim.die-density/1",
-        "deck": "gf180mcuD open_pdks f6eeac7 rule_decks/density.rb: layer area / extent area",
+        "deck": f"gf180mcuD open_pdks {pdk_short} rule_decks/density.rb: layer area / extent area",
         "template_precheck_record": record,
         "die_area_um2": die_um2,
         "core_area_um2": core_um2,

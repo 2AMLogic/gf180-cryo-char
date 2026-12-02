@@ -1,6 +1,6 @@
 {
   "schema": "gf180-cryo-char.mim.die-density/1",
-  "deck": "gf180mcuD open_pdks f6eeac7 rule_decks/density.rb: layer area / extent area",
+  "deck": "gf180mcuD open_pdks 792ef67 rule_decks/density.rb: layer area / extent area",
   "template_precheck_record": "20261126-151012-c937349-die",
   "die_area_um2": 20139704,
   "core_area_um2": 12901980.672,
