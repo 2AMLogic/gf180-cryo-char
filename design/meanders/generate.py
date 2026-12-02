@@ -37,6 +37,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
 from layout.selection import landing  # noqa: E402
 MAP = ROOT / "spec" / "structure-map.md"
 BANK = "meander_via_bank"
@@ -450,12 +451,6 @@ def density_fill(layout, top, extent):
     }
 
 
-def write(layout, path):
-    options = db.SaveLayoutOptions()
-    options.gds2_write_timestamps = False
-    layout.write(str(path), options)
-
-
 def generate(out, *, trim=True):
     rows = plan()
     order = [code for code, row in rows.items() if row["status"] in ("built", "cut")]
@@ -487,7 +482,7 @@ def generate(out, *, trim=True):
                     layout.dbu,
                 ),
             )
-        write(layout, out / f"{name}.gds")
+        write_gds(layout, out / f"{name}.gds")
         info["fill"] = receipts[name]
         infos[name] = info
         cells[name] = lines
@@ -533,7 +528,7 @@ def generate(out, *, trim=True):
                 layout.dbu,
             ),
         )
-    write(layout, out / f"{BANK}.gds")
+    write_gds(layout, out / f"{BANK}.gds")
     pins = [f"{t}_{code}" for code in placed for t in TERMINALS]
     text = [
         "* GF180D metal meanders and via chains with Kelvin terminals.",

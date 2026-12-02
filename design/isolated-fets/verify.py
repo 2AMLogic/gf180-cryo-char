@@ -29,10 +29,10 @@ from generate import (  # noqa: E402
     pinned_fill,
     primitive,
     rows,
-    stream_options,
 )
 
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 from layout.klt import KLT, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
@@ -126,7 +126,7 @@ def solo_filled(code, cell_gds, isolated, fill_script, scratch):
     unfilled = scratch / f"{top_name}.unfilled.gds"
     filled = scratch / f"{top_name}.gds"
     report_path = scratch / f"{top_name}.fill.json"
-    layout.write(str(unfilled), stream_options())
+    write_gds(layout, unfilled, dbu=0.001)
     fill_report = fill_layout(unfilled, filled, top_name, fill_script, report_path)
     if not fill_report["all_pass"]:
         raise ValueError(
@@ -179,7 +179,7 @@ def control(pdk, scratch):
         layout, cell = primitive(row, pdk, scratch)
         cell.name = f"primitive_{model}"
         path = scratch / f"{cell.name}.gds"
-        layout.write(str(path), stream_options())
+        write_gds(layout, path, dbu=0.001)
         report = run(
             ["drc", str(path), "--deck", "gf180mcu", "--top", cell.name], codes=(3,),
             cwd=HERE

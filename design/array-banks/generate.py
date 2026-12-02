@@ -25,6 +25,9 @@ import tempfile
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
+
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
 CONTRACT = HERE.parents[1] / "layout" / "selection" / "bus-interface.json"
 ARRAY = range(1, 401)
@@ -82,12 +85,6 @@ def classify(row):
     if row["target"].startswith("Dropped"):
         return "dropped", row["target"].split(" — ", 1)[1].rstrip(".")
     raise ValueError(f"code {row['code']}: unrecognized target {row['target']}")
-
-
-def options():
-    opts = db.SaveLayoutOptions()
-    opts.gds2_write_timestamps = False
-    return opts
 
 
 def build_cells(rows, pdk, scratch):
@@ -282,7 +279,7 @@ def build_bank(family, cells, dest):
     members = {n: v for n, v in cells.items() if v[2]["family"] == family}
     bank = Bank(family, members)
     bank.assemble()
-    bank.layout.write(str(dest / f"{bank.name}.gds"), options())
+    write_gds(bank.layout, dest / f"{bank.name}.gds")
     bank.reference(dest)
     socket(bank.name, (bank.outline.width(), bank.outline.height()),
            {k: (b.left, b.bottom, b.right, b.top) for k, b in bank.pins.items()}, dest)

@@ -17,6 +17,7 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
 
@@ -432,10 +433,8 @@ def main():
             raise ValueError("The GF180 density-fill script differs from the pinned revision")
         fill_script = scratch / "fill_partitions.py"
         fill_script.write_bytes(code)
-        options = db.SaveLayoutOptions()
-        options.gds2_write_timestamps = False
         unfilled, filled = scratch / "unfilled.gds", scratch / "filled.gds"
-        layout.write(str(unfilled), options)
+        write_gds(layout, unfilled)
         subprocess.run(
             [sys.executable, str(fill_script), "--input", str(unfilled), "--output", str(filled),
              "--top", TOP, "--report", str(args.out / f"{TOP}.fill.json")],
@@ -449,8 +448,7 @@ def main():
             bus_landing.trim(layout, layout.cell(f"{TOP}__density_fill"),
                              bus_landing.window([box for _, box in pins], top.bbox(),
                                                 bus_landing.tracks(), layout.dbu))
-        stream = args.out / f"{TOP}.gds"
-        layout.write(str(stream), options)
+        stream = write_gds(layout, args.out / f"{TOP}.gds")
         points = {}
         for shape in top.shapes(layout.layer(*LABEL)).each():
             if shape.is_text():

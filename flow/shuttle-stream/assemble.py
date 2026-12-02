@@ -11,6 +11,7 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 from layout.records import sha256_file as digest  # noqa: E402
 
 STACK = {
@@ -291,10 +292,7 @@ def main():
         smaller = on_stream_grid(name, region)
         top.shapes(layout.layer(STACK[name], 0)).insert(smaller)
         physical[name] = {"shapes": smaller.count(), "area_nm2": smaller.area()}
-    options = db.SaveLayoutOptions()
-    options.gds2_write_timestamps = False
-    options.select_cell(top.cell_index())
-    layout.write(str(args.output), options)
+    write_gds(layout, args.output, cell=top)
     result = dict(
         frame_sha256=digest(args.frame),
         routed_sha256=digest(args.routed),

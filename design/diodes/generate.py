@@ -20,6 +20,7 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 from layout.records import sha256_file as digest  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
@@ -526,13 +527,7 @@ def fill(stream, top, dest, report, script, scratch, pads, trim=True):
             landing.window(list(pads.values()), layout.cell(top).bbox(),
                            landing.tracks(), layout.dbu),
         )
-    layout.write(str(dest), options())
-
-
-def options():
-    chosen = db.SaveLayoutOptions()
-    chosen.gds2_write_timestamps = False
-    return chosen
+    write_gds(layout, dest)
 
 
 def generate(pdk, out, cut, fill_script, cells_too=True, trim=True):
@@ -599,7 +594,7 @@ def generate(pdk, out, cut, fill_script, cells_too=True, trim=True):
 
 def stream(scratch, out, name, layout, script, pads, trim=True):
     raw = scratch / f"{name}-raw.gds"
-    layout.write(str(raw), options())
+    write_gds(layout, raw)
     fill(
         raw,
         name,

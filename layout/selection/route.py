@@ -35,6 +35,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import bus_interface, probe  # noqa: E402
 from layout.selection import switch_banks as banks_module  # noqa: E402
@@ -91,12 +92,6 @@ def run(args, *, request=None, codes=(0,)):
     if proc.returncode not in codes:
         raise RuntimeError(f"{args[:3]}: rc={proc.returncode}\n{proc.stdout[-2500:]}\n{proc.stderr[-2500:]}")
     return json.loads(proc.stdout)
-
-
-def options():
-    save = db.SaveLayoutOptions()
-    save.gds2_write_timestamps = False
-    return save
 
 
 # ---------------------------------------------------------------- MIM abstract
@@ -534,7 +529,7 @@ def top_model(report, floor):
 def pinonly_sibling(floor, info, abstract, path):
     layout, top, pen, *_ = build(floor, info, abstract, pins_only=True)
     mim_routes(floor, info, abstract, pen)
-    layout.write(str(path), options())
+    write_gds(layout, path)
     return path, pen
 
 
@@ -649,7 +644,7 @@ def controls(sibling, floor, info, pdk_root, scratch, interface, bank_models):
         else:
             top.shapes(layout.layer(*layer)).insert(db.Box(*box))
         path = scratch / f"{fault}.gds"
-        layout.write(str(path), options())
+        write_gds(layout, path)
         report = extract_top(path, pdk_root, scratch)
         model = {"nets": top_model(report, floor)["nets"], "switches": [s for m in bank_models.values() for s in m["switches"]]}
         model["nets"] += [n for m in bank_models.values() for n in m["nets"]]
@@ -680,7 +675,7 @@ def native_drc(gds, top, pdk_root, scratch):
     fault.shapes(layout.layer(*METAL2)).insert(db.Box(2200000, 4600000, 2210000, 4600500))
     fault.shapes(layout.layer(*METAL2)).insert(db.Box(2200000, 4600600, 2210000, 4601100))
     path = scratch / "spacing_fault.gds"
-    layout.write(str(path), options())
+    write_gds(layout, path)
     control = run(["drc", str(path), "--deck", "gf180mcu", "--top", top, "--engine", "klayout", "--pdk", "gf180mcuD",
                    "--pdk-root", str(pdk_root.parent), "--deck-var", "variant=D", "--deck-var", "decks=all",
                    "--deck-var", "threads=1", "--timeout-s", "480"], codes=(0, 3))
@@ -817,7 +812,7 @@ def main():
         routes = mim_routes(floor, info, abstract, pen)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "routing.gds"
-            layout.write(str(path), options())
+            write_gds(layout, path)
             streams.append(path.read_bytes())
         built = (layout, top, pen, tracks, risers, windows, routes)
     if streams[0] != streams[1]:

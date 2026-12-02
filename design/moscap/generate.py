@@ -28,6 +28,9 @@ from gdsfactory.config import CONF
 from klayout import db
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
+
 MAP = HERE.parents[1] / "spec/structure-map.md"
 PDK_COMMIT = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 CODES = range(417, 445)
@@ -510,7 +513,6 @@ def main():
     built = [r for r in table if r["status"] == "built"]
     sys.path.insert(0, str(args.pdk.resolve() / "libs.tech/klayout/tech/pymacros"))
     from cells import fet as library
-    sys.path.insert(0, str(HERE.parents[1]))
     from layout.selection import bus_interface
 
     CONF.on_layer_missmatch = "warn"
@@ -561,9 +563,7 @@ def main():
                 row["code"], {"status": row["status"], "reason": row["reason"]}
             )
         references(built, args.out)
-        options = db.SaveLayoutOptions()
-        options.gds2_write_timestamps = False
-        layout.write(str(args.out / "moscap_cells.gds"), options)
+        write_gds(layout, args.out / "moscap_cells.gds")
         # The cells keep their code-named pins for standalone LVS. Inside the bank the
         # p-substrate merges every NMOS body tap, so the bank names that node once.
         for top, art in cells.values():
@@ -573,8 +573,7 @@ def main():
             json.dumps(socket(um(outline, layout.dbu), pins, bus_interface.load()), indent=2)
             + "\n"
         )
-        unfilled = Path(tmp) / "bank.gds"
-        layout.write(str(unfilled), options)
+        unfilled = write_gds(layout, Path(tmp) / "bank.gds")
         filled = Path(tmp) / "filled.gds"
         subprocess.run(
             [
@@ -594,7 +593,7 @@ def main():
         final = db.Layout()
         final.read(str(filled))
         final.cell("density_fill").name = f"{BANK}__density_fill"
-        final.write(str(args.out / "moscap_bank.gds"), options)
+        write_gds(final, args.out / "moscap_bank.gds")
         geometry = {
             "pdk_open_pdks_commit": PDK_COMMIT,
             "npfet_review_recorded": "An independent source review must confirm this before generation"

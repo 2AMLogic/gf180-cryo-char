@@ -18,6 +18,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import generate  # noqa: E402
+from layout.gds import write_gds  # noqa: E402
 from layout.klt import KLT, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
@@ -177,13 +178,6 @@ def subckt(text, name):
     return match.group() + "\n"
 
 
-def write(layout, path):
-    options = db.SaveLayoutOptions()
-    options.gds2_write_timestamps = False
-    layout.write(str(path), options)
-    return path
-
-
 def cut(shapes, box):
     remainder = db.Region(shapes) - db.Region(box)
     shapes.clear()
@@ -218,7 +212,7 @@ def fault_controls(scratch, pdk, reference, structures):
     gap = db.Box(middle - 100, y - 100, middle + 100, y + meander["width_nm"] + 100)
     cut(cell.shapes(layout.layer(42, 0)), gap)
     cut(cell.shapes(layout.layer(*generate.MARKERS[42])), gap)
-    opened_stream = write(layout, scratch / "bank-open-meander.gds")
+    opened_stream = write_gds(layout, scratch / "bank-open-meander.gds")
     # Open: the Via2 at turn 40 of code 479's chain.
     layout = db.Layout()
     layout.read(str(HERE / f"{BANK}.gds"))
@@ -238,14 +232,14 @@ def fault_controls(scratch, pdk, reference, structures):
             break
     else:
         raise ValueError("turn 40 of code 479 has no via")
-    via_stream = write(layout, scratch / "bank-open-via.gds")
+    via_stream = write_gds(layout, scratch / "bank-open-via.gds")
     # Short: a Metal2 strap joins the F2 and S2 pins of code 471.
     layout = db.Layout()
     layout.read(str(HERE / f"{BANK}.gds"))
     top = layout.top_cell()
     f2, s2 = (rows["471"]["pins"][t] for t in ("F2", "S2"))
     top.shapes(layout.layer(36, 0)).insert(db.Box(f2[2], 1400, s2[0], 1680))
-    short_stream = write(layout, scratch / "bank-short.gds")
+    short_stream = write_gds(layout, scratch / "bank-short.gds")
     return {
         "meander_open": lvs(
             opened_stream,
@@ -297,7 +291,7 @@ def deck_control(scratch, pdk):
     reference = scratch / "deck-control.spice"
     reference.write_text(".subckt t A B\nR1 A B tm11k l=28.56u w=0.44u\n.ends\n")
     return lvs(
-        write(layout, scratch / "deck-control.gds"),
+        write_gds(layout, scratch / "deck-control.gds"),
         "t",
         reference,
         str(scratch / "lvs-deck-control.json"),

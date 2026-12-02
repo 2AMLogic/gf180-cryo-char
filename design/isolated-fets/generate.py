@@ -23,6 +23,7 @@ from gdsfactory.config import CONF
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
 
 MAP = ROOT / "spec/structure-map.md"
@@ -444,13 +445,6 @@ def reference(built_rows, dest):
     dest.write_text("\n".join(lines) + "\n")
 
 
-def stream_options():
-    options = db.SaveLayoutOptions()
-    options.dbu = 0.001
-    options.gds2_write_timestamps = False
-    return options
-
-
 def isolated_cell(layout, name):
     """One flat cell of the bank in a layout of its own."""
     single = db.Layout()
@@ -493,7 +487,7 @@ def fill_layout(unfilled, filled, top_name, fill_script, report, pads=None, trim
                 layout.dbu,
             ),
         )
-    layout.write(str(filled), stream_options())
+    write_gds(layout, filled, dbu=0.001)
     return json.loads(report.read_text())
 
 
@@ -519,14 +513,15 @@ def generate(pdk, out, scratch, fill_script, trim=True):
         )
     top, placed, rails, pads = bank(layout, built)
     out.mkdir(parents=True, exist_ok=True)
-    options = stream_options()
     for code in built:
-        isolated_cell(layout, f"isofet_{code}").write(
-            str(out / f"isofet_{code}.gds"), options
+        write_gds(
+            isolated_cell(layout, f"isofet_{code}"),
+            out / f"isofet_{code}.gds",
+            dbu=0.001,
         )
     unfilled = scratch / f"{TOP}.unfilled.gds"
     filled = out / f"{TOP}.gds"
-    layout.write(str(unfilled), options)
+    write_gds(layout, unfilled, dbu=0.001)
     fill_report = fill_layout(
         unfilled, filled, TOP, fill_script, out / f"{TOP}.fill.json", pads, trim
     )
