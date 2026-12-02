@@ -19,7 +19,7 @@ from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from layout import spot, toolchain_pin
+from layout import spot, spot_record, toolchain_pin
 
 REPO = Path(__file__).resolve().parents[1]
 LAYOUT = REPO / "layout"
@@ -334,15 +334,15 @@ class RerouteSubmitTests(unittest.TestCase):
             staged = {"input": {"netlist": {"sha256": netlist}, "request": {"sha256": "b" * 64}}}
             args = spot.build_parser().parse_args(["reroute", "record", "s00"])
             done = {"state": "done", "ok": True}
-            fields = spot._reroute_fields(out, staged, done, out, args)
+            fields = spot_record._reroute_fields(out, staged, done, out, args)
             self.assertEqual(fields["status"], "pass")
             wrong = dict(staged, input={"netlist": {"sha256": "f" * 64}, "request": {"sha256": "b" * 64}})
             with self.assertRaisesRegex(spot.DriverError, "another netlist or OpenROAD"):
-                spot._reroute_fields(out, wrong, done, out, args)
+                spot_record._reroute_fields(out, wrong, done, out, args)
             summary["route"] = {"openroad_matches_pin": False}
             (out / "reroute.json").write_text(json.dumps(summary))
             with self.assertRaisesRegex(spot.DriverError, "another netlist or OpenROAD"):
-                spot._reroute_fields(out, staged, done, out, args)
+                spot_record._reroute_fields(out, staged, done, out, args)
 
 
 def klt_help_listing(*present: str) -> str:

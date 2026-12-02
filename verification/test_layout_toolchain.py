@@ -8,13 +8,14 @@ import io
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import types
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from layout import records, spot, toolchain_pin
+from layout import records, spot, spot_record, toolchain_pin
 
 REPO = Path(__file__).resolve().parents[1]
 LAYOUT = REPO / "layout"
@@ -947,9 +948,9 @@ class ShardRecordTests(unittest.TestCase):
         err = io.StringIO()
         with (
             mock.patch.dict(spot.STAGES, {stage: {**spec, "records": records_dir}}),
+            mock.patch.object(spot, "RUNS_DIR", runs),
             mock.patch.multiple(
-                spot,
-                RUNS_DIR=runs,
+                spot_record,
                 DIE=die_path,
                 ARTIFACTS=self.home / "layout" / "artifacts.json",
                 klt=self._klt,
@@ -957,7 +958,7 @@ class ShardRecordTests(unittest.TestCase):
             ),
             mock.patch.object(spot, "now", return_value=when),
             mock.patch.object(spot, "say", side_effect=said.append),
-            mock.patch.object(spot.subprocess, "run", self._run),
+            mock.patch.object(spot_record.subprocess, "run", self._run),
             contextlib.redirect_stderr(err),
         ):
             rc = spot.main(argv)
@@ -1182,9 +1183,9 @@ class ShardRecordTests(unittest.TestCase):
 
     def test_pins_at_reads_the_pin_file_as_committed(self):
         head = spot.git("rev-parse", "HEAD")
-        self.assertEqual(spot.pins_at(head), toolchain_pin.load())
+        self.assertEqual(spot_record.pins_at(head), toolchain_pin.load())
         with self.assertRaises(spot.DriverError):
-            spot.pins_at("0" * 40)
+            spot_record.pins_at("0" * 40)
 
     def test_a_written_record_shares_its_shape_with_the_committed_evidence(self):
         for stage in ("build", "precheck"):
@@ -1319,14 +1320,14 @@ class ShardRecordTests(unittest.TestCase):
         runs = self.home / "runs"
         with mock.patch.object(spot, "RUNS_DIR", runs):
             with self.assertRaises(spot.DriverError) as caught:
-                spot.staged_group("g", "build")
+                spot_record.staged_group("g", "build")
             self.assertEqual(
                 str(caught.exception),
                 f"no build submit record for group g under {runs}",
             )
             self._json(runs / "g.submit.json", {"stage": "precheck", "group": "g"})
             with self.assertRaises(spot.DriverError):
-                spot.staged_group("g", "build")
+                spot_record.staged_group("g", "build")
 
     def test_as_die_points_die_json_at_the_new_build(self):
         got = self.record("build", options=("--as-die",))
@@ -1434,15 +1435,41 @@ class ShardRecordTests(unittest.TestCase):
             f"layout/die.json names precheck {cleared.record['record_id']}",
         )
 
+    def test_spot_record_loads_without_cycle_and_cli_catches_driver_error(self):
+        loaded = subprocess.run(
+            [sys.executable, "-c", "import layout.spot_record"],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(loaded.returncode, 0, loaded.stderr)
+        failed = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "layout.spot",
+                "build",
+                "record",
+                str(self.home / "missing-shard"),
+            ],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(failed.returncode, 1)
+        self.assertTrue(failed.stderr.startswith("error: "), failed.stderr)
+        self.assertNotIn("Traceback", failed.stderr)
+
 
 class KltWrapperTests(unittest.TestCase):
     def test_klt_runs_the_command_and_parses_its_json(self):
         done = subprocess.CompletedProcess(
             ["klt", "cells"], 0, stdout='{"top_cell_count": 1}\n', stderr=""
         )
-        with mock.patch.object(spot.subprocess, "run", return_value=done) as run:
+        with mock.patch.object(spot_record.subprocess, "run", return_value=done) as run:
             self.assertEqual(
-                spot.klt("cells", "--format", "json", "a.gds"), {"top_cell_count": 1}
+                spot_record.klt("cells", "--format", "json", "a.gds"),
+                {"top_cell_count": 1},
             )
         run.assert_called_once_with(
             ["klt", "cells", "--format", "json", "a.gds"],
@@ -1453,24 +1480,26 @@ class KltWrapperTests(unittest.TestCase):
     def test_a_failed_klt_call_names_the_command_exit_code_and_stderr(self):
         done = subprocess.CompletedProcess(["klt"], 3, stdout="", stderr="boom\n")
         with (
-            mock.patch.object(spot.subprocess, "run", return_value=done),
+            mock.patch.object(spot_record.subprocess, "run", return_value=done),
             self.assertRaises(spot.DriverError) as caught,
         ):
-            spot.klt("artifact", "put", "a.gds")
+            spot_record.klt("artifact", "put", "a.gds")
         self.assertEqual(str(caught.exception), "klt artifact put a.gds exited 3: boom")
 
     def test_artifact_put_goes_through_klt(self):
         entry = {"sha256": GDS_SHA}
         with (
-            mock.patch.object(spot, "klt", return_value={"entries": [entry]}) as klt,
             mock.patch.object(
-                spot.subprocess,
+                spot_record, "klt", return_value={"entries": [entry]}
+            ) as klt,
+            mock.patch.object(
+                spot_record.subprocess,
                 "run",
                 side_effect=AssertionError("artifact_put() must go through klt()"),
             ),
         ):
             self.assertEqual(
-                spot.artifact_put(
+                spot_record.artifact_put(
                     Path("chip_top.gds"), "build/x/chip_top.gds", "librelane"
                 ),
                 entry,
@@ -1481,7 +1510,7 @@ class KltWrapperTests(unittest.TestCase):
             "--format",
             "json",
             "--manifest",
-            str(spot.ARTIFACTS),
+            str(spot_record.ARTIFACTS),
             "--name",
             "build/x/chip_top.gds",
             "--producer-tool",
