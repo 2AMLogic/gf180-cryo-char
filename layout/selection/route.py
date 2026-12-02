@@ -736,7 +736,9 @@ def population(model, interface):
     on each of its buses, the isolation switches of the other banks on that bus
     and the other member switches of its own bank; the same on the sense bus for
     a shared-contact class. Per class: the worst code, the count, the loading the
-    committed per-branch controls give for that count, and the allocation."""
+    committed per-branch controls give for that count, and the allocation. The
+    count sums every terminal of the DUT; the simulation below measures one
+    terminal at a time."""
     banks_on, members_on = {}, {}
     for switch in model["switches"]:
         for label in (switch["a"], switch["b"]):
@@ -776,6 +778,29 @@ def population(model, interface):
                              "verdict": "within" if loading <= allocation else "miss",
                              "sign": "into the instrument" if per["dc_a"] < 0 else "out of the instrument"}
     return {"per_branch": per, "banks_on": {bus: len(v) for bus, v in sorted(banks_on.items())}, "classes": out}
+
+
+def simulation():
+    """The whole-tree simulation's result per class, from its own record: the
+    loading of the worst selected terminal, the deterministic worst and the
+    Monte Carlo bound at each polarity, against the allocation. The record
+    (sim/switch-loading/tree-loading.json, its reports and samples) is the
+    evidence; this is the figure the routing record carries beside the bound."""
+    record = json.loads(TREE_LOADING.read_text())
+    environment = record["environment"]
+    classes = {}
+    for name, c in record["classes"].items():
+        mc = c["monte_carlo"]["by_polarity"]
+        classes[name] = {k: c[k] for k in ("measurement", "kind", "allocation_pa", "code", "bank", "terminal_off_branches",
+                                           "off_branches", "loading_pa", "ratio", "verdict", "origin", "sign", "condition")}
+        classes[name]["deterministic_pa"] = {pol: e["loading_pa"] for pol, e in c["deterministic"]["by_polarity"].items()}
+        classes[name]["monte_carlo_p95_bound_pa"] = {pol: e["dc_p95_bound_pa"] if c["kind"] == "dc" else e["ac_p95_bound_pa"]
+                                                     for pol, e in mc.items()}
+    return {"record": "sim/switch-loading/tree-loading.json", "record_sha256": sha(TREE_LOADING), "units": record["units"],
+            "engine_version": environment.get("engine_version"), "backend": (environment.get("backend") or {}).get("resolved"),
+            "monte_carlo": {k: (environment.get("monte_carlo") or {}).get(k) for k in ("n", "seed", "vary", "mismatch_scale", "seed_scope")},
+            "classes": classes, "others": {label: {k: e[k] for k in ("pads_dc_pa", "pads_ac_pa")} for label, e in record["others"].items()},
+            "reset_below_every_class_pa": record["reset_below_every_class_pa"]}
 
 
 def metal_lengths(pen):

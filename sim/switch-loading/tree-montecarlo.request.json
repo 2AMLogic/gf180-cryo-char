@@ -1,0 +1,256 @@
+{
+ "netlist": "tree.spice",
+ "netlist_source": "extracted",
+ "models": {
+  "pdk": "gf180mcuD",
+  "lib": "libs.tech/ngspice/sm141064.ngspice",
+  "param_file": "libs.tech/ngspice/design.ngspice"
+ },
+ "corners": {
+  "process": [
+   "ff"
+  ],
+  "temperature_c": [
+   125
+  ],
+  "supply_v": {
+   "Vfar": [
+    3.3,
+    0.0
+   ],
+   "VF1": [
+    0.0,
+    3.3
+   ],
+   "VS1": [
+    0.0,
+    3.3
+   ],
+   "VF2": [
+    0.0,
+    3.3
+   ],
+   "VS2": [
+    0.0,
+    3.3
+   ],
+   "VF3": [
+    0.0,
+    3.3
+   ],
+   "VS3": [
+    0.0,
+    3.3
+   ],
+   "VF4": [
+    0.0,
+    3.3
+   ],
+   "VS4": [
+    0.0,
+    3.3
+   ]
+  },
+  "params": {
+   "sel_bank": [
+    1,
+    6,
+    26,
+    27,
+    27,
+    28,
+    28,
+    28,
+    29,
+    29,
+    30
+   ],
+   "sel_member": [
+    0,
+    0,
+    1,
+    4,
+    7,
+    2,
+    4,
+    8,
+    1,
+    14,
+    2
+   ]
+  }
+ },
+ "analysis_steps": [
+  {
+   "name": "op",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "measurements": [
+    {
+     "name": "iF1",
+     "expr": "i(VF1)",
+     "unit": "A"
+    },
+    {
+     "name": "iS1",
+     "expr": "i(VS1)",
+     "unit": "A"
+    },
+    {
+     "name": "iF2",
+     "expr": "i(VF2)",
+     "unit": "A"
+    },
+    {
+     "name": "iS2",
+     "expr": "i(VS2)",
+     "unit": "A"
+    },
+    {
+     "name": "iF3",
+     "expr": "i(VF3)",
+     "unit": "A"
+    },
+    {
+     "name": "iS3",
+     "expr": "i(VS3)",
+     "unit": "A"
+    },
+    {
+     "name": "iF4",
+     "expr": "i(VF4)",
+     "unit": "A"
+    },
+    {
+     "name": "iS4",
+     "expr": "i(VS4)",
+     "unit": "A"
+    }
+   ]
+  },
+  {
+   "name": "ac",
+   "analysis": {
+    "kind": "ac",
+    "args": "lin 1 10k 10k"
+   },
+   "alter": {
+    "VF1.ac": 0.01,
+    "VS1.ac": 0.01,
+    "VF2.ac": 0.01,
+    "VS2.ac": 0.01,
+    "VF3.ac": 0.01,
+    "VS3.ac": 0.01,
+    "VF4.ac": 0.01,
+    "VS4.ac": 0.01
+   },
+   "measurements": [
+    {
+     "name": "reF1",
+     "expr": "-re(i(VF1))",
+     "unit": "A"
+    },
+    {
+     "name": "imF1",
+     "expr": "-im(i(VF1))",
+     "unit": "A"
+    },
+    {
+     "name": "reS1",
+     "expr": "-re(i(VS1))",
+     "unit": "A"
+    },
+    {
+     "name": "imS1",
+     "expr": "-im(i(VS1))",
+     "unit": "A"
+    },
+    {
+     "name": "reF2",
+     "expr": "-re(i(VF2))",
+     "unit": "A"
+    },
+    {
+     "name": "imF2",
+     "expr": "-im(i(VF2))",
+     "unit": "A"
+    },
+    {
+     "name": "reS2",
+     "expr": "-re(i(VS2))",
+     "unit": "A"
+    },
+    {
+     "name": "imS2",
+     "expr": "-im(i(VS2))",
+     "unit": "A"
+    },
+    {
+     "name": "reF3",
+     "expr": "-re(i(VF3))",
+     "unit": "A"
+    },
+    {
+     "name": "imF3",
+     "expr": "-im(i(VF3))",
+     "unit": "A"
+    },
+    {
+     "name": "reS3",
+     "expr": "-re(i(VS3))",
+     "unit": "A"
+    },
+    {
+     "name": "imS3",
+     "expr": "-im(i(VS3))",
+     "unit": "A"
+    },
+    {
+     "name": "reF4",
+     "expr": "-re(i(VF4))",
+     "unit": "A"
+    },
+    {
+     "name": "imF4",
+     "expr": "-im(i(VF4))",
+     "unit": "A"
+    },
+    {
+     "name": "reS4",
+     "expr": "-re(i(VS4))",
+     "unit": "A"
+    },
+    {
+     "name": "imS4",
+     "expr": "-im(i(VS4))",
+     "unit": "A"
+    }
+   ]
+  }
+ ],
+ "measurements": [],
+ "options": {
+  "timeout_s": 20,
+  "ngspice_init": [
+   "set numdgt=12"
+  ],
+  "ngspice_options": {
+   "abstol": 1e-17,
+   "gmin": 1e-18,
+   "reltol": 1e-06
+  }
+ },
+ "monte_carlo": {
+  "n": 128,
+  "seed": 20251202,
+  "vary": "mismatch",
+  "mismatch_scale": 1,
+  "seed_scope": "point",
+  "quantiles": [
+   50,
+   95
+  ]
+ }
+}
