@@ -14,7 +14,6 @@ import json
 import math
 from pathlib import Path
 import subprocess
-from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -223,67 +222,16 @@ def paired_netlist(family):
 
 def deck(u):
     _, _, port, section, temp, _, logic, mode, step, duration, global_, mismatch, skew, seed = u
-    family = MEASURE.routed_ring.FAMILIES[port]
-    name = "ro_" + family
-    paired = seed is not None and mismatch == 1
-    tree_load, tree = MEASURE.routed_ring.tree(port, "translated")
-    library = MEASURE.routed_ring.LIBRARY
-    lines = ["Extracted oscillator, isolation, and routed GF180D divider"]
-    if seed is not None:
-        lines.append(f".options seed={seed}")
-    params = f".param sw_stat_global={global_} sw_stat_mismatch={mismatch}"
-    if skew != "":
-        params += f" mc_skew={skew}"
-    lines += [
-        f'.include "$PDK_ROOT/{PDK}/libs.tech/ngspice/design.ngspice"',
-        f'.lib "$PDK_ROOT/{PDK}/libs.tech/ngspice/sm141064.ngspice" {section}',
-        f'.include "$PDK_ROOT/{PDK}/{MEASURE.ring_clock.cell_path(library)}"',
-        '.include "efuse_ls.pex.spice"',
-        params,
-        f".temp {temp}",
-        f"VRO vv 0 {VRO}",
-        f"VCTRL vc 0 {logic}",
-        f"VEN en 0 PWL(0 0 10n 0 10.2n {VRO})",
-        f"VRST rst 0 PWL(0 0 4n 0 4.1n {logic})",
-        "VSHIFTLO vv shlo 0",
-        "VSHIFTHI vc shhi 0",
-    ]
-    if mode in ("isolated", "read"):
-        lines += [
-            f'.include "{name}_read.pex.spice"',
-            f"XRING en rx read readb vv 0 {name}_read",
-            f"VREAD read 0 {logic if mode == 'read' else 0}",
-            f"XINVB read readb vc vc 0 0 {library}__inv_1",
-        ]
-        raw, receiver = "xring.out", "rx"
-    else:
-        bare = f"{name}.paired.spice" if paired else f"{name}.pex.spice"
-        lines += [f'.include "{bare}"', f"XRING en raw vv 0 {name}"]
-        raw, receiver = "raw", "0"
-    lines.extend(
-        [
-            f"XSHIFT {receiver} translated shlo shhi 0 efuse_ls",
-            f"XINV q d vc vc 0 0 {library}__inv_1",
-            *tree,
-            f"CL translated 0 {tree_load}f",
-        ]
+    return MEASURE.bench_deck(
+        (port, section, temp, VRO, logic, mode, step, duration),
+        f"$PDK_ROOT/{PDK}",
+        local=False,
+        seed=seed,
+        sw_global=global_,
+        sw_mismatch=mismatch,
+        mc_skew=skew,
+        paired=seed is not None and mismatch == 1,
     )
-    vectors = f"v({raw}) v(q) i(VRO) v(translated) i(VSHIFTLO) i(VSHIFTHI) v({receiver if receiver != '0' else 'en'})"
-    lines.extend(
-        [
-            ".options num_threads=1",
-            ".control",
-            "set wr_singlescale",
-            "set numdgt=10",
-            f"save {vectors}",
-            f"tran {step}n {duration}n",
-            f"wrdata wave.dat {vectors}",
-            "quit",
-            ".endc",
-            ".end",
-        ]
-    )
-    return "\n".join(lines) + "\n"
 
 
 def netlists():
@@ -660,16 +608,7 @@ def derive_command(args):
 
 
 def reduce(u, rows):
-    logic, mode, duration = u[6], u[7], u[9]
-    args = SimpleNamespace(voltage=VRO, logic_supply=logic, duration_ns=duration, disabled=False)
-    if any(len(row) != 8 or not math.isfinite(row[7]) for row in rows):
-        raise ValueError("Invalid receiver waveform")
-    measured = MEASURE.ring_clock.measure([row[:7] for row in rows], args, True)
-    edges = [t for t in MEASURE.ring_clock.crossings(rows, 1, VRO / 2, True) if t > 10.2e-9]
-    samples = (
-        [r[7] for r in rows if edges[1] <= r[0] <= edges[-1]] if mode != "unloaded" else [0]
-    )
-    return {**measured, "rx_min": min(samples), "rx_max": max(samples)}
+    return MEASURE.reduce_waveform(rows, VRO, u[6], u[9], u[7])
 
 
 def collect(args):
