@@ -35,6 +35,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.klt import lef_abstract, socket_check  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import bus_interface, landing, probe  # noqa: E402
 
@@ -736,10 +737,9 @@ def main():
             if violations:
                 raise ValueError(f"{name}: the extracted bank fails the probe: {violations[:4]}")
             socket_path, abstract_pins = write_socket(number, frame, info["pins"])
-            socket = run(["socket-check", str(GDS), "--socket", str(socket_path), "--top", name])
-            abstract = run(["lef-abstract", str(GDS), "--socket", str(socket_path), "--macro-name", name,
-                            "--cell-library", LIBRARY, "--pdk", "gf180mcuD", "--pdk-root", str(pdk_root.parent),
-                            "--top", name, "--symmetry", "X Y", "-o", str(BANKS / f"{name}.lef")])
+            socket_check(GDS, socket_path, name, cwd=HERE)
+            lef_abstract(GDS, socket_path, name, BANKS / f"{name}.lef", cell_library=LIBRARY, pdk=pdk_root,
+                         symmetry="X Y", cwd=HERE)
             entry = {
                 "outline_nm": [0, 0, frame["width"], frame["height"]],
                 "slots": info["slots"], "buses": sorted(info["buses"]),
@@ -755,8 +755,6 @@ def main():
                 "curated": curated_drc(GDS, name), "native": native_drc(GDS, name, categories),
                 "socket_sha256": sha(socket_path), "lef_sha256": sha(BANKS / f"{name}.lef"),
             }
-            if socket["status"] != "pass" or abstract["unroutable_pins"] or abstract["self_check"]["status"] != "pass":
-                raise ValueError(f"{name}: socket {socket['status']}, abstract {abstract['self_check']}")
             # The landing window was cut around the generator's first pad per net: the abstract
             # must declare exactly those rectangles, or the integrator lands outside the window.
             if first_pads(info["pins"], info["pads"]) != landing.lef_pins(BANKS / f"{name}.lef"):

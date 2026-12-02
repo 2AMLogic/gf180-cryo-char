@@ -47,3 +47,44 @@ def run(args, *, request=None, codes=(0,), cwd=None, env=None):
         raise RuntimeError(
             f"{args}: exit {proc.returncode} printed no JSON report: {proc.stderr[-600:]}"
         ) from error
+
+
+def socket_check(gds, socket, top, *, cwd=None, env=None):
+    """``klt socket-check`` the stream ``gds`` against the ``klt.socket/1`` descriptor ``socket``
+    of top cell ``top``, in ``cwd`` under ``env``. Returns the report; a check that does not
+    pass raises ``ValueError`` with the failing checks."""
+    report = run(["socket-check", gds, "--socket", socket, "--top", top], cwd=cwd, env=env)
+    if report["status"] != "pass":
+        raise ValueError(f"{top}: socket check {report['status']}: {report['checks']}")
+    return report
+
+
+def lef_abstract(
+    gds, socket, top, out, *, macro_name=None, cell_library="gf180mcu_fd_sc_mcu7t5v0", pdk=None,
+    symmetry=None, obs_mode=None, expected_pins=None, cwd=None, env=None,
+):
+    """``klt lef-abstract`` the GF180D stream ``gds`` into the LEF macro ``out``, named
+    ``macro_name`` (``top`` by default) in ``cell_library``. Without ``pdk`` klt resolves the
+    PDK from the environment as ``native_options`` does; ``symmetry`` and ``obs_mode`` are
+    passed only when given. Returns the report once the self-check passes and every pin is
+    routable, and the abstract covers ``expected_pins`` pins when given; else ``ValueError``."""
+    args = [
+        "lef-abstract", gds, "--socket", socket, "--macro-name", top if macro_name is None else macro_name,
+        "--cell-library", cell_library, "--pdk", "gf180mcuD",
+    ]
+    if pdk is not None:
+        args += ["--pdk-root", str(pdk.parent)]
+    args += ["--top", top]
+    if symmetry is not None:
+        args += ["--symmetry", symmetry]
+    if obs_mode is not None:
+        args += ["--obs-mode", obs_mode]
+    args += ["-o", out]
+    report = run(args, cwd=cwd, env=env)
+    if expected_pins is not None and report["pin_count"] != expected_pins:
+        raise ValueError(f"{top}: the LEF abstract covers {report['pin_count']} pins, expected {expected_pins}")
+    if report["unroutable_pins"]:
+        raise ValueError(f"{top}: unroutable LEF pins: {report['unroutable_pins']}")
+    if report["self_check"]["status"] != "pass":
+        raise ValueError(f"{top}: LEF self-check {report['self_check']['status']}: {report['self_check']}")
+    return report
