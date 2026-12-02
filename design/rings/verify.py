@@ -6,7 +6,6 @@
 
 import argparse
 from collections import Counter
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -16,24 +15,8 @@ import tempfile
 import klayout.db as db
 from generate import HERE, LIBRARIES, PUBLIC, inputs
 
-KLT = Path(sys.executable).with_name("klt")
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run(
-        [KLT, *args, "--format", "json"],
-        cwd=HERE,
-        input=json.dumps(request) if request else None,
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
-    return json.loads(proc.stdout)
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
 
 
 def lvs(family, gds, fault=False):
@@ -65,7 +48,7 @@ def lvs(family, gds, fault=False):
         # The 5 V library wrappers use the 6 V MOS model cards. The layout
         # deck recognizes their physical N/P classes and compares each W/L.
         req["reference"]["device_map"] = {"nfet_05v0": "nfet", "pfet_05v0": "pfet"}
-    report = run(["lvs", "-"], request=req, codes=(3,) if fault else (0,))
+    report = run(["lvs", "-"], request=req, codes=(3,) if fault else (0,), cwd=HERE)
     counts = report["counts"]
     if fault:
         if report["status"] != "mismatch" or (
@@ -106,23 +89,6 @@ def cut_feedback(gds, dest):
     layout.write(str(dest))
 
 
-def native_options(pdk):
-    return [
-        "--engine",
-        "klayout",
-        "--pdk",
-        "gf180mcuD",
-        "--pdk-root",
-        pdk.parent,
-        "--deck-var",
-        "variant=D",
-        "--deck-var",
-        "decks=all",
-        "--deck-var",
-        "threads=1",
-    ]
-
-
 def library_curated_control(pdk):
     library = LIBRARIES["12t"]
     source = inputs(pdk, "12t")["gds"]
@@ -131,10 +97,59 @@ def library_curated_control(pdk):
         r = run(
             ["drc", source, "--deck", "gf180mcu", "--top", library + "__" + name],
             codes=(3,),
+            cwd=HERE,
         )
         for rule in ("nplus.enclosing.comp.1", "pplus.space.ncomp.1"):
             counts[rule] += qty * r["rule_counts"][rule]
     return dict(counts)
+
+
+def canonical_netlist(text):
+    """Reduce a klt PEX netlist to its topology and element values.
+
+    Anonymous nets, terminal nodes and instance names are the engine's own counters, so
+    each node is resolved by the device terminals it attaches to, as klt's
+    `netlist_normalized_sha256` does; the parasitic R and C elements that hash leaves
+    out are resolved the same way and compared as a multiset.
+    """
+    statements = []
+    for line in text.splitlines():
+        if line.startswith("*") or not line.strip():
+            continue
+        if line.startswith("+"):
+            statements[-1] += " " + line[1:]
+        else:
+            statements.append(line.strip())
+    attachments, devices, elements, other = {}, [], Counter(), []
+    for statement in statements:
+        if not statement.startswith("X$"):
+            continue
+        tokens = statement.split()
+        nodes, index = tokens[1:5], len(devices)
+        for pin, node in enumerate(nodes):
+            attachments.setdefault(node, set()).add((index, pin))
+            if "__t" in node:
+                attachments.setdefault(node.split("__t")[0], set()).add((index, pin))
+        devices.append((nodes, tuple(tokens[5:])))
+
+    def canonical(node):
+        if "__t" in node:
+            return ("pin", tuple(sorted(attachments.get(node, ()))))
+        if node.startswith("\\$"):
+            return ("net", tuple(sorted(attachments.get(node, ()))))
+        return node
+
+    devices = [(tuple(map(canonical, nodes)), body) for nodes, body in devices]
+    for statement in statements:
+        if statement.startswith("X$"):
+            continue
+        tokens = statement.split()
+        if tokens[0][0] in "RC" and len(tokens) == 4:
+            pair = tuple(sorted(map(canonical, tokens[1:3]), key=repr))
+            elements[(tokens[0][0], pair, tokens[3])] += 1
+        else:
+            other.append(statement)
+    return {"devices": devices, "elements": elements, "other": other}
 
 
 def check(family, pdk, categories, scratch, library_control):
@@ -165,16 +180,23 @@ def check(family, pdk, categories, scratch, library_control):
             "--parasitics",
             "-o",
             pex,
-        ]
+        ],
+        cwd=HERE
     )
-    if pex.read_bytes() != stem.with_suffix(".pex.spice").read_bytes():
-        raise ValueError(f"{name}: the simulated netlist differs from fresh extraction")
+    simulated = canonical_netlist(stem.with_suffix(".pex.spice").read_text())
+    fresh = canonical_netlist(pex.read_text())
+    if fresh != simulated:
+        stale = [part for part in fresh if fresh[part] != simulated[part]]
+        raise ValueError(
+            f"{name}: the simulated netlist differs from fresh extraction: {', '.join(stale)}"
+        )
     bodies = Counter((d["class"], d["nets"]["b"]) for d in ext["devices"])
     if bodies != {("nfet", "vss"): 146, ("pfet", "vro"): 146}:
         raise ValueError(f"{name}: unexpected transistor bodies: {bodies}")
     curated = run(
         ["drc", gds, "--deck", "gf180mcu", "--top", name],
         codes=(3,) if family == "12t" else (0,),
+        cwd=HERE,
     )
     if curated["rule_counts"] != (library_control if family == "12t" else {}):
         raise ValueError(f"{name}: the curated deck reported additional findings")
@@ -189,7 +211,8 @@ def check(family, pdk, categories, scratch, library_control):
             *native_options(pdk),
             "--expect-rule-categories-file",
             categories,
-        ]
+        ],
+        cwd=HERE
     )
     declared = set(categories.read_text().splitlines())
     if (
@@ -212,7 +235,7 @@ def check(family, pdk, categories, scratch, library_control):
     return {
         "gds_sha256": sha(gds),
         "reference_sha256": sha(stem.with_suffix(".spice")),
-        "pex_sha256": sha(pex),
+        "pex_sha256": sha(stem.with_suffix(".pex.spice")),
         "bounding_box_nm": str(layout.top_cell().bbox()),
         "port_centres": ports,
         "lvs": counts,

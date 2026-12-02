@@ -6,7 +6,6 @@
 
 import argparse
 from collections import Counter
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -17,17 +16,15 @@ import tempfile
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
-KLT = Path(sys.executable).with_name("klt")
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.klt import KLT, sha  # noqa: E402
+
 GDS = HERE / "efuse_ls.gds"
 REFERENCE = HERE / "efuse_ls.spice"
 PEX = HERE / "efuse_ls.pex.spice"
 PINS = ["in", "out", "vdd33", "vprog", "vss"]
 UPSTREAM_GDS = "7657f02a2e9b0c291112b6f57b0bbc1004616666ffcf52f6b1a08c0e08e22a31"
 UPSTREAM_SPICE = "48eb3a59f93d6fecd7b1bc5b5c0d471244785b8cbdd0e5ba3dd0f219bea82d52"
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def upstream_views(checkout, scratch):

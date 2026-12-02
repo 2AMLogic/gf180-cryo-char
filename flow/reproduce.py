@@ -2,29 +2,28 @@
 
 import argparse
 from collections import Counter
-import hashlib
 import json
 import os
 import re
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 import klayout.db as db
 
 FLOW = Path(__file__).resolve().parent
 ROOT = FLOW.parent
+sys.path.insert(0, str(ROOT))
+from layout.records import sha256_file as sha  # noqa: E402
+
 MACRO = FLOW / "readout"
 TOP = "cryo_char_ctrl"
 REQUEST = FLOW / "request-par.json"
 NETLIST = ROOT / "rtl" / f"{TOP}.gl.v"
 AS_BUILT = MACRO / f"{TOP}.asbuilt.v"
 FILES = [NETLIST, REQUEST, MACRO / f"{TOP}.def", MACRO / f"{TOP}.gds", AS_BUILT]
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def labels(layout, cell, layer):

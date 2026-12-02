@@ -33,7 +33,7 @@
     {
       "layer": 34,
       "datatype": 4,
-      "shapes": 1021
+      "shapes": 1023
     },
     {
       "layer": 36,
@@ -704,7 +704,7 @@
     "net 'C450|F2_450' merges 2 distinct labels (C450, F2_450) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
     "net 'C451|F2_451' merges 2 distinct labels (C451, F2_451) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
     "net 'F1_445|F1_450|VSS' merges 3 distinct labels (F1_445, F1_450, VSS) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
-    "8 layers (22/4, 30/4, 34/4, 36/4, 42/4, 46/4, 81/4, 204/0) carrying 8170 shapes are outside 'gf180mcu' deck's connectivity graph -- this geometry is invisible to extraction, so a net routed only through it extracts as multiple disconnected nets instead of one, which will silently mismatch a downstream `klt lvs` reference netlist -- see ignored_layers[] for the full per-layer shape counts. See docs/cli/extract.md's 'ignored_layers' field documentation."
+    "8 layers (22/4, 30/4, 34/4, 36/4, 42/4, 46/4, 81/4, 204/0) carrying 8172 shapes are outside 'gf180mcu' deck's connectivity graph -- this geometry is invisible to extraction, so a net routed only through it extracts as multiple disconnected nets instead of one, which will silently mismatch a downstream `klt lvs` reference netlist -- see ignored_layers[] for the full per-layer shape counts. See docs/cli/extract.md's 'ignored_layers' field documentation."
   ],
   "black_box_regions": [],
   "abstracted_cells": [],
@@ -793,10 +793,7 @@
     "pdk": {
       "name": "gf180mcuD",
       "source": "PDK_ROOT environment variable",
-      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
-      "ambiguous_sources": [
-        "search root: ~/.ciel"
-      ]
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
     },
     "deck": {
       "name": "gf180mcu",
@@ -815,7 +812,7 @@
       "options_hash": "sha256:89cb6001bb2512394da175a3e1f170dfa7b97d8a9470378e9fc2180f6358e7d2"
     },
     "input": {
-      "content_hash": "sha256:0c1d45a503fc43b57913c6fb2a0a831067d86b9bf9498b16e6021ee6b8f43721",
+      "content_hash": "sha256:82462cb7b822271db921115f9eeb77b02564aeeb7a139f1e4a68459e3d34fa7e",
       "role": "layout"
     }
   },
@@ -826,17 +823,5 @@
     "extract__device__count": 20,
     "extract__net__count": 7,
     "extract__pin__count": 7
-  },
-  "timing": {
-    "stages": {
-      "read_layout": 0.006,
-      "device_extraction": 1.314,
-      "diagnostics": 0.0,
-      "netlist_write": 0.001,
-      "netlist_hash": 0.0,
-      "netlist_normalized_hash": 0.0
-    },
-    "total_seconds": 1.413,
-    "unattributed_seconds": 0.091
   }
 }

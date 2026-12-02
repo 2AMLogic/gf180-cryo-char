@@ -6,6 +6,8 @@ module tb_ring_readout;
     wire ready, ro_out;
     wire [63:0] bank_enable;
     wire [15:0] member_enable;
+    wire [63:0] bank_enable_b;
+    wire [15:0] member_enable_b;
     wire [7:0] ring_enable;
 `ifdef CHECK_RING_CUTS
     localparam [1023:0] cuts = (1024'b1 << 482) | (1024'b1 << 996);
@@ -34,12 +36,16 @@ module tb_ring_readout;
         begin
             addr = code;
             select_tick;
-            if ({ready,ring_enable,ro_out} !== 10'b0)
+            if ({ready,ring_enable,ro_out} !== 10'b0 ||
+                {bank_enable,member_enable} !== 80'b0 ||
+                {bank_enable_b,member_enable_b} !== {80{1'b1}})
                 $fatal(1,"missing blank before %0d",code);
             select_tick;
             if ({ready,ring_enable} !== {1'b1,mask} ||
                 bank_enable !== (64'b1 << code[9:4]) ||
-                member_enable !== (16'b1 << code[3:0]))
+                member_enable !== (16'b1 << code[3:0]) ||
+                bank_enable_b !== ~(64'b1 << code[9:4]) ||
+                member_enable_b !== ~(16'b1 << code[3:0]))
                 $fatal(1,"wrong physical selection for %0d",code);
         end
     endtask
@@ -49,7 +55,8 @@ module tb_ring_readout;
             addr = code;
             repeat (3) begin
                 select_tick;
-                if ({ready, bank_enable, member_enable, ring_enable, ro_out} !== 90'b0)
+                if ({ready, bank_enable, member_enable, ring_enable, ro_out} !== 90'b0 ||
+                    {bank_enable_b, member_enable_b} !== {80{1'b1}})
                     $fatal(1, "cut address %0d reached a physical path", code);
             end
             repeat (1030) begin edges(8'hff); check_output(0); end

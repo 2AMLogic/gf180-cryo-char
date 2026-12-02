@@ -8,7 +8,8 @@ drawn metal on its own layer. A macro whose density fill covers its pins hands
 the integrator a DM.n.3 violation at every stub, and one fill square can touch
 the stubs of two tracks a pitch apart. `window` reserves the band a stub lands
 through at each pin and `trim` cuts every dummy-metal layer to it once the fill
-has run, so the structure families trim alike instead of each deriving their own.
+has run, so the structure families trim alike instead of each deriving their own, and
+`clearance_evidence` records the cut and checks the window from the same two views for each.
 The deck measures MetalTop's MT.1 and MT.4 on Metal5 dummy, and `sturdy` applies
 that 0.44 um / 0.5625 um² floor across all four dummy layers so a cut piece left
 under either goes whole rather than staying as a sliver (conservative on the
@@ -102,6 +103,49 @@ def density(layout, top):
 
     return {label: round(100 * (area(drawn) + area(dummy)) / extent, 2)
             for label, (drawn, dummy) in METALS.items()}
+
+
+def over_pins(path, boxes, keepout=None):
+    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal density of the
+    stream at `path`."""
+    layout = db.Layout()
+    layout.read(str(path))
+    top = layout.top_cell()
+    dummy = dummy_regions(layout, top)
+    hits, shares = covered(boxes, dummy)
+    view = {
+        "pins_with_dummy": hits,
+        "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)]
+                             for layer, v in shares.items()},
+        "density_percent": density(layout, top),
+        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
+    }
+    if keepout is not None:
+        view["window_under_dummy_um2"] = {layer: round((keepout & region).area() / 1e6, 3)
+                                          for layer, region in dummy.items()}
+    return view
+
+
+def clearance_evidence(before, after, boxes, keepout, track, bounds, expected_hits=None, label=""):
+    """The landing evidence every structure records around `trim`: `over_pins` views of the
+    untrimmed control (`before`) and the committed stream (`after`) over `boxes` and `keepout`,
+    the dummy area the cut removed per layer, the window's area and the clearance. Dummy must
+    cover `expected_hits` of the pins on `before` (every box unless given) and no pin or window
+    on `after`, and every metal's density on `after` must meet its bound in `bounds` (by fill
+    report layer name); otherwise `label` names the stream in the error."""
+    removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3)
+               for layer in after["dummy_um2"]}
+    prefix = f"{label}: " if label else ""
+    if (before["pins_with_dummy"] != (len(boxes) if expected_hits is None else expected_hits)
+            or after["pins_with_dummy"] or any(after["window_under_dummy_um2"].values())):
+        raise ValueError(f"{prefix}the landing window is not clear at every pin: {after}")
+    low = {layer: pct for layer, pct in after["density_percent"].items() if pct < bounds[layer]}
+    if low:
+        raise ValueError(f"{prefix}the trim took a metal under its density bound: {low}")
+    return {"clearance_nm": clearance(track),
+            "layers": [list(layer) for layer in DUMMY_METALS], "pins": len(boxes),
+            "window_um2": round(keepout.area() * 1e-6, 3), "removed_um2": removed,
+            "untrimmed": before, "trimmed": after}
 
 
 def sturdy(pieces, dbu):

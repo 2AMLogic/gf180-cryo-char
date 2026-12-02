@@ -17,6 +17,7 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
 
 ISOLATION = HERE.parent / "ro-isolation"
@@ -46,10 +47,6 @@ WIDTH, VIA, RAIL = 400, 260, 600
 LABEL = (36, 10)
 VIA_FOR = {M1: V1, M2: V2, M3: V3}
 SUPPLIES = ("vss", "vro", "vprog", "read", "read_b")
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def map_rows():

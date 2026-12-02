@@ -476,3 +476,176 @@ class ReportReplay(unittest.TestCase):
                 str(self.scratch / "drc-curated-resmet_m2.json"),
             ],
         )
+
+
+class ReportPaths(unittest.TestCase):
+    """Issue #145: the runset engine records its two input paths verbatim, so a
+    recorded report named the worktree and the tempdir of whoever recorded it.
+    --record spells a committed input relative to the repository root and a
+    scratch-built one by its bare name, and changes nothing else in the report."""
+
+    LEAVES = ("layout", "reference")
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(FAMILY))
+        spec = importlib.util.spec_from_file_location("meander_verify", FAMILY / "verify.py")
+        cls.verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.verify)
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.path.remove(str(FAMILY))
+        sys.modules.pop("generate", None)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "repo"
+        self.here, self.scratch = root / "design" / "meanders", Path(tmp.name) / "scratch"
+        for path in (self.here, self.scratch):
+            path.mkdir(parents=True)
+        patcher = mock.patch.object(self.verify, "HERE", self.here)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def report(self, layout, reference, **rest):
+        """A runset-engine report as klt writes it into scratch, its inputs verbatim."""
+        path = self.scratch / "lvs-probe.json"
+        report = {"engine": "klayout-runset", "layout": layout, "reference": reference} | rest
+        path.write_text(json.dumps(report, indent=2) + "\n")
+        return path
+
+    def recorded(self, path):
+        return json.loads(self.verify.normalise(path, self.scratch))
+
+    def test_committed_inputs_are_spelled_relative_to_the_repository_root(self):
+        committed = self.here / "resmet_m2.gds"
+        built = self.scratch / "resmet_m2.spice"
+        rest = {
+            "status": "match",
+            "counts": {"nets": {"layout": 1, "reference": 1, "matched": 1}},
+            "deck_file": "/pdk-root-under-test/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+        }
+        path = self.report(str(committed), str(built), **rest)
+        self.assertEqual(
+            self.recorded(path),
+            rest
+            | {
+                "engine": "klayout-runset",
+                "layout": "design/meanders/resmet_m2.gds",
+                "reference": "resmet_m2.spice",
+            },
+        )
+
+    def test_scratch_built_inputs_are_spelled_by_their_bare_name(self):
+        """The fault controls and the deck control build both streams in scratch."""
+        rest = {"status": "mismatch", "mismatch_count": 1}
+        path = self.report(
+            str(self.scratch / "bank-open-meander.gds"),
+            str(self.scratch / "deck-control.spice"),
+            **rest,
+        )
+        self.assertEqual(
+            self.recorded(path),
+            rest
+            | {
+                "engine": "klayout-runset",
+                "layout": "bank-open-meander.gds",
+                "reference": "deck-control.spice",
+            },
+        )
+
+    def test_recorded_reports_carry_no_worktree_or_tempdir_path(self):
+        path = self.report(
+            str(self.here / "meander_via_bank.gds"), str(self.here / "meander_via_bank.spice")
+        )
+        recorded = self.recorded(path)
+        for leaf in self.LEAVES:
+            value = recorded[leaf]
+            self.assertFalse(value.startswith("/"), leaf)
+            self.assertNotIn(str(self.here), value, leaf)
+            self.assertNotIn(str(self.scratch), value, leaf)
+
+    def test_every_other_key_and_byte_is_left_as_klt_wrote_it(self):
+        rest = {
+            "schema_version": 1,
+            "net_correspondence": [{"layout": "F1_465|F1_465", "reference": "F1_465", "pin": True}],
+            "mismatches": [],
+        }
+        committed, built = str(self.here / "resmet_m2.gds"), str(self.scratch / "resmet_m2.spice")
+        path = self.report(committed, built, **rest)
+        fresh = path.read_bytes()
+        for was, now in {
+            json.dumps(committed).encode(): b'"design/meanders/resmet_m2.gds"',
+            json.dumps(built).encode(): b'"resmet_m2.spice"',
+        }.items():
+            fresh = fresh.replace(was, now)
+        self.assertEqual(self.verify.normalise(path, self.scratch), fresh)
+
+    def test_a_report_without_input_paths_is_returned_byte_for_byte(self):
+        """A DRC report and the curated deck's scoped objects carry no path to spell."""
+        for name, report in (
+            (
+                "drc-native-resmet_m2.json",
+                {"status": "clean", "violation_count": 0, "file": "resmet_m2.gds"},
+            ),
+            (
+                "lvs-resmet_m5-curated.json",
+                {
+                    "engine": "klayout",
+                    "layout": {"path": "design/meanders/resmet_m5.gds", "scope": "repo"},
+                    "reference": {"path": None, "scope": "external"},
+                    "status": "match",
+                },
+            ),
+        ):
+            with self.subTest(report=name):
+                path = self.scratch / name
+                path.write_text(json.dumps(report, indent=2) + "\n")
+                self.assertEqual(self.verify.normalise(path, self.scratch), path.read_bytes())
+
+    def test_a_report_without_input_paths_is_copied_however_klt_wrote_it(self):
+        """Only the re-serialisation leans on klt's format; a verbatim copy does not."""
+        path = self.scratch / "drc-native-resmet_m2.json"
+        path.write_bytes(b'{\n    "status": "clean",\n    "violation_count": 0\n}\n')
+        self.assertEqual(self.verify.normalise(path, self.scratch), path.read_bytes())
+
+    def test_a_report_klt_wrote_otherwise_than_json_dumps_is_refused(self):
+        """Every other byte survives the re-serialisation only while klt writes the way
+        json.dumps(indent=2) does; a report it wrote any other way must fail loud rather
+        than be rewritten wholesale. The fixtures are written by hand, not with that
+        call, or they could not differ from it."""
+        committed, built = str(self.here / "resmet_m2.gds"), str(self.scratch / "resmet_m2.spice")
+        head = f'{{\n  "layout": "{committed}",\n  "reference": "{built}"'
+        wide = f'{{\n    "layout": "{committed}",\n    "reference": "{built}"\n}}\n'
+        for written, raw in (
+            ("four-space indent", wide),
+            ("a float spelled 1e-9", head + ',\n  "ratio": 1e-9\n}\n'),
+            ("a name left as UTF-8", head + ',\n  "name": "caf\u00e9"\n}\n'),
+        ):
+            with self.subTest(written=written):
+                path = self.scratch / "lvs-probe.json"
+                path.write_bytes(raw.encode())
+                with self.assertRaisesRegex(ValueError, "json.dumps"):
+                    self.verify.normalise(path, self.scratch)
+
+    def test_a_report_klt_wrote_with_sorted_keys_is_still_respelled(self):
+        """json.loads keeps the key order it read, so re-serialising a sorted report keeps
+        every other byte: only a report whose bytes would actually change is refused."""
+        committed, built = str(self.here / "resmet_m2.gds"), str(self.scratch / "resmet_m2.spice")
+        path = self.scratch / "lvs-probe.json"
+        report = {"reference": built, "layout": committed, "status": "match"}
+        path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        fresh = path.read_bytes()
+        for was, now in {
+            json.dumps(committed).encode(): b'"design/meanders/resmet_m2.gds"',
+            json.dumps(built).encode(): b'"resmet_m2.spice"',
+        }.items():
+            fresh = fresh.replace(was, now)
+        self.assertEqual(self.verify.normalise(path, self.scratch), fresh)
+
+    def test_an_input_outside_the_repository_and_scratch_is_refused(self):
+        path = self.report("/elsewhere/resmet_m2.gds", str(self.scratch / "resmet_m2.spice"))
+        with self.assertRaises(ValueError):
+            self.verify.normalise(path, self.scratch)

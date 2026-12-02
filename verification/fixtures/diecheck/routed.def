@@ -1,0 +1,32 @@
+VERSION 5.8 ;
+DIVIDERCHAR "/" ;
+BUSBITCHARS "[]" ;
+DESIGN cryo_exp ;
+UNITS DISTANCE MICRONS 2000 ;
+DIEAREA ( 0 0 ) ( 7864000 10244000 ) ;
+COMPONENTS 10 ;
+    - pad1016 gf180mcu_fd_io__bi_24t + FIXED ( 4937000 52000 ) N ;
+    - tie_pad1016_A gf180mcu_fd_sc_mcu7t5v0__tiel + FIXED ( 5038880 1105440 ) N ;
+    - tie_pad1016_CS gf180mcu_fd_sc_mcu7t5v0__tiel + FIXED ( 5012000 1105440 ) N ;
+    - tie_pad1016_IE gf180mcu_fd_sc_mcu7t5v0__tiel + FIXED ( 5016480 1105440 ) N ;
+    - tie_pad1016_OE gf180mcu_fd_sc_mcu7t5v0__tiel + FIXED ( 5034400 1105440 ) N ;
+    - tie_pad1016_PD gf180mcu_fd_sc_mcu7t5v0__tiel + FIXED ( 5020960 1105440 ) N ;
+    - tie_pad1016_PU gf180mcu_fd_sc_mcu7t5v0__tiel + FIXED ( 5025440 1105440 ) N ;
+    - tie_pad1016_SL gf180mcu_fd_sc_mcu7t5v0__tiel + FIXED ( 5029920 1105440 ) N ;
+    - dvdd0 gf180mcu_fd_io__dvdd + FIXED ( 5407320 -68000 ) N ;
+    - spec_452 mim_452_kelvin + FIXED ( 5296520 602000 ) N ;
+END COMPONENTS
+SPECIALNETS 2 ;
+    - VDD ( * VDD ) + USE POWER ;
+    - VSS ( * VSS ) + USE GROUND ;
+END SPECIALNETS
+NETS 7 ;
+    - static_pad1016_A ( tie_pad1016_A ZN ) ( pad1016 A ) + USE SIGNAL ;
+    - static_pad1016_CS ( tie_pad1016_CS ZN ) ( pad1016 CS ) + USE SIGNAL ;
+    - static_pad1016_IE ( tie_pad1016_IE ZN ) ( pad1016 IE ) + USE SIGNAL ;
+    - static_pad1016_OE ( tie_pad1016_OE ZN ) ( pad1016 OE ) + USE SIGNAL ;
+    - static_pad1016_PD ( tie_pad1016_PD ZN ) ( pad1016 PD ) + USE SIGNAL ;
+    - static_pad1016_PU ( tie_pad1016_PU ZN ) ( pad1016 PU ) + USE SIGNAL ;
+    - static_pad1016_SL ( tie_pad1016_SL ZN ) ( pad1016 SL ) + USE SIGNAL ;
+END NETS
+END DESIGN

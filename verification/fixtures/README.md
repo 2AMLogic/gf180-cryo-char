@@ -15,3 +15,9 @@ Do not edit these by hand. A record format change is a new schema version and
 regenerates them from a writer that is known good, in the same commit. Every
 value is deterministic: the shard files are fixed bytes written by the test,
 and `klt` is stubbed.
+
+`diecheck-fail.record.{json,md}` is the same kind of writer output for a
+deck that found violations (`status: fail`, 418): the committed shape of a
+die check that is recorded, not pointed at. `CommittedLayoutTests` lays it
+into a copy of `layout/` to prove the die-check gate keys on the die, not
+on record existence (issue #159); its GDS is the stub, never the die.

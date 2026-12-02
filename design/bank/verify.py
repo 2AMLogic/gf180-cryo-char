@@ -21,8 +21,8 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-sys.path.insert(0, str(HERE.parent / "rings"))
 sys.path.insert(0, str(ROOT))
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 
@@ -34,12 +34,9 @@ def sibling(name, path):
 
 
 GENERATOR = sibling("bank_generate", HERE / "generate.py")
-RING_VERIFY = sibling("ring_verify", HERE.parent / "rings" / "verify.py")
 FILL_SHA256, FILL_SOURCE = GENERATOR.FILL_SHA256, GENERATOR.FILL_SOURCE
 LABEL, M2, M3, TOP = GENERATOR.LABEL, GENERATOR.M2, GENERATOR.M3, GENERATOR.TOP
-inputs, map_rows, specimens, sha = (
-    GENERATOR.inputs, GENERATOR.map_rows, GENERATOR.specimens, GENERATOR.sha)
-KLT, native_options, run = RING_VERIFY.KLT, RING_VERIFY.native_options, RING_VERIFY.run
+inputs, map_rows, specimens = GENERATOR.inputs, GENERATOR.map_rows, GENERATOR.specimens
 
 VIEWS = ("gds", "spice", "lef", "socket.json", "fill.json", "codes.json")
 CATEGORIES = 763
@@ -78,7 +75,7 @@ def terminals(spice):
 def lvs(gds, ref):
     """Match the bank against its map-derived netlist; return the matched counts."""
     pins = terminals(ref)
-    report = run(["lvs", "-"], request=request(gds, ref, pins))
+    report = run(["lvs", "-"], request=request(gds, ref, pins), cwd=HERE)
     if report["status"] != "match":
         raise ValueError(f"{gds.name}: transistor LVS did not match")
     counts = report["counts"]
@@ -128,27 +125,6 @@ def compare(regenerated, record):
             raise ValueError(f"Regeneration differs for {TOP}.{view}")
 
 
-def over_pins(path, boxes, keepout=None):
-    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal density of the
-    stream at `path`."""
-    layout = db.Layout()
-    layout.read(str(path))
-    top = layout.top_cell()
-    dummy = landing.dummy_regions(layout, top)
-    hits, shares = landing.covered(boxes, dummy)
-    view = {
-        "pins_with_dummy": hits,
-        "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)]
-                             for layer, v in shares.items()},
-        "density_percent": landing.density(layout, top),
-        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
-    }
-    if keepout is not None:
-        view["window_under_dummy_um2"] = {layer: round((keepout & region).area() / 1e6, 3)
-                                          for layer, region in dummy.items()}
-    return view
-
-
 def landing_evidence(control, committed, pins, track, bounds):
     """The bus landing window at every declared pin pad: dummy over every pad on the untrimmed
     control, none on the committed stream, the LEF declaring the first pad of each net, and the
@@ -165,19 +141,8 @@ def landing_evidence(control, committed, pins, track, bounds):
     if declared != lef:
         raise ValueError("The LEF pin rectangles differ from the generator's first pad per net")
     keepout = landing.window(boxes, outline, track)
-    before, after = (over_pins(path, boxes, keepout) for path in (control, committed))
-    removed = {layer: round(before["dummy_um2"][layer] - after["dummy_um2"][layer], 3)
-               for layer in after["dummy_um2"]}
-    if (before["pins_with_dummy"] != len(boxes) or after["pins_with_dummy"]
-            or any(after["window_under_dummy_um2"].values())):
-        raise ValueError(f"The landing window is not clear at every pin: {after}")
-    low = {layer: pct for layer, pct in after["density_percent"].items() if pct < bounds[layer]}
-    if low:
-        raise ValueError(f"The trim took a metal under its density bound: {low}")
-    return {"clearance_nm": landing.clearance(track),
-            "layers": [list(layer) for layer in landing.DUMMY_METALS], "pins": len(boxes),
-            "window_um2": round(keepout.area() * 1e-6, 3), "removed_um2": removed,
-            "untrimmed": before, "trimmed": after}
+    before, after = (landing.over_pins(path, boxes, keepout) for path in (control, committed))
+    return landing.clearance_evidence(before, after, boxes, keepout, track, bounds)
 
 
 def physical(pdk, categories, scratch, inherited):
@@ -188,7 +153,7 @@ def physical(pdk, categories, scratch, inherited):
     if {k: counts[k]["matched"] for k in expected} != expected:
         raise ValueError(f"{TOP}: unexpected LVS size: {counts}")
     severed = sever_receiver(gds, scratch / "severed.gds")
-    opened = run(["lvs", "-"], request=request(severed, ref, pins), codes=(3,))
+    opened = run(["lvs", "-"], request=request(severed, ref, pins), codes=(3,), cwd=HERE)
     if (opened["status"] != "mismatch"
             or opened["counts"]["nets"]["layout"] != expected["nets"] + 1):
         raise ValueError("The severed receiver escaped LVS")
@@ -197,7 +162,8 @@ def physical(pdk, categories, scratch, inherited):
             "extract", str(gds), "--deck", "gf180mcu", "--top", TOP, "--pdk", "gf180mcuD",
             "--pdk-root", str(pdk.parent), "--deck-option", "metal_top=11K",
             "--pins", ",".join(pins), "--parasitics", "-o", str(scratch / "bank.pex.spice"),
-        ]
+        ],
+        cwd=HERE
     )
     bodies = Counter((d["class"], d["nets"]["b"]) for d in ext["devices"])
     if bodies != {("nfet", "vss"): 1208, ("pfet", "vro"): 1176, ("pfet", "vprog"): 16}:
@@ -206,14 +172,15 @@ def physical(pdk, categories, scratch, inherited):
         raise ValueError("A PMOS body did not resolve to a named supply")
     native = run(
         ["drc", str(gds), "--deck", "gf180mcu", "--top", TOP, *native_options(pdk),
-         "--expect-rule-categories-file", str(categories)]
+         "--expect-rule-categories-file", str(categories)],
+        cwd=HERE
     )
     checked = set(native["coverage"]["rules_checked"])
     declared = set(categories.read_text().splitlines())
     if (native["status"] != "clean" or native["violation_count"] != 0
             or checked != declared or len(declared) != CATEGORIES):
         raise ValueError(f"{TOP}: incomplete or failing native DRC")
-    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", TOP], codes=(3,))
+    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", TOP], codes=(3,), cwd=HERE)
     if curated["rule_counts"] != inherited:
         raise ValueError(f"{TOP}: the curated deck findings differ from the inherited ones")
     layout = db.Layout()

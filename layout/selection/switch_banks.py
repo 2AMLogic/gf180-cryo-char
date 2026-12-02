@@ -10,7 +10,9 @@ populated selection bank of `layout/selection/bus-interface.json` becomes a
 placeable macro `sw_bank_NN`: the member switches that join each DUT pin to
 its bank-local force and sense buses, and one isolation switch per bus the
 bank uses. The reference netlist, LVS, both DRC decks, the extracted probe
-models, the abstracts and the committed record all come from this script.
+models, the abstracts and the committed record all come from this script,
+as does the density fill, which gets the shared pin landing window cut out
+of it (`layout.selection.landing`, issue #113).
 
     uv run --script layout/selection/switch_banks.py --pdk "$PDK_ROOT/gf180mcuD" --record
     uv run --script layout/selection/switch_banks.py --pdk "$PDK_ROOT/gf180mcuD"          # replay
@@ -33,7 +35,8 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
-from layout.selection import bus_interface, probe  # noqa: E402
+from layout.records import sha256_file as sha  # noqa: E402
+from layout.selection import bus_interface, landing, probe  # noqa: E402
 
 KLT = Path(sys.executable).with_name("klt")
 GDS = HERE / "switch_banks.gds"
@@ -90,10 +93,6 @@ TRACK_DY = 500
 PAD_W, PAD_H, EXIT_PITCH, EXIT0 = 500, 800, 800, 1000
 RAIL = 300
 VSS_W, VDD_W = 500, 2500                  # supply buses inside the west margin
-
-
-def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def klt_version():
@@ -313,7 +312,7 @@ def interface_y(frame, slot):
 
 
 def build_bank(layout, info, number, frame):
-    """One `sw_bank_NN` cell from the plan; returns its pins and its switches."""
+    """One `sw_bank_NN` cell from the plan; returns its pins with their pads and its switches."""
     cell = layout.create_cell(f"sw_bank_{number:02d}")
     p = Pen(layout, cell)
     band = frame["band"]
@@ -321,7 +320,15 @@ def build_bank(layout, info, number, frame):
     place[16] = len(place)
     info["columns"] = place
     positions = switches_of(info)
-    pins = []
+    pins, pads = [], []
+
+    def pin_pad(net, box, x, y):
+        """A Metal2 pin pad labelled at (x, y); the pin and its pad are recorded together."""
+        p.box(METAL2, box.left, box.bottom, box.right, box.top)
+        p.label(net, x, y)
+        pins.append([net, x, y])
+        pads.append(box)
+
     # Switches, their bus branches, body tabs and gate landings. The first
     # field of a switch is its member (16: the isolation column); `place` is
     # that member's column.
@@ -378,9 +385,8 @@ def build_bank(layout, info, number, frame):
             p.square(VIA2, x_exit, y_branch, 260)
             p.vline(METAL3, y_branch, top_pin, x_exit)
             p.square(VIA2, x_exit, top_pin, 260)
-            p.box(METAL2, x_exit - PAD_W // 2, top_pin - PAD_H // 2, x_exit + PAD_W // 2, top_pin + PAD_H // 2)
-            p.label(net, x_exit, top_pin)
-            pins.append([net, x_exit, top_pin])
+            pin_pad(net, db.Box(x_exit - PAD_W // 2, top_pin - PAD_H // 2, x_exit + PAD_W // 2,
+                                top_pin + PAD_H // 2), x_exit, top_pin)
     # Controls: one Metal3 strap per gate net, down through the band to the bottom edge.
     for member in sorted({c for c, *_ in positions}):
         for gx, net in ((G_X[0], f"men{member:02d}" if member < 16 else "ben"),
@@ -388,9 +394,7 @@ def build_bank(layout, info, number, frame):
             x = column_x(place[member], band) + gx
             p.box(METAL3, x - STRAP // 2, 0, x + STRAP // 2, frame["y"][-1])
             p.square(VIA2, x, PAD_H // 2, 260)
-            p.box(METAL2, x - PAD_W // 2, 0, x + PAD_W // 2, PAD_H)
-            p.label(net, x, PAD_H // 2)
-            pins.append([net, x, PAD_H // 2])
+            pin_pad(net, db.Box(x - PAD_W // 2, 0, x + PAD_W // 2, PAD_H), x, PAD_H // 2)
     # Supplies. VSS: every channel rail on a Metal1 bus at each side edge;
     # VDD: every interface rail on a Metal2 bus in the west margin.
     for x in (band + VSS_W, east_bus):
@@ -399,23 +403,19 @@ def build_bank(layout, info, number, frame):
                       (east_bus, (band + frame["y"][-1]) // 2, (frame["width"] - 600, frame["width"]))):
         p.box(METAL1, min(x, pad[0]), y - RAIL // 2, max(x, pad[1]), y + RAIL // 2)
         p.box(METAL1, pad[0], y - 300, pad[1], y + 300)
-        p.box(METAL2, pad[0], y - 300, pad[1], y + 300)
         p.square(VIA1, pad[0] + 300, y, 260)
-        p.label("vss", pad[0] + 300, y)
-        pins.append(["vss", pad[0] + 300, y])
+        pin_pad("vss", db.Box(pad[0], y - 300, pad[1], y + 300), pad[0] + 300, y)
     p.vline(METAL2, interface_y(frame, 0) - 210, interface_y(frame, info["slots"] - 1) + 210, band + VDD_W)
     for slot in range(info["slots"]):
         p.square(METAL1, band + VDD_W, interface_y(frame, slot), 600)
         p.square(VIA1, band + VDD_W, interface_y(frame, slot), 260)
-    p.box(METAL2, 0, interface_y(frame, info["slots"] - 1) - 300, band + VDD_W + 210,
-          interface_y(frame, info["slots"] - 1) + 300)
-    p.label("vdd", 300, interface_y(frame, info["slots"] - 1))
-    pins.append(["vdd", 300, interface_y(frame, info["slots"] - 1)])
+    y_vdd = interface_y(frame, info["slots"] - 1)
+    pin_pad("vdd", db.Box(0, y_vdd - 300, band + VDD_W + 210, y_vdd + 300), 300, y_vdd)
     box = cell.bbox()
     if (box.left, box.bottom, box.right, box.top) != (0, 0, frame["width"], frame["height"]):
         raise ValueError(f"{cell.name}: outline {(box.left, box.bottom, box.right, box.top)} differs from "
                          f"the frame {(0, 0, frame['width'], frame['height'])}")
-    return cell, pins, positions
+    return cell, pins, pads, positions
 
 
 def build(layout, files, banks, only=None):
@@ -425,13 +425,38 @@ def build(layout, files, banks, only=None):
         if only and number not in only:
             continue
         frames[number] = bank_frame(info["slots"], len(info["members"]))
-        _, info["pins"], _ = build_bank(layout, info, number, frames[number])
+        _, info["pins"], info["pads"], _ = build_bank(layout, info, number, frames[number])
     return frames
 
 
-def fill_banks(layout, scratch, fill_script, frames, reports):
-    """The pinned density fill per bank, as a `sw_bank_NN__density_fill` cell under each bank."""
-    for number in sorted(frames):
+def first_pads(pins, pads):
+    """The first pad of each net: the pin the socket descriptor declares and the LEF abstract
+    gives the integrator (`vss` is drawn at both side edges, the descriptor names the west one)."""
+    first = {}
+    for [net, _, _], box in zip(pins, pads, strict=True):
+        first.setdefault(net, box)
+    return first
+
+
+def over_pins(layout, cell, boxes, keepout):
+    """Dummy metal over `boxes` and under `keepout`, and the metal density of the bank, as the
+    record states them."""
+    dummy = landing.dummy_regions(layout, cell)
+    hits, shares = landing.covered(boxes, dummy)
+    return {"pins_with_dummy": hits,
+            "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)] for layer, v in shares.items()},
+            "density_percent": landing.density(layout, cell),
+            "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
+            "window_under_dummy_um2": {layer: round((keepout & region).area() / 1e6, 3)
+                                       for layer, region in dummy.items()}}
+
+
+def fill_banks(layout, scratch, fill_script, banks, reports):
+    """The pinned density fill per bank, as a `sw_bank_NN__density_fill` cell under each bank,
+    with the pin landing window (`layout.selection.landing`, issue #113) cut out of it; returns
+    the landing evidence of every bank."""
+    landings = {}
+    for number, info in sorted(banks.items()):
         cell = layout.cell(f"sw_bank_{number:02d}")
         unfilled, filled, report_path = (scratch / f"{name}{number:02d}.{ext}" for name, ext in
                                          (("unfilled", "gds"), ("filled", "gds"), ("fill", "json")))
@@ -455,6 +480,25 @@ def fill_banks(layout, scratch, fill_script, frames, reports):
         for index in back.layer_indexes():
             fill.shapes(layout.layer(back.get_info(index))).insert(source.shapes(index))
         cell.insert(db.CellInstArray(fill.cell_index(), db.Trans(0, 0)))
+        # The landing window: every declared pad grown by half the trunk width plus DM.n.3, cut
+        # out of the dummy metal so a stub can land on it. The untrimmed fill is the control.
+        boxes = list(first_pads(info["pins"], info["pads"]).values())
+        bounds = {r["name"]: r["bound"] for r in report["layers"] if r["name"] in landing.METALS}
+        keepout = landing.window(boxes, cell.bbox(), landing.tracks(), layout.dbu)
+        before = over_pins(layout, cell, boxes, keepout)
+        removed = landing.trim(layout, fill, keepout)
+        after = over_pins(layout, cell, boxes, keepout)
+        if after["pins_with_dummy"] or any(after["window_under_dummy_um2"].values()):
+            raise ValueError(f"{cell.name}: the landing window is not clear at every pin: {after}")
+        low = {metal: pct for metal, pct in after["density_percent"].items() if pct < bounds[metal]}
+        if low:
+            raise ValueError(f"{cell.name}: the trim took a metal under its density bound: {low}")
+        landings[number] = {"clearance_nm": landing.clearance(landing.tracks()),
+                            "layers": [list(layer) for layer in landing.DUMMY_METALS], "pins": len(boxes),
+                            "window_um2": round(keepout.area() * 1e-6, 3), "density_bound_percent": bounds,
+                            "removed_um2": {layer: round(area / 1e6, 3) for layer, area in removed.items()},
+                            "untrimmed": before, "trimmed": after}
+    return landings
 
 
 def reference(banks, switch):
@@ -661,16 +705,16 @@ def main():
         fill_script = scratch / "fill_partitions.py"
         fill_script.write_bytes(pinned_fill(args.fill_script))
         # Two fresh builds must agree; the committed stream is that byte image.
-        streams, reports = [], {}
+        streams, reports, landings = [], {}, []
         for i in range(2):
             layout = db.Layout()
             layout.dbu = 0.001
             frames = build(layout, devices(pdk_root, scratch), banks, only)
-            fill_banks(layout, scratch, fill_script, frames, reports if i == 0 else {})
+            landings.append(fill_banks(layout, scratch, fill_script, banks, reports if i == 0 else {}))
             path = scratch / f"stream{i}.gds"
             layout.write(str(path), options())
             streams.append(path.read_bytes())
-        if streams[0] != streams[1]:
+        if streams[0] != streams[1] or landings[0] != landings[1]:
             raise ValueError("two builds of the same banks differ")
         GDS.write_bytes(streams[0])
         REFERENCE.write_text(reference(banks, switch))
@@ -706,13 +750,17 @@ def main():
                                   local_bus=f"{bus}_B{number:02d}", dut=dut, controls=list(controls))
                              for c, s, h, bus, dut, controls, n in switches_of(info)],
                 "pins_nm": info["pins"], "abstract_pins": abstract_pins,
-                "fill": reports[number], "geometry": geometry_of(report, switch),
+                "fill": reports[number], "landing": landings[0][number], "geometry": geometry_of(report, switch),
                 "probe": violations, "lvs": matched(lvs(GDS, name, pins, REFERENCE), pins, devices_count),
                 "curated": curated_drc(GDS, name), "native": native_drc(GDS, name, categories),
                 "socket_sha256": sha(socket_path), "lef_sha256": sha(BANKS / f"{name}.lef"),
             }
             if socket["status"] != "pass" or abstract["unroutable_pins"] or abstract["self_check"]["status"] != "pass":
                 raise ValueError(f"{name}: socket {socket['status']}, abstract {abstract['self_check']}")
+            # The landing window was cut around the generator's first pad per net: the abstract
+            # must declare exactly those rectangles, or the integrator lands outside the window.
+            if first_pads(info["pins"], info["pads"]) != landing.lef_pins(BANKS / f"{name}.lef"):
+                raise ValueError(f"{name}: the LEF pin rectangles differ from the generator's first pad per net")
             record["banks"][f"{number:02d}"] = entry
             print(f"{name}: {len(entry['switches'])} switches, LVS match, DRC clean, probe {violations or 'clean'}")
         MODEL.write_text(json.dumps(path_model(models, interface), indent=1) + "\n")

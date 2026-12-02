@@ -22,6 +22,9 @@ from gdsfactory.config import CONF
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from layout.selection import landing as bus_landing  # noqa: E402
+
 MAP = ROOT / "spec/structure-map.md"
 PINS = HERE / "pcell-pins.json"
 TOP = "isofet_bank"
@@ -114,7 +117,9 @@ class Pen:
         self.layout, self.cell = layout, cell
 
     def box(self, layer, x0, y0, x1, y1):
-        self.cell.shapes(self.layout.layer(*layer)).insert(db.Box(x0, y0, x1, y1))
+        box = db.Box(x0, y0, x1, y1)
+        self.cell.shapes(self.layout.layer(*layer)).insert(box)
+        return box
 
     def square(self, layer, x, y, size):
         half = size // 2
@@ -134,7 +139,7 @@ class Pen:
         )
 
     def pad(self, layer, x, y):
-        self.box(layer, x - PAD // 2, y - PAD // 2, x + PAD // 2, y + PAD // 2)
+        return self.box(layer, x - PAD // 2, y - PAD // 2, x + PAD // 2, y + PAD // 2)
 
     def label(self, layer, x, y, text):
         self.cell.shapes(self.layout.layer(*layer)).insert(
@@ -157,8 +162,9 @@ class Pen:
 
     def power(self, point, name):
         """A Metal2 pad named on Metal2, as the ring macros label their supplies."""
-        self.pad(METAL2, *point)
+        box = self.pad(METAL2, *point)
         self.label(LABEL2, *point, name)
+        return box
 
 
 def primitive(row, pdk, scratch):
@@ -372,7 +378,7 @@ def bank(layout, built):
         "vss": (trunk["vdd"] + RAIL // 2 + 600, trunk["vss"]),
     }
     step = {"vdd": -1, "vss": 1}
-    rails = {}
+    rails, pads = {}, {}
     for name in ("vdd", "vss"):
         points = [
             (ox + built[code][name][0], high if step[name] > 0 else low)
@@ -411,9 +417,9 @@ def bank(layout, built):
         elbow = (end[0], start[1])
         pen.wire(METAL2, start, elbow, RAIL)
         pen.wire(METAL2, elbow, end, RAIL)
-        pen.power(end, name)
+        pads[name] = pen.power(end, name)
         rails[name]["pin"] = end
-    return top, placed, rails
+    return top, placed, rails, pads
 
 
 def reference(built_rows, dest):
@@ -453,8 +459,10 @@ def isolated_cell(layout, name):
     return single
 
 
-def fill_layout(unfilled, filled, top_name, fill_script, report):
-    """Run the pinned GF180 density-fill script and scope its fill cell to `top_name`."""
+def fill_layout(unfilled, filled, top_name, fill_script, report, pads=None, trim=True):
+    """Run the pinned GF180 density-fill script, scope its fill cell to `top_name` and
+    cut the landing window of `pads` out of its dummy metal; `trim` off leaves the fill
+    over the pins, the untrimmed control."""
     subprocess.run(
         [
             sys.executable,
@@ -474,12 +482,24 @@ def fill_layout(unfilled, filled, top_name, fill_script, report):
     layout = db.Layout()
     layout.read(str(filled))
     layout.cell("density_fill").name = f"{top_name}__density_fill"
+    if trim and pads:
+        bus_landing.trim(
+            layout,
+            layout.cell(f"{top_name}__density_fill"),
+            bus_landing.window(
+                list(pads.values()),
+                layout.cell(top_name).bbox(),
+                bus_landing.tracks(),
+                layout.dbu,
+            ),
+        )
     layout.write(str(filled), stream_options())
     return json.loads(report.read_text())
 
 
-def generate(pdk, out, scratch, fill_script):
-    """Write every cell, the filled bank, its fill report and the reference."""
+def generate(pdk, out, scratch, fill_script, trim=True):
+    """Write every cell, the filled bank, its fill report and the reference;
+    `trim=False` leaves the fill over the supply pads, the untrimmed control."""
     check_pins(pdk)
     scratch.mkdir(parents=True, exist_ok=True)
     layout = db.Layout()
@@ -497,7 +517,7 @@ def generate(pdk, out, scratch, fill_script):
             bounding_box_nm=str(target.bbox()),
             wells={k: str(v) for k, v in wells.items()},
         )
-    top, placed, rails = bank(layout, built)
+    top, placed, rails, pads = bank(layout, built)
     out.mkdir(parents=True, exist_ok=True)
     options = stream_options()
     for code in built:
@@ -508,7 +528,7 @@ def generate(pdk, out, scratch, fill_script):
     filled = out / f"{TOP}.gds"
     layout.write(str(unfilled), options)
     fill_report = fill_layout(
-        unfilled, filled, TOP, fill_script, out / f"{TOP}.fill.json"
+        unfilled, filled, TOP, fill_script, out / f"{TOP}.fill.json", pads, trim
     )
     if not fill_report["all_pass"]:
         raise ValueError(f"{TOP}: density fill did not pass all layers")
@@ -517,6 +537,7 @@ def generate(pdk, out, scratch, fill_script):
         cells=record,
         placed=placed,
         rails=rails,
+        pads={name: [b.left, b.bottom, b.right, b.top] for name, b in pads.items()},
         bounding_box_nm=str(top.bbox()),
         fill=fill_report,
     )
@@ -533,12 +554,19 @@ def main():
         type=Path,
         help="offline copy of the pinned GF180 density-fill script",
     )
+    parser.add_argument(
+        "--no-trim",
+        action="store_true",
+        help="leave the density fill over the supply pads: the untrimmed control for the landing check",
+    )
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         fill_script = scratch / "fill_partitions.py"
         fill_script.write_bytes(pinned_fill(args.fill_script))
-        generate(args.pdk.resolve(), args.out, scratch / "pcell", fill_script)
+        generate(
+            args.pdk.resolve(), args.out, scratch / "pcell", fill_script, not args.no_trim
+        )
 
 
 if __name__ == "__main__":

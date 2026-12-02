@@ -48,14 +48,19 @@ async def check_switch_controls(dut):
 
     def check(address=None, run=False):
         active = address in allowed
+        banks = (1 << (address >> 4)) if active else 0
+        members = (1 << (address & 15)) if active else 0
         expected = (
             int(active),
-            (1 << (address >> 4)) if active else 0,
-            (1 << (address & 15)) if active else 0,
+            banks,
+            members,
             (1 << ring_ports.index(address)) if active and run and address in ring_ports else 0,
+            banks ^ ((1 << 64) - 1),
+            members ^ ((1 << 16) - 1),
         )
         actual = tuple(int(pin.value) for pin in
-                       (dut.ready, dut.bank_enable, dut.member_enable, dut.ring_enable))
+                       (dut.ready, dut.bank_enable, dut.member_enable, dut.ring_enable,
+                        dut.bank_enable_b, dut.member_enable_b))
         assert actual == expected, f"address={address} RO_EN={run}, got {actual}, expected {expected}"
 
     dut.clk.value = 0
