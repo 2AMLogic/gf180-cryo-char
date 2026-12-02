@@ -71,6 +71,7 @@ class MimSpecimensTest(unittest.TestCase):
         self.assertGreaterEqual(len(records), 1)
         rec_dir = records[-1].parent
         manifest = json.loads((rec_dir / "manifest.json").read_text())
+        self.assertEqual(manifest["record_id"], rec_dir.name)
         envelope_bytes = (rec_dir / manifest["envelope_file"]).read_bytes()
         self.assertEqual(hashlib.sha256(envelope_bytes).hexdigest(), manifest["envelope_sha256"])
         envelope = json.loads(envelope_bytes)

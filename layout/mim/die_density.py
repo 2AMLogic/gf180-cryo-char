@@ -13,11 +13,13 @@ on. On the submitted die that extent is the full 3,932 x 5,122 um slot (decision
 
 Worst case: every macro contributes no density of its own and each displaced
 template region was fully covered, so the die ratio falls by exactly the macro
-footprint's share of the die. Because codes 454 and 455 contain 0% COMP, Poly2,
-Metal1 and Metal2 (and no datatype-4 fill, excluded by the 6 um DM.8 FuseTop
-halo), the zero-contribution half is exact and structural on the four tightest
-rules (M2.4, M1.4, DCF.1b, PL.8); macro metal only adds margin on M3.4, M4.4,
-M5.4 and MT.3. For comparison, the script also reports the proportional model
+footprint's share of the die. Because the delivered codes 454 and 455 contain
+0% COMP, Poly2, Metal1 and Metal2 and zero datatype-4 fill (DM.8 excludes dummy
+metal inside the plate arrays on M1.4/M2.4, while the pinned fill_partitions.py
+conservatively extends the 6 um FuseTop halo to FEOL fill on DCF.1b/PL.8 and
+declines to fill the outer annulus), the zero-contribution half is exact for
+the delivered streams on those four rules; macro metal only adds margin on
+M3.4, M4.4, M5.4 and MT.3. For comparison, the script also reports the proportional model
 (displacing template area at the die's own average ratio, ``r_0 * (1 - share)``)
 and the resulting aggregate die-level density budget on the binding rule (M2.4)
 for the remaining 489 selection codes. The integrated die's own precheck remains
