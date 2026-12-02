@@ -25,6 +25,9 @@ import tempfile
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
+
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
 CONTRACT = HERE.parents[1] / "layout" / "selection" / "bus-interface.json"
 ARRAY = range(1, 401)
@@ -307,12 +310,8 @@ def socket(name, outline, pins, dest):
             pin = contract["naming"]["dut_pin"].format(bus=buses[match[2]], address=address)
             if pin not in contract["codes"].get(str(address), {}).get("pins", {}).get(str(address), []):
                 raise ValueError(f"{label}: the bus contract lists no pin {pin}")
-        declared.append({"name": pin, "layer": list(PIN), "x": (left + right) / 2000, "y": (bottom + top) / 2000})
-    (dest / f"{name}.socket.json").write_text(json.dumps({
-        "schema": "klt.socket/1", "name": name,
-        "outline": dict(zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in (0, 0, *outline)), strict=True)),
-        "pins": declared,
-    }, indent=2) + "\n")
+        declared.append({"name": pin, "layer": list(PIN), "x": (left + right) / 2, "y": (bottom + top) / 2})
+    write_socket(dest / f"{name}.socket.json", socket_descriptor(name, (0, 0, *outline), declared))
 
 
 def interface(banks, dest):

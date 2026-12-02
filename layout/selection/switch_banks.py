@@ -36,6 +36,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.records import sha256_file as sha  # noqa: E402
+from layout import klt  # noqa: E402
 from layout.selection import bus_interface, landing, probe  # noqa: E402
 
 KLT = Path(sys.executable).with_name("klt")
@@ -639,12 +640,11 @@ def write_socket(number, frame, pins):
     unique = {}
     for net, x, y in pins:
         unique.setdefault(net, (x, y))
-    socket = {"schema": "klt.socket/1", "name": name,
-              "outline": {"x0": 0.0, "y0": 0.0, "x1": frame["width"] / 1000, "y1": frame["height"] / 1000},
-              "pins": [{"name": net, "layer": [METAL2[0], LABEL], "x": x / 1000, "y": y / 1000}
-                       for net, (x, y) in unique.items()]}
     path = BANKS / f"{name}.socket.json"
-    path.write_text(json.dumps(socket, indent=2) + "\n")
+    klt.write_socket(path, klt.socket_descriptor(
+        name, (0, 0, frame["width"], frame["height"]),
+        ({"name": net, "layer": [METAL2[0], LABEL], "x": x, "y": y} for net, (x, y) in unique.items()),
+    ))
     return path, len(unique)
 
 

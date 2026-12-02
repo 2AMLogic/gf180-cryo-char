@@ -18,6 +18,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.records import sha256_file as sha  # noqa: E402
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
 
 ISOLATION = HERE.parent / "ro-isolation"
@@ -342,14 +343,10 @@ def socket(dest, names, bbox, points):
         use = "GROUND" if name == "vss" else "POWER" if name in ("vro", "vprog") else "SIGNAL"
         direction = ("INOUT" if use != "SIGNAL" else
                      "OUTPUT" if name.startswith("ro_clk") else "INPUT")
-        pins.append({"name": name, "layer": list(LABEL), "x": points[name].x / 1000,
-                     "y": points[name].y / 1000, "direction": direction, "use": use})
-    (dest / f"{TOP}.socket.json").write_text(json.dumps({
-        "schema": "klt.socket/1", "name": TOP,
-        "outline": {"x0": bbox.left / 1000, "y0": bbox.bottom / 1000,
-                    "x1": bbox.right / 1000, "y1": bbox.top / 1000},
-        "pins": pins,
-    }, indent=2) + "\n")
+        pins.append({"name": name, "layer": list(LABEL), "x": points[name].x, "y": points[name].y,
+                     "direction": direction, "use": use})
+    write_socket(dest / f"{TOP}.socket.json",
+                 socket_descriptor(TOP, (bbox.left, bbox.bottom, bbox.right, bbox.top), pins))
 
 
 def parse_cut(values, built):
