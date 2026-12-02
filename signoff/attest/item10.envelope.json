@@ -199,7 +199,7 @@
         "role": "hygiene",
         "path": "spec/structure-map.md",
         "passed": true,
-        "content_hash": "sha256:2f4f4d3b5520dc495b231e9ff1d21190e509631125bb9a7d6eb64ef2bf7df710"
+        "content_hash": "sha256:23d8d45ff57b9a847a1de5f0fe307afaac5b69e3713d83334c9525b86b93fe30"
       },
       {
         "check": "present",

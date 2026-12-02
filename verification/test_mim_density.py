@@ -41,3 +41,26 @@ class DieDensityTests(unittest.TestCase):
         share, rows = D["evaluate"](ratios, 100.0, 40.0)
         self.assertEqual(share, 40.0)
         self.assertFalse(any(r["pass"] for r in rows))
+
+    def test_proportional_model_and_binding_die_density_budget(self):
+        record = json.loads((MIM / "die-density.json").read_text())
+        budget = record["die_density_budget"]
+        self.assertEqual(budget["binding_rule"], "M2.4")
+        self.assertAlmostEqual(budget["worst_case_mim_share_percent"], 66.7, places=1)
+        self.assertAlmostEqual(budget["proportional_mim_share_percent"], 27.68, places=2)
+        m2_175 = next(r for r in record["pitches"]["175"]["rules"] if r["rule"] == "M2.4")
+        self.assertAlmostEqual(m2_175["proportional_percent"], 38.3175, places=3)
+        self.assertAlmostEqual(m2_175["proportional_margin_points"], 8.3175, places=3)
+
+    def test_selection_abstract_delta_matches_superseded_260_um_pitch(self):
+        # layout/selection/mim-abstract.json on main carries the superseded 260 um outlines.
+        abstract = json.loads((MIM.parent / "selection/mim-abstract.json").read_text())["macros"]
+        built = D["outlines_um"](json.loads((MIM / "power-grid.json").read_text()))
+        for code in ("452", "453"):
+            w_nm, h_nm = abstract[f"mim_{code}_kelvin"]["size_nm"]
+            self.assertAlmostEqual(w_nm / 1000.0, built[code][0], places=3)
+            self.assertAlmostEqual(h_nm / 1000.0, built[code][1], places=3)
+        for code in D["PERIMETER_CODES"]:
+            w_nm, h_nm = abstract[f"mim_{code}_kelvin"]["size_nm"]
+            self.assertAlmostEqual(w_nm / 1000.0 - built[code][0], 4 * 85.0, places=3)
+            self.assertAlmostEqual(h_nm / 1000.0 - built[code][1], 3 * 85.0, places=3)

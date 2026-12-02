@@ -53,8 +53,13 @@ class MimSpecimensTest(unittest.TestCase):
         for (code, corner, temp, bias), value in capacitance.items():
             with self.subTest(code=code, corner=corner, temp=temp, bias=bias):
                 count, side = SPECIMENS[code]
-                area_pf = 0.002 * count * side**2
-                self.assertTrue(0.85 * area_pf < value < 1.25 * area_pf)
+                area = count * side**2
+                perim = count * 4 * side
+                nom_pf = 1.99e-3 * area + 2.383e-4 * perim
+                self.assertTrue(0.89 * nom_pf < value < 1.11 * nom_pf)
+                # Pinned sm141064_mim.ngspice comments out the voltage-dependent capacitor,
+                # so all three DC biases return bit-identical capacitance per (code, corner, T).
+                self.assertEqual(value, capacitance[code, corner, temp, "0"])
                 if code == "452":
                     self.assertAlmostEqual(value, capacitance["453", corner, temp, bias])
 

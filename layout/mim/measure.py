@@ -33,6 +33,12 @@ MODELS = {
     "sm141064.ngspice": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
     "sm141064_mim.ngspice": "9b85cd009968d9aeb6b61046b24a63f39d6a463c4e4aee3949c8fd183c06666f",
 }
+# Pinned cap_mim_2f0_m4m5_noshield nominal coefficients (sm141064_mim.ngspice):
+# c_cox = 1.99e-3 F/m^2 (1.99 fF/um^2) and c_capsw = 2.383e-10 F/m (0.2383 fF/um).
+# Model corners span +/-10.0% at 25 C and +/-10.1% across -40..125 C; +/-11% bounds both.
+C_AREA_PF_UM2 = 1.99e-3
+C_PERI_PF_UM = 2.383e-4
+PASS_BAND = (0.89, 1.11)
 RECORDS_DIR = HERE / "records"
 
 
@@ -106,15 +112,18 @@ def build_sim_inputs(work, pdk, verified, expected_identity=None, backend="batch
             f"Vdrive_{code} {node} bias DC 0 AC 0.01",
             f"Xbank_{code} {node} 0 {name}",
         ])
-        area_pf = 0.002 * verified[key]["total_plate_area_um2"]
+        nom_pf = (
+            C_AREA_PF_UM2 * verified[key]["total_plate_area_um2"]
+            + C_PERI_PF_UM * verified[key]["total_plate_perimeter_um"]
+        )
         measurements.append({
             "name": nist_id,
             "spec_row": key,
             "expr": f"real(-imag(i({src}))/(2*pi*10000*0.01)*1e12)",
             "unit": "pF",
             "limits": {
-                "min": round(0.85 * area_pf, 6),
-                "max": round(1.25 * area_pf, 6),
+                "min": round(PASS_BAND[0] * nom_pf, 6),
+                "max": round(PASS_BAND[1] * nom_pf, 6),
             },
         })
         specimen_meta[nist_id] = {

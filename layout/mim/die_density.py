@@ -13,8 +13,14 @@ on. On the submitted die that extent is the full 3,932 x 5,122 um slot (decision
 
 Worst case: every macro contributes no density of its own and each displaced
 template region was fully covered, so the die ratio falls by exactly the macro
-footprint's share of the die. A rule that still passes under that bound passes
-whatever the macros' own coverage is; the integrated die's own precheck remains
+footprint's share of the die. Because codes 454 and 455 contain 0% COMP, Poly2,
+Metal1 and Metal2 (and no datatype-4 fill, excluded by the 6 um DM.8 FuseTop
+halo), the zero-contribution half is exact and structural on the four tightest
+rules (M2.4, M1.4, DCF.1b, PL.8); macro metal only adds margin on M3.4, M4.4,
+M5.4 and MT.3. For comparison, the script also reports the proportional model
+(displacing template area at the die's own average ratio, ``r_0 * (1 - share)``)
+and the resulting aggregate die-level density budget on the binding rule (M2.4)
+for the remaining 489 selection codes. The integrated die's own precheck remains
 the final gate. Pitches other than the built one are scaled from the built
 outlines, because the 20 windows are five across and four down.
 
@@ -92,18 +98,45 @@ def evaluate(ratios, die_um2, footprint):
     share = 100 * footprint / die_um2
     rows = []
     for rule, label, minimum in RULES:
-        worst = ratios[label] - share
+        template = ratios[label]
+        worst = template - share
+        proportional = template * (1.0 - footprint / die_um2)
         rows.append(
             {
                 "rule": rule,
-                "template_percent": ratios[label],
+                "template_percent": template,
                 "minimum_percent": minimum,
                 "worst_case_percent": round(worst, 4),
                 "margin_points": round(worst - minimum, 4),
+                "proportional_percent": round(proportional, 4),
+                "proportional_margin_points": round(proportional - minimum, 4),
                 "pass": worst >= minimum,
             }
         )
     return share, rows
+
+
+def density_budget(ratios, die_um2, built_footprint):
+    """Aggregate zero-coverage footprint budget on the binding rule across the die."""
+    binding_rule, binding_label, binding_min = min(
+        RULES, key=lambda item: ratios[item[1]] - item[2]
+    )
+    template = ratios[binding_label]
+    worst_allowable = die_um2 * (template - binding_min) / 100.0
+    prop_allowable = die_um2 * (template - binding_min) / template
+    return {
+        "binding_rule": binding_rule,
+        "layer": binding_label,
+        "template_percent": template,
+        "minimum_percent": binding_min,
+        "mim_footprint_um2": round(built_footprint, 1),
+        "worst_case_allowable_um2": round(worst_allowable, 1),
+        "worst_case_mim_share_percent": round(100.0 * built_footprint / worst_allowable, 2),
+        "worst_case_remaining_um2": round(worst_allowable - built_footprint, 1),
+        "proportional_allowable_um2": round(prop_allowable, 1),
+        "proportional_mim_share_percent": round(100.0 * built_footprint / prop_allowable, 2),
+        "proportional_remaining_um2": round(prop_allowable - built_footprint, 1),
+    }
 
 
 def build():
@@ -113,6 +146,7 @@ def build():
     core = grid["core_dbu"]
     core_um2 = (core[2] - core[0]) * (core[3] - core[1]) / grid["dbu_per_um"] ** 2
     die_um2 = die_area_um2()
+    built_footprint = footprint_um2(built, BUILT_PITCH_UM)
     report = {
         "schema": "gf180-cryo-char.mim.die-density/1",
         "deck": "gf180mcuD open_pdks f6eeac7 rule_decks/density.rb: layer area / extent area",
@@ -121,6 +155,7 @@ def build():
         "core_area_um2": core_um2,
         "built_pitch_um": BUILT_PITCH_UM,
         "assumption": "macros add no density and displace fully covered template area",
+        "die_density_budget": density_budget(ratios, die_um2, built_footprint),
         "pitches": {},
     }
     for pitch in PITCHES_UM:
