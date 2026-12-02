@@ -254,15 +254,23 @@ with its controls 40 s, extraction 31 s, native DRC 29 s). The route is
 single-threaded OpenROAD on a 650-cell macro and the verification is
 KLayout. The passing runs produced byte-identical DEF, GDS, LEF, SPEF,
 as-built netlist and `route.json`; only the reports that embed the job's
-path or an OpenROAD invocation id differ between runs. Two records are
+path or an OpenROAD invocation id differ between runs. Three records are
 kept: `20261201-160534-d2f2f6d-readout` ran the recipe before the
-extraction record was slimmed by `flow/extract_readout.py`, and
+extraction record was slimmed by `flow/extract_readout.py`,
 `20261201-162337-a6b98ab-readout` is the recipe before the final
-`--reroute` phase was added. That phase's own run, group
-`cryo123-reroute-20261201T162815Z`, was launched and had not come back
-when this was written (a Spot reclaim waits for the captain's two-hourly
-reconcile): `layout/reroute/run.sh collect` that group and `record` its
-shard, and that record is the replay's evidence.
+`--reroute` phase was added, and `20261202-190812-cff1024-readout` is
+that phase's own run and the replay's evidence: group
+`cryo123-reroute-20261201T162815Z`, the recipe as committed at
+`cff1024`, reclaimed by Spot once and relaunched by the captain's
+reconcile (`retry_count` 1, 536 s of wall on `m7i.4xlarge`, 101 s of
+it the replay against the 98 s route it checked), with
+`exit_codes.replay` 0: a second, independent route reproduced the bytes
+`--record` had just written. Its 11 deterministic artifacts are
+byte-identical to the ones committed under `flow/readout/` and
+`flow/controller-integration/` from `20261201-162337-a6b98ab-readout`;
+only the four reports that embed the job's path or an OpenROAD
+invocation id differ, so nothing under `flow/` was replaced for it and
+no signoff record was re-attested.
 
 ### Checking a committed report
 
