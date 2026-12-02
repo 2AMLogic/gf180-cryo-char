@@ -150,3 +150,35 @@ class PadframePowerTests(unittest.TestCase):
             cut_plan.check(shifted)
         self.assertIn("cut_plan.check(trace)", CONNECT)
         self.assertIn("cut_plan.check(pads)", FINGERS)
+
+
+class DeckRulePortTests(unittest.TestCase):
+    """check_deck.py flags the pre-repair geometry and passes the repaired one (issue #93)."""
+
+    def counts(self, metal2, via2, metal3=()):
+        import klayout.db as db
+        import check_deck
+        layout = db.Layout()
+        layout.dbu = 0.0005
+        top = layout.create_cell("top")
+        for name, boxes in (("Metal2", metal2), ("Via2", via2), ("Metal3", metal3)):
+            idx = layout.layer(name)
+            for box in boxes:
+                top.shapes(idx).insert(db.Box(*box))
+        for name in ("Metal4", "Metal5", "Via3", "Via4"):
+            layout.layer(name)
+        return check_deck.rules(layout, check_deck.collect(layout, top))
+
+    def test_strap_ending_at_the_via_centre_is_a_v2_3b_finding_and_the_reach_repair_is_not(self):
+        # 0.26 um cut (520 dbu at 0.5 nm); Metal2 pad ends flush with the cut: no overlap.
+        cut = (0, 0, 520, 520)
+        flush = [(-2000, 0, 520, 520)]
+        reached = [(-2000, -100, 700, 620)]
+        metal3 = [(-2000, -100, 700, 620)]
+        self.assertGreater(self.counts(flush, [cut], metal3)["V2.3b"], 0)
+        self.assertEqual(self.counts(reached, [cut], metal3)["V2.3b"], 0)
+
+    def test_tie_stack_cross_is_an_area_finding_until_the_stub_completes_it(self):
+        cross = [(0, 100, 760, 660), (100, 0, 660, 760)]  # two 0.28 x 0.38 um pads: 0.1344 um2
+        self.assertEqual(self.counts(cross, [])["M2.3"], 1)
+        self.assertEqual(self.counts(cross + [(100, -220, 660, 980)], [])["M2.3"], 0)  # 0.196 um2

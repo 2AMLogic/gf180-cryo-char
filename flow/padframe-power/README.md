@@ -28,3 +28,15 @@ The input archive contains the pinned template GDS, I/O and standard-cell librar
 This candidate places the seven proposed analog-pad substitutions at the reference-template coordinates. The configured frame and official precheck are tracked in #43. Analog switching, routed specimens and final chip signoff remain open on #4. Current-carrying capacity and voltage drop need separate electrical measurements.
 
 The 96 KB review archive contains an independent five-metal connectivity check, its no-strap baseline, a deliberate short between the power rings, and the full reports. Its README describes the complete replay against the static input archive. The shipped script pins that survey's archive instead of re-running it.
+
+## Deck-rule replay (#93)
+
+`check_deck.py` ports the precheck deck's rules behind the #93 findings (gf180mcu_fd_pv `via.rb`,
+`metal.rb`: V2-4.1/2a/2b/3b/4a, M2-4.1/2a/3) to the klayout Python module. `replay_deck.sh`
+regenerates the static inputs from the pinned archive (byte-identical to the recorded `trial.def`),
+runs the base commit's `connect.py` and this tree's on them, and checks each result.
+`deck-replay.json` records the run: V2.3b 216 -> 0, M2.3 94 -> 0, M3.3 94 -> 0, M4.2a 2 -> 0, nothing
+new. V4.2b (8 in the precheck record) is not reproduced on the DEF alone and M4.2a counts 2 here
+against 6 in the record, so this is DEF-level evidence only; the verdict is the fleet precheck
+(`layout/precheck/run.sh`, `--wait-for-capacity 600`). `verification/test_padframe_power.py`
+(`DeckRulePortTests`) pins the port on small violating and repaired shapes.

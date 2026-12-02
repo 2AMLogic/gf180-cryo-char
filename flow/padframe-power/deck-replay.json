@@ -1,0 +1,72 @@
+{
+ "schema": "gf180-cryo-char.flow/deck-replay/1",
+ "issue": 93,
+ "rules_source": "gf180mcu_fd_pv rule_decks/via.rb and metal.rb, ported in check_deck.py",
+ "inputs": "flow/padframe-power/inputs.artifacts.json (static trial.def reproduced byte-identical), klayout 0.30.14",
+ "before": {
+  "connect": "origin/main@9dc0788",
+  "counts": {
+   "M2.3": 94,
+   "M3.3": 94,
+   "M4.2a": 2,
+   "V2.3b": 216
+  }
+ },
+ "after": {
+  "connect": "this PR",
+  "counts": {}
+ },
+ "not_reproduced": "V4.2b (8 in the precheck record) is zero both before and after on the DEF alone. M4.2a counts 2 edge pairs before here against 6 in the record. The precheck verdict itself needs the fleet run.",
+ "full_counts_before": {
+  "M2.1": 0,
+  "M2.2a": 0,
+  "M2.3": 94,
+  "M3.1": 0,
+  "M3.2a": 0,
+  "M3.3": 94,
+  "M4.1": 0,
+  "M4.2a": 2,
+  "M4.3": 0,
+  "V2.1": 0,
+  "V2.2a": 0,
+  "V2.2b": 0,
+  "V2.3b": 216,
+  "V2.4a": 0,
+  "V3.1": 0,
+  "V3.2a": 0,
+  "V3.2b": 0,
+  "V3.3b": 0,
+  "V3.4a": 0,
+  "V4.1": 0,
+  "V4.2a": 0,
+  "V4.2b": 0,
+  "V4.3b": 0,
+  "V4.4a": 0
+ },
+ "full_counts_after": {
+  "M2.1": 0,
+  "M2.2a": 0,
+  "M2.3": 0,
+  "M3.1": 0,
+  "M3.2a": 0,
+  "M3.3": 0,
+  "M4.1": 0,
+  "M4.2a": 0,
+  "M4.3": 0,
+  "V2.1": 0,
+  "V2.2a": 0,
+  "V2.2b": 0,
+  "V2.3b": 0,
+  "V2.4a": 0,
+  "V3.1": 0,
+  "V3.2a": 0,
+  "V3.2b": 0,
+  "V3.3b": 0,
+  "V3.4a": 0,
+  "V4.1": 0,
+  "V4.2a": 0,
+  "V4.2b": 0,
+  "V4.3b": 0,
+  "V4.4a": 0
+ }
+}
