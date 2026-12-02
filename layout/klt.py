@@ -47,3 +47,50 @@ def run(args, *, request=None, codes=(0,), cwd=None, env=None):
         raise RuntimeError(
             f"{args}: exit {proc.returncode} printed no JSON report: {proc.stderr[-600:]}"
         ) from error
+
+
+# Neither survives a replay and neither is evidence: the wall clock klt took, and the other
+# PDK roots it searched, which depend on where the host installed the PDK.
+VOLATILE_FIELDS = (("timing",), ("provenance", "pdk", "ambiguous_sources"))
+
+
+def _without(payload, path):
+    """A copy of a JSON object minus the value at ``path``, a tuple of nested keys."""
+    if len(path) == 1:
+        return {k: v for k, v in payload.items() if k != path[0]}
+    return {
+        k: _without(v, path[1:]) if k == path[0] and isinstance(v, dict) else v
+        for k, v in payload.items()
+    }
+
+
+def envelope(payload, pdk_root, *, volatile=VOLATILE_FIELDS):
+    """Render a klt envelope: the ``volatile`` paths dropped from a copy of ``payload``, the
+    PDK install root ``pdk_root`` spelled ``$PDK_ROOT``, two-space indent, trailing newline."""
+    for path in volatile:
+        payload = _without(payload, path)
+    return json.dumps(payload, indent=2).replace(f"{pdk_root}/", "$PDK_ROOT/") + "\n"
+
+
+def store_envelopes(envelopes, dest, *, record, pdk_root=None, volatile=VOLATILE_FIELDS,
+                    scratch=None):
+    """Under ``record`` write each rendered envelope (name -> text) into ``dest``; on a replay
+    compare it with the committed file there, normalised as ``envelope`` renders it, and raise
+    ``ValueError`` naming every envelope that is missing, unreadable or different. With
+    ``scratch`` every envelope is first staged there."""
+    stale = []
+    for name, text in envelopes.items():
+        if scratch is not None:
+            (scratch / name).write_text(text)
+        path = dest / name
+        if record:
+            path.write_text(text)
+            continue
+        try:
+            recorded = envelope(json.loads(path.read_text()), pdk_root, volatile=volatile)
+        except (OSError, ValueError, AttributeError):
+            recorded = None
+        if recorded != text:
+            stale.append(name)
+    if stale:
+        raise ValueError(f"Envelopes differ from the recorded results: {stale}")
