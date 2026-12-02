@@ -209,6 +209,21 @@ class RecordTest(unittest.TestCase):
 
 
 @unittest.skipIf(db is None, "the pinned klayout binding is not installed")
+class TreeSimulationTest(unittest.TestCase):
+    """The routing record carries the whole-tree simulation's result (issue #90)."""
+
+    def test_the_record_carries_the_simulation_it_names_and_each_class_miss_is_a_miss(self):
+        tree = ROOT / "sim/switch-loading/tree-loading.json"
+        sim = RECORD["loading"]["simulation"]
+        record = json.loads(tree.read_text())
+        self.assertEqual(sim["record_sha256"], sha(tree))
+        self.assertEqual(set(sim["classes"]), set(record["classes"]))
+        for name, entry in sim["classes"].items():
+            expected = "within" if entry["loading_pa"] <= entry["allocation_pa"] else "miss"
+            self.assertEqual(entry["verdict"], expected, name)
+            self.assertTrue(entry["deterministic"], name)
+
+
 class StreamTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -256,7 +256,7 @@ def simulate_fleet(wait, jobs):
                     "--max-in-flight", "2", "--format", "json"], codes=(0, 3, 4))
     reports = {}
     for member in envelope["requests"]:
-        kind = next(k for k, p in REQUESTS.items() if p.stem in Path(member["report"]).parts)
+        kind = next(k for k, p in REQUESTS.items() if p.name.removesuffix(".request.json") in Path(member["report"]).parts)
         reports[kind] = json.loads(Path(member["report"]).read_text())
     return envelope, reports
 

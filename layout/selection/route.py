@@ -42,6 +42,7 @@ from layout.selection import switch_banks as banks_module  # noqa: E402
 KLT = Path(sys.executable).with_name("klt")
 BANK_GDS = HERE / "switch_banks.gds"
 BANK_RECORD = HERE / "switch-banks.json"
+TREE_LOADING = ROOT / "sim/switch-loading/tree-loading.json"
 MIM_ABSTRACT = HERE / "mim-abstract.json"
 GDS = HERE / "routing.gds"
 RECORD = HERE / "routing.json"
@@ -792,8 +793,9 @@ def simulation():
     for name, c in record["classes"].items():
         mc = c["monte_carlo"]["by_polarity"]
         classes[name] = {k: c[k] for k in ("measurement", "kind", "allocation_pa", "code", "bank", "terminal_off_branches",
-                                           "off_branches", "loading_pa", "ratio", "verdict", "origin", "sign", "condition")}
-        classes[name]["deterministic_pa"] = {pol: e["loading_pa"] for pol, e in c["deterministic"]["by_polarity"].items()}
+                                           "off_branches", "loading_pa", "ratio", "verdict", "origin")}
+        classes[name]["deterministic"] = {pol: {k: e[k] for k in ("loading_pa", "terminal", "sign", "process", "temperature_c")}
+                                          for pol, e in c["deterministic"]["by_polarity"].items()}
         classes[name]["monte_carlo_p95_bound_pa"] = {pol: e["dc_p95_bound_pa"] if c["kind"] == "dc" else e["ac_p95_bound_pa"]
                                                      for pol, e in mc.items()}
     return {"record": "sim/switch-loading/tree-loading.json", "record_sha256": sha(TREE_LOADING), "units": record["units"],
@@ -892,12 +894,14 @@ def main():
                            "banks": {f"{n:02d}": {"nets": len(m["nets"]), "switches": len(m["switches"]), "devices": devices[n]}
                                      for n, m in sorted(bank_models.items())},
                            "devices": sum(devices.values()), "switches": sum(len(m["switches"]) for m in bank_models.values()),
-                           "tool_gaps": ["2AMLogic/klayout-tools#8419: the transistor extraction of the filled banks does not "
-                                         "finish on this host, with or without --abstract-cells"]},
+                           "tool_gaps": ["2AMLogic/klayout-tools#8419 (closed 2026-12-02): the transistor extraction of the filled "
+                                         "banks does not finish on klt 0.9.2, with or without --abstract-cells; "
+                                         "sim/switch-loading/measure_tree.py extracts the whole tree on the pinned fix"]},
             "connectivity": conn, "mim_reach": reach, "probe": violations,
             "loading": {"method": "off-branch population of the extracted tree times the committed single-branch "
-                                 "controls at their worst condition; a whole-tree simulation with mismatch Monte Carlo "
-                                 "is the remaining step", **population(model, interface)},
+                                 "controls at their worst condition (the labelled bound), beside the whole-tree "
+                                 "simulation of the extracted tree with mismatch Monte Carlo (`simulation`), which is the "
+                                 "extracted-path result", **population(model, interface), "simulation": simulation()},
             "controls": controls(sibling, floor, info, pdk_root, scratch, interface, bank_models),
             "clearance": clearance(layout, top, floor, info, routes),
             "name_joined": {"nets": ["vdd", "vss", "men<m>", "men_b<m>"], "ben": "per bank (ben00..ben62), not shared",

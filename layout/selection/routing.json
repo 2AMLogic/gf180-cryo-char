@@ -1210,7 +1210,7 @@
   "devices": 5284,
   "switches": 2642,
   "tool_gaps": [
-   "2AMLogic/klayout-tools#8419: the transistor extraction of the filled banks does not finish on this host, with or without --abstract-cells"
+   "2AMLogic/klayout-tools#8419 (closed 2026-12-02): the transistor extraction of the filled banks does not finish on klt 0.9.2, with or without --abstract-cells; sim/switch-loading/measure_tree.py extracts the whole tree on the pinned fix"
   ]
  },
  "connectivity": {
@@ -1640,7 +1640,7 @@
  },
  "probe": [],
  "loading": {
-  "method": "off-branch population of the extracted tree times the committed single-branch controls at their worst condition; a whole-tree simulation with mismatch Monte Carlo is the remaining step",
+  "method": "off-branch population of the extracted tree times the committed single-branch controls at their worst condition (the labelled bound), beside the whole-tree simulation of the extracted tree with mismatch Monte Carlo (`simulation`), which is the extracted-path result",
   "per_branch": {
    "dc_a": 4.227883069387e-11,
    "dc_condition": {
@@ -2106,6 +2106,460 @@
     "ratio": 0.1,
     "verdict": "within",
     "sign": "out of the instrument"
+   }
+  },
+  "simulation": {
+   "record": "sim/switch-loading/tree-loading.json",
+   "record_sha256": "019c9145f4ac88305199c9fff39704b91437dacc137978b7a3453c721273bc81",
+   "units": {
+    "corners": 420,
+    "montecarlo": 2816
+   },
+   "engine_version": "47",
+   "backend": "batch",
+   "monte_carlo": {
+    "n": 128,
+    "seed": 20251202,
+    "vary": "mismatch",
+    "mismatch_scale": 1.0,
+    "seed_scope": "point"
+   },
+   "classes": {
+    "fet_substrate": {
+     "measurement": "FET drain, gate or body",
+     "kind": "dc",
+     "allocation_pa": 0.005,
+     "code": 16,
+     "bank": "01",
+     "terminal_off_branches": 86,
+     "off_branches": 246,
+     "loading_pa": 3829.5386,
+     "ratio": 765907.7,
+     "verdict": "miss",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 3637.1482686480003,
+       "terminal": "F1",
+       "sign": "the rail's charge into the instrument",
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 3700.17976818,
+       "terminal": "F2",
+       "sign": "the instrument's charge into the rail",
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 3766.2375202670005,
+      "3.3/0": 3829.53858774
+     }
+    },
+    "fet": {
+     "measurement": "FET drain, gate or body",
+     "kind": "dc",
+     "allocation_pa": 0.005,
+     "code": 96,
+     "bank": "06",
+     "terminal_off_branches": 86,
+     "off_branches": 296,
+     "loading_pa": 3831.276,
+     "ratio": 766255.2,
+     "verdict": "miss",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 3637.1482686480003,
+       "terminal": "F1",
+       "sign": "the rail's charge into the instrument",
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 3700.1797681099997,
+       "terminal": "F1",
+       "sign": "the instrument's charge into the rail",
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 3760.3788764779997,
+      "3.3/0": 3831.2759879000005
+     }
+    },
+    "moscap_substrate": {
+     "measurement": "Area MOS C-V",
+     "kind": "ac",
+     "allocation_pa": 3.5,
+     "code": 417,
+     "bank": "26",
+     "terminal_off_branches": 70,
+     "off_branches": 70,
+     "loading_pa": 875.0316,
+     "ratio": 250.0,
+     "verdict": "miss",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 844.4851941544603,
+       "terminal": "F1",
+       "sign": "the rail's charge into the instrument",
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 158.2012156575341,
+       "terminal": "F1",
+       "sign": "the instrument's charge into the rail",
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 875.0316248880257,
+      "3.3/0": 158.94394445651932
+     }
+    },
+    "moscap_substrate_body": {
+     "measurement": "Overlap MOS C-V",
+     "kind": "ac",
+     "allocation_pa": 18,
+     "code": 436,
+     "bank": "27",
+     "terminal_off_branches": 76,
+     "off_branches": 152,
+     "loading_pa": 944.9068,
+     "ratio": 52.5,
+     "verdict": "miss",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 916.4080713181334,
+       "terminal": "F1",
+       "sign": "the rail's charge into the instrument",
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 169.49290005427073,
+       "terminal": "F2",
+       "sign": "the instrument's charge into the rail",
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 944.9067887317377,
+      "3.3/0": 170.30516886004224
+     }
+    },
+    "moscap_body": {
+     "measurement": "Overlap MOS C-V",
+     "kind": "ac",
+     "allocation_pa": 18,
+     "code": 439,
+     "bank": "27",
+     "terminal_off_branches": 76,
+     "off_branches": 200,
+     "loading_pa": 944.3876,
+     "ratio": 52.5,
+     "verdict": "miss",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 916.4080713167543,
+       "terminal": "F1",
+       "sign": "the rail's charge into the instrument",
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 169.49290005430487,
+       "terminal": "F1",
+       "sign": "the instrument's charge into the rail",
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 944.3876269935639,
+      "3.3/0": 170.3207634282472
+     }
+    },
+    "diode": {
+     "measurement": "Area diode I-V",
+     "kind": "dc",
+     "allocation_pa": 0.005,
+     "code": 450,
+     "bank": "28",
+     "terminal_off_branches": 82,
+     "off_branches": 164,
+     "loading_pa": 3639.9113,
+     "ratio": 727982.3,
+     "verdict": "miss",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 3468.061999304,
+       "terminal": "F1",
+       "sign": "the rail's charge into the instrument",
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 3528.13910429,
+       "terminal": "F1",
+       "sign": "the instrument's charge into the rail",
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 3585.7040705709996,
+      "3.3/0": 3639.91132503
+     }
+    },
+    "mim": {
+     "measurement": "MIM C-V",
+     "kind": "ac",
+     "allocation_pa": 4.1,
+     "code": 452,
+     "bank": "28",
+     "terminal_off_branches": 82,
+     "off_branches": 164,
+     "loading_pa": 1020.5385,
+     "ratio": 248.9,
+     "verdict": "miss",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 988.3308069597476,
+       "terminal": "F2",
+       "sign": "the rail's charge into the instrument",
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 180.78952503292928,
+       "terminal": "F1",
+       "sign": "the instrument's charge into the rail",
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 1020.538483234039,
+      "3.3/0": 181.73420092152517
+     }
+    },
+    "pres": {
+     "measurement": "Precision poly R",
+     "kind": "ac",
+     "allocation_pa": 4.9,
+     "code": 456,
+     "bank": "28",
+     "terminal_off_branches": 82,
+     "off_branches": 164,
+     "loading_pa": 1021.7363,
+     "ratio": 208.5,
+     "verdict": "miss",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 988.3308167316566,
+       "terminal": "F2",
+       "sign": "the rail's charge into the instrument",
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 180.78952933921934,
+       "terminal": "F1",
+       "sign": "the instrument's charge into the rail",
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 1021.7363063030932,
+      "3.3/0": 181.79460859006494
+     }
+    },
+    "meander": {
+     "measurement": "Metal line R",
+     "kind": "ac",
+     "allocation_pa": 13,
+     "code": 465,
+     "bank": "29",
+     "terminal_off_branches": 74,
+     "off_branches": 148,
+     "loading_pa": 924.1366,
+     "ratio": 71.1,
+     "verdict": "miss",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 892.4337420090314,
+       "terminal": "F2",
+       "sign": "the rail's charge into the instrument",
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 165.7284059425971,
+       "terminal": "F2",
+       "sign": "the instrument's charge into the rail",
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 924.1365584813026,
+      "3.3/0": 166.7044352945063
+     }
+    },
+    "via_chain": {
+     "measurement": "Via-chain R",
+     "kind": "ac",
+     "allocation_pa": 74,
+     "code": 478,
+     "bank": "29",
+     "terminal_off_branches": 74,
+     "off_branches": 148,
+     "loading_pa": 924.9928,
+     "ratio": 12.5,
+     "verdict": "miss",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 892.4337420135619,
+       "terminal": "F1",
+       "sign": "the rail's charge into the instrument",
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 165.7284059425971,
+       "terminal": "F2",
+       "sign": "the instrument's charge into the rail",
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 924.9927654019341,
+      "3.3/0": 166.60723845838024
+     }
+    },
+    "ro": {
+     "measurement": "RO VRO current",
+     "kind": "dc",
+     "allocation_pa": 100000,
+     "code": 482,
+     "bank": "30",
+     "terminal_off_branches": 66,
+     "off_branches": 132,
+     "loading_pa": 2942.9002,
+     "ratio": 0.0,
+     "verdict": "within",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 2791.6754541580003,
+       "terminal": "F1",
+       "sign": "the rail's charge into the instrument",
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 2839.96563459,
+       "terminal": "F1",
+       "sign": "the instrument's charge into the rail",
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 2897.708232002,
+      "3.3/0": 2942.90018391
+     }
+    }
+   },
+   "others": {
+    "reset": {
+     "pads_dc_pa": {
+      "F1": -1247.34998918,
+      "S1": -1247.34998918,
+      "F2": -1247.34998918,
+      "S2": -1247.34998918,
+      "F3": -989.2775776200001,
+      "S3": -989.2775776200001,
+      "F4": -473.132754517,
+      "S4": -473.132754517
+     },
+     "pads_ac_pa": {
+      "F1": 54.79038501513968,
+      "S1": 54.79038501513968,
+      "F2": 54.79038501513968,
+      "S2": 54.79038501513968,
+      "F3": 43.45444328786893,
+      "S3": 43.45444328786893,
+      "F4": 20.782559833323834,
+      "S4": 20.782559833323834
+     }
+    },
+    "calibration:510": {
+     "pads_dc_pa": {
+      "F1": -1247.93785651,
+      "S1": -1247.93785651,
+      "F2": -1247.93785648,
+      "S2": -1247.93785651,
+      "F3": -989.2775776200001,
+      "S3": -989.2775776200001,
+      "F4": -473.132754517,
+      "S4": -473.132754517
+     },
+     "pads_ac_pa": {
+      "F1": 67.81903823582499,
+      "S1": 67.81903823577606,
+      "F2": 67.81903823581685,
+      "S2": 67.81903823577606,
+      "F3": 43.45444328786893,
+      "S3": 43.45444328786893,
+      "F4": 20.782559833323834,
+      "S4": 20.782559833323834
+     }
+    },
+    "calibration:511": {
+     "pads_dc_pa": {
+      "F1": -1247.93620657,
+      "S1": -1247.93620659,
+      "F2": -1247.93620665,
+      "S2": -1247.9362066,
+      "F3": -989.2775776200001,
+      "S3": -989.2775776200001,
+      "F4": -473.132754517,
+      "S4": -473.132754517
+     },
+     "pads_ac_pa": {
+      "F1": 67.81903619784565,
+      "S1": 67.81903619783749,
+      "F2": 67.81903619792313,
+      "S2": 67.81903619783749,
+      "F3": 43.45444328786893,
+      "S3": 43.45444328786893,
+      "F4": 20.782559833323834,
+      "S4": 20.782559833323834
+     }
+    }
+   },
+   "reset_below_every_class_pa": {
+    "dc": -473.132754517,
+    "ac": 54.79038501513968
    }
   }
  },
