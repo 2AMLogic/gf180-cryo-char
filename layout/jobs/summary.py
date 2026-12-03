@@ -345,6 +345,143 @@ def pinned_name() -> str:
     return load_json(LAYOUT_DIR / "toolchain.json")["wafer_space"]["pdk"]["name"]
 
 
+def _prov(report: dict) -> dict:
+    p = report.get("provenance") or {}
+    return {
+        "klt_version": p.get("klt_version"),
+        "klt_git_commit": p.get("klt_git_commit"),
+        "klayout_version": p.get("klayout_version"),
+        "pdk": (p.get("pdk") or {}).get("version"),
+        "input": (p.get("input") or {}).get("content_hash"),
+    }
+
+
+def reroute_verdicts(out: Path, rc: dict[str, int]) -> dict:
+    """The re-route's verdicts, each read back from the artifact it is about.
+
+    ``pass`` needs the route clean under the pinned OpenROAD and every
+    verification green. The native-engine DRC is recorded, not judged: a
+    bare macro carries density markers until die assembly and fill
+    (flow/readout/README.md), so its status and counts are evidence and
+    only a run that did not complete fails it.
+    """
+    pins = load_json(LAYOUT_DIR / "toolchain.json")["reroute"]
+    readout = out / "artifacts" / "flow" / "readout"
+    record = load_json(readout / "route.json") or {}
+    pnr = load_json(readout / "pnr.report.json") or {}
+    curated = load_json(readout / "drc-curated.json") or {}
+    native = load_json(readout / "drc-klayout.json") or {}
+    lvs = load_json(readout / "lvs.report.json") or {}
+    erc = load_json(readout / "erc.report.json") or {}
+    extraction = load_json(readout / "extraction.json") or {}
+    timing = {n: load_json(readout / f"{n}.report.json") or {} for n in ("timing", "timing-stress")}
+    integration = load_json(out / "artifacts" / "flow" / "controller-integration" / "evidence.json") or {}
+    openroad = ""
+    version_file = out / "openroad-version.txt"
+    if version_file.is_file():
+        openroad = version_file.read_text(encoding="utf-8").strip().splitlines()[0]
+
+    route = {
+        "status": pnr.get("status"),
+        "stage_reached": pnr.get("stage_reached"),
+        "route_drc_violation_count": record.get("route_drc_violation_count"),
+        "engine_version": record.get("engine_version"),
+        "pinned_openroad_version": pins["openroad_version"],
+        "openroad_matches_pin": record.get("engine_version") == pins["openroad_version"] == openroad,
+        "klt_version": pnr.get("provenance", {}).get("klt_version"),
+        "klt_git_commit": pnr.get("provenance", {}).get("klt_git_commit"),
+        "klt_matches_pin": pnr.get("provenance", {}).get("klt_git_commit") == pins["klt_route_commit"],
+        "pdk": record.get("pdk"),
+        "pdk_matches_pin": record.get("pdk") == "open_pdks " + pins["route_pdk_open_pdks_commit"],
+        "source_dbu_um": record.get("source_dbu_um"),
+        "shipped_dbu_um": record.get("shipped_dbu_um"),
+        "core_area_um2": record.get("core_area_um2"),
+        "die_area_um2": record.get("die_area_um2"),
+        "global_connect": record.get("global_connect"),
+        "pdn": record.get("pdn"),
+        "placed_components": record.get("placed_components"),
+        "placed_taps": record.get("placed_taps"),
+        "cts_sinks": record.get("cts_sinks"),
+    }
+    route_ok = (
+        rc["route"] == 0
+        and route["status"] == "ok"
+        and route["stage_reached"] == "route"
+        and route["route_drc_violation_count"] == 0
+        and route["openroad_matches_pin"]
+        and route["klt_matches_pin"]
+        and route["pdk_matches_pin"]
+    )
+    curated_ok = rc["drc_curated"] == 0 and curated.get("status") == "clean" and curated.get("violation_count") == 0
+    native_ok = rc["drc_klayout"] in (0, 3) and native.get("status") in ("clean", "violations")
+    power = lvs.get("power_connectivity") or {}
+    lvs_ok = (
+        rc["lvs"] == 0
+        and lvs.get("status") == "match"
+        and not lvs.get("error_count")
+        and power.get("status") == "match"
+        and not power.get("finding_count")
+    )
+    erc_ok = rc["erc"] == 0 and erc.get("erc_status") == "clean" and not erc.get("erc_finding_count")
+    extract_ok = rc["extract"] == 0 and extraction.get("status") == "extracted"
+    sta_ok = rc["sta"] == 0 and all(t.get("status") == "ok" for t in timing.values())
+    connections = integration.get("supply_connections") or {}
+    integration_ok = (
+        rc["controller"] == 0
+        and connections.get("connected") == {"VDD": "VDD", "VSS": "VSS"}
+        and connections.get("without_macro_grid") == {"VDD": None, "VSS": None}
+    )
+    artifacts = [
+        {"path": p.relative_to(out / "artifacts").as_posix(), "sha256": digest(p), "bytes": p.stat().st_size}
+        for p in sorted((out / "artifacts").rglob("*"))
+        if p.is_file()
+    ]
+    return {
+        "replay_ok": rc["replay"] == 0,
+        "pass": all((route_ok, curated_ok, native_ok, lvs_ok, erc_ok, extract_ok, sta_ok, integration_ok, rc["replay"] == 0)),
+        "route": route,
+        "drc": {
+            "curated": {"status": curated.get("status"), "violation_count": curated.get("violation_count"),
+                        "checked_rules": len((curated.get("coverage") or {}).get("checked") or []),
+                        "provenance": _prov(curated), "pass": curated_ok},
+            "klayout": {"status": native.get("status"), "violation_count": native.get("violation_count"),
+                        "rule_counts": native.get("rule_counts"), "klayout_binary": (native.get("environment") or {}).get("klayout_binary"),
+                        "provenance": _prov(native), "completed": native_ok},
+        },
+        "lvs": {"status": lvs.get("status"), "error_count": lvs.get("error_count"),
+                "mismatch_count": lvs.get("mismatch_count"), "power_status": power.get("status"),
+                "power_finding_count": power.get("finding_count"), "instance_count": power.get("instance_count"),
+                "provenance": _prov(lvs), "pass": lvs_ok},
+        "erc": {"erc_status": erc.get("erc_status"), "erc_finding_count": erc.get("erc_finding_count"),
+                "islands": {n["name"]: n["matched_islands"] for n in erc.get("nets") or []},
+                "provenance": _prov(erc), "pass": erc_ok},
+        "extraction": {"status": extraction.get("status"), "device_count": extraction.get("device_count"),
+                       "net_count": extraction.get("net_count"), "pin_count": extraction.get("pin_count"),
+                       "provenance": _prov(extraction), "pass": extract_ok},
+        "timing": {name: {"status": t.get("status"), "engine_version": t.get("engine_version"),
+                          "worst_slack_ns": {c["corner"]: c.get("worst_slack_ns") for c in t.get("corners") or []},
+                          "setup_violations": {c["corner"]: c.get("setup_violation_count") for c in t.get("corners") or []},
+                          "provenance": _prov(t)}
+                   for name, t in timing.items()} | {"pass": sta_ok},
+        "controller_integration": {"named_terminals": integration.get("named_terminals"),
+                                   "supply_connections": connections,
+                                   "openroad_binary": integration.get("openroad_binary"),
+                                   "openroad_image": integration.get("openroad_image"),
+                                   "pass": integration_ok},
+        "exit_codes": rc,
+        "artifacts": artifacts,
+    }
+
+
+def cmd_reroute(argv: list[str]) -> None:
+    out_arg, *codes = argv
+    names = ("route", "drc_curated", "drc_klayout", "lvs", "erc", "extract", "sta", "controller", "replay")
+    rc = dict(zip(names, map(int, codes)))
+    out = Path(out_arg)
+    verdicts = reroute_verdicts(out, rc)
+    write_summary(out, "reroute.json", verdicts, f"reroute pass={verdicts['pass']}")
+
+
 def cmd_diecheck(argv: list[str]) -> None:
     out_arg, gds_arg, def_arg, rc_lvs, rc_open, rc_drc, rc_check, rc_check_open, break_pin, budget_lvs, budget_drc = argv
     out = Path(out_arg)
@@ -367,9 +504,11 @@ def main(argv: list[str]) -> int:
         cmd_precheck(rest)
     elif action == "diecheck" and len(rest) == 11:
         cmd_diecheck(rest)
+    elif action == "reroute" and len(rest) == 10:
+        cmd_reroute(rest)
     else:
         raise SystemExit(
-            f"usage: summary.py {{pin|tools|build|precheck|diecheck}} ... ({argv!r})"
+            f"usage: summary.py {{pin|tools|build|precheck|diecheck|reroute}} ... ({argv!r})"
         )
     return 0
 

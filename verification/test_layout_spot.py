@@ -225,9 +225,11 @@ class SubmitTests(unittest.TestCase):
                 'json.dump(sys.argv[1:], open(os.environ["STUB_ARGV_OUT"], "w"))\n'
             )
             shipped = {}
+            self.paths = None
 
-            def fake_tarball(commit, vendors, extra, dest):
+            def fake_tarball(commit, vendors, extra, dest, paths=("layout",)):
                 shipped.update(extra)
+                self.paths = paths
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(b"tarball\n")
                 return "a" * 64
@@ -238,7 +240,7 @@ class SubmitTests(unittest.TestCase):
                 "RUNS_DIR": work / "runs",
                 "SUBMITTER": submitter,
                 "check_pins": lambda: toolchain_pin.load(),
-                "head_and_clean": lambda: "c" * 40,
+                "head_and_clean": lambda paths=spot.CLEAN_PATHS: "c" * 40,
                 "upstream": lambda key, pins: (work / "upstream", "d" * 40),
                 "stage_tarball": fake_tarball,
                 "say": lambda message: None,
@@ -331,7 +333,7 @@ class DiecheckSubmitTests(unittest.TestCase):
                 'json.dump(sys.argv[1:], open(os.environ["STUB_ARGV_OUT"], "w"))\n'
             )
 
-            def fake_tarball(commit, vendors, extra, dest):
+            def fake_tarball(commit, vendors, extra, dest, paths=("layout",)):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(b"tarball\n")
                 return "a" * 64
@@ -342,7 +344,7 @@ class DiecheckSubmitTests(unittest.TestCase):
                 "RUNS_DIR": work / "runs",
                 "SUBMITTER": submitter,
                 "check_pins": lambda: toolchain_pin.load(),
-                "head_and_clean": lambda: "c" * 40,
+                "head_and_clean": lambda paths: "c" * 40,
                 "upstream": lambda key, pins: (work / "upstream", "d" * 40),
                 "stage_tarball": fake_tarball,
                 "say": lambda message: None,
@@ -394,6 +396,129 @@ class DiecheckSubmitTests(unittest.TestCase):
                 ])
             self.assertEqual(rc, 1)
             self.assertIn("error: --budget wants lvs=SECONDS", err.getvalue())
+
+
+class RerouteSubmitTests(unittest.TestCase):
+    """What ``reroute submit`` stages: the route's own trees and inputs."""
+
+    def submit(self, *options):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            for rel in ("rtl/cryo_char_ctrl.gl.v", "flow/request-par.json"):
+                (work / rel).parent.mkdir(parents=True, exist_ok=True)
+                (work / rel).write_bytes(rel.encode() + b"\n")
+            argv_out = work / "submitter-argv.json"
+            submitter = work / "repo-script-submit.py"
+            submitter.write_text(
+                "import json, os, sys\n"
+                'json.dump(sys.argv[1:], open(os.environ["STUB_ARGV_OUT"], "w"))\n'
+            )
+            shipped, seen = {}, {}
+
+            def fake_tarball(commit, vendors, extra, dest, paths=("layout",)):
+                shipped.update(extra)
+                seen["paths"] = paths
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"tarball\n")
+                return "a" * 64
+
+            replacements = {
+                "REPO_ROOT": work,
+                "WORK_DIR": work,
+                "RUNS_DIR": work / "runs",
+                "SUBMITTER": submitter,
+                "check_pins": lambda: toolchain_pin.load(),
+                "head_and_clean": lambda paths: "c" * 40,
+                "upstream": lambda key, pins: (work / "upstream", "d" * 40),
+                "stage_tarball": fake_tarball,
+                "git_bytes": lambda *args, cwd=None: b"stub mim lef\n",
+                "say": lambda message: None,
+            }
+            with (
+                mock.patch.dict(os.environ, {"STUB_ARGV_OUT": str(argv_out)}),
+                ExitStack() as stack,
+            ):
+                for name, value in replacements.items():
+                    stack.enter_context(mock.patch.object(spot, name, value))
+                args = spot.build_parser().parse_args(
+                    ["reroute", "submit", "--group", "g", *options]
+                )
+                self.assertEqual(spot.cmd_submit("reroute", args), 0)
+            staged = json.loads((work / "runs" / "g.submit.json").read_text())
+            return json.loads(argv_out.read_text()), staged, shipped, seen
+
+    def test_submit_archives_the_route_trees_and_pins_the_netlist(self):
+        """The job replays flow/ and rtl/ as committed, reads the MIM abstract
+        the floorplan record names, and is tagged with the re-route's issue."""
+        argv, staged, shipped, seen = self.submit()
+        self.assertEqual(seen["paths"], ("flow", "layout", "rtl", "signoff"))
+        self.assertEqual(list(shipped), ["layout/reroute/in/mim_kelvin.lef"])
+        self.assertEqual(argv[argv.index("--script") + 1], "layout/jobs/reroute.sh")
+        self.assertEqual(argv[argv.index("--output") + 1], "reroute/out")
+        self.assertEqual([a for a in argv if a.startswith("--shard=")], ["--shard=reroute/out"])
+        self.assertEqual(argv[argv.index("--issue") + 1], "123")
+        self.assertEqual(argv[argv.index("--wait-for-capacity") + 1], "600")
+        self.assertEqual(
+            staged["input"]["netlist"],
+            {"name": "cryo_char_ctrl.gl.v", "sha256": hashlib.sha256(b"rtl/cryo_char_ctrl.gl.v\n").hexdigest(), "bytes": len("rtl/cryo_char_ctrl.gl.v\n")},
+        )
+        self.assertEqual(staged["input"]["mim_lef"]["sha256"], hashlib.sha256(b"stub mim lef\n").hexdigest())
+
+    def test_a_tree_with_uncommitted_flow_changes_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(work)], check=True)
+            subprocess.run(["git", "-C", str(work), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "i"], check=True)
+            (work / "flow").mkdir()
+            (work / "flow" / "x").write_text("wip\n")
+            with mock.patch.object(spot, "REPO_ROOT", work):
+                with self.assertRaisesRegex(spot.DriverError, "flow or layout or rtl or signoff has uncommitted"):
+                    spot.head_and_clean(spot.STAGES["reroute"]["clean"])
+                self.assertEqual(len(spot.head_and_clean()), 40)
+
+    def test_record_refuses_a_route_made_by_another_openroad_or_netlist(self):
+        """The summary's ``pass`` is not taken on faith: the shipped route
+        record must bind the staged netlist, and the OpenROAD that routed
+        must be the pin, or ``record`` refuses."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            readout = out / "artifacts/flow/readout"
+            readout.mkdir(parents=True)
+            netlist = hashlib.sha256(b"netlist\n").hexdigest()
+            contents = {
+                "flow/readout/route.json": None,
+                "flow/readout/pnr.report.json": b"pnr\n",
+                "flow/readout/cryo_char_ctrl.gds": b"gds\n",
+                "flow/readout/cryo_char_ctrl.def": b"def\n",
+                "flow/readout/cryo_char_ctrl.asbuilt.v": b"v\n",
+            }
+            route = {"sha256": {
+                "rtl/cryo_char_ctrl.gl.v": netlist,
+                "flow/request-par.json": "b" * 64,
+                **{p: hashlib.sha256(c).hexdigest() for p, c in contents.items() if c},
+            }}
+            (readout / "route.json").write_text(json.dumps(route))
+            for rel, content in contents.items():
+                (out / "artifacts" / rel).write_bytes(content or (readout / "route.json").read_bytes())
+            artifacts = [
+                {"path": rel, "sha256": spot.records.sha256_file(out / "artifacts" / rel), "bytes": 0}
+                for rel in contents
+            ]
+            summary = {"artifacts": artifacts, "route": {"openroad_matches_pin": True},
+                       "controller_integration": {"openroad_binary": "26Q4"}, "exit_codes": {}, "pass": True}
+            (out / "reroute.json").write_text(json.dumps(summary))
+            staged = {"input": {"netlist": {"sha256": netlist}, "request": {"sha256": "b" * 64}}}
+            args = spot.build_parser().parse_args(["reroute", "record", "s00"])
+            done = {"state": "done", "ok": True}
+            fields = spot._reroute_fields(out, staged, done, out, args)
+            self.assertEqual(fields["status"], "pass")
+            wrong = dict(staged, input={"netlist": {"sha256": "f" * 64}, "request": {"sha256": "b" * 64}})
+            with self.assertRaisesRegex(spot.DriverError, "another netlist or OpenROAD"):
+                spot._reroute_fields(out, wrong, done, out, args)
+            summary["route"] = {"openroad_matches_pin": False}
+            (out / "reroute.json").write_text(json.dumps(summary))
+            with self.assertRaisesRegex(spot.DriverError, "another netlist or OpenROAD"):
+                spot._reroute_fields(out, staged, done, out, args)
 
 
 def klt_help_listing(*present: str) -> str:
@@ -893,7 +1018,7 @@ class JobScriptTests(unittest.TestCase):
                 self.assertIn("FATAL: --budget", result.stderr)
 
     def test_jobs_delegate_to_shared_helper_without_inline_python_heredocs(self):
-        for name in ("nix-env.sh", "build.sh", "precheck.sh"):
+        for name in ("nix-env.sh", "build.sh", "precheck.sh", "diecheck.sh", "reroute.sh"):
             text = (LAYOUT / "jobs" / name).read_text()
             self.assertNotIn("<<'PY'", text, name)
             self.assertNotIn("<<PY", text, name)
