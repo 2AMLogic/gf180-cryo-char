@@ -217,6 +217,10 @@ def extract_rows(envelope):
     return rows
 
 
+def measurement_limits(report):
+    return {m["name"]: m["limits"] for m in report["measurements"]}
+
+
 def check_against_csv(rows):
     with (HERE / "measurements.csv").open() as stream:
         saved = list(csv.DictReader(stream))
@@ -297,6 +301,9 @@ def main():
             )
             return
 
+        limits = measurement_limits(envelope)
+        if limits != measurement_limits(json.loads(req_path.read_text())):
+            raise ValueError("klt sim reported different AC limits from the submitted bench")
         rows = extract_rows(envelope)
         check_against_csv(rows)
 
@@ -337,7 +344,9 @@ def main():
             return
 
         if prior_manifest is not None:
-            prior_env = json.loads((latest_record_dir() / prior_manifest["envelope_file"]).read_text())
+            prior_env = json.loads((rec_dir / prior_manifest["envelope_file"]).read_text())
+            if measurement_limits(prior_env) != limits:
+                print("The archived envelope uses earlier AC limits. This replay compares capacitances only.")
             prior_rows = extract_rows(prior_env)
             for saved_row, fresh_row in zip(prior_rows, rows):
                 if not math.isclose(

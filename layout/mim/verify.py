@@ -175,8 +175,11 @@ def verify(code, native_args, categories, tmp):
         "lvs": good["counts"],
         "compared": coverage[0]["compared"],
         "open_lvs": opened["counts"],
+        "curated_coverage": curated["coverage"],
         "curated_categories": len(curated["coverage"]["checked"]),
         "curated_violations": curated["violation_count"],
+        "drc_coverage": native["coverage"],
+        "drc_rule_counts": native["rule_counts"],
         "drc_categories": len(native["coverage"]["checked"]),
         "drc_violations": sum(
             n for r, n in native["rule_counts"].items() if not (allow_die_level and r in DIE_LEVEL_RULES)
@@ -226,7 +229,7 @@ def main():
     elif json.loads(target.read_text()) != result:
         raise ValueError("Geometry, LVS or DRC evidence changed")
     print(
-        "Four specimens matched, including complete native DRC (die-level density rules reported only by the unfilled perimeter streams) and four row-open controls."
+        "Verified four specimens against the recorded native and curated rule coverage, including four row-open controls."
     )
 
 

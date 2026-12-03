@@ -100,6 +100,10 @@ class KelvinEvidenceTest(unittest.TestCase):
                 self.assertEqual(drc[code]["curated"]["rule_categories"], 25)
                 for name in ("native", "curated"):
                     self.assertEqual(drc[code][name]["violations"], 0)
+                    coverage = drc[code][name]["coverage"]
+                    self.assertTrue(coverage["known"])
+                    self.assertEqual(len(set(coverage["checked"])), drc[code][name]["rule_categories"])
+                self.assertEqual(set(drc[code]["native"]["rule_counts"]), DIE_LEVEL if unfilled else set())
 
     def test_lef_contains_each_complete_macro_and_terminal(self):
         text = (MIM / "mim_kelvin.lef").read_text()

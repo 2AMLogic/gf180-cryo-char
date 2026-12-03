@@ -39,6 +39,19 @@ class MimSpecimensTest(unittest.TestCase):
                 expected = 771 if code in ("454", "455") else 763  # unfilled: plus 8 die-level density rules
                 self.assertEqual((row["drc_categories"], row["drc_violations"]), (expected, 0))
                 self.assertEqual((row["curated_categories"], row["curated_violations"]), (25, 0))
+                for deck, categories in (("drc", expected), ("curated", 25)):
+                    coverage = row[f"{deck}_coverage"]
+                    self.assertTrue(coverage["known"])
+                    self.assertEqual(len(set(coverage["checked"])), categories)
+                curated = row["curated_coverage"]
+                self.assertTrue(curated["deck_scope"])
+                self.assertTrue(curated["inapplicable"])
+                self.assertTrue(curated["layers_in_stream_without_rules"])
+                density = {"DCF.1b", "PL.8", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3"}
+                findings = row["drc_rule_counts"]
+                self.assertEqual(set(findings), density if code in ("454", "455") else set())
+                self.assertTrue(all(count > 0 for count in findings.values()))
+                self.assertEqual(sorted(findings), row["die_level_density_reported"])
 
     def test_extracted_ac_grid(self):
         with (MIM / "measurements.csv").open() as stream:
