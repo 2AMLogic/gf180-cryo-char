@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import gzip
+import importlib.util
 import io
 import json
 import os
@@ -100,6 +101,7 @@ STAGES = {
         "records": LAYOUT_DIR / "diecheck" / "records",
         "schema": records.SCHEMA_DIECHECK,
         "upstream": "precheck",
+        "label": "diecheck",
         "evidence": (
             "console.log",
             "diecheck.json",
@@ -112,6 +114,7 @@ STAGES = {
             "lvs-open.json",
             "lvs.check.json",
             "lvs-open.check.json",
+            "drc.categories.txt",
             "drc.json",
             "tools.json",
             "phases.txt",
@@ -647,7 +650,10 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     """
     job = load_json(out / "diecheck.json")
     if job is None:
-        return {"status": "error"}
+        return {
+            "status": "error",
+            **({"input": staged["input"]} if staged.get("input") else {}),
+        }
     if job["input"]["gds"]["sha256"] != staged["input"]["gds"]["sha256"]:
         raise DriverError("the job checked a different GDS than the one staged")
     if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
@@ -813,13 +819,26 @@ _POINT_DIE = {
 }
 
 def pins_at(commit: str) -> dict:
-    """The validated pin file as committed at ``commit``, read from git."""
+    """The validated pin file as committed at ``commit``, read from git.
+
+    Validated with ``toolchain_pin.py`` from the same commit so a pin section
+    added later on ``main`` does not reject an earlier shard's valid pin file.
+    """
     with tempfile.TemporaryDirectory() as tmp:
         layout_dir = Path(tmp)
         (layout_dir / toolchain_pin.PINS_FILENAME).write_text(
             git("show", f"{commit}:layout/{toolchain_pin.PINS_FILENAME}")
         )
-        return toolchain_pin.load(layout_dir)
+        validator = layout_dir / "toolchain_pin.py"
+        validator.write_text(git("show", f"{commit}:layout/toolchain_pin.py"))
+        spec = importlib.util.spec_from_file_location("_pins_at", validator)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        try:
+            return module.load(layout_dir)
+        except module.PinError as exc:
+            raise toolchain_pin.PinError(str(exc)) from exc
 
 
 def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
@@ -866,7 +885,8 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "bytes": job["input"]["bytes"],
             }
     elif stage == "diecheck":
-        job = load_json(shard / "files" / STAGES[stage]["output"] / "diecheck.json")
+        out_dir = shard / "files" / STAGES[stage]["output"]
+        job = load_json(out_dir / "diecheck.json")
         if job:
             staged["input"] = {
                 "label": Path(job["input"]["gds"]["name"]).stem,
@@ -875,6 +895,17 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "break": (job.get("open_control") or {}).get("break"),
                 "budget": (job.get("options") or {}).get("budget", {}),
             }
+        else:
+            pins_doc = load_json(out_dir / "pins.json") or {}
+            req_doc = load_json(out_dir / "lvs.req.json") or {}
+            gds_file = (req_doc.get("layout") or {}).get("file")
+            gds_sha = pins_doc.get("gds_sha256")
+            if gds_file and gds_sha:
+                name = Path(gds_file).name
+                staged["input"] = {
+                    "label": Path(name).stem,
+                    "gds": {"name": name, "sha256": gds_sha},
+                }
     elif stage == "reroute":
         job = load_json(shard / "files" / STAGES[stage]["output"] / "reroute.json")
         if job:
