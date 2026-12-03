@@ -398,8 +398,6 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         job_args = _stage_precheck(args, extra, staged)
     elif stage == "diecheck":
         job_args = _stage_diecheck(args, extra, staged)
-        # The job installs klt at the version this file names.
-        extra["signoff/klt-pin.txt"] = REPO_ROOT / "signoff" / "klt-pin.txt"
     elif stage == "reroute":
         job_args = _stage_reroute(args, extra, staged)
     tarball = WORK_DIR / "tarballs" / f"{group}.tar.gz"
@@ -657,6 +655,9 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     drc = load_json(out / "drc.json")
     reports = (("lvs", lvs), ("open_control", control), ("drc", drc))
     for key, report in reports:
+        commit = ((report or {}).get("provenance") or {}).get("klt_git_commit")
+        if commit and commit != staged["pins"]["klt_last_verified_commit"]:
+            raise DriverError(f"{key} report used klt {commit}, which differs from the staged pin")
         needed = key != "open_control" or staged["input"].get("break")
         if needed and report is None and job[key]["exit_code"] not in (TIMEOUT_RC, SKIPPED_RC):
             return {"status": "error", **{k: job.get(k) for k, _ in reports}}

@@ -32,12 +32,9 @@
 #
 # The PDK is the one the precheck bootstraps (open_pdks at the pinned commit,
 # delivered by Ciel in the pinned precheck tree's flake). klt is installed
-# here at the version signoff/klt-pin.txt names: the heavy image's own klt
-# is not the repository's pin (0.9.0 on the 2026-11-11 image), and a report
-# is evidence only under the pin. WS_KLT_HOME names a venv that already holds
-# it and is used as is (the tests' stub); the job on the fleet sets nothing
-# and installs. The standalone klayout the native deck needs is the one that
-# flake's dev shell provides, so the DRC runs in it.
+# from the archived layout/toolchain.json. WS_KLT_HOME can supply an existing
+# venv. In both cases the job checks the installed commit before LVS.
+# The native deck runs with the standalone klayout from the flake's dev shell.
 # The job's exit code is the LVS verdict, and whether the control failed and
 # the DRC is clean is read from diecheck.json.
 set -euo pipefail
@@ -123,14 +120,21 @@ if [ -n "${WS_KLT_HOME:-}" ] && [ -x "$WS_KLT_HOME/bin/klt" ]; then
 	klt_home="$(cd "$WS_KLT_HOME" && pwd)"
 	ws_phase "use the pinned klt already at $klt_home"
 else
-	ws_phase "install the pinned klt ($(cat signoff/klt-pin.txt))"
+	klt_install="$(ws_pin klt_install)"
+	ws_phase "install the pinned klt ($klt_install)"
 	klt_home="${TMPDIR:-/var/tmp}/klt-pin"
 	python3 -m venv "$klt_home"
-	"$klt_home/bin/pip" install -q "$(cat signoff/klt-pin.txt)" >>"$WS_OUT/console.log" 2>&1
+	"$klt_home/bin/pip" install -q "$klt_install" >>"$WS_OUT/console.log" 2>&1
 fi
 klt_bin="$klt_home/bin/klt"
 klt_py="$klt_home/bin/python"
-ws_phase "klt $($klt_bin --version | head -n 1) on $klt_py"
+expected_commit="$(ws_pin klt_last_verified_commit)"
+installed_commit="$("$klt_bin" version --format json | python3 -c 'import json, sys; print(json.load(sys.stdin)["git_commit"])')"
+ws_phase "installed klt git commit $installed_commit"
+if [ "$installed_commit" != "$expected_commit" ]; then
+	ws_log "FATAL: installed klt $installed_commit differs from layout pin $expected_commit"
+	exit 1
+fi
 
 # The generator is the layout package; klt lvs records input paths relative
 # to a repository root (set above), so it runs from OUTDIR with the source

@@ -100,6 +100,7 @@ KLT = """#!/usr/bin/env bash
 set -euo pipefail
 case "${1:-}" in
 	--version) echo "klt 0.9.2" ;;
+	version) printf '{"git_commit":"%s"}\\n' "$STUB_KLT_COMMIT" ;;
 	lvs)
 		shift
 		if [ "${1:-}" = "--check" ]; then
@@ -334,6 +335,10 @@ class DiecheckSubmitTests(unittest.TestCase):
             )
 
             def fake_tarball(commit, vendors, extra, dest, paths=("layout",)):
+                self.assertIn("layout", paths)
+                self.assertEqual(set(extra), {
+                    "layout/diecheck/in/five-macro.gds", "layout/diecheck/in/five-macro.def",
+                })
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(b"tarball\n")
                 return "a" * 64
@@ -590,12 +595,21 @@ class DiecheckVerdictTests(unittest.TestCase):
 
     def fields(self, result, **rc):
         self.write("diecheck.json", self.verdicts(**rc))
-        staged = {"input": {
+        staged = {"pins": PINS, "input": {
             "gds": {"sha256": SUMMARY.digest(self.gds)},
             "def": {"sha256": SUMMARY.digest(self.routed)},
             "break": "ctrl.clk", "budget": {"lvs": 900, "drc": 3600},
         }}
         return spot._diecheck_fields(self.out, staged, result, self.root, mock.Mock())
+
+    def test_record_checks_report_provenance_even_when_lvs_timed_out(self):
+        timeout = dict(rc_lvs=124, rc_open=-2, rc_check=-2, rc_check_open=-2)
+        provenance = {"klt_git_commit": PINS["klt_last_verified_commit"]}
+        self.write("drc.json", {**self.DRC, "provenance": provenance})
+        self.assertEqual(self.fields({"ok": False}, **timeout)["status"], "fail")
+        self.write("drc.json", {**self.DRC, "provenance": {"klt_git_commit": "0" * 40}})
+        with self.assertRaisesRegex(spot.DriverError, "drc report used klt"):
+            self.fields({"ok": False}, **timeout)
 
     def test_a_timed_out_compare_is_a_fail_record_that_keeps_the_drc_verdict(self):
         self.write("drc.json", self.DRC)
@@ -730,6 +744,7 @@ class JobScriptTests(unittest.TestCase):
             "STUB_LOG": str(self.log),
             "STUB_GDS": str(self.stub_gds),
             "STUB_PDK_COMMIT": PDK_COMMIT,
+            "STUB_KLT_COMMIT": PINS["klt_last_verified_commit"],
         }
 
     def run_job(self, script, *args, **env):
@@ -986,6 +1001,10 @@ class JobScriptTests(unittest.TestCase):
             self.assertTrue((out / name).is_file(), name)
         timed_out = phases.index("klt lvs: timeout after 2s")
         self.assertLess(
+            phases.index(f"installed klt git commit {PINS['klt_last_verified_commit']}"),
+            phases.index("klt lvs (budget 2s)"),
+        )
+        self.assertLess(
             timed_out, phases.index("open control not run: the compare produced no report (exit 124)")
         )
         self.assertLess(timed_out, next(i for i, p in enumerate(phases) if p.startswith("klt drc:")))
@@ -1005,6 +1024,17 @@ class JobScriptTests(unittest.TestCase):
             "drc.json", "pins.json", "chip_top.spice", "chip_top.open.spice",
         ):
             self.assertTrue((out / name).is_file(), name)
+
+    def test_diecheck_refuses_a_different_installed_commit_before_lvs(self):
+        routed = self.diecheck_stubs()
+        result = self.run_job(
+            "diecheck.sh", "stub.gds", "diecheck/out", str(routed),
+            WS_KLT_HOME=str(self.root / "klt-home"), STUB_KLT_COMMIT="0" * 40,
+        )
+        self.assertNotEqual(result.returncode, 0, result.stderr)
+        self.assertIn("0" * 40, result.stderr)
+        self.assertIn(PINS["klt_last_verified_commit"], result.stderr)
+        self.assertFalse((self.root / "diecheck/out/lvs.json").exists())
 
     def test_a_budget_the_job_cannot_read_is_a_usage_error(self):
         self.diecheck_stubs()
