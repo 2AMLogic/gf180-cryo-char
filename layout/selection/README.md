@@ -378,6 +378,11 @@ stream, placed as their LEF pin rectangles (`mim-abstract.json`, read from the
 stream's `floor/mim.lef`). It changes nothing in `spec/`, in the interface or
 in the banks.
 
+The proof is `route_verify.py`, the sibling `route.py` loads once the stream is
+written (so `--build-only` never needs it): the extractions, the probe and its
+fault controls, the sense-bus clearance, both DRC decks and the off-branch
+loading, reading the builder's geometry rather than a copy of it.
+
 ### Floorplan
 
 | Element | Placement (µm) |
