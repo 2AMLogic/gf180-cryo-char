@@ -109,6 +109,7 @@ class KelvinEvidenceTest(unittest.TestCase):
         )
         self.assertCountEqual([code for code, _ in macros], CODES)
         parent = json.loads((MIM / "verification.json").read_text())
+        routing_abstract = json.loads((MIM.parent / "selection/mim-abstract.json").read_text())["macros"]
         for code, macro in macros:
             with self.subTest(code=code):
                 size = re.findall(r"(?m)^  SIZE ([.\d]+) BY ([.\d]+) ;$", macro)
@@ -135,3 +136,13 @@ class KelvinEvidenceTest(unittest.TestCase):
                         yb if name.startswith("F") else yt,
                         2 if name.startswith("F") else height - 2,
                     )
+
+                    # Compare the actual landing rectangles used by the 260 µm routing
+                    # abstract with the delivered LEF, including the fixed south edge.
+                    old_pin = routing_abstract[f"mim_{code}_kelvin"]["pins"][name]
+                    self.assertEqual(old_pin["layer"], LAYERS[name])
+                    dx = 340_000 if code in {"454", "455"} and name.endswith("1") else 0
+                    dy = 255_000 if code in {"454", "455"} and name.startswith("S") else 0
+                    rect_nm = [round(v * 1000) for v in (xl, yb, xr, yt)]
+                    xl_nm, yb_nm, xr_nm, yt_nm = rect_nm
+                    self.assertEqual(old_pin["rect_nm"], [xl_nm + dx, yb_nm + dy, xr_nm + dx, yt_nm + dy])

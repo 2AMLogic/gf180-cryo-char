@@ -8,32 +8,26 @@ f6eeac7 / ``gf180mcu_fd_pv@e766ad19``, while 792ef67 also executes local COMP
 void check ``DCF.1a``) evaluates DCF.1b, PL.8, M1.4, M2.4, M3.4, M4.4, M5.4
 and MT.3 as one ratio, ``layer area / extent.sized(0).area``, over the extent
 of the layout it is run on. On the submitted die that extent is the full 3,932 x 5,122 um slot (decision
-0001 T1), not any one macro. This script combines two committed records:
+0001 T1), not any one macro. Inputs include the following records:
 
 * the template die's measured ratios, read from the precheck record named by
   ``layout/die.json`` (the same density deck run on the prechecked stream), and
-* the placed Kelvin macro outlines in ``power-grid.json``.
+* the placed Kelvin macro outlines in ``power-grid.json``, and
+* the union area of Metal2 drawing and dummy shapes, keyed by GDS SHA-256
+  in ``metal2-areas.json`` for the two AC manifests.
 
-Worst case: every macro contributes no density of its own and each displaced
-template region was fully covered, so the die ratio falls by exactly the macro
-footprint's share of the die. Because the delivered codes 454 and 455 contain
-0% COMP, Poly2, Metal1 and Metal2 and zero datatype-4 fill (DM.8 excludes dummy
-metal inside the plate arrays on M1.4/M2.4, while the pinned fill_partitions.py
-conservatively extends the 6 um FuseTop halo to FEOL fill on DCF.1b/PL.8 and
-declines to fill the outer annulus), the zero-contribution half is exact for
-the delivered streams on those four rules; macro metal only adds margin on
-M3.4, M4.4, M5.4 and MT.3. For comparison, the script also reports the proportional model
-(displacing template area at the die's own average ratio, ``r_0 * (1 - share)``)
-and the resulting aggregate die-level density budget on the binding rule (M2.4)
-for the remaining 489 selection codes. The integrated die's own precheck remains
-the final gate. Pitches other than the built one are scaled from the built
-outlines, because the 20 windows are five across and four down.
+The zero-contribution budget charges the full macro footprint to every layer.
+For M2.4 the stream-based bound credits actual Metal2 at both pitches and
+assumes fully covered template area is displaced. Both estimates assume
+coverage outside the outlines stays fixed. The populated die's precheck is
+the final gate.
 
     python3 -I layout/mim/die_density.py          # print the record
     python3 -I layout/mim/die_density.py --record # write die-density.json
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -44,7 +38,8 @@ WINDOW_UM = 175
 ACROSS, DOWN = 5, 4
 PERIMETER_CODES = ("454", "455")
 BUILT_PITCH_UM = 175
-PITCHES_UM = (175, 260)
+AC_RECORDS = {175: "20261201-210847-9a732e2-ac", 260: "20261127-043435-f6bf3eb-ac"}
+METAL2_AREAS = HERE / "metal2-areas.json"
 
 # (rule, label in klayout-density.log, minimum percent). The deck fails a rule
 # when its ratio is below the minimum; MT.3 shares the Metal5 layer on the
@@ -149,6 +144,32 @@ def density_budget(ratios, die_um2, built_footprint):
     }
 
 
+def stream_digests(pitch):
+    manifest = HERE / "records" / AC_RECORDS[pitch] / "manifest.json"
+    return {str(row["select_code"]): row["gds_sha256"]
+            for row in json.loads(manifest.read_text())["structures"].values()}
+
+
+def measure_metal2(directory, pitch):
+    """Union Metal2 drawing and dummy polygons across each verified hierarchy."""
+    import klayout.db as db
+
+    areas = {}
+    for code, digest in stream_digests(pitch).items():
+        stream = directory / f"mim_{code}.gds"
+        if hashlib.sha256(stream.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"{stream} differs from the {pitch} µm manifest")
+        layout = db.Layout()
+        layout.read(str(stream))
+        metal = db.Region()
+        for datatype in (0, 4):
+            layer = layout.find_layer(36, datatype)
+            if layer is not None:
+                metal += db.Region(layout.top_cell().begin_shapes_rec(layer))
+        areas[digest] = round(metal.merged().area() * layout.dbu**2, 6)
+    return areas
+
+
 def build():
     record, ratios = template_ratios()
     grid = json.loads((HERE / "power-grid.json").read_text())
@@ -165,15 +186,24 @@ def build():
         "die_area_um2": die_um2,
         "core_area_um2": core_um2,
         "built_pitch_um": BUILT_PITCH_UM,
-        "assumption": "macros add no density and displace fully covered template area",
+        "assumption": "rules and budget assume zero macro coverage. measured_metal2 credits GDS metal "
+                      "with fully covered template area displaced and the rest of the die held fixed",
         "die_density_budget": density_budget(ratios, die_um2, built_footprint),
         "pitches": {},
     }
-    for pitch in PITCHES_UM:
+    metal2_areas = json.loads(METAL2_AREAS.read_text())
+    for pitch in AC_RECORDS:
         footprint = footprint_um2(built, pitch)
         perimeter = footprint_um2({c: built[c] for c in PERIMETER_CODES}, pitch)
         share, rows = evaluate(ratios, die_um2, footprint)
+        areas = {code: metal2_areas[digest] for code, digest in stream_digests(pitch).items()}
+        lower_bound = ratios["Metal2"] - 100 * (footprint - sum(areas.values())) / die_um2
         report["pitches"][str(pitch)] = {
+            "measured_metal2": {
+                "manifest": AC_RECORDS[pitch],
+                "area_um2_by_code": areas,
+                "die_lower_bound_percent": round(lower_bound, 4),
+            },
             "macro_footprint_um2": round(footprint, 1),
             "perimeter_macros_footprint_um2": round(perimeter, 1),
             "perimeter_macros_percent_of_core": round(100 * perimeter / core_um2, 4),
@@ -187,7 +217,15 @@ def build():
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--record", action="store_true")
+    parser.add_argument("--archive-260", type=Path, metavar="DIR",
+                        help="remeasure Metal2 in both builds using the archived 260 µm GDS directory")
     args = parser.parse_args()
+    if args.archive_260:
+        areas = measure_metal2(HERE, 175) | measure_metal2(args.archive_260, 260)
+        if args.record:
+            METAL2_AREAS.write_text(json.dumps(areas, indent=2, sort_keys=True) + "\n")
+        elif areas != json.loads(METAL2_AREAS.read_text()):
+            raise ValueError("Metal2 areas differ from the two sets of GDS streams")
     text = json.dumps(build(), indent=2) + "\n"
     target = HERE / "die-density.json"
     if args.record:

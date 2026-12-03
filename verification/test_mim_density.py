@@ -39,6 +39,19 @@ class DieDensityTests(unittest.TestCase):
             self.assertAlmostEqual(w + 4 * 85, size[0], places=3)
             self.assertAlmostEqual(h + 3 * 85, size[1], places=3)
 
+    def test_built_metal2_bounds_credit_fill_in_both_layouts(self):
+        record = D["build"]()
+        areas = json.loads(D["METAL2_AREAS"].read_text())
+        for digest, area in D["measure_metal2"](MIM, 175).items():
+            self.assertEqual(area, areas[digest])
+        with self.assertRaisesRegex(ValueError, "differs from the 260 µm manifest"):
+            D["measure_metal2"](MIM, 260)
+        for pitch, total, bound in (("175", 44506, 34.0506), ("260", 1061979, 33.2200)):
+            with self.subTest(pitch=pitch):
+                measured = record["pitches"][pitch]["measured_metal2"]
+                self.assertEqual(sum(measured["area_um2_by_code"].values()), total)
+                self.assertAlmostEqual(measured["die_lower_bound_percent"], bound, places=4)
+
     def test_negative_control_a_footprint_that_is_too_large_fails(self):
         _, ratios = D["template_ratios"]()
         share, rows = D["evaluate"](ratios, 100.0, 40.0)

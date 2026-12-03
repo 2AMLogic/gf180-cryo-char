@@ -5,7 +5,7 @@
   "die_area_um2": 20139704,
   "core_area_um2": 12901980.672,
   "built_pitch_um": 175,
-  "assumption": "macros add no density and displace fully covered template area",
+  "assumption": "rules and budget assume zero macro coverage. measured_metal2 credits GDS metal with fully covered template area displaced and the rest of the die held fixed",
   "die_density_budget": {
     "binding_rule": "M2.4",
     "layer": "Metal2",
@@ -21,6 +21,16 @@
   },
   "pitches": {
     "175": {
+      "measured_metal2": {
+        "manifest": "20261201-210847-9a732e2-ac",
+        "area_um2_by_code": {
+          "452": 22253.0,
+          "453": 22253.0,
+          "454": 0.0,
+          "455": 0.0
+        },
+        "die_lower_bound_percent": 34.0506
+      },
       "macro_footprint_um2": 1545080.4,
       "perimeter_macros_footprint_um2": 1470512.4,
       "perimeter_macros_percent_of_core": 11.3976,
@@ -110,6 +120,16 @@
       "all_pass": true
     },
     "260": {
+      "measured_metal2": {
+        "manifest": "20261127-043435-f6bf3eb-ac",
+        "area_um2_by_code": {
+          "452": 22253.0,
+          "453": 22253.0,
+          "454": 513240.0,
+          "455": 504233.0
+        },
+        "die_lower_bound_percent": 33.22
+      },
       "macro_footprint_um2": 2729827.4,
       "perimeter_macros_footprint_um2": 2655259.4,
       "perimeter_macros_percent_of_core": 20.5802,

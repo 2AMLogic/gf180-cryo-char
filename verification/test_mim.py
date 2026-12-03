@@ -43,6 +43,8 @@ class MimSpecimensTest(unittest.TestCase):
     def test_extracted_ac_grid(self):
         with (MIM / "measurements.csv").open() as stream:
             rows = list(csv.DictReader(stream))
+        for row in rows:
+            self.assertEqual(row["same_stack_replicate_of"], "452" if row["code"] == "453" else "")
         cases = list(itertools.product(
             SPECIMENS, ("mimcap_ff", "mimcap_typical", "mimcap_ss"),
             ("-40", "25", "125"), ("0", "1.65", "3.3"),
