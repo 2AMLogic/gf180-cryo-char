@@ -16,6 +16,9 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 CODES = (452, 453, 454, 455)
+# Only perimeter specimens 454/455 carry the spec/structure-map.md standalone
+# density carve-out; area specimens 452/453 must pass local fill.
+UNFILLED_CODES = frozenset({454, 455})
 FILL_URL = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
 # Exit status of fill_partitions.py when its fill cannot meet a density rule.
 FILL_BELOW_TARGET = 5
@@ -100,6 +103,40 @@ def assemble(code, units, output, window_pitch=WINDOW_PITCH_UM):
     layout.write(str(output), options())
 
 
+def apply_fill(code, raw, fill, output_dir, tmp):
+    name = f"mim_{code}"
+    filled = tmp / f"{name}.filled.gds"
+    done = subprocess.run(
+        [
+            sys.executable,
+            fill,
+            "--input",
+            raw,
+            "--output",
+            filled,
+            "--top",
+            name,
+            "--report",
+            tmp / f"{name}.fill.json",
+        ]
+    )
+    if done.returncode == FILL_BELOW_TARGET and int(code) in UNFILLED_CODES:
+        # The generator writes nothing when a perimeter macro alone cannot
+        # reach the die-level density thresholds. Only codes 454/455 carry that
+        # carve-out (spec/structure-map.md); area codes 452/453 must pass fill.
+        print(f"{name}: standalone density target unmet; stream left unfilled")
+        raw.replace(output_dir / f"{name}.gds")
+        return
+    done.check_returncode()
+    layout = db.Layout()
+    layout.read(str(filled))
+    fill_cell = layout.cell("density_fill")
+    if fill_cell is None:
+        raise ValueError(f"{name}: fill generator exited 0 without writing density_fill")
+    fill_cell.name = f"{name}__density_fill"
+    layout.write(str(output_dir / f"{name}.gds"), options())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -133,35 +170,8 @@ def main():
         for code in CODES:
             name = f"mim_{code}"
             raw = tmp / f"{name}.gds"
-            filled = tmp / f"{name}.filled.gds"
             assemble(code, units, raw, args.window_pitch)
-            done = subprocess.run(
-                [
-                    sys.executable,
-                    fill,
-                    "--input",
-                    raw,
-                    "--output",
-                    filled,
-                    "--top",
-                    name,
-                    "--report",
-                    tmp / f"{name}.fill.json",
-                ]
-            )
-            if done.returncode == FILL_BELOW_TARGET:
-                # The generator writes nothing when the macro alone cannot reach
-                # the die-level density thresholds. Those rules are checked on
-                # the integrated die (layout/mim/die_density.py), so deliver
-                # the placed and routed stream without a density_fill cell.
-                print(f"{name}: standalone density target unmet; stream left unfilled")
-                raw.replace(args.output / f"{name}.gds")
-                continue
-            done.check_returncode()
-            layout = db.Layout()
-            layout.read(str(filled))
-            layout.cell("density_fill").name = f"{name}__density_fill"
-            layout.write(str(args.output / f"{name}.gds"), options())
+            apply_fill(code, raw, fill, args.output, tmp)
 
 
 if __name__ == "__main__":

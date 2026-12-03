@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 import klayout.db as db
-from build import CODES, HERE, dimensions, options
+from build import CODES, HERE, UNFILLED_CODES, dimensions, options
 
 sys.path.insert(0, str(HERE.parent))
 from toolchain_pin import check_macro as check_toolchain
@@ -67,6 +67,22 @@ def lvs_request(gds, name, ref):
     }
 
 
+def native_drc_policy(code, layout):
+    """Return whether the standalone die-level density carve-out applies.
+
+    Per spec/structure-map.md, only perimeter specimens 454/455 may ship
+    unfilled and report the eight die-level density rules standalone. Any other
+    specimen missing a density_fill cell is rejected before running DRC.
+    """
+    has_fill = "density_fill" in {c.name.split("__")[-1] for c in layout.each_cell()}
+    if not has_fill and int(code) not in UNFILLED_CODES:
+        raise ValueError(
+            f"Standalone density carve-out is restricted to codes {sorted(UNFILLED_CODES)}; "
+            f"mim_{code} is missing a density_fill cell"
+        )
+    return (int(code) in UNFILLED_CODES) and (not has_fill)
+
+
 def verify(code, native_args, categories, tmp):
     name = f"mim_{code}"
     gds = HERE / (name + ".gds")
@@ -117,10 +133,10 @@ def verify(code, native_args, categories, tmp):
         raise ValueError(f"Row open escaped the comparison on {name}")
 
     # The deck declares a die-level density category only when it fires, so an
-    # unfilled stream's expected inventory is the 763 plus exactly those eight.
-    unfilled = "density_fill" not in {c.name.split("__")[-1] for c in layout.each_cell()}
+    # unfilled perimeter stream's expected inventory is the 763 plus those eight.
+    allow_die_level = native_drc_policy(code, layout)
     expected = set(categories.read_text().splitlines())
-    if unfilled:
+    if allow_die_level:
         expected |= DIE_LEVEL_RULES
     expect_file = tmp / f"{name}.categories.txt"
     expect_file.write_text("\n".join(sorted(expected)) + "\n")
@@ -134,12 +150,12 @@ def verify(code, native_args, categories, tmp):
             "--expect-rule-categories-file",
             expect_file,
         ],
-        expected=3 if unfilled else 0,
+        expected=3 if allow_die_level else 0,
     )
     reported = set(native["rule_counts"])
     if (
         native["violation_count"] != sum(native["rule_counts"].values())
-        or reported != (DIE_LEVEL_RULES if unfilled else set())
+        or reported != (DIE_LEVEL_RULES if allow_die_level else set())
         or not native["coverage"]["known"]
         or set(native["coverage"]["checked"]) != expected
     ):
@@ -162,7 +178,9 @@ def verify(code, native_args, categories, tmp):
         "curated_categories": len(curated["coverage"]["checked"]),
         "curated_violations": curated["violation_count"],
         "drc_categories": len(native["coverage"]["checked"]),
-        "drc_violations": sum(n for r, n in native["rule_counts"].items() if r not in DIE_LEVEL_RULES),
+        "drc_violations": sum(
+            n for r, n in native["rule_counts"].items() if not (allow_die_level and r in DIE_LEVEL_RULES)
+        ),
         "die_level_density_reported": sorted(reported),
         "drc_deck": native["provenance"]["deck"]["content_hash"],
         "drc_deck_tree": native["provenance"]["deck"]["tree"]["content_hash"],
