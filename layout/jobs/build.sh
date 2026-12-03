@@ -45,11 +45,11 @@ target="$(ws_pin wafer_space.template.target)"
 make_vars=(SLOT="$slot" SCL="$scl" PAD="$pad" SRAM="$sram")
 
 if [ "${pad_plan:-}" = "north-analog" ]; then
-    patch_file="$here/../padframe/north-analog.patch"
-    (cd "$template" && patch -p1 < "$patch_file")
-    CRYO_PAD_PLAN_SHA256="$(sha256sum "$patch_file" | cut -d' ' -f1)"
-    export CRYO_PAD_PLAN_SHA256
-    ws_phase "installed north analog pad plan $CRYO_PAD_PLAN_SHA256"
+	patch_file="$here/../padframe/north-analog.patch"
+	(cd "$template" && patch -p1 < "$patch_file")
+	CRYO_PAD_PLAN_SHA256="$(sha256sum "$patch_file" | cut -d' ' -f1)"
+	export CRYO_PAD_PLAN_SHA256
+	ws_phase "installed north analog pad plan $CRYO_PAD_PLAN_SHA256"
 fi
 
 ws_bootstrap "$template" "${make_vars[@]}"

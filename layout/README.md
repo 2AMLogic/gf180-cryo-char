@@ -435,4 +435,10 @@ Collect and record this candidate using its own group. Compare the resulting str
 uv run --script layout/padframe/check.py /path/to/template/chip_top.gds /path/to/candidate/chip_top.gds
 ```
 
-The first complete nine-analog-pad diagnostic shell has build evidence and a [physical comparison](padframe/records/20261129-fea37fc-north-analog/README.md) for all 74 openings. The extra comparison with the power-routing candidate covers every I/O and filler instance. [Pad-to-core power routes](https://github.com/2AMLogic/gf180-cryo-char/pull/48)
+The first complete nine-analog-pad diagnostic shell (`chip_top.gds`, 175,351,346 bytes, SHA-256 `eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`) has committed evidence across all three stages:
+
+- **Build**: [`layout/build/records/20261129-013754-fea37fc-north-analog/`](build/records/20261129-013754-fea37fc-north-analog/record.md) (`record.json` SHA-256 `a23652c6a67ac1166b51a221b35083eefa3256395ae1cd494ad8ff52d16c5687`, status `pass`).
+- **Physical comparison (template vs. configured nine-analog-pad frame)**: [`layout/padframe/records/20261129-fea37fc-north-analog/README.md`](padframe/records/20261129-fea37fc-north-analog/README.md) — verifies all 74 bond openings (`comparison.json`), a 1 nm single-pad displacement fault control (`displaced.json`), and a complete template-to-frame hierarchy check of all 1,140 I/O and filler placements and all 11 cell masters (`io-masters.json`, reference `6a97d4cbd25f4feccf44ed9ac0887d6254208b83050c3e8934672e35d3e8a8a8` vs. configured `eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`).
+- **Official wafer.space precheck**: [`layout/precheck/records/20261130-212834-e210793-north-analog/`](precheck/records/20261130-212834-e210793-north-analog/record.md) (`record.json` SHA-256 `d83e5dbad6abdc23ae22bd5b8d1ff935b527ffa993875a259c4ec9034a2ad01a`, input `north-analog.gds` SHA-256 `eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`, status `pass`, zero KLayout DRC, Magic DRC, antenna, density, and zero-area polygon errors).
+
+`layout/die.json` remains pointed at the prechecked template while the nine-pad interface awaits formal ratification and populated-die integration.
