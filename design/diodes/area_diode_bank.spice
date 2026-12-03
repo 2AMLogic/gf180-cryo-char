@@ -1,0 +1,38 @@
+* Area diode 445 (B3): diode_nd2ps_06v0, 5 parallel 40 × 40 junctions; source terminals 1=C1 2=A1.
+.subckt area_diode_445 VSS C445
+D1 VSS C445 diode_nd2ps_06v0 A=1600P P=160U
+D2 VSS C445 diode_nd2ps_06v0 A=1600P P=160U
+D3 VSS C445 diode_nd2ps_06v0 A=1600P P=160U
+D4 VSS C445 diode_nd2ps_06v0 A=1600P P=160U
+D5 VSS C445 diode_nd2ps_06v0 A=1600P P=160U
+.ends area_diode_445
+* Area diode 446 (B13): diode_pd2nw_06v0, 5 parallel 40 × 40 junctions; source terminals 1=C1 2=A1.
+.subckt area_diode_446 A446 C446 VSS
+D1 A446 C446 diode_pd2nw_06v0 A=1600P P=160U
+D2 A446 C446 diode_pd2nw_06v0 A=1600P P=160U
+D3 A446 C446 diode_pd2nw_06v0 A=1600P P=160U
+D4 A446 C446 diode_pd2nw_06v0 A=1600P P=160U
+D5 A446 C446 diode_pd2nw_06v0 A=1600P P=160U
+.ends area_diode_446
+* Area diode 450 (B53): diode_nd2ps_06v0, 5 parallel 40 × 40 junctions; source terminals 1=C1 2=A1.
+.subckt area_diode_450 VSS C450
+D1 VSS C450 diode_nd2ps_06v0 A=1600P P=160U
+D2 VSS C450 diode_nd2ps_06v0 A=1600P P=160U
+D3 VSS C450 diode_nd2ps_06v0 A=1600P P=160U
+D4 VSS C450 diode_nd2ps_06v0 A=1600P P=160U
+D5 VSS C450 diode_nd2ps_06v0 A=1600P P=160U
+.ends area_diode_450
+* Area diode 451 (B63): diode_pd2nw_06v0, 5 parallel 40 × 40 junctions; source terminals 1=C1 2=A1.
+.subckt area_diode_451 A451 C451 VSS
+D1 A451 C451 diode_pd2nw_06v0 A=1600P P=160U
+D2 A451 C451 diode_pd2nw_06v0 A=1600P P=160U
+D3 A451 C451 diode_pd2nw_06v0 A=1600P P=160U
+D4 A451 C451 diode_pd2nw_06v0 A=1600P P=160U
+D5 A451 C451 diode_pd2nw_06v0 A=1600P P=160U
+.ends area_diode_451
+.subckt area_diode_bank VSS C445 A446 C446 C450 A451 C451
+X445 VSS C445 area_diode_445
+X446 A446 C446 VSS area_diode_446
+X450 VSS C450 area_diode_450
+X451 A451 C451 VSS area_diode_451
+.ends area_diode_bank

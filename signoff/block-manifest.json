@@ -2,13 +2,47 @@
   "block": "gf180-cryo-char",
   "kind": "mixed-signal",
   "partition_boundary": {
-    "analog": "Planned devices under test and analog measurement paths from the selected device to the force and sense pads. The selection switches receive control from the digital partition. Issue #1 defines the device map and pad connections.",
-    "digital": "Planned control that selects which structure is connected to the measurement pads. The signals cross into the analog partition at the selection switches. The interface and pin assignments are pending the specification in issue #1."
+    "analog": "Planned devices under test and analog measurement paths from the selected device to the force and sense pads. The selection switches receive control from the digital partition. Decision 0001 and spec/structure-map.md define the device map and pad connections.",
+    "digital": "The digital controller decodes the address and drives bank, member and oscillator enables. It divides eight buffered logic-domain ring inputs to drive RO_OUT. The analog partition supplies those buffered crossings and the switch and pad connections. Decision 0001 and spec/die-plan.md define the selection interface and physical pin assignments."
   },
   "evidence": {
     "10": {
       "file": "signoff/attest/item10.envelope.json",
-      "content_hash": "sha256:bcf01d926989954a61fbebbc7973944d2b0de015e1692624962d9b6eede78f8b"
-    }
+      "content_hash": "sha256:3b2585c895f9c5a71bd4baee2fcd3db4e2fcb8e11e65e382b57740dcf12495c5"
+    },
+    "9.digital": {
+      "file": "signoff/attest/item9-digital.envelope.json",
+      "content_hash": "sha256:e85b5b347ee37bc3715f05822f330e23adb7ba9b9de91e3abb48f25851482999"
+    },
+    "9.analog": {
+      "file": "signoff/attest/item9-analog.envelope.json",
+      "content_hash": "sha256:b82f462cf8fd065e44087584daed2cccf4c14745b97ac99f5b9ff1eae04b2146"
+    },
+    "1.digital": {
+      "file": "signoff/attest/item1-digital.envelope.json",
+      "content_hash": "sha256:869ec5a9ee2478c7d561e3f46ff93461e6996ad2fd37e01a4aeb0c14d3ed884d"
+    },
+    "2.digital": {
+      "file": "signoff/attest/item2-digital.envelope.json",
+      "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc"
+    },
+    "4.digital": {
+      "file": "flow/readout/lvs.report.json",
+      "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc"
+    },
+    "11.digital": [
+      {
+        "file": "flow/readout/erc.report.json",
+        "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc"
+      },
+      {
+        "file": "flow/readout/lvs.report.json",
+        "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc"
+      },
+      {
+        "file": "flow/readout/pnr.report.json",
+        "content_hash": "sha256:edba685c99d6f2383fbadfe49650551380d94787fb3e6564ed735a4ff9952551"
+      }
+    ]
   }
 }

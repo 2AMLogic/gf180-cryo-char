@@ -1,0 +1,1354 @@
+{
+  "schema_version": 3,
+  "engine": "klayout",
+  "layout": {
+    "path": "design/array-banks/array_pthick.gds",
+    "scope": "repo"
+  },
+  "reference": {
+    "path": "design/array-banks/array_pthick.spice",
+    "scope": "repo"
+  },
+  "top": "array_pthick",
+  "reference_top": "ARRAY_PTHICK",
+  "reference_conversion": {
+    "form": "subckt-call",
+    "deck": "gf180mcu",
+    "device_map": null
+  },
+  "parameter_tolerance": null,
+  "options": {
+    "combine_devices": false,
+    "combine_devices_per_circuit": null,
+    "combine_devices_max_attempts": 5,
+    "flatten_layout": true,
+    "flatten_reference": true,
+    "netgen_setup": null,
+    "parameter_tolerance": null,
+    "compare_parameters": {
+      "nfet": [
+        "L",
+        "W"
+      ],
+      "pfet": [
+        "L",
+        "W"
+      ]
+    },
+    "power_connectivity": null,
+    "anchor_top_level_pins": true,
+    "strict_top_level_pin_count": false,
+    "compare_mos_flavour": false,
+    "ignore_mos_bulk": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ],
+    "finfet_bulk": null
+  },
+  "hints_applied": null,
+  "constant_nets_applied": null,
+  "status": "match",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "reference.form is 'subckt-call', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": {
+    "status": "verified",
+    "reason": null,
+    "device_classes": [],
+    "device_count": 0,
+    "findings": [],
+    "finding_count": 0
+  },
+  "device_parameter_coverage": [],
+  "mismatch_count": 3,
+  "error_count": 0,
+  "category_counts": {
+    "topology": 2,
+    "topology.top_level_pins_anchored": 1
+  },
+  "category_error_counts": {},
+  "counts": {
+    "nets": {
+      "layout": 224,
+      "reference": 224,
+      "matched": 224
+    },
+    "devices": {
+      "layout": 56,
+      "reference": 56,
+      "matched": 56
+    },
+    "pins": {
+      "layout": 224,
+      "reference": 224,
+      "matched": 224
+    }
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "bjt",
+    "cap_mim_2f0_m4m5_noshield",
+    "cap_nmos_03v3",
+    "cap_nmos_03v3_dn",
+    "cap_pmos_03v3",
+    "cap_pmos_03v3_dn",
+    "cap_nmos_06v0",
+    "cap_nmos_06v0_dn",
+    "cap_pmos_06v0",
+    "cap_pmos_06v0_dn",
+    "cap_nmos_03v3_b",
+    "cap_pmos_03v3_b",
+    "cap_nmos_06v0_b",
+    "cap_pmos_06v0_b",
+    "resistor",
+    "diode_nd2ps_06v0",
+    "diode_pd2nw_06v0"
+  ],
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "netgen_binary": null,
+    "layout_sha256": "94ae3e282571bade4c99cdaa46c31187de08a49b2d095a7ddd1f7ff68557891b",
+    "reference_sha256": "06c44d4fc5251e40e7ebf6f4931473cb49918aea6ce21e3648d49135c2681079",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.9.2",
+    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "gf180mcu",
+      "content_hash": "sha256:c3f2cce49000857a3a71cb65203aabf0eb27cd0ee6b1c60e29792355c455c4b1",
+      "released": true,
+      "options": {
+        "metal_top": "11K",
+        "mim_cap": "cap_mim_2f0_m4m5_noshield",
+        "poly_res": "1k"
+      },
+      "options_explicit": {
+        "metal_top": true,
+        "mim_cap": false,
+        "poly_res": false
+      },
+      "options_hash": "sha256:89cb6001bb2512394da175a3e1f170dfa7b97d8a9470378e9fc2180f6358e7d2"
+    },
+    "input": {
+      "content_hash": "sha256:94ae3e282571bade4c99cdaa46c31187de08a49b2d095a7ddd1f7ff68557891b",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  },
+  "mismatches": [
+    {
+      "category": "topology",
+      "severity": "warning",
+      "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'nfet'",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "nfet"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "warning",
+      "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'bjt'",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "bjt"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology.top_level_pins_anchored",
+      "severity": "warning",
+      "description": "224 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\"",
+      "side": "both",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "pins": [
+          "C305_B",
+          "C305_D",
+          "C305_G",
+          "C305_S",
+          "C306_B",
+          "C306_D",
+          "C306_G",
+          "C306_S",
+          "C307_B",
+          "C307_D",
+          "C307_G",
+          "C307_S",
+          "C308_B",
+          "C308_D",
+          "C308_G",
+          "C308_S",
+          "C309_B",
+          "C309_D",
+          "C309_G",
+          "C309_S"
+        ],
+        "pin_count": 224,
+        "pins_truncated": true
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "c305_B",
+      "reference": "C305_B",
+      "pin": true
+    },
+    {
+      "layout": "c305_D",
+      "reference": "C305_D",
+      "pin": true
+    },
+    {
+      "layout": "c305_G",
+      "reference": "C305_G",
+      "pin": true
+    },
+    {
+      "layout": "c305_S",
+      "reference": "C305_S",
+      "pin": true
+    },
+    {
+      "layout": "c306_B",
+      "reference": "C306_B",
+      "pin": true
+    },
+    {
+      "layout": "c306_D",
+      "reference": "C306_D",
+      "pin": true
+    },
+    {
+      "layout": "c306_G",
+      "reference": "C306_G",
+      "pin": true
+    },
+    {
+      "layout": "c306_S",
+      "reference": "C306_S",
+      "pin": true
+    },
+    {
+      "layout": "c307_B",
+      "reference": "C307_B",
+      "pin": true
+    },
+    {
+      "layout": "c307_D",
+      "reference": "C307_D",
+      "pin": true
+    },
+    {
+      "layout": "c307_G",
+      "reference": "C307_G",
+      "pin": true
+    },
+    {
+      "layout": "c307_S",
+      "reference": "C307_S",
+      "pin": true
+    },
+    {
+      "layout": "c308_B",
+      "reference": "C308_B",
+      "pin": true
+    },
+    {
+      "layout": "c308_D",
+      "reference": "C308_D",
+      "pin": true
+    },
+    {
+      "layout": "c308_G",
+      "reference": "C308_G",
+      "pin": true
+    },
+    {
+      "layout": "c308_S",
+      "reference": "C308_S",
+      "pin": true
+    },
+    {
+      "layout": "c309_B",
+      "reference": "C309_B",
+      "pin": true
+    },
+    {
+      "layout": "c309_D",
+      "reference": "C309_D",
+      "pin": true
+    },
+    {
+      "layout": "c309_G",
+      "reference": "C309_G",
+      "pin": true
+    },
+    {
+      "layout": "c309_S",
+      "reference": "C309_S",
+      "pin": true
+    },
+    {
+      "layout": "c310_B",
+      "reference": "C310_B",
+      "pin": true
+    },
+    {
+      "layout": "c310_D",
+      "reference": "C310_D",
+      "pin": true
+    },
+    {
+      "layout": "c310_G",
+      "reference": "C310_G",
+      "pin": true
+    },
+    {
+      "layout": "c310_S",
+      "reference": "C310_S",
+      "pin": true
+    },
+    {
+      "layout": "c311_B",
+      "reference": "C311_B",
+      "pin": true
+    },
+    {
+      "layout": "c311_D",
+      "reference": "C311_D",
+      "pin": true
+    },
+    {
+      "layout": "c311_G",
+      "reference": "C311_G",
+      "pin": true
+    },
+    {
+      "layout": "c311_S",
+      "reference": "C311_S",
+      "pin": true
+    },
+    {
+      "layout": "c312_B",
+      "reference": "C312_B",
+      "pin": true
+    },
+    {
+      "layout": "c312_D",
+      "reference": "C312_D",
+      "pin": true
+    },
+    {
+      "layout": "c312_G",
+      "reference": "C312_G",
+      "pin": true
+    },
+    {
+      "layout": "c312_S",
+      "reference": "C312_S",
+      "pin": true
+    },
+    {
+      "layout": "c313_B",
+      "reference": "C313_B",
+      "pin": true
+    },
+    {
+      "layout": "c313_D",
+      "reference": "C313_D",
+      "pin": true
+    },
+    {
+      "layout": "c313_G",
+      "reference": "C313_G",
+      "pin": true
+    },
+    {
+      "layout": "c313_S",
+      "reference": "C313_S",
+      "pin": true
+    },
+    {
+      "layout": "c314_B",
+      "reference": "C314_B",
+      "pin": true
+    },
+    {
+      "layout": "c314_D",
+      "reference": "C314_D",
+      "pin": true
+    },
+    {
+      "layout": "c314_G",
+      "reference": "C314_G",
+      "pin": true
+    },
+    {
+      "layout": "c314_S",
+      "reference": "C314_S",
+      "pin": true
+    },
+    {
+      "layout": "c315_B",
+      "reference": "C315_B",
+      "pin": true
+    },
+    {
+      "layout": "c315_D",
+      "reference": "C315_D",
+      "pin": true
+    },
+    {
+      "layout": "c315_G",
+      "reference": "C315_G",
+      "pin": true
+    },
+    {
+      "layout": "c315_S",
+      "reference": "C315_S",
+      "pin": true
+    },
+    {
+      "layout": "c316_B",
+      "reference": "C316_B",
+      "pin": true
+    },
+    {
+      "layout": "c316_D",
+      "reference": "C316_D",
+      "pin": true
+    },
+    {
+      "layout": "c316_G",
+      "reference": "C316_G",
+      "pin": true
+    },
+    {
+      "layout": "c316_S",
+      "reference": "C316_S",
+      "pin": true
+    },
+    {
+      "layout": "c317_B",
+      "reference": "C317_B",
+      "pin": true
+    },
+    {
+      "layout": "c317_D",
+      "reference": "C317_D",
+      "pin": true
+    },
+    {
+      "layout": "c317_G",
+      "reference": "C317_G",
+      "pin": true
+    },
+    {
+      "layout": "c317_S",
+      "reference": "C317_S",
+      "pin": true
+    },
+    {
+      "layout": "c318_B",
+      "reference": "C318_B",
+      "pin": true
+    },
+    {
+      "layout": "c318_D",
+      "reference": "C318_D",
+      "pin": true
+    },
+    {
+      "layout": "c318_G",
+      "reference": "C318_G",
+      "pin": true
+    },
+    {
+      "layout": "c318_S",
+      "reference": "C318_S",
+      "pin": true
+    },
+    {
+      "layout": "c319_B",
+      "reference": "C319_B",
+      "pin": true
+    },
+    {
+      "layout": "c319_D",
+      "reference": "C319_D",
+      "pin": true
+    },
+    {
+      "layout": "c319_G",
+      "reference": "C319_G",
+      "pin": true
+    },
+    {
+      "layout": "c319_S",
+      "reference": "C319_S",
+      "pin": true
+    },
+    {
+      "layout": "c320_B",
+      "reference": "C320_B",
+      "pin": true
+    },
+    {
+      "layout": "c320_D",
+      "reference": "C320_D",
+      "pin": true
+    },
+    {
+      "layout": "c320_G",
+      "reference": "C320_G",
+      "pin": true
+    },
+    {
+      "layout": "c320_S",
+      "reference": "C320_S",
+      "pin": true
+    },
+    {
+      "layout": "c321_B",
+      "reference": "C321_B",
+      "pin": true
+    },
+    {
+      "layout": "c321_D",
+      "reference": "C321_D",
+      "pin": true
+    },
+    {
+      "layout": "c321_G",
+      "reference": "C321_G",
+      "pin": true
+    },
+    {
+      "layout": "c321_S",
+      "reference": "C321_S",
+      "pin": true
+    },
+    {
+      "layout": "c322_B",
+      "reference": "C322_B",
+      "pin": true
+    },
+    {
+      "layout": "c322_D",
+      "reference": "C322_D",
+      "pin": true
+    },
+    {
+      "layout": "c322_G",
+      "reference": "C322_G",
+      "pin": true
+    },
+    {
+      "layout": "c322_S",
+      "reference": "C322_S",
+      "pin": true
+    },
+    {
+      "layout": "c323_B",
+      "reference": "C323_B",
+      "pin": true
+    },
+    {
+      "layout": "c323_D",
+      "reference": "C323_D",
+      "pin": true
+    },
+    {
+      "layout": "c323_G",
+      "reference": "C323_G",
+      "pin": true
+    },
+    {
+      "layout": "c323_S",
+      "reference": "C323_S",
+      "pin": true
+    },
+    {
+      "layout": "c324_B",
+      "reference": "C324_B",
+      "pin": true
+    },
+    {
+      "layout": "c324_D",
+      "reference": "C324_D",
+      "pin": true
+    },
+    {
+      "layout": "c324_G",
+      "reference": "C324_G",
+      "pin": true
+    },
+    {
+      "layout": "c324_S",
+      "reference": "C324_S",
+      "pin": true
+    },
+    {
+      "layout": "c325_B",
+      "reference": "C325_B",
+      "pin": true
+    },
+    {
+      "layout": "c325_D",
+      "reference": "C325_D",
+      "pin": true
+    },
+    {
+      "layout": "c325_G",
+      "reference": "C325_G",
+      "pin": true
+    },
+    {
+      "layout": "c325_S",
+      "reference": "C325_S",
+      "pin": true
+    },
+    {
+      "layout": "c326_B",
+      "reference": "C326_B",
+      "pin": true
+    },
+    {
+      "layout": "c326_D",
+      "reference": "C326_D",
+      "pin": true
+    },
+    {
+      "layout": "c326_G",
+      "reference": "C326_G",
+      "pin": true
+    },
+    {
+      "layout": "c326_S",
+      "reference": "C326_S",
+      "pin": true
+    },
+    {
+      "layout": "c327_B",
+      "reference": "C327_B",
+      "pin": true
+    },
+    {
+      "layout": "c327_D",
+      "reference": "C327_D",
+      "pin": true
+    },
+    {
+      "layout": "c327_G",
+      "reference": "C327_G",
+      "pin": true
+    },
+    {
+      "layout": "c327_S",
+      "reference": "C327_S",
+      "pin": true
+    },
+    {
+      "layout": "c328_B",
+      "reference": "C328_B",
+      "pin": true
+    },
+    {
+      "layout": "c328_D",
+      "reference": "C328_D",
+      "pin": true
+    },
+    {
+      "layout": "c328_G",
+      "reference": "C328_G",
+      "pin": true
+    },
+    {
+      "layout": "c328_S",
+      "reference": "C328_S",
+      "pin": true
+    },
+    {
+      "layout": "c329_B",
+      "reference": "C329_B",
+      "pin": true
+    },
+    {
+      "layout": "c329_D",
+      "reference": "C329_D",
+      "pin": true
+    },
+    {
+      "layout": "c329_G",
+      "reference": "C329_G",
+      "pin": true
+    },
+    {
+      "layout": "c329_S",
+      "reference": "C329_S",
+      "pin": true
+    },
+    {
+      "layout": "c330_B",
+      "reference": "C330_B",
+      "pin": true
+    },
+    {
+      "layout": "c330_D",
+      "reference": "C330_D",
+      "pin": true
+    },
+    {
+      "layout": "c330_G",
+      "reference": "C330_G",
+      "pin": true
+    },
+    {
+      "layout": "c330_S",
+      "reference": "C330_S",
+      "pin": true
+    },
+    {
+      "layout": "c331_B",
+      "reference": "C331_B",
+      "pin": true
+    },
+    {
+      "layout": "c331_D",
+      "reference": "C331_D",
+      "pin": true
+    },
+    {
+      "layout": "c331_G",
+      "reference": "C331_G",
+      "pin": true
+    },
+    {
+      "layout": "c331_S",
+      "reference": "C331_S",
+      "pin": true
+    },
+    {
+      "layout": "c332_B",
+      "reference": "C332_B",
+      "pin": true
+    },
+    {
+      "layout": "c332_D",
+      "reference": "C332_D",
+      "pin": true
+    },
+    {
+      "layout": "c332_G",
+      "reference": "C332_G",
+      "pin": true
+    },
+    {
+      "layout": "c332_S",
+      "reference": "C332_S",
+      "pin": true
+    },
+    {
+      "layout": "c333_B",
+      "reference": "C333_B",
+      "pin": true
+    },
+    {
+      "layout": "c333_D",
+      "reference": "C333_D",
+      "pin": true
+    },
+    {
+      "layout": "c333_G",
+      "reference": "C333_G",
+      "pin": true
+    },
+    {
+      "layout": "c333_S",
+      "reference": "C333_S",
+      "pin": true
+    },
+    {
+      "layout": "c334_B",
+      "reference": "C334_B",
+      "pin": true
+    },
+    {
+      "layout": "c334_D",
+      "reference": "C334_D",
+      "pin": true
+    },
+    {
+      "layout": "c334_G",
+      "reference": "C334_G",
+      "pin": true
+    },
+    {
+      "layout": "c334_S",
+      "reference": "C334_S",
+      "pin": true
+    },
+    {
+      "layout": "c335_B",
+      "reference": "C335_B",
+      "pin": true
+    },
+    {
+      "layout": "c335_D",
+      "reference": "C335_D",
+      "pin": true
+    },
+    {
+      "layout": "c335_G",
+      "reference": "C335_G",
+      "pin": true
+    },
+    {
+      "layout": "c335_S",
+      "reference": "C335_S",
+      "pin": true
+    },
+    {
+      "layout": "c336_B",
+      "reference": "C336_B",
+      "pin": true
+    },
+    {
+      "layout": "c336_D",
+      "reference": "C336_D",
+      "pin": true
+    },
+    {
+      "layout": "c336_G",
+      "reference": "C336_G",
+      "pin": true
+    },
+    {
+      "layout": "c336_S",
+      "reference": "C336_S",
+      "pin": true
+    },
+    {
+      "layout": "c337_B",
+      "reference": "C337_B",
+      "pin": true
+    },
+    {
+      "layout": "c337_D",
+      "reference": "C337_D",
+      "pin": true
+    },
+    {
+      "layout": "c337_G",
+      "reference": "C337_G",
+      "pin": true
+    },
+    {
+      "layout": "c337_S",
+      "reference": "C337_S",
+      "pin": true
+    },
+    {
+      "layout": "c338_B",
+      "reference": "C338_B",
+      "pin": true
+    },
+    {
+      "layout": "c338_D",
+      "reference": "C338_D",
+      "pin": true
+    },
+    {
+      "layout": "c338_G",
+      "reference": "C338_G",
+      "pin": true
+    },
+    {
+      "layout": "c338_S",
+      "reference": "C338_S",
+      "pin": true
+    },
+    {
+      "layout": "c339_B",
+      "reference": "C339_B",
+      "pin": true
+    },
+    {
+      "layout": "c339_D",
+      "reference": "C339_D",
+      "pin": true
+    },
+    {
+      "layout": "c339_G",
+      "reference": "C339_G",
+      "pin": true
+    },
+    {
+      "layout": "c339_S",
+      "reference": "C339_S",
+      "pin": true
+    },
+    {
+      "layout": "c340_B",
+      "reference": "C340_B",
+      "pin": true
+    },
+    {
+      "layout": "c340_D",
+      "reference": "C340_D",
+      "pin": true
+    },
+    {
+      "layout": "c340_G",
+      "reference": "C340_G",
+      "pin": true
+    },
+    {
+      "layout": "c340_S",
+      "reference": "C340_S",
+      "pin": true
+    },
+    {
+      "layout": "c341_B",
+      "reference": "C341_B",
+      "pin": true
+    },
+    {
+      "layout": "c341_D",
+      "reference": "C341_D",
+      "pin": true
+    },
+    {
+      "layout": "c341_G",
+      "reference": "C341_G",
+      "pin": true
+    },
+    {
+      "layout": "c341_S",
+      "reference": "C341_S",
+      "pin": true
+    },
+    {
+      "layout": "c342_B",
+      "reference": "C342_B",
+      "pin": true
+    },
+    {
+      "layout": "c342_D",
+      "reference": "C342_D",
+      "pin": true
+    },
+    {
+      "layout": "c342_G",
+      "reference": "C342_G",
+      "pin": true
+    },
+    {
+      "layout": "c342_S",
+      "reference": "C342_S",
+      "pin": true
+    },
+    {
+      "layout": "c343_B",
+      "reference": "C343_B",
+      "pin": true
+    },
+    {
+      "layout": "c343_D",
+      "reference": "C343_D",
+      "pin": true
+    },
+    {
+      "layout": "c343_G",
+      "reference": "C343_G",
+      "pin": true
+    },
+    {
+      "layout": "c343_S",
+      "reference": "C343_S",
+      "pin": true
+    },
+    {
+      "layout": "c344_B",
+      "reference": "C344_B",
+      "pin": true
+    },
+    {
+      "layout": "c344_D",
+      "reference": "C344_D",
+      "pin": true
+    },
+    {
+      "layout": "c344_G",
+      "reference": "C344_G",
+      "pin": true
+    },
+    {
+      "layout": "c344_S",
+      "reference": "C344_S",
+      "pin": true
+    },
+    {
+      "layout": "c345_B",
+      "reference": "C345_B",
+      "pin": true
+    },
+    {
+      "layout": "c345_D",
+      "reference": "C345_D",
+      "pin": true
+    },
+    {
+      "layout": "c345_G",
+      "reference": "C345_G",
+      "pin": true
+    },
+    {
+      "layout": "c345_S",
+      "reference": "C345_S",
+      "pin": true
+    },
+    {
+      "layout": "c346_B",
+      "reference": "C346_B",
+      "pin": true
+    },
+    {
+      "layout": "c346_D",
+      "reference": "C346_D",
+      "pin": true
+    },
+    {
+      "layout": "c346_G",
+      "reference": "C346_G",
+      "pin": true
+    },
+    {
+      "layout": "c346_S",
+      "reference": "C346_S",
+      "pin": true
+    },
+    {
+      "layout": "c347_B",
+      "reference": "C347_B",
+      "pin": true
+    },
+    {
+      "layout": "c347_D",
+      "reference": "C347_D",
+      "pin": true
+    },
+    {
+      "layout": "c347_G",
+      "reference": "C347_G",
+      "pin": true
+    },
+    {
+      "layout": "c347_S",
+      "reference": "C347_S",
+      "pin": true
+    },
+    {
+      "layout": "c348_B",
+      "reference": "C348_B",
+      "pin": true
+    },
+    {
+      "layout": "c348_D",
+      "reference": "C348_D",
+      "pin": true
+    },
+    {
+      "layout": "c348_G",
+      "reference": "C348_G",
+      "pin": true
+    },
+    {
+      "layout": "c348_S",
+      "reference": "C348_S",
+      "pin": true
+    },
+    {
+      "layout": "c349_B",
+      "reference": "C349_B",
+      "pin": true
+    },
+    {
+      "layout": "c349_D",
+      "reference": "C349_D",
+      "pin": true
+    },
+    {
+      "layout": "c349_G",
+      "reference": "C349_G",
+      "pin": true
+    },
+    {
+      "layout": "c349_S",
+      "reference": "C349_S",
+      "pin": true
+    },
+    {
+      "layout": "c350_B",
+      "reference": "C350_B",
+      "pin": true
+    },
+    {
+      "layout": "c350_D",
+      "reference": "C350_D",
+      "pin": true
+    },
+    {
+      "layout": "c350_G",
+      "reference": "C350_G",
+      "pin": true
+    },
+    {
+      "layout": "c350_S",
+      "reference": "C350_S",
+      "pin": true
+    },
+    {
+      "layout": "c351_B",
+      "reference": "C351_B",
+      "pin": true
+    },
+    {
+      "layout": "c351_D",
+      "reference": "C351_D",
+      "pin": true
+    },
+    {
+      "layout": "c351_G",
+      "reference": "C351_G",
+      "pin": true
+    },
+    {
+      "layout": "c351_S",
+      "reference": "C351_S",
+      "pin": true
+    },
+    {
+      "layout": "c352_B",
+      "reference": "C352_B",
+      "pin": true
+    },
+    {
+      "layout": "c352_D",
+      "reference": "C352_D",
+      "pin": true
+    },
+    {
+      "layout": "c352_G",
+      "reference": "C352_G",
+      "pin": true
+    },
+    {
+      "layout": "c352_S",
+      "reference": "C352_S",
+      "pin": true
+    },
+    {
+      "layout": "c353_B",
+      "reference": "C353_B",
+      "pin": true
+    },
+    {
+      "layout": "c353_D",
+      "reference": "C353_D",
+      "pin": true
+    },
+    {
+      "layout": "c353_G",
+      "reference": "C353_G",
+      "pin": true
+    },
+    {
+      "layout": "c353_S",
+      "reference": "C353_S",
+      "pin": true
+    },
+    {
+      "layout": "c354_B",
+      "reference": "C354_B",
+      "pin": true
+    },
+    {
+      "layout": "c354_D",
+      "reference": "C354_D",
+      "pin": true
+    },
+    {
+      "layout": "c354_G",
+      "reference": "C354_G",
+      "pin": true
+    },
+    {
+      "layout": "c354_S",
+      "reference": "C354_S",
+      "pin": true
+    },
+    {
+      "layout": "c355_B",
+      "reference": "C355_B",
+      "pin": true
+    },
+    {
+      "layout": "c355_D",
+      "reference": "C355_D",
+      "pin": true
+    },
+    {
+      "layout": "c355_G",
+      "reference": "C355_G",
+      "pin": true
+    },
+    {
+      "layout": "c355_S",
+      "reference": "C355_S",
+      "pin": true
+    },
+    {
+      "layout": "c356_B",
+      "reference": "C356_B",
+      "pin": true
+    },
+    {
+      "layout": "c356_D",
+      "reference": "C356_D",
+      "pin": true
+    },
+    {
+      "layout": "c356_G",
+      "reference": "C356_G",
+      "pin": true
+    },
+    {
+      "layout": "c356_S",
+      "reference": "C356_S",
+      "pin": true
+    },
+    {
+      "layout": "c357_B",
+      "reference": "C357_B",
+      "pin": true
+    },
+    {
+      "layout": "c357_D",
+      "reference": "C357_D",
+      "pin": true
+    },
+    {
+      "layout": "c357_G",
+      "reference": "C357_G",
+      "pin": true
+    },
+    {
+      "layout": "c357_S",
+      "reference": "C357_S",
+      "pin": true
+    },
+    {
+      "layout": "c358_B",
+      "reference": "C358_B",
+      "pin": true
+    },
+    {
+      "layout": "c358_D",
+      "reference": "C358_D",
+      "pin": true
+    },
+    {
+      "layout": "c358_G",
+      "reference": "C358_G",
+      "pin": true
+    },
+    {
+      "layout": "c358_S",
+      "reference": "C358_S",
+      "pin": true
+    },
+    {
+      "layout": "c359_B",
+      "reference": "C359_B",
+      "pin": true
+    },
+    {
+      "layout": "c359_D",
+      "reference": "C359_D",
+      "pin": true
+    },
+    {
+      "layout": "c359_G",
+      "reference": "C359_G",
+      "pin": true
+    },
+    {
+      "layout": "c359_S",
+      "reference": "C359_S",
+      "pin": true
+    },
+    {
+      "layout": "c360_B",
+      "reference": "C360_B",
+      "pin": true
+    },
+    {
+      "layout": "c360_D",
+      "reference": "C360_D",
+      "pin": true
+    },
+    {
+      "layout": "c360_G",
+      "reference": "C360_G",
+      "pin": true
+    },
+    {
+      "layout": "c360_S",
+      "reference": "C360_S",
+      "pin": true
+    }
+  ]
+}

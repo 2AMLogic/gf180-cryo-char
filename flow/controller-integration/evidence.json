@@ -1,0 +1,105 @@
+{
+  "gds_sha256": "2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
+  "def_sha256": "2e8962c47e0e68ac515075a0ef60a39416f51afb96c7452cd69da889f5537725",
+  "kelvin_lef_sha256": "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0",
+  "openroad_image": null,
+  "openroad_binary": "26Q4-1310-g98c6045c72",
+  "open_pdks": {
+    "route": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "shuttle": "792ef67037d74c8c51811eab3ce23cf793491296"
+  },
+  "libraries": {
+    "route": {
+      "tech.lef": "842b186318d53844561af4ec530b4e30d8ba519bcc58d512a363ef255acc7abd",
+      "cells.lef": "47dadf84c21b20f558d043c36271632f07b1c2c2a595b118e2e1050ebb74349b",
+      "ctrl.lef": "d732df72173f26e7f6d3182520342acc3666e7467dc19a959075341c1fd4f2c5"
+    },
+    "shuttle": {
+      "tech.lef": "842b186318d53844561af4ec530b4e30d8ba519bcc58d512a363ef255acc7abd",
+      "cells.lef": "47dadf84c21b20f558d043c36271632f07b1c2c2a595b118e2e1050ebb74349b",
+      "ctrl.lef": "d732df72173f26e7f6d3182520342acc3666e7467dc19a959075341c1fd4f2c5"
+    }
+  },
+  "named_terminals": 194,
+  "signal_pin_rectangles": 192,
+  "controller_supply_rectangles": 5,
+  "supply_connections": {
+    "without_macro_grid": {
+      "VDD": null,
+      "VSS": null
+    },
+    "connected": {
+      "VDD": "VDD",
+      "VSS": "VSS"
+    }
+  },
+  "inputs_sha256": {
+    "floorplan_tcl": "a7deccbee4c81cbfb785fabd3a6eda7c0d56a5cd1126a5ab2f97ba1bc3732028",
+    "floorplan_v": "c8fcf014ad5c87d929c7363635553e26190b7576512812e8464f4f66ad19d17c"
+  },
+  "core_dbu": [
+    884800,
+    885920,
+    6979840,
+    9353120
+  ],
+  "macro_bboxes_dbu": {
+    "cryo_char_ctrl": [
+      3200000,
+      3800000,
+      3698940,
+      4298940
+    ],
+    "mim_452_kelvin": [
+      1720000,
+      8620000,
+      2293600,
+      8880000
+    ],
+    "mim_453_kelvin": [
+      4950000,
+      8600000,
+      5523600,
+      8860000
+    ],
+    "mim_454_kelvin": [
+      1250000,
+      6200000,
+      3804000,
+      8272400
+    ],
+    "mim_455_kelvin": [
+      4180000,
+      6200000,
+      6741600,
+      8280000
+    ]
+  },
+  "mim_outlines_clear": true,
+  "upper_supply_shapes": {
+    "without_macro_grid": {
+      "VDD": {
+        "Metal4": 11767,
+        "Via4": 186880,
+        "Metal5": 11772
+      },
+      "VSS": {
+        "Metal4": 11784,
+        "Via4": 187136,
+        "Metal5": 11786
+      }
+    },
+    "connected": {
+      "VDD": {
+        "Metal4": 11799,
+        "Via4": 187360,
+        "Metal5": 11804
+      },
+      "VSS": {
+        "Metal4": 11816,
+        "Via4": 187616,
+        "Metal5": 11818
+      }
+    }
+  }
+}

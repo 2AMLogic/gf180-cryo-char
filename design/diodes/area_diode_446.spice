@@ -1,0 +1,8 @@
+* Area diode 446 (B13): diode_pd2nw_06v0, 5 parallel 40 × 40 junctions; source terminals 1=C1 2=A1.
+.subckt area_diode_446 A446 C446 VSS
+D1 A446 C446 diode_pd2nw_06v0 A=1600P P=160U
+D2 A446 C446 diode_pd2nw_06v0 A=1600P P=160U
+D3 A446 C446 diode_pd2nw_06v0 A=1600P P=160U
+D4 A446 C446 diode_pd2nw_06v0 A=1600P P=160U
+D5 A446 C446 diode_pd2nw_06v0 A=1600P P=160U
+.ends area_diode_446

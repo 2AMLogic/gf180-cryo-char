@@ -41,8 +41,10 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+The [digital controller](rtl/README.md) selects the device and divides each of the eight ring outputs by 1,024. The same readout bench runs on RTL and the GF180D gate-level netlist. The
+[analog benches](sim/readout/README.md) reproduce switch and pad measurements
+on the shuttle models. Physical integration, tape-out and silicon measurements
+are pending.
 
 The [T1 signoff report](signoff/block-manifest.signoff.json) grades the analog
 measurement circuits and digital selection logic separately. Run this check
@@ -61,14 +63,17 @@ Run the same harness and evidence checks as CI from the repo root:
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r signoff/klt-pin.txt
+python -m pip install -r signoff/klt-pin.txt -r verification/requirements.txt -r rtl/synth-pin.txt
 npm run check:ci
 ```
 
-Use Python 3.12 and npm. The harness tests generate pass, fail, and incomplete
+Install Python 3.12, npm, Icarus Verilog 12.0 (the `12.0-3` package named in `signoff/iverilog-pin.txt`, including vvp) and ngspice.
+The [analog cold-start instructions](sim/readout/README.md) give the supported
+ngspice version and the offline PDK option. The harness tests generate pass, fail, and incomplete
 records in a temporary directory, then load any committed testbench manifests.
-The remaining checks reproduce the repo-hygiene attestation and the signoff
-report. These checks run without a PDK install.
+The selector tests exercise all addresses and asynchronous disconnect. The
+remaining checks regenerate the controller netlist and reproduce the analog bench, digital bench and repo-hygiene attestations
+and the signoff report. The analog bench fetches the checksum-pinned model files when an offline PDK path is absent.
 
 **Not being built:**
 - **Copied layout.** The upstream repo ships only finished GDS, with no
@@ -86,6 +91,20 @@ report. These checks run without a PDK install.
 A structure that is not DRC/LVS clean by then is left off the die, not
 waived.
 
+## Layout
+
+![Routed analog selection path with 29 switch banks](https://github.com/2AMLogic/gf180-cryo-char/releases/download/layout-latest/overview.png)
+
+The full die is tracked by [artifact hash](layout/die.json). This preview shows
+the largest assembled block in the repository, the [routed analog selection
+path](layout/selection/routing.gds). The layout is a work in progress.
+
+When the GDS changes on `main`, the preview is rendered again. The
+[rolling release](https://github.com/2AMLogic/gf180-cryo-char/releases/tag/layout-latest)
+identifies the pictured commit, the GDS checksum and the curated GF180MCU DRC
+result for that block. See the [selection-path verification record](layout/selection/routing.json)
+and the project’s [DRC and LVS records](layout/README.md) for layout checks.
+
 ## Built agent-native
 
 Every specification, decision record, testbench, and line of documentation in
@@ -97,7 +116,9 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using gf180mcu, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification
+
+These targets take effect on merge of the independently reviewed, operator-approved decision 0001 for issue #1.
 
 | Parameter | Target | Stretch |
 |---|---|---|
@@ -107,7 +128,7 @@ using gf180mcu, not just this repo.
 | Selection | every structure reachable from the pads through on-chip multiplexing; mux leakage below the smallest current measured on that structure | — |
 | GDS delivery | on or before 2026-12-16 | 2026-12-09 |
 
-Issue #1 takes this target spec through review. A separate EE reviewer and a
+Issue #1 takes [decision 0001](spec/0001-characterization-targets.md), its [structure map](spec/structure-map.md), [readout budgets](spec/selection-readout.md) and [pad assignments](spec/die-plan.md) through review. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read centrally pinned
 instructions and record their reviews against the PR's current head; the
 operator then ratifies, and the `2am/ratification` status turns green. The

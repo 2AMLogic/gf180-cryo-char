@@ -1,0 +1,21 @@
+* Isolated-FET bank reference, generated from structure map rows 401-416.
+* vdd: DNWELL pickup of every built NMOS. vss: its P+ guard ring.
+* Both are labelled on Metal2 and verified by extraction, not by this netlist.
+.subckt isofet_bank c401_d c401_g c401_s c401_b c402_d c402_g c402_s c402_b c403_d c403_g c403_s c403_b c404_d c404_g c404_s c404_b c405_d c405_g c405_s c405_b c406_d c406_g c406_s c406_b c407_d c407_g c407_s c407_b c408_d c408_g c408_s c408_b c409_d c409_g c409_s c409_b c410_d c410_g c410_s c410_b c411_d c411_g c411_s c411_b c412_d c412_g c412_s c412_b c413_d c413_g c413_s c413_b c414_d c414_g c414_s c414_b c415_d c415_g c415_s c415_b c416_d c416_g c416_s c416_b
+M401 c401_d c401_g c401_s c401_b nfet_03v3 L=1.13U W=0.42U
+M402 c402_d c402_g c402_s c402_b nfet_03v3 L=1.13U W=1U
+M403 c403_d c403_g c403_s c403_b nfet_03v3 L=0.28U W=0.42U
+M404 c404_d c404_g c404_s c404_b nfet_03v3 L=0.28U W=1U
+M405 c405_d c405_g c405_s c405_b pfet_03v3 L=1.13U W=0.42U
+M406 c406_d c406_g c406_s c406_b pfet_03v3 L=1.13U W=1U
+M407 c407_d c407_g c407_s c407_b pfet_03v3 L=0.28U W=0.42U
+M408 c408_d c408_g c408_s c408_b pfet_03v3 L=0.28U W=1U
+M409 c409_d c409_g c409_s c409_b nfet_06v0 L=1.28U W=0.5U
+M410 c410_d c410_g c410_s c410_b nfet_06v0 L=1.28U W=1U
+M411 c411_d c411_g c411_s c411_b nfet_06v0 L=0.7U W=0.5U
+M412 c412_d c412_g c412_s c412_b nfet_06v0 L=0.7U W=1U
+M413 c413_d c413_g c413_s c413_b pfet_06v0 L=1.13U W=0.5U
+M414 c414_d c414_g c414_s c414_b pfet_06v0 L=1.13U W=1U
+M415 c415_d c415_g c415_s c415_b pfet_06v0 L=0.55U W=0.5U
+M416 c416_d c416_g c416_s c416_b pfet_06v0 L=0.55U W=1U
+.ends

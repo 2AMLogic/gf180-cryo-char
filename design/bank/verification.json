@@ -1,0 +1,356 @@
+{
+  "lvs": {
+    "nets": {
+      "layout": 1213,
+      "reference": 1213,
+      "matched": 1213
+    },
+    "devices": {
+      "layout": 2400,
+      "reference": 2400,
+      "matched": 2400
+    },
+    "pins": {
+      "layout": 21,
+      "reference": 21,
+      "matched": 21
+    }
+  },
+  "severed_receiver_lvs": {
+    "nets": {
+      "layout": 1214,
+      "reference": 1213,
+      "matched": 1211
+    },
+    "devices": {
+      "layout": 2400,
+      "reference": 2400,
+      "matched": 2397
+    },
+    "pins": {
+      "layout": 21,
+      "reference": 21,
+      "matched": 21
+    }
+  },
+  "pex_sha256": "b287113de2459aa1b82d98fc314f706c4643397e115b0bc55d05b5bc577d7b5a",
+  "body_connections": {
+    "nfet_vss": 1208,
+    "pfet_vprog": 16,
+    "pfet_vro": 1176
+  },
+  "native": {
+    "status": "clean",
+    "violations": 0,
+    "checked_categories": 763,
+    "deck": {
+      "name": "gf180mcu.drc",
+      "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+      "released": false,
+      "options": {
+        "variant": "D",
+        "decks": "all",
+        "threads": "1"
+      },
+      "tree": {
+        "file_count": 6,
+        "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+        "release": null
+      }
+    }
+  },
+  "curated": {
+    "status": "violations",
+    "rules": {
+      "nplus.enclosing.comp.1": 588,
+      "pplus.space.ncomp.1": 292
+    }
+  },
+  "bbox_nm": "(-27450,-3000;173870,400860)",
+  "cut_control": {
+    "partial": {
+      "cut": [
+        487
+      ],
+      "status": "built",
+      "cut_reasons": {
+        "487": "freeze cut control, port=3"
+      },
+      "lvs": {
+        "nets": {
+          "layout": 1062,
+          "reference": 1062,
+          "matched": 1062
+        },
+        "devices": {
+          "layout": 2100,
+          "reference": 2100,
+          "matched": 2100
+        },
+        "pins": {
+          "layout": 19,
+          "reference": 19,
+          "matched": 19
+        }
+      },
+      "pins": 19
+    },
+    "full_code": {
+      "cut": [
+        487,
+        999
+      ],
+      "status": "cut",
+      "cut_reasons": {
+        "487": "freeze cut control, port=3",
+        "999": "freeze cut control, port=7"
+      },
+      "lvs": {
+        "nets": {
+          "layout": 911,
+          "reference": 911,
+          "matched": 911
+        },
+        "devices": {
+          "layout": 1800,
+          "reference": 1800,
+          "matched": 1800
+        },
+        "pins": {
+          "layout": 17,
+          "reference": 17,
+          "matched": 17
+        }
+      },
+      "pins": 17
+    }
+  },
+  "landing": {
+    "clearance_nm": 2500,
+    "layers": [
+      [
+        34,
+        4
+      ],
+      [
+        42,
+        4
+      ],
+      [
+        46,
+        4
+      ],
+      [
+        81,
+        4
+      ]
+    ],
+    "pins": 26,
+    "window_um2": 189.77,
+    "removed_um2": {
+      "34/4": 189.77,
+      "42/4": 30.765,
+      "46/4": 30.765,
+      "81/4": 189.77
+    },
+    "untrimmed": {
+      "pins_with_dummy": 26,
+      "pin_coverage_pct": {
+        "34/4": [
+          100.0,
+          100.0
+        ],
+        "42/4": [
+          0.0,
+          100.0
+        ],
+        "46/4": [
+          0.0,
+          100.0
+        ],
+        "81/4": [
+          100.0,
+          100.0
+        ]
+      },
+      "density_percent": {
+        "Metal1": 56.16,
+        "Metal2": 34.6,
+        "Metal3": 38.21,
+        "Metal4": 60.17,
+        "Metal5": 80.51
+      },
+      "dummy_um2": {
+        "34/4": 39224.61,
+        "42/4": 28530.0,
+        "46/4": 47898.0,
+        "81/4": 65459.0
+      },
+      "window_under_dummy_um2": {
+        "34/4": 189.77,
+        "42/4": 30.765,
+        "46/4": 30.765,
+        "81/4": 189.77
+      }
+    },
+    "trimmed": {
+      "pins_with_dummy": 0,
+      "pin_coverage_pct": {
+        "34/4": [
+          0.0,
+          0.0
+        ],
+        "42/4": [
+          0.0,
+          0.0
+        ],
+        "46/4": [
+          0.0,
+          0.0
+        ],
+        "81/4": [
+          0.0,
+          0.0
+        ]
+      },
+      "density_percent": {
+        "Metal1": 55.93,
+        "Metal2": 34.6,
+        "Metal3": 38.17,
+        "Metal4": 60.13,
+        "Metal5": 80.28
+      },
+      "dummy_um2": {
+        "34/4": 39034.84,
+        "42/4": 28499.235,
+        "46/4": 47867.235,
+        "81/4": 65269.23
+      },
+      "window_under_dummy_um2": {
+        "34/4": 0.0,
+        "42/4": 0.0,
+        "46/4": 0.0,
+        "81/4": 0.0
+      }
+    }
+  },
+  "placement": {
+    "origin_um": [
+      1600.0,
+      2200.0
+    ],
+    "outline_um": [
+      1600.0,
+      2200.0,
+      1801.32,
+      2603.86
+    ],
+    "area_mm2": 0.0813,
+    "inside_core": true,
+    "clearance_to_controller_um": 55.58,
+    "analog_band_y_min_um": 3000.0,
+    "clearance_to_analog_band_um": 396.14,
+    "trial_north_edge_specimen_y_min_um": 3100.0,
+    "port_mapping": {
+      "482": 0,
+      "483": 1,
+      "484": 2,
+      "487": 3,
+      "994": 4,
+      "995": 5,
+      "996": 6,
+      "999": 7
+    }
+  },
+  "lef": {
+    "size_um": [
+      201.32,
+      403.86
+    ],
+    "ports_on_metal2": 21
+  },
+  "codes": {
+    "482": {
+      "status": "built",
+      "family": "7t",
+      "addresses": [
+        482,
+        994
+      ],
+      "cut": []
+    },
+    "483": {
+      "status": "built",
+      "family": "9t",
+      "addresses": [
+        483,
+        995
+      ],
+      "cut": []
+    },
+    "484": {
+      "status": "built",
+      "family": "9t",
+      "addresses": [
+        484,
+        996
+      ],
+      "cut": []
+    },
+    "487": {
+      "status": "built",
+      "family": "12t",
+      "addresses": [
+        487,
+        999
+      ],
+      "cut": []
+    },
+    "485": {
+      "status": "dropped",
+      "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+    },
+    "486": {
+      "status": "dropped",
+      "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+    },
+    "488": {
+      "status": "dropped",
+      "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+    },
+    "489": {
+      "status": "dropped",
+      "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+    },
+    "490": {
+      "status": "dropped",
+      "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+    },
+    "491": {
+      "status": "dropped",
+      "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+    },
+    "492": {
+      "status": "dropped",
+      "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+    },
+    "493": {
+      "status": "dropped",
+      "reason": "Dropped \u2014 no GF180D library with this track height and speed/threshold class."
+    }
+  },
+  "inputs_sha256": {
+    "efuse_ls.gds": "391a624740b1cfbd29f85b9ba835f2edb05d585e3347a8e2a93810d6013f1ae3",
+    "ro_12t_read.gds": "9a16c8431f02b2383a43a4560a5ab5576ac168838d1bcf69b0edeb4edaefd779",
+    "ro_7t_read.gds": "d53452e20b0daabf18b0880f857251ebcb56144f45740a40c1fd0338edd182b0",
+    "ro_9t_read.gds": "3f7ae1f2ccb8cd745348d997243ed94eb7cc3aa6203711a71049a95ceb4d4c01"
+  },
+  "views_sha256": {
+    "gds": "4889e90f57f215bcae79785f3a5744854fb3a94fe3ea1b606724b62a330e9a7a",
+    "spice": "e79ebbda010fb8c945b82f03e800c4e9d8c5d226e9d8fa293e417ebc8866bcb5",
+    "lef": "0a696a27225c22f1f0c097e467345d9c778d54724bbc9a8f2b9ed9a5d1b43720",
+    "socket.json": "59a262bfccde722f552e638bb8455fec6ba7fb10e547012fd16860097d3f3278",
+    "fill.json": "1f34968a3748c1b21ab2fd97051136ed01297666773afd0e1780579fa2c31780",
+    "codes.json": "8567f1fa1dbe95de0f91f4cd1b7d9eb64b1bd596a884c8814afc471d45bc26f6"
+  }
+}

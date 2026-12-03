@@ -1,0 +1,43 @@
+{
+  "layout": {
+    "file": "area_diode_bank.gds",
+    "deck": "gf180mcu",
+    "top": "area_diode_bank",
+    "deck_options": {
+      "metal_top": "11K"
+    },
+    "declared_pins": [
+      "VSS",
+      "C445",
+      "A446",
+      "C446",
+      "C450",
+      "A451",
+      "C451"
+    ],
+    "rename_declared_pins": true
+  },
+  "reference": {
+    "netlist": "area_diode_bank.spice",
+    "top": "area_diode_bank",
+    "form": "subckt-call",
+    "deck": "gf180mcu"
+  },
+  "options": {
+    "flatten_layout": true,
+    "flatten_reference": true,
+    "combine_devices": false,
+    "anchor_top_level_pins": true,
+    "compare_parameters": {
+      "diode_nd2ps_06v0": [
+        "A",
+        "P"
+      ],
+      "diode_pd2nw_06v0": [
+        "A",
+        "P"
+      ]
+    }
+  },
+  "portable_paths": true
+}

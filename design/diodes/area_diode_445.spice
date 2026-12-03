@@ -1,0 +1,8 @@
+* Area diode 445 (B3): diode_nd2ps_06v0, 5 parallel 40 × 40 junctions; source terminals 1=C1 2=A1.
+.subckt area_diode_445 VSS C445
+D1 VSS C445 diode_nd2ps_06v0 A=1600P P=160U
+D2 VSS C445 diode_nd2ps_06v0 A=1600P P=160U
+D3 VSS C445 diode_nd2ps_06v0 A=1600P P=160U
+D4 VSS C445 diode_nd2ps_06v0 A=1600P P=160U
+D5 VSS C445 diode_nd2ps_06v0 A=1600P P=160U
+.ends area_diode_445

@@ -1,0 +1,53 @@
+* extracted by klt extract --deck gf180mcu
+
+* cell area_diode_bank
+* pin A446,F1_446
+* pin A451,F1_451
+* pin C445,F2_445
+* pin C446,F2_446
+* pin C450,F2_450
+* pin C451,F2_451
+* pin F1_445,F1_450,VSS
+.SUBCKT area_diode_bank A446|F1_446 A451|F1_451 C445|F2_445 C446|F2_446
++ C450|F2_450 C451|F2_451 F1_445|F1_450|VSS
+* device instance $1 r0 *1 26.64,49.56 diode_nd2ps_06v0
+D$1 F1_445|F1_450|VSS C445|F2_445 diode_nd2ps_06v0 A=1600P P=160U
+* device instance $2 r0 *1 72.32,49.56 diode_nd2ps_06v0
+D$2 F1_445|F1_450|VSS C445|F2_445 diode_nd2ps_06v0 A=1600P P=160U
+* device instance $3 r0 *1 118,49.56 diode_nd2ps_06v0
+D$3 F1_445|F1_450|VSS C445|F2_445 diode_nd2ps_06v0 A=1600P P=160U
+* device instance $4 r0 *1 163.68,49.56 diode_nd2ps_06v0
+D$4 F1_445|F1_450|VSS C445|F2_445 diode_nd2ps_06v0 A=1600P P=160U
+* device instance $5 r0 *1 209.36,49.56 diode_nd2ps_06v0
+D$5 F1_445|F1_450|VSS C445|F2_445 diode_nd2ps_06v0 A=1600P P=160U
+* device instance $6 r0 *1 26.64,267.8 diode_nd2ps_06v0
+D$6 F1_445|F1_450|VSS C450|F2_450 diode_nd2ps_06v0 A=1600P P=160U
+* device instance $7 r0 *1 72.32,267.8 diode_nd2ps_06v0
+D$7 F1_445|F1_450|VSS C450|F2_450 diode_nd2ps_06v0 A=1600P P=160U
+* device instance $8 r0 *1 118,267.8 diode_nd2ps_06v0
+D$8 F1_445|F1_450|VSS C450|F2_450 diode_nd2ps_06v0 A=1600P P=160U
+* device instance $9 r0 *1 163.68,267.8 diode_nd2ps_06v0
+D$9 F1_445|F1_450|VSS C450|F2_450 diode_nd2ps_06v0 A=1600P P=160U
+* device instance $10 r0 *1 209.36,267.8 diode_nd2ps_06v0
+D$10 F1_445|F1_450|VSS C450|F2_450 diode_nd2ps_06v0 A=1600P P=160U
+* device instance $11 r0 *1 26.64,158.68 diode_pd2nw_06v0
+D$11 A446|F1_446 C446|F2_446 diode_pd2nw_06v0 A=1600P P=160U
+* device instance $12 r0 *1 72.32,158.68 diode_pd2nw_06v0
+D$12 A446|F1_446 C446|F2_446 diode_pd2nw_06v0 A=1600P P=160U
+* device instance $13 r0 *1 118,158.68 diode_pd2nw_06v0
+D$13 A446|F1_446 C446|F2_446 diode_pd2nw_06v0 A=1600P P=160U
+* device instance $14 r0 *1 163.68,158.68 diode_pd2nw_06v0
+D$14 A446|F1_446 C446|F2_446 diode_pd2nw_06v0 A=1600P P=160U
+* device instance $15 r0 *1 209.36,158.68 diode_pd2nw_06v0
+D$15 A446|F1_446 C446|F2_446 diode_pd2nw_06v0 A=1600P P=160U
+* device instance $16 r0 *1 26.64,376.92 diode_pd2nw_06v0
+D$16 A451|F1_451 C451|F2_451 diode_pd2nw_06v0 A=1600P P=160U
+* device instance $17 r0 *1 72.32,376.92 diode_pd2nw_06v0
+D$17 A451|F1_451 C451|F2_451 diode_pd2nw_06v0 A=1600P P=160U
+* device instance $18 r0 *1 118,376.92 diode_pd2nw_06v0
+D$18 A451|F1_451 C451|F2_451 diode_pd2nw_06v0 A=1600P P=160U
+* device instance $19 r0 *1 163.68,376.92 diode_pd2nw_06v0
+D$19 A451|F1_451 C451|F2_451 diode_pd2nw_06v0 A=1600P P=160U
+* device instance $20 r0 *1 209.36,376.92 diode_pd2nw_06v0
+D$20 A451|F1_451 C451|F2_451 diode_pd2nw_06v0 A=1600P P=160U
+.ENDS area_diode_bank

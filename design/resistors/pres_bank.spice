@@ -1,0 +1,21 @@
+* GF180D precision-resistor bank: codes 456-463, replica 0 and 1 (ADDR[9]).
+* The pinned deck joins every contact on one poly end into one terminal, so each
+* sense terminal rides its force net here; the Kelvin probe in verify.py proves the four wires.
+.subckt pres_bank d456_0_F1 d456_0_F2 d457_0_F1 d457_0_F2 d458_0_F1 d458_0_F2 d459_0_F1 d459_0_F2 d460_0_F1 d460_0_F2 d461_0_F1 d461_0_F2 d462_0_F1 d462_0_F2 d463_0_F1 d463_0_F2 d456_1_F1 d456_1_F2 d457_1_F1 d457_1_F2 d458_1_F1 d458_1_F2 d459_1_F1 d459_1_F2 d460_1_F1 d460_1_F2 d461_1_F1 d461_1_F2 d462_1_F1 d462_1_F2 d463_1_F1 d463_1_F2 vss
+X456_0 d456_0_F1 d456_0_F2 vss ppolyf_u r_length=20.45u r_width=0.8u
+X457_0 d457_0_F1 d457_0_F2 vss ppolyf_u r_length=20.45u r_width=6.18u
+X458_0 d458_0_F1 d458_0_F2 vss ppolyf_u r_length=0.8u r_width=0.8u
+X459_0 d459_0_F1 d459_0_F2 vss ppolyf_u r_length=0.8u r_width=6.18u
+X460_0 d460_0_F1 d460_0_F2 vss ppolyf_u_1k r_length=20.65u r_width=1u
+X461_0 d461_0_F1 d461_0_F2 vss ppolyf_u_1k r_length=20.65u r_width=6.38u
+X462_0 d462_0_F1 d462_0_F2 vss ppolyf_u_1k r_length=1u r_width=1u
+X463_0 d463_0_F1 d463_0_F2 vss ppolyf_u_1k r_length=1u r_width=6.38u
+X456_1 d456_1_F1 d456_1_F2 vss ppolyf_u r_length=20.45u r_width=0.8u
+X457_1 d457_1_F1 d457_1_F2 vss ppolyf_u r_length=20.45u r_width=6.18u
+X458_1 d458_1_F1 d458_1_F2 vss ppolyf_u r_length=0.8u r_width=0.8u
+X459_1 d459_1_F1 d459_1_F2 vss ppolyf_u r_length=0.8u r_width=6.18u
+X460_1 d460_1_F1 d460_1_F2 vss ppolyf_u_1k r_length=20.65u r_width=1u
+X461_1 d461_1_F1 d461_1_F2 vss ppolyf_u_1k r_length=20.65u r_width=6.38u
+X462_1 d462_1_F1 d462_1_F2 vss ppolyf_u_1k r_length=1u r_width=1u
+X463_1 d463_1_F1 d463_1_F2 vss ppolyf_u_1k r_length=1u r_width=6.38u
+.ends pres_bank

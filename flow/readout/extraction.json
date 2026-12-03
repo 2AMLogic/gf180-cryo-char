@@ -1,0 +1,45 @@
+{
+  "top": "cryo_char_ctrl",
+  "status": "extracted",
+  "provenance": {
+    "klt_version": "0.9.3.dev4036+gab8e93cca745",
+    "klt_git_commit": "ab8e93cca745e3bda20a826fd41864eecd5bd9dd",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@ab8e93cca745e3bda20a826fd41864eecd5bd9dd",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "gf180mcuD",
+      "source": "PDK_ROOT environment variable",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+    },
+    "deck": {
+      "name": "gf180mcu",
+      "content_hash": "sha256:778e9a4eba34b67a0427367917b4c9c2602d44ff085d663affd302a8d0f197cd",
+      "released": false,
+      "options": {
+        "metal_top": "11K",
+        "mim_cap": "cap_mim_2f0_m4m5_noshield",
+        "poly_res": "1k"
+      },
+      "options_explicit": {
+        "metal_top": true,
+        "mim_cap": false,
+        "poly_res": false
+      },
+      "options_hash": "sha256:89cb6001bb2512394da175a3e1f170dfa7b97d8a9470378e9fc2180f6358e7d2"
+    },
+    "input": {
+      "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
+      "role": "layout"
+    }
+  },
+  "device_count": 8042,
+  "net_count": 3685,
+  "pin_count": 194,
+  "spef": {
+    "path": "flow/readout/cryo_char_ctrl.spef",
+    "sha256": "b7e92555be085f0cf0d0125a55ad3a3c673de4deaa6d4c83847382b8ae1aa0a0"
+  },
+  "distributed_rc": false,
+  "rc_model_revision": 2,
+  "def_sha256": "2e8962c47e0e68ac515075a0ef60a39416f51afb96c7452cd69da889f5537725"
+}
