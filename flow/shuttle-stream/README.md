@@ -40,3 +40,5 @@ uv run --no-project --python 3.12 --with klayout==0.30.14 python flow/shuttle-st
 ```
 
 The measured digests and polygon counts are in `fill-reference.json`. The new geometry is confined to the COMP, POLY2 and Metal1–5 dummy datatypes. The official diagnostic precheck submission used that exact filled GDS.
+
+That precheck failed: 418 KLayout DRC findings and 12 antenna findings, located and attributed in `findings-93-five-macro-precheck.json` (issue #93). Every DRC finding is in the unfilled stream's drawn metal, none in the fill, and all 418 trace to the padframe-power special-net geometry that `flow/padframe-power/connect.py` now writes differently. The stream, the fill and `fill-reference.json` here still describe the failing candidate until the padframe-power replay is re-run with the router and the precheck is repeated; `layout/die.json` stays on the empty template until a record passes.
