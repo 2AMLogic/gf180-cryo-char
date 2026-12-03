@@ -70,6 +70,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("candidate", "frame", "inputs", "report"):
         parser.add_argument(key, type=Path)
+    parser.add_argument(
+        "--routed", type=Path, help="compare every placement to this DEF"
+    )
     args = parser.parse_args()
     tested = read(args.candidate)
     frame = read(args.frame)
@@ -137,6 +140,12 @@ def main():
         "direct_mask_layers": layers,
         "top_bbox_nm": top.bbox().to_s(),
     }
+    if args.routed:
+        from assemble import check_placements, lef_files, lef_sizes, parse_components
+
+        data["matching_def_placements"] = check_placements(
+            top, parse_components(args.routed), lef_sizes(lef_files(args.routed.parent))
+        )
     args.report.write_text(json.dumps(data, indent=2) + "\n")
     print(json.dumps(data))
 

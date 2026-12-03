@@ -2712,90 +2712,167 @@
    "count": 12,
    "rule": "Maximum ratio of Metal3 perimeter area to related thick gate oxide area: 400",
    "source": "OpenROAD signal routing (route.tcl in the archive: no antenna repair, no diode cell)",
-   "attribution": "Not yet located per net: the antenna deck needs KLayout's DRC engine, which neither the pip module nor the conda build carries. Candidates ranked by Metal3 length below; the 12 nets are confirmed only by a deck run on the regenerated stream.",
-   "signal_nets_by_metal3_length": [
+   "attribution": "Twelve polygons on two electrically traced nets: addr[0] (seven) and addr[5] (five). On the baseline the long Metal3 wires reach the controller gates before the Metal4 pad-driver connections are formed.",
+   "signal_net_count": 273,
+   "report": "baseline-93-antenna.lyrdb",
+   "report_sha256": "7d66ab614a4d42b28ffeab19821c4230eb4b6240e15b7eaeccbaca4d14143f28",
+   "replay": {
+    "klayout": "0.30.12",
+    "open_pdks": "792ef67037d74c8c51811eab3ce23cf793491296",
+    "variant": "gf180mcuD",
+    "decks": "antenna",
+    "workers": 2,
+    "threads": 1,
+    "input": "original filled chip_top.gds before the precheck ID step",
+    "attribution_script": "map_antenna.py"
+   },
+   "locations": [
     {
-     "net": "addr[8]",
-     "metal3_um": 1353.0,
-     "metal2_um": 84.5
-    },
-    {
-     "net": "addr[5]",
-     "metal3_um": 1350.2,
-     "metal2_um": 4.0
-    },
-    {
-     "net": "addr[6]",
-     "metal3_um": 1350.2,
-     "metal2_um": 346.0
-    },
-    {
-     "net": "addr[2]",
-     "metal3_um": 1347.9,
-     "metal2_um": 1612.6
-    },
-    {
-     "net": "addr[1]",
-     "metal3_um": 1346.8,
-     "metal2_um": 2245.2
-    },
-    {
-     "net": "addr[3]",
-     "metal3_um": 1345.7,
-     "metal2_um": 9.4
-    },
-    {
-     "net": "addr[7]",
-     "metal3_um": 1336.2,
-     "metal2_um": 133.4
-    },
-    {
-     "net": "ro_en",
-     "metal3_um": 1335.0,
-     "metal2_um": 725.4
-    },
-    {
-     "net": "meas_en",
-     "metal3_um": 1326.1,
-     "metal2_um": 502.1
-    },
-    {
-     "net": "addr[4]",
-     "metal3_um": 1314.3,
-     "metal2_um": 9.5
-    },
-    {
-     "net": "addr[9]",
-     "metal3_um": 1296.4,
-     "metal2_um": 301.0
+     "net": "addr[0]",
+     "bbox_nm": [
+      375010,
+      2143540,
+      1658910,
+      2143820
+     ],
+     "layers": [
+      "Metal3"
+     ]
     },
     {
      "net": "addr[0]",
-     "metal3_um": 1283.5,
-     "metal2_um": 5.9
+     "bbox_nm": [
+      1646290,
+      2053225,
+      1724285,
+      2054140
+     ],
+     "layers": [
+      "Poly2",
+      "Metal3"
+     ]
     },
     {
-     "net": "clk",
-     "metal3_um": 1117.8,
-     "metal2_um": 1779.3
+     "net": "addr[0]",
+     "bbox_nm": [
+      1646600,
+      2057580,
+      1647100,
+      2058360
+     ],
+     "layers": [
+      "Poly2"
+     ]
     },
     {
-     "net": "rst_n",
-     "metal3_um": 952.1,
-     "metal2_um": 1769.2
+     "net": "addr[0]",
+     "bbox_nm": [
+      1646720,
+      2059580,
+      1647320,
+      2059940
+     ],
+     "layers": [
+      "Poly2"
+     ]
     },
     {
-     "net": "ro_out",
-     "metal3_um": 866.3,
-     "metal2_um": 1781.8
+     "net": "addr[0]",
+     "bbox_nm": [
+      1721580,
+      2057140,
+      1722080,
+      2058360
+     ],
+     "layers": [
+      "Poly2"
+     ]
     },
     {
-     "net": "ready",
-     "metal3_um": 649.6,
-     "metal2_um": 1783.6
+     "net": "addr[0]",
+     "bbox_nm": [
+      1721580,
+      2059560,
+      1722180,
+      2060040
+     ],
+     "layers": [
+      "Poly2"
+     ]
+    },
+    {
+     "net": "addr[0]",
+     "bbox_nm": [
+      1723785,
+      2055240,
+      1724285,
+      2056455
+     ],
+     "layers": [
+      "Poly2"
+     ]
+    },
+    {
+     "net": "addr[5]",
+     "bbox_nm": [
+      375570,
+      2148020,
+      1726110,
+      2148300
+     ],
+     "layers": [
+      "Metal3"
+     ]
+    },
+    {
+     "net": "addr[5]",
+     "bbox_nm": [
+      1718530,
+      2080740,
+      1729550,
+      2081020
+     ],
+     "layers": [
+      "Metal3"
+     ]
+    },
+    {
+     "net": "addr[5]",
+     "bbox_nm": [
+      1724880,
+      2078760,
+      1725380,
+      2079975
+     ],
+     "layers": [
+      "Poly2"
+     ]
+    },
+    {
+     "net": "addr[5]",
+     "bbox_nm": [
+      1725060,
+      2076850,
+      1725660,
+      2077560
+     ],
+     "layers": [
+      "Poly2"
+     ]
+    },
+    {
+     "net": "addr[5]",
+     "bbox_nm": [
+      1725810,
+      2139540,
+      1730110,
+      2139820
+     ],
+     "layers": [
+      "Metal3"
+     ]
     }
-   ],
-   "signal_net_count": 273
+   ]
   }
  }
 }

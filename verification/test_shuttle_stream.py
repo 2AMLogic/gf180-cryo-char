@@ -1,6 +1,8 @@
 """Small regressions for fidelity when composing independently streamed hierarchies."""
 
+import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 import runpy
 import subprocess
@@ -67,6 +69,18 @@ def filled_pair():
 
 
 class StreamFidelity(unittest.TestCase):
+    def test_readback_detects_displaced_standard_cell_with_correct_count(self):
+        layout = db.Layout()
+        top = layout.create_cell("chip_top")
+        tie = layout.create_cell("tie")
+        placed = top.insert(db.CellInstArray(tie.cell_index(), db.Trans(5, 8)))
+        parts = {"i": ("tie", 10, 16, "N")}
+        sizes = {"tie": db.Box(0, 0, 3, 4)}
+        self.assertEqual(ASSEMBLE["check_placements"](top, parts, sizes), 1)
+        placed.trans = db.Trans(6, 8)
+        with self.assertRaisesRegex(ValueError, "placements differ from DEF"):
+            ASSEMBLE["check_placements"](top, parts, sizes)
+
     def test_copy_preserves_instance_properties_and_rejects_conflicting_master(self):
         source = db.Layout()
         top = source.create_cell("parent")
@@ -266,8 +280,8 @@ class PrecheckFindingsTests(unittest.TestCase):
         self.assertEqual({rule: body["count"] for rule, body in findings.items()}, self.RULES)
         self.assertEqual(sum(self.RULES.values()), 430)
         self.assertEqual(FINDINGS["gds_sha256"], "cf71b5a88c972dd31daca20fd0979a25c8c78a58e2e2784453f4d4db7f1e116c")
-        self.assertEqual(FINDINGS["unfilled_gds_sha256"], json.loads(
-            (DIRECTORY / "fill-reference.json").read_text())["sha256"]["unfilled"])
+        record = DIRECTORY.parents[1] / "layout/precheck/records" / FINDINGS["record"] / "precheck.json"
+        self.assertEqual(FINDINGS["gds_sha256"], json.loads(record.read_text())["input"]["sha256"])
         for rule, body in findings.items():
             self.assertTrue(body["source"], rule)
             self.assertTrue(body["attribution"], rule)
@@ -283,4 +297,10 @@ class PrecheckFindingsTests(unittest.TestCase):
                          [row["via_centre_nm"] for row in findings["M3.3"]["locations"]])
         self.assertEqual(len(findings["M4.2a"]["edge_pair_centres_nm"]), 2)
         self.assertEqual(len(findings["V4.2b"]["pairs"]), 8)
-        self.assertEqual(len(findings["ANT.16_ii_ANT.4"]["signal_nets_by_metal3_length"]), 16)
+        antenna = findings["ANT.16_ii_ANT.4"]
+        markers = antenna["locations"]
+        self.assertEqual(len(markers), antenna["count"])
+        self.assertEqual(Counter(row["net"] for row in markers), {"addr[0]": 7, "addr[5]": 5})
+        self.assertEqual(len({tuple(row["bbox_nm"]) for row in markers}), len(markers))
+        self.assertEqual(hashlib.sha256((DIRECTORY / antenna["report"]).read_bytes()).hexdigest(),
+                         antenna["report_sha256"])

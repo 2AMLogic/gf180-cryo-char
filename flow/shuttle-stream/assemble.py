@@ -134,7 +134,7 @@ def lef_sizes(paths):
     return sizes
 
 
-def route_masks(routed, tech):
+def read_route(routed, tech):
     technology = db.Technology()
     technology.load(str(tech))
     options = technology.load_layout_options
@@ -146,6 +146,11 @@ def route_masks(routed, tech):
     layout.read(str(routed), options)
     if layout.dbu != 0.0005:
         raise ValueError("Unexpected DEF scale")
+    return layout
+
+
+def route_masks(routed, tech):
+    layout = read_route(routed, tech)
     root = layout.top_cell()
     levels = {
         layout.get_info(i).name: i
@@ -209,6 +214,36 @@ def outline(cell, abstracts, master):
             f"Master {cell.name} does not span the {master} LEF abstract {reserved.to_s()}"
         )
     return box
+
+
+def check_placements(top, parts, abstracts):
+    """Compare the serialized GDS placements with every occurrence in the routed DEF."""
+    expected = Counter(
+        (master.removesuffix("_kelvin"), x, y, orient)
+        for master, x, y, orient in parts.values()
+    )
+    actual = Counter()
+    for inst in top.each_inst():
+        name = inst.cell.name
+        if name in MARKS:
+            continue
+        if inst.is_regular_array() or inst.is_complex():
+            raise ValueError(f"Unexpected GDS placement for {name}")
+        # The four MIM GDS masters and controller use their actual outline.
+        # Pads and standard cells use the LEF origin used for DEF placement.
+        if name.startswith("mim_") or name == "cryo_char_ctrl":
+            box = inst.cell.bbox()
+        else:
+            box = abstracts[name]
+        box = box.transformed(inst.trans)
+        actual[
+            name, box.left * 2, box.bottom * 2, ORIENT[inst.trans.to_s().split()[0]]
+        ] += 1
+    if actual != expected:
+        raise ValueError(
+            f"GDS placements differ from DEF: missing {expected - actual}, extra {actual - expected}"
+        )
+    return actual.total()
 
 
 def main():
