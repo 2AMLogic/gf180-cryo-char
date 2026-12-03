@@ -116,11 +116,13 @@ case "${1:-}" in
 		[ -z "${STUB_LVS_SLEEP:-}" ] || sleep "$STUB_LVS_SLEEP"
 		case "$req" in
 		*open*)
+			[ -z "${STUB_OPEN_EXIT:-}" ] || exit "$STUB_OPEN_EXIT"
 			printf '%s' '{"status": "mismatch", "mismatch_count": 1, "error_count": 0,
 				"category_error_counts": {"net.merged": 1}, "counts": {}, "provenance": {},
 				"mismatches": [{"net": "OPEN_CTRL_CLK", "instance": "Xctrl"}]}' > "$out"
 			exit 3 ;;
 		*)
+			[ -z "${STUB_LVS_EXIT:-}" ] || exit "$STUB_LVS_EXIT"
 			printf '%s' '{"status": "match", "mismatch_count": 0, "error_count": 0,
 				"category_error_counts": {}, "counts": {}, "abstracted_cells": ["stub_master"],
 				"layout": {"scope": "repo"}, "provenance": {}}' > "$out" ;;
@@ -141,6 +143,7 @@ case "${1:-}" in
 			printf 'A.1\\nB.2\\n'
 			exit 0
 		fi
+		[ -z "${STUB_DRC_EXIT:-}" ] || exit "$STUB_DRC_EXIT"
 		printf '%s' '{"status": "clean", "violation_count": 0, "rule_counts": {},
 			"engine": "klayout", "provenance": {}}' > "$out"
 		;;
@@ -382,6 +385,60 @@ class DiecheckSubmitTests(unittest.TestCase):
         self.assertNotIn("--budget", " ".join(a for a in argv if a.startswith("--shard=")))
         self.assertEqual(staged["input"]["budget"], {})
 
+    def test_only_requested_verdicts_count_toward_the_cap(self):
+        for spec, options in (
+            ("lvs=1500,drc=4500", ()),  # 6120 s without the control
+            ("lvs=900,drc=4500", ("--break", "ctrl.clk")),  # README example
+            ("lvs=1000,drc=5020", ("--break", "ctrl.clk")),  # exactly 7200 s
+            ("lvs=100", ("--break", "ctrl.clk", "--timeout", "320")),
+            ("drc=100", ("--break", "ctrl.clk", "--timeout", "160")),
+        ):
+            with self.subTest(spec=spec, options=options):
+                _, staged = self.submit("--budget", spec, *options)
+                self.assertEqual(staged["input"]["budget"], spot.parse_budget(spec))
+
+    def test_overcommitted_verdicts_stop_before_staging(self):
+        fixture = REPO / "verification" / "fixtures" / "diecheck"
+        for spec, options, required, cap in (
+            ("lvs=1500,drc=4500", (), 7680, 7200),
+            ("lvs=1500,drc=4500", ("--timeout", "9000"), 7680, 7200),
+            ("lvs=1000,drc=5021", (), 7201, 7200),
+            ("lvs=100", ("--timeout", "319"), 320, 319),
+            ("drc=101", ("--timeout", "160"), 161, 160),
+        ):
+            with (
+                self.subTest(spec=spec, options=options),
+                mock.patch.object(spot, "check_pins", return_value=toolchain_pin.load()),
+                mock.patch.object(spot, "head_and_clean", return_value="c" * 40),
+                mock.patch.object(spot, "upstream") as upstream,
+                mock.patch.object(spot, "stage_tarball") as tarball,
+                mock.patch.object(spot, "submitter_command") as submitter,
+                redirect_stderr(io.StringIO()) as err,
+            ):
+                rc = spot.main(
+                    [
+                        "diecheck",
+                        "submit",
+                        "--gds",
+                        str(fixture / "chip_top.gds"),
+                        "--def",
+                        str(fixture / "routed.def"),
+                        "--label",
+                        "x",
+                        "--break",
+                        "ctrl.clk",
+                        "--budget",
+                        spec,
+                        *options,
+                    ]
+                )
+                self.assertEqual(rc, 1)
+                self.assertIn(str(required), err.getvalue())
+                self.assertIn(str(cap), err.getvalue())
+                upstream.assert_not_called()
+                tarball.assert_not_called()
+                submitter.assert_not_called()
+
     def test_a_budget_the_job_cannot_read_stops_the_submit(self):
         for spec in ("lvs=0", "drc=-5", "lvs", "fill=10", "lvs=abc", "lvs=10,drc="):
             with (
@@ -575,6 +632,17 @@ class DiecheckVerdictTests(unittest.TestCase):
     def test_a_report_missing_without_a_timeout_is_an_error(self):
         with self.assertRaises(FileNotFoundError):
             self.verdicts(rc_lvs=1, rc_open=-2)
+
+    def test_a_missing_report_after_unbudgeted_exit_137_is_an_error(self):
+        self.write("drc.json", self.DRC)
+        with self.assertRaises(FileNotFoundError):
+            self.verdicts(rc_lvs=137, rc_open=-2, budget_lvs=0)
+        self.write("lvs.json", self.LVS)
+        with self.assertRaises(FileNotFoundError):
+            self.verdicts(rc_open=137, budget_lvs=0)
+        (self.out / "drc.json").unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.verdicts(rc_open=-1, rc_drc=137, budget_drc=0)
 
     def test_a_clean_run_passes_with_its_control(self):
         self.write("lvs.json", self.LVS)
@@ -965,10 +1033,9 @@ class JobScriptTests(unittest.TestCase):
     def test_a_diecheck_verdict_that_outlives_its_budget_is_a_timeout_and_the_rest_runs(
         self,
     ):
-        """The harness uploads nothing for a job it kills at the cap, so a
-        compare that cannot finish is bounded in the job: it is recorded as a
-        timeout, its control and replay are skipped, the deck still runs, and
-        the job ends with every verdict accounted for."""
+        """Reaching the outer cap before the summary can leave the job without
+        diecheck.json. A bounded compare lets the deck run and the job record
+        the timeout, the skipped control and replay, and the deck's verdict."""
         result, verdict, out, phases = self.diecheck("--budget", "lvs=2", STUB_LVS_SLEEP="60")
         self.assertEqual(result.returncode, 124, result.stderr)
         self.assertFalse(verdict["pass"])
@@ -1005,6 +1072,48 @@ class JobScriptTests(unittest.TestCase):
             "drc.json", "pins.json", "chip_top.spice", "chip_top.open.spice",
         ):
             self.assertTrue((out / name).is_file(), name)
+
+    def assert_forced_timeout(self, stub_exit, key, phase, statuses, replays):
+        result, job, out, phases = self.diecheck(
+            "--budget", "lvs=9", "--budget", "drc=12", **{stub_exit: "137"}
+        )
+        self.assertEqual(result.returncode, 137 if key == "lvs" else 0, result.stderr)
+        seconds = 12 if key == "drc" else 9
+        self.assertIn(f"{phase}: timeout after {seconds}s", phases)
+        self.assertFalse(job["pass"])
+        staged = {"input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9, "drc": 12}}}
+        fields = spot._diecheck_fields(out, staged, {"ok": result.returncode == 0}, self.root, None)
+        self.assertEqual(fields["status"], "fail")
+        self.assertEqual([fields[k]["status"] for k in ("lvs", "open_control", "drc")], statuses)
+        self.assertEqual(fields[key]["budget_s"], seconds)
+        self.assertEqual(fields[key]["exit_code"], 137)
+        self.assertEqual((fields["check"]["exit_code"], fields["check"]["open_exit_code"]), replays)
+        if key == "lvs":
+            self.assertEqual(fields["open_control"]["skipped"], "the compare produced no report")
+        # A missing report after an unbounded kill is still a collection error.
+        staged["input"]["budget"].pop("drc" if key == "drc" else "lvs")
+        self.assertEqual(
+            spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)["status"], "error"
+        )
+
+    def test_forced_kill_of_primary_lvs_keeps_drc(self):
+        self.assert_forced_timeout(
+            "STUB_LVS_EXIT", "lvs", "klt lvs", ["timeout", None, "clean"], (-2, -2)
+        )
+
+    def test_forced_kill_of_open_control_keeps_primary_lvs_and_drc(self):
+        self.assert_forced_timeout(
+            "STUB_OPEN_EXIT",
+            "open_control",
+            "klt lvs: open control",
+            ["match", "timeout", "clean"],
+            (0, -2),
+        )
+
+    def test_forced_kill_of_drc_keeps_both_lvs_reports(self):
+        self.assert_forced_timeout(
+            "STUB_DRC_EXIT", "drc", "klt drc", ["match", "mismatch", "timeout"], (0, 0)
+        )
 
     def test_a_budget_the_job_cannot_read_is_a_usage_error(self):
         self.diecheck_stubs()

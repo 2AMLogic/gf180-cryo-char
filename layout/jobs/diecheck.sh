@@ -21,12 +21,11 @@
 # lvs-open.check.json): a report whose own inputs no longer hash to what it
 # recorded is a failed check, and diecheck.json says so.
 #
-# --budget bounds a verdict's wall time (lvs: both compares, drc: the deck), so
-# the job ends itself with every verdict accounted for: a verdict that outlives
-# its budget is killed, reports timeout (timeout(1)'s 124) in diecheck.json,
-# and the next verdict still runs. A job the harness kills at the per-job cap
-# uploads nothing, so an unbounded verdict that cannot finish is a whole run
-# lost; bounded, it is a record. Without --budget a verdict runs unbounded.
+# --budget applies to each LVS compare and to the DRC deck as configured.
+# A bounded verdict killed before writing its report records a timeout (exit
+# 124, or 137 after SIGKILL), and the job continues. Verdicts without a budget
+# run until completion or the outer cap. Reaching that cap before the summary
+# can leave the job without diecheck.json.
 # The open control and the replays need the compare's report: when the compare
 # produced none they are not run (exit -2 in diecheck.json).
 #
@@ -94,7 +93,8 @@ for f in "$gds" "$def"; do
 done
 
 # Run one verdict under its wall budget (0: none). A verdict that outlives it
-# is killed, process group included, and reports timeout(1)'s 124.
+# is killed, process group included. Submit reserves the 60 s kill grace for
+# each bounded invocation.
 budgeted() {
 	local secs="$1"
 	shift
@@ -102,6 +102,13 @@ budgeted() {
 		timeout -k 60 "$secs" "$@"
 	else
 		"$@"
+	fi
+}
+
+log_timeout() {
+	local name="$1" secs="$2" rc="$3"
+	if (( rc == 124 || (rc == 137 && secs > 0) )); then
+		ws_phase "$name: timeout after ${secs}s"
 	fi
 }
 
@@ -150,7 +157,7 @@ set +e
 budgeted "$budget_lvs" "$klt_bin" lvs lvs.req.json --format json -o lvs.json >>"$WS_OUT/console.log" 2>&1
 rc_lvs=$?
 set -e
-[ "$rc_lvs" -ne 124 ] || ws_phase "klt lvs: timeout after ${budget_lvs}s"
+log_timeout "klt lvs" "$budget_lvs" "$rc_lvs"
 
 if [ -z "$break_pin" ]; then
 	rc_open=-1
@@ -163,6 +170,7 @@ elif [ -s lvs.json ]; then
 	budgeted "$budget_lvs" "$klt_bin" lvs lvs-open.req.json --format json -o lvs-open.json >>"$WS_OUT/console.log" 2>&1
 	rc_open=$?
 	set -e
+	log_timeout "klt lvs: open control" "$budget_lvs" "$rc_open"
 else
 	rc_open=-2
 	ws_phase "open control not run: the compare produced no report (exit $rc_lvs)"
@@ -188,7 +196,7 @@ budgeted "$budget_drc" nix develop "$pdk_root/.." --accept-flake-config --comman
 	--format json -o drc.json >>"$WS_OUT/console.log" 2>&1
 rc_drc=$?
 set -e
-[ "$rc_drc" -ne 124 ] || ws_phase "klt drc: timeout after ${budget_drc}s"
+log_timeout "klt drc" "$budget_drc" "$rc_drc"
 
 ws_phase "klt lvs --check on both reports"
 set +e
