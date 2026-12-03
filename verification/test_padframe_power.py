@@ -178,6 +178,33 @@ class DeckRulePortTests(unittest.TestCase):
         self.assertGreater(self.counts(flush, [cut], metal3)["V2.3b"], 0)
         self.assertEqual(self.counts(reached, [cut], metal3)["V2.3b"], 0)
 
+    @staticmethod
+    def cuts(columns, rows, space, x0=0, y0=0):
+        """Return ``columns`` x ``rows`` 0.26 um cuts ``space`` apart, in 0.5 nm units."""
+        pitch = 520 + space
+        return [(x0 + i * pitch, y0 + j * pitch, x0 + i * pitch + 520, y0 + j * pitch + 520)
+                for i in range(columns) for j in range(rows)]
+
+    def test_v2b_selects_the_decks_arrays_and_only_those(self):
+        """via.rb via_rule_2b: fused block, smaller side 1.86 um or more, 16 or more cuts."""
+        def found(via2):
+            return self.counts([], via2)["V2.2b"]
+        # 4x4 at 0.30 um: 12 facing pairs each way. The port once dropped every array and said 0.
+        self.assertEqual(found(self.cuts(4, 4, 600)), 24)
+        self.assertEqual(found(self.cuts(4, 8, 600)), 52)
+        self.assertEqual(found(self.cuts(4, 4, 720)), 0)  # 0.36 um: compliant
+        # Under the threshold the same 0.30 um spacing is legal: 9 cuts, then 24 cuts only 1.38 um wide.
+        self.assertEqual(found(self.cuts(3, 3, 600)), 0)
+        self.assertEqual(found(self.cuts(3, 8, 600)), 0)
+        # A block with a tail narrower than 1.86 um is dropped whole (the deck's loc_exc).
+        self.assertEqual(found(self.cuts(4, 4, 600) + self.cuts(2, 8, 600, y0=4 * 1120)), 0)
+        # The #93 mechanism: a 2x2 landing 0.295 um beside a compliant 4x4 fuses with it (< 0.4 um)
+        # and is then short of 0.36 um; at 0.49 um, the repaired clearance, it stays separate.
+        array = self.cuts(4, 4, 720)
+        right = 3 * 1240 + 520
+        self.assertGreater(found(array + self.cuts(2, 2, 520, x0=right + 590)), 0)
+        self.assertEqual(found(array + self.cuts(2, 2, 520, x0=right + 980)), 0)
+
     def test_tie_stack_cross_is_an_area_finding_until_the_stub_completes_it(self):
         cross = [(0, 100, 760, 660), (100, 0, 660, 760)]  # two 0.28 x 0.38 um pads: 0.1344 um2
         self.assertEqual(self.counts(cross, [])["M2.3"], 1)

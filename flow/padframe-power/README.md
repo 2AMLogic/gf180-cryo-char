@@ -34,9 +34,15 @@ The 96 KB review archive contains an independent five-metal connectivity check, 
 `check_deck.py` ports the precheck deck's rules behind the #93 findings (gf180mcu_fd_pv `via.rb`,
 `metal.rb`: V2-4.1/2a/2b/3b/4a, M2-4.1/2a/3) to the klayout Python module. `replay_deck.sh`
 regenerates the static inputs from the pinned archive (byte-identical to the recorded `trial.def`),
-runs the base commit's `connect.py` and this tree's on them, and checks each result.
-`deck-replay.json` records the run: V2.3b 216 -> 0, M2.3 94 -> 0, M3.3 94 -> 0, M4.2a 2 -> 0, nothing
-new. V4.2b (8 in the precheck record) is not reproduced on the DEF alone and M4.2a counts 2 here
-against 6 in the record, so this is DEF-level evidence only; the verdict is the fleet precheck
-(`layout/precheck/run.sh`, `--wait-for-capacity 600`). `verification/test_padframe_power.py`
-(`DeckRulePortTests`) pins the port on small violating and repaired shapes.
+runs `connect.py` as it was at `9dc0788` (the last commit that writes the failing geometry) and
+this tree's on them, and checks each result. It refuses to run when the two are the same file.
+`deck-replay.json` records the run: V2.3b 216 -> 0, M2.3 94 -> 0, M3.3 94 -> 0, M4.2a 2 -> 0, and
+no finding after on the rules it evaluated. M4.2a counts 2 here against 6 in the record. The three
+V*.2b rules are **not evaluated** in that file: the port of `via_rule_2b` dropped every array when
+it ran, so its zeros were removed. The port now follows the deck (cuts under 0.4 um apart fuse; a
+fused block with a smaller side of 1.86 um or more and 16 or more cuts is an array; its cuts need
+0.36 um), but the replay has not been re-run with it, so the 8 V4.2b findings of the record are
+neither reproduced nor shown fixed. This is DEF-level evidence only; the verdict is the fleet
+precheck (`layout/precheck/run.sh`, `--wait-for-capacity 600`), pending under #93.
+`verification/test_padframe_power.py` (`DeckRulePortTests`) pins the port on small violating and
+repaired shapes.

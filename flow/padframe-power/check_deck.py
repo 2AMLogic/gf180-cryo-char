@@ -36,14 +36,27 @@ def um(layout, value):
 
 
 def via_2b(layout, via):
-    """V*.2b: 0.36 um spacing between cuts of a 4x4 or larger array (via.rb via_rule_2b)."""
+    """V*.2b: 0.36 um spacing between cuts of a 4x4 or larger array (via.rb via_rule_2b).
+
+    The deck's "array" is geometric, not a cut count alone. Cuts closer than 0.4 um are fused
+    (grow by 0.2 um, merge, shrink by 0.2 um); a fused block is an array when the smaller side of
+    its bounding box is at least 0.26 * 3 + 3 * 0.36 = 1.86 um and it touches 16 or more cuts. A
+    block with a part narrower than 1.86 um that runs 1.86 um or longer is dropped whole. The cuts
+    of the remaining blocks are checked for 0.36 um spacing where they face over 0.26 um or more.
+    A bare 4x4 array spaced under 0.2733 um therefore spans under 1.86 um and is no array to this
+    rule: that is the deck's behaviour and it is kept.
+    """
     edge_len = um(layout, 0.26 * 3 + 3 * 0.36)
     grown = um(layout, 0.2)
     possible = via.sized(grown, grown, 2).merged().sized(-grown, -grown, 2)
-    arrays = possible.with_bbox_min(edge_len, None).interacting(via, 16)
-    excluded = arrays.width_check(edge_len, False, db.Region.Projection, None, None, edge_len, 1000 * edge_len).polygons()
+    # Three positional arguments: with_bbox_min(dim, None) binds the (dim, inverse) overload,
+    # which keeps only blocks whose smaller side EQUALS dim and so dropped every array.
+    arrays = possible.with_bbox_min(edge_len, None, False).interacting(via, 16)
+    # width(edge_len, projection_limits(edge_len..1000 * edge_len)): Euclidian metrics, default angle.
+    excluded = arrays.width_check(edge_len, False, db.Region.Euclidian, None, edge_len, 1000 * edge_len).polygons()
     selected = via.interacting(arrays.not_interacting(excluded))
-    return selected.space_check(um(layout, 0.36), False, db.Region.Projection, None, um(layout, 0.26), None)
+    # space(0.36.um, projecting >= 0.26.um): Euclidian metrics, projected length 0.26 um or more.
+    return selected.space_check(um(layout, 0.36), False, db.Region.Euclidian, None, um(layout, 0.26), None)
 
 
 def rules(layout, region):

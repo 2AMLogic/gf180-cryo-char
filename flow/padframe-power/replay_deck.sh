@@ -6,7 +6,15 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
-base=${1:-origin/main}
+# "Before" is the commit that still writes the violating geometry (this fix's merge base), not
+# origin/main: once the fix is on main that would compare the tree with itself and report success.
+base=${1:-9dc078835ec747112c2b34b038f5a7aec3ccf5f6}
+git -C "$repo" cat-file -e "$base:flow/padframe-power/connect.py" || {
+    echo "replay_deck.sh: base '$base' has no flow/padframe-power/connect.py (shallow clone?)" >&2; exit 2; }
+if git -C "$repo" show "$base:flow/padframe-power/connect.py" | cmp -s - "$here/connect.py"; then
+    echo "replay_deck.sh: connect.py at '$base' is identical to this tree's: before equals after, nothing to compare" >&2
+    exit 2
+fi
 dest=${2:-$(mktemp -d)}
 mkdir -p "$dest"; dest=$(cd "$dest" && pwd)
 uv run --no-project --python 3.12 --with klayout-tools==0.9.2 klt artifact get \
