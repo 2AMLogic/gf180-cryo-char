@@ -91,6 +91,20 @@ and the signoff report. The analog bench fetches the checksum-pinned model files
 A structure that is not DRC/LVS clean by then is left off the die, not
 waived.
 
+## Layout
+
+![Routed analog selection path with 29 switch banks](https://github.com/2AMLogic/gf180-cryo-char/releases/download/layout-latest/overview.png)
+
+The full die is tracked by [artifact hash](layout/die.json). This preview shows
+the largest assembled block in the repository, the [routed analog selection
+path](layout/selection/routing.gds). The layout is a work in progress.
+
+When the GDS changes on `main`, the preview is rendered again. The
+[rolling release](https://github.com/2AMLogic/gf180-cryo-char/releases/tag/layout-latest)
+identifies the pictured commit, the GDS checksum and the curated GF180MCU DRC
+result for that block. See the [selection-path verification record](layout/selection/routing.json)
+and the project’s [DRC and LVS records](layout/README.md) for layout checks.
+
 ## Built agent-native
 
 Every specification, decision record, testbench, and line of documentation in
