@@ -72,6 +72,14 @@ _SCHEMA = {
         "precheck": {"repo": _STR, "commit": _SHA1},
     },
     "nix": {"version": _VERSION, "url": _STR, "sha256": _SHA256},
+    "reroute": {
+        "openroad_version": _STR,
+        "klt_route_commit": _SHA1,
+        "klt_route_version": _STR,
+        "klt_extract_commit": _SHA1,
+        "route_pdk_open_pdks_commit": _SHA1,
+        "klayout_package": _VERSION,
+    },
 }
 
 PRECHECK_PINS = (

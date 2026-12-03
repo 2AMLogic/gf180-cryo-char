@@ -1,8 +1,9 @@
 # layout
 
 GDS, the tape-out runners and the precheck evidence. Nothing here runs a heavy
-job on the host you type on: `build.sh`, `precheck/run.sh` and `diecheck/run.sh`
-submit the work to the Spot batch fleet and bring the evidence back.
+job on the host you type on: `build.sh`, `precheck/run.sh`, `diecheck/run.sh`
+and `reroute/run.sh` submit the work to the Spot batch fleet and bring the
+evidence back.
 
 | Path | What it is |
 |---|---|
@@ -11,10 +12,11 @@ submit the work to the Spot batch fleet and bring the evidence back.
 | `build.sh` | The pinned template -> `chip_top.gds`, on Spot. |
 | `precheck/run.sh` | One GDS -> the wafer.space precheck, on Spot. |
 | `diecheck/run.sh` | One GDS and its routed DEF -> die-level LVS and DRC, on Spot. |
+| `reroute/run.sh` | The readout macro's route and its verification, replayed, on Spot. |
 | `netlist.py` | The `chip_top` reference netlist, generated from the DEF and the GDS's pin labels (#91). |
 | `jobs/` | What the Spot instance runs. `nix-env.sh` is the bootstrap every job shares. |
 | `spot.py`, `records.py` | The submit / collect / record driver and the record format. |
-| `build/records/`, `precheck/records/`, `diecheck/records/` | Evidence records, append-only. |
+| `build/records/`, `precheck/records/`, `diecheck/records/`, `reroute/records/` | Evidence records, append-only. |
 | `die.json` | The die `main` holds: its GDS by sha256 and the records behind it. |
 | `artifacts.json` | Every GDS this repo has stored, by sha256. |
 | `selection/` | The analog selection path (#90): `bus-interface.json` names every force/sense pin by selection address and fixes the bus layer, pitch and track order, derived from `spec/` and replayed in CI; `probe.py` checks a selection-path netlist against it; `switch_banks.py` builds the 29 transmission-gate bank macros from the PDK PCells at the spec's switch geometry and records DRC, LVS, the probe and a dummy-free landing window at every pin on them (`switch-banks.json`, `switch_banks.gds`, `banks/*.lef`); `route.py` places the banks under the north edge, routes them to the nine analog pads and the four MIM specimens, and records the hierarchical extraction, the probe, the sense-bus clearance, both DRC decks and the off-branch loading against the readout budget (`routing.json`, `routing.gds`). |
@@ -32,7 +34,8 @@ layout/build.sh record layout/_work/runs/GROUP/s00 --as-die
 `precheck/run.sh` takes the same four steps, with
 `submit --gds FILE --label NAME [--cob] [--id HEX8] [--threads N] [--workers N]`
 and `record ... --is-die`. So does `diecheck/run.sh`, with
-`submit --gds FILE --def FILE --label NAME [--break INST.PIN]` (below).
+`submit --gds FILE --def FILE --label NAME [--break INST.PIN]` (below), and so
+does `reroute/run.sh`, with `submit [--group ID]` and `record SHARD_DIR` (below).
 
 - `check` validates `toolchain.json` and looks every pinned `klt` command up in
   `klt --help`. A missing command is exit 1, naming the command and the
@@ -189,6 +192,77 @@ timings on this die bound it: its KLayout DRC step took 34:45 and density
 8:30, and the compare is unmeasured. If the job cannot finish inside the
 7200 s cap, submit LVS and DRC as two shards of one group before reaching
 for `--on-demand`.
+
+## Re-route: the readout macro and its verification (issue #123)
+
+The routed `cryo_char_ctrl` under `flow/readout/` is evidence, and it is
+stale the moment `rtl/cryo_char_ctrl.gl.v` changes: `route.json` binds the
+netlist by sha256, and every record beside it binds the GDS. The re-route
+(`layout/jobs/reroute.sh`) is the one run that re-derives all of it from the
+committed netlist, as one `repo-script` job:
+
+```
+layout/reroute/run.sh check
+layout/reroute/run.sh submit [--group ID] [--timeout SECONDS]
+layout/reroute/run.sh collect GROUP [--wait SECONDS]
+layout/reroute/run.sh record layout/_work/runs/GROUP/s00
+```
+
+- `submit` archives `flow/`, `layout/`, `rtl/` and `signoff/` at HEAD, and
+  refuses a tree with uncommitted changes under any of them. It also stages
+  the Kelvin MIM abstract the five-macro floorplan reads, read from this
+  repository's own history at the commit `flow/controller-integration/
+  README.md` names, so it is the bytes that record's `MIM_LEF_SHA` pins. The
+  submit record pins it, the netlist and the P&R request by sha256.
+- The job bootstraps the shuttle PDK as every job does, then has Ciel
+  deliver the route pin beside it (`reroute.route_pdk_open_pdks_commit`): the
+  route, DRC, LVS, ERC, extraction and STA read the route pin, and the
+  five-macro floorplan reads both. It installs the two pinned klt revisions
+  the records name (`klt_route_commit`, `klt_extract_commit`) and the
+  released klt beside them, then runs `flow/reproduce.py --record`, the
+  abstract LEF, both DRC decks, LVS with its two fault controls, ERC with its
+  open-contact control, extraction, both timing cases and
+  `controller-integration/verify.py`, and finally `flow/reproduce.py
+  --reroute`: a second, independent route compared with the bytes `--record`
+  just wrote, which is the replay the acceptance names and CI cannot run.
+  OpenROAD is the image's own
+  `/usr/local/bin/openroad`, never the dev shell's: the route's toolchain of
+  record is the heavy image, so `reroute.openroad_version` is read from the
+  image's record and the 2026-11-26 route's worker Docker pin is history.
+- The regenerated files come back under `reroute/out/artifacts/` at their
+  repository paths, and `reroute.json` reads every verdict back from the
+  report beside it. The job's exit code is the route's; a verification that
+  fails is a verdict in the summary, never a lost artifact.
+- `record` writes one re-route record only after the shipped `route.json`
+  binds the netlist this checkout staged, every artifact still hashes to what
+  the summary says, the OpenROAD that routed is the pin, and the floorplan ran
+  the binary and not Docker. The artifacts then replace the committed ones
+  under `flow/readout/` and `flow/controller-integration/` by hand, unchanged;
+  the record is the evidence that those bytes are a replay, not an edit.
+
+The re-route has launched eight times as of 2026-12-01. Three runs were
+stopped by the job script's own bugs (a relative flake path, a report path,
+a shell builtin where `nix develop` execs a binary), each within two
+minutes of the bootstrap; two completed and let the verdicts surface bugs
+in the flow scripts (a `sys.path` root one level high, an `-o` that `klt
+extract` refuses with `--no-netlist`, a rail that now reaches the edge with
+three rectangles, a PDK directory one level short); two passed. A passing
+run takes about 400 s of wall on `m7i.4xlarge` Spot, of which about 80 s is
+the Nix and shuttle PDK bootstrap, 15 s Ciel for the route pin, 60 s the
+three klt installs, 95 s the route itself, and the rest verification (LVS
+with its controls 40 s, extraction 31 s, native DRC 29 s). The route is
+single-threaded OpenROAD on a 650-cell macro and the verification is
+KLayout. The passing runs produced byte-identical DEF, GDS, LEF, SPEF,
+as-built netlist and `route.json`; only the reports that embed the job's
+path or an OpenROAD invocation id differ between runs. Two records are
+kept: `20261201-160534-d2f2f6d-readout` ran the recipe before the
+extraction record was slimmed by `flow/extract_readout.py`, and
+`20261201-162337-a6b98ab-readout` is the recipe before the final
+`--reroute` phase was added. That phase's own run, group
+`cryo123-reroute-20261201T162815Z`, was launched and had not come back
+when this was written (a Spot reclaim waits for the captain's two-hourly
+reconcile): `layout/reroute/run.sh collect` that group and `record` its
+shard, and that record is the replay's evidence.
 
 ### Checking a committed report
 
