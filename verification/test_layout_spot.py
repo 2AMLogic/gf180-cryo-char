@@ -130,9 +130,11 @@ case "${1:-}" in
 		shift
 		list=no
 		out=""
+		timeout_s=""
 		while [ $# -gt 0 ]; do
 			case "$1" in
 			--list-rule-categories) list=yes ;;
+			--timeout-s) timeout_s="$2"; shift ;;
 			-o) out="$2"; shift ;;
 			esac
 			shift
@@ -141,6 +143,7 @@ case "${1:-}" in
 			printf 'A.1\\nB.2\\n'
 			exit 0
 		fi
+		printf '%s' "$timeout_s" > "$out.timeout-s"
 		printf '%s' '{"status": "clean", "violation_count": 0, "rule_counts": {},
 			"engine": "klayout", "provenance": {}}' > "$out"
 		;;
@@ -980,6 +983,7 @@ class JobScriptTests(unittest.TestCase):
         self.assertEqual(verdict["drc"]["status"], "clean")
         self.assertEqual(verdict["check"]["exit_code"], -2)
         self.assertEqual(verdict["options"]["budget"], {"lvs": 2, "drc": 0})
+        self.assertEqual((out / "drc.json.timeout-s").read_text(), "7200")
         for name in ("lvs.json", "chip_top.open.spice", "lvs-open.json", "lvs.check.json"):
             self.assertFalse((out / name).exists(), name)
         for name in ("drc.json", "pins.json", "chip_top.spice", "lvs.req.json"):
@@ -995,6 +999,7 @@ class JobScriptTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(verdict["pass"], verdict)
         self.assertEqual(verdict["options"]["budget"], {"lvs": 0, "drc": 0})
+        self.assertEqual((out / "drc.json.timeout-s").read_text(), "7200")
         self.assertEqual(
             [verdict[k]["status"] for k in ("lvs", "open_control", "drc", "check")],
             ["match", "mismatch", "clean", "match"],
@@ -1005,6 +1010,11 @@ class JobScriptTests(unittest.TestCase):
             "drc.json", "pins.json", "chip_top.spice", "chip_top.open.spice",
         ):
             self.assertTrue((out / name).is_file(), name)
+
+    def test_diecheck_passes_the_drc_budget_to_klayout(self):
+        result, _, out, _ = self.diecheck("--budget", "drc=4500")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((out / "drc.json.timeout-s").read_text(), "4500")
 
     def test_a_budget_the_job_cannot_read_is_a_usage_error(self):
         self.diecheck_stubs()
