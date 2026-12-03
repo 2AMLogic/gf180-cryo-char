@@ -286,6 +286,18 @@ class PrecheckFindingsTests(unittest.TestCase):
             self.assertTrue(body["source"], rule)
             self.assertTrue(body["attribution"], rule)
 
+    def test_repaired_artifacts_match_the_routed_stream_and_fill(self):
+        fill = json.loads((DIRECTORY / "fill-reference.json").read_text())["sha256"]
+        stream = json.loads((DIRECTORY / "reference.json").read_text())
+        power = json.loads((DIRECTORY.parent / "padframe-power/evidence.json").read_text())
+        artifacts = json.loads((DIRECTORY / "repaired.artifacts.json").read_text())
+        digests = {entry["name"]: entry["sha256"] for entry in artifacts["entries"]}
+        self.assertEqual(digests["five-macro-repaired.gds"], fill["filled"])
+        self.assertEqual(digests["five-macro-repaired.def"], stream["routed_sha256"])
+        self.assertEqual(stream["routed_sha256"], power["sha256"]["routed.def"])
+        self.assertEqual(stream["gds_sha256"], fill["unfilled"])
+        self.assertNotEqual(FINDINGS["gds_sha256"], fill["filled"])
+
     def test_locations_match_the_counts(self):
         findings = FINDINGS["findings"]
         landings = findings["V2.3b"]["locations"]
