@@ -66,10 +66,13 @@ def _without(payload, path):
 
 def envelope(payload, pdk_root, *, volatile=VOLATILE_FIELDS):
     """Render a klt envelope: the ``volatile`` paths dropped from a copy of ``payload``, the
-    PDK install root ``pdk_root`` spelled ``$PDK_ROOT``, two-space indent, trailing newline."""
+    PDK install root spelled ``$PDK_ROOT`` when supplied, two-space indent, trailing newline."""
     for path in volatile:
         payload = _without(payload, path)
-    return json.dumps(payload, indent=2).replace(f"{pdk_root}/", "$PDK_ROOT/") + "\n"
+    text = json.dumps(payload, indent=2)
+    if pdk_root is not None:
+        text = text.replace(f"{pdk_root}/", "$PDK_ROOT/")
+    return text + "\n"
 
 
 def store_envelopes(envelopes, dest, *, record, pdk_root=None, volatile=VOLATILE_FIELDS,

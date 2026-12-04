@@ -90,10 +90,6 @@ class Shared(unittest.TestCase):
             self.assertEqual(klt.sha(path), hashlib.sha256(path.read_bytes()).hexdigest())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class Envelope(unittest.TestCase):
     PDK = Path("/pdk")
 
@@ -165,6 +161,14 @@ class StoreEnvelopes(unittest.TestCase):
         self.replay()
         self.assertEqual(self.committed(), self.envelopes)
 
+    def test_replay_without_a_pdk_root_detects_a_changed_deck_path(self):
+        klt.store_envelopes(self.envelopes, self.dest, record=True)
+        klt.store_envelopes(self.envelopes, self.dest, record=False)
+        path = self.dest / "a.json"
+        path.write_text(path.read_text().replace("$PDK_ROOT/x", "None/x"))
+        with self.assertRaisesRegex(ValueError, r"a\.json"):
+            klt.store_envelopes(self.envelopes, self.dest, record=False)
+
     def test_scratch_stages_every_envelope(self):
         klt.store_envelopes(self.envelopes, self.dest, record=True)
         self.replay()
@@ -201,3 +205,7 @@ class StoreEnvelopes(unittest.TestCase):
             self.replay()
         self.assertIn("a.json", str(caught.exception))
         self.assertNotIn("b.json", str(caught.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()
