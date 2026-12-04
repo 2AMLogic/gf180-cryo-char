@@ -14,6 +14,7 @@ from layout.selection import bus_interface, route
 from selection_power import bank_labels
 from prepare_carrier import section, write_section, terminals
 from specimen_banks import DUT_PIN, pin_labels
+from specimen_supply import connect
 
 RING = "dut_ro_bank"
 DIODE = "dut_area_diode_bank"
@@ -285,6 +286,19 @@ def build(parent, physical, views, records, lefs, tech, output, gds, report):
         old = root.shapes(base.layer(n, 0))
         old.clear()
         old.insert(geometries)
+    special, bias_routes, additions = connect(root, text, data, positions)
+    output.write_text(write_section(text, "SPECIALNETS", special))
+    for lname, reg in route_masks(output, tech, lefs=paths).items():
+        n = STACK[lname]
+        existing = root.shapes(base.layer(n, 0))
+        expected = db.Region(existing)
+        for _, box in additions[n]:
+            expected.insert(box)
+        masks = on_stream_grid(lname, reg)
+        if not (expected ^ masks).is_empty():
+            raise ValueError(f"Bias routes differ from the DEF readback on {lname}")
+        existing.clear()
+        existing.insert(masks)
     opt = route.options()
     opt.select_cell(root.cell_index())
     base.write(str(gds), opt)
@@ -327,6 +341,7 @@ def build(parent, physical, views, records, lefs, tech, output, gds, report):
         signal_nets=len(signals),
         added_signal_nets=len(nets),
         cut_mesh_wires_and_vias=cuts,
+        bias_routes=bias_routes,
         unpopulated_selector_contacts=missing,
         unassigned_ring_mode_pins=["read", "read_b"],
         placements_nm={

@@ -1,12 +1,234 @@
 {
   "added_signal_nets": 1261,
+  "bias_routes": [
+    {
+      "bend_nm": [
+        2081000,
+        3404480
+      ],
+      "instance": "dut_area_diode_bank",
+      "layer": 36,
+      "length_nm": 185870,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        2250500,
+        3404480
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        2081000,
+        3388110
+      ]
+    },
+    {
+      "bend_nm": [
+        2568510,
+        3388110
+      ],
+      "instance": "dut_array_nnative",
+      "layer": 36,
+      "length_nm": 51800,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        2568510,
+        3402400
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        2531000,
+        3388110
+      ]
+    },
+    {
+      "bend_nm": [
+        1673990,
+        3388110
+      ],
+      "instance": "dut_array_nthick",
+      "layer": 36,
+      "length_nm": 48000,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        1673990,
+        3403120
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        1641000,
+        3388110
+      ]
+    },
+    {
+      "bend_nm": [
+        1587220,
+        3406520
+      ],
+      "instance": "dut_array_nthin",
+      "layer": 36,
+      "length_nm": 244930,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        1813240,
+        3406520
+      ],
+      "tap_layer": 46,
+      "tap_nm": [
+        1587220,
+        3387610
+      ]
+    },
+    {
+      "bend_nm": [
+        1370300,
+        3307110
+      ],
+      "instance": "dut_isofet_bank",
+      "layer": 36,
+      "length_nm": 12490,
+      "pin": "VDD",
+      "rail": "VDD",
+      "start_nm": [
+        1370300,
+        3310300
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        1361000,
+        3307110
+      ]
+    },
+    {
+      "bend_nm": [
+        1491500,
+        3388110
+      ],
+      "instance": "dut_isofet_bank",
+      "layer": 36,
+      "length_nm": 21780,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        1491500,
+        3400590
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        1500800,
+        3388110
+      ]
+    },
+    {
+      "bend_nm": [
+        2891000,
+        3060250
+      ],
+      "instance": "dut_moscap_bank",
+      "layer": 42,
+      "length_nm": 37110,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        2900250,
+        3060250
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        2891000,
+        3088110
+      ]
+    },
+    {
+      "bend_nm": [
+        641000,
+        3362500
+      ],
+      "instance": "dut_pres_bank",
+      "layer": 36,
+      "length_nm": 34910,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        650300,
+        3362500
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        641000,
+        3388110
+      ]
+    },
+    {
+      "bend_nm": [
+        1968760,
+        2312860
+      ],
+      "instance": "dut_ro_bank",
+      "layer": 36,
+      "length_nm": 21940,
+      "pin": "vprog",
+      "rail": "VDD",
+      "start_nm": [
+        1968760,
+        2303360
+      ],
+      "tap_layer": 46,
+      "tap_nm": [
+        1956320,
+        2312860
+      ]
+    },
+    {
+      "bend_nm": [
+        3311000,
+        4661100
+      ],
+      "instance": "sw_bank_27",
+      "layer": 36,
+      "length_nm": 2720,
+      "pin": "F1_445",
+      "rail": "VSS",
+      "start_nm": [
+        3311000,
+        4659600
+      ],
+      "tap_layer": 46,
+      "tap_nm": [
+        3312220,
+        4661100
+      ]
+    },
+    {
+      "bend_nm": [
+        521000,
+        4663110
+      ],
+      "instance": "sw_bank_28",
+      "layer": 36,
+      "length_nm": 3510,
+      "pin": "F1_450",
+      "rail": "VSS",
+      "start_nm": [
+        521000,
+        4659600
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        521000,
+        4663110
+      ]
+    }
+  ],
   "core_macros": 45,
   "cut_mesh_wires_and_vias": {
     "VDD": 442,
     "VSS": 455
   },
-  "def_sha256": "841449b513608d63d4dc4e23f77939a5745cca8fb7350d46adc777feb0ba0e48",
-  "gds_sha256": "3e82e1a91e947f75295c63ce18ad0596c8495a3816f35e15214da2e0ff668be0",
+  "def_sha256": "8ba7d894f6791ae15fa14ac723b97532f418227e8ac6d0b68ff7ef3dea62ed2a",
+  "gds_sha256": "9bbe43e276dcc773dc8fdc7dfabdc001393d4de35aeb939ccdf74aac82ae4c1a",
   "parent_def_sha256": "5a75af57838de55b63e26395f58f1ed5cae5a05859326dd0637482f9d05f76b4",
   "parent_gds_sha256": "1ee3b313c4276ebc1610f2857d8d27681649a2de75d02386d09b4b1f446d9e16",
   "placements_nm": {

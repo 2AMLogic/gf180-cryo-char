@@ -23,7 +23,9 @@ def placements(layout, top, routed, lef_dir):
             point = sizes[master].transformed(inst.trans).p1
         elif master.startswith("gf180mcu_fd_sc_mcu7t5v0__"):
             point = db.Point(inst.trans.disp.x, inst.trans.disp.y)
-        elif master == "cryo_char_ctrl" or master.startswith(("sw_bank_", "mim_")):
+        elif master == "cryo_char_ctrl" or master.startswith(
+            ("sw_bank_", "mim_", "dut_")
+        ):
             point = inst.bbox().p1
             if master.startswith("mim_"):
                 master += "_kelvin"
@@ -48,7 +50,7 @@ def probe(path, routed, lef_dir, preview=False):
     core = [
         i.bbox()
         for i in top.each_inst()
-        if i.cell.name.startswith(("sw_bank_", "mim_"))
+        if i.cell.name.startswith(("sw_bank_", "mim_", "dut_"))
         or i.cell.name == "cryo_char_ctrl"
     ]
     for name, inst in placed.items():
@@ -103,6 +105,10 @@ def probe(path, routed, lef_dir, preview=False):
     analog_count = power_count = 0
     bank_points = {}
     fixed_faults = []
+    devices = {name for name in placed if name.startswith("dut_")}
+    diode_returns = (
+        {("sw_bank_27", "F1_445"), ("sw_bank_28", "F1_450")} if devices else set()
+    )
     for name, pin, pt in bank_labels(layout, top):
         actual = component(36, pt)
         if pin.upper() in RAILS:
@@ -112,6 +118,9 @@ def probe(path, routed, lef_dir, preview=False):
         elif pin in buses:
             analog_count += 1
             if actual != buses[pin]:
+                fixed_faults.append([name, pin])
+        elif (name, pin) in diode_returns:
+            if actual != ids["VSS"]:
                 fixed_faults.append([name, pin])
         elif actual in ids.values():
             fixed_faults.append([name, pin])
@@ -151,6 +160,27 @@ def probe(path, routed, lef_dir, preview=False):
                             (n, db.Point(sh.text.x, sh.text.y))
                         )
             labels[master] = by_name
+    terminals_checked = bias_contacts = 0
+    for name in sorted(devices):
+        inst = placed[name]
+        for pin, points in labels[inst.cell.name].items():
+            nets = {component(n, inst.trans * pt) for n, pt in points}
+            rail = "VDD" if pin == "vprog" else pin
+            if name == "dut_area_diode_bank" and pin in ("F1_445", "F1_450"):
+                rail = "VSS"
+            if rail in RAILS:
+                if nets != {ids[rail]}:
+                    raise ValueError(f"Specimen contact {name}.{pin} misses {rail}")
+                bias_contacts += 1
+            elif nets & (set(ids.values()) | set(plates)):
+                raise ValueError(
+                    f"Specimen contact {name}.{pin} reaches a package rail, analog bus or MIM plate"
+                )
+            terminals_checked += 1
+    if devices and (len(devices), terminals_checked, bias_contacts) != (11, 1274, 11):
+        raise ValueError(
+            f"Unexpected specimen interfaces: {len(devices)} banks, {terminals_checked} contacts, {bias_contacts} bias contacts"
+        )
     connected = 0
     digital = set()
     incomplete = []
@@ -182,7 +212,7 @@ def probe(path, routed, lef_dir, preview=False):
         raise ValueError(
             f"{len(incomplete)} digital nets open in carrier, starting with {incomplete[:5]}"
         )
-    return {
+    report = {
         "gds_sha256": digest(path),
         "placed_instances": len(placed),
         "power_bonds": {r: len(bonds[r]) for r in RAILS},
@@ -195,6 +225,18 @@ def probe(path, routed, lef_dir, preview=False):
         "digital_nets_physically_connected": connected,
         "placement_preview": preview,
     }
+    if devices:
+        report["signal_nets"] = report.pop("digital_nets")
+        report["signal_nets_physically_connected"] = report.pop(
+            "digital_nets_physically_connected"
+        )
+        report.update(
+            specimen_banks=len(devices),
+            specimen_contacts=terminals_checked,
+            specimen_bias_contacts=bias_contacts,
+            grounded_diode_selection_contacts=len(diode_returns),
+        )
+    return report
 
 
 if __name__ == "__main__":
