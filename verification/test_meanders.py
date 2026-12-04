@@ -155,7 +155,9 @@ class MeanderBank(unittest.TestCase):
                 self.assertEqual(result["status"], "match")
                 self.assertEqual(result["counts"]["pins"]["matched"], 4)
         self.assertEqual(bank["lvs"]["status"], "mismatch")
-        self.assertEqual(self.record["deck_control"]["status"], "mismatch")
+        self.assertEqual(self.record["deck_control"]["status"], "match")
+        self.assertEqual(self.record["deck_control"]["counts"]["pins"],
+                         {"layout": 0, "reference": 2, "matched": 0})
         self.assertEqual(set(bank["faults"]), {"meander_open", "via_open", "via4_open", "terminal_short"})
         for result in bank["faults"].values():
             self.assertEqual(result["status"], "mismatch")

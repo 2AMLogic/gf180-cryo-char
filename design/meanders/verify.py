@@ -110,8 +110,8 @@ def require_match(result, pins, top):
         raise ValueError(f"{top}: unexpected LVS result {counts}, {sorted(paired)}")
 
 
-def lvs(layout, top, reference, report, pdk, match):
-    """Run the PDK's own runset through klt; `match` is the required verdict."""
+def native_result(layout, top, reference, report, pdk):
+    """Run the PDK LVS runset and return its full result."""
     request = {
         "engine": "klayout-runset",
         "layout": {"file": str(layout), "top": top},
@@ -120,7 +120,11 @@ def lvs(layout, top, reference, report, pdk, match):
         "deck_vars": DECK_VARS,
         "options": {"runset_timeout_s": 1800},
     }
-    result = run(["lvs", "-", "-o", report], request=request, codes=(0, 3), cwd=HERE)
+    return run(["lvs", "-", "-o", report], request=request, codes=(0, 3), cwd=HERE)
+
+
+def lvs(layout, top, reference, report, pdk, match):
+    result = native_result(layout, top, reference, report, pdk)
     if match:
         require_match(result, pins_of(Path(reference), top), top)
     elif result["status"] != "mismatch":
@@ -253,8 +257,7 @@ def fault_controls(scratch, reference, structures):
 
 
 def deck_control(scratch, pdk):
-    """One top-metal resistor between two via stacks. The pinned runset leaves
-    its terminals on isolated nets. Keep the native-deck diagnosis observable."""
+    """Check the isolated two-terminal top-metal resistor on the pinned runset."""
     layout = db.Layout()
     layout.dbu = 0.001
     top = layout.create_cell("t")
@@ -273,14 +276,20 @@ def deck_control(scratch, pdk):
     d.label("B", 45940, 220)
     reference = scratch / "deck-control.spice"
     reference.write_text(".subckt t A B\nR1 A B tm11k l=28.56u w=0.44u\n.ends\n")
-    return lvs(
-        write(layout, scratch / "deck-control.gds"),
-        "t",
-        reference,
-        str(scratch / "lvs-deck-control.json"),
-        pdk,
-        False,
-    )
+    result = native_result(write(layout, scratch / "deck-control.gds"), "t", reference,
+                           str(scratch / "lvs-deck-control.json"), pdk)
+    # This runset reports a graph match despite losing BOTH external pins.
+    # Keep the exact symptom visible and never accept it for a specimen.
+    expected = {
+        "nets": {"layout": 2, "reference": 2, "matched": 2},
+        "devices": {"layout": 1, "reference": 1, "matched": 1},
+        "pins": {"layout": 0, "reference": 2, "matched": 0},
+    }
+    if result["status"] != "match" or result["counts"] != expected or any(
+        row["pin"] for row in result["net_correspondence"]
+    ):
+        raise ValueError(f"Isolated native MetalTop control changed: {result['counts']}")
+    return {**summarise(result), "checked_classes": result["coverage"]["checked"]}
 
 
 def landing_evidence(control, committed, structures):
