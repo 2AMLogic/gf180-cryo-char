@@ -17,7 +17,7 @@
         "role": "hygiene",
         "path": ".github/workflows/evidence.yml",
         "passed": true,
-        "content_hash": "sha256:eb6ad654e0114090e23b82e340720b1ab24e148dad1d5b4394594fd86fc1290e"
+        "content_hash": "sha256:56450962ded3093b9a170ea1e9b6c07f64b6fb1dcf670a3268aaf4ab504f6201"
       },
       {
         "check": "present",
