@@ -39,6 +39,39 @@ def placements(layout, top, routed, lef_dir):
     return {name: mask[key] for name, key in components.items()}
 
 
+def dut_owners(interface, bank_components):
+    """Check each DUT's bank contacts and identify its metal for the digital probe."""
+    contacts = defaultdict(set)
+    for (bank, pin), groups in bank_components.items():
+        for net in groups:
+            contacts[net].add(f"{bank}.{pin}")
+
+    owners = {}
+    bank_shift = interface["addressing"]["bank_shift"]
+    for entry in interface["codes"].values():
+        for address, pins in entry.get("pins", {}).items():
+            bank = f"sw_bank_{int(address) >> bank_shift:02d}"
+            for pin in pins:
+                terminal = f"{bank}.{pin}"
+                groups = bank_components.get((bank, pin), set())
+                if len(groups) != 1:
+                    raise ValueError(
+                        f"DUT contact {terminal} has {len(groups)} components"
+                    )
+                (net,) = groups
+                expected = {terminal}
+                if entry.get("wiring") == "short":
+                    # The short standard joins force and sense within each pair.
+                    expected = {f"{bank}.{side}{pin[1:]}" for side in "FS"}
+                if contacts[net] != expected:
+                    raise ValueError(
+                        f"DUT contact {terminal} expects {', '.join(sorted(expected))} "
+                        f"on its component, found {', '.join(sorted(contacts[net]))}"
+                    )
+                owners[net] = terminal
+    return owners
+
+
 def probe(path, routed, lef_dir, preview=False):
     layout = stream(path)
     top = layout.top_cell()
@@ -86,9 +119,9 @@ def probe(path, routed, lef_dir, preview=False):
             if text.string in RAILS or text.string.startswith("analog_PAD["):
                 bonds[text.string].append(component(81, db.Point(text.x, text.y)))
     ids = {name: values[0] for name, values in bonds.items() if len(set(values)) == 1}
+    interface = bus_interface.load()
     buses = {
-        b["name"]: ids[f"analog_PAD[{b['analog_pad']}]"]
-        for b in bus_interface.load()["buses"]
+        b["name"]: ids[f"analog_PAD[{b['analog_pad']}]"] for b in interface["buses"]
     }
     if (
         len(bonds["VDD"]) != 8
@@ -120,7 +153,7 @@ def probe(path, routed, lef_dir, preview=False):
         raise ValueError(
             f"Bank interface has {power_count} supply, {analog_count} analog contacts, faults {fixed_faults[:20]}"
         )
-    plates = {}
+    plates = set()
     caps = json.loads(route.MIM_ABSTRACT.read_text())["macros"]
     for macro in caps.values():
         code = macro["code"]
@@ -134,19 +167,13 @@ def probe(path, routed, lef_dir, preview=False):
                 net = component(81 if pair == "1" else 42, box.center())
                 if bank_components[terminal] != {net}:
                     raise ValueError(f"Capacitor {code} misses {role}{pair}")
-            plates[net] = terminal
-    if len(plates) != 8 or set(plates) & set(ids.values()):
+            plates.add(net)
+    if len(plates) != 8 or plates.intersection(ids.values()):
         raise ValueError(
             "Capacitor plates are not isolated from one another and the package buses"
         )
 
-    for terminal, groups in bank_components.items():
-        for net in groups:
-            if net in plates and terminal != plates[net]:
-                raise ValueError(
-                    f"Capacitor plate {plates[net][1]} reaches unexpected bank contact "
-                    f"{terminal[0]}.{terminal[1]}"
-                )
+    duts = dut_owners(interface, bank_components)
 
     labels = {}
     for name, inst in placed.items():
@@ -162,7 +189,7 @@ def probe(path, routed, lef_dir, preview=False):
             labels[master] = by_name
     connected = 0
     digital_owner = {}
-    fixed_components = set(plates) | set(ids.values())
+    package_components = set(ids.values())
     incomplete = []
     signals = section(routed.read_text(), "NETS")
     for name, entry in signals.items():
@@ -176,14 +203,18 @@ def probe(path, routed, lef_dir, preview=False):
             if not points:
                 raise ValueError(f"Missing physical pin {cell}.{pin}")
             groups.update(component(layer, inst.trans * pt) for layer, pt in points)
-        if groups & fixed_components:
-            raise ValueError(
-                f"Signal {name} reaches a package analog bus, capacitor or supply"
-            )
+        if groups & package_components:
+            raise ValueError(f"Signal {name} reaches a package analog bus or supply")
         for net in groups:
+            if net in duts:
+                raise ValueError(
+                    f"Digital signal {name} reaches DUT contact {duts[net]}"
+                )
             owner = digital_owner.setdefault(net, name)
             if owner != name:
-                raise ValueError(f"Digital signals {owner} and {name} share a component")
+                raise ValueError(
+                    f"Digital signals {owner} and {name} share a component"
+                )
         if len(groups) == 1:
             connected += 1
         else:

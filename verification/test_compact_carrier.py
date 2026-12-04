@@ -169,7 +169,7 @@ class CompactCarrierGeometry(unittest.TestCase):
             dummy_keepouts(layout.top_cell()),
         )
 
-    def test_preview_rejects_bridges_to_another_dut_or_open_decoder_net(self):
+    def core_preview(self):
         layout = stream(self.powered)
         top = layout.top_cell()
         top.name = "chip_top"
@@ -206,6 +206,11 @@ class CompactCarrierGeometry(unittest.TestCase):
             core_def += write_section(f"{name} 0 ;\nEND {name}\n", name, rows)
         routed = self.work / "core.def"
         routed.write_text(core_def)
+        return layout, routed
+
+    def test_preview_rejects_bridges_between_distinct_contacts(self):
+        layout, routed = self.core_preview()
+        top = layout.top_cell()
         gds = self.work / "preview.gds"
         layout.write(str(gds), route.options())
         clean = probe(gds, routed, self.work, preview=True)
@@ -213,26 +218,96 @@ class CompactCarrierGeometry(unittest.TestCase):
         self.assertEqual(clean["digital_nets_physically_connected"], 0)
         self.assertEqual(clean["isolated_capacitor_plates"], 8)
 
-        # Both bridges are 0.28 µm-wide Metal2 wires between real bank 28 pins.
-        for x1, x2, y, error in (
+        # Add one 0.28 µm-wide Metal2 bridge to the clean layout per readback.
+        for points, error in (
             (
-                536000,
-                551000,
-                4659600,
-                r"F1_452 reaches unexpected bank contact sw_bank_28\.F1_451",
+                [(536000, 4659600), (551000, 4659600)],
+                r"sw_bank_28\.F1_451.*sw_bank_28\.F1_452",
             ),
             (
-                721500,
-                727500,
-                4601400,
+                [(721500, 4601400), (727500, 4601400)],
                 r"bank_enable\[28\] and bank_enable_b\[28\] share a component",
+            ),
+            (
+                [(3082000, 4554600), (3082800, 4554600)],
+                r"sw_bank_31\.F1_510.*sw_bank_31\.S1_510",
+            ),
+            (
+                [
+                    (2744500, 4559400),
+                    (2744500, 4557000),
+                    (2748000, 4557000),
+                    (2748000, 4554600),
+                ],
+                r"sw_bank_05\.men_b00.*sw_bank_24\.F1_384",
+            ),
+            (
+                [(536000, 4659600), (536800, 4659600)],
+                r"sw_bank_28\.F1_451.*sw_bank_28\.F2_451",
             ),
         ):
             with self.subTest(bridge=error):
                 shape = top.shapes(layout.layer(36, 0)).insert(
-                    db.Box(x1, y - 140, x2, y + 140)
+                    db.Path([db.Point(x, y) for x, y in points], 280)
                 )
                 layout.write(str(gds), route.options())
                 shape.delete()
                 with self.assertRaisesRegex(ValueError, error):
                     probe(gds, routed, self.work, preview=True)
+
+    def test_preview_rejects_dut_bridge_to_an_isolated_standard_cell_input(self):
+        layout, routed = self.core_preview()
+        top = layout.top_cell()
+        # Place an extra decoder load north of F1_451, with a Via1 at its input.
+        # A bridge here reaches a digital endpoint without reaching any bank input.
+        load = layout.cell("gf180mcu_fd_sc_mcu7t5v0__inv_1")
+        x, y = 535160, 4663000
+        top.insert(db.CellInstArray(load.cell_index(), db.Trans(x, y)))
+        port = db.Point(x + 840, y + 1960)
+        top.shapes(layout.layer(35, 0)).insert(db.Box(port, port).enlarged(130))
+        top.shapes(layout.layer(36, 0)).insert(db.Box(port, port).enlarged(280))
+        core_def = routed.read_text()
+        rows = section(core_def, "COMPONENTS")
+        rows["load"] = f"load {load.name} + FIXED ( {2 * x} {2 * y} ) N"
+        core_def = write_section(core_def, "COMPONENTS", rows)
+        nets = section(core_def, "NETS")
+        net = "bank_enable[0]"
+        nets[net] = nets[net].replace(" + USE ", " ( load I ) + USE ")
+        routed.write_text(write_section(core_def, "NETS", nets))
+
+        gds = self.work / "standard-cell.gds"
+        layout.write(str(gds), route.options())
+        self.assertEqual(
+            probe(gds, routed, self.work, preview=True)["digital_nets"], 90
+        )
+        top.shapes(layout.layer(36, 0)).insert(
+            db.Path([db.Point(536000, 4659600), port], 280)
+        )
+        layout.write(str(gds), route.options())
+        with self.assertRaisesRegex(
+            ValueError, r"bank_enable\[0\] reaches DUT contact sw_bank_28\.F1_451"
+        ):
+            probe(gds, routed, self.work, preview=True)
+
+    def test_preview_requires_the_short_standard_strap(self):
+        layout, routed = self.core_preview()
+        bank = layout.cell("sw_bank_31")
+        sense = next(
+            sh.text
+            for sh in bank.shapes(layout.layer(36, 10)).each()
+            if sh.is_text() and sh.text.string == "S1_511"
+        )
+        # Open the via from the Metal2 sense contact to the strapped node.
+        (via,) = (
+            sh
+            for sh in bank.shapes(layout.layer(38, 0)).each()
+            if sh.bbox().contains(db.Point(sense.x, sense.y))
+        )
+        via.delete()
+        gds = self.work / "open-strap.gds"
+        layout.write(str(gds), route.options())
+        with self.assertRaisesRegex(
+            ValueError,
+            r"expects sw_bank_31\.F1_511, sw_bank_31\.S1_511 .*found sw_bank_31\.F1_511$",
+        ):
+            probe(gds, routed, self.work, preview=True)
