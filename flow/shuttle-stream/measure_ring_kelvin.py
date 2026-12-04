@@ -104,7 +104,7 @@ def measure(case, *, work, pdk, executable):
     return phases
 
 
-def run(gds, pdk, work, executable, workers):
+def extract_bank_and_selectors(gds, pdk, work):
     layout = stream(gds)
     extract_selectors(layout, work, pdk)
     view = work / "bank.gds"
@@ -117,6 +117,10 @@ def run(gds, pdk, work, executable, workers):
     result = switch_banks.extract(view, BANK, reference, work / (BANK + ".spi"), pdk)
     if len(result["devices"]) != 2400:
         raise ValueError("Expected the full extracted oscillator and shifter bank")
+
+
+def run(gds, pdk, work, executable, workers):
+    extract_bank_and_selectors(gds, pdk, work)
     modes = ("simultaneous_ramp", "select_then_bias")
     cases = [(mode, code) for mode in modes for code in (None, *CODES)]
     with ThreadPoolExecutor(workers) as pool:
