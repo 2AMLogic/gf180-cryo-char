@@ -22,10 +22,17 @@ STAGES = ("pad-controls", "oscillators", "fixture-and-kelvin", "passives")
 PASSIVE_BANKS = {"dut_moscap_bank", "dut_pres_bank", "dut_area_diode_bank"}
 
 
-def selected(nets, stage="pad-controls"):
+def selected(nets, stage="pad-controls", names=()):
+    explicit = set(names)
+    missing = explicit - nets.keys()
+    if missing:
+        raise ValueError(f"Unknown requested carrier signals: {sorted(missing)}")
+
     def include(name, entry):
         if "+ FIXED " in entry:
             return True
+        if explicit:
+            return name in explicit
         if stage == "pad-controls":
             return name.startswith("static_")
         if stage == "oscillators":
@@ -69,8 +76,8 @@ def protect_fixed(text, lefs, tech):
     return text.replace("END BLOCKAGES", "\n".join([*boxes, "END BLOCKAGES"]))
 
 
-def install(nets, routes, stage="pad-controls"):
-    expected = selected(nets, stage)
+def install(nets, routes, stage="pad-controls", names=()):
+    expected = selected(nets, stage, names)
     if set(routes) != set(expected):
         raise ValueError("Router output differs from the selected fixture nets")
     fixed = []
@@ -100,7 +107,7 @@ def build(args):
     text = args.source_def.read_text()
     nets = section(text, "NETS")
     with gzip.open(args.routes, "rt") as f:
-        new = install(nets, section(f.read(), "NETS"), args.stage)
+        new = install(nets, section(f.read(), "NETS"), args.stage, getattr(args, "net", ()))
     args.output_def.write_text(write_section(text, "NETS", nets))
     layout = stream(args.source_gds)
     before = placements(layout, layout.top_cell(), args.source_def, args.lefs)
@@ -140,13 +147,15 @@ if __name__ == "__main__":
     for name in ("source_def", "source_gds", "lefs", "tech", "routes", "output_def", "output_gds", "report"):
         apply.add_argument(name, type=Path)
     for subcommand in (prepare, apply):
-        subcommand.add_argument("--stage", choices=STAGES, default="pad-controls")
+        group = subcommand.add_mutually_exclusive_group()
+        group.add_argument("--stage", choices=STAGES, default="pad-controls")
+        group.add_argument("--net", action="append", default=[], help="route one named signal, repeat for more")
     args = parser.parse_args()
     if args.command == "prepare":
-        if args.stage == "passives" and not args.protect_fixed:
-            parser.error("the passives stage requires --protect-fixed LEFS TECH")
+        if (args.stage == "passives" or args.net) and not args.protect_fixed:
+            parser.error("passive or named-signal routing requires --protect-fixed LEFS TECH")
         text = args.source_def.read_text()
-        subset = write_section(text, "NETS", selected(section(text, "NETS"), args.stage))
+        subset = write_section(text, "NETS", selected(section(text, "NETS"), args.stage, args.net))
         if args.protect_fixed:
             subset = protect_fixed(subset, *args.protect_fixed)
         args.subset_def.write_text(subset)

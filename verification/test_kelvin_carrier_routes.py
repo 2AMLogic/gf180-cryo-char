@@ -86,3 +86,20 @@ class KelvinCarrierRouting(unittest.TestCase):
             master.shapes(metal).insert(db.Box(0, 0, 200, 11000))
             with self.assertRaisesRegex(ValueError, "Intrinsic Kelvin conductors"):
                 verify_bank(layout, bank, lefs)
+
+
+class NamedSignalRouting(unittest.TestCase):
+    def test_selects_only_requested_signals_and_preserves_fixed_wires(self):
+        from fixture_routes import selected
+
+        fixed = "old ( a O ) ( b I ) + USE SIGNAL + FIXED Metal1 ( 0 0 ) ( 1000 * )"
+        open_net = "first ( a Y ) ( c I ) + USE SIGNAL"
+        nets = {"old": fixed, "first": open_net, "second": "second ( a X ) ( d I ) + USE SIGNAL"}
+        chosen = selected(nets, names=["first"])
+        self.assertEqual(set(chosen), {"old", "first"})
+        chosen["first"] += " + ROUTED Metal1 ( 0 0 ) ( 2000 * )"
+        self.assertEqual(install(nets, chosen, names=["first"]), ["first"])
+        self.assertEqual(nets["old"], fixed)
+        self.assertNotIn("+ FIXED", nets["second"])
+        with self.assertRaisesRegex(ValueError, "Unknown requested"):
+            selected(nets, names=["misspelled"])
