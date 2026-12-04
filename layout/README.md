@@ -127,7 +127,7 @@ the same GDS, every deck including density:
 ```
 layout/diecheck/run.sh check
 layout/diecheck/run.sh submit --gds FILE --def FILE --label NAME [--break INST.PIN] \
-    [--budget lvs=SECONDS,drc=SECONDS]
+    [--budget lvs=SECONDS,drc=SECONDS] [--timeout SECONDS]
 layout/diecheck/run.sh collect GROUP [--wait SECONDS]
 layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
 ```
@@ -166,18 +166,25 @@ layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
 - `--break` is required in practice: without it no control runs and the
   record is a fail. Pick a pin that is connected on the die, e.g. the
   controller's `ctrl.clk`.
-- `--budget` bounds a verdict's wall time (`lvs`: both compares, `drc`: the
-  deck); a verdict that outlives it is killed and recorded as `status:
-  timeout` with its `budget_s`, the open control and the replays are not run
-  (`exit_code: -2`, the control with a `skipped` reason), the next verdict
-  still runs, and the job ends with its exit code and every verdict in
-  `diecheck.json`. The record is a `fail`, like any die check that did not
-  pass, with the verdicts that did finish in full. Bound every verdict that
-  may not finish: a job killed at the per-job cap is killed inside the
-  verdict, before it writes its summary, so an unbounded verdict that cannot
-  complete leaves no `diecheck.json` and the run no record, and the cap itself (`7200 s` on the heavy profile) is not
-  `submit`'s to raise. The budgets are pinned in the submit record under
+- `--budget` sets the wall time for each LVS compare (`lvs`) and for the
+  DRC deck (`drc`). Submit counts one LVS call, a second for `--break`, and
+  one DRC call. For each call with a budget it reserves the requested time
+  plus 60 s for forced termination. The sum must fit within 7,200 s on the
+  heavy profile, or within `--timeout` if smaller. An omitted budget leaves
+  that stage unbounded within the job cap. Omitting `--budget` leaves all
+  verdicts unbounded. The submit record stores the supplied limits in
   `input.budget`.
+- Leave time for bootstrap, netlist generation, deck preparation, report
+  replays and summary writing. These steps have no individual budget. If the
+  outer cap interrupts the job before the summary, it can leave the job
+  without `diecheck.json`.
+- A bounded call that exits 124 or 137 without a report is recorded in
+  `diecheck.json` with `status: timeout`, its exit code and its `budget_s`.
+  If a forced kill (137) interrupts the JSON write, the unfinished report
+  also counts as a timeout. The open control needs a complete primary LVS
+  report, and each replay needs its own complete report. A skipped step has
+  `exit_code: -2`. Independent verdicts still run.
+  Collection records a `fail` and preserves the completed verdicts.
 
 Prove the Spot path in minutes before spending the hour: `submit` the
 committed fixture with `--gds verification/fixtures/diecheck/chip_top.gds
@@ -202,9 +209,8 @@ the pinned PDK's own file.
 
 The first full-die run (2026-12-01, group `cryo4-diecheck-five-macro-20261201a`,
 the filled five-macro die, `m7i.4xlarge` Spot) was killed at the 7200 s cap
-inside its first `klt lvs` and left no record: killed there, the job never
-reached its summary, so there was nothing to upload and `repo-script-job-run.sh`
-never wrote the `run.json` `record` recovers a submit record from. That is what `--budget` is for. Where the compare's time goes, measured
+inside its first `klt lvs`. The job never reached its summary, and the shard
+lacked the `run.json` that `record` uses to recover a submit record. Where the compare's time goes, measured
 on the same inputs under klt 0.9.2 on one core (a local probe, not a
 record): `read_layout` 1.5 s, layer preparation 129 s, the label walks about
 3 min, `LayoutToNetlist.extract_netlist()` between 6 and 18 min (two samples, 362 s and 1,074 s), the probing of
@@ -215,9 +221,11 @@ compare did not finish in 7,180 s. The layout pin now includes the upstream
 fix, which skips this analysis during inline LVS and speeds up the abstract
 label walk. [klayout-tools#8460](https://github.com/2AMLogic/klayout-tools/pull/8460)
 
-Use `--budget lvs=1500,drc=4500` on the filled five-macro die so that a
-timed-out compare can still return the companion DRC verdict. The precheck
-on this die took 34:45 for KLayout DRC and 8:30 for density.
+With the open control enabled,
+`--break ctrl.clk --budget lvs=900,drc=4500` reserves
+`2 × (900 + 60) + (4500 + 60) = 6480 s`. That leaves 720 s of the 7200 s
+cap for bootstrap, preparation, replays and summary. The DRC allocation
+allows for the precheck's measured KLayout DRC (34:45) and density (8:30).
 
 ## Re-route: the readout macro and its verification (issue #123)
 
@@ -434,3 +442,21 @@ test fails even when the record is current. This holds for a template-only
 bump too, whatever the precheck record says. The literals are deliberate: a
 pin moving has to show up as a reviewed change in the test, not only in
 `toolchain.json`.
+
+## Nine-pad characterization frame
+
+`layout/build.sh submit --north-analog` builds the proposed cryo bond interface on the pinned 1×1 template. Seven north bidirectional pads become analog pads 2–8 in order of original bidirectional indices 39 down to 33. The existing analog pads retain indices 0 and 1. The separate patch changes the 1×1 port counts and north-side placement. The other slots retain their upstream definitions. The smoke design still contains the template core and SRAMs. Specimen integration needs a new populated-die build.
+
+Collect and record this candidate using its own group. Compare the resulting stream with the recorded prechecked template using the physical pad openings. The checker requires the same die outline, all 74 bond openings at identical coordinates and orientations, and exactly seven digital-to-analog substitutions. Precheck the resulting GDS separately.
+
+```sh
+uv run --script layout/padframe/check.py /path/to/template/chip_top.gds /path/to/candidate/chip_top.gds
+```
+
+The first complete nine-analog-pad diagnostic shell (`chip_top.gds`, 175,351,346 bytes, SHA-256 `eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`) has committed evidence across all three stages:
+
+- **Build**: [`layout/build/records/20261129-013754-fea37fc-north-analog/`](build/records/20261129-013754-fea37fc-north-analog/record.md) (`record.json` SHA-256 `a23652c6a67ac1166b51a221b35083eefa3256395ae1cd494ad8ff52d16c5687`, status `pass`).
+- **Physical comparison (template vs. configured nine-analog-pad frame)**: [`layout/padframe/records/20261129-fea37fc-north-analog/README.md`](padframe/records/20261129-fea37fc-north-analog/README.md) — verifies all 74 bond openings (`comparison.json`), a 1 nm single-pad displacement fault control (`displaced.json`), and a complete template-to-frame hierarchy check of all 1,140 I/O and filler placements and all 11 cell masters (`io-masters.json`, reference `6a97d4cbd25f4feccf44ed9ac0887d6254208b83050c3e8934672e35d3e8a8a8` vs. configured `eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`).
+- **Official wafer.space precheck**: [`layout/precheck/records/20261130-212834-e210793-north-analog/`](precheck/records/20261130-212834-e210793-north-analog/record.md) (`record.json` SHA-256 `d83e5dbad6abdc23ae22bd5b8d1ff935b527ffa993875a259c4ec9034a2ad01a`, input `north-analog.gds` SHA-256 `eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`, status `pass`, zero KLayout DRC, Magic DRC, antenna, density, and zero-area polygon errors).
+
+`layout/die.json` remains pointed at the prechecked template while the nine-pad interface awaits formal ratification and populated-die integration.
