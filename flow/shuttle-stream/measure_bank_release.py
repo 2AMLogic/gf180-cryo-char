@@ -2,6 +2,8 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import gzip
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -12,16 +14,28 @@ from assemble import digest
 from measure_pad_release import HERE, pad_deck
 from measure_receiver_mode import receiver_cards
 
-BANK = HERE.parents[1] / "design/bank/ro_bank.gds"
-REFERENCE = BANK.with_suffix(".spice")
+# The carrier places the isolated-return bank. Its recorded mask adds the
+# substrate guard contact vsub to the 21 pins of the bank schematic.
+RECORD = HERE.parents[1] / "design/ro-isolation/return-trial/bank"
+REFERENCE = HERE.parents[1] / "design/bank/ro_bank.spice"
 
 
-def extract_bank(output, pdk, engine):
+def placed_bank(output):
+    """Write the recorded mask of the placed bank and return its digest."""
+    mask = gzip.decompress((RECORD / "ro_bank.gds.gz").read_bytes())
+    found = hashlib.sha256(mask).hexdigest()
+    if found != json.loads((RECORD / "evidence.json").read_text())["gds_sha256"]:
+        raise ValueError("The oscillator bank mask differs from its record")
+    output.write_bytes(mask)
+    return found
+
+
+def extract_bank(mask, output, pdk, engine):
     header = next(line for line in REFERENCE.read_text().splitlines()
                   if line.lower().startswith(".subckt ro_bank "))
-    cmd = [engine, "extract", str(BANK), "--deck", "gf180mcu", "--top", "ro_bank",
+    cmd = [engine, "extract", str(mask), "--deck", "gf180mcu", "--top", "ro_bank",
            "--pdk", "gf180mcuD", "--pdk-root", str(pdk.parent),
-           "--deck-option", "metal_top=11K", "--pins", ",".join(header.split()[2:]),
+           "--deck-option", "metal_top=11K", "--pins", ",".join([*header.split()[2:], "vsub"]),
            "--parasitics", "--parasitics-net", "read", "--parasitics-net", "read_b",
            "--critical-net", "read", "--critical-net", "read_b", "--distributed-rc",
            "-o", str(output), "--format", "json"]
@@ -35,10 +49,12 @@ def gates_and_instance(path):
         raise ValueError("Missing ro_bank in extracted SPICE")
     pins = ports[1].replace("\n+ ", " ").split()
     gates = sorted(re.findall(r"^X\S+ \S+ (read(?:_b)?(?:__t\d+)?) ", text, re.M))
-    if (len(pins) != 21 or len(gates) != 16 or len(set(gates)) != 16
+    if (len(pins) != 22 or "vsub" not in pins or len(gates) != 16 or len(set(gates)) != 16
             or sum(name.startswith("read_b") for name in gates) != 8):
-        raise ValueError("Expected 21 bank pins and sixteen distinct receiver transistor gates")
-    rails = {"read_b": "readb", "vss": "0", "vprog": "vc"}
+        raise ValueError("Expected 22 bank pins and sixteen distinct receiver transistor gates")
+    # The carrier straps vsub to package VSS and vprog to package VDD. The
+    # local return vss is held at ground here, as in the other benches.
+    rails = {"read_b": "readb", "vss": "0", "vsub": "0", "vprog": "vc"}
     nodes = ["0" if pin.startswith("en_") else rails.get(pin, pin) for pin in pins]
     return gates, "Xbank " + " ".join(nodes) + " ro_bank"
 
@@ -83,7 +99,8 @@ if __name__ == "__main__":
     pdk = args.pdk.resolve()
     with tempfile.TemporaryDirectory() as tmp:
         pex = Path(tmp) / "bank.pex.spi"
-        extract_bank(pex, pdk, args.klt)
+        bank_digest = placed_bank(Path(tmp) / "ro_bank.gds")
+        extract_bank(Path(tmp) / "ro_bank.gds", pex, pdk, args.klt)
         gates, instance = gates_and_instance(pex)
         cards = receiver_cards(pdk, args.reference, args.spef)
         cards += f'\nVRO vro 0 1.8\n.include "{pex}"\n{instance}'
@@ -94,7 +111,7 @@ if __name__ == "__main__":
             "logic_v": 3.3, "vro_v": 1.8, "enabled_rings": 0, "external_load_pf": 100,
             "leakage_into_pin_na": 100, "fixture_drive_ohm": 10, "step_ns": 20,
             "internal_low_max_v": 0.33, "internal_high_min_v": 2.97,
-            "bank_gds_sha256": digest(BANK), "receiver_reference_sha256": digest(args.reference),
+            "bank_gds_sha256": bank_digest, "receiver_reference_sha256": digest(args.reference),
             "spef_sha256": digest(args.spef), "bank_pex_sha256": digest(pex),
             "transistor_gates": gates, "cases": rows,
         }

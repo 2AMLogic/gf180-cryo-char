@@ -165,6 +165,11 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertAlmostEqual(record["released_minus_paired_ua"], current["released"] - current["bare"])
         self.assertGreater(record["released_minus_stopped_ua"], 20)
         self.assertLess(abs(record["released_minus_paired_ua"]), 0.100)
+        # Both totals include the powered shifters. Their ring-side draw
+        # differs by less than a picoampere between the two runs.
+        shifters = [points[s]["shifter_ring_supply_ua"] for s in ("released", "bare")]
+        self.assertTrue(all(0 < value < 1e-4 for value in shifters))
+        self.assertLess(abs(shifters[0] - shifters[1]), 1e-6)
 
         self.assertGreater(current["feedback_stalled"], current["stopped"])
         spectrum = witness_record["current_spectrum"]
@@ -191,8 +196,12 @@ class SpecimenCarrier(unittest.TestCase):
         reference = json.loads((carrier / "fixture-release.json").read_text())
         self.assertEqual(record["receiver_reference_sha256"], reference["reference_sha256"])
         self.assertEqual(record["spef_sha256"], reference["spef_sha256"])
-        bank = ROOT / "design/bank/ro_bank.gds"
-        self.assertEqual(record["bank_gds_sha256"], hashlib.sha256(bank.read_bytes()).hexdigest())
+        # The placed bank is the isolated-return mask, not design/bank/ro_bank.gds.
+        placed = json.loads((ISOLATED / "evidence.json").read_text())["gds_sha256"]
+        self.assertEqual(
+            hashlib.sha256(read_gz(ISOLATED / "ro_bank.gds.gz")).hexdigest(), placed
+        )
+        self.assertEqual(record["bank_gds_sha256"], placed)
         self.assertEqual(len(set(record["transistor_gates"])), 16)
         points = {(row["corner"], row["temperature_c"]) for row in record["cases"]}
         self.assertEqual(points, {(corner,temp) for corner in ("typical","ss","ff")
