@@ -58,6 +58,9 @@ TERMINAL_METAL = (81, 0)
 # I/O library connects those domains). connect.py draws the straps from this
 # same table; a test keeps the two equal.
 SUPPLY_PAIRS = {"DVDD": "VDD", "DVSS": "VSS"}
+# The Kelvin LEF exposes two accesses per physical capacitor plate
+# (spec/selection-readout.md). The GDS black box labels the plates themselves.
+KELVIN_PLATES = {"F1": "top", "S1": "top", "F2": "bot", "S2": "bot"}
 # How the stream assembler read a KLayout transform as a DEF orientation when
 # it accepted the frame's pads against the routed floorplan (assemble.py's
 # ORIENT; a test keeps the two equal).
@@ -171,7 +174,16 @@ def connections(defn: dict, pins: dict) -> dict[tuple[str, str], str]:
     where: dict[tuple[str, str], str] = {}
     for net, lst in defn["nets"].items():
         for instance, pin in lst:
-            where.setdefault((instance, pin), net)
+            master = defn["components"][instance]
+            if master.startswith("mim_") and master.endswith("_kelvin") and pin in KELVIN_PLATES:
+                exposed = pins[gds_master(master, pins)]
+                if pin not in exposed:
+                    pin = KELVIN_PLATES[pin]
+                    if pin not in exposed:
+                        raise NetlistError(f"Kelvin capacitor {instance} has no {pin} plate in the GDS")
+            existing = where.setdefault((instance, pin), net)
+            if existing != net:
+                raise NetlistError(f"{instance}.{pin} is assigned to both {existing} and {net}")
     for net, lst in defn["wildcards"].items():
         for pin in lst:
             for instance, master in defn["components"].items():

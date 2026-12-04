@@ -93,6 +93,10 @@ The placement preview puts the 29 physical selection banks, four capacitor speci
 
 The original north and west pad-control rows overlapped the compact blocks. Ten tie groups moved together with their taps, followpin rails and via stacks. All 65 moved cells remain on the placement grid. The streamer compares all 34 macro hierarchies with their physical sources and rejects a static tie or tap overlapping a macro. A clipped readback of the whole northern block found all 184 bank bus contacts, all 87 bank power contacts and all 16 capacitor contacts, with eight distinct capacitor plates. The placement preview has zero of 363 digital signal nets routed. The earlier official five-macro precheck applies to the GDS in #251.
 
+Reading the saved GDS gives **4.84% open area** in the 2,886.8 × 1,240.2 µm bounding rectangle of the 29 banks and four capacitors. Including the separately placed controller gives a 2,886.8 × 2,760.0 µm rectangle with **56.46% open area**. Both measurements use the union of the physical macro footprints.
+
+The die-level SPICE generator maps both force and sense accesses for each capacitor plate to its GDS terminal. For specimen 452, for example, the `bot` and `top` pins connect to `F2_452` and `F1_452`. Separate DEF nets assigned to one physical plate produce an error.
+
 ### Reproduce the preview and route
 
 Start with the powered GDS, Kelvin capacitor LEF and `core.def` from the preceding section. The carrier baseline is `layout/diecheck/in/five-macro.def` in the original `cryo4-diecheck-five-macro-20261203a-s00` job input. The unfilled frame is `input.gds` in the `cryo93-fill-m23-20261203T054004Z-s00` job input. Both input checksums are in the records above. Use the same pinned route PDK for the technology and I/O LEFs.

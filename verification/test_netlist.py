@@ -132,6 +132,17 @@ class DiecheckSummaryTests(unittest.TestCase):
 
 
 class EmitTests(unittest.TestCase):
+    def test_kelvin_accesses_name_the_two_physical_capacitor_plates(self):
+        defn = netlist.read_def(DEF)
+        defn["nets"]["plate1"] = [("spec_1", "F1"), ("spec_1", "S1")]
+        defn["nets"]["plate2"] = [("spec_1", "F2"), ("spec_1", "S2")]
+        spice = netlist.emit(defn, PINS, netlist.place_terminals(defn, TERM, IO))
+        self.assertIn("Xspec_1 plate2 plate1 mim_1", spice.splitlines())
+        defn["nets"]["plate1"].pop()
+        defn["nets"]["other"] = [("spec_1", "S1")]
+        with self.assertRaisesRegex(netlist.NetlistError, r"spec_1\.top.*plate1.*other"):
+            netlist.connections(defn, PINS)
+
     def emit(self, **kw):
         defn = netlist.read_def(DEF)
         return netlist.emit(defn, PINS, netlist.place_terminals(defn, TERM, IO), **kw)
