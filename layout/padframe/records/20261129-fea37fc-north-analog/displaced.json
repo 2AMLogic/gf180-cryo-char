@@ -1,0 +1,12 @@
+{
+  "candidate_sha256": "eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc",
+  "original_center_nm": [
+    886000,
+    5064000
+  ],
+  "displaced_center_nm": [
+    886001,
+    5064000
+  ],
+  "diagnostic": "Die outline or bond centers changed"
+}
