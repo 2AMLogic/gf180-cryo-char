@@ -1,15 +1,15 @@
 """The ``chip_top`` reference netlist generator (issue #91)."""
 
+import ast
 import json
 import os
-import re
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from layout import netlist, toolchain_pin
+from layout import carrier, netlist, records, toolchain_pin
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = REPO / "verification" / "fixtures" / "diecheck"
@@ -214,13 +214,18 @@ class EmitTests(unittest.TestCase):
             netlist.place_terminals(defn, terminals, ROTATED_IO + [{**ROTATED_IO[0], "origin": [3906000, 4106000]}])
 
     def test_the_orientation_codes_are_the_stream_assembler_s(self):
-        """``ORIENT`` here must read a transform the way ``assemble.py`` did when
-        it accepted the frame's pads against the routed floorplan."""
-        source = (REPO / "flow" / "shuttle-stream" / "assemble.py").read_text()
-        table = re.search(r"^ORIENT = \{(.*?)^\}", source, re.M | re.S).group(1)
-        expected = dict(re.findall(r'"(\w+)":\s*"(\w+)"', table))
-        self.assertEqual(netlist.ORIENT, expected)
+        """``ORIENT`` here must be the shared table ``assemble.py`` uses when
+        accepting the frame's pads against the routed floorplan."""
+        self.assertIs(netlist.ORIENT, carrier.ORIENT)
         self.assertEqual(len(netlist.ORIENT), 8)
+        tree = ast.parse((REPO / "flow" / "shuttle-stream" / "assemble.py").read_text())
+        imported = {
+            alias.name
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom) and node.module == "layout.carrier"
+            for alias in node.names
+        }
+        self.assertIn("ORIENT", imported)
 
     def test_the_kelvin_abstract_names_the_gds_cell(self):
         self.assertEqual(netlist.gds_master("mim_1_kelvin", PINS), "mim_1")
@@ -262,10 +267,17 @@ class EmitTests(unittest.TestCase):
         self.assertNotIn("sealring", json.dumps(request))
 
     def test_supply_pairing_matches_the_straps(self):
-        straps = (REPO / "flow" / "padframe-power" / "connect.py").read_text()
-        table = re.search(r'net = \{("DVDD": "\w+", "DVSS": "\w+")\}\[pin\]', straps)
-        self.assertIsNotNone(table, "connect.py no longer names its supply table")
-        self.assertEqual(netlist.SUPPLY_PAIRS, json.loads("{" + table.group(1) + "}"))
+        self.assertIs(netlist.SUPPLY_PAIRS, carrier.SUPPLY_PAIRS)
+        self.assertEqual(netlist.SUPPLY_PAIRS, {"DVDD": "VDD", "DVSS": "VSS"})
+        self.assertIs(netlist._digest, records.sha256_file)
+        tree = ast.parse((REPO / "flow" / "padframe-power" / "connect.py").read_text())
+        imported = {
+            alias.name
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom) and node.module == "layout.carrier"
+            for alias in node.names
+        }
+        self.assertIn("SUPPLY_PAIRS", imported)
 
     def test_the_well_label_is_not_a_pin_label(self):
         self.assertEqual(netlist.LABEL_LAYERS, ((34, 10), (36, 10), (42, 10), (46, 10), (81, 10)))
