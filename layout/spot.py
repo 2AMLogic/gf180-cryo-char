@@ -916,6 +916,10 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "netlist": {"name": "cryo_char_ctrl.gl.v", "sha256": bound.get("rtl/cryo_char_ctrl.gl.v")},
                 "request": {"name": "request-par.json", "sha256": bound.get("flow/request-par.json")},
             }
+    elif stage == "build":
+        job = load_json(shard / "files" / STAGES[stage]["output"] / "build.json")
+        if job and "north_analog_patch_sha256" in job:
+            staged["pad_plan"] = "north-analog"
     return staged
 
 
