@@ -204,11 +204,11 @@ def write_lef(cell, data, path):
     for pin, p in sorted(data["pins"].items()):
         n = p["layer"]
         rect = db.Box(*p["rect_nm"])
+        # The oscillator cores' vro and local vss are measured through the
+        # selector. At the carrier boundary both are routed analog signals.
         use = {
             "VDD": "POWER",
             "VSS": "GROUND",
-            "vss": "GROUND",
-            "vro": "POWER",
             "vprog": "POWER",
         }.get(pin, "SIGNAL")
         direction = (

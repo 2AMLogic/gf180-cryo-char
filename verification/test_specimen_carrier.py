@@ -27,6 +27,9 @@ class SpecimenCarrier(unittest.TestCase):
             gds = here / "devices.gds"
             views = write_views(gds, here / "lef")
             self.assertEqual(len(views), 11)
+            ro_lef = (here / "lef/dut_ro_bank.lef").read_text()
+            for pin in ("vro", "vss"):
+                self.assertIn(f"PIN {pin}\n    DIRECTION INOUT ;\n    USE SIGNAL", ro_lef)
             self.assertEqual(sum(len(m["pins"]) for m in views.values()), 1274)
             self.assertEqual(len(stream(gds).top_cells()), 11)
             self.assertEqual(
