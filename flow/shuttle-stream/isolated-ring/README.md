@@ -10,6 +10,8 @@ A crop of the saved carrier containing its wiring, wells and taps separates all 
 
 The placed footprint union measures 4.000445 mm² in the 2.8868 × 2.7600 mm carrier bounding rectangle. A geometry-only search using MaxRects and CP-SAT placed the same 45 intact, unrotated macros into 1.5918 × 2.58952 mm. The resulting enclosure is 48.27% smaller, has 2.95% open area, and maintains at least 4 µm clearance across all 990 pairs. Refining the positions at this area reduces the sum of the bounding-box half-perimeters of the 1,363 core-only signal nets from 2.380 m in the carrier to 1.873 m. These are geometric estimates. Routing, pad access and full-die verification use the original carrier placement. [Placement CSV](packed-footprints.csv) · [Measurements](packing.json)
 
+The 4 µm clearance also bounds further gains. Growing each footprint by 2 µm on every side produces rectangles with disjoint interiors. Their total area and the widest and tallest macros imply a minimum enclosure of 4.065192 mm² for any fixed-orientation packing. The candidate occupies 4.121998 mm², leaving at most 1.38% further enclosure-area reduction under these constraints. The bound allows any aspect ratio. [Bound calculation](../check_packing.py)
+
 ![Carrier placement and compact placement at the same scale](../figures/isolated-ring-packing.png)
 
 ## Replay
