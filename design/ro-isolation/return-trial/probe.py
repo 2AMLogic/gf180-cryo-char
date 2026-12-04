@@ -64,8 +64,10 @@ def probe(path, expect, fault_output):
     common = graph.probe_net(substrate, substrate.bbox().center()).cluster_id
     if "vsub" in ids and ids["vsub"] != common:
         raise ValueError("Guard pin has lost its substrate connection")
-    if ids["vro"] in (ids["vss"], common):
-        raise ValueError("VRO is shorted to local return or bulk substrate")
+    rails = ("vro",) if "vro" in ids else ("vdd33", "vprog")
+    supplies = {ids[name] for name in rails}
+    if len(supplies) != len(rails) or supplies & {ids["vss"], common}:
+        raise ValueError("Positive supplies are joined or shorted to return or substrate")
     separate = ids["vss"] != common
     if separate != (expect == "isolated"):
         raise ValueError(f"Local return isolation was {separate}, expected {expect}")

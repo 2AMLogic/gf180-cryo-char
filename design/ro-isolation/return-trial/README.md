@@ -25,3 +25,11 @@ sed 's/^\.subckt ro_12t_read en rx read read_b vro vss$/.subckt ro_12t_read en r
     ../ro_12t_read.spice > /tmp/ro_12t_guard.spi
 klt lvs - --format json < lvs.json
 ```
+
+## Mixed supply and oxide domains
+
+The adjacent `ro_7t_island.gds`, `ro_9t_island.gds` and `efuse_ls_islands.gds` streams extend the standalone trial to the other three masters. Each contains separate deep Nwells for the 3.3 V and 5/6 V devices and an external guard connection. The thin receiver island on the 7T and 9T rings has a dedicated deep-Nwell pickup and Metal5 VRO feed. The level shifter retains separate positive supplies. All three streams pass native GF180D DRC with 763 categories and zero markers. Seven-pin LVS on each ring matches 294 devices and 153 nets. Six-pin LVS on the shifter matches six devices and eight nets. The shifter's three NFET bodies connect to local VSS, one PFET body to VRO (`vdd33`), and two PFET bodies to VPROG. The foundry LVS deck independently extracted these six body assignments. [Mixed-domain records](mixed-domain-evidence.json)
+
+Run the same substrate probe and well-removal fault on any of the three GDS files. For mixed-oxide LVS, use KLayout Tools at `bf6a337c59b674a192977a218853bed5d01715f2`. The project's older 0.9.2 extractor assigns isolated thick-oxide NFET bodies to the global substrate. The upstream implementation includes the correction. [Extraction fix](https://github.com/2AMLogic/klayout-tools/pull/8343)
+
+Integration requires updating the macro pin coordinates, routing each guard to package ground, checking the eight selected and disabled returns on the assembled mask, and repeating the signal and measurement checks for that bank. These masks are standalone trials.

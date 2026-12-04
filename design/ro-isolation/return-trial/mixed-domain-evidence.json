@@ -1,0 +1,196 @@
+{
+  "7T": {
+    "gds": "ro_7t_island.gds",
+    "gds_sha256": "6bccabc7ebc8872bfd18bafe19febd856a3034e4bc2f74f9b81ef0ea935ef8dc",
+    "fill_extent_um": [
+      -44.8,
+      -21.98,
+      56.81,
+      69.02
+    ],
+    "native_drc": {
+      "engine": "KLayout 0.30.12",
+      "variant": "D",
+      "metal_top": "11K",
+      "run_mode": "deep",
+      "categories": 763,
+      "markers": 0
+    },
+    "lvs": {
+      "tool": "klayout-tools@bf6a337c59b674a192977a218853bed5d01715f2",
+      "status": "match",
+      "counts": {
+        "nets": {
+          "layout": 153,
+          "reference": 153,
+          "matched": 153
+        },
+        "devices": {
+          "layout": 294,
+          "reference": 294,
+          "matched": 294
+        },
+        "pins": {
+          "layout": 7,
+          "reference": 7,
+          "matched": 7
+        }
+      }
+    },
+    "body_connections": [
+      {
+        "class": "nfet",
+        "body": "vss",
+        "devices": 148
+      },
+      {
+        "class": "pfet",
+        "body": "vro",
+        "devices": 146
+      }
+    ],
+    "original_wells": {
+      "return_isolated": true,
+      "local_pickups": 88,
+      "substrate_pickups": 268,
+      "has_guard_pin": true
+    },
+    "removed_wells": {
+      "return_isolated": false,
+      "local_pickups": 0,
+      "substrate_pickups": 356,
+      "has_guard_pin": true
+    }
+  },
+  "9T": {
+    "gds": "ro_9t_island.gds",
+    "gds_sha256": "0fb6028b7273e5abd8135b16d32a2a5509f69b1849fd7dbfa53162088b381e0b",
+    "fill_extent_um": [
+      -44.8,
+      -22.0,
+      56.81,
+      82.48
+    ],
+    "native_drc": {
+      "engine": "KLayout 0.30.12",
+      "variant": "D",
+      "metal_top": "11K",
+      "run_mode": "deep",
+      "categories": 763,
+      "markers": 0
+    },
+    "lvs": {
+      "tool": "klayout-tools@bf6a337c59b674a192977a218853bed5d01715f2",
+      "status": "match",
+      "counts": {
+        "nets": {
+          "layout": 153,
+          "reference": 153,
+          "matched": 153
+        },
+        "devices": {
+          "layout": 294,
+          "reference": 294,
+          "matched": 294
+        },
+        "pins": {
+          "layout": 7,
+          "reference": 7,
+          "matched": 7
+        }
+      }
+    },
+    "body_connections": [
+      {
+        "class": "nfet",
+        "body": "vss",
+        "devices": 148
+      },
+      {
+        "class": "pfet",
+        "body": "vro",
+        "devices": 146
+      }
+    ],
+    "original_wells": {
+      "return_isolated": true,
+      "local_pickups": 124,
+      "substrate_pickups": 284,
+      "has_guard_pin": true
+    },
+    "removed_wells": {
+      "return_isolated": false,
+      "local_pickups": 0,
+      "substrate_pickups": 408,
+      "has_guard_pin": true
+    }
+  },
+  "level_shifter": {
+    "gds": "efuse_ls_islands.gds",
+    "gds_sha256": "62b9e88945d4555cacaa43d3b23be06c9c51062d9b35f3ff4fb9c8de68a7da7b",
+    "fill_extent_um": [
+      -12.69,
+      -12.54,
+      47.7,
+      30.57
+    ],
+    "native_drc": {
+      "engine": "KLayout 0.30.12",
+      "variant": "D",
+      "metal_top": "11K",
+      "run_mode": "deep",
+      "categories": 763,
+      "markers": 0
+    },
+    "lvs": {
+      "tool": "klayout-tools@bf6a337c59b674a192977a218853bed5d01715f2",
+      "status": "match",
+      "counts": {
+        "nets": {
+          "layout": 8,
+          "reference": 8,
+          "matched": 8
+        },
+        "devices": {
+          "layout": 6,
+          "reference": 6,
+          "matched": 6
+        },
+        "pins": {
+          "layout": 6,
+          "reference": 6,
+          "matched": 6
+        }
+      }
+    },
+    "body_connections": [
+      {
+        "class": "nfet",
+        "body": "vss",
+        "devices": 3
+      },
+      {
+        "class": "pfet",
+        "body": "vdd33",
+        "devices": 1
+      },
+      {
+        "class": "pfet",
+        "body": "vprog",
+        "devices": 2
+      }
+    ],
+    "original_wells": {
+      "return_isolated": true,
+      "local_pickups": 24,
+      "substrate_pickups": 234,
+      "has_guard_pin": true
+    },
+    "removed_wells": {
+      "return_isolated": false,
+      "local_pickups": 0,
+      "substrate_pickups": 258,
+      "has_guard_pin": true
+    }
+  }
+}
