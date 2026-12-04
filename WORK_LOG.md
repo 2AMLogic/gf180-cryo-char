@@ -11,6 +11,21 @@ _None yet._
 
 ### 2026-12-04
 
+- **Issue #198** (closed): Split Evidence's serial chain into parallel jobs, add PR concurrency, and skip housekeeping-only changes
+- **PR #303**: ci: skip Evidence setup on housekeeping-only PRs and cancel superseded runs
+- **PR #250**: fix(layout): clear the five-macro die’s two antenna nets with Metal4 jumpers
+- **Issue #277** (closed): Prevent load_cells from silently returning PCells from a different PDK root
+- **PR #281**: fix(layout): reject PCell imports from a different PDK root
+- **PR #298**: Load the same carrier geometry with relative and absolute LEF paths
+- **Issue #194** (closed): meanders verify.py: recorded reports carry the host PDK path, and streams are not byte-reproducible on macOS
+- **PR #200**: fix(meanders): spell the PDK's deck path stable in recorded reports and state the Linux-only reproduction
+- **Issue #197** (closed): Evidence run time grew from 40 s to 317 s in three days: find the slow tests and parallelise
+- **PR #278**: ci: shard Evidence tests by module and report the slowest tests
+- **Issue #272** (closed): Reconcile oscillator-bank placement clearance with the current trial controller
+- **PR #279**: fix(bank): move trial origin 5 um north to clear routed controller
+- **PR #255**: Place the powered 34-macro core in the shuttle frame and prepare the carrier route
+- **Issue #291** (closed): Align Pen.label with the documented bare-layer shorthand
+- **PR #294**: fix: accept bare layer numbers in Pen.label
 - **Issue #284** (closed): Correct the December 4 precheck summary to 737 KLayout DRC rule categories
 - **PR #287**: docs(layout): correct the December 4 KLayout DRC category count
 - **Issue #205** (closed): Consolidate four duplicated Pen/Drawer geometry-drawing classes into one shared layout module
