@@ -101,7 +101,7 @@ def probe(path, routed, lef_dir, preview=False):
         )
 
     analog_count = power_count = 0
-    bank_points = {}
+    bank_components = defaultdict(set)
     fixed_faults = []
     for name, pin, pt in bank_labels(layout, top):
         actual = component(36, pt)
@@ -115,29 +115,38 @@ def probe(path, routed, lef_dir, preview=False):
                 fixed_faults.append([name, pin])
         elif actual in ids.values():
             fixed_faults.append([name, pin])
-        bank_points[name, pin] = actual
+        bank_components[name, pin].add(actual)
     if (power_count, analog_count) != (87, 184) or fixed_faults:
         raise ValueError(
             f"Bank interface has {power_count} supply, {analog_count} analog contacts, faults {fixed_faults[:20]}"
         )
-    plates = []
+    plates = {}
     caps = json.loads(route.MIM_ABSTRACT.read_text())["macros"]
     for macro in caps.values():
         code = macro["code"]
         base = placed[f"spec_{code}"].bbox().p1
         for pair in ("1", "2"):
-            net = bank_points["sw_bank_28", f"F{pair}_{code}"]
+            terminal = ("sw_bank_28", f"F{pair}_{code}")
             for role in ("F", "S"):
                 box = db.Box(*macro["pins"][role + pair]["rect_nm"]).moved(
                     base.x, base.y
                 )
-                if component(81 if pair == "1" else 42, box.center()) != net:
+                net = component(81 if pair == "1" else 42, box.center())
+                if bank_components[terminal] != {net}:
                     raise ValueError(f"Capacitor {code} misses {role}{pair}")
-            plates.append(net)
-    if len(set(plates)) != 8 or set(plates) & set(ids.values()):
+            plates[net] = terminal
+    if len(plates) != 8 or set(plates) & set(ids.values()):
         raise ValueError(
             "Capacitor plates are not isolated from one another and the package buses"
         )
+
+    for terminal, groups in bank_components.items():
+        for net in groups:
+            if net in plates and terminal != plates[net]:
+                raise ValueError(
+                    f"Capacitor plate {plates[net][1]} reaches unexpected bank contact "
+                    f"{terminal[0]}.{terminal[1]}"
+                )
 
     labels = {}
     for name, inst in placed.items():
@@ -152,7 +161,8 @@ def probe(path, routed, lef_dir, preview=False):
                         )
             labels[master] = by_name
     connected = 0
-    digital = set()
+    digital_owner = {}
+    fixed_components = set(plates) | set(ids.values())
     incomplete = []
     signals = section(routed.read_text(), "NETS")
     for name, entry in signals.items():
@@ -166,15 +176,15 @@ def probe(path, routed, lef_dir, preview=False):
             if not points:
                 raise ValueError(f"Missing physical pin {cell}.{pin}")
             groups.update(component(layer, inst.trans * pt) for layer, pt in points)
-        if groups & (set(plates) | set(ids.values())):
+        if groups & fixed_components:
             raise ValueError(
                 f"Signal {name} reaches a package analog bus, capacitor or supply"
             )
+        for net in groups:
+            owner = digital_owner.setdefault(net, name)
+            if owner != name:
+                raise ValueError(f"Digital signals {owner} and {name} share a component")
         if len(groups) == 1:
-            one = groups.pop()
-            if one in digital:
-                raise ValueError(f"Signal {name} is joined to another digital signal")
-            digital.add(one)
             connected += 1
         else:
             incomplete.append(name)
