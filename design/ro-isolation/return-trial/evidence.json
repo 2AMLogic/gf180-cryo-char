@@ -1,0 +1,58 @@
+{
+  "source_sha256": "9a16c8431f02b2383a43a4560a5ab5576ac168838d1bcf69b0edeb4edaefd779",
+  "gds_sha256": "8804ede1cde8a2eb5944586df4a72eac9fab181ac0b8ee5910d28fe3e7e4f058",
+  "native_drc": {
+    "variant": "D",
+    "metal_top": "11K",
+    "run_mode": "deep",
+    "engine": "KLayout 0.30.12",
+    "categories": 763,
+    "items": 0
+  },
+  "lvs": {
+    "status": "match",
+    "counts": {
+      "nets": {
+        "layout": 153,
+        "reference": 153,
+        "matched": 153
+      },
+      "devices": {
+        "layout": 294,
+        "reference": 294,
+        "matched": 294
+      },
+      "pins": {
+        "layout": 7,
+        "reference": 7,
+        "matched": 7
+      }
+    }
+  },
+  "body_connections": [
+    {
+      "class": "nfet",
+      "body": "vss",
+      "devices": 148
+    },
+    {
+      "class": "pfet",
+      "body": "vro",
+      "devices": 146
+    }
+  ],
+  "pickups": {
+    "source": {
+      "local": 0,
+      "substrate": 162
+    },
+    "candidate": {
+      "local": 162,
+      "substrate": 332
+    },
+    "removed_wells": {
+      "local": 0,
+      "substrate": 494
+    }
+  }
+}

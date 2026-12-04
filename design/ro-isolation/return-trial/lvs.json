@@ -1,0 +1,41 @@
+{
+  "layout": {
+    "file": "ro_12t_island.gds",
+    "deck": "gf180mcu",
+    "top": "ro_12t_read",
+    "declared_pins": [
+      "en",
+      "rx",
+      "read",
+      "read_b",
+      "vro",
+      "vss",
+      "vsub"
+    ],
+    "deck_options": {
+      "metal_top": "11K"
+    }
+  },
+  "reference": {
+    "netlist": "/tmp/ro_12t_guard.spi",
+    "top": "ro_12t_read",
+    "form": "subckt-call",
+    "deck": "gf180mcu"
+  },
+  "options": {
+    "flatten_layout": true,
+    "flatten_reference": true,
+    "combine_devices": false,
+    "anchor_top_level_pins": true,
+    "compare_parameters": {
+      "nfet": [
+        "L",
+        "W"
+      ],
+      "pfet": [
+        "L",
+        "W"
+      ]
+    }
+  }
+}
