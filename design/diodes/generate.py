@@ -20,12 +20,11 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.records import sha256_file as digest  # noqa: E402
+from layout.pcell import check_pins, copy_shapes, instantiate, load_cells  # noqa: E402
 from layout.selection import landing  # noqa: E402
 from spec.structure_map import MAP, read_map  # noqa: E402
 
 PINS = HERE / "pdk-pins.json"
-PCELLS = "libs.tech/klayout/tech/pymacros"
 # The foundry junction PCell runs on gdsfactory 7.27 in this interpreter; the
 # p-substrate ring comes from the gLayout runtime of glayout_units.py.
 GLAYOUT = HERE / "glayout_units.py"
@@ -184,43 +183,29 @@ def junctions(pdk, scratch, layout):
     The shapes are copied while the PCell layout is alive: a db.Shape is a
     handle into that layout, not an owned object.
     """
-    from gdsfactory.config import CONF
-
-    for name, expected in json.loads(PINS.read_text()).items():
-        if digest(pdk / PCELLS / "cells" / name) != expected:
-            raise ValueError(f"{name} differs from the pinned open_pdks diode PCell")
-    sys.path.insert(0, str(pdk / PCELLS))
-    from cells.diode import diode_nd2ps, diode_pd2nw
-
-    CONF.on_layer_missmatch = "warn"
+    check_pins(pdk, PINS)
+    diode = load_cells(pdk, "diode")
     foundry = db.Layout()
     foundry.dbu = 0.001
     result = {}
     with chdir(scratch):
         for model, declaration in (
-            ("diode_nd2ps_06v0", diode_nd2ps),
-            ("diode_pd2nw_06v0", diode_pd2nw),
+            ("diode_nd2ps_06v0", diode.diode_nd2ps),
+            ("diode_pd2nw_06v0", diode.diode_pd2nw),
         ):
-            device = declaration()
-            handles = device.get_parameters()
-            names = [handle.name for handle in handles]
-            requested = dict(
-                wa=40.0, la=40.0, cw=0.36, volt="5/6V", deepnwell=False, pcmpgr=False
+            variant, coerced = instantiate(
+                foundry,
+                model,
+                declaration(),
+                dict(
+                    wa=40.0, la=40.0, cw=0.36, volt="5/6V", deepnwell=False, pcmpgr=False
+                ),
+                label=model,
             )
-            values = [requested.get(handle.name, handle.default) for handle in handles]
-            coerced = device.coerce_parameters(foundry, values)
-            drawn = {k: coerced[names.index(k)] for k in requested}
-            if drawn != requested or coerced[names.index("area")] != 1600.0:
-                raise ValueError(
-                    f"The foundry PCell changed the mapped junction: {drawn}"
-                )
-            pcell = foundry.register_pcell(model, device)
-            variant = foundry.cell(foundry.add_pcell_variant(pcell, coerced))
+            if coerced["area"] != 1600.0:
+                raise ValueError(f"{model}: the foundry PCell changed the mapped junction")
             leaf = layout.create_cell(f"junction_{model}")
-            for index in foundry.layer_indexes():
-                target = leaf.shapes(layout.layer(foundry.get_info(index)))
-                for shape in variant.shapes(index).each():
-                    target.insert(shape)
+            copy_shapes(foundry, variant, layout, leaf)
             result[model] = leaf.cell_index()
     return result
 

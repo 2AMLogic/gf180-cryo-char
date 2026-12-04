@@ -5,11 +5,9 @@
 """Build the sixteen isolated GF180D transistors and their bank from the structure map."""
 
 import argparse
-from contextlib import chdir, redirect_stdout
+from contextlib import chdir
 import hashlib
 import json
-import logging
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -18,11 +16,11 @@ import tempfile
 from urllib.request import urlopen
 
 import klayout.db as db
-from gdsfactory.config import CONF
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.pcell import check_pins, copy_shapes, instantiate, load_cells  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
 from spec.structure_map import MAP, read_map  # noqa: E402
 
@@ -95,14 +93,6 @@ def pinned_fill(path):
     return code
 
 
-def check_pins(pdk):
-    """Fail unless the FET PCell sources are the pinned open_pdks revision."""
-    base = pdk / "libs.tech/klayout/tech/pymacros/cells"
-    for name, digest in json.loads(PINS.read_text()).items():
-        if hashlib.sha256((base / name).read_bytes()).hexdigest() != digest:
-            raise ValueError(f"{name} differs from the pinned open_pdks FET PCell")
-
-
 def snap(value):
     return int(round(value / 20.0)) * 20
 
@@ -167,48 +157,30 @@ class Pen:
 def primitive(row, pdk, scratch):
     """Run the pinned FET PCell for one map row into a layout of its own."""
     isolated = row["model"].startswith("nfet")
-    library = str(pdk / "libs.tech/klayout/tech/pymacros")
-    if library not in sys.path:
-        sys.path.insert(0, library)
+    requested = dict(
+        w_gate=row["w"],
+        l_gate=row["l"],
+        volt="3.3V" if row["model"].endswith("03v3") else "6V",
+        deepnwell=isolated,
+        pcmpgr=isolated,
+        **PCELL,
+    )
     with chdir(scratch):
-        with open(os.devnull, "w") as sink, redirect_stdout(sink):
-            from cells.fet import nfet, pfet
-
-        CONF.on_layer_missmatch = "warn"
-        logging.disable(logging.CRITICAL)
+        fet = load_cells(pdk, "fet", quiet=True)
         source = db.Layout()
         source.dbu = 0.001
-        device = (nfet if isolated else pfet)()
-        pcell = source.register_pcell("fet", device)
-        declaration = device.get_parameters()
-        names = [parameter.name for parameter in declaration]
-        requested = dict(
-            w_gate=row["w"],
-            l_gate=row["l"],
-            volt="3.3V" if row["model"].endswith("03v3") else "6V",
-            deepnwell=isolated,
-            pcmpgr=isolated,
-            **PCELL,
+        cell, _ = instantiate(
+            source,
+            "fet",
+            (fet.nfet if isolated else fet.pfet)(),
+            requested,
+            label=f"code {row['code']}",
         )
-        values = [requested.get(p.name, p.default) for p in declaration]
-        coerced = device.coerce_parameters(source, values)
-        if any(coerced[names.index(k)] != v for k, v in requested.items()):
-            raise ValueError(
-                f"The foundry PCell changes the mapped geometry at {row['code']}"
-            )
-        cell = source.cell(source.add_pcell_variant(pcell, coerced))
     layout = db.Layout()
     layout.dbu = 0.001
     flat = layout.create_cell(f"primitive_{row['code']}")
     copy_shapes(source, cell, layout, flat)
     return layout, flat
-
-
-def copy_shapes(source, cell, layout, target):
-    for index in source.layer_indexes():
-        shapes = target.shapes(layout.layer(source.get_info(index)))
-        for shape in cell.shapes(index).each():
-            shapes.insert(shape)
 
 
 def bbox(layout, cell, layer):
@@ -497,7 +469,7 @@ def fill_layout(unfilled, filled, top_name, fill_script, report, pads=None, trim
 def generate(pdk, out, scratch, fill_script, trim=True):
     """Write every cell, the filled bank, its fill report and the reference;
     `trim=False` leaves the fill over the supply pads, the untrimmed control."""
-    check_pins(pdk)
+    check_pins(pdk, PINS)
     scratch.mkdir(parents=True, exist_ok=True)
     layout = db.Layout()
     layout.dbu = 0.001
