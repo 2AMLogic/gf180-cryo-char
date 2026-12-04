@@ -1,0 +1,21 @@
+{
+  "job_id": "cryo4-diecheck-five-macro-20261201b-s00",
+  "state": "failed",
+  "detail": "job command exited 1",
+  "instance_id": "i-037e5cf1dac80085f",
+  "instance_type": "c7i.8xlarge",
+  "availability_zone": "us-east-1c",
+  "region": "us-east-1",
+  "ami_id": "ami-08688417b66e0c74d",
+  "lifecycle": "spot",
+  "spot": true,
+  "concurrency": "16",
+  "physical_cores": "16",
+  "vcpus": "32",
+  "tool": "repo-script",
+  "exit_code": "1",
+  "cpu_busy_fraction": "0.0683",
+  "started_at": "2026-12-01T13:48:04Z",
+  "updated_at": "2026-12-01T14:20:03Z",
+  "elapsed_seconds": 1919
+}

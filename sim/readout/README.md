@@ -11,3 +11,23 @@ All circuits use the typical GF180MCU-D models at 25 °C and 3.3 V. The output c
 | Foundry analog pad with both supply domains held by ideal sources | Sweep the unloaded pad 0–3.3 V. Measure AC admittance at 1.65 V and 10 kHz with an ideal disconnected terminal as control. | 874.24 fF for one pad, or 549.30 pA RMS at 10 mV RMS. With ngspice 46 the largest absolute DC reading changes from 3,303 fA at the default shunt to 0.89 fA at gmin=1e-19 S. The disconnected terminal reads zero. |
 
 The guard is an ideal tracking source with a 1 kΩ link to the midpoint. The per-branch number excludes other branches, the driver and well implementation. The pad model includes both ESD diodes and its supply-to-supply circuit. Its AC result puts a matched-open calibration requirement on the fixture. Its tiny DC residual depends on simulator precision. The complete path still needs extracted all-branch loading, pad/fixture calibration and instrument-resolution evidence. [Experiment and controls](https://github.com/2AMLogic/gf180-cryo-char/issues/2#issuecomment-7185325327)
+
+## Routed capture grids
+
+From the repository root, stage and collect the 68 extracted oscillator cases, 44 open_pdks receiver cases and 12 unloaded controls in one request. The wafer.space request stages two further receiver cases with their pinned model files. The controller request measures the five direct-capture operating points on each of eight ports.
+
+```sh
+python3 sim/readout/capture_grid.py render open_pdks "$work/open"
+python3 sim/readout/capture_grid.py render wafer-space "$work/wafer" --wafer-pdk "$shuttle_pdk"
+python3 sim/readout/capture_grid.py render open_pdks "$work/controller" --controller
+for grid in open wafer controller; do
+    klt sim "$work/$grid/request.json" --backend batch --wait-for-capacity 600 \
+        --max-units-per-job 21 --max-concurrent-jobs 2 -o "$work/$grid-out" \
+        --report-out "$work/$grid-out/report.json"
+done
+python3 sim/readout/capture_grid.py reduce open_pdks "$work/open-out"
+python3 sim/readout/capture_grid.py reduce wafer-space "$work/wafer-out"
+python3 sim/readout/capture_grid.py reduce open_pdks "$work/controller-out" --controller
+```
+
+Set `work` to a scratch directory and `shuttle_pdk` to the wafer.space `gf180mcuD` directory at `ac7d8696de96a4d708e768b607ae37f02207a354`. The recorded run used KLT client `d74c3b0bd80076ad752dada8aed0f8046fa2ae11`, ngspice 47 and the open_pdks worker revision in the measurement manifests. The reducer compares the returned deck against the current controller tree, checks the staged include digests and verifies each waveform against its unit receipt. It writes CSVs in the result directories. The crossing table contains both PDK groups in their original order. [Ring evidence](../../design/rings/measurements.manifest.json) · [Receiver and controller evidence](../../design/ro-crossing/measurements.manifest.json)

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -10,15 +11,25 @@ import klayout.db as db
 
 MACRO = Path(__file__).resolve().parent / "readout"
 TOP = "cryo_char_ctrl"
+REPORT = MACRO / "erc.report.json"
 
 
 def run(stream, spec, missing_tie=None):
+    # klt records its inputs relative to the repository root it finds from
+    # the working directory, so the published report names them as the
+    # repository does. A control stream outside the tree stays absolute.
+    root = MACRO.parents[1]
+
+    def named(path):
+        path = Path(path).resolve()
+        return os.path.relpath(path, root) if path.is_relative_to(root) else str(path)
+
     result = subprocess.run(
         [
-            "klt",
+            os.environ.get("KLT", "klt"),
             "erc",
-            str(stream),
-            str(spec),
+            named(stream),
+            named(spec),
             "--top",
             TOP,
             "--deck",
@@ -30,6 +41,7 @@ def run(stream, spec, missing_tie=None):
         ],
         capture_output=True,
         text=True,
+        cwd=root,
     )
     # KLT 0.9.2 also reports the antenna verdict. A findings-only run can
     # return 4 when antenna ratios were skipped even though it evaluated ERC.
@@ -61,10 +73,16 @@ def run(stream, spec, missing_tie=None):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--negative-control", action="store_true")
+    p.add_argument("--record", action="store_true", help="publish the ERC report")
     args = p.parse_args()
     spec = MACRO / "erc.json"
     source = MACRO / f"{TOP}.gds"
-    run(source, spec)
+    report = run(source, spec)
+    if args.record:
+        with tempfile.NamedTemporaryFile(mode="w", dir=MACRO, delete=False) as out:
+            json.dump(report, out, indent=2, allow_nan=False)
+            out.write("\n")
+        Path(out.name).replace(REPORT)
     if args.negative_control:
         layout = db.Layout()
         layout.read(str(source))
