@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -290,6 +291,26 @@ class EmitTests(unittest.TestCase):
             self.assertEqual(netlist.main(["bogus"]), 2)
             self.assertEqual(netlist.main([]), 2)
         self.assertIn("usage: python3 -m layout.netlist", err.getvalue())
+
+    def test_emit_help_by_file_and_module(self):
+        env = os.environ.copy()
+        env.pop("PYTHONPATH", None)
+        with tempfile.TemporaryDirectory() as outside:
+            for args, cwd in (
+                ([REPO / "layout" / "netlist.py"], outside),
+                (["-m", "layout.netlist"], REPO),
+            ):
+                with self.subTest(args=args):
+                    result = subprocess.run(
+                        [sys.executable, "-S", *args, "emit", "--help"],
+                        cwd=cwd,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("--break INST.PIN", result.stdout)
 
 
 def _klayout():
