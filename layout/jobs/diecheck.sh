@@ -3,7 +3,7 @@
 # Spot job: die-level LVS and DRC on one GDS (issue #91).
 #
 # usage, from the source root:
-#   layout/jobs/diecheck.sh GDS OUTDIR DEF [--break INST.PIN]
+#   layout/jobs/diecheck.sh GDS OUTDIR DEF [--break INST.PIN] [--budget STAGE=SECONDS]...
 #
 # GDS is the die under check (density-filled: density is judged after fill),
 # DEF the routed DEF it was assembled from, and OUTDIR (diecheck/out) the
@@ -21,12 +21,19 @@
 # lvs-open.check.json): a report whose own inputs no longer hash to what it
 # recorded is a failed check, and diecheck.json says so.
 #
+# --budget applies to each LVS compare and to the DRC deck as configured.
+# Exit 124 without a report, or a budgeted SIGKILL (137) before the writer
+# finishes, records a timeout and the job continues. Verdicts without a budget
+# run until completion or the outer cap. Reaching that cap before the summary
+# can leave the job without diecheck.json.
+# The open control and the replays need the compare's report: when the compare
+# has no complete report they are not run (exit -2 in diecheck.json).
+#
 # The PDK is the one the precheck bootstraps (open_pdks at the pinned commit,
 # delivered by Ciel in the pinned precheck tree's flake). klt is installed
-# here at the version signoff/klt-pin.txt names: the heavy image's own klt
-# is not the repository's pin (0.9.0 on the 2026-11-11 image), and a report
-# is evidence only under the pin. The standalone klayout the native deck
-# needs is the one that flake's dev shell provides, so the DRC runs in it.
+# from the archived layout/toolchain.json. WS_KLT_HOME can supply an existing
+# venv. Both installs must report the pinned commit and a clean tree before LVS.
+# The native deck runs with the standalone klayout from the flake's dev shell.
 # The job's exit code is the LVS verdict, and whether the control failed and
 # the DRC is clean is read from diecheck.json.
 set -euo pipefail
@@ -35,24 +42,81 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=nix-env.sh
 . "$here/nix-env.sh"
 
-if [ $# -lt 3 ] || [ $# -gt 5 ]; then
-	ws_log "usage: $0 GDS OUTDIR DEF [--break INST.PIN]"
+usage() {
+	ws_log "usage: $0 GDS OUTDIR DEF [--break INST.PIN] [--budget lvs=SECONDS] [--budget drc=SECONDS]"
 	exit 2
+}
+
+if [ $# -lt 3 ]; then
+	usage
 fi
 gds="$(readlink -f "$1")"
 out="$2"
 def="$(readlink -f "$3")"
 shift 3
 break_pin=
-if [ $# -eq 2 ] && [ "$1" = "--break" ]; then
-	break_pin="$2"
-elif [ $# -ne 0 ]; then
-	ws_log "FATAL: unknown argument: $*"
-	exit 2
-fi
+budget_lvs=0
+budget_drc=0
+while [ $# -ne 0 ]; do
+	case "$1" in
+	--break)
+		[ $# -ge 2 ] && [ -n "$2" ] || usage
+		break_pin="$2"
+		shift 2
+		;;
+	--budget)
+		[ $# -ge 2 ] || usage
+		stage="${2%%=*}"
+		secs="${2#*=}"
+		case "$stage" in
+		lvs | drc) ;;
+		*) ws_log "FATAL: --budget names lvs or drc, not $stage"; exit 2 ;;
+		esac
+		[[ "$secs" =~ ^[1-9][0-9]*$ ]] || { ws_log "FATAL: --budget wants STAGE=SECONDS, got $2"; exit 2; }
+		case "$stage" in
+		lvs) budget_lvs="$secs" ;;
+		drc) budget_drc="$secs" ;;
+		esac
+		shift 2
+		;;
+	*)
+		ws_log "FATAL: unknown argument: $1"
+		exit 2
+		;;
+	esac
+done
 for f in "$gds" "$def"; do
 	[ -s "$f" ] || { ws_log "FATAL: no input at $f"; exit 2; }
 done
+
+# Run one verdict under its wall budget (0: none). A verdict that outlives it
+# is killed, process group included. Submit reserves the 60 s kill grace for
+# each bounded invocation.
+budgeted() {
+	local secs="$1"
+	shift
+	if [ "$secs" -gt 0 ]; then
+		timeout -k 60 "$secs" "$@"
+	else
+		"$@"
+	fi
+}
+
+log_timeout() {
+	local name="$1" secs="$2" rc="$3"
+	if (( rc == 124 || (rc == 137 && secs > 0) )); then
+		ws_phase "$name: timeout after ${secs}s"
+	fi
+}
+
+# A SIGKILL can interrupt klt after it opens the output file.
+has_lvs_report() {
+	local report="$1" rc="$2"
+	[ -s "$report" ] || return 1
+	if (( rc == 137 && budget_lvs > 0 )); then
+		"$klt_py" "$LAYOUT_JOBS_HELPER" report-complete "$report"
+	fi
+}
 
 # The job tree is a git archive with no .git. klt records an input's path
 # relative to a repository root when it finds one, and that is what lets
@@ -68,14 +132,20 @@ pdk_root="$PWD/$precheck/gf180mcu"
 deck="$pdk_root/$pdk_name/libs.tech/klayout/tech/drc/gf180mcu.drc"
 [ -f "$deck" ] || { ws_log "FATAL: no DRC deck at $deck"; exit 1; }
 
-ws_phase "install the pinned klt ($(cat signoff/klt-pin.txt))"
-klt_home="${TMPDIR:-/var/tmp}/klt-pin"
-python3 -m venv "$klt_home"
-"$klt_home/bin/pip" install -q "$(cat signoff/klt-pin.txt)" >>"$WS_OUT/console.log" 2>&1
+if [ -n "${WS_KLT_HOME:-}" ] && [ -x "$WS_KLT_HOME/bin/klt" ]; then
+	klt_home="$(cd "$WS_KLT_HOME" && pwd)"
+	ws_phase "use the pinned klt already at $klt_home"
+else
+	klt_install="$(ws_pin klt_install)"
+	ws_phase "install the pinned klt ($klt_install)"
+	klt_home="${TMPDIR:-/var/tmp}/klt-pin"
+	python3 -m venv "$klt_home"
+	"$klt_home/bin/pip" install -q "$klt_install" >>"$WS_OUT/console.log" 2>&1
+fi
 klt_bin="$klt_home/bin/klt"
 klt_py="$klt_home/bin/python"
-"$klt_bin" --version >>"$WS_OUT/console.log" 2>&1
-ws_phase "klt $($klt_bin --version | head -n 1) on $klt_py"
+installed_commit="$("$klt_bin" version --format json | python3 "$LAYOUT_JOBS_HELPER" verify-klt)"
+ws_phase "installed klt git commit $installed_commit"
 
 # The generator is the layout package; klt lvs records input paths relative
 # to a repository root (set above), so it runs from OUTDIR with the source
@@ -90,27 +160,35 @@ ws_phase "netlist: reference"
 "$klt_py" -m layout.netlist emit "$def" --pins pins.json --out chip_top.spice >>"$WS_OUT/console.log" 2>&1
 "$klt_py" -m layout.netlist request --pins pins.json --gds "$gds_in_job" --netlist chip_top.spice --out lvs.req.json >>"$WS_OUT/console.log" 2>&1
 
-ws_phase "klt lvs"
+ws_phase "klt lvs (budget ${budget_lvs}s)"
 set +e
-"$klt_bin" lvs lvs.req.json --format json -o lvs.json >>"$WS_OUT/console.log" 2>&1
+budgeted "$budget_lvs" "$klt_bin" lvs lvs.req.json --format json -o lvs.json >>"$WS_OUT/console.log" 2>&1
 rc_lvs=$?
 set -e
+log_timeout "klt lvs" "$budget_lvs" "$rc_lvs"
 
-if [ -n "$break_pin" ]; then
+lvs_ready=false
+if has_lvs_report lvs.json "$rc_lvs"; then lvs_ready=true; fi
+
+if [ -z "$break_pin" ]; then
+	rc_open=-1
+elif "$lvs_ready"; then
 	ws_phase "netlist: open control $break_pin"
 	"$klt_py" -m layout.netlist emit "$def" --pins pins.json --break "$break_pin" --out chip_top.open.spice >>"$WS_OUT/console.log" 2>&1
 	"$klt_py" -m layout.netlist request --pins pins.json --gds "$gds_in_job" --netlist chip_top.open.spice --out lvs-open.req.json >>"$WS_OUT/console.log" 2>&1
-	ws_phase "klt lvs: open control"
+	ws_phase "klt lvs: open control (budget ${budget_lvs}s)"
 	set +e
-	"$klt_bin" lvs lvs-open.req.json --format json -o lvs-open.json >>"$WS_OUT/console.log" 2>&1
+	budgeted "$budget_lvs" "$klt_bin" lvs lvs-open.req.json --format json -o lvs-open.json >>"$WS_OUT/console.log" 2>&1
 	rc_open=$?
 	set -e
+	log_timeout "klt lvs: open control" "$budget_lvs" "$rc_open"
 else
-	rc_open=-1
+	rc_open=-2
+	ws_phase "open control not run: the compare produced no report (exit $rc_lvs)"
 fi
 
 ws_phase "klt drc: $deck (decks=all), in the flake's dev shell for its klayout"
-klayout_bin="$(ws_nix_develop "$pdk_root/.." command -v klayout)"
+klayout_bin="$(ws_nix_develop "$pdk_root/.." bash -c 'command -v klayout')"
 # A native deck is "coverage_unknown" until its rule categories are asserted:
 # list them from this deck and require exactly that set.
 ws_nix_develop "$pdk_root/.." env "$klt_bin" drc --engine klayout --deck-file "$deck" \
@@ -118,28 +196,41 @@ ws_nix_develop "$pdk_root/.." env "$klt_bin" drc --engine klayout --deck-file "$
 	--deck-var "variant=$pdk_name" --deck-var decks=all --deck-var workers=8 \
 	--list-rule-categories >drc.categories.txt 2>>"$WS_OUT/console.log"
 [ -s drc.categories.txt ] || { ws_log "FATAL: no rule categories listed for $deck"; exit 1; }
+# The outer timer starts before KLayout. Give the deck the same budget, or
+# the heavy profile's full job window when no DRC budget was requested.
+drc_timeout_s="$budget_drc"
+if [ "$budget_drc" = 0 ]; then
+	drc_timeout_s=7200
+fi
 set +e
-ws_nix_develop "$pdk_root/.." env "$klt_bin" drc "$gds" --top "$(ws_pin die.top)" \
-	--engine klayout --deck-file "$deck" --klayout-binary "$klayout_bin" \
+# timeout(1) takes a command, not the ws_nix_develop function: the budget
+# wraps the same `nix develop` call the function makes.
+budgeted "$budget_drc" nix develop "$pdk_root/.." --accept-flake-config --command env "$klt_bin" drc "$gds" --top "$(ws_pin die.top)" \
+	--engine klayout --deck-file "$deck" --klayout-binary "$klayout_bin" --timeout-s "$drc_timeout_s" \
 	--expect-rule-categories-file drc.categories.txt \
 	--pdk "$pdk_name" --pdk-root "$pdk_root" --deck-var "variant=$pdk_name" \
 	--deck-var decks=all --deck-var workers=8 --min-klayout-version 0.30.9 \
 	--format json -o drc.json >>"$WS_OUT/console.log" 2>&1
 rc_drc=$?
 set -e
+log_timeout "klt drc" "$budget_drc" "$rc_drc"
 
 ws_phase "klt lvs --check on both reports"
 set +e
-"$klt_bin" lvs --check lvs.json --format json >lvs.check.json 2>>"$WS_OUT/console.log"
-rc_check=$?
-if [ -n "$break_pin" ]; then
+if "$lvs_ready"; then
+	"$klt_bin" lvs --check lvs.json --format json >lvs.check.json 2>>"$WS_OUT/console.log"
+	rc_check=$?
+else
+	rc_check=-2
+fi
+if has_lvs_report lvs-open.json "$rc_open"; then
 	"$klt_bin" lvs --check lvs-open.json --format json >lvs-open.check.json 2>>"$WS_OUT/console.log"
 	rc_check_open=$?
 else
-	rc_check_open=-1
+	rc_check_open=-2
 fi
 set -e
 
 ws_phase "summary: lvs exit $rc_lvs, open control exit $rc_open, drc exit $rc_drc, check exits $rc_check/$rc_check_open"
-"$klt_py" "$LAYOUT_JOBS_HELPER" diecheck "$WS_OUT" "$gds" "$def" "$rc_lvs" "$rc_open" "$rc_drc" "$rc_check" "$rc_check_open" "${break_pin:-}"
+"$klt_py" "$LAYOUT_JOBS_HELPER" diecheck "$WS_OUT" "$gds" "$def" "$rc_lvs" "$rc_open" "$rc_drc" "$rc_check" "$rc_check_open" "${break_pin:-}" "$budget_lvs" "$budget_drc"
 exit "$rc_lvs"

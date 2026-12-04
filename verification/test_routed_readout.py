@@ -118,7 +118,7 @@ class RoutedReadout(unittest.TestCase):
         del unanchored["category_counts"][ANCHORED]
         with self.assertRaisesRegex(ValueError, "anchor"):
             check_lvs.verify(unanchored)
-        for pin_count in (0, 111):
+        for pin_count in (0, check_lvs.reproduce.port_count() - 1):
             partial = copy.deepcopy(original)
             entry = next(m for m in partial["mismatches"] if m["category"] == ANCHORED)
             entry["details"]["pin_count"] = pin_count
@@ -192,20 +192,20 @@ class RoutedReadout(unittest.TestCase):
                 annotation = corner["spef_annotation"]
                 self.assertTrue(annotation["annotation_complete"])
                 self.assertEqual(
-                    (annotation["nets_annotated"], annotation["nets_total"]), (620, 620)
+                    (annotation["nets_annotated"], annotation["nets_total"]), (703, 703)
                 )
                 self.assertEqual(annotation["reader_warning_count"], 0)
                 self.assertEqual(
                     corner["constraint_completeness"]["unconstrained_endpoints"][
                         "count"
                     ],
-                    65,
+                    110,
                 )
                 self.assertGreater(corner["worst_hold_slack_ns"], 0)
                 self.assertEqual(corner["hold_violation_count"], 0)
                 if name == "timing-stress" and corner["corner"] == "ss_125C_3v00":
                     self.assertLess(corner["worst_slack_ns"], 0)
-                    self.assertEqual(corner["setup_violation_count"], 4)
+                    self.assertEqual(corner["setup_violation_count"], 3)
                 else:
                     self.assertGreater(corner["worst_slack_ns"], 0)
                     self.assertEqual(corner["setup_violation_count"], 0)

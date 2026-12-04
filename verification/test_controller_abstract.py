@@ -1,5 +1,6 @@
 """Verify the interface against the GDS, including pin swaps and one-grid displacement."""
 import json
+import re
 from pathlib import Path
 import runpy
 import shutil
@@ -61,9 +62,12 @@ class ControllerAbstractTests(unittest.TestCase):
     def test_swap_and_displacement_are_detected(self):
         text = (ROUTE / "cryo_char_ctrl.lef").read_text()
         swap = text.replace("addr[0]", "TEMP").replace("addr[1]", "addr[0]").replace("TEMP", "addr[1]")
-        box = "RECT  59.78 243.9 60.06 244.42"
+        # The first rectangle of addr[0], as the router placed it.
+        body = re.search(r"^  PIN addr\[0\]\n(.*?)^  END addr\[0\]$", text, re.M | re.S).group(1)
+        box = re.search(r"RECT\s+[.\d ]+ ;", body).group(0)
         self.assertEqual(text.count(box), 1)
-        shift = text.replace(box, "RECT  59.781 243.9 60.061 244.42")
+        x1, y1, x2, y2 = (float(v) for v in re.findall(r"[.\d]+", box))
+        shift = text.replace(box, f"RECT  {x1 + 0.001:g} {y1:g} {x2 + 0.001:g} {y2:g} ;")
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fault.lef"
             for source, error in ((swap, "misses the routed GDS label"), (shift, "rectangles differ")):
