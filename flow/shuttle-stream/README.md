@@ -208,3 +208,34 @@ cmp /tmp/pad-interfaces.json "$p/interfaces.json"
 ```
 
 To repeat the route in OpenROAD, generate the focused input with `python "$d/fixture_routes.py" prepare /tmp/receiver.def /tmp/pad-router.def`. Set `CARRIER_INPUT` to that DEF, `CARRIER_LEFS` to the carrier LEF directory, and `CARRIER_OUTPUT` to an existing output directory. Run `openroad -no_init -exit "$p/route.tcl"` with the OpenROAD image recorded above. The checked-in compressed DEF contains the NETS section of the router output. The build requires the original terminals and preserves the exact fixed geometry on the pre-existing receiver nets.
+
+## Oscillator and Kelvin signal routing
+
+Eighteen further signals connect the eight oscillator enables, eight clock returns and the two metered supply connections. Routing these on the static pad-control build gives 277 connected signals. [Oscillator routing](oscillator-routing/routing.json) · [GDS connectivity](oscillator-routing/interfaces.json)
+
+The Kelvin build starts from the nine-net receiver GDS. It routes the same 250 static pad controls and 18 oscillator signals together with 48 separate force and sense connections on the twelve metal and via specimens. The completed GDS has 325 connected regular signals of 1,638. Routing all three groups together allowed the router to move pad and oscillator wires around the Kelvin escapes. A trial that fixed all 277 existing routes first left a short between F1_480 and F1_481, even though the router reported zero detail violations. [Joint routing](meander-routing/routing.json) · [Physical interfaces](meander-routing/interfaces.json)
+
+Each specimen is a continuous metal conductor with four independently routed access points. The GDS check first traces the actual GF180D metal and vias on the full die and separately extracts the twelve intrinsic conductors in the original specimen bank. A second full-die trace substitutes the 48 metal landing windows for the bank's internal conductors. It preserves every carrier wire over the bank and requires the path from each selector to reach only its intended window. A deliberate Metal2 connection between F1_465 and S1_465 makes this check fail. The bank's device-level comparison also checks the resistor elements and all 48 named contacts. [Specimen verification](https://github.com/2AMLogic/gf180-cryo-char/pull/261)
+
+Use the same LEFs, technology and nine-net receiver stream as above, and the 259-net pad-control stream for the oscillator-only run.
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+for stage in oscillators fixture-and-kelvin; do
+    case "$stage" in
+        oscillators) parent=/tmp/pad-control; record="$d/oscillator-routing" ;;
+        fixture-and-kelvin) parent=/tmp/receiver; record="$d/meander-routing" ;;
+    esac
+    python "$d/fixture_routes.py" apply "$parent.def" "$parent.gds" /tmp/carrier-lefs \
+        "$tech" "$record/routes.def.gz" "/tmp/$stage.def" "/tmp/$stage.gds" \
+        "/tmp/$stage.json" --stage "$stage"
+    cmp "/tmp/$stage.json" "$record/routing.json"
+    python "$d/probe_carrier.py" "/tmp/$stage.gds" "/tmp/$stage.def" /tmp/carrier-lefs \
+        "/tmp/$stage-interfaces.json" --placement-preview
+    cmp "/tmp/$stage-interfaces.json" "$record/interfaces.json"
+done
+```
+
+To regenerate either router input, run `fixture_routes.py prepare PARENT.def subset.def --stage STAGE`. Use the same OpenROAD command and environment as for the pad-control route.

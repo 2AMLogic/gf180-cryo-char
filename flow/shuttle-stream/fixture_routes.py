@@ -1,4 +1,4 @@
-"""Prepare and install the static pad-control routes on chip_top."""
+"""Prepare a signal group for detailed routing and install its routes on chip_top."""
 
 import argparse
 import gzip
@@ -16,17 +16,27 @@ ROUTING = re.compile(r"\s+\+ (FIXED|ROUTED) ")
 PIN = re.compile(r"\( (\S+) (\S+) \)")
 
 
-def selected(nets):
-    return {
-        name: entry
-        for name, entry in nets.items()
-        if name.startswith("static_")
-        or "+ FIXED " in entry
-    }
+STAGES = ("pad-controls", "oscillators", "fixture-and-kelvin")
 
 
-def install(nets, routes):
-    expected = selected(nets)
+def selected(nets, stage="pad-controls"):
+    def include(name, entry):
+        if "+ FIXED " in entry:
+            return True
+        if stage == "pad-controls":
+            return name.startswith("static_")
+        if stage == "oscillators":
+            return "( dut_ro_bank " in entry
+        if stage == "fixture-and-kelvin":
+            return (name.startswith("static_") or "( dut_ro_bank " in entry
+                    or "( dut_meander_via_bank " in entry)
+        raise ValueError(f"Unknown routing stage {stage}")
+
+    return {name: entry for name, entry in nets.items() if include(name, entry)}
+
+
+def install(nets, routes, stage="pad-controls"):
+    expected = selected(nets, stage)
     if set(routes) != set(expected):
         raise ValueError("Router output differs from the selected fixture nets")
     fixed = []
@@ -56,7 +66,7 @@ def build(args):
     text = args.source_def.read_text()
     nets = section(text, "NETS")
     with gzip.open(args.routes, "rt") as f:
-        new = install(nets, section(f.read(), "NETS"))
+        new = install(nets, section(f.read(), "NETS"), args.stage)
     args.output_def.write_text(write_section(text, "NETS", nets))
     layout = stream(args.source_gds)
     before = placements(layout, layout.top_cell(), args.source_def, args.lefs)
@@ -94,9 +104,11 @@ if __name__ == "__main__":
     apply = subs.add_parser("apply")
     for name in ("source_def", "source_gds", "lefs", "tech", "routes", "output_def", "output_gds", "report"):
         apply.add_argument(name, type=Path)
+    for subcommand in (prepare, apply):
+        subcommand.add_argument("--stage", choices=STAGES, default="pad-controls")
     args = parser.parse_args()
     if args.command == "prepare":
         text = args.source_def.read_text()
-        args.subset_def.write_text(write_section(text, "NETS", selected(section(text, "NETS"))))
+        args.subset_def.write_text(write_section(text, "NETS", selected(section(text, "NETS"), args.stage)))
     else:
         build(args)

@@ -12,6 +12,7 @@ from assemble import ORIENT, digest, lef_sizes, parse_components, stream
 from prepare_carrier import section
 from selection_power import LAYERS, RAILS, bank_labels
 from layout.selection import bus_interface, route
+from kelvin_probe import BANK, PORTS, carrier_metals, verify_bank
 
 
 def placements(layout, top, routed, lef_dir):
@@ -42,6 +43,25 @@ def placements(layout, top, routed, lef_dir):
 
 
 def probe(path, routed, lef_dir, preview=False):
+    signals = section(routed.read_text(), "NETS")
+    routed_meanders = {
+        name for name in PORTS if name in signals and
+        any(kind in signals[name] for kind in ("+ FIXED ", "+ ROUTED "))
+    }
+    native = probe_view(path, routed, lef_dir, preview, signals, bool(routed_meanders), False)
+    if routed_meanders:
+        ports = probe_view(path, routed, lef_dir, preview, signals, True, True)
+        if native != ports:
+            raise ValueError("Meander port-only and complete-metal connectivity disagree")
+        native["kelvin_meanders"] = {
+            "intrinsic_four_terminal_conductors": 12,
+            "distinct_port_windows": 48,
+            "independently_routed_ports": len(routed_meanders),
+        }
+    return native
+
+
+def probe_view(path, routed, lef_dir, preview, signals, kelvin, port_view):
     layout = stream(path)
     top = layout.top_cell()
     if top.name != "chip_top":
@@ -59,9 +79,12 @@ def probe(path, routed, lef_dir, preview=False):
         ):
             raise ValueError(f"Static pad-control cell {name} overlaps a core macro")
     graph = db.LayoutToNetlist("carrier", layout.dbu)
-    metal = {
-        n: db.Region(top.begin_shapes_rec(layout.layer(n, 0))).merged() for n in LAYERS
-    }
+    ports = verify_bank(layout, placed[BANK], lef_dir) if kelvin else None
+    metal = carrier_metals(layout, top, ports if port_view else None)
+
+    def group_name(name):
+        return PORTS.get(name, name) if kelvin and not port_view else name
+
     # In gf180mcuD (5LM, MIM option B), the foundry general_connections.lvs
     # joins adjacent routing metals through *_n_cap. Cuts over FUSEtop connect
     # the capacitor electrode. Treating them as ordinary vias shorts its plates.
@@ -177,7 +200,6 @@ def probe(path, routed, lef_dir, preview=False):
                     f"Specimen contact {name}.{pin} reaches a package rail, analog bus or MIM plate"
                 )
             terminals_checked += 1
-    signals = section(routed.read_text(), "NETS")
     if devices:
         # The earlier placement used the 36-pin meander bank. Cross-check the
         # mask revision against the declared routes before accepting either view.
@@ -202,7 +224,7 @@ def probe(path, routed, lef_dir, preview=False):
                 f"Unexpected specimen interfaces: {len(devices)} banks, {terminals_checked} contacts, {bias_contacts} bias contacts"
             )
     connected = 0
-    digital = set()
+    digital = {}
     incomplete = []
     receiver = "ro_mode_inv" in placed
     signal_groups = {}
@@ -225,9 +247,9 @@ def probe(path, routed, lef_dir, preview=False):
             )
         if len(groups) == 1:
             one = groups.pop()
-            if one in digital:
-                raise ValueError(f"Signal {name} is joined to another digital signal")
-            digital.add(one)
+            owner = digital.setdefault(one, name)
+            if group_name(owner) != group_name(name):
+                raise ValueError(f"Signal {name} is joined to {owner}")
             connected += 1
         else:
             incomplete.append(name)
@@ -242,7 +264,7 @@ def probe(path, routed, lef_dir, preview=False):
         for name, groups in signal_groups.items():
             for cluster in groups:
                 owner = fixed_clusters.get(cluster)
-                if owner is not None and owner != name:
+                if owner is not None and group_name(owner) != group_name(name):
                     raise ValueError(f"Fixed carrier signal {owner} also reaches {name}")
 
         def clusters(cell, pin):
