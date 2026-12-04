@@ -6,22 +6,24 @@ Each integrated family matches the transistor schematic at 294 devices, 152 nets
 
 ## Current measurement and readout
 
-Each of 72 ngspice 46 transients uses the complete extracted oscillator, the extracted shifter and a routed divider clock tree with its twelve physical flip-flop loads. The bare control runs the original core with the receiver input grounded. For each paired measurement, subtract the grounded shifter's separately probed quiescent current from the control's VRO feed. Compare that bare oscillator current with the entire isolated candidate VRO feed over complete oscillator cycles. The signed difference includes switch loading, receiver quiescent current and changes in oscillator speed. [Bench](measure.py) · [All currents, receiver voltages and capture windows](measurements.csv)
+Each of 72 ngspice 47 fleet transients uses the complete extracted oscillator, the extracted shifter and a routed divider clock tree with its twelve physical flip-flop loads. The bare control runs the original core with the receiver input grounded. For each paired measurement, subtract the grounded shifter's separately probed quiescent current from the control's VRO feed. Compare that bare oscillator current with the entire isolated candidate VRO feed over complete oscillator cycles. The signed difference includes switch loading, receiver quiescent current and changes in oscillator speed. [Bench](measure.py) · [All currents, receiver voltages and capture windows](measurements.csv)
 
 | VRO at FF, −40 °C, 3.6 V controller | 7T added VRO current | 9T | OSU 12T |
 |---|---:|---:|---:|
-| 1.4 V | 0.02355 µA | 0.02517 µA | 0.04688 µA |
-| 1.8 V | 0.05084 µA | 0.05476 µA | 0.09244 µA |
-| 2.6 V | **0.11473 µA** | **0.12280 µA** | **0.19351 µA** |
-| 3.6 V | **0.19489 µA** | **0.20712 µA** | **0.31713 µA** |
+| 1.4 V | 0.02355 µA | 0.02518 µA | 0.04688 µA |
+| 1.8 V | 0.05084 µA | 0.05477 µA | 0.09244 µA |
+| 2.6 V | **0.11473** µA | **0.12279** µA | **0.19351** µA |
+| 3.6 V | **0.19491** µA | **0.20712** µA | **0.31717** µA |
 
-All three families exceed the proposed **0.100 µA** allowance at 2.6 and 3.6 V on this corner. At 1.8 V, 12T has just 0.00756 µA of modeled headroom. Halving the transient step at 1.4 and 3.6 V changes every paired result by less than 0.00041 µA. At 1.4 V the TT/25 °C and SS/125 °C points span 0.00699–0.03025 µA. A continuous operating range and measurement uncertainty still require qualification.
+All three families exceed the proposed **0.100 µA** allowance at 2.6 and 3.6 V on this corner. At 1.8 V, 12T has just 0.00756 µA of modeled headroom. Halving the transient step at 1.4 and 3.6 V gives a maximum change of 0.000392 µA in the paired current differences. At 1.4 V the TT/25 °C and SS/125 °C points span 0.00699–0.03025 µA. A continuous operating range and measurement uncertainty still require qualification.
 
-Read mode produces one divider toggle in each of 139 complete windows, matching the directly connected shifter control. The isolated receiver stays between −4.29 and +3.97 mV across the runs. Its shifter output remains below the controller logic threshold. At the high FF point the conducting NMOS delivers only 2.805–2.826 V peak to the shifter on the 3.6 V rail. The route between the new receiver port and shifter, mode-control distribution, pad, fixture and cryogenic operation remain outside these simulations. Current isolation above 1.8 V remains open for the December freeze.
+Read mode produces one divider toggle in each of 139 complete windows, matching the directly connected shifter control. The isolated receiver stays between −4.28 and +3.96 mV across the runs. Its shifter output remains below the controller logic threshold. At the high FF point the conducting NMOS delivers only 2.805–2.825 V peak to the shifter on the 3.6 V rail. The route between the new receiver port and shifter, mode-control distribution, pad, fixture and cryogenic operation remain outside these simulations. Current isolation above 1.8 V remains open for the December freeze.
 
 ## Replay
 
-Use the GF180D Ciel installation identified in the [measurement manifest](measurements.manifest.json), ngspice 46, and a native KLayout binary on PATH. The physical replay compares regenerated GDS, schematics, extracted SPICE and receipts. The simulation replay verifies the pinned PDK input files and compares measured currents, timing, captures and paired current errors.
+Render the batch request with `python3 design/ro-isolation/batch_grid.py render STAGING`. Run `klt sim STAGING/request.json --backend batch --wait-for-capacity 600 -o RESULTS --report-out RESULTS/report.json` and reduce with `python3 design/ro-isolation/batch_grid.py reduce RESULTS`. The reducer checks each unit receipt against the rendered deck, the shifter and ring netlists it includes, and the waveform bytes before writing `RESULTS/measurements.csv`.
+
+Use the GF180D Ciel installation identified in the [measurement manifest](measurements.manifest.json), ngspice 47, and a native KLayout binary on PATH. The physical replay compares regenerated GDS, schematics, extracted SPICE and receipts. The simulation replay verifies the pinned PDK input files and compares measured currents, timing, captures and paired current errors.
 
 ```sh
 uv run --script design/ro-isolation/physical.py --pdk "$PDK_ROOT/gf180mcuD"

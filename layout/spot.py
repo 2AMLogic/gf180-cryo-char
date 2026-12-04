@@ -34,9 +34,11 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import gzip
+import hashlib
 import io
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -46,6 +48,7 @@ import tempfile
 from pathlib import Path
 
 from layout import records, toolchain_pin
+from layout.jobs.summary import read_interrupted_report
 
 LAYOUT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = LAYOUT_DIR.parent
@@ -54,6 +57,8 @@ RUNS_DIR = WORK_DIR / "runs"
 REPO_SLUG = "2AMLogic/gf180-cryo-char"
 ISSUE = "4"
 CAPACITY_WAIT = "600"
+HEAVY_TIMEOUT_S = 7200
+DIECHECK_KILL_GRACE_S = 60  # timeout -k in layout/jobs/diecheck.sh
 SUBMITTER = Path(
     os.environ.get("REPO_SCRIPT_SUBMIT")
     or Path.home() / "GitHub/2am/infra/aws/repo-script-submit.py"
@@ -100,6 +105,7 @@ STAGES = {
         "records": LAYOUT_DIR / "diecheck" / "records",
         "schema": records.SCHEMA_DIECHECK,
         "upstream": "precheck",
+        "label": "diecheck",
         "evidence": (
             "console.log",
             "diecheck.json",
@@ -112,6 +118,7 @@ STAGES = {
             "lvs-open.json",
             "lvs.check.json",
             "lvs-open.check.json",
+            "drc.categories.txt",
             "drc.json",
             "tools.json",
             "phases.txt",
@@ -307,6 +314,15 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
     """
     gds, routed = Path(args.gds).resolve(), Path(args.def_file).resolve()
     budget = parse_budget(args.budget)
+    calls = ("lvs", "lvs", "drc") if args.break_pin else ("lvs", "drc")
+    required = sum(
+        budget[stage] + DIECHECK_KILL_GRACE_S for stage in calls if stage in budget
+    )
+    cap = min(args.timeout or HEAVY_TIMEOUT_S, HEAVY_TIMEOUT_S)
+    if required > cap:
+        raise DriverError(
+            f"--budget requires {required}s including kill grace, exceeding the {cap}s job cap"
+        )
     for path in (gds, routed):
         if not path.is_file():
             raise DriverError(f"no input at {path}")
@@ -384,7 +400,6 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
     spec = STAGES[stage]
     commit = head_and_clean(spec.get("clean", CLEAN_PATHS))
     group = args.group or f"cryo4-{stage}-{now():%Y%m%dT%H%M%SZ}"
-    vendors = {f"{VENDOR}/{spec['upstream']}": upstream(spec["upstream"], pins)}
     extra: dict = {}
     job_args: list[str] = []
     staged = {
@@ -394,14 +409,16 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         "submitted_utc": now().isoformat(),
         "capacity": "on-demand" if args.on_demand else "spot",
     }
+    if stage == "build" and args.north_analog:
+        job_args.append("--north-analog")
+        staged["pad_plan"] = "north-analog"
     if stage == "precheck":
         job_args = _stage_precheck(args, extra, staged)
     elif stage == "diecheck":
         job_args = _stage_diecheck(args, extra, staged)
-        # The job installs klt at the version this file names.
-        extra["signoff/klt-pin.txt"] = REPO_ROOT / "signoff" / "klt-pin.txt"
     elif stage == "reroute":
         job_args = _stage_reroute(args, extra, staged)
+    vendors = {f"{VENDOR}/{spec['upstream']}": upstream(spec["upstream"], pins)}
     tarball = WORK_DIR / "tarballs" / f"{group}.tar.gz"
     staged["tarball_sha256"] = stage_tarball(
         commit, vendors, extra, tarball, paths=spec.get("paths", ARCHIVE_PATHS)
@@ -586,6 +603,9 @@ def _build_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> 
     job = load_json(out / "build.json", {}) or {}
     gds = out / "chip_top.gds"
     fields = {key: job.get(key) for key in ("make", "target", "tools", "metrics")}
+    if "pad_plan" in staged:
+        fields["pad_plan"] = staged["pad_plan"]
+        fields["pad_plan_patch_sha256"] = job.get("north_analog_patch_sha256")
     if not (result["ok"] and gds.is_file()):
         fields["status"] = "fail" if result["state"] == "done" else "error"
         return fields
@@ -596,6 +616,16 @@ def _build_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> 
     }
     fields["checks"] = die_check(gds, staged["pins"])
     passed = fields["checks"]["die_matches_pin"] and job.get("pass") is True
+    if "pad_plan" in staged:
+        matches = False
+        if staged["pad_plan"] == "north-analog":
+            patch = subprocess.check_output(
+                ["git", "cat-file", "blob", staged["commit"] + ":layout/padframe/north-analog.patch"],
+                cwd=REPO_ROOT,
+            )
+            matches = fields["pad_plan_patch_sha256"] == hashlib.sha256(patch).hexdigest()
+        fields["checks"]["pad_plan_matches_pin"] = matches
+        passed = passed and matches
     fields["status"] = "pass" if passed else "fail"
     if passed and not args.no_artifact:
         fields["artifact"] = artifact_put(
@@ -635,41 +665,62 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
 
     The job's summary is trusted only as far as the reports beside it: each
     verdict is read back from ``lvs.json``, ``lvs-open.json`` and ``drc.json``
-    and must agree with ``diecheck.json``, or no record is written. A verdict
-    that outlived its ``--budget`` left no report, and its recorded timeout
-    is the verdict; so is a control the job skipped because the compare
-    produced no report. Either way the status is ``fail``, as for any verdict
-    that did not pass: the summary's presence is the proof the job reached its
-    own end, whatever state the harness gave it (a job that bounds itself exits
-    124, which the harness reads as ``timeout``). ``error`` is a job that left
-    no summary (reclaimed or killed at the cap before writing it), or one whose report is missing
-    without a recorded timeout or skip.
+    and must agree with ``diecheck.json``. A verdict killed before its report
+    was complete can use its recorded timeout. The job may also skip the
+    control when the compare has no usable report. Either case records a
+    ``fail`` regardless of the harness state. ``error`` is a job that left
+    no summary (reclaimed or killed at the cap before writing it), or one
+    whose report is missing without a recorded timeout or skip.
     """
     job = load_json(out / "diecheck.json")
+    reports = (
+        ("lvs", "lvs.json", ("status", "mismatch_count")),
+        ("open_control", "lvs-open.json", ("status",)),
+        ("drc", "drc.json", ("status", "violation_count")),
+    )
+    # Error records archive the available reports too. Verify each commit
+    # before returning for a missing summary or required report.
+    raw = {}
+    budgets = staged.get("input", {}).get("budget", {})
+    for key, filename, _ in reports:
+        verdict = job[key] if job is not None else {}
+        stage = "lvs" if key == "open_control" else key
+        budget = budgets.get(stage, 0)
+        forced_timeout = (
+            verdict.get("exit_code") == 137
+            and verdict.get("status") == "timeout"
+            and budget > 0
+            and verdict.get("budget_s") == budget
+        )
+        path = out / filename
+        if job is None:
+            report = _optional_shard_object(path)
+        else:
+            report = read_interrupted_report(path) if forced_timeout else load_json(path)
+        commit = ((report or {}).get("provenance") or {}).get("klt_git_commit")
+        if commit and commit != staged["pins"]["klt_last_verified_commit"]:
+            raise DriverError(f"{key} report used klt {commit}, which differs from the staged pin")
+        raw[key] = report, forced_timeout
+
     if job is None:
-        return {"status": "error"}
+        return {
+            "status": "error",
+            **({"input": staged["input"]} if staged.get("input") else {}),
+        }
     if job["input"]["gds"]["sha256"] != staged["input"]["gds"]["sha256"]:
         raise DriverError("the job checked a different GDS than the one staged")
     if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
         raise DriverError("the job read a different DEF than the one staged")
-    lvs = load_json(out / "lvs.json")
-    control = load_json(out / "lvs-open.json")
-    drc = load_json(out / "drc.json")
-    reports = (("lvs", lvs), ("open_control", control), ("drc", drc))
-    for key, report in reports:
-        needed = key != "open_control" or staged["input"].get("break")
-        if needed and report is None and job[key]["exit_code"] not in (TIMEOUT_RC, SKIPPED_RC):
-            return {"status": "error", **{k: job.get(k) for k, _ in reports}}
+    for key, _, fields in reports:
+        verdict = job[key]
+        report, forced_timeout = raw[key]
+        if report is not None:
+            if any(f not in verdict or report.get(f) != verdict[f] for f in fields):
+                raise DriverError("diecheck.json disagrees with the reports beside it")
+        elif key != "open_control" or staged["input"].get("break"):
+            if not forced_timeout and verdict["exit_code"] not in (TIMEOUT_RC, SKIPPED_RC):
+                return {"status": "error", **{k: job[k] for k in raw}}
 
-    def agrees(key: str, report, *fields: str) -> bool:
-        return report is None or all(report.get(f) == job[key][f] for f in fields)
-
-    if not (
-        agrees("lvs", lvs, "status", "mismatch_count")
-        and agrees("drc", drc, "status", "violation_count")
-        and agrees("open_control", control, "status")
-    ):
-        raise DriverError("diecheck.json disagrees with the reports beside it")
     passed = job.get("pass") is True and result["ok"]
     return {
         "status": "pass" if passed else "fail",
@@ -812,14 +863,40 @@ _POINT_DIE = {
     "diecheck": _die_diechecked_by,
 }
 
+
 def pins_at(commit: str) -> dict:
-    """The validated pin file as committed at ``commit``, read from git."""
-    with tempfile.TemporaryDirectory() as tmp:
-        layout_dir = Path(tmp)
-        (layout_dir / toolchain_pin.PINS_FILENAME).write_text(
-            git("show", f"{commit}:layout/{toolchain_pin.PINS_FILENAME}")
-        )
-        return toolchain_pin.load(layout_dir)
+    """Read the job's pin blob and validate it with the collector's schema."""
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise DriverError("the collected job must name a full commit SHA")
+    source = f"{commit}:layout/{toolchain_pin.PINS_FILENAME}"
+    return toolchain_pin.parse(git_bytes("cat-file", "blob", source), source, historical=True)
+
+
+def _optional_shard_object(path: Path) -> dict:
+    """An interrupted job can leave partial JSON. Its raw bytes are still evidence."""
+    try:
+        obj = load_json(path)
+    except DriverError:
+        return {}
+    return obj if isinstance(obj, dict) else {}
+
+
+def _partial_diecheck_input(out: Path) -> dict:
+    gds = {}
+    recovered = {}
+    layout = _optional_shard_object(out / "lvs.req.json").get("layout")
+    filename = layout.get("file") if isinstance(layout, dict) else None
+    if isinstance(filename, str) and Path(filename).name:
+        path = Path(filename)
+        gds["name"] = path.name
+        if records.LABEL_RE.fullmatch(path.stem):
+            recovered["label"] = path.stem
+    sha = _optional_shard_object(out / "pins.json").get("gds_sha256")
+    if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha):
+        gds["sha256"] = sha
+    if gds:
+        recovered["gds"] = gds
+    return recovered
 
 
 def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
@@ -866,7 +943,8 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "bytes": job["input"]["bytes"],
             }
     elif stage == "diecheck":
-        job = load_json(shard / "files" / STAGES[stage]["output"] / "diecheck.json")
+        out_dir = shard / "files" / STAGES[stage]["output"]
+        job = load_json(out_dir / "diecheck.json")
         if job:
             staged["input"] = {
                 "label": Path(job["input"]["gds"]["name"]).stem,
@@ -875,6 +953,10 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "break": (job.get("open_control") or {}).get("break"),
                 "budget": (job.get("options") or {}).get("budget", {}),
             }
+        else:
+            partial = _partial_diecheck_input(out_dir)
+            if partial:
+                staged["input"] = partial
     elif stage == "reroute":
         job = load_json(shard / "files" / STAGES[stage]["output"] / "reroute.json")
         if job:
@@ -884,6 +966,10 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "netlist": {"name": "cryo_char_ctrl.gl.v", "sha256": bound.get("rtl/cryo_char_ctrl.gl.v")},
                 "request": {"name": "request-par.json", "sha256": bound.get("flow/request-par.json")},
             }
+    elif stage == "build":
+        job = load_json(shard / "files" / STAGES[stage]["output"] / "build.json")
+        if job and "north_analog_patch_sha256" in job:
+            staged["pad_plan"] = "north-analog"
     return staged
 
 
@@ -936,7 +1022,7 @@ def cmd_record(args: argparse.Namespace) -> int:
         return record
 
     label = (
-        args.label
+        (args.label or staged.get("pad_plan", "template"))
         if stage == "build"
         else staged.get("input", {}).get("label", spec.get("label", "precheck"))
     )
@@ -988,7 +1074,10 @@ def build_parser() -> argparse.ArgumentParser:
             "one that cannot be sharded to fit between reclaims",
         )
         if stage == "build":
-            submit_p.add_argument(
+            build_variant = submit_p.add_mutually_exclusive_group()
+            build_variant.add_argument("--north-analog", action="store_true",
+                                       help="replace seven north digital pads with analog pads")
+            build_variant.add_argument(
                 "--probe", action="store_true", help="stop after the bootstrap"
             )
         submit_p.add_argument(
@@ -1033,7 +1122,7 @@ def build_parser() -> argparse.ArgumentParser:
         record_p.add_argument("shard")
         record_p.add_argument("--group", default="")
         if stage == "build":
-            record_p.add_argument("--label", default="template")
+            record_p.add_argument("--label", help="defaults to the submitted pad plan or template")
             record_p.add_argument("--no-artifact", action="store_true")
             record_p.add_argument("--as-die", action="store_true")
         elif stage in ("precheck", "diecheck"):
