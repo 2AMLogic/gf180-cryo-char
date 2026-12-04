@@ -20,6 +20,8 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.drawing import Pen  # noqa: E402
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import check_pins, copy_shapes, instantiate, load_cells  # noqa: E402
 from layout.selection import landing  # noqa: E402
 from spec.structure_map import MAP, read_map  # noqa: E402
@@ -257,14 +259,6 @@ def tap_ring(layout, pdk, scratch, enclosed):
     return cell.cell_index(), grow, tuple(spans)
 
 
-def box(layout, cell, layer, x0, y0, x1, y1):
-    cell.shapes(layout.layer(*layer)).insert(db.Box(x0, y0, x1, y1))
-
-
-def label(layout, cell, layer, x, y, text):
-    cell.shapes(layout.layer(layer[0], 10)).insert(db.Text(text, db.Trans(x, y)))
-
-
 def enclosed(parallel):
     """The COMP rectangle the tap ring encloses, in the junction frame.
 
@@ -284,6 +278,7 @@ def build_cell(layout, code, spec, junction, ring):
     """One specimen: the parallel junctions, their straps, the tap ring and its pins."""
     substrate_anode = spec["device"] == "diode_nd2ps_06v0"
     cell = layout.create_cell(f"area_diode_{code}")
+    pen = Pen(layout, cell)
     ring_cell, grow, (high0, high1, low0, low1) = ring
     xs = [i * PITCH for i in range(spec["parallel"])]
     area = enclosed(spec["parallel"])
@@ -293,9 +288,7 @@ def build_cell(layout, code, spec, junction, ring):
         cell.insert(db.CellInstArray(junction, db.Trans(x, 0)))
     # Plate strap on Metal1 above the row, stubbed into every plate.
     strap_low = PLATE_EDGE + STRAP_ABOVE
-    box(
-        layout,
-        cell,
+    pen.box(
         METAL1,
         xs[0] + 19000,
         strap_low,
@@ -303,17 +296,15 @@ def build_cell(layout, code, spec, junction, ring):
         strap_low + STRAP,
     )
     for x in xs:
-        box(layout, cell, METAL1, x + 19000, 39000, x + 21000, strap_low + STRAP)
+        pen.box(METAL1, x + 19000, 39000, x + 21000, strap_low + STRAP)
     # Tap strap on Metal2 below the row, via1 down onto every side tap.
     tap_high = -TAP_BELOW
     for x in xs:
         column = 20000 + TAP_PITCH * (TAP_VIAS - 1) + VIA + 500
-        box(layout, cell, METAL2, x + TAP_LEFT - 115, tap_high - STRAP, x - 365, column)
+        pen.box(METAL2, x + TAP_LEFT - 115, tap_high - STRAP, x - 365, column)
         for i in range(TAP_VIAS):
             y = 20000 + TAP_PITCH * i
-            box(
-                layout,
-                cell,
+            pen.box(
                 VIA1,
                 x + TAP_CENTRE - VIA // 2,
                 y,
@@ -322,9 +313,7 @@ def build_cell(layout, code, spec, junction, ring):
             )
     if substrate_anode:
         # The anode is the substrate: the ties merge with the ring's lower bar.
-        box(
-            layout,
-            cell,
+        pen.box(
             METAL2,
             xs[0] + TAP_LEFT - 115,
             centre[1] + low0 + 200,
@@ -332,9 +321,7 @@ def build_cell(layout, code, spec, junction, ring):
             tap_high,
         )
     else:
-        box(
-            layout,
-            cell,
+        pen.box(
             METAL2,
             xs[0] + TAP_LEFT - 115,
             tap_high - STRAP,
@@ -354,9 +341,7 @@ def build_cell(layout, code, spec, junction, ring):
     ):
         if net is None:
             continue
-        box(
-            layout,
-            cell,
+        pen.box(
             METAL2,
             xs[-1] + 22500,
             y - PAD // 2,
@@ -364,32 +349,26 @@ def build_cell(layout, code, spec, junction, ring):
             y + PAD // 2,
         )
         if y == plate_y:
-            box(
-                layout,
-                cell,
+            pen.box(
                 VIA1,
                 xs[-1] + 23000 - VIA // 2,
                 y - VIA // 2,
                 xs[-1] + 23000 + VIA // 2,
                 y + VIA // 2,
             )
-        box(
-            layout,
-            cell,
+        pen.box(
             METAL2,
             xs[-1] + 22500,
             y - 500,
             area[2] + grow[0] + EDGE,
             y + 500,
         )
-        label(layout, cell, METAL2, area[2] + grow[0] + EDGE - 500, y, net)
+        pen.label(net, area[2] + grow[0] + EDGE - 500, y)
         exits.append((y, net))
         pads[net] = db.Box(xs[-1] + 22500, y - 500, area[2] + grow[0] + EDGE, y + 500)
     # VSS rail along the left edge, joined to the ring's two Metal2 bars.
     height = area[3] - area[1] + 2 * (grow[1] + EDGE)
-    box(
-        layout,
-        cell,
+    pen.box(
         METAL2,
         area[0] - grow[0] - EDGE,
         area[1] - grow[1] - EDGE,
@@ -403,22 +382,17 @@ def build_cell(layout, code, spec, junction, ring):
         area[3] + grow[1] + EDGE,
     )
     for low, high in ((low0, low1), (high0, high1)):
-        box(
-            layout,
-            cell,
+        pen.box(
             METAL2,
             area[0] - grow[0] - EDGE,
             centre[1] + low,
             area[0] + 1000,
             centre[1] + high,
         )
-    label(
-        layout,
-        cell,
-        METAL2,
+    pen.label(
+        "VSS",
         area[0] - grow[0] - EDGE + RAIL // 2,
         (area[1] + area[3]) // 2,
-        "VSS",
     )
     # Anchor the outline at (0,0).
     shift = (-area[0] + grow[0] + EDGE, -area[1] + grow[1] + EDGE)
@@ -437,15 +411,16 @@ def build_bank(layout, cells, specs, cut, size, exits):
     anode and `F2_<code>` for the cathode, all on Metal2.
     """
     bank = layout.create_cell(BANK)
+    pen = Pen(layout, bank)
     width = size[0] + BANK_RIGHT
     kept = [code for code in CODES if code not in cut]
     height = len(kept) * size[1] + (len(kept) - 1) * BANK_GAP
-    box(layout, bank, METAL2, 0, 0, RAIL, height)
+    pen.box(METAL2, 0, 0, RAIL, height)
     # The declared pad of every pin is the top-level Metal2 box under its label: the
     # rail for the pins that sit on it, the exit line for the rest.
     rail = db.Box(0, 0, RAIL, height)
     placements, pins, pads = {}, {"VSS": (RAIL // 2, height - 2000)}, {"VSS": rail}
-    label(layout, bank, METAL2, RAIL // 2, height - 2000, "VSS")
+    pen.label("VSS", RAIL // 2, height - 2000)
     for row, code in enumerate(kept):
         y = row * (size[1] + BANK_GAP)
         placements[code] = (0, y)
@@ -453,15 +428,15 @@ def build_bank(layout, cells, specs, cut, size, exits):
         anode, _ = terminals(code, specs[code]["device"])
         for local, net in exits[code]:
             py = y + local
-            box(layout, bank, METAL2, size[0], py - 500, width, py + 500)
+            pen.box(METAL2, size[0], py - 500, width, py + 500)
             name = f"F{1 if net == anode else 2}_{code}"
-            label(layout, bank, METAL2, width - 500, py, name)
+            pen.label(name, width - 500, py)
             pins[name] = (width - 500, py)
             pads[name] = db.Box(size[0], py - 500, width, py + 500)
         if anode == "VSS":
             # The anode of a substrate-junction specimen is the VSS rail.
             py = y + size[1] // 2 + 2500
-            label(layout, bank, METAL2, RAIL // 2, py, f"F1_{code}")
+            pen.label(f"F1_{code}", RAIL // 2, py)
             pins[f"F1_{code}"] = (RAIL // 2, py)
             pads[f"F1_{code}"] = rail
     return bank, (width, height), placements, pins, pads
@@ -469,21 +444,10 @@ def build_bank(layout, cells, specs, cut, size, exits):
 
 def socket(bounds, pins):
     """The placeable macro's contract for `klt socket-check` and `klt lef-abstract`."""
-    return {
-        "schema": "klt.socket/1",
-        "name": BANK,
-        "outline": dict(
-            zip(
-                ("x0", "y0", "x1", "y1"),
-                (v / 1000 for v in (0, 0, *bounds)),
-                strict=True,
-            )
-        ),
-        "pins": [
-            {"name": name, "layer": [METAL2[0], 10], "x": x / 1000, "y": y / 1000}
-            for name, (x, y) in pins.items()
-        ],
-    }
+    return socket_descriptor(
+        BANK, (0, 0, *bounds),
+        ({"name": name, "layer": [METAL2[0], 10], "x": x, "y": y} for name, (x, y) in pins.items()),
+    )
 
 
 def fill(stream, top, dest, report, script, scratch, pads, trim=True):
@@ -580,9 +544,7 @@ def generate(pdk, out, cut, fill_script, cells_too=True, trim=True):
         stream(scratch, out, BANK, layout, fill_script, bank_pads, trim)
         (out / f"{BANK}.spice").write_text("\n".join(bank_ref) + "\n")
         if not cut:
-            (out / f"{BANK}.socket.json").write_text(
-                json.dumps(socket(bounds, pins), indent=2) + "\n"
-            )
+            write_socket(out / f"{BANK}.socket.json", socket(bounds, pins))
     return summary
 
 

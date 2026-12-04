@@ -930,9 +930,9 @@
    ],
    "oscillator": [
     1600000,
-    2200000,
+    2205000,
     1801320,
-    2603860
+    2608860
    ]
   }
  },
@@ -2277,11 +2277,11 @@
   "oscillator": {
    "region_nm": [
     1600000,
-    2200000,
+    2205000,
     1801320,
-    2603860
+    2608860
    ],
-   "min_distance_um": 817.94,
+   "min_distance_um": 812.94,
    "closest_net": "F1_454",
    "closest_layer": "81/0",
    "closest_edge_nm": [
@@ -2290,7 +2290,7 @@
     1766200,
     3425800
    ],
-   "bank_outline_min_distance_um": 1105.14
+   "bank_outline_min_distance_um": 1100.14
   }
  },
  "name_joined": {

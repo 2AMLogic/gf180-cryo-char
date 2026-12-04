@@ -14,7 +14,6 @@ rail; each P-channel device keeps its own well and body pad. Each macro also shi
 
 import argparse
 from contextlib import chdir
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -27,12 +26,13 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
+from layout.pcell import copy_shapes, instantiate, load_cells  # noqa: E402
+from layout.records import sha256_file  # noqa: E402
 from spec import structure_map  # noqa: E402
 
 MAP = structure_map.MAP
 CONTRACT = HERE.parents[1] / "layout" / "selection" / "bus-interface.json"
-sys.path.insert(0, str(HERE.parents[1]))
-from layout.pcell import copy_shapes, instantiate, load_cells  # noqa: E402
 ARRAY = range(1, 401)
 FAMILIES = {
     "nthin": ("nfet", "3.3V", "nfet_03v3"),
@@ -289,12 +289,8 @@ def socket(name, outline, pins, dest):
             pin = contract["naming"]["dut_pin"].format(bus=buses[match[2]], address=address)
             if pin not in contract["codes"].get(str(address), {}).get("pins", {}).get(str(address), []):
                 raise ValueError(f"{label}: the bus contract lists no pin {pin}")
-        declared.append({"name": pin, "layer": list(PIN), "x": (left + right) / 2000, "y": (bottom + top) / 2000})
-    (dest / f"{name}.socket.json").write_text(json.dumps({
-        "schema": "klt.socket/1", "name": name,
-        "outline": dict(zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in (0, 0, *outline)), strict=True)),
-        "pins": declared,
-    }, indent=2) + "\n")
+        declared.append({"name": pin, "layer": list(PIN), "x": (left + right) / 2, "y": (bottom + top) / 2})
+    write_socket(dest / f"{name}.socket.json", socket_descriptor(name, (0, 0, *outline), declared))
 
 
 def interface(banks, dest):
@@ -304,7 +300,7 @@ def interface(banks, dest):
     for bank in banks:
         gds = dest / f"{bank.name}.gds"
         out["banks"][bank.family] = {
-            "gds": gds.name, "gds_sha256": hashlib.sha256(gds.read_bytes()).hexdigest(),
+            "gds": gds.name, "gds_sha256": sha256_file(gds),
             "reference": f"{bank.name}.spice", "top": bank.name,
             "outline_nm": [bank.outline.width(), bank.outline.height()],
             "area_um2": bank.outline.width() * bank.outline.height() / 1e6,

@@ -33,6 +33,9 @@ def map_rows():
 GENERATOR_SPEC = importlib.util.spec_from_file_location("bank_generate", BANK / "generate.py")
 GENERATOR = importlib.util.module_from_spec(GENERATOR_SPEC)
 GENERATOR_SPEC.loader.exec_module(GENERATOR)
+VERIFY_SPEC = importlib.util.spec_from_file_location("bank_verify", BANK / "verify.py")
+VERIFY = importlib.util.module_from_spec(VERIFY_SPEC)
+VERIFY_SPEC.loader.exec_module(VERIFY)
 
 
 class CutRecording(unittest.TestCase):
@@ -236,10 +239,15 @@ class OscillatorBank(unittest.TestCase):
                      re.findall(r"RECT ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)", block)]
             self.assertTrue(any(a <= x <= c and b <= y <= d for a, b, c, d in rects), pin["name"])
         placement = self.record["placement"]
+        self.assertEqual(VERIFY.placement(self.socket, BANK / "ro_bank.codes.json"), placement)
+        trial = json.loads((ROOT / "flow/controller-integration/evidence.json").read_text())
+        ctrl = [v / VERIFY.TRIAL_DBU_UM for v in trial["macro_bboxes_dbu"]["cryo_char_ctrl"]]
         x0, y0, x1, y1 = placement["outline_um"]
         self.assertTrue((442.40 <= x0 and 442.96 <= y0 and x1 <= 3489.92 and y1 <= 4676.56),
                         placement)
-        self.assertGreaterEqual(y0, 2144.42)
+        self.assertEqual(x0, ctrl[0])
+        self.assertGreaterEqual(y0 - ctrl[3], 55)
+        self.assertAlmostEqual(placement["clearance_to_controller_um"], y0 - ctrl[3], places=2)
         self.assertLess(y1, placement["analog_band_y_min_um"])
         self.assertAlmostEqual(placement["area_mm2"],
                                round((x1 - x0) * (y1 - y0) / 1e6, 4), places=4)

@@ -29,6 +29,7 @@ from klayout import db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import instantiate, load_cells  # noqa: E402
 from spec.structure_map import MAP, read_map  # noqa: E402
 
@@ -403,7 +404,7 @@ def references(built, out):
     return ports
 
 
-def socket(outline_um, pins, interface):
+def socket(outline, pins, interface):
     """The placeable macro's `klt.socket/1` contract: every bank landing under its
     selection-bus name from layout/selection/bus-interface.json. The stream keeps its
     `s<code>_<role>` labels and names the p-substrate once as `sub`; only the socket
@@ -417,13 +418,10 @@ def socket(outline_um, pins, interface):
             terminals = interface["classes"][interface["codes"][code]["class"]]["terminals"]
             bus = next(t["bus"] for t in terminals if t["role"].lower() == role)
             name = interface["naming"]["dut_pin"].format(bus=bus, address=int(code))
-        pins_out.append({"name": name, "layer": [METAL3[0], 10], "x": x / 1000, "y": y / 1000})
-    return {
-        "schema": "klt.socket/1",
-        "name": BANK,
-        "outline": dict(zip(("x0", "y0", "x1", "y1"), outline_um, strict=True)),
-        "pins": pins_out,
-    }
+        pins_out.append({"name": name, "layer": [METAL3[0], 10], "x": x, "y": y})
+    return socket_descriptor(
+        BANK, (outline.left, outline.bottom, outline.right, outline.top), pins_out
+    )
 
 
 def build_bank(layout, cells, built):
@@ -551,9 +549,8 @@ def main():
         for top, art in cells.values():
             top.shapes(layout.layer(METAL3[0], 10)).clear()
         _, outline, landings, placements, pins = build_bank(layout, cells, built)
-        (args.out / f"{BANK}.socket.json").write_text(
-            json.dumps(socket(um(outline, layout.dbu), pins, bus_interface.load()), indent=2)
-            + "\n"
+        write_socket(
+            args.out / f"{BANK}.socket.json", socket(outline, pins, bus_interface.load())
         )
         unfilled = Path(tmp) / "bank.gds"
         layout.write(str(unfilled), options)
