@@ -541,3 +541,5 @@ The whole-tree simulation of the routed path with mismatch Monte Carlo and
 the die fill that sets the eight whole-top densities; the structure families
 themselves (#83-#88), oscillator banks (#89), the decoder and supply routing,
 die-level DRC and LVS (#91).
+
+The corrected package landing build and a full second extraction and DRC replay both completed in project runner job `cryo90-selection-package-replay-20261204a-s00`. The resulting selection GDS has SHA-256 `264e61b39e66361f98258e46529c4d110eafef627c284579b6299de8753f2d01`.

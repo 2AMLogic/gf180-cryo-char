@@ -8,7 +8,7 @@
   "open_pdks_commit": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
   "klt": "0.9.2",
   "klayout": "0.30.14",
-  "pads": "flow/shuttle-stream/frame.artifacts.json: the configured nine-analog-pad frame"
+  "pad_access_sha256": "c46bc103cf3d2db5270f568c1dbe86c7a654691133fb3693f58429096f835c3a"
  },
  "floorplan": {
   "core_nm": [
@@ -37,18 +37,6 @@
    {
     "bus": "F1",
     "analog_pad": 0,
-    "x0_nm": 488500,
-    "landing_nm": [
-     503500,
-     4740500,
-     548500,
-     4746500
-    ],
-    "stub_x_nm": 526000
-   },
-   {
-    "bus": "S1",
-    "analog_pad": 1,
     "x0_nm": 668500,
     "landing_nm": [
      683500,
@@ -57,6 +45,18 @@
      4746500
     ],
     "stub_x_nm": 706000
+   },
+   {
+    "bus": "S1",
+    "analog_pad": 1,
+    "x0_nm": 488500,
+    "landing_nm": [
+     503500,
+     4740500,
+     548500,
+     4746500
+    ],
+    "stub_x_nm": 526000
    },
    {
     "bus": "F2",
@@ -184,11 +184,11 @@
    ],
    "bus_x_nm": {
     "F1": [
-     525500,
+     705500,
      3341500
     ],
     "S1": [
-     705500,
+     525500,
      3342300
     ],
     "F2": [
@@ -1055,7 +1055,7 @@
   "length_um": {
    "F1": {
     "36/0": 147.7,
-    "42/0": 2830.5,
+    "42/0": 2650.5,
     "46/0": 2178.0
    },
    "F1_452": {
@@ -1119,7 +1119,7 @@
    },
    "S1": {
     "36/0": 142.7,
-    "42/0": 2651.3,
+    "42/0": 2831.3,
     "46/0": 2233.0
    },
    "S2": {
@@ -1147,8 +1147,8 @@
  },
  "pin_only_bus_capacitance": {
   "F1": {
-   "ground_ff": 346.155475,
-   "vertical_coupling_ff": 2.361081
+   "ground_ff": 333.523487,
+   "vertical_coupling_ff": 2.390595
   },
   "F2": {
    "ground_ff": 340.566799,
@@ -1163,8 +1163,8 @@
    "vertical_coupling_ff": 2.803785
   },
   "S1": {
-   "ground_ff": 336.534929,
-   "vertical_coupling_ff": 2.361081
+   "ground_ff": 349.154362,
+   "vertical_coupling_ff": 2.390595
   },
   "S2": {
    "ground_ff": 343.487053,
@@ -1181,7 +1181,7 @@
  },
  "extraction": {
   "mode": "the pin-only sibling (each bank its recorded pin pads and labels) extracted as selection_top, plus every windowed bank of routing.gds extracted in place; a bank's global bus, vdd and vss pins carry the bank number in the model, so the path joins through metal only",
-  "sibling_sha256": "3e92e2cd0681d0ad9e2ddcbfa555115c155037d6b1669b2a0ee9b536216f3e71",
+  "sibling_sha256": "afe8510fb51a2647d1fb219753fa57354ec4e004ea06fe39eddb1aec60826ec4",
   "top": {
    "nets": 2207,
    "pins": 2207
@@ -1376,7 +1376,7 @@
      "62"
     ],
     "landing_um": [
-     526.0,
+     706.0,
      4741.5
     ]
    },
@@ -1517,7 +1517,7 @@
      "62"
     ],
     "landing_um": [
-     706.0,
+     526.0,
      4741.5
     ]
    },
@@ -2304,7 +2304,7 @@
   "reason": "the supplies and the decoder controls are not routed here: the supply grid is #91's integration and the complements come from the decoder (#119, #124)"
  },
  "files": {
-  "gds_sha256": "189c90c9ad06e9cae0e6c631b8f057d2969f6aef36fc0a0178bcf91a80a1b7b2"
+  "gds_sha256": "264e61b39e66361f98258e46529c4d110eafef627c284579b6299de8753f2d01"
  },
  "drc": {
   "native": {
