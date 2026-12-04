@@ -17,6 +17,7 @@ FLOW = ROOT / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
 from assemble import stream
 from place_specimens import pins_to_route
+from probe_carrier import extract
 from specimen_banks import write_views
 from specimen_supply import grid_stripes
 
@@ -126,6 +127,50 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertEqual(record["unassigned_ring_mode_pins"], ["read", "read_b"])
         with self.assertRaisesRegex(ValueError, "Unexpected differences"):
             pins_to_route({}, {})
+
+    @staticmethod
+    def _ids(layout, top, probes, **options):
+        graph, metal = extract(layout, top, **options)
+        return [graph.probe_net(metal[n], db.Point(*xy)).cluster_id for n, xy in probes]
+
+    def test_probe_cuts_kelvin_resistor_bodies_but_still_catches_a_bridge(self):
+        layout = db.Layout()
+        top = layout.create_cell("meander")
+        top.shapes(layout.layer(34, 0)).insert(db.Box(0, 0, 9000, 500))
+        for lo, hi in ((2000, 3000), (4000, 5000), (6000, 7000)):
+            top.shapes(layout.layer(110, 11)).insert(db.Box(lo, 0, hi, 500))
+        ports = [(34, (x, 250)) for x in (1000, 3500, 5500, 8000)]
+        self.assertEqual(len(set(self._ids(layout, top, ports))), 4)
+        # Without the device cuts the body reads as one wire.
+        bare = db.Layout()
+        bare_top = bare.create_cell("meander")
+        bare_top.shapes(bare.layer(34, 0)).insert(db.Box(0, 0, 9000, 500))
+        self.assertEqual(len(set(self._ids(bare, bare_top, ports))), 1)
+        # A Metal2 strap from the first to the third port bypasses the Kelvin branch.
+        for x in (500, 5500):
+            top.shapes(layout.layer(35, 0)).insert(db.Box(x, 100, x + 300, 400))
+        top.shapes(layout.layer(36, 0)).insert(db.Box(500, 100, 5800, 400))
+        ids = self._ids(layout, top, ports)
+        self.assertEqual(ids[0], ids[2])
+        self.assertEqual(len(set(ids)), 3)
+
+    def test_substrate_aware_trace_joins_p_taps_but_not_well_taps(self):
+        layout = db.Layout()
+        top = layout.create_cell("taps")
+        for x in (0, 5000, 10000):
+            top.shapes(layout.layer(34, 0)).insert(db.Box(x, 0, x + 1000, 1000))
+            top.shapes(layout.layer(22, 0)).insert(db.Box(x, 0, x + 1000, 1000))
+            top.shapes(layout.layer(31, 0)).insert(db.Box(x, 0, x + 1000, 1000))
+            top.shapes(layout.layer(33, 0)).insert(
+                db.Box(x + 300, 300, x + 700, 700)
+            )
+        top.shapes(layout.layer(21, 0)).insert(db.Box(9500, -500, 12000, 1500))
+        ports = [(34, (x + 500, 500)) for x in (0, 5000, 10000)]
+        metal_only = self._ids(layout, top, ports)
+        self.assertEqual(len(set(metal_only)), 3)
+        ids = self._ids(layout, top, ports, substrate=True)
+        self.assertEqual(ids[0], ids[1])
+        self.assertNotEqual(ids[0], ids[2])
 
 
 if __name__ == "__main__":

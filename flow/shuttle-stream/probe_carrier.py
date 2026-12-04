@@ -14,6 +14,77 @@ from selection_power import LAYERS, RAILS, bank_labels
 from layout.selection import bus_interface, route
 
 
+# Kelvin resistor markers (110/11..15) sit over the metal that forms the resistor
+# body; the body is a device, not a wire, so tracing must not join its ends.
+RESISTOR_MARKER = {34: 11, 36: 12, 42: 13, 46: 14, 81: 15}
+COMP, NWELL, DNWELL, PPLUS, CONTACT = (22, 0), (21, 0), (12, 0), (31, 0), (33, 0)
+
+
+def region(layout, top, layer):
+    return db.Region(top.begin_shapes_rec(layout.layer(*layer))).merged()
+
+
+def substrate_taps(layout, top):
+    """Contact cuts landing on P+ active outside every NWELL and DNWELL."""
+    wells = region(layout, top, NWELL) + region(layout, top, DNWELL)
+    pactive = (region(layout, top, COMP) & region(layout, top, PPLUS)) - wells
+    return region(layout, top, CONTACT).interacting(pactive).merged()
+
+
+def extract(layout, top, substrate=False):
+    """Extract carrier connectivity through metal, vias and Kelvin-resistor cuts.
+
+    With substrate=True the P+ substrate taps also join through the common
+    p-substrate, which the Metal1-Metal5 trace cannot see."""
+    graph = db.LayoutToNetlist("carrier", layout.dbu)
+    metal = {n: region(layout, top, (n, 0)) for n in LAYERS}
+    # In gf180mcuD (5LM, MIM option B), the foundry general_connections.lvs
+    # joins adjacent routing metals through *_n_cap. Cuts over FUSEtop connect
+    # the capacitor electrode. Treating them as ordinary vias shorts its plates.
+    fuse = region(layout, top, (75, 0))
+    for cut in (38, 40, 41):
+        metal[cut] -= fuse
+    for n, marker in RESISTOR_MARKER.items():
+        metal[n] -= region(layout, top, (110, marker))
+    for n, layer in metal.items():
+        graph.register(layer, str(n))
+        graph.connect(layer)
+    for below, above in zip(LAYERS, LAYERS[1:]):
+        graph.connect(metal[below], metal[above])
+    if substrate:
+        taps = substrate_taps(layout, top)
+        graph.register(taps, "tap")
+        graph.connect(taps)
+        graph.connect(taps, metal[34])
+        graph.connect_global(taps, "SUBSTRATE")
+    graph.extract_netlist()
+    return graph, metal
+
+
+def ring_return_paths(layout, top, placed, labels):
+    """Package rails and buses that reach each ring-bank return pin through substrate."""
+    graph, metal = extract(layout, top, substrate=True)
+
+    def component(layer, pt):
+        net = graph.probe_net(metal[layer], pt)
+        return None if net is None else net.cluster_id
+
+    package = defaultdict(set)
+    for shape in top.shapes(layout.layer(81, 10)).each():
+        if shape.is_text() and (
+            shape.text.string in RAILS or shape.text.string.startswith("analog_PAD[")
+        ):
+            package[component(81, db.Point(shape.text.x, shape.text.y))].add(
+                shape.text.string
+            )
+    reached = set()
+    for name, inst in placed.items():
+        if name == "dut_ro_bank":
+            for layer, pt in labels[inst.cell.name].get("vss", []):
+                reached |= package.get(component(layer, inst.trans * pt), set())
+    return sorted(reached)
+
+
 def placements(layout, top, routed, lef_dir):
     sizes = lef_sizes(sorted(lef_dir.glob("*.lef")))
     mask = {}
@@ -58,22 +129,7 @@ def probe(path, routed, lef_dir, preview=False):
             inst.bbox().overlaps(b) for b in core
         ):
             raise ValueError(f"Static pad-control cell {name} overlaps a core macro")
-    graph = db.LayoutToNetlist("carrier", layout.dbu)
-    metal = {
-        n: db.Region(top.begin_shapes_rec(layout.layer(n, 0))).merged() for n in LAYERS
-    }
-    # In gf180mcuD (5LM, MIM option B), the foundry general_connections.lvs
-    # joins adjacent routing metals through *_n_cap. Cuts over FUSEtop connect
-    # the capacitor electrode. Treating them as ordinary vias shorts its plates.
-    fuse = db.Region(top.begin_shapes_rec(layout.layer(75, 0))).merged()
-    for cut in (38, 40, 41):
-        metal[cut] -= fuse
-    for n, layer in metal.items():
-        graph.register(layer, str(n))
-        graph.connect(layer)
-    for below, above in zip(LAYERS, LAYERS[1:]):
-        graph.connect(metal[below], metal[above])
-    graph.extract_netlist()
+    graph, metal = extract(layout, top)
 
     def component(layer, pt):
         net = graph.probe_net(metal[layer], pt)
@@ -226,6 +282,12 @@ def probe(path, routed, lef_dir, preview=False):
         "placement_preview": preview,
     }
     if devices:
+        shorted = ring_return_paths(layout, top, placed, labels)
+        if shorted and not preview:
+            raise ValueError(
+                f"Oscillator return reaches {shorted} through the common substrate"
+            )
+        report["ring_return_substrate_paths"] = shorted
         report["signal_nets"] = report.pop("digital_nets")
         report["signal_nets_physically_connected"] = report.pop(
             "digital_nets_physically_connected"
