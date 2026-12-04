@@ -108,7 +108,7 @@ interrupt_writer() {
 }
 case "${1:-}" in
 	--version) echo "klt 0.9.2" ;;
-	version) printf '{"git_commit":"%s"}\\n' "$STUB_KLT_COMMIT" ;;
+	version) printf '%s\\n' "$STUB_KLT_VERSION" ;;
 	lvs)
 		shift
 		if [ "${1:-}" = "--check" ]; then
@@ -865,7 +865,7 @@ class JobScriptTests(unittest.TestCase):
             "STUB_LOG": str(self.log),
             "STUB_GDS": str(self.stub_gds),
             "STUB_PDK_COMMIT": PDK_COMMIT,
-            "STUB_KLT_COMMIT": PINS["klt_last_verified_commit"],
+            "STUB_KLT_VERSION": json.dumps({"git_commit": PINS["klt_last_verified_commit"], "dirty": False}),
         }
 
     def run_job(self, script, *args, **env):
@@ -1149,12 +1149,30 @@ class JobScriptTests(unittest.TestCase):
         routed = self.diecheck_stubs()
         result = self.run_job(
             "diecheck.sh", "stub.gds", "diecheck/out", str(routed),
-            WS_KLT_HOME=str(self.root / "klt-home"), STUB_KLT_COMMIT="0" * 40,
+            WS_KLT_HOME=str(self.root / "klt-home"),
+            STUB_KLT_VERSION=json.dumps({"git_commit": "0" * 40, "dirty": False}),
         )
         self.assertNotEqual(result.returncode, 0, result.stderr)
         self.assertIn("0" * 40, result.stderr)
         self.assertIn(PINS["klt_last_verified_commit"], result.stderr)
         self.assertFalse((self.root / "diecheck/out/lvs.json").exists())
+
+    def test_diecheck_requires_an_explicitly_clean_pinned_build_before_lvs(self):
+        routed = self.diecheck_stubs()
+        pin = PINS["klt_last_verified_commit"]
+        out = self.root / "diecheck/out"
+        for fields in ({"dirty": True}, {}, {"dirty": None}, {"dirty": 0}, {"dirty": "false"}):
+            with self.subTest(fields=fields):
+                result = self.run_job(
+                    "diecheck.sh", "stub.gds", str(out), str(routed),
+                    WS_KLT_HOME=str(self.root / "klt-home"),
+                    STUB_KLT_VERSION=json.dumps({"git_commit": pin, **fields}),
+                )
+                self.assertNotEqual(result.returncode, 0, result.stderr)
+                self.assertIn(pin, result.stderr)
+                self.assertIn("dirty=false", result.stderr)
+                self.assertNotIn("klt lvs", (out / "phases.txt").read_text())
+                self.assertFalse((out / "lvs.json").exists())
 
     def assert_forced_timeout(self, report, prefix, key, phase, statuses, replays):
         result, job, out, phases = self.diecheck(

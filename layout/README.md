@@ -303,8 +303,10 @@ shard, and that record is the replay's evidence.
 `klt lvs --check` re-hashes the inputs a report names. The job tree is a
 `git archive`, so the job gives itself an empty git root and klt records its
 inputs relative to it: the GDS at `layout/diecheck/in/<label>.gds` and the
-netlist at `diecheck/out/chip_top.spice`. The worker logs its installed Git
-commit in `phases.txt` before LVS starts. For a completed compare, use the
+netlist at `diecheck/out/chip_top.spice`. Before LVS starts, the worker checks
+that klt reports the pinned Git commit and `dirty: false`, then logs the commit
+in `phases.txt`. This check also applies to an install supplied through
+`WS_KLT_HOME`. For a completed compare, use the
 install spec in the raw report and the GDS whose hash the record names.
 For the five-macro die, unpack `filled/chip_top.gds` from the archive in
 `flow/shuttle-stream/filled.artifacts.json`.

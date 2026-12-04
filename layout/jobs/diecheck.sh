@@ -32,7 +32,7 @@
 # The PDK is the one the precheck bootstraps (open_pdks at the pinned commit,
 # delivered by Ciel in the pinned precheck tree's flake). klt is installed
 # from the archived layout/toolchain.json. WS_KLT_HOME can supply an existing
-# venv. In both cases the job checks the installed commit before LVS.
+# venv. Both installs must report the pinned commit and a clean tree before LVS.
 # The native deck runs with the standalone klayout from the flake's dev shell.
 # The job's exit code is the LVS verdict, and whether the control failed and
 # the DRC is clean is read from diecheck.json.
@@ -144,13 +144,8 @@ else
 fi
 klt_bin="$klt_home/bin/klt"
 klt_py="$klt_home/bin/python"
-expected_commit="$(ws_pin klt_last_verified_commit)"
-installed_commit="$("$klt_bin" version --format json | python3 -c 'import json, sys; print(json.load(sys.stdin)["git_commit"])')"
+installed_commit="$("$klt_bin" version --format json | python3 "$LAYOUT_JOBS_HELPER" verify-klt)"
 ws_phase "installed klt git commit $installed_commit"
-if [ "$installed_commit" != "$expected_commit" ]; then
-	ws_log "FATAL: installed klt $installed_commit differs from layout pin $expected_commit"
-	exit 1
-fi
 
 # The generator is the layout package; klt lvs records input paths relative
 # to a repository root (set above), so it runs from OUTDIR with the source

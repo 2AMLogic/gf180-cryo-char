@@ -398,12 +398,15 @@ class FixtureCompareTests(unittest.TestCase):
 
     def test_the_compare_runs_on_the_pinned_klt_and_the_curated_deck(self):
         build = json.loads(subprocess.check_output([*self.klt, "version", "--format", "json"]))
+        self.assertIs(build["dirty"], False)
+        self.assertTrue(build["reinstall_spec"])
         if build["git_commit"] != toolchain_pin.load()["klt_last_verified_commit"]:
             self.assertTrue(build["is_release"], "expected the layout commit or the signoff release")
             self.assertEqual(build["version"], KLT_PIN)
         for report in (self.lvs, self.open):
             self.assertEqual(report["provenance"]["klt_git_commit"], build["git_commit"])
             self.assertEqual(report["provenance"]["klt_version"], build["version"])
+            self.assertEqual(report["provenance"]["klt_reinstall_spec"], build["reinstall_spec"])
         self.assertEqual(self.lvs["provenance"]["deck"]["name"], "gf180mcu")
         self.assertEqual(self.lvs["abstract_cells"], ["gf180mcu_fd_io__bi_24t", "gf180mcu_fd_io__dvdd", "gf180mcu_fd_sc_mcu7t5v0__tiel", "mim_452"])
         self.assertEqual({c["cell"]: c["pin_count"] for c in self.lvs["abstracted_cells"]}, {"gf180mcu_fd_io__bi_24t": 13, "gf180mcu_fd_io__dvdd": 3, "gf180mcu_fd_sc_mcu7t5v0__tiel": 3, "mim_452": 2})
