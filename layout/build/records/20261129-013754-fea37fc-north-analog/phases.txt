@@ -1,0 +1,7 @@
+2026-11-29T00:00:02Z 1795910402 installed north analog pad plan 4860b0ca092258071814a25288ec9fed27368c4b5de6cdd18cdbf09a7067b7c7
+2026-11-29T00:00:03Z 1795910403 install nix 2.28.4
+2026-11-29T00:00:14Z 1795910414 fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+2026-11-29T00:01:31Z 1795910491 check the PDK revision
+2026-11-29T00:01:31Z 1795910491 record the toolchain
+2026-11-29T00:01:34Z 1795910494 make librelane-condensed SLOT=1x1 SCL=gf180mcu_fd_sc_mcu7t5v0 PAD=gf180mcu_fd_io SRAM=gf180mcu_fd_ip_sram
+2026-11-29T01:34:44Z 1795916084 done: chip_top.gds eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc

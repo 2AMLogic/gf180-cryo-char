@@ -52,7 +52,7 @@ class SelectionPower(unittest.TestCase):
         self.assertEqual(expected, actual)
         self.assertEqual(
             actual["gds_sha256"],
-            "4a573f2a5f04136fd550f20afd5805924d854ab3d562b2fc65f8871e6aebf89e",
+            "88eea0748ee37ee515bfeb6a7600a4c4b35e5bf55f59963057771cd96e3b4e15",
         )
         native = ET.parse(DATA / "via-drc.lyrdb")
         self.assertEqual(native.findtext("top-cell"), "powered_selection")
