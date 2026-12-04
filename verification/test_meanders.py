@@ -30,14 +30,16 @@ PLACED = {
     465: "resmet_m2",
     466: "resmet_m3",
     467: "resmet_m4",
+    468: "resmet_m5",
     471: "resmet_m2",
     472: "resmet_m3",
     473: "resmet_m4",
+    474: "resmet_m5",
     478: "vdaisy_v1",
     479: "vdaisy_v2",
     480: "vdaisy_v3",
+    481: "vdaisy_v4",
 }
-CUT = {468: "resmet_m5", 474: "resmet_m5", 481: "vdaisy_v4"}
 DROPPED = {464, 469, 470, 475, 476, 477}
 WIDTH = {
     "resmet_m2": 280,
@@ -95,14 +97,9 @@ class MeanderBank(unittest.TestCase):
                     self.assertNotIn("pins", entry)
                     continue
                 self.assertEqual(LAYERS[target.split(",", 1)[0]], entry["layer"])
-                expected = PLACED.get(code) or CUT[code]
-                self.assertEqual(entry["cell"], expected)
-                self.assertEqual(entry["status"], "built" if code in PLACED else "cut")
-                if code in CUT:
-                    self.assertIn("LVS", entry["reason"])
-                    self.assertNotIn("pins", entry)
-                else:
-                    self.assertEqual(set(entry["pins"]), set(TERMINALS))
+                self.assertEqual(entry["cell"], PLACED[code])
+                self.assertEqual(entry["status"], "built")
+                self.assertEqual(set(entry["pins"]), set(TERMINALS))
 
     def test_streams_match_their_recorded_digests(self):
         recorded = self.record["sha256"]
@@ -142,30 +139,31 @@ class MeanderBank(unittest.TestCase):
 
     def test_lvs_matches_the_bank_and_fails_the_faults(self):
         bank = self.record["bank"]
-        self.assertEqual(bank["lvs"]["status"], "match")
-        self.assertEqual(
-            bank["lvs"]["counts"]["pins"],
-            {"layout": 36, "reference": 36, "matched": 36},
-        )
-        for key in ("nets", "devices"):
-            counts = bank["lvs"]["counts"][key]
-            self.assertEqual(set(counts.values()), {counts["reference"]})
+        mixed = bank["curated_lvs"]
+        self.assertEqual(mixed["status"], "match")
+        for key, expected in {"nets": 381, "devices": 369, "pins": 48}.items():
+            self.assertEqual(mixed["counts"][key], dict.fromkeys(("layout", "reference", "matched"), expected))
+        report = json.loads((FAMILY / "lvs-meander_via_bank-curated.json").read_text())
+        self.assertEqual(report["provenance"]["klt_git_commit"], "b78864e82bb0f44e320554c1fc0114e31745fc61")
         for name, cell in self.record["cells"].items():
-            expected = "mismatch" if name in CUT.values() else "match"
             with self.subTest(cell=name):
-                self.assertEqual(cell["lvs"]["status"], expected)
-                if expected == "match":
-                    self.assertEqual(cell["lvs"]["counts"]["pins"]["matched"], 4)
-        for fault in bank["faults"].values():
-            self.assertEqual(fault["status"], "mismatch")
-        self.assertEqual(self.record["deck_control"]["status"], "mismatch")
-        self.assertEqual(
-            self.record["cells"]["resmet_m5"]["curated_lvs"]["status"], "match"
-        )
-        self.assertEqual(
-            self.record["cells"]["vdaisy_v4"]["curated_lvs"]["status"], "error"
-        )
-        self.assertEqual(bank["curated_lvs"]["status"], "error")
+                if name in {"resmet_m5", "vdaisy_v4"}:
+                    self.assertEqual(cell["lvs"]["status"], "mismatch")
+                    result = cell["curated_lvs"]
+                else:
+                    result = cell["lvs"]
+                self.assertEqual(result["status"], "match")
+                self.assertEqual(result["counts"]["pins"]["matched"], 4)
+        self.assertEqual(bank["lvs"]["status"], "mismatch")
+        self.assertEqual(self.record["deck_control"]["status"], "match")
+        self.assertEqual(self.record["deck_control"]["counts"]["pins"],
+                         {"layout": 0, "reference": 2, "matched": 0})
+        self.assertEqual(set(bank["faults"]), {"meander_open", "via_open", "via4_open", "terminal_short"})
+        for result in bank["faults"].values():
+            self.assertEqual(result["status"], "mismatch")
+        via4 = bank["faults"]["via4_open"]["mismatches"]
+        self.assertEqual(via4["device.unmatched"], 1)
+        self.assertEqual(via4["net.split"], 1)
 
     def test_geometry_keeps_the_drawn_minima_and_the_window(self):
         for name, cell in self.structures["cells"].items():
@@ -222,8 +220,8 @@ class MeanderBank(unittest.TestCase):
                 self.assertTrue(
                     pins["F1"][0] < pins["S1"][0] and pins["S1"][2] < slot + 7000
                 )
-        self.assertEqual(len(boxes), 36)
-        self.assertEqual(len(set(boxes)), 36)
+        self.assertEqual(len(boxes), 48)
+        self.assertEqual(len(set(boxes)), 48)
 
     def test_lef_and_spice_name_every_pin_by_code(self):
         lef = (FAMILY / "meander_via_bank.lef").read_text()
@@ -273,21 +271,10 @@ class MeanderBank(unittest.TestCase):
             self.assertEqual(contract[str(code)]["status"], "built")
             expected = [f"{bus}_{code:03d}" for bus in ("F1", "S1", "F2", "S2")]
             self.assertEqual(contract[str(code)]["pins"][str(code)], expected)
-        # The contract still lists the three cut codes as built (the map is
-        # untouched, so the reconciliation is owned by a separate issue); pin
-        # that divergence so it cannot grow or shrink silently.
-        cut = {int(c) for c, v in self.codes.items() if v["status"] == "cut"}
-        built = {int(c) for c, v in contract.items() if v["status"] == "built" and 464 <= int(c) <= 481}
-        self.assertEqual(cut, {468, 474, 481})
-        self.assertEqual(built - placed, cut)
-
-    def test_cut_reasons_are_per_cell(self):
-        self.assertNotIn("cannot read rm4 cards, which vdaisy_v4", self.codes["468"]["reason"])
-        self.assertEqual(self.codes["474"]["reason"], self.codes["468"]["reason"])
-        self.assertIn("bank", self.codes["468"]["reason"])
-        self.assertIn("vdaisy_v4 needs", self.codes["481"]["reason"])
-        self.assertIsNone(self.codes["481"].get("slot"))
-        self.assertEqual(self.structures["bank"]["reserved_codes"], [468, 474])
+        built = {int(c) for c, row in contract.items() if 464 <= int(c) <= 481 and row["status"] == "built"}
+        self.assertEqual(placed, built)
+        self.assertEqual([self.codes[str(c)]["slot"] for c in (468, 474, 481)], [3, 7, 11])
+        self.assertEqual(self.structures["bank"]["reserved_codes"], [])
 
     def test_dummy_fill_leaves_every_pins_landing_window(self):
         """Issue #113's own measurement on meander_via_bank and the eight standalone
@@ -301,7 +288,7 @@ class MeanderBank(unittest.TestCase):
             for t in TERMINALS
         }
         self.assertEqual(pins, declared)
-        self.assertEqual(len(pins), 36)
+        self.assertEqual(len(pins), 48)
         layout = db.Layout()
         layout.read(str(FAMILY / "meander_via_bank.gds"))
         dummy = landing.dummy_regions(layout, layout.top_cell())
@@ -317,8 +304,8 @@ class MeanderBank(unittest.TestCase):
         evidence = self.record["bank"]["landing"]
         self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
         self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))
-        self.assertEqual(evidence["pins"], 36)
-        self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], 27)
+        self.assertEqual(evidence["pins"], 48)
+        self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], 24)
         self.assertEqual(evidence["trimmed"]["pins_with_dummy"], 0)
         for label in dummy:
             self.assertEqual(evidence["trimmed"]["window_under_dummy_um2"][label], 0)
@@ -496,6 +483,21 @@ class ReportReplay(unittest.TestCase):
                 str(self.scratch / "drc-curated-resmet_m2.json"),
             ],
         )
+
+    def test_record_omits_only_the_native_drc_console_log(self):
+        name = "drc-native-resmet_m2.json"
+        evidence = {
+            "status": "clean",
+            "violation_count": 0,
+            "coverage": {"rules_checked": ["DM1.2b"]},
+            "provenance": {"deck": {"name": "gf180mcu.drc"}},
+        }
+        expected = (json.dumps(evidence, indent=2) + "\n").encode()
+        for log in ("08:07:17 Memory Usage (424752K)", "08:10:07 Memory Usage (426368K)"):
+            report = evidence | {"deck_output": {"stdout": log, "line_count": 1, "truncated": False}}
+            (self.scratch / name).write_text(json.dumps(report, indent=2) + "\n")
+            self.verify.publish(self.results, self.scratch, record=True, pdk=self.PDK)
+            self.assertEqual((self.here / name).read_bytes(), expected)
 
 
 class ReportPaths(unittest.TestCase):
