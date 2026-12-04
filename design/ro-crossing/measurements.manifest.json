@@ -1,5 +1,5 @@
 {
-  "simulator": "ngspice 46",
+  "simulator": "ngspice 47",
   "pdk": "gf180mcuD",
   "open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
   "wafer_space_pdk": "ac7d8696de96a4d708e768b607ae37f02207a354",
@@ -9,21 +9,188 @@
     "sim/readout/routed_ring.py": "be5cd65509e7d6b08c8acba835d3f59a3fd585c0f44dfe11645428606bf35759",
     "sim/readout/ring_clock.py": "f78078c0c1ac6cd6883e628943bb980228176ca60b9676842d193b528925dace",
     "sim/readout/ring_inputs.json": "d88f2a51fb97bd3f7ff68fecf20d8e6a8e90c0ddaa043e0b8a9c278a9b099dc6",
-    "flow/readout/cryo_char_ctrl.def": "06bf00d536604d33a068aedb250b7124fb112ae35dbda5cb3c81818adade105a",
-    "flow/readout/cryo_char_ctrl.spef": "58227c5fa6af4823f4f6d44ac9f28857da8b911774a29990c830ab51ea8b9ba1",
-    "flow/readout/routed-ring-capture.csv": "018eb696c03fb69e74c5ac55410115f28290a8ee12099023927b8b9aaffe1145",
+    "flow/readout/cryo_char_ctrl.def": "2e8962c47e0e68ac515075a0ef60a39416f51afb96c7452cd69da889f5537725",
+    "flow/readout/cryo_char_ctrl.spef": "b7e92555be085f0cf0d0125a55ad3a3c673de4deaa6d4c83847382b8ae1aa0a0",
+    "flow/readout/routed-ring-capture.csv": "dddde6f2b8d0d94ac874058665e2f8cd3322ab8d26c8a5fd5b99d223f0e8f29c",
     "design/ro-crossing/efuse_ls.gds": "391a624740b1cfbd29f85b9ba835f2edb05d585e3347a8e2a93810d6013f1ae3",
     "design/ro-crossing/efuse_ls.spice": "3f4faf27e28fbab794eae598b6565d97cdd723546c02263ed8db91baed9d76b7",
     "design/ro-crossing/efuse_ls.pex.spice": "1c38888b2f0ba5479c0042ed244dc8f97886dc59c9b72d36713dd37f32a89230",
-    "design/ro-crossing/measurements.csv": "061de44424966382930bf09b1aa3fa48a181c2fab42d5a7585d8a5b7f0821d24",
-    "design/ro-crossing/unloaded.csv": "2d70154dd64717fc74452ad012afb4c2091b0d5e04eb6da2309d641f952f20f6"
+    "design/ro-crossing/measurements.csv": "407202d7f6081e1cfb18bcb35442b96f61b3796de94c9adac670a04fadc51ec9",
+    "design/ro-crossing/unloaded.csv": "2f9320b972b5a2adf08405137f22deaa329e2f8f2057c1d06bd867998d0cd247",
+    "sim/readout/capture_grid.py": "fc68f2b2775a145d0aa49db56e07499063bfdb1bb8c63e7fb161687eaa047703",
+    "sim/readout/fleet_waveform.py": "4bfb4fd93ee9418445818d05ae8eaf486afec0e15b6aaa16bfe6f9aad535dd6e"
   },
-  "superseded_sources": [
-    {
-      "path": "sim/readout/ring_clock.py",
-      "from_sha256": "22f115253a95d40a74238b6be30b295413edaeaff6ac9386428854319acaf379",
-      "to_sha256": "f78078c0c1ac6cd6883e628943bb980228176ca60b9676842d193b528925dace",
-      "reason": "PR #67 (issue #61) changed only the unsupported --pdk-source error path of sim/readout/ring_clock.py (PdkSourceError, parser.error). The recorded measurements were produced by the earlier revision and were not re-run in full; the recorded hash moved from `from_sha256` to the current file. Evidence the measurements stand, by AST comparison against origin/main (no PDK or ngspice needed): of the top-level definitions in sim/readout/ring_clock.py only simulate, main and the new PdkSourceError differ; cell_path, crossings, deck, load_capacitance, mean_current_ua, measure and positive are AST-identical, and within simulate the only change is the exception type raised on the unsupported-source branch, which aborts the run. This record's own CSV (design/ro-crossing/measurements.csv) has no row that was replayed: the single-corner replay was taken from design/rings/measurements.csv:21, a different cell, and is not evidence for this one. Here ro-crossing/replay.py shells out to the ring_clock.py CLI, whose supported-source path is unchanged."
-    }
-  ]
+  "supersedes": {
+    "commit": "13d942fc0f37e44a5fb9cd2ead4b1455cbcbbc2b",
+    "reason": "The controller reroute changed the clock-tree wiring and extracted capacitances."
+  },
+  "fleet_measurements": {
+    "crossing": [
+      {
+        "job_id": "klt-sim-54ad16db74c7",
+        "source": "open_pdks",
+        "worker_request_sha256": "f9fbca45c490e140ff71f8b5f88961dbf28eebc9a542a6f550a67a1f89e38d6b",
+        "worker_report_sha256": "8d99c5d666d6377572b963250141624ff4883aa6b28d3ae3c7146e0c889b10a7",
+        "worker_pdk_stamp": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "decks": {
+          "crossing-000": "abc45dc51b809c1757eba975e807f77556e5856f324933bc4b1a04b996b26721",
+          "crossing-001": "0d62b1cf3b23837e1bbc3231cb8af1338635cc4319aed52c4fca5a45b768a402",
+          "crossing-002": "ba24bdef64573c79d6d096d06f4328c143609c20ac9d4510af9d6382fcf81f51",
+          "crossing-003": "e143f417df7ff0a8273bce1023639163a6ed0747874c72b8279cd9c46a8878b7",
+          "crossing-004": "e4b6d4acff837a492686fc6db593dca19e605962256cb8dfefa9899d0131220e",
+          "crossing-005": "138222f2e68c430360052655b5e795a515ba4f56b3a7a48a88ea41ee6c79a501",
+          "crossing-006": "82bc68a8d6114041a01543637aa86eb3341df80870d61f3ea1897ecdde166ff2",
+          "crossing-007": "1a0dea1141d6ef4d4b91e122ab042e89b330eb187d4c6c68251ed399799193d1",
+          "crossing-008": "90ca8607a9b7dbba19470848dc21f6ddaa5b6c0a1613082ec0f7303665defa85",
+          "crossing-009": "50b72058cbfd5a9821e58a8751c6ec389e01854c22d257264a14b9dd7e741421",
+          "crossing-010": "7b557738bd99a8a851621c2b911f34dcbae85d1f2c28f34885c8cc07913d0143",
+          "crossing-011": "ef6214aed676ced374abcc5f97c47bc75f9e3e865d60573f7f06dd874bfb00ab",
+          "crossing-012": "474506a5d986ad0e8a7ada46a8e71e5b533af2131fd5835faad718e44deb59eb",
+          "crossing-013": "60615b9335480722b93fb4c21cbcb1741fc124f3399e4f098e9983249ada5eff",
+          "crossing-014": "ea6c0548f20db38449b20c496d1484a3cf04291b2f660fd2a1d133ec5cf7bbfb",
+          "crossing-015": "d4616dc304a2117b216a1318442142d76b799f33017e166f25fea907e31eadf1"
+        }
+      },
+      {
+        "job_id": "klt-sim-2b1dab04c2d2",
+        "source": "open_pdks",
+        "worker_request_sha256": "f9723b232a4638aa48e59ce49c8fd0235f5942bb20c068917529ebded2ab9940",
+        "worker_report_sha256": "d47aa8f7b30ed1522072d497f558b649482a1029950f40e5c98db20a2efa9de7",
+        "worker_pdk_stamp": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "decks": {
+          "crossing-016": "2be591cb8486aa6d58acd15fd314322a92b4d29dcb9d124922871e4afcb7bf38",
+          "crossing-017": "d0e43f7649bebca3fe1319af037943258dbaddb7c9eb0b1bcfa663f973d30c99",
+          "crossing-018": "856cd528a3b05849536e59d13fdc580575e1233984a8bb261d3e601557211188",
+          "crossing-019": "55131c6435c79723612708b416e08cb8485d00a4931ac5f5b9728eee8e44a9af",
+          "crossing-020": "5a029c4e2a275041bc48a6e5716c47b1548a0018715090a6d9c2087040ffd792",
+          "crossing-021": "553ac2ea4f0d829572a3d2555d343719405fa7a04ff41ed9c9f4c98136513393",
+          "crossing-022": "7d1c79fe81405f5f5675356e833a8932d1aada7b67009315f95fb8b9b6faaf9d",
+          "crossing-023": "da4deded55d9318cc5bd4a2a47aafc6574c7270f20b3037f1196a3b373776da5",
+          "crossing-024": "e979b18515798bd136c49f4f1c13e84f190bb0e35f5a21684e03115d7e9efa1d",
+          "crossing-025": "83ab45fa1975a66cb06fa73323e2b0488c1452f69e8a6178f78d5facf80bccec",
+          "crossing-026": "798670ff90c98346b7523f008b408bebfa1fc3e9521ab2bca25f5d98a12def43",
+          "crossing-027": "f2cb2fa7fcf9b77ff6625694d42350c52bdaad4892770dbde07ca335b78d6d39",
+          "crossing-028": "1e42a6f1d04edf9de3a0fcc7306a6869400fef138a32656b926aa6a950af31a9",
+          "crossing-029": "61b3a26b98804c6eec149646fde0dfcdf8555911d90b49841d3abc713f20df03",
+          "crossing-030": "bfb8d7164f18173ac8e3f0256b930d9562388e9e88ff7551678b0e1ca78324e8",
+          "crossing-031": "1a4ac4290fc407c667d10f93efa1ae6acf929a13a0326709e455ddd98780b2e3",
+          "crossing-032": "8b77c6b4191d4d1c894ad53e7f76ad30f102b035e707e46653cf5fa513e9b3ef",
+          "crossing-033": "a0aa671dd0981497ad00813422949842db022131ba6cba6f4781fd2a5b246548",
+          "crossing-034": "1913ae50f1ab874856096e1a23d3b2686e5a7b95a1c99a885f9b0258d5271dff",
+          "crossing-035": "f9c826989f7c11590a2a8d9efcdf863dc264a15704b047223eec9a63eca7e49b"
+        }
+      },
+      {
+        "job_id": "klt-sim-c7f03d182432",
+        "source": "open_pdks",
+        "worker_request_sha256": "7ce9257e03010df8e0cd316c84e4af6e2f8dd8a28b831d7e6b34be1276535ae0",
+        "worker_report_sha256": "bb3e9041314a33965e41e7e2a44806fd8b239c4c1803e9f97f02b9f99eb6d606",
+        "worker_pdk_stamp": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "decks": {
+          "crossing-036": "0ec91548287ae895d6243f4207175d80ab97f928ce4f678b9a431a99ed95db15",
+          "crossing-037": "e7436dd8eb47be081e30267812a6ccc329683e941e2e91d62b04ddec6b130174",
+          "crossing-038": "4620ebad9571b73fba785c99fc8f1efc70b2263c5b1e51b3a913a7e90f8f8992",
+          "crossing-039": "c00196debc54509a8482e81b9022c7c22c2571b53f0b396ee4423f8d1a071387",
+          "crossing-040": "e89f82bb8b000a471bd445e79ec30da903afc61b0994b29f5afbc280de49ee13",
+          "crossing-041": "be8850caeb18585adc9f9fee2548e6cb4ec8c90ea24af16c779faa47231ee18a",
+          "crossing-042": "ebc3a0be432a98cca0d2f6f9f43abfefd8ff30b3b828cd73c5b915326a988ef9",
+          "crossing-043": "b3914a0ecd5388e8dddeb27039058240a2df27f9ebd46bfecbb25b2cdbbc81b7"
+        }
+      },
+      {
+        "job_id": "klt-sim-cc6205b6f67a",
+        "source": "wafer-space",
+        "worker_request_sha256": "eaaf2eb6b736027aec7565faf7b48e366a00f08693e0373d29a073a9c287b679",
+        "worker_report_sha256": "d5544c868936b0766a5f75551e7c1ffbb0c1c41637712f29ebb7543e8130fac2",
+        "worker_pdk_stamp": null,
+        "decks": {
+          "crossing-044": "d1e5340331d3a940f2c0720754cae332c212c7da778d8341f2f000b914321d49",
+          "crossing-045": "5d7a0edc17756db9172958b991cf8c50e04ab05d5085848b21147ffbf4fbebea"
+        }
+      }
+    ],
+    "unloaded": [
+      {
+        "job_id": "klt-sim-c7f03d182432",
+        "source": "open_pdks",
+        "worker_request_sha256": "7ce9257e03010df8e0cd316c84e4af6e2f8dd8a28b831d7e6b34be1276535ae0",
+        "worker_report_sha256": "bb3e9041314a33965e41e7e2a44806fd8b239c4c1803e9f97f02b9f99eb6d606",
+        "worker_pdk_stamp": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "decks": {
+          "unloaded-000": "481cc52b9efe4856505c938ac8106928d48e4e076c0e5c76c67d9d6689300363",
+          "unloaded-001": "d476b3a3f79abb3151f23ac50fb0a7af7fb39d7d16b2d01bfe6a08a28dad0b5d",
+          "unloaded-002": "f31cec5aa26d749cff2f929bf9e292d16fddca24ebcaf0350d3b83f4d685479c",
+          "unloaded-003": "a88709fe55ce0511a691a4aaeef4a6c32a61dae8ada7cf44058de9ebeb3f1fbb",
+          "unloaded-004": "ac0f024f3cbfeb81de3c91b5fea600c6f8cfa5655aa7c44ae844b7a7fcd27e65",
+          "unloaded-005": "fb540a5302a3547e2f035f02afb7de2dfba74b6bb75b5d2e2111a2670428c874",
+          "unloaded-006": "9dfc78da732f34218e9c5e8c9f1f98b2034144dcb8ac9f0d19312e0a0a87b75c",
+          "unloaded-007": "4607863a5e1a8c0127c73128f2ca131e1568634ed9095a6b3bdeb97536615911",
+          "unloaded-008": "46c7534f9b6683dc9bd8e0c28fbf590faa35207cae450b434fa3832c268c179c",
+          "unloaded-009": "34c9037eaeae54b66efaecd82392b14319b0eea796823b11380a7bbbc1ba72b6",
+          "unloaded-010": "560da2280b215b50cf75635f3f4c577638ed6809f8b911a65f2d82ac897ddff5",
+          "unloaded-011": "7918e28bcb02e09d4a681d09c3d98279a36070fa8588adca3313799210d7fed8"
+        }
+      }
+    ],
+    "controller": [
+      {
+        "job_id": "klt-sim-59ceb394032f",
+        "source": "open_pdks",
+        "worker_request_sha256": "ea5beb935d10662e7b996221f8f2141b67692688d06a91a2e8a2bf1a1c8262e4",
+        "worker_report_sha256": "06b06afce470c0142bf6a61c72e0094cdf15e322ef7da578b94f99299a29975b",
+        "worker_pdk_stamp": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "decks": {
+          "controller-000": "2310bf00d2d65f7da80133afef3c26ed0360f8e71318473bb8aea331bf982c79",
+          "controller-001": "e5b39c8b0cc362098f01ff6e16763bbef1d6baa392f5037260f1dbc69032d1cf",
+          "controller-002": "efa8f971b73df274b5f5d35a9036d2a2d1cb919912a15884358c5749fc296e3d",
+          "controller-003": "eff6729a172990c00001c1215c01926296ee502a3765ca30a0d7855687aac09f",
+          "controller-004": "f44332b2ebe615650e5dbe43ce5096e748ca33f999ca10b7b473926bbe25b918",
+          "controller-005": "0663597545ccb4a04acf3ce3cf5cd127935b9e23487c3346e8dfe9aeffb6c0e7",
+          "controller-006": "c5d14ea7d7ebad9cd15886e3be98e123ee02e8791d0477e375dc2c08e1d97403",
+          "controller-007": "0572a291ee8883b6a5463d036324bd37225b9041b6aad7c8a64e23724ee13679",
+          "controller-008": "2be77f398e3302ecdf3c3fc7e4456cc413f28cf8e12f28a2dc4f7ed98e57165a",
+          "controller-009": "2dbdf82d17e2f28168116e5a950d9080ee0ebb5c55d637b36699f81b1268a9cf",
+          "controller-010": "5dcc6733efdc0de2d5bd4649f3be0afa2d9b964e3e73554f7141c0235aa37232",
+          "controller-011": "83f61b91b0cf548e2b425a250af471942800b48dd89fab03738a67d2559e3eaa",
+          "controller-012": "9b7b69ede8879a558cf63e3437cd85e5fa0f8c41bc089349bb84f647eccc3d52",
+          "controller-013": "ee0c0c4821be3e37daa5974c058fcd15a802bdec61eee283857d3a9fa6088044",
+          "controller-014": "55a606e796f3431e989b823d56a069c0347f789f3b1c9f644a125807b56f04b1",
+          "controller-015": "1ed4a4c0828c55a9d4aa966ca43efa099ba353ccbf277b60ef2ad62613629966",
+          "controller-016": "84d616b0a14aa8911332c8efe307915df86e4f72adac6e44aa281e49e3dca9b5",
+          "controller-017": "5d6f3179a859252b7821693f7b2238d135f33d50a6380e905a68e3c108501a5b",
+          "controller-018": "46f7b9ea99d91b005d5c3e4950c918da79b68710ac80653e89e71de88ea9883c",
+          "controller-019": "7e91c3f28dfa5336c45b5e8f8caf9cdff926ca7407d5da0ccbba1f6b12704ee2"
+        }
+      },
+      {
+        "job_id": "klt-sim-018dee804b18",
+        "source": "open_pdks",
+        "worker_request_sha256": "edcaff7bc40fe0c864c962ccc4683013c144061807828c8e85202c3cb9e31205",
+        "worker_report_sha256": "0cdc0e9fc2b41a354de6f7e8492dd624ca17d2b5548fd990310e4a298964c0b1",
+        "worker_pdk_stamp": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "decks": {
+          "controller-020": "0a545536f0f4fe379a25be367fa2f4968d7513aa96c8b5a66cf3040bde1cbb02",
+          "controller-021": "02ad43e6b4febe164c11febcd5b32650a87f30be493366fce544ae51b3291ab6",
+          "controller-022": "2665f1ed57a9a7caea822882402037834e270264ea2b6d818f1c1e56e0570c2e",
+          "controller-023": "65043745333b910e379c04a6c7584ffb6d250cd7ffeade64e3e45f1ef30c7e33",
+          "controller-024": "a9641bb9ab7c027ea62edf088be8969ef6db209dfafb21db74daf8711d7d7184",
+          "controller-025": "61151891aa559cb09c1d45f00ab35a776426b3da2fdd985efbc33038b5e4bd27",
+          "controller-026": "de9441016272d738357f24af297d65de846c5c99f9e43244531dab7f175de3b3",
+          "controller-027": "b8eb125cee4b64467bd8b0c0435292eecb2919d9ed77614e1900ee6d780efd30",
+          "controller-028": "8d374a5fa1f1e25a731534feffc6e00ed9be50c9f3068b161cf611c4aa1db4eb",
+          "controller-029": "c7bfab4a6b74ed62eb8de5b5f1da24f6fe3ca6627db87b7bb1c0ceb94eaf5e42",
+          "controller-030": "ac0541ceb5163161e96fbdf1a00f3ede82d70f53d226f190726c706f026078c7",
+          "controller-031": "f4b622fe70897ad99776233d391852c0714129b2cb89473d6d1eefec70e735e4",
+          "controller-032": "85867685af0ca0e97adfef2f7945fab58be7ca9f11765ecd04f168d29c224438",
+          "controller-033": "a43c277e75d5efab59e042b45a4bdb286771ec3bf13d8e4b1d65af492e51e355",
+          "controller-034": "1370a892afd20b59b9063c059afde5885fc7f2f7701b1433d60ed126e1e636e2",
+          "controller-035": "cd19fda22488ea6d1c4f698bad28dc4b08ec2eb7f75aae560b0f9465bd193a67",
+          "controller-036": "d208c07d373313b7dca6e8176ab7d0f330137c16a0c2d63f20da2f3ba2142204",
+          "controller-037": "b85daf9aa8a8f408e4bd113841f6d5336036cd41bd7d98e7e6ebcb0d3fb62e7a",
+          "controller-038": "840b13e8eacc035bd0a7fe23dab13743ebe068336b469b1e128b9845bd0ce9a6",
+          "controller-039": "f43c86f6b26db388fcfb908be34371639066dd73e3fba225df6067da4fcb37bd"
+        }
+      }
+    ]
+  }
 }
