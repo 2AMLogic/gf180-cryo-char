@@ -2,8 +2,6 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-import gzip
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -12,34 +10,7 @@ import tempfile
 
 from assemble import digest
 from measure_pad_release import HERE, pad_deck
-from measure_receiver_mode import receiver_cards
-
-# The carrier places the isolated-return bank. Its recorded mask adds the
-# substrate guard contact vsub to the 21 pins of the bank schematic.
-RECORD = HERE.parents[1] / "design/ro-isolation/return-trial/bank"
-REFERENCE = HERE.parents[1] / "design/bank/ro_bank.spice"
-
-
-def placed_bank(output):
-    """Write the recorded mask of the placed bank and return its digest."""
-    mask = gzip.decompress((RECORD / "ro_bank.gds.gz").read_bytes())
-    found = hashlib.sha256(mask).hexdigest()
-    if found != json.loads((RECORD / "evidence.json").read_text())["gds_sha256"]:
-        raise ValueError("The oscillator bank mask differs from its record")
-    output.write_bytes(mask)
-    return found
-
-
-def extract_bank(mask, output, pdk, engine):
-    header = next(line for line in REFERENCE.read_text().splitlines()
-                  if line.lower().startswith(".subckt ro_bank "))
-    cmd = [engine, "extract", str(mask), "--deck", "gf180mcu", "--top", "ro_bank",
-           "--pdk", "gf180mcuD", "--pdk-root", str(pdk.parent),
-           "--deck-option", "metal_top=11K", "--pins", ",".join([*header.split()[2:], "vsub"]),
-           "--parasitics", "--parasitics-net", "read", "--parasitics-net", "read_b",
-           "--critical-net", "read", "--critical-net", "read_b", "--distributed-rc",
-           "-o", str(output), "--format", "json"]
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+from measure_receiver_mode import extract_bank, placed_bank, receiver_cards
 
 
 def gates_and_instance(path):
@@ -100,7 +71,8 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         pex = Path(tmp) / "bank.pex.spi"
         bank_digest = placed_bank(Path(tmp) / "ro_bank.gds")
-        extract_bank(Path(tmp) / "ro_bank.gds", pex, pdk, args.klt)
+        extract_bank(Path(tmp) / "ro_bank.gds", pex, pdk, args.klt,
+                     receiver_parasitics_only=True)
         gates, instance = gates_and_instance(pex)
         cards = receiver_cards(pdk, args.reference, args.spef)
         cards += f'\nVRO vro 0 1.8\n.include "{pex}"\n{instance}'

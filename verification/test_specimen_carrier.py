@@ -126,10 +126,7 @@ class SpecimenCarrier(unittest.TestCase):
                 point["windows_with_one_toggle"],
                 point["capture_windows"] if fixture == "high" else 0,
             )
-        bare = (
-            states["bare"]["average_vro_current_ua"]
-            - states["bare"]["shifter_ring_supply_ua"]
-        )
+        bare = states["bare"]["average_vro_current_ua"]
         self.assertAlmostEqual(
             record["released_minus_bare_ua"],
             states["released"]["average_vro_current_ua"] - bare,
@@ -144,6 +141,11 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertEqual(record["spef_sha256"], nominal["spef_sha256"])
         bank = ROOT / "design/bank/ro_bank.spice"
         self.assertEqual(record["source_bank_sha256"], hashlib.sha256(bank.read_bytes()).hexdigest())
+        mask = hashlib.sha256(read_gz(ISOLATED / "ro_bank.gds.gz")).hexdigest()
+        for entry in (record, nominal):
+            self.assertEqual(entry["bank_gds_sha256"], mask)
+            self.assertRegex(entry["bank_pex_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(record["bank_pex_sha256"], nominal["bank_pex_sha256"])
         self.assertEqual((record["selected_code"], record["idle_rings"]), (482, 7))
         self.assertEqual(record["enable_high_v"], record["logic_v"])
         points = record["states"]
@@ -151,6 +153,10 @@ class SpecimenCarrier(unittest.TestCase):
         witness_record = json.loads((carrier / "bank-current-spectrum.json").read_text())
         self.assertEqual(points, {k: witness_record["states"][k] for k in points})
         self.assertEqual(record["reference_sha256"], witness_record["reference_sha256"])
+        for key in ("bank_gds_sha256", "bank_pex_sha256"):
+            self.assertEqual(record[key], witness_record[key])
+        for state in ("high", "released", "bare"):
+            self.assertEqual(points[state], nominal["states"][state])
         points = witness_record["states"]
         self.assertEqual(set(points), {"released", "bare", "high", "stopped", "feedback_stalled"})
         for state in ("released", "bare", "high"):
@@ -166,12 +172,6 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertAlmostEqual(record["released_minus_paired_ua"], current["released"] - current["bare"])
         self.assertGreater(record["released_minus_stopped_ua"], 20)
         self.assertLess(abs(record["released_minus_paired_ua"]), 0.100)
-        # Both totals include the powered shifters. Their ring-side draw
-        # differs by less than a picoampere between the two runs.
-        shifters = [points[s]["shifter_ring_supply_ua"] for s in ("released", "bare")]
-        self.assertTrue(all(0 < value < 1e-4 for value in shifters))
-        self.assertLess(abs(shifters[0] - shifters[1]), 1e-6)
-
         self.assertGreater(current["feedback_stalled"], current["stopped"])
         spectrum = witness_record["current_spectrum"]
         self.assertAlmostEqual(spectrum["reference_hz"], points["high"]["frequency_mhz"] * 1e6)

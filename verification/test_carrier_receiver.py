@@ -16,11 +16,10 @@ import klayout.db as db
 
 FLOW = Path(__file__).resolve().parents[1] / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
-import measure_bank_receiver as bank
 import measure_bank_release as release
 import measure_receiver_mode as single
 from place_specimens import blockages
-from probe_carrier import receiver_bond
+from probe_carrier import check_receiver_signal, extract, receiver_bond
 from route_receiver import RECEIVER_NETS, save_routes
 
 CARRIER = FLOW / "device-carrier"
@@ -52,6 +51,39 @@ def route_wires(text):
 
 class CarrierReceiver(unittest.TestCase):
     def test_carrier_decks_and_double_toggle_fault(self):
+        # Small flat extraction with an idle pass device and the selected
+        # shifter, pass gate and two series devices of its enable NAND.
+        ports = [f"en_{code}" for code in single.CODES] + ["read", "read_b"]
+        ports += [f"ro_clk_{code}" for code in single.CODES] + [
+            "vprog",
+            "vro",
+            "vss",
+            "vsub",
+        ]
+        pex = (
+            ".SUBCKT ro_bank "
+            + " ".join(ports)
+            + """
+Xout ro_clk_482__t0 shift__t1 vss vsub nfet_06v0
+Xinv shift__t0 rx__t0 vss vss nfet_03v3
+Xpass raw__t2 read__t7 rx__t3 vss nfet_03v3
+Xidle raw2 read__t1 rx2 vss nfet_03v3
+Xenable stack en_482 vss vsub nfet_06v0
+Xfeedback next feedback__t0 stack vsub nfet_06v0
+Rout ro_clk_482__t0 ro_clk_482 40
+Rshift0 shift__t0 shift 3
+Rshift1 shift__t1 shift 3
+Rrx0 rx__t0 rx 3
+Rrx3 rx__t3 rx 3
+Rraw raw__t2 raw 3
+Rfeedback feedback__t0 feedback 3
+.ENDS ro_bank
+"""
+        )
+
+        with self.assertRaisesRegex(ValueError, "oscillator output resistance"):
+            single.bank_cards(pex.replace("Rraw raw__t2 raw 3", ""), "high")
+
         # Two divider transitions in each measured oscillator period.
         # The former one-toggle-window check classified this as quiet.
         def simulate(command, cwd, **kwargs):
@@ -62,37 +94,110 @@ class CarrierReceiver(unittest.TestCase):
                 else "VEN en 0 PWL(0 0 10n 0 10.2n 3.3)"
             )
             self.assertIn(source, deck.splitlines())
-            if bench is bank.run:
-                codes = [483, 484, 487, 994, 995, 996, 999]
-                loads = [line for line in deck.splitlines() if line.startswith("Cidle")]
-                self.assertIn("Cidle483 clk483 0 13.681018f", loads)
-                expected = []
-                for port, code in enumerate(codes, 1):
-                    load, _ = bank.measure.routed_ring.tree(port)
-                    expected.append(f"Cidle{code} clk{code} 0 {load}f")
-                self.assertEqual(loads, expected)
+            lines = deck.splitlines()
+            self.assertIn(
+                "Xbank en 0 0 0 0 0 0 0 read readb clk482 clk483 clk484 "
+                "clk487 clk994 clk995 clk996 clk999 vc vv 0 0 ro_bank",
+                lines,
+            )
+            self.assertIn("Xidle raw2 read__t1 rx2 vss nfet_03v3", lines)
+            raw = "vss" if state == "bare" else "raw__t2"
+            self.assertIn(f"Xpass {raw} read__t7 rx__t3 vss nfet_03v3", lines)
+            self.assertEqual(
+                "Vfault feedback vss 0.9" in lines, state == "feedback_stalled"
+            )
+            self.assertIn("Eraw observed_raw vss raw vss 1", lines)
+            loads = [line for line in lines if line.startswith("Cidle")]
+            expected = []
+            for port, code in enumerate((483, 484, 487, 994, 995, 996, 999), 1):
+                load, _ = single.routed_ring.tree(port)
+                expected.append(f"Cidle{code} clk{code} 0 {load}f")
+            self.assertEqual(loads, expected)
             rows = []
             for ns in range(501):
                 raw = 1.8 if ns % 70 >= 20 else 0
                 if state in ("stopped", "feedback_stalled"):
                     raw = 1.8
                 divider = 3.3 if 30 <= ns % 70 < 45 else 0
-                rows.append(f"{ns * 1e-9} {raw} {divider} -0.00002 0 0 0 0")
+                high = 3.3 if state == "high" else 0
+                rows.append(
+                    f"{ns * 1e-9} {raw} {divider} -0.00002 0 0 {high} {high} {3.3 - high}"
+                )
             (cwd / "wave.dat").write_text("\n".join(rows))
-            (cwd / "ctrl.dat").write_text("0 0 0 3.3\n5e-7 0 0 3.3\n")
             return CompletedProcess(command, 0, "", "")
 
         with patch("subprocess.run", side_effect=simulate):
-            for bench in (single.run_fixture, bank.run):
-                states = ("released", "bare")
-                if bench is bank.run:
-                    states += ("stopped", "feedback_stalled")
-                for state in states:
-                    with self.subTest(bench=bench, state=state):
-                        with self.assertRaisesRegex(
-                            ValueError, "Unexpected divider activity"
-                        ):
-                            bench(state, "", Path("/pdk"), "ngspice")
+            for state in single.NOMINAL + single.CONTROLS:
+                with self.subTest(state=state):
+                    with self.assertRaisesRegex(
+                        ValueError, "Unexpected divider activity"
+                    ):
+                        single.run(state, pex, "", Path("/pdk"), "ngspice")
+
+    def test_spare_digital_package_bond_to_internal_receiver_wire(self):
+        # Coupon of the pad802 fault path in stream nanometres. The spare bond
+        # has access on Metal2. The receiver wire crosses its far end on Metal1.
+        layout = db.Layout()
+        layout.dbu = 0.001
+        top = layout.create_cell("fault")
+        start = db.Point(1420250, 296250)
+        end = db.Point(1397250, 558250)
+
+        def square(pt, half):
+            return db.Box(pt.x - half, pt.y - half, pt.x + half, pt.y + half)
+
+        top.shapes(layout.layer(34, 0)).insert(square(end, 200))
+        for metal in (36, 38, 42, 40, 46, 41, 81):
+            top.shapes(layout.layer(metal, 0)).insert(square(start, 200))
+        path = [
+            start,
+            db.Point(1413750, 296250),
+            db.Point(1413750, 303250),
+            db.Point(1397250, 303250),
+            end,
+        ]
+        top.shapes(layout.layer(36, 0)).insert(db.Path(path, 80))
+        for bridged in (False, True):
+            if bridged:
+                top.shapes(layout.layer(35, 0)).insert(square(end, 40))
+            graph, metal = extract(layout, top)
+            groups = {graph.probe_net(metal[34], end).cluster_id}
+            bond = graph.probe_net(metal[81], start).cluster_id
+            bonds = {"bidir_PAD[3]": [bond]}
+            if bridged:
+                with self.assertRaisesRegex(
+                    ValueError, r"ro_read is shorted to package bond bidir_PAD\[3\]"
+                ):
+                    check_receiver_signal("ro_read", groups, groups, bonds, set())
+            else:
+                check_receiver_signal("ro_read", groups, groups, bonds, set())
+
+    def test_bank_reference_distinguishes_local_return_and_guard(self):
+        pins = {
+            f"en_{code}": f"ring_enable[{i}]" for i, code in enumerate(single.CODES)
+        }
+        pins.update(
+            {f"ro_clk_{code}": f"ro_clk[{i}]" for i, code in enumerate(single.CODES)}
+        )
+        pins.update(
+            read="ro_read",
+            read_b="ro_read_b",
+            vprog="VDD",
+            vro="ring_vro",
+            vss="ring_vss",
+            vsub="VSS",
+        )
+        single.check_bank_reference(pins)
+        for override in (
+            {"vss": "VSS"},
+            {"vsub": "ring_vss"},
+            {"ro_clk_482": "ro_clk[1]"},
+        ):
+            with (
+                self.subTest(override=override),
+                self.assertRaisesRegex(ValueError, "bench connections"),
+            ):
+                single.check_bank_reference({**pins, **override})
 
     def test_bond_rejects_bridges_to_other_package_conductors(self):
         for other in ("VSS", "VDD", "analog_PAD[0]", "bidir_PAD[1]", "plate"):
@@ -129,7 +234,7 @@ class CarrierReceiver(unittest.TestCase):
                         )
 
     def test_reference_rail_signal_and_package_assignment(self):
-        lib = single.measure.routed_ring.LIBRARY
+        lib = single.routed_ring.LIBRARY
         controls = ("A", "CS", "IE", "OE", "PD", "PU", "SL")
         sc = f""".subckt {lib}__inv_1 I ZN VDD VNW VPW VSS
 .subckt {lib}__tieh Z VDD VNW VPW VSS
@@ -157,7 +262,7 @@ class CarrierReceiver(unittest.TestCase):
         spef = FLOW / "device-carrier/receiver.spef"
         with tempfile.TemporaryDirectory() as tmp:
             pdk = Path(tmp)
-            standard_cells = pdk / single.measure.ring_clock.cell_path(lib)
+            standard_cells = pdk / single.ring_clock.cell_path(lib)
             pad_library = pdk / "libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice"
             for path, content in ((standard_cells, sc), (pad_library, pad)):
                 path.parent.mkdir(parents=True)
@@ -301,11 +406,11 @@ class RegeneratedReceiver(unittest.TestCase):
 
     def test_bank_release_bench_extracts_the_placed_isolated_mask(self):
         evidence = record("bank-fixture-release.json")
-        placed = json.loads((release.RECORD / "evidence.json").read_text())
+        placed = json.loads((single.RECORD / "evidence.json").read_text())
         self.assertEqual(evidence["bank_gds_sha256"], placed["gds_sha256"])
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(
-                release.placed_bank(Path(tmp) / "bank.gds"), placed["gds_sha256"]
+                single.placed_bank(Path(tmp) / "bank.gds"), placed["gds_sha256"]
             )
             pins = "en_482 read read_b vss vro vprog " + " ".join(
                 f"p{i}" for i in range(15)

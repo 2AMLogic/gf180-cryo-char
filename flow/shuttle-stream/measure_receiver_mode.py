@@ -1,20 +1,25 @@
-"""Exercise a routed RO_READ input, the extracted 7T ring and a divider at nominal bias."""
+"""Measure the routed RO_READ input and loaded divider on the placed oscillator bank."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import gzip
+import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 
 from assemble import digest
 from check_receiver_mode import read_reference
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "design/ro-isolation"))
-import measure
+sys.path.insert(0, str(HERE.parents[1] / "sim/readout"))
+import ring_clock
+import routed_ring
 
 LOGIC_V = 3.3
 VRO_V = 1.8
@@ -89,8 +94,8 @@ def routing_cards(spef, cells):
 
 def receiver_cards(pdk, reference, spef):
     cells = read_reference(reference)
-    library = measure.routed_ring.LIBRARY
-    sc = (pdk / measure.ring_clock.cell_path(library)).read_text()
+    library = routed_ring.LIBRARY
+    sc = (pdk / ring_clock.cell_path(library)).read_text()
     pad = (pdk / "libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice").read_text()
     block = re.search(r"^\.SUBCKT " + IO + r" .*?^\.ENDS$", pad, re.M | re.S)[0]
     model = pdk / "libs.tech/ngspice/sm141064.ngspice"
@@ -126,134 +131,327 @@ def receiver_cards(pdk, reference, spef):
     return "\n".join(cards)
 
 
-def carrier_deck(point, pdk):
-    # The standalone isolation bench drives en from VRO. The placed carrier
-    # drives the same pin from a controller gate powered by the logic rail.
-    deck = measure.bench_deck(point, pdk)
-    vro, logic = point[3:5]
-    enable = f"VEN en 0 PWL(0 0 10n 0 10.2n {vro})\n"
-    if deck.count(enable) != 1:
-        raise ValueError("Expected one oscillator-domain enable source")
-    return deck.replace(enable, f"VEN en 0 PWL(0 0 10n 0 10.2n {logic})\n")
+# The carrier places the isolated-return bank. Its recorded mask adds the
+# substrate guard contact vsub to the 21 pins of the bank schematic.
+RECORD = HERE.parents[1] / "design/ro-isolation/return-trial/bank"
+REFERENCE = HERE.parents[1] / "design/bank/ro_bank.spice"
 
 
-def carrier_waveform(rows, mode):
-    result = measure.reduce_waveform(rows, VRO_V, LOGIC_V, 500, mode)
-    # The shared reducer drops the startup cycle. Count both divider edges
-    # in that same half-open interval, including cycles with multiple edges.
-    crossings = measure.ring_clock.crossings
-    rising = [t for t in crossings(rows, 1, VRO_V / 2, True) if t > 10.2e-9]
-    toggles = crossings(rows, 2, LOGIC_V / 2, False)
-    result["divider_transitions"] = sum(rising[1] <= t < rising[-1] for t in toggles)
-    windows = result["capture_windows"]
-    valid = (
-        result["windows_with_one_toggle"] == windows
-        if mode == "read" else result["divider_transitions"] == 0
+def placed_bank(output):
+    """Write the recorded mask of the placed bank and return its digest."""
+    mask = gzip.decompress((RECORD / "ro_bank.gds.gz").read_bytes())
+    found = hashlib.sha256(mask).hexdigest()
+    if found != json.loads((RECORD / "evidence.json").read_text())["gds_sha256"]:
+        raise ValueError("The oscillator bank mask differs from its record")
+    output.write_bytes(mask)
+    return found
+
+
+def extract_bank(mask, output, pdk, engine, *, receiver_parasitics_only=False):
+    header = next(
+        line
+        for line in REFERENCE.read_text().splitlines()
+        if line.lower().startswith(".subckt ro_bank ")
     )
-    if not windows or not valid:
-        raise ValueError(f"Unexpected divider activity in {mode} mode")
-    return result
+    cmd = [
+        engine,
+        "extract",
+        str(mask),
+        "--deck",
+        "gf180mcu",
+        "--top",
+        "ro_bank",
+        "--pdk",
+        "gf180mcuD",
+        "--pdk-root",
+        str(pdk.parent),
+        "--deck-option",
+        "metal_top=11K",
+        "--pins",
+        ",".join([*header.split()[2:], "vsub"]),
+        "--parasitics",
+        "--critical-net",
+        "read",
+        "--critical-net",
+        "read_b",
+        "--distributed-rc",
+        "-o",
+        str(output),
+        "--format",
+        "json",
+    ]
+    if receiver_parasitics_only:
+        cmd += ["--parasitics-net", "read", "--parasitics-net", "read_b"]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
 
 
-def run_fixture(state, cards, pdk, engine):
-    mode = {
-        "high": "read",
-        "low": "isolated",
-        "released": "isolated",
-        "bare": "unloaded",
-    }[state]
-    point = (0, "typical", 25, VRO_V, LOGIC_V, mode, 0.05, 500)
-    deck = carrier_deck(point, pdk)
-    if state != "bare":
-        drive = {"high": f"VPIN pkg 0 {LOGIC_V}", "low": "VPIN pkg 0 0", "released": ""}[state]
-        deck, count = re.subn(
-            r"^VREAD .+\nXINVB .+$", lambda _: cards + "\n" + drive, deck, flags=re.M
+CODES = (482, 483, 484, 487, 994, 995, 996, 999)
+NOMINAL = ("released", "low", "high", "bare")
+CONTROLS = ("stopped", "feedback_stalled")
+
+
+def check_bank_reference(pins):
+    expected = {f"en_{code}": f"ring_enable[{i}]" for i, code in enumerate(CODES)}
+    expected.update({f"ro_clk_{code}": f"ro_clk[{i}]" for i, code in enumerate(CODES)})
+    expected.update(
+        read="ro_read",
+        read_b="ro_read_b",
+        vprog="VDD",
+        vro="ring_vro",
+        vss="ring_vss",
+        vsub="VSS",
+    )
+    if pins != expected:
+        raise ValueError(
+            "The placed-bank reference differs from the oscillator bench connections"
         )
-        if count != 1:
-            raise ValueError("The test must replace one ideal read source and its inverter")
-        deck = deck.replace(
-            "save v(xring.out)", "save v(pkg) v(read) v(readb) v(xring.out)"
-        ).replace("\nquit\n", "\nwrdata ctrl.dat v(pkg) v(read) v(readb)\nquit\n")
-    with tempfile.TemporaryDirectory() as scratch:
-        work = Path(scratch)
-        (work / "d.cir").write_text(deck)
-        run = subprocess.run(
-            [engine, "-b", "d.cir"], cwd=work, capture_output=True, text=True
-        )
-        if run.returncode or not (work / "wave.dat").is_file():
-            raise ValueError(run.stderr[-1500:] + run.stdout[-500:])
 
-        def waveform(name):
-            return [
-                tuple(map(float, line.split()))
-                for line in (work / name).read_text().splitlines()
-            ]
 
-        result = carrier_waveform(waveform("wave.dat"), mode)
-        if state == "bare":
-            return {**dict(zip(measure.INPUTS, point)), **result}
-        control = waveform("ctrl.dat")
-    result["control_extrema_v"] = {
-        name: [min(row[i] for row in control), max(row[i] for row in control)]
-        for i, name in enumerate(("package", "read", "read_b"), 1)
+def bank_cards(pex, state):
+    """Trace the selected pass transistor and enable NAND in the flat extraction."""
+    # Follow the output pull-down through the shifter's input inverter to the
+    # pass device. Device numbers and anonymous node names can change on extraction.
+    devices = [line.split() for line in pex.splitlines() if line.startswith("X")]
+
+    # KLayout connects each device-terminal node to its named net through a
+    # series resistor. Follow these connections to identify the transistor on
+    # the selected branch while preserving its actual diffusion terminal.
+    hubs = {
+        terminal: net
+        for terminal, net in re.findall(r"^R\S+ (\S+) (\S+) ", pex, re.M)
+        if terminal.startswith(net + "__t")
     }
-    levels = result["control_extrema_v"]
-    for pin in levels:
+
+    def hub(node):
+        return hubs.get(node, node)
+
+    def transistor(drain=None, gate=None, source=None, model="nfet_06v0"):
+        found = [
+            d
+            for d in devices
+            if d[5] == model
+            and all(
+                value is None or value == hub(node)
+                for value, node in zip((drain, gate, source), d[1:4])
+            )
+        ]
+        if len(found) != 1:
+            raise ValueError(f"Expected one {model} for {drain}, {gate}, {source}")
+        return found[0]
+
+    shifter_gate = hub(transistor(drain="ro_clk_482", source="vss")[2])
+    receiver = hub(transistor(drain=shifter_gate, source="vss", model="nfet_03v3")[2])
+    switch = transistor(source=receiver, model="nfet_03v3")
+    if not re.fullmatch(r"read(?:__t\d+)?", switch[2]):
+        raise ValueError("Selected pass transistor must be gated by read")
+    if switch[1] not in hubs:
+        raise ValueError("Expected extracted oscillator output resistance on the selected ring")
+    raw = hubs[switch[1]]
+    if state == "bare":
+        # Disconnect only the raw-side diffusion of the selected pass FET.
+        # The same extracted oscillator, shifters and idle loads remain powered.
+        before = f"{switch[0]} {switch[1]} "
+        if pex.count("\n" + before) != 1:
+            raise ValueError("Ambiguous selected receiver connection")
+        pex = pex.replace("\n" + before, f"\n{switch[0]} vss ")
+    probes = [
+        f"Eraw observed_raw vss {raw} vss 1",
+        f"Erx observed_rx vss {receiver} vss 1",
+    ]
+    if state == "feedback_stalled":
+        stack = hub(transistor(gate="en_482", source="vss")[1])
+        feedback = hub(transistor(source=stack)[2])
+        probes.append(f"Vfault {feedback} vss 0.9")
+    return pex.replace(".ENDS ro_bank", "\n".join(probes) + "\n.ENDS ro_bank")
+
+
+def bank_deck(state, pex, cards, pdk):
+    pins = re.search(r"^\.SUBCKT ro_bank ([^\n]+(?:\n\+ [^\n]+)*)", pex, re.M)
+    nodes = {f"en_{code}": "en" if code == 482 else "0" for code in CODES}
+    nodes.update({f"ro_clk_{code}": f"clk{code}" for code in CODES})
+    nodes.update(read="read", read_b="readb", vprog="vc", vro="vv", vss="0", vsub="0")
+    ports = pins[1].replace("\n+ ", " ").split() if pins else []
+    if len(ports) != 22 or set(ports) != nodes.keys():
+        raise ValueError("Expected all 22 isolated-return bank ports")
+    lib = routed_ring.LIBRARY
+    load, tree = routed_ring.tree(0, "clk482")
+    enable = "0" if state == "stopped" else f"PWL(0 0 10n 0 10.2n {LOGIC_V})"
+    lines = [
+        "Placed oscillator bank with ideal local and substrate returns",
+        f'.include "{pdk}/libs.tech/ngspice/design.ngspice"',
+        f'.lib "{pdk}/libs.tech/ngspice/sm141064.ngspice" typical',
+        f'.include "{pdk}/{ring_clock.cell_path(lib)}"',
+        ".param sw_stat_global=0",
+        ".temp 25",
+        f"VRO vv 0 {VRO_V}",
+        f"VCTRL vc 0 {LOGIC_V}",
+        f"VEN en 0 {enable}",
+        f"VRST rst 0 PWL(0 0 4n 0 4.1n {LOGIC_V})",
+        cards,
+        bank_cards(pex, state),
+        "Xbank " + " ".join(nodes[p] for p in ports) + " ro_bank",
+        f"XINV q d vc vc 0 0 {lib}__inv_1",
+        *tree,
+        f"CL clk482 0 {load}f",
+    ]
+    if state in ("high", "low"):
+        lines.append(f"VPIN pkg 0 {LOGIC_V if state == 'high' else 0}")
+    for port, code in enumerate(CODES[1:], 1):
+        load, _ = routed_ring.tree(port)
+        lines.append(f"Cidle{code} clk{code} 0 {load}f")
+    vectors = "v(xbank.observed_raw) v(q) i(VRO) v(clk482) v(xbank.observed_rx) v(pkg) v(read) v(readb)"
+    lines += [
+        ".control",
+        "set num_threads=1",
+        "set wr_singlescale",
+        "set numdgt=10",
+        "save " + vectors,
+        "tran 0.05n 500n",
+        "wrdata wave.dat " + vectors,
+        "quit",
+        ".endc",
+        ".end",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def run(state, pex, cards, pdk, engine):
+    deck = bank_deck(state, pex, cards, pdk)
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        (work / "bench.cir").write_text(deck)
+        sim = subprocess.run(
+            [engine, "-b", "bench.cir"], cwd=work, capture_output=True, text=True
+        )
+        output = work / "wave.dat"
+        if sim.returncode or not output.is_file():
+            raise ValueError(sim.stderr[-2000:] + sim.stdout[-1500:])
+        rows = [
+            tuple(map(float, line.split())) for line in output.read_text().splitlines()
+        ]
+    if (
+        not rows
+        or rows[-1][0] < 500e-9 * 0.99999
+        or any(len(row) != 9 or not all(map(math.isfinite, row)) for row in rows)
+        or any(a[0] >= b[0] for a, b in zip(rows, rows[1:]))
+    ):
+        raise ValueError("Invalid placed-bank transient")
+    levels = {
+        pin: [min(vals), max(vals)]
+        for pin, vals in zip(("package", "read", "read_b"), list(zip(*rows))[6:])
+    }
+    for pin, (lo, hi) in levels.items():
         high = (state == "high") != (pin == "read_b")
-        if (high and levels[pin][0] < 0.9 * LOGIC_V) or (
-            not high and levels[pin][1] > 0.1 * LOGIC_V
-        ):
-            raise ValueError(f"Unexpected {pin} level in {state} mode: {levels[pin]}")
-    return result
+        if (high and lo < 0.9 * LOGIC_V) or (not high and hi > 0.1 * LOGIC_V):
+            raise ValueError(f"Unexpected {pin} level in {state} mode")
+    waveform = [(row[0], -1e6 * row[3]) for row in rows]
+    if state in {"stopped", "feedback_stalled"}:
+        tail = [row[1] for row in rows if row[0] > 250e-9]
+        if rows[-1][0] < 500e-9 or max(tail) - min(tail) > 0.01:
+            raise ValueError(
+                "Expected a complete quiet waveform from the stopped or faulted ring"
+            )
+        transitions = ring_clock.crossings(rows, 2, LOGIC_V / 2, False)
+        count = sum(250e-9 <= t < 500e-9 for t in transitions)
+        if count:
+            raise ValueError(f"Unexpected divider activity in {state} control")
+        return {
+            "divider_transitions": count,
+            "average_vro_current_ua": -ring_clock.mean_current_ua(
+                rows, 3, 250e-9, 500e-9
+            ),
+            "raw_min_v": min(tail),
+            "raw_max_v": max(tail),
+        }, waveform
+    args = SimpleNamespace(
+        voltage=VRO_V, logic_supply=LOGIC_V, duration_ns=500, disabled=False
+    )
+    result = ring_clock.measure([r[:4] for r in rows], args)
+    rising = [t for t in ring_clock.crossings(rows, 1, VRO_V / 2, True) if t > 10.2e-9]
+    toggles = ring_clock.crossings(rows, 2, LOGIC_V / 2, False)
+    count = sum(rising[1] <= t < rising[-1] for t in toggles)
+    expected = result["capture_windows"] if state == "high" else 0
+    if count != expected or result["windows_with_one_toggle"] != expected:
+        raise ValueError(f"Unexpected divider activity in {state} mode")
+    window = [r for r in rows if rising[1] <= r[0] <= rising[-1]]
+    result.update(
+        divider_transitions=count,
+        control_extrema_v=levels,
+        translated_low_v=min(r[4] for r in window),
+        translated_high_v=max(r[4] for r in window),
+        rx_min=min(r[5] for r in window),
+        rx_max=max(r[5] for r in window),
+    )
+    return result, waveform
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def bench_arguments(parser):
     parser.add_argument("reference", type=Path)
     parser.add_argument("report", type=Path)
     parser.add_argument("--pdk", type=Path, required=True)
     parser.add_argument("--ngspice", default="ngspice")
+    parser.add_argument("--klt", default="klt")
     parser.add_argument(
         "--spef", type=Path, default=HERE / "device-carrier/receiver.spef"
     )
-    args = parser.parse_args()
+
+
+def measure_states(args, states):
+    version = subprocess.check_output([args.ngspice, "--version"], text=True)
+    match = re.search(r"ngspice-(46|47) ", version)
+    if not match:
+        raise ValueError("Use ngspice 46 or 47 for the GF180 pad model")
     pdk = args.pdk.resolve()
-    if "ngspice-46 " not in subprocess.check_output(
-        [args.ngspice, "--version"], text=True
-    ):
-        raise ValueError("Use ngspice 46 for the GF180 I/O pad model")
+    check_bank_reference(read_reference(args.reference)["dut_ro_bank"][1])
     cards = receiver_cards(pdk, args.reference, args.spef)
-    states = ("released", "low", "high", "bare")
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        result = dict(
+    with tempfile.TemporaryDirectory() as tmp:
+        mask, netlist = (Path(tmp) / n for n in ("ro_bank.gds", "bank.pex.spi"))
+        bank_digest = placed_bank(mask)
+        extract_bank(mask, netlist, pdk, args.klt)
+        netlist_digest = digest(netlist)
+        pex = netlist.read_text()
+    with ThreadPoolExecutor(max_workers=len(states)) as pool:
+        runs = dict(
             zip(
                 states,
-                pool.map(
-                    lambda state: run_fixture(state, cards, pdk, args.ngspice), states
-                ),
+                pool.map(lambda s: run(s, pex, cards, pdk, args.ngspice), states),
             )
         )
-    bare = (
-        result["bare"]["average_vro_current_ua"]
-        - result["bare"]["shifter_ring_supply_ua"]
-    )
-    report = {
+    common = {
+        "source_bank_sha256": digest(REFERENCE),
+        "bank_gds_sha256": bank_digest,
+        "bank_pex_sha256": netlist_digest,
         "reference_sha256": digest(args.reference),
         "spef_sha256": digest(args.spef),
-        "ngspice": 46,
-        "temperature_c": 25,
-        "process": "typical",
-        "vro_v": VRO_V,
-        "logic_v": LOGIC_V,
-        "enable_high_v": LOGIC_V,
         "family": "7T",
+        "selected_code": 482,
+        "idle_rings": 7,
+        "process": "typical",
+        "temperature_c": 25,
+        "logic_v": LOGIC_V,
+        "vro_v": VRO_V,
+        "enable_high_v": LOGIC_V,
         "step_ns": 0.05,
         "duration_ns": 500,
-        "states": result,
-        "released_minus_bare_ua": result["released"]["average_vro_current_ua"] - bare,
+        "ngspice": int(match[1]),
     }
-    args.report.write_text(json.dumps(report, indent=2) + "\n")
+
+    return common, runs
+
+
+def nominal_report(common, points):
+    return {
+        **common,
+        "states": {s: points[s] for s in NOMINAL},
+        "released_minus_bare_ua": points["released"]["average_vro_current_ua"]
+        - points["bare"]["average_vro_current_ua"],
+    }
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    bench_arguments(parser)
+    args = parser.parse_args()
+    common, runs = measure_states(args, NOMINAL)
+    report = nominal_report(common, {s: point for s, (point, _) in runs.items()})
+    args.report.write_text(json.dumps(report, indent=2) + "\n")
