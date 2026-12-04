@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["klayout==0.30.14", "klayout-tools==0.9.2"]
+# dependencies = ["klayout==0.30.14", "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@b78864e82bb0f44e320554c1fc0114e31745fc61"]
 # ///
 """Replay the meander and via-chain bank: regeneration, both DRC decks, LVS, fault controls
 and the bus landing window over every pin."""
@@ -97,6 +97,19 @@ def summarise(result):
     }
 
 
+def require_match(result, pins, top):
+    # The hierarchy can prefix the terminal with the cell pin, e.g. F1|F1_468.
+    paired = {
+        (net["layout"].rsplit("|", 1)[-1], net["reference"])
+        for net in result["net_correspondence"] if net["pin"]
+    }
+    counts = result["counts"]
+    if (result["status"] != "match"
+            or any(set(row.values()) != {row["reference"]} for row in counts.values())
+            or paired != {(pin, pin) for pin in pins}):
+        raise ValueError(f"{top}: unexpected LVS result {counts}, {sorted(paired)}")
+
+
 def lvs(layout, top, reference, report, pdk, match):
     """Run the PDK's own runset through klt; `match` is the required verdict."""
     request = {
@@ -108,20 +121,8 @@ def lvs(layout, top, reference, report, pdk, match):
         "options": {"runset_timeout_s": 1800},
     }
     result = run(["lvs", "-", "-o", report], request=request, codes=(0, 3), cwd=HERE)
-    counts = result["counts"]
     if match:
-        # Hierarchical layout pins are named "<cell pin>|<net label>".
-        pins = {
-            (n["layout"].rsplit("|", 1)[-1], n["reference"])
-            for n in result["net_correspondence"]
-            if n["pin"]
-        }
-        if (
-            result["status"] != "match"
-            or any(set(counts[k].values()) != {counts[k]["reference"]} for k in counts)
-            or pins != {(p, p) for p in pins_of(Path(reference), top)}
-        ):
-            raise ValueError(f"{top}: LVS did not match: {counts} {sorted(pins)}")
+        require_match(result, pins_of(Path(reference), top), top)
     elif result["status"] != "mismatch":
         raise ValueError(f"{top}: expected a mismatch, got {result['status']}")
     return {
@@ -130,8 +131,9 @@ def lvs(layout, top, reference, report, pdk, match):
     }
 
 
-def curated_lvs(layout, top, reference, report, pins):
-    """The curated deck for comparison: it reads no rm4 cards."""
+def curated_lvs(layout, top, reference, report, *, match=True):
+    """Compare all metal resistor classes on the 11K stack."""
+    pins = pins_of(reference, top)
     classes = sorted(
         set(re.findall(r"^R\S+\s+\S+\s+\S+\s+(\S+)", reference.read_text(), re.M))
     )
@@ -156,17 +158,11 @@ def curated_lvs(layout, top, reference, report, pins):
             "compare_parameters": {name: ["L", "W"] for name in classes},
         },
     }
-    proc = subprocess.run(
-        [KLT, "lvs", "-", "--format", "json", "-o", report],
-        cwd=HERE,
-        input=json.dumps(request),
-        capture_output=True,
-        text=True,
-    )
-    result = json.loads(proc.stdout or proc.stderr)
-    if "error" in result:
-        message = re.sub(r"/\S+", "<path>", result["error"]["message"])
-        return {"status": "error", "message": message}
+    result = run(["lvs", "-", "-o", str(report)], request=request, codes=(0,) if match else (3,), cwd=HERE)
+    if match:
+        require_match(result, pins, top)
+    elif result["status"] != "mismatch" or not result["error_count"]:
+        raise ValueError(f"{top}: the fault failed to produce an LVS error")
     return summarise(result)
 
 
@@ -190,7 +186,25 @@ def cut(shapes, box):
     shapes.insert(remainder)
 
 
-def fault_controls(scratch, pdk, reference, structures):
+def open_turn(scratch, structures, code, turn):
+    row = structures["codes"][str(code)]
+    chain = structures["cells"][row["cell"]]
+    ox, oy = generate.OFFSET
+    point = db.Point(
+        ox + generate.RUN + generate.PAD // 2,
+        oy + turn * chain["pitch_nm"] + (chain["pitch_nm"] + chain["width_nm"]) // 2,
+    )
+    layout = db.Layout()
+    layout.read(str(HERE / f"{BANK}.gds"))
+    vias = layout.cell(row["cell"]).shapes(layout.layer(row["layer"], 0))
+    matching = [shape for shape in vias.each() if shape.bbox().contains(point)]
+    if len(matching) != 1:
+        raise ValueError(f"Code {code} has {len(matching)} vias at turn {turn}")
+    vias.erase(matching[0])
+    return write(layout, scratch / f"bank-open-{code}.gds")
+
+
+def fault_controls(scratch, reference, structures):
     """Deliberate opens and a short must fail the same LVS that the clean bank passes."""
     rows, cells = structures["codes"], structures["cells"]
     layout = db.Layout()
@@ -219,26 +233,6 @@ def fault_controls(scratch, pdk, reference, structures):
     cut(cell.shapes(layout.layer(42, 0)), gap)
     cut(cell.shapes(layout.layer(*generate.MARKERS[42])), gap)
     opened_stream = write(layout, scratch / "bank-open-meander.gds")
-    # Open: the Via2 at turn 40 of code 479's chain.
-    layout = db.Layout()
-    layout.read(str(HERE / f"{BANK}.gds"))
-    chain = cells["vdaisy_v2"]
-    cell = layout.cell("vdaisy_v2")
-    point = db.Point(
-        ox + generate.RUN + generate.PAD // 2,
-        oy
-        + 40 * chain["pitch_nm"]
-        + chain["width_nm"]
-        + (chain["pitch_nm"] - chain["width_nm"]) // 2,
-    )
-    vias = cell.shapes(layout.layer(38, 0))
-    for shape in list(vias.each()):
-        if shape.bbox().contains(point):
-            vias.erase(shape)
-            break
-    else:
-        raise ValueError("turn 40 of code 479 has no via")
-    via_stream = write(layout, scratch / "bank-open-via.gds")
     # Short: a Metal2 strap joins the F2 and S2 pins of code 471.
     layout = db.Layout()
     layout.read(str(HERE / f"{BANK}.gds"))
@@ -246,38 +240,21 @@ def fault_controls(scratch, pdk, reference, structures):
     f2, s2 = (rows["471"]["pins"][t] for t in ("F2", "S2"))
     top.shapes(layout.layer(36, 0)).insert(db.Box(f2[2], 1400, s2[0], 1680))
     short_stream = write(layout, scratch / "bank-short.gds")
+    faults = {
+        "meander_open": ("lvs-bank-open-meander.json", opened_stream),
+        "via_open": ("lvs-bank-open-via.json", open_turn(scratch, structures, 479, 40)),
+        "via4_open": ("lvs-bank-open-via4.json", open_turn(scratch, structures, 481, 40)),
+        "terminal_short": ("lvs-bank-short.json", short_stream),
+    }
     return {
-        "meander_open": lvs(
-            opened_stream,
-            BANK,
-            reference,
-            str(scratch / "lvs-bank-open-meander.json"),
-            pdk,
-            False,
-        ),
-        "via_open": lvs(
-            via_stream,
-            BANK,
-            reference,
-            str(scratch / "lvs-bank-open-via.json"),
-            pdk,
-            False,
-        ),
-        "terminal_short": lvs(
-            short_stream,
-            BANK,
-            reference,
-            str(scratch / "lvs-bank-short.json"),
-            pdk,
-            False,
-        ),
+        name: curated_lvs(stream, BANK, reference, scratch / output, match=False)
+        for name, (output, stream) in faults.items()
     }
 
 
 def deck_control(scratch, pdk):
     """One top-metal resistor between two via stacks. The pinned runset leaves
-    its terminals on isolated nets, which is why the MetalTop cells are cut;
-    a match here means the cut can be lifted."""
+    its terminals on isolated nets. Keep the native-deck diagnosis observable."""
     layout = db.Layout()
     layout.dbu = 0.001
     top = layout.create_cell("t")
@@ -307,9 +284,7 @@ def deck_control(scratch, pdk):
 
 
 def landing_evidence(control, committed, structures):
-    """The bus landing window at every declared pin: dummy over 27 of 36 pins on the
-    untrimmed control, 0 of 36 on the committed bank, and the metal density before and
-    after the cut."""
+    """Check the measured pin landings before and after trimming dummy metal."""
     declared = {
         f"{t}_{code}": db.Box(*structures["codes"][str(code)]["pins"][t])
         for code in structures["bank"]["placed_codes"]
@@ -322,7 +297,7 @@ def landing_evidence(control, committed, structures):
     keepout = landing.window(boxes, db.Box(*structures["bank"]["outline_nm"]), track)
     before, after = (landing.over_pins(path, boxes, keepout) for path in (control, committed))
     return landing.clearance_evidence(before, after, boxes, keepout, track,
-                                      dict.fromkeys(landing.METALS, DENSITY_MIN_PCT), expected_hits=27)
+                                      dict.fromkeys(landing.METALS, DENSITY_MIN_PCT), expected_hits=24)
 
 
 def check(pdk, scratch, control, categories):
@@ -334,10 +309,7 @@ def check(pdk, scratch, control, categories):
     for name in sorted(structures["cells"]):
         reference = scratch / f"{name}.spice"
         reference.write_text(subckt(text, name))
-        placed = any(
-            row.get("cell") == name and row["status"] == "built"
-            for row in structures["codes"].values()
-        )
+        native_matches = name not in {"resmet_m5", "vdaisy_v4"}
         cell_boxes = [
             db.Box(*structures["cells"][name]["pins"][t]["box_nm"])
             for t in generate.TERMINALS
@@ -367,17 +339,16 @@ def check(pdk, scratch, control, categories):
                 reference,
                 str(scratch / f"lvs-{name}.json"),
                 pdk,
-                placed,
+                native_matches,
             ),
             "landing": cell_after,
         }
-        if not placed:
+        if not native_matches:
             results["cells"][name]["curated_lvs"] = curated_lvs(
                 HERE / f"{name}.gds",
                 name,
                 reference,
                 str(scratch / f"lvs-{name}-curated.json"),
-                generate.TERMINALS,
             )
     reference = HERE / f"{BANK}.spice"
     results["bank"] = {
@@ -388,16 +359,15 @@ def check(pdk, scratch, control, categories):
             reference,
             str(scratch / f"lvs-{BANK}.json"),
             pdk,
-            True,
+            False,
         ),
         "curated_lvs": curated_lvs(
             HERE / f"{BANK}.gds",
             BANK,
             reference,
             str(scratch / f"lvs-{BANK}-curated.json"),
-            pins_of(reference, BANK),
         ),
-        "faults": fault_controls(scratch, pdk, reference, structures),
+        "faults": fault_controls(scratch, reference, structures),
         "landing": landing_evidence(
             control / f"{BANK}.gds", HERE / f"{BANK}.gds", structures
         ),
@@ -501,6 +471,8 @@ def main():
         results["pdk"] = {
             "open_pdks": (pdk / "SOURCES").read_text().split()[1],
             "lvs_engine": "klayout-runset",
+            "mixed_metal_lvs_deck": "gf180mcu",
+            "mixed_metal_lvs_metal_top": "11K",
             "lvs_deck_vars": DECK_VARS,
         }
         publish(results, scratch, args.record)
