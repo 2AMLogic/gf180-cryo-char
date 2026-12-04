@@ -100,8 +100,9 @@ def lef_sizes(paths):
     return sizes
 
 
-def route_masks(routed, tech):
-    layout = read_def_layout(routed, tech, lef_files(routed.parent))
+def route_masks(routed, tech, *, lefs=None):
+    sources = lefs if lefs is not None else lef_files(routed.parent)
+    layout = read_def_layout(routed, tech, sources)
     root = layout.top_cell()
     levels = {
         layout.get_info(i).name: i

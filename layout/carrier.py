@@ -104,6 +104,8 @@ def read_def_layout(
     options = tech.load_layout_options
     config = options.lefdef_config
     config.dbu = dbu
+    # Read the explicit library list once, including when the DEF shares its directory.
+    config.read_lef_with_def = False
     config.lef_files = [str(p) for p in resolved]
     options.lefdef_config = config
     layout = db.Layout()
