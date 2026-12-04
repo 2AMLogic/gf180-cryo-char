@@ -82,13 +82,17 @@ concurrency:
 | `pull_request` | `pull_request` | the pull request number | `true` |
 | `push` to `main` | `push` | `github.run_id` | `false` |
 
-Every head of one pull request evaluates to `Evidence-pull_request-<number>`,
-so a new head finds its predecessor in the same group and cancels it. Each
-push to `main` evaluates to `Evidence-push-<run_id>`, a group no other run can
-hold, and cancellation is off, so overlapping pushes run at the same time and
-none of them is cancelled or left pending. The Actions API does not return a
-run's concurrency group, so the live proof of the `push` row is three runs that
-are `in_progress` together; the table above shows only one run at a time.
+Successive heads of one pull request share `Evidence-pull_request-<number>`.
+With `cancel-in-progress` enabled, a newer run can cancel an active predecessor,
+as observed on PR #314 below.
+
+For each of the eleven `main` runs above, the GitHub Actions endpoint
+`GET /repos/{owner}/{repo}/actions/runs/{run_id}/concurrency_groups` returned
+`"concurrency_groups": []`. The workflow expression gives each push a distinct
+`Evidence-push-<run_id>` group. Those groups allow concurrent execution.
+The closest pair of recorded runs had a 375 s gap. Issue #304 still needs
+timestamps showing three hosted `main` runs active at the same time, with all
+three `check` jobs completing the full Evidence chain.
 
 ## Cancellation on a second head
 
@@ -105,6 +109,8 @@ The first run completed `actions/checkout`, the gate and the three install
 steps and started `npm run check:ci` at 21:47:27. The second head's run was
 created at 21:47:32, 25 s after the first. The first run's `npm run check:ci`
 was cancelled at 21:47:45 and its job ended at 21:47:47. The second run's job
-started at 21:47:49 and ran the full chain. Both runs report `pull_request`
-for PR #314 at `run_attempt=1`, so both evaluated to
-`Evidence-pull_request-314`, and the newer run replaced the older one.
+started at 21:47:49 and ran the full chain. The concurrency-groups endpoint
+returned `Evidence-pull_request-314` for the replacement run. The cancelled
+job's annotation names the same group and says a higher-priority request was
+waiting. [Replacement run's groups](https://api.github.com/repos/2AMLogic/gf180-cryo-char/actions/runs/47432019642/concurrency_groups)
+· [Cancelled job annotations](https://api.github.com/repos/2AMLogic/gf180-cryo-char/check-runs/145387245788/annotations)
