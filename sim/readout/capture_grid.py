@@ -4,9 +4,11 @@ import argparse
 import csv
 import hashlib
 import json
+import shlex
 from pathlib import Path
 from types import SimpleNamespace
 
+from fleet_waveform import read_waveform
 import ring_clock
 import routed_ring
 
@@ -76,6 +78,19 @@ def wafer_files():
     return files
 
 
+def required_includes(deck, pins):
+    names = set()
+    for line in deck.splitlines():
+        if line.startswith((".include ", ".lib ")):
+            filename = shlex.split(line)[1]
+            if not filename.startswith(f"{REMOTE_PDK}/"):
+                names.add(filename)
+    # The pinned wafer.space model library references the MIM library by name.
+    if "sm141064.ngspice" in names:
+        names.add("sm141064_mim.ngspice")
+    return {name: pins[name] for name in names}
+
+
 def stage(source, directory, wafer_pdk, controller):
     directory.mkdir(exist_ok=True, parents=True)
     decks = []
@@ -109,30 +124,14 @@ def reduce(source, outdir, controller):
     cases = list(points(source, controller))
     if len(units) != len(report["units"]) or set(units) != {name for name, _, _ in cases}:
         raise ValueError("Result unit IDs differ from the requested grid")
-    expected_includes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in circuit_files()}
+    pins = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in circuit_files()}
     if source == "wafer-space":
-        expected_includes.update({Path(f).name: h for f, h in wafer_files().items()})
+        pins.update({Path(f).name: h for f, h in wafer_files().items()})
     output = {}
     for name, table, row in cases:
         args, deck, crossing = bench(table, row, source)
-        unit = units[name]
-        digest = hashlib.sha256(deck.encode()).hexdigest()
-        if (unit["status"] != "pass" or unit["deck_sha256"] != digest
-                or "wave.dat" not in unit["outputs"] or unit["missing_outputs"]):
-            raise ValueError(f"Missing or mismatched measurement for {name}")
-        directory = outdir / name
-        receipt = json.loads((directory / "unit.json").read_text())
-        if receipt["key"]["deck_sha256"] != digest or receipt["result"]["id"] != name:
-            raise ValueError(f"Unit receipt differs from the fleet report for {name}")
-        for filename, expected in receipt["key"]["includes"].items():
-            if expected_includes.get(filename) != expected:
-                raise ValueError(f"Staged circuit or PDK source differs for {name}: {filename}")
-        waveform = directory / "wave.dat"
-        with waveform.open("rb") as stream:
-            if hashlib.file_digest(stream, "sha256").hexdigest() != receipt["output_sha256"]["wave.dat"]:
-                raise ValueError(f"Waveform digest differs from the fleet receipt for {name}")
-        with waveform.open() as stream:
-            readings = ring_clock.measure([tuple(map(float, line.split())) for line in stream], args, crossing)
+        wave = read_waveform(outdir, units[name], deck, required_includes(deck, pins))
+        readings = ring_clock.measure(wave, args, crossing)
         if "wire_ff" in row:
             readings["wire_ff"] = args.load_ff
         if table == "controller":

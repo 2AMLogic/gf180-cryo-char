@@ -36,7 +36,7 @@ Halving the transient step at FF, −40 °C (15 ps to 7.5 ps, same 600 ns window
 | 2, 9T | 0.05477 | 0.05468 | 0.00009 |
 | 3, 12T | 0.09244 | 0.09256 | 0.00012 |
 
-The added current moves by at most 0.00023 µA, against 0.00041 µA at 1.4 V and 3.6 V in `vro-window.md`. That step error is one of the two terms of the uncertainty below.
+At 1.8 V the maximum change in added current is 0.00023 µA. The corresponding maximum over the 1.4 V and 3.6 V checks is 0.000392 µA. Each family’s 1.8 V step error contributes to its uncertainty below. [VRO operating-window record](vro-window.md)
 
 ## Read-mode capture at 1.8 V
 

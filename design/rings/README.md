@@ -28,7 +28,7 @@ The December 4 ngspice 47 fleet run used the December 1 controller route. The be
 
 The residual exceeds the proposed 0.100 µA oscillator-current budget on each representative core. A DUT-only current measurement still requires isolation or a correction with validated uncertainty. The oscillator core, shifter and divider have distinct physical boundaries. The measurements exclude die-level interconnect between them and the real enable driver, pads and fixture. The extractor uses a 1 TΩ substrate reference and omits capacitance to the dummy-fill layers. No silicon or cryogenic floor has been measured. [Measurement requirements](../../spec/selection-readout.md)
 
-At 3.6 V on both supplies, each representative port was simulated at five process corners and −40, 25 and 125 °C. All 356 complete cycles were captured. Each family's shortest period occurred at fast/−40 °C. The divider timing run uses shorter periods for all three families. It still has 65 unconstrained endpoints. [Divider timing report](../../flow/readout/timing.report.json) · [Measurement inputs and results](measurements.manifest.json)
+At 3.6 V on both supplies, each representative port was simulated at five process corners and −40, 25 and 125 °C. All 356 complete cycles were captured. Each family's shortest period occurred at fast/−40 °C. The divider timing run uses shorter periods for all three families. The timing report lists 110 unconstrained endpoints at each of its five corners. [Divider timing report](../../flow/readout/timing.report.json) · [Measurement inputs and results](measurements.manifest.json)
 
 | Library | Simulated range at 3.6 V | Shortest observed period | Divider timing constraint | Captured cycles |
 |---|---:|---:|---:|---:|

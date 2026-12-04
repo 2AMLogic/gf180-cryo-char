@@ -20,6 +20,7 @@ ROOT = HERE.parents[1]
 SPEC = importlib.util.spec_from_file_location("ro_isolation_measure", HERE / "measure.py")
 MEASURE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MEASURE)
+from fleet_waveform import read_waveform
 
 LIMIT_UA = 0.100
 VRO = 1.8
@@ -94,6 +95,7 @@ SOURCES = (
     "design/rings/ro_9t.pex.spice",
     "design/rings/ro_12t.pex.spice",
     "design/ro-crossing/efuse_ls.pex.spice",
+    "sim/readout/fleet_waveform.py",
     "sim/readout/ring_clock.py",
     "sim/readout/routed_ring.py",
     "sim/readout/ring_inputs.json",
@@ -323,10 +325,6 @@ def run(args):
     if args.resume:
         cmd.append("--resume")
     raise SystemExit(subprocess.run(cmd, check=False).returncode)
-
-
-def waveform(path):
-    return [tuple(map(float, line.split())) for line in Path(path).read_text().splitlines()]
 
 
 def load(path=None):
@@ -619,12 +617,11 @@ def collect(args):
     for u in units(args.samples):
         name = deck_id(u)
         entry = by_id.get(name)
-        wave = outdir / name / "wave.dat"
-        if entry is None or entry["status"] != "pass" or not wave.exists():
+        if entry is None or entry["status"] != "pass":
             failed.append({"deck": name, "status": (entry or {}).get("status", "missing")})
             continue
         try:
-            measured = reduce(u, waveform(wave))
+            measured = reduce(u, read_waveform(outdir, entry, deck(u)))
         except ValueError as error:
             failed.append({"deck": name, "status": "unmeasured", "message": str(error)})
             continue
@@ -695,6 +692,11 @@ def manifest(report, failed, rendered, shard_map):
 
 def write(args):
     report, rows, failed = collect(args)
+    rendered = json.loads((Path(args.staging) / "rendered.json").read_text())
+    for row in rows:
+        name = row["deck"]
+        if rendered["decks"].get(name) != row["deck_sha256"]:
+            raise ValueError(f"Staging manifest differs from the measured deck for {name}")
     target = HERE / "measurements-1p8v.csv"
     with target.open("w", newline="") as stream:
         writer = csv.DictWriter(
@@ -705,7 +707,6 @@ def write(args):
         )
         writer.writeheader()
         writer.writerows(rows)
-    rendered = json.loads((Path(args.staging) / "rendered.json").read_text())
     shard_map_path = Path(args.outdir) / "batch-shards.json"
     shard_map = json.loads(shard_map_path.read_text()) if shard_map_path.exists() else None
     data = manifest(report, failed, rendered, shard_map)

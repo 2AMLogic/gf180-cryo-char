@@ -15,13 +15,13 @@ Each of 72 ngspice 47 fleet transients uses the complete extracted oscillator, t
 | 2.6 V | **0.11473** µA | **0.12279** µA | **0.19351** µA |
 | 3.6 V | **0.19491** µA | **0.20712** µA | **0.31717** µA |
 
-All three families exceed the proposed **0.100 µA** allowance at 2.6 and 3.6 V on this corner. At 1.8 V, 12T has just 0.00756 µA of modeled headroom. Halving the transient step at 1.4 and 3.6 V changes every paired result by less than 0.00041 µA. At 1.4 V the TT/25 °C and SS/125 °C points span 0.00699–0.03025 µA. A continuous operating range and measurement uncertainty still require qualification.
+All three families exceed the proposed **0.100 µA** allowance at 2.6 and 3.6 V on this corner. At 1.8 V, 12T has just 0.00756 µA of modeled headroom. Halving the transient step at 1.4 and 3.6 V gives a maximum change of 0.000392 µA in the paired current differences. At 1.4 V the TT/25 °C and SS/125 °C points span 0.00699–0.03025 µA. A continuous operating range and measurement uncertainty still require qualification.
 
 Read mode produces one divider toggle in each of 139 complete windows, matching the directly connected shifter control. The isolated receiver stays between −4.28 and +3.96 mV across the runs. Its shifter output remains below the controller logic threshold. At the high FF point the conducting NMOS delivers only 2.805–2.825 V peak to the shifter on the 3.6 V rail. The route between the new receiver port and shifter, mode-control distribution, pad, fixture and cryogenic operation remain outside these simulations. Current isolation above 1.8 V remains open for the December freeze.
 
 ## Replay
 
-Render the batch request with `python3 design/ro-isolation/batch_grid.py render STAGING`. Run `klt sim STAGING/request.json --backend batch --wait-for-capacity 600 -o RESULTS --report-out RESULTS/report.json` and reduce with `python3 design/ro-isolation/batch_grid.py reduce RESULTS`. The reducer checks every deck fingerprint before writing `RESULTS/measurements.csv`.
+Render the batch request with `python3 design/ro-isolation/batch_grid.py render STAGING`. Run `klt sim STAGING/request.json --backend batch --wait-for-capacity 600 -o RESULTS --report-out RESULTS/report.json` and reduce with `python3 design/ro-isolation/batch_grid.py reduce RESULTS`. The reducer checks each unit receipt against the rendered deck and the waveform bytes before writing `RESULTS/measurements.csv`.
 
 Use the GF180D Ciel installation identified in the [measurement manifest](measurements.manifest.json), ngspice 47, and a native KLayout binary on PATH. The physical replay compares regenerated GDS, schematics, extracted SPICE and receipts. The simulation replay verifies the pinned PDK input files and compares measured currents, timing, captures and paired current errors.
 

@@ -2,11 +2,11 @@
 
 import argparse
 import csv
-import hashlib
 import json
 from pathlib import Path
 
 import measure
+from fleet_waveform import read_waveform
 
 PDK = "$PDK_ROOT/gf180mcuD"
 
@@ -47,11 +47,8 @@ def reduce(directory):
     for point in points:
         name = unit_id(point)
         unit = by_id[name]
-        digest = hashlib.sha256(measure.bench_deck(point, PDK, local=False).encode()).hexdigest()
-        if unit["status"] != "pass" or digest != unit["deck_sha256"]:
-            raise ValueError(f"Missing or mismatched deck for {name}")
-        with (directory / name / "wave.dat").open() as stream:
-            wave = [tuple(map(float, line.split())) for line in stream]
+        deck = measure.bench_deck(point, PDK, local=False)
+        wave = read_waveform(directory, unit, deck)
         _, _, _, vro, logic, mode, _, duration = point
         readings = measure.reduce_waveform(wave, vro, logic, duration, mode)
         rows.append({**dict(zip(measure.INPUTS, point)), **readings})

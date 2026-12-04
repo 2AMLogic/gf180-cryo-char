@@ -15,7 +15,8 @@
     "design/ro-isolation/physical.py": "03279d4cb48f0f9f1f0b844795113622780495f93326caedec05f1d311fed12f",
     "design/ro-isolation/measurements.csv": "3fc40093edf715df0987092adda871b328be327c6a3de3690e098a735a5621a6",
     "design/ro-isolation/verification.json": "294a931b533cb661d10337e7adebd2791e431a2ad59900da600e7a3bc3c7d272",
-    "design/ro-isolation/batch_grid.py": "8b09ba2f0c9d86ad10b29b2cfa64570855dc3f9acccab8be07d4178a7cf63178"
+    "design/ro-isolation/batch_grid.py": "810db98dc2c35de712a53ebb430b38a00bffbf17a3efdcff4aae41b00bc464cb",
+    "sim/readout/fleet_waveform.py": "18aa86060f4fd6d89b5c0123e1556de13c5449b2615af7aa4e71c2a9e3b6af5d"
   },
   "supersedes": {
     "commit": "13d942fc0f37e44a5fb9cd2ead4b1455cbcbbc2b",
