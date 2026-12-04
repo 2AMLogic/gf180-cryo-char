@@ -17,6 +17,18 @@ DATA = FLOW / "selection-carrier"
 
 
 class CompactCarrier(unittest.TestCase):
+    def test_physical_report_matches_the_saved_preview(self):
+        preview = json.loads((DATA / "placement.json").read_text())
+        report = json.loads((DATA / "physical-interfaces.json").read_text())
+        self.assertEqual(report["gds_sha256"], preview["gds_sha256"])
+        self.assertEqual(report["digital_nets"], preview["signal_nets"])
+        self.assertEqual(report["digital_nets_physically_connected"], 0)
+        self.assertEqual(report["bank_supply_contacts"], 87)
+        self.assertEqual(report["bank_bus_contacts"], 184)
+        self.assertEqual(report["power_bonds"], {"VDD": 8, "VSS": 10})
+        self.assertEqual(report["isolated_capacitor_plates"], 8)
+        self.assertEqual(report["capacitor_contacts"], 16)
+
     def test_staged_def_connects_the_package_and_sparse_decoder(self):
         with gzip.open(DATA / "carrier-input.def.gz", "rt") as f:
             staged = f.read()

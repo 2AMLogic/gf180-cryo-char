@@ -1,0 +1,16 @@
+{
+  "gds_sha256": "1ee3b313c4276ebc1610f2857d8d27681649a2de75d02386d09b4b1f446d9e16",
+  "placed_instances": 1478,
+  "power_bonds": {
+    "VDD": 8,
+    "VSS": 10
+  },
+  "bank_supply_contacts": 87,
+  "analog_pads": 9,
+  "bank_bus_contacts": 184,
+  "isolated_capacitor_plates": 8,
+  "capacitor_contacts": 16,
+  "digital_nets": 363,
+  "digital_nets_physically_connected": 0,
+  "placement_preview": true
+}
