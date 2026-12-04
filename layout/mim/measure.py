@@ -31,9 +31,10 @@ PDK_REVISION = "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 MODELS = {
     "design.ngspice": "7e222f050318388f37543a64fbd0be55cc15e4b93f57501a09f7c159c4c9e561",
     "sm141064.ngspice": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
-    "sm141064_mim.ngspice": "9b85cd009968d9aeb6b61046b24a63f39d6a463c4e4aee3949c8fd183c06666f",
+    "sm141064.spice": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
+    "sm141064_mim.spice": "9b85cd009968d9aeb6b61046b24a63f39d6a463c4e4aee3949c8fd183c06666f",
 }
-# Pinned cap_mim_2f0_m4m5_noshield nominal coefficients (sm141064_mim.ngspice):
+# Pinned cap_mim_2f0_m4m5_noshield nominal coefficients (sm141064_mim.spice):
 # c_cox = 1.99e-3 F/m^2 (1.99 fF/um^2) and c_capsw = 2.383e-10 F/m (0.2383 fF/um).
 # Model corners span +/-10.0% at 25 C and +/-10.1% across -40..125 C; +/-11% bounds both.
 C_AREA_PF_UM2 = 1.99e-3
@@ -221,6 +222,20 @@ def measurement_limits(report):
     return {m["name"]: m["limits"] for m in report["measurements"]}
 
 
+def verified_staged_model_hashes(staged, expected):
+    """Match KLT's pre-rewrite source digests against the verified local files."""
+    hashes = {}
+    for entry in staged:
+        name, digest = entry["name"], entry["source_sha256"]
+        if name in hashes or name not in expected or digest != expected[name]:
+            raise ValueError(f"Unexpected model source {name}: {digest}")
+        hashes[name] = digest
+    missing = expected.keys() - hashes.keys()
+    if missing:
+        raise ValueError(f"Missing model sources: {', '.join(sorted(missing))}")
+    return hashes
+
+
 def check_against_csv(rows):
     with (HERE / "measurements.csv").open() as stream:
         saved = list(csv.DictReader(stream))
@@ -258,9 +273,12 @@ def main():
     pdk = args.pdk.resolve()
     check_toolchain(KLT, pdk)
     models = pdk / "libs.tech/ngspice"
-    for file, sha in MODELS.items():
-        if hashlib.sha256((models / file).read_bytes()).hexdigest() != sha:
-            raise ValueError(f"Unexpected model {file}")
+    model_hashes = {}
+    for name, expected in MODELS.items():
+        digest = hashlib.sha256((models / name).read_bytes()).hexdigest()
+        if digest != expected:
+            raise ValueError(f"Unexpected model source {name}: {digest}")
+        model_hashes[name] = digest
 
     verified = json.loads((HERE / "verification.json").read_text())
     prior_manifest = None
@@ -279,14 +297,15 @@ def main():
             expected_identity=expected_identity,
             backend=args.backend,
         )
-        cmd = [KLT, "sim", req_path, "--backend", args.backend, "--format", "json"]
+        report_copy = work / "sim.envelope.json"
+        cmd = [
+            KLT, "sim", req_path, "--backend", args.backend,
+            "--format", "json", "--report-out", report_copy,
+        ]
         if args.backend == "batch":
             cmd.extend(["--wait-for-capacity", "600"])
         if args.dry_run:
             cmd.append("--dry-run")
-        report_copy = work / "sim.envelope.json"
-        if not args.dry_run:
-            cmd.extend(["--report-out", report_copy])
 
         env = dict(os.environ, PDK_ROOT=str(pdk.parent))
         proc = subprocess.run(cmd, env=env, text=True, capture_output=True)
@@ -294,7 +313,14 @@ def main():
             raise ValueError(
                 f"klt sim exited {proc.returncode}: {proc.stdout[-1000:]} {proc.stderr[-600:]}"
             )
-        envelope = json.loads(proc.stdout)
+        envelope_bytes = report_copy.read_bytes()
+        envelope = json.loads(envelope_bytes)
+        if args.backend in ("remote", "batch"):
+            staged = (
+                envelope["staged_files"] if args.dry_run
+                else envelope["environment"]["staged_model_inputs"]
+            )
+            model_hashes = verified_staged_model_hashes(staged, model_hashes)
         if args.dry_run:
             print(
                 f"Validated klt sim request ({envelope['unit_count']} corners, backend={envelope['backend']})."
@@ -309,7 +335,6 @@ def main():
 
         if args.record:
             rec_dir = mint_record_dir()
-            envelope_bytes = report_copy.read_bytes()
             (rec_dir / "sim.envelope.json").write_bytes(envelope_bytes)
             by_nist = {}
             for row in rows:
@@ -328,7 +353,7 @@ def main():
                 "record_id": rec_dir.name,
                 "stimulus": {"frequency_hz": 10000, "ac_amplitude_v": 0.01},
                 "pdk_revision": PDK_REVISION,
-                "models_sha256": MODELS,
+                "models_sha256": model_hashes,
                 "netlist_identity": envelope["environment"]["netlist_identity"],
                 "envelope_file": "sim.envelope.json",
                 "envelope_sha256": hashlib.sha256(envelope_bytes).hexdigest(),

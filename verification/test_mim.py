@@ -3,7 +3,10 @@ import hashlib
 import itertools
 import json
 from pathlib import Path
+import runpy
+import sys
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +21,23 @@ NIST_BY_CODE = {
 
 
 class MimSpecimensTest(unittest.TestCase):
+    def test_model_pins_cover_staged_sources_and_reject_dependency_drift(self):
+        with patch.object(sys, "path", [str(MIM), *sys.path]):
+            measure = runpy.run_path(str(MIM / "measure.py"))
+        record = sorted((MIM / "records").glob("*/sim.envelope.json"))[-1]
+        staged = json.loads(record.read_bytes())["environment"]["staged_model_inputs"]
+        pins = measure["MODELS"]
+        verify = measure["verified_staged_model_hashes"]
+        self.assertEqual(verify(staged, pins), pins)
+        for name in ("sm141064.spice", "sm141064_mim.spice"):
+            with self.subTest(dependency=name):
+                others = [entry for entry in staged if entry["name"] != name]
+                source = next(entry for entry in staged if entry["name"] == name)
+                with self.assertRaisesRegex(ValueError, name):
+                    verify([*others, {**source, "source_sha256": "0" * 64}], pins)
+                with self.assertRaisesRegex(ValueError, name):
+                    verify(others, pins)
+
     def test_streams_and_physical_evidence(self):
         evidence = json.loads((MIM / "verification.json").read_text())
         self.assertEqual(set(evidence), set(SPECIMENS))
@@ -72,7 +92,7 @@ class MimSpecimensTest(unittest.TestCase):
                 perim = count * 4 * side
                 nom_pf = 1.99e-3 * area + 2.383e-4 * perim
                 self.assertTrue(0.89 * nom_pf < value < 1.11 * nom_pf)
-                # Pinned sm141064_mim.ngspice comments out the voltage-dependent capacitor,
+                # Pinned sm141064_mim.spice comments out the voltage-dependent capacitor,
                 # so all three DC biases return bit-identical capacitance per (code, corner, T).
                 self.assertEqual(value, capacitance[code, corner, temp, "0"])
                 if code == "452":
