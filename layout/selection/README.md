@@ -395,6 +395,8 @@ capacitors reduce the empty area from 0.2421008 to **0.17339496 mm²**, or **4.8
 rectangle. The regression test reads the instance placements from `routing.gds`
 and checks the unrounded fraction against 5%.
 
+![The 29 switch banks and four capacitor footprints occupy 95.16% of their bounding rectangle along the north edge of the shuttle floorplan.](figures/compact-selection.png)
+
 The 29 banks form eleven columns. Each bank makes a short Metal2 connection to
 a Via2/Via3 stack above its north edge. Banks in the same column align their
 F1 pins, so each bus needs one vertical Metal4 wire and one trunk via per
