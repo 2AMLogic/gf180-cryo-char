@@ -2,11 +2,11 @@
 
 Status: RATIFIED on merge
 
-This record takes effect on merge after independent EE and market review and operator approval of the same revision. A push starts those reviews over. It changes no row or bound of decision 0001 or 0002.
+This decision takes effect when the independently reviewed revision merges after operator ratification. Both the EE and market reviews apply to that revision.
 
 ## Decision
 
-The workbook spelling `sky130_fd_pr__npfet_01v8` on `MOSCAP2` (code 418) and `MOSCAPOVL2` R3, R2 and R1 (codes 427–429) is the standard p-channel member of the seven-family sequence. The GF180 counterpart is `pfet_03v3`, as the [structure map](structure-map.md) already records. This is the independent source review the map required before generation; its gate sentence is removed on merge. The four codes keep their numbers and the map's source-catalog columns are unchanged.
+The NIST workbook spelling `sky130_fd_pr__npfet_01v8` identifies the standard-threshold p-channel device in the MOSCAP2 plate and the three MOSCAPOVL2 overlap structures. Use the GF180D `pfet_03v3` counterpart already assigned to all four codes in the [structure map](structure-map.md).
 
 | Code | NIST module | Source spelling | GF180 device |
 |---|---|---|---|
@@ -15,16 +15,14 @@ The workbook spelling `sky130_fd_pr__npfet_01v8` on `MOSCAP2` (code 418) and `MO
 | 428 | MOSCAPOVL2/R2 | `sky130_fd_pr__npfet_01v8` | `pfet_03v3` |
 | 429 | MOSCAPOVL2/R1 | `sky130_fd_pr__npfet_01v8` | `pfet_03v3` |
 
-## Evidence
+## Source evidence
 
-- NIST dataset `mds2-2997` v1.1.2 (archive SHA-256 `3a2cd00d40a059ade77b36afbeb45bc819e77ca80858668226809e3e932a03e3`, pinned in [source_catalog.py](source_catalog.py)) holds one C–V sweep per MOS-capacitor module. `cap/moscap1.mdm` sweeps vbc from −1.8 V to +1.8 V in 361 steps; its capacitance is 0.35 pF at −1.8 V and 38.1 pF at +1.8 V, so the device accumulates under positive gate bias and is n-channel, as its `nfet_01v8` spelling states. `cap/moscap2.mdm` sweeps from +1.8 V to −1.8 V; its capacitance is 0.34 pF at +1.8 V and 36.9 pF at −1.8 V, so the device accumulates under negative gate bias and is p-channel. The review of PR #9 (2026-11-26) confirmed both files against the pinned archive.
-- Both workbook sheets order the seven modules the same way: n, p, n-LVT, p-LVT, n-5 V, p-5 V and native n (`MOSCAP1`–`MOSCAP7`, `MOSCAPOVL1`–`MOSCAPOVL7`). Position 2 is the only one whose spelling does not itself name the channel; every other position alternates n, p. `MOSCAP2` and `MOSCAPOVL2` therefore stand for the standard-threshold p-channel device, which GF180D names `pfet_03v3` and which the map already assigns to those rows.
-- The operator ruled on 2026-12-01 to build all 20 MOS-capacitor and overlap codes, with the goal of reproducing the SKY130 reference design in GF180, and commissioned this record as its first step (#118, attended `/fleet:decide` round `20261201-r23`, question `r23-cc118`, option `ratify_and_build`).
+The NIST MPW-5 archive (`mds2-2997`, SHA-256 `3a2cd00d40a059ade77b36afbeb45bc819e77ca80858668226809e3e932a03e3`) contains 361 measured bias points for each plate. In `cap/moscap1.mdm`, capacitance rises from 0.35 pF at −1.8 V to 38.1 pF at +1.8 V. In `cap/moscap2.mdm`, it rises from 0.34 pF at +1.8 V to 36.9 pF at −1.8 V. The opposite polarities of the high-capacitance ends support the n-channel reading for MOSCAP1 and the p-channel reading for MOSCAP2. The independent review on 2026-11-26 confirmed these sweeps. [NIST dataset](https://data.nist.gov/od/id/mds2-2997) · [Archive pin](source_catalog.py) · [PR #9 source review](https://github.com/2AMLogic/gf180-cryo-char/pull/9#issuecomment-7185241270)
+
+The workbook lists the same seven families in the same order on the `MOSCAPs` and `MOSCAPOVLs` sheets. The standard n/p pair comes first, followed by the low-threshold pair, the high-voltage pair and the native n-channel device. The position and identical source spelling link MOSCAPOVL2/R3, R2 and R1 to the measured MOSCAP2 plate. [Structure map](structure-map.md)
 
 ## Scope
 
-Decision 0001 already counts codes 418 and 427–429 among its 372 ported rows (row T2). No row or bound of decision 0001 or 0002 changes.
+The operator ruled on 2026-12-01 to build all 20 ported MOS-capacitor and overlap codes to reproduce the SKY130 reference design in GF180. This decision completes the source review required before generation. Row T2 already includes these four codes in its 372 ported rows. No row or bound of Decision 0001 or 0002 changes. [#118 operator ruling, round `20261201-r23`](https://github.com/2AMLogic/gf180-cryo-char/issues/118#issuecomment-7314360409) · [Decision 0001](0001-characterization-targets.md)
 
-The committed `design/moscap/` evidence still records the four codes as cut, with `npfet_review_recorded: false`, because it was generated under the gate. Removing the four codes from the bus-interface cut list, regenerating the cells and the 20-cell bank, reconciling the selection switches and routing, and re-recording that evidence land in a separate change after this record is ratified, tracked in #191.
-
-[Decision 0001](0001-characterization-targets.md) · [Structure map](structure-map.md)
+The committed 16-cell bank records the earlier cut. Issue #191 covers enabling the four addresses, rebuilding the 20-cell bank, and updating its selection switches, routing and generated evidence after ratification. [Layout follow-up](https://github.com/2AMLogic/gf180-cryo-char/issues/191)
