@@ -35,6 +35,14 @@ def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def read_interrupted_report(path: Path):
+    """A budgeted SIGKILL can leave a complete report, a prefix, or no file."""
+    try:
+        return load_json(path)
+    except (FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):
+        return None
+
+
 def _check_status(path: Path):
     """The status klt lvs --check printed, or None if it emitted no JSON."""
     try:
@@ -43,9 +51,6 @@ def _check_status(path: Path):
         return None
 
 
-# timeout(1)'s exit code: a verdict that outlived its --budget, killed
-# before it wrote a report.
-TIMEOUT_RC = 124
 # A control or replay not run because the compare produced no report.
 SKIPPED_RC = -2
 
@@ -228,20 +233,25 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
     (``coverage_unknown``); that is a clean verdict without the proof of
     coverage, and is recorded as the status it is.
 
-    A verdict that outlived its ``--budget`` was killed before it wrote a
-    report and exits ``TIMEOUT_RC``: it is recorded as ``status: timeout``
-    and cannot pass. A report missing for any other reason is still an error.
+    Exit 124 without a report, or a budgeted SIGKILL (137) before the
+    writer finished, is recorded as a timeout. Completed reports keep
+    their verdicts. A report missing for any other reason is an error.
     A control or replay that was not run because the compare produced no
     report exits ``SKIPPED_RC``.
     """
-    def read(name: str):
-        """A verdict's report, or None when it wrote none (timeout, skipped)."""
+    def read(name: str, rc: int, budget_s: int):
+        """Read the report of a verdict that ran. Only a timeout can omit it."""
         path = out / name
-        return load_json(path) if path.is_file() else None
+        if rc == 137 and budget_s > 0:
+            return read_interrupted_report(path)
+        report = load_json(path) if path.is_file() else None
+        if report is not None or rc == 124:
+            return report
+        raise FileNotFoundError(f"{name} missing after exit {rc} (budget {budget_s}s)")
 
-    lvs = read("lvs.json")
-    control = read("lvs-open.json") if rc_open >= 0 else None
-    drc = read("drc.json")
+    lvs = read("lvs.json", rc_lvs, budget_lvs)
+    control = read("lvs-open.json", rc_open, budget_lvs) if rc_open >= 0 else None
+    drc = read("drc.json", rc_drc, budget_drc)
     pins = load_json(out / "pins.json")
 
     def prov(report: dict) -> dict:
@@ -254,14 +264,6 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
             "deck_content_hash": deck.get("content_hash"),
             "pdk": (p.get("pdk") or {}).get("version"),
         }
-
-    lvs_timeout = rc_lvs == TIMEOUT_RC and lvs is None
-    drc_timeout = rc_drc == TIMEOUT_RC and drc is None
-    if (lvs is None and not lvs_timeout) or (drc is None and not drc_timeout):
-        raise FileNotFoundError(
-            f"a verdict left no report without timing out: lvs exit {rc_lvs}, "
-            f"drc exit {rc_drc}"
-        )
 
     lvs_match = rc_lvs == 0 and lvs["status"] == "match" and not lvs["error_count"]
     opened = []
@@ -283,6 +285,18 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
         and drc.get("violation_count") == 0
     )
     replayed = rc_check == 0 and (rc_open < 0 or rc_check_open == 0)
+    open_control = {
+        "break": break_pin or None,
+        "exit_code": rc_open,
+        "status": control["status"] if control else None,
+        "mismatch_count": control["mismatch_count"] if control else None,
+        "category_error_counts": control["category_error_counts"] if control else None,
+        "opened_net_entries": opened,
+    }
+    if rc_open == SKIPPED_RC:
+        open_control["skipped"] = "the compare produced no report"
+    elif rc_open >= 0 and control is None:
+        open_control.update(status="timeout", budget_s=budget_lvs)
     return {
         "pass": lvs_match and control_failed and drc_clean and replayed,
         "check": {
@@ -293,7 +307,7 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
         },
         "lvs": (
             {"status": "timeout", "exit_code": rc_lvs, "budget_s": budget_lvs}
-            if lvs_timeout
+            if lvs is None
             else {
                 "status": lvs["status"],
                 "exit_code": rc_lvs,
@@ -306,18 +320,10 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
                 "provenance": prov(lvs),
             }
         ),
-        "open_control": {
-            "break": break_pin or None,
-            "exit_code": rc_open,
-            "status": control["status"] if control else None,
-            "mismatch_count": control["mismatch_count"] if control else None,
-            "category_error_counts": control["category_error_counts"] if control else None,
-            "opened_net_entries": opened,
-            **({"skipped": "the compare produced no report"} if rc_open == SKIPPED_RC else {}),
-        },
+        "open_control": open_control,
         "drc": (
             {"status": "timeout", "exit_code": rc_drc, "budget_s": budget_drc}
-            if drc_timeout
+            if drc is None
             else {
                 "status": drc.get("status"),
                 "exit_code": rc_drc,
@@ -504,13 +510,15 @@ def main(argv: list[str]) -> int:
         cmd_build(rest)
     elif action == "precheck" and len(rest) == 8:
         cmd_precheck(rest)
+    elif action == "report-complete" and len(rest) == 1:
+        return int(read_interrupted_report(Path(rest[0])) is None)
     elif action == "diecheck" and len(rest) == 11:
         cmd_diecheck(rest)
     elif action == "reroute" and len(rest) == 10:
         cmd_reroute(rest)
     else:
         raise SystemExit(
-            f"usage: summary.py {{pin|tools|build|precheck|diecheck|reroute}} ... ({argv!r})"
+            f"usage: summary.py {{pin|tools|build|precheck|report-complete|diecheck|reroute}} ... ({argv!r})"
         )
     return 0
 

@@ -127,7 +127,7 @@ the same GDS, every deck including density:
 ```
 layout/diecheck/run.sh check
 layout/diecheck/run.sh submit --gds FILE --def FILE --label NAME [--break INST.PIN] \
-    [--budget lvs=SECONDS,drc=SECONDS]
+    [--budget lvs=SECONDS,drc=SECONDS] [--timeout SECONDS]
 layout/diecheck/run.sh collect GROUP [--wait SECONDS]
 layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
 ```
@@ -166,18 +166,25 @@ layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
 - `--break` is required in practice: without it no control runs and the
   record is a fail. Pick a pin that is connected on the die, e.g. the
   controller's `ctrl.clk`.
-- `--budget` bounds a verdict's wall time (`lvs`: both compares, `drc`: the
-  deck); a verdict that outlives it is killed and recorded as `status:
-  timeout` with its `budget_s`, the open control and the replays are not run
-  (`exit_code: -2`, the control with a `skipped` reason), the next verdict
-  still runs, and the job ends with its exit code and every verdict in
-  `diecheck.json`. The record is a `fail`, like any die check that did not
-  pass, with the verdicts that did finish in full. Bound every verdict that
-  may not finish: a job killed at the per-job cap is killed inside the
-  verdict, before it writes its summary, so an unbounded verdict that cannot
-  complete leaves no `diecheck.json` and the run no record, and the cap itself (`7200 s` on the heavy profile) is not
-  `submit`'s to raise. The budgets are pinned in the submit record under
+- `--budget` sets the wall time for each LVS compare (`lvs`) and for the
+  DRC deck (`drc`). Submit counts one LVS call, a second for `--break`, and
+  one DRC call. For each call with a budget it reserves the requested time
+  plus 60 s for forced termination. The sum must fit within 7,200 s on the
+  heavy profile, or within `--timeout` if smaller. An omitted budget leaves
+  that stage unbounded within the job cap. Omitting `--budget` leaves all
+  verdicts unbounded. The submit record stores the supplied limits in
   `input.budget`.
+- Leave time for bootstrap, netlist generation, deck preparation, report
+  replays and summary writing. These steps have no individual budget. If the
+  outer cap interrupts the job before the summary, it can leave the job
+  without `diecheck.json`.
+- A bounded call that exits 124 or 137 without a report is recorded in
+  `diecheck.json` with `status: timeout`, its exit code and its `budget_s`.
+  If a forced kill (137) interrupts the JSON write, the unfinished report
+  also counts as a timeout. The open control needs a complete primary LVS
+  report, and each replay needs its own complete report. A skipped step has
+  `exit_code: -2`. Independent verdicts still run.
+  Collection records a `fail` and preserves the completed verdicts.
 
 Prove the Spot path in minutes before spending the hour: `submit` the
 committed fixture with `--gds verification/fixtures/diecheck/chip_top.gds
@@ -202,9 +209,8 @@ the pinned PDK's own file.
 
 The first full-die run (2026-12-01, group `cryo4-diecheck-five-macro-20261201a`,
 the filled five-macro die, `m7i.4xlarge` Spot) was killed at the 7200 s cap
-inside its first `klt lvs` and left no record: killed there, the job never
-reached its summary, so there was nothing to upload and `repo-script-job-run.sh`
-never wrote the `run.json` `record` recovers a submit record from. That is what `--budget` is for. Where the compare's time goes, measured
+inside its first `klt lvs`. The job never reached its summary, and the shard
+lacked the `run.json` that `record` uses to recover a submit record. Where the compare's time goes, measured
 on the same inputs under the pinned klt on one core (a local probe, not a
 record): `read_layout` 1.5 s, layer preparation 129 s, the label walks about
 3 min, `LayoutToNetlist.extract_netlist()` between 6 and 18 min (two samples, 362 s and 1,074 s), the probing of
@@ -213,11 +219,11 @@ report, which the compare never reads and which is quadratic in the nets and
 in the dead components: it had not finished 10 min later, and on Spot the
 compare did not finish in 7,180 s. The gap is filed upstream
 ([klayout-tools#8453](https://github.com/2AMLogic/klayout-tools/issues/8453))
-and the request is not worked around here. Until it closes, bound the
-compare (`--budget lvs=1500,drc=4500`) so the deck's verdict still comes back
-and the run is a record: the precheck's own timings on this die (KLayout DRC
-34:45 and density 8:30) bound the deck, and 1,500 + 4,500 s leaves the job
-under the cap with the bootstrap.
+and the request is not worked around here. With the open control enabled,
+`--break ctrl.clk --budget lvs=900,drc=4500` reserves
+`2 × (900 + 60) + (4500 + 60) = 6480 s`. That leaves 720 s of the 7200 s
+cap for bootstrap, preparation, replays and summary. The DRC allocation
+allows for the precheck's measured KLayout DRC (34:45) and density (8:30).
 
 ## Re-route: the readout macro and its verification (issue #123)
 
