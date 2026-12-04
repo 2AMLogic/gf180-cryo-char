@@ -597,6 +597,21 @@ class MapRows(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"--cut removes every area diode"):
             self.specimens(cut=(445, 446, 450, 451))
 
+    def test_built_and_dropped_diodes_require_each_source_field(self):
+        text = MAP.read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            edited = Path(tmp) / "structure-map.md"
+            with mock.patch.object(self.generate, "MAP", edited):
+                for code in range(445, 452):
+                    row = next(line for line in text.splitlines() if line.startswith(f"| {code} |"))
+                    for column, field in enumerate(("device", "geometry", "terminals"), start=4):
+                        with self.subTest(code=code, field=field):
+                            cells = row.split("|")
+                            cells[column] = " "
+                            edited.write_text(text.replace(row, "|".join(cells)))
+                            with self.assertRaisesRegex(ValueError, f"Map row {code} has no source {field}"):
+                                self.generate.specimens()
+
 
 if HAS_KLAYOUT:
     import klayout.db as db

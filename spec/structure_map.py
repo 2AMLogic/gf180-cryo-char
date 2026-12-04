@@ -34,10 +34,9 @@ class Row(NamedTuple):
 def read_map(path=MAP, *, codes=None):
     """Return `{code: Row}` for the map's table rows in file order.
 
-    A line whose first cell is a selection code must carry all seven columns, and a
-    code may appear once; both are errors, never a skipped row. `codes` names the rows
-    a caller builds: the result then holds exactly those, and a missing code is an
-    error.
+    A selection code must be in the first of seven columns and may appear only once.
+    Empty cells before a code are an error. If `codes` is supplied, return only the
+    requested rows and raise an error if any are missing.
     """
     rows = {}
     for line in path.read_text().splitlines():
@@ -46,8 +45,11 @@ def read_map(path=MAP, *, codes=None):
         line = line[1:] if line.startswith("|") else line
         line = line[:-1] if line.endswith("|") else line
         cells = [cell.strip() for cell in line.split("|")]
-        if not CODE.fullmatch(cells[0]):
+        first_value = next((cell for cell in cells if cell), "")
+        if not CODE.fullmatch(first_value):
             continue
+        if not cells[0]:
+            raise ValueError(f"{path}: code {first_value} must be in the first cell")
         if len(cells) != 7:
             raise ValueError(f"{path}: code {cells[0]} does not carry seven cells")
         code = int(cells[0])

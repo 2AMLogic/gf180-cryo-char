@@ -82,6 +82,9 @@ def specimens(cut=()):
     for code, row in ((code, everything[code]) for code in ROWS):
         if not ROW.fullmatch(row.cell) or not MODULE.fullmatch(row.module):
             raise ValueError(f"Map row {code} is not an area-diode row: {row.cell}")
+        for field in ("device", "geometry", "terminals"):
+            if not getattr(row, field):
+                raise ValueError(f"Map row {code} has no source {field}")
         target = row.target
         geometry = TARGET.match(target)
         if geometry:

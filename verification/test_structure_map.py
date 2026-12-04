@@ -84,6 +84,15 @@ class StructureMapTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, r"code 445 does not carry seven cells"):
                 structure_map.read_map(edited)
 
+    def test_empty_cells_before_the_selection_code_are_refused(self):
+        row = next(line for line in structure_map.MAP.read_text().splitlines() if line.startswith("| 445 |"))
+        with tempfile.TemporaryDirectory() as tmp:
+            for prefix in ("|", "|  |"):
+                with self.subTest(prefix=prefix):
+                    edited = self.edited_map(tmp, lambda text: text.replace(row, prefix + row))
+                    with self.assertRaisesRegex(ValueError, r"code 445 must be in the first cell"):
+                        structure_map.read_map(edited)
+
 
 if __name__ == "__main__":
     unittest.main()
