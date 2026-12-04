@@ -54,6 +54,17 @@ class CutRecording(unittest.TestCase):
             self.assertEqual((dest / "ro_bank.codes.json").read_bytes(),
                              (BANK / "ro_bank.codes.json").read_bytes())
 
+    def test_the_generators_own_map_rows_reproduce_the_committed_table(self):
+        """Regression coverage, not a test that fails on the merge base: main() hands codes() the
+        generator's own map_rows(), and that path must write the committed table byte for byte, which
+        guards the intermediate Row-valued implementation."""
+        rows = GENERATOR.map_rows()
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            GENERATOR.codes(dest, rows, sorted(GENERATOR.specimens(rows)[0]), {})
+            self.assertEqual((dest / "ro_bank.codes.json").read_bytes(),
+                             (BANK / "ro_bank.codes.json").read_bytes())
+
     def test_code_cut_at_both_addresses_is_cut_with_each_reason(self):
         table = self.codes({487: "port=3", 999: "port=7"})
         self.assertEqual(table["487"], {

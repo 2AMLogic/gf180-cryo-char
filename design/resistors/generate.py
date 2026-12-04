@@ -20,8 +20,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.selection import landing  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
+from spec.structure_map import MAP, read_map  # noqa: E402
 
-MAP = HERE.parents[1] / "spec" / "structure-map.md"
 CODES = range(456, 464)
 REPLICAS = (0, 1)
 TOP = "pres_bank"
@@ -49,23 +49,16 @@ LIBRARY = "gf180mcu_fd_sc_mcu7t5v0"
 def rows():
     """Read codes 456-463 from the map's target column: device and drawn W x L."""
     found = {}
-    for line in MAP.read_text().splitlines():
-        if not re.match(r"^\| (45[6-9]|46[0-3]) \|", line):
-            continue
-        code, cell, module, _, _, terminals, target = (
-            s.strip() for s in line.strip("|").split("|")
-        )
-        device, geometry = target.split(", ", 1)
+    for code, row in read_map(MAP, codes=CODES).items():
+        device, geometry = row.target.split(", ", 1)
         width, length = (float(x) for x in re.match(r"([\d.]+) × ([\d.]+)", geometry).groups())
-        found[int(code)] = {
+        found[code] = {
             "device": device,
             "w_um": width,
             "l_um": length,
-            "module": module,
-            "terminals": terminals,
+            "module": row.module,
+            "terminals": row.terminals,
         }
-    if set(found) != set(CODES):
-        raise ValueError("The map does not carry the eight precision-resistor rows")
     return found
 
 
