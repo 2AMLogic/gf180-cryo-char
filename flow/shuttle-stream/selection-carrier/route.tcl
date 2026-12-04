@@ -8,6 +8,7 @@ foreach path [lsort [glob $lib/gf180mcu_fd_io__*.lef]] {read_lef $path}
 read_lef $lib/controller.lef
 read_lef $lib/mim.lef
 foreach path [lsort [glob $lib/sw_bank_*.lef]] {read_lef $path}
+foreach path [lsort [glob -nocomplain $lib/dut_*.lef]] {read_lef $path}
 read_def $::env(CARRIER_INPUT)
 set block [ord::get_db_block]
 set nets 0
@@ -33,6 +34,19 @@ if {$nets != 90 || $sinks != 822 || $fixed != 17 || $fixed_terms != 217} {
 }
 puts "CONTROL_ENDPOINTS $nets nets $sinks sinks"
 puts "FIXED_ANALOG $fixed nets $fixed_terms terminals"
+set devices 0
+foreach inst [$block getInsts] {
+    if {![string match "dut_*" [$inst getName]]} {continue}
+    incr devices
+    foreach term [$inst getITerms] {
+        set pin [[$term getMTerm] getName]
+        if {[$term getNet] == "NULL" && !([$inst getName] == "dut_ro_bank" && $pin in {read read_b})} {
+            error "No declared connection for [$inst getName].$pin"
+        }
+    }
+}
+if {$devices != 0 && $devices != 11} {error "Partial device population: $devices banks"}
+puts "SPECIMEN_BANKS $devices"
 set_thread_count 8
 set_routing_layers -signal Metal1-Metal5
 set_routing_layers -clock Metal2-Metal5
@@ -40,6 +54,10 @@ pin_access
 global_route -congestion_iterations 60 -congestion_report_file $out/congestion.rpt -allow_congestion
 write_guides $out/control.guide
 report_wire_length -global_route -summary -file $out/global-length.rpt
+if {[info exists ::env(CARRIER_GLOBAL_ONLY)] && $::env(CARRIER_GLOBAL_ONLY)} {
+    puts "GLOBAL_ONLY Finished routing guides for the carrier"
+    exit 0
+}
 detailed_route -output_drc $out/detail.drc -drc_report_iter_step 5 -output_guide_coverage $out/coverage.rpt
 write_def $out/routed.def
 set complete [design_is_routed -verbose]

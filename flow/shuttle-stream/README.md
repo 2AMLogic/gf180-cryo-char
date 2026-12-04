@@ -116,3 +116,23 @@ cmp /tmp/placement.json flow/shuttle-stream/selection-carrier/placement.json
 ```
 
 The full detailed router runs on the Spot pool. Set `CARRIER_INPUT`, `CARRIER_LEFS` and `CARRIER_OUTPUT` before invoking `openroad -no_init -exit flow/shuttle-stream/selection-carrier/route.tcl`. Stream its routed DEF with the same command and omit `--placement-preview`. Run `probe_carrier.py chip_top.gds routed.def /tmp/carrier-lefs probe.json` to trace the package bonds, all bank contacts, capacitor isolation and digital endpoints on the resulting GDS. It applies the GF180D deck's FUSEtop exclusion to ordinary via connectivity over the MIM dielectric. The die-level LVS, native DRC and official wafer.space precheck still apply to the final artifact.
+
+## Carrier with the eleven specimen banks
+
+The next placement contains 45 core macros. It brings the five transistor-array banks, isolated transistors, MOS capacitors, area diodes, precision resistors, metal and via chains, and ring oscillators into the same die as the controller, selection banks and MIM capacitors. The 11 added bank footprints total 0.479122 mm². All 45 macros occupy 3.948172 mm² in the same 2,886.8 × 2,760.0 µm bounding rectangle. Its open fraction is 50.45%. [Placement manifest](device-carrier/placement.json) · [Input DEF](device-carrier/input.def.gz)
+
+Each added master retains the source GDS as a child. Its routing view brings the published contact names to the top of the macro and checks each pin window against actual metal. This includes the 64 Metal3 labels inside the isolated-FET bank's sixteen children. Reading back the saved GDS checks each new hierarchy and every earlier pad, bank, controller, tie and marker against its source. The placement search uses specimen-to-selector pin distance, keeps the fixed analog wiring clear and interrupts the upper metal supply grid around each new block.
+
+The input describes 1,624 signal nets, including 1,261 for this integration. It includes independent force and sense paths for both placements of every precision resistor and connects the eight oscillator enable/clock pairs in controller port order. The diode bank joins the anodes of 445 and 450 to its substrate rail. The ring bank exposes a shared metered supply and local return. Its receiver controls `read` and `read_b` still need a pad assignment. The contract also names twelve terminals for three unpopulated MetalTop devices at addresses 468, 474 and 481. Issue #127 tracks that discrepancy. These outstanding connections, device power hookups, routing, fill, DRC, LVS and precheck are still part of die integration.
+
+To reproduce, start with the 34-macro placement GDS, its input DEF and technology/LEF directory from the preceding section. Run from the repository root with KLayout Python 0.30.14.
+
+```sh
+export PYTHONPATH="$PWD"
+python flow/shuttle-stream/specimen_banks.py /tmp/device-views.gds /tmp/carrier-lefs /tmp/device-contacts.json
+python flow/shuttle-stream/place_specimens.py /tmp/carrier-input.def /tmp/carrier-placement.gds \
+    /tmp/device-views.gds /tmp/device-contacts.json /tmp/carrier-lefs \
+    "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt" \
+    /tmp/device-carrier.def /tmp/device-carrier.gds /tmp/device-placement.json
+cmp /tmp/device-placement.json flow/shuttle-stream/device-carrier/placement.json
+```

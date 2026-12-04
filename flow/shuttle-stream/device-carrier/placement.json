@@ -1,0 +1,100 @@
+{
+  "added_signal_nets": 1261,
+  "core_macros": 45,
+  "cut_mesh_wires_and_vias": {
+    "VDD": 442,
+    "VSS": 455
+  },
+  "def_sha256": "841449b513608d63d4dc4e23f77939a5745cca8fb7350d46adc777feb0ba0e48",
+  "gds_sha256": "3e82e1a91e947f75295c63ce18ad0596c8495a3816f35e15214da2e0ff668be0",
+  "parent_def_sha256": "5a75af57838de55b63e26395f58f1ed5cae5a05859326dd0637482f9d05f76b4",
+  "parent_gds_sha256": "1ee3b313c4276ebc1610f2857d8d27681649a2de75d02386d09b4b1f446d9e16",
+  "placements_nm": {
+    "dut_area_diode_bank": [
+      2250000,
+      2980000,
+      2490480,
+      3406480
+    ],
+    "dut_array_nnative": [
+      2540000,
+      3250000,
+      2649230,
+      3403000
+    ],
+    "dut_array_nthick": [
+      1650000,
+      3190000,
+      1777960,
+      3403720
+    ],
+    "dut_array_nthin": [
+      1790000,
+      3210000,
+      1914540,
+      3407120
+    ],
+    "dut_array_pthick": [
+      2090000,
+      3150000,
+      2235280,
+      3397880
+    ],
+    "dut_array_pthin": [
+      1930000,
+      3200000,
+      2070400,
+      3405160
+    ],
+    "dut_isofet_bank": [
+      1370000,
+      3310000,
+      1491800,
+      3400890
+    ],
+    "dut_meander_via_bank": [
+      490000,
+      3230000,
+      1106000,
+      3278600
+    ],
+    "dut_moscap_bank": [
+      2900000,
+      3050000,
+      3206240,
+      3401240
+    ],
+    "dut_pres_bank": [
+      650000,
+      3320000,
+      806000,
+      3405000
+    ],
+    "dut_ro_bank": [
+      1870000,
+      1900000,
+      2071320,
+      2303860
+    ]
+  },
+  "signal_nets": 1624,
+  "specimen_views_sha256": "de9c4c4b5e6219a3e04233713ca56301f540baa6af96fdf4669e926476c07129",
+  "unassigned_ring_mode_pins": [
+    "read",
+    "read_b"
+  ],
+  "unpopulated_selector_contacts": [
+    "F1_468",
+    "F1_474",
+    "F1_481",
+    "F2_468",
+    "F2_474",
+    "F2_481",
+    "S1_468",
+    "S1_474",
+    "S1_481",
+    "S2_468",
+    "S2_474",
+    "S2_481"
+  ]
+}

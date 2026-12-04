@@ -1,0 +1,78 @@
+"""Exercise the serialized specimen masters, physical contacts and carrier netlist."""
+
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+from layout import netlist
+
+ROOT = Path(__file__).resolve().parents[1]
+FLOW = ROOT / "flow/shuttle-stream"
+sys.path.insert(0, str(FLOW))
+from assemble import stream
+from place_specimens import pins_to_route
+from specimen_banks import write_views
+
+
+class SpecimenCarrier(unittest.TestCase):
+    def test_routing_views_preserve_all_eleven_source_masters_and_expose_their_contacts(
+        self,
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            gds = here / "devices.gds"
+            views = write_views(gds, here / "lef")
+            self.assertEqual(len(views), 11)
+            self.assertEqual(sum(len(m["pins"]) for m in views.values()), 1274)
+            self.assertEqual(len(stream(gds).top_cells()), 11)
+            self.assertEqual(
+                views["dut_isofet_bank"]["pins"]["F4_401"]["source_label"], "c401_b"
+            )
+            self.assertEqual(
+                views["dut_pres_bank"]["pins"]["S1_969"]["source_label"], "d457_1_S1"
+            )
+            self.assertEqual(
+                views["dut_array_nthin"]["pins"]["F1_001"]["source_label"], "c001_D"
+            )
+            self.assertEqual(
+                views["dut_moscap_bank"]["pins"]["VSS"]["source_label"], "sub"
+            )
+            with gds.open("rb") as f:
+                digest = hashlib.file_digest(f, "sha256").hexdigest()
+            record = json.loads((FLOW / "device-carrier/placement.json").read_text())
+            self.assertEqual(digest, record["specimen_views_sha256"])
+
+    def test_carrier_contains_all_specimen_banks_and_the_declared_selection_connections(
+        self,
+    ):
+        root = FLOW / "device-carrier"
+        record = json.loads((root / "placement.json").read_text())
+        with gzip.open(root / "input.def.gz", "rb") as f:
+            text = f.read()
+        self.assertEqual(hashlib.sha256(text).hexdigest(), record["def_sha256"])
+        design = netlist.read_def(text.decode())
+        self.assertEqual(len(design["components"]), 1489)
+        for n, box in record["placements_nm"].items():
+            self.assertEqual(design["positions"][n], (box[0] * 2, box[1] * 2))
+        for name in ("F1_001", "F4_401", "S1_969", "S2_466"):
+            pins = design["nets"][name]
+            self.assertEqual(len(pins), 2)
+            self.assertEqual(pins[0], (f"sw_bank_{int(name[-3:]) // 16:02d}", name))
+        self.assertEqual(len(design["nets"]["ring_vro"]), 9)
+        self.assertIn(("dut_ro_bank", "en_999"), design["nets"]["ring_enable[7]"])
+        self.assertIn(("dut_area_diode_bank", "F1_445"), design["nets"]["VSS"])
+        self.assertEqual(len(record["unpopulated_selector_contacts"]), 12)
+        self.assertFalse(
+            set(record["unpopulated_selector_contacts"]) & set(design["nets"])
+        )
+        self.assertEqual(record["unassigned_ring_mode_pins"], ["read", "read_b"])
+        with self.assertRaisesRegex(ValueError, "Unexpected differences"):
+            pins_to_route({}, {})
+
+
+if __name__ == "__main__":
+    unittest.main()
