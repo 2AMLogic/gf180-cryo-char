@@ -47,19 +47,52 @@ def points():
                 yield port, "ff", -40, vro, 3.6, mode, step, duration
 
 
-def measure(point, pdk, ngspice):
+def netlists():
+    return [
+        ROOT / f"design/rings/ro_{family}.pex.spice" for family in ("7t", "9t", "12t")
+    ] + [
+        HERE / f"ro_{family}_read.pex.spice" for family in ("7t", "9t", "12t")
+    ] + [ROOT / "design/ro-crossing/efuse_ls.pex.spice"]
+
+
+def bench_deck(
+    point,
+    pdk,
+    *,
+    local=True,
+    seed=None,
+    sw_global=0,
+    sw_mismatch=None,
+    mc_skew="",
+    paired=False,
+):
+    """Render one transient of the bench.
+
+    `pdk` is the text before `libs.tech/...` in the PDK includes. With `local`, the
+    netlists are included by absolute path; otherwise by bare name, as staged for the
+    batch fleet. The remaining options are the Monte Carlo header and the paired
+    unloaded netlist the fleet qualification uses.
+    """
     port, process, temp, vro, logic, mode, step, duration = point
     family = routed_ring.FAMILIES[port]
     name = "ro_" + family
     tree_load, tree = routed_ring.tree(port, "translated")
     library = routed_ring.LIBRARY
-    lines = [
-        "Extracted oscillator, isolation, and routed GF180D divider",
+    where = (lambda path: str(ROOT / path)) if local else (lambda path: Path(path).name)
+    params = f".param sw_stat_global={sw_global}"
+    if sw_mismatch is not None:
+        params += f" sw_stat_mismatch={sw_mismatch}"
+    if mc_skew != "":
+        params += f" mc_skew={mc_skew}"
+    lines = ["Extracted oscillator, isolation, and routed GF180D divider"]
+    if seed is not None:
+        lines.append(f".options seed={seed}")
+    lines += [
         f'.include "{pdk}/libs.tech/ngspice/design.ngspice"',
         f'.lib "{pdk}/libs.tech/ngspice/sm141064.ngspice" {process}',
-        f'.include "{pdk / ring_clock.cell_path(library)}"',
-        f'.include "{ROOT}/design/ro-crossing/efuse_ls.pex.spice"',
-        ".param sw_stat_global=0",
+        f'.include "{pdk}/{ring_clock.cell_path(library)}"',
+        f'.include "{where("design/ro-crossing/efuse_ls.pex.spice")}"',
+        params,
         f".temp {temp}",
         f"VRO vv 0 {vro}",
         f"VCTRL vc 0 {logic}",
@@ -70,15 +103,16 @@ def measure(point, pdk, ngspice):
     ]
     if mode in ("isolated", "read"):
         lines += [
-            f'.include "{HERE}/{name}_read.pex.spice"',
+            f'.include "{where(f"design/ro-isolation/{name}_read.pex.spice")}"',
             f"XRING en rx read readb vv 0 {name}_read",
             f"VREAD read 0 {logic if mode == 'read' else 0}",
             f"XINVB read readb vc vc 0 0 {library}__inv_1",
         ]
         raw, receiver = "xring.out", "rx"
     else:
+        bare = f"{name}.paired.spice" if paired else f"{name}.pex.spice"
         lines += [
-            f'.include "{ROOT}/design/rings/{name}.pex.spice"',
+            f'.include "{where(f"design/rings/{bare}")}"',
             f"XRING en raw vv 0 {name}",
         ]
         raw, receiver = "raw", "raw" if mode == "original" else "0"
@@ -107,18 +141,11 @@ def measure(point, pdk, ngspice):
             ".end",
         ]
     )
-    with tempfile.TemporaryDirectory() as tempdir:
-        work = Path(tempdir)
-        (work / "d.cir").write_text("\n".join(lines) + "\n")
-        run = subprocess.run(
-            [ngspice, "-b", "d.cir"], cwd=work, capture_output=True, text=True
-        )
-        wave = work / "wave.dat"
-        if run.returncode or not wave.exists():
-            raise RuntimeError(run.stdout[-800:] + run.stderr[-1000:])
-        rows = [
-            tuple(map(float, line.split())) for line in wave.read_text().splitlines()
-        ]
+    return "\n".join(lines) + "\n"
+
+
+def reduce_waveform(rows, vro, logic, duration, mode):
+    """Reduce the eight-column waveform of `bench_deck` to the recorded measurements."""
     args = SimpleNamespace(
         voltage=vro, logic_supply=logic, duration_ns=duration, disabled=False
     )
@@ -128,14 +155,30 @@ def measure(point, pdk, ngspice):
     edges = [t for t in ring_clock.crossings(rows, 1, vro / 2, True) if t > 10.2e-9]
     samples = (
         [r[7] for r in rows if edges[1] <= r[0] <= edges[-1]]
-        if receiver != "0"
+        if mode != "unloaded"
         else [0]
     )
+    return {**measured, "rx_min": min(samples), "rx_max": max(samples)}
+
+
+def measure(point, pdk, ngspice):
+    port, process, temp, vro, logic, mode, step, duration = point
+    deck = bench_deck(point, pdk)
+    with tempfile.TemporaryDirectory() as tempdir:
+        work = Path(tempdir)
+        (work / "d.cir").write_text(deck)
+        run = subprocess.run(
+            [ngspice, "-b", "d.cir"], cwd=work, capture_output=True, text=True
+        )
+        wave = work / "wave.dat"
+        if run.returncode or not wave.exists():
+            raise RuntimeError(run.stdout[-800:] + run.stderr[-1000:])
+        rows = [
+            tuple(map(float, line.split())) for line in wave.read_text().splitlines()
+        ]
     return {
         **dict(zip(INPUTS, point)),
-        **measured,
-        "rx_min": min(samples),
-        "rx_max": max(samples),
+        **reduce_waveform(rows, vro, logic, duration, mode),
     }
 
 
@@ -172,8 +215,8 @@ def main():
         if hashlib.sha256((pdk / path).read_bytes()).hexdigest() != digest:
             raise ValueError(f"Unexpected PDK file {path}")
     ngspice = os.environ.get("NGSPICE", "ngspice")
-    if "ngspice-46 " not in subprocess.check_output([ngspice, "--version"], text=True):
-        parser.error("ngspice 46 is required")
+    if "ngspice-47 " not in subprocess.check_output([ngspice, "--version"], text=True):
+        parser.error("ngspice 47 is required")
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     selected = [
