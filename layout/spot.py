@@ -416,8 +416,6 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         job_args = _stage_precheck(args, extra, staged)
     elif stage == "diecheck":
         job_args = _stage_diecheck(args, extra, staged)
-        # The job installs klt at the version this file names.
-        extra["signoff/klt-pin.txt"] = REPO_ROOT / "signoff" / "klt-pin.txt"
     elif stage == "reroute":
         job_args = _stage_reroute(args, extra, staged)
     vendors = {f"{VENDOR}/{spec['upstream']}": upstream(spec["upstream"], pins)}
@@ -675,6 +673,35 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     whose report is missing without a recorded timeout or skip.
     """
     job = load_json(out / "diecheck.json")
+    reports = (
+        ("lvs", "lvs.json", ("status", "mismatch_count")),
+        ("open_control", "lvs-open.json", ("status",)),
+        ("drc", "drc.json", ("status", "violation_count")),
+    )
+    # Error records archive the available reports too. Verify each commit
+    # before returning for a missing summary or required report.
+    raw = {}
+    budgets = staged.get("input", {}).get("budget", {})
+    for key, filename, _ in reports:
+        verdict = job[key] if job is not None else {}
+        stage = "lvs" if key == "open_control" else key
+        budget = budgets.get(stage, 0)
+        forced_timeout = (
+            verdict.get("exit_code") == 137
+            and verdict.get("status") == "timeout"
+            and budget > 0
+            and verdict.get("budget_s") == budget
+        )
+        path = out / filename
+        if job is None:
+            report = _optional_shard_object(path)
+        else:
+            report = read_interrupted_report(path) if forced_timeout else load_json(path)
+        commit = ((report or {}).get("provenance") or {}).get("klt_git_commit")
+        if commit and commit != staged["pins"]["klt_last_verified_commit"]:
+            raise DriverError(f"{key} report used klt {commit}, which differs from the staged pin")
+        raw[key] = report, forced_timeout
+
     if job is None:
         return {
             "status": "error",
@@ -684,29 +711,15 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
         raise DriverError("the job checked a different GDS than the one staged")
     if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
         raise DriverError("the job read a different DEF than the one staged")
-    reports = (
-        ("lvs", "lvs.json", ("status", "mismatch_count")),
-        ("open_control", "lvs-open.json", ("status",)),
-        ("drc", "drc.json", ("status", "violation_count")),
-    )
-    for key, filename, fields in reports:
+    for key, _, fields in reports:
         verdict = job[key]
-        stage = "lvs" if key == "open_control" else key
-        budget = staged["input"].get("budget", {}).get(stage, 0)
-        forced_timeout = (
-            verdict.get("exit_code") == 137
-            and verdict.get("status") == "timeout"
-            and budget > 0
-            and verdict.get("budget_s") == budget
-        )
-        path = out / filename
-        report = read_interrupted_report(path) if forced_timeout else load_json(path)
+        report, forced_timeout = raw[key]
         if report is not None:
             if any(f not in verdict or report.get(f) != verdict[f] for f in fields):
                 raise DriverError("diecheck.json disagrees with the reports beside it")
         elif key != "open_control" or staged["input"].get("break"):
             if not forced_timeout and verdict["exit_code"] not in (TIMEOUT_RC, SKIPPED_RC):
-                return {"status": "error", **{k: job[k] for k, _, _ in reports}}
+                return {"status": "error", **{k: job[k] for k in raw}}
 
     passed = job.get("pass") is True and result["ok"]
     return {
