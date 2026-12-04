@@ -9,6 +9,10 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from layout.records import sha256_file  # noqa: E402
 
 
 PAD = "gf180mcu_fd_io__"
@@ -99,8 +103,8 @@ def compare_masters(
             json.dumps(sorted(expected.items())).encode()
         ).hexdigest(),
         "gds_sha256": {
-            "reference": hashlib.sha256(reference.read_bytes()).hexdigest(),
-            "configured": hashlib.sha256(configured.read_bytes()).hexdigest(),
+            "reference": sha256_file(reference),
+            "configured": sha256_file(configured),
         },
     }
 

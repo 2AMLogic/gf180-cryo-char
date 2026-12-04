@@ -1,6 +1,6 @@
 # Cryo controller and four MIM specimens in the configured shuttle frame
 
-This integration replaces the diagnostic core and its two SRAMs with the routed cryo controller, four GF180D MIM specimens (addresses 452–455), 257 pad-control tie cells and 47 well taps. It uses the nine-analog-pad frame from PR #43 and the pad-to-core power routes from PR #48. It preserves the 1,140 I/O and filler placements, seal, five identification marks and all 74 package terminals in the 3,932 × 5,122 µm outline.
+This integration replaces the diagnostic core and its two SRAMs with the routed cryo controller, four GF180D MIM specimens (addresses 452–455), 257 pad-control tie cells and 47 well taps. It uses the nine-analog-pad frame from PR #43 and the pad-to-core power routes from PR #48 with the #93 padframe and antenna repairs. It preserves the 1,140 I/O and filler placements, seal, five identification marks and all 74 package terminals in the 3,932 × 5,122 µm outline.
 
 ## Rebuild and inspect the unfilled GDS
 
@@ -12,7 +12,7 @@ flow/shuttle-stream/replay.sh /path/to/power/run.XXXXXXXX /path/to/output
 
 The builder checks the source digests, places the GDS masters, and maps the routed DEF to physical metal and cut layers. A round-trip polygon comparison rejects geometry that changes on the 1 nm stream grid. A GDS master is placed only when its outline spans exactly the LEF `SIZE` the router reserved for its DEF master, so the `mim_45N_kelvin` to `mim_45N` substitution cannot hide a resized macro, and any carrier instance that is an array or carries magnification is rejected. A fresh read of the saved file compares the 25 complete master hierarchies, including geometry and instance properties, to the respective source GDS files. It also rejects a carrier top cell that draws on anything but the copied `0/0` and `81/10` and the routing layers the DEF replaces: the configured frame's top cell carries the replaced core's rails, straps and 74 terminal pin boxes on `34/0`, `36/0`, `42/0`, `46/0` and `81/0`, which the stream drops because the routed DEF supplies that metal instead. The replay checks the final stream SHA-256 and the per-layer route measurements against `reference.json`.
 
-The evidence archive contains the saved GDS, both net-probe reports, the probe script and instructions for repeating the rail-bridge fault. Its positive run resolved 91,036 named probes, all 16 digital connections and all 18 supply bonds. A 0.6 µm-wide Metal4 bridge joined the two supply components and the same verifier rejected that stream.
+The baseline evidence archive contains the original unfilled GDS, both net-probe reports, the probe script and instructions for repeating the rail-bridge fault. Its baseline positive run resolved 91,036 named probes, all 16 digital connections and all 18 supply bonds. A 0.6 µm-wide Metal4 bridge joined the two supply components and the same verifier rejected that stream.
 
 The four MIM cells are placed. Switched Kelvin wiring, the remaining characterization structures and oscillators, pad/ESD qualification, full-die LVS and official shuttle acceptance remain open under issue #4. The stream serves as an integration candidate for those checks.
 
@@ -25,23 +25,40 @@ uvx --from klayout-tools==0.9.2 klt artifact get \
 
 The archived `probe.sh` accepts the same power-run directory, a physical GDS and the output JSON path. The archive README gives both positive and fault-control commands.
 
-## Whole-die density fill
+## Repaired five-macro candidate
 
-The pinned open_pdks revision `792ef67037d74c8c51811eab3ce23cf793491296` and the wafer.space template's locked KLayout 0.30.12 produced the filled candidate. The deck used eight threads and the template's `Metal2_ignore_active=true`. The archive contains its output, invocation, deck digests and tool versions. Read back both streams with the pinned KLayout Python package to verify all seven dummy masks and compare the rest of the die hierarchy. `--reference` fails the readback unless its report reproduces `fill-reference.json`, both stream digests and the seven polygon counts, so the fill claim is machine-gated like the unfilled one. Omit it only to measure a new fill before recording it.
+The original filled stream, SHA-256 `cf71b5a8…`, failed the official precheck with 418 DRC and 12 antenna markers. The 418 DRC findings trace to the original padframe-power special-net geometry in the unfilled stream. Replaying the GF180D antenna deck on the original filled GDS identified seven markers on `addr[0]` and five on `addr[5]`. The deck reports polygons on Metal3 and Poly2. One polygon spans both layers. The locations in `findings-93-five-macro-precheck.json` are bounding boxes in chip-top nanometres. The original marker outlines and electrical ratios are in the regenerated `baseline-93-antenna.lyrdb`.
+
+To reproduce the attribution, fetch and unpack the original `filled.artifacts.json` archive. Use the `run.*` directory from the power replay for the technology, LEFs and the baseline routed DEF in its review supplement. `map_antenna.py` checks both input digests, probes named DEF wires in the GDS and requires every marker polygon to be covered by exactly one traced net.
 
 ```sh
-uvx --from klayout-tools==0.9.2 klt artifact get \
-    flow/shuttle-stream/filled.artifacts.json --repo 2AMLogic/gf180-cryo-char -o cryo-filled-five-macro.tar.gz
-mkdir -p /tmp/cryo-fill-review
-tar -xzf cryo-filled-five-macro.tar.gz -C /tmp/cryo-fill-review
-uv run --no-project --python 3.12 --with klayout==0.30.14 python flow/shuttle-stream/check_fill.py \
-    /path/to/unfilled/chip_top.gds /tmp/cryo-fill-review/filled/chip_top.gds /tmp/cryo-fill-review/readback.json \
-    --reference flow/shuttle-stream/fill-reference.json
+cp "$power/review/records/routed.def" "$power/static/baseline.def"
+uv run --no-project --python 3.12 --with klayout==0.30.14 python flow/shuttle-stream/map_antenna.py \
+  "$baseline/filled/chip_top.gds" "$power/static/baseline.def" \
+  "$power/reference/inputs/technology/gf180mcu.lyt" flow/shuttle-stream/baseline-93-antenna.lyrdb
 ```
 
-The measured digests and polygon counts are in `fill-reference.json`. The new geometry is confined to the COMP, POLY2 and Metal1–5 dummy datatypes. The official diagnostic precheck submission used that exact filled GDS.
+The router places a Metal4 jog near the controller on each of the two affected routes. The unfilled stream readback matches all 1,449 DEF placements and the 25 source hierarchies. The original 1,140 I/O placements, 257 ties, 47 taps and five macros account for every component.
 
-That precheck failed: 418 KLayout DRC findings and 12 antenna findings, located and attributed in `findings-93-five-macro-precheck.json` (issue #93). Every DRC finding is in the unfilled stream's drawn metal, none in the fill, and all 418 trace to the padframe-power special-net geometry that `flow/padframe-power/connect.py` now writes differently. The stream, the fill and `fill-reference.json` here still describe the failing candidate until the padframe-power replay is re-run with the router and the precheck is repeated; `layout/die.json` stays on the empty template until a record passes.
+The fill used KLayout 0.30.12, open_pdks `792ef67037d74c8c51811eab3ce23cf793491296` and the baseline archive's `invoke-fill.rb` with eight threads and `Metal2_ignore_active=true`. To repeat the fill, set `pdk` to that release's `gf180mcuD` directory and `unfilled` to the rebuilt stream. Retrieve the saved GDS and DEF from `repaired.artifacts.json` to compare the refill byte for byte and run the antenna check on the saved candidate.
+
+```sh
+klayout -b -r "$baseline/invoke-fill.rb" -rd deck="$pdk/libs.tech/klayout/tech/scripts/fill_all.rb" \
+  -rd input="$unfilled" -rd output="$PWD/refilled.gds"
+
+klt artifact get flow/shuttle-stream/repaired.artifacts.json#five-macro-repaired.gds -o repaired.gds
+klt artifact get flow/shuttle-stream/repaired.artifacts.json#five-macro-repaired.def -o repaired.def
+uv run --no-project --python 3.12 --with klayout==0.30.14 python flow/shuttle-stream/check_fill.py \
+  "$unfilled" refilled.gds readback.json --reference flow/shuttle-stream/fill-reference.json
+cmp refilled.gds repaired.gds
+klayout -b -r "$pdk/libs.tech/klayout/tech/drc/gf180mcu.drc" -rd input=repaired.gds \
+  -rd report=antenna.klayout.lyrdb -rd topcell=chip_top -rd variant=gf180mcuD \
+  -rd decks=antenna -rd workers=2 -rd threads=1
+```
+
+The filled candidate is 169,841,162 bytes, SHA-256 `b7d9956a6028427a4d05a774179bfd4df812e250bf9fabf51ecbcfc21eeae125`. Its seven dummy layers passed the fill readback and its standalone pinned antenna deck reported zero violations. The selected metal and via checks also returned zero markers across 18 rules, including all five that failed in the original record. All 91,036 named connectivity probes resolved on the filled GDS. The artifact `five-macro-repaired-reports.tar.gz` contains the input identities, both antenna reports, the selected DRC report, OpenROAD log, placement and fill readbacks, and connectivity results.
+
+The repaired GDS (`b7d9956a…`, 169,841,162 bytes) passed the official wafer.space precheck on December 4. All five violation counts were zero. The December 3 run passed on the earlier `aed69119…` GDS (170,913,636 bytes). Promotion still requires a passing die-level DRC/LVS record under #91 for the repaired GDS. `layout/die.json` currently selects the empty template. [December 4 precheck record](../../layout/precheck/records/20261204-101055-8eace96-five-macro-integration/record.md) · [December 3 precheck record](../../layout/precheck/records/20261204-054224-9da807a-five-macro-integration/record.md)
 
 ## Compact selection block with physical capacitors
 
@@ -98,11 +115,13 @@ This block is ready for carrier routing. Full-die pad hookups, the detailed deco
 
 ## Full-slot compact carrier
 
-The placement preview puts the 29 physical selection banks, four capacitor specimens and the 249.47 µm readout controller inside the original 1,140-instance I/O frame. Fixed analog and power metal comes from the new carrier DEF. OpenROAD imports nine pad buses and eight capacitor nets with 217 terminals, 90 decoder nets with 822 bank inputs, and the 273 pad and static-control nets. [Placement image](figures/compact-carrier-placement.png) · [Saved GDS measurements](selection-carrier/placement.json) · [Routing input](selection-carrier/carrier-input.def.gz)
+The placement preview puts the 29 physical selection banks, four capacitor specimens and the 249.47 µm readout controller inside the original 1,140-instance I/O frame. OpenROAD imports nine pad buses and eight capacitor nets with 217 terminals, 90 decoder nets with 822 bank inputs, and the 273 pad and static-control nets. [Placement image](figures/compact-carrier-placement.png) · [Saved GDS measurements](selection-carrier/placement.json) · [Routing input](selection-carrier/carrier-input.def.gz)
 
 The original north and west pad-control rows overlapped the compact blocks. Ten tie groups moved together with their taps, followpin rails and via stacks. All 65 moved cells remain on the placement grid. The streamer compares all 34 macro hierarchies with their physical sources and rejects a static tie or tap overlapping a macro.
 
-The full-die metal connectivity check traced the nine analog pads to all 184 bank bus contacts, and the eight VDD and ten VSS bonds to all 87 bank supply contacts. It found eight separate capacitor plates at the 16 force and sense accesses. All 363 digital signal nets remain open in this placement preview. KLayout repeated this check on the GDS with the corrected supply vias from #254. Spot group `cryo90-moved-ties-carrier-probe-20261204c` checked the preceding layout. The earlier official five-macro precheck applies to the GDS in #251. [Full-die connectivity report](selection-carrier/physical-interfaces.json)
+The archived placement and connectivity reports describe the preview before the package strap repair (DEF `7f08419c…`, GDS `1c2e32b4…`). Its full-die metal connectivity check traced the nine analog pads to all 184 bank bus contacts, and the eight VDD and ten VSS bonds to all 87 bank supply contacts. It found eight separate capacitor plates at the 16 force and sense accesses. All 363 digital signal nets remain open in this placement preview. KLayout repeated this check on the GDS with the corrected supply vias from #254. Spot group `cryo90-moved-ties-carrier-probe-20261204c` checked the preceding layout. The earlier official five-macro precheck applies to the GDS in #251. [Full-die connectivity report](selection-carrier/physical-interfaces.json)
+
+The current routing input extends all 108 Metal2 straps 0.45 µm past their ring landing centers. Finger 2 on pads 2 and 3 keeps its pad contact and moves the via stack 5 nm along the Metal5 ring. Two-cut Via3 and Via4 arrays fit the compact Metal4 stripe gap at both sites. On the decompressed DEF, V2.3b fell from 216 to zero, M4.2a from two to zero, and V4.2b from eight to zero. All 24 checks in the padframe-power deck replay returned zero. [DEF hashes and rule counts](selection-carrier/pad-strap-drc.json)
 
 Reading the saved GDS gives **4.84% open area** in the 2,886.8 × 1,240.2 µm bounding rectangle of the 29 banks and four capacitors. Including the separately placed controller gives a 2,886.8 × 2,760.0 µm rectangle with **56.46% open area**. Both measurements use the union of the physical macro footprints.
 
@@ -121,7 +140,18 @@ cmp /tmp/carrier-input.json flow/shuttle-stream/selection-carrier/preparation.js
 python flow/shuttle-stream/stream_carrier.py /tmp/input.gds /tmp/powered.gds /tmp/carrier-input.def \
     /tmp/carrier-lefs "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt" \
     /tmp/carrier-placement.gds /tmp/placement.json --placement-preview
-cmp /tmp/placement.json flow/shuttle-stream/selection-carrier/placement.json
+python flow/shuttle-stream/probe_carrier.py /tmp/carrier-placement.gds /tmp/carrier-input.def \
+    /tmp/carrier-lefs /tmp/physical-interfaces.json --placement-preview
+```
+
+To repeat the strap checks directly on the committed routing input, use the staged LEFs above.
+
+```sh
+gzip -dc flow/shuttle-stream/selection-carrier/carrier-input.def.gz > /tmp/carrier-input.def
+python flow/padframe-power/check_deck.py /tmp/carrier-input.def /tmp/strap-counts.json \
+    --lef-dir /tmp/carrier-lefs --technology "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+jq -e -s '.[0].counts == .[1].after.counts' /tmp/strap-counts.json \
+    flow/shuttle-stream/selection-carrier/pad-strap-drc.json
 ```
 
 The full detailed router runs on the Spot pool. Set `CARRIER_INPUT`, `CARRIER_LEFS` and `CARRIER_OUTPUT` before invoking `openroad -no_init -exit flow/shuttle-stream/selection-carrier/route.tcl`. Stream its routed DEF with the same command and omit `--placement-preview`. Run `probe_carrier.py chip_top.gds routed.def /tmp/carrier-lefs probe.json` to trace the package bonds, all bank contacts, capacitor isolation and digital endpoints on the resulting GDS. It applies the GF180D deck's FUSEtop exclusion to ordinary via connectivity over the MIM dielectric. It also cuts the metal under the Kelvin-resistor markers (110/11–15) so a resistor body is a device and not a wire, and a second, substrate-aware extraction joins every contact on P+ active outside NWELL and DNWELL through the common p-substrate. In a routed run the probe rejects an oscillator return that reaches a package rail or analog bus that way. A placement preview records the rails reached in `ring_return_substrate_paths`; the committed interface report predates this check and has not been regenerated. The die-level LVS, native DRC and official wafer.space precheck still apply to the final artifact.

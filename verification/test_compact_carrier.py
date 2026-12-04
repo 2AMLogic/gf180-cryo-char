@@ -47,7 +47,11 @@ class CompactCarrier(unittest.TestCase):
             record["carrier_input_def_sha256"],
         )
         placement = json.loads((DATA / "placement.json").read_text())
-        self.assertEqual(placement["def_sha256"], record["carrier_input_def_sha256"])
+        drc = json.loads((DATA / "pad-strap-drc.json").read_text())
+        self.assertEqual(placement["def_sha256"], drc["before"]["def_sha256"])
+        self.assertEqual(record["carrier_input_def_sha256"], drc["after"]["def_sha256"])
+        self.assertEqual(set(drc["after"]["counts"]), set(drc["before"]["counts"]))
+        self.assertEqual(set(drc["after"]["counts"].values()), {0})
         d = netlist.read_def(staged)
         self.assertEqual(len(d["components"]), 1478)
         for name in ["F1", "S1", "F2", "S2", "F3", "S3", "F4", "S4", "GUARD"]:
@@ -84,6 +88,38 @@ class CompactCarrier(unittest.TestCase):
             self.assertEqual(d["positions"][f"tap_pad{pad}"][1], 2 * 4668720)
         for pad in (454, 520, 521):
             self.assertEqual(d["positions"][f"tap_pad{pad}"][0], 2 * 464240)
+
+    def test_all_pad_straps_enclose_the_ring_vias(self):
+        with gzip.open(DATA / "carrier-input.def.gz", "rt") as f:
+            power = section(f.read(), "SPECIALNETS")
+        sites = json.loads((FLOW / "findings-93-five-macro-precheck.json").read_text())
+        locations = sites["findings"]["V2.3b"]["locations"]
+        self.assertEqual(len(locations), 108)
+        # Each serialized strap runs from the pad contact to the via's far edge.
+        # The two constrained Via3/Via4 stacks move 5 nm along the Metal5 ring.
+        for site in locations:
+            with self.subTest(pad=site["pad"], finger=site["finger"]):
+                x, y = (2 * v for v in site["via_centre_nm"])
+                vertical = site["ring_layer"] == "Metal5"
+                narrow = site["pad"] in ("pad2", "pad3") and site["finger"] == 2
+                at = x + 10 if narrow else x
+                rail = power[site["net"]]
+                via2 = f"NEW Metal2 0 + SHAPE STRIPE ( {at} {y} ) Via2_2X2_0_60_10_60_H_H"
+                self.assertEqual(rail.count(via2), 1)
+                strap = rail[:rail.index(via2)].rstrip().splitlines()[-1].strip()
+                m = re.fullmatch(r"NEW Metal2 8000 \+ SHAPE STRIPE \( (\d+) (\d+) \) \( (\d+) (\d+) \)", strap)
+                self.assertIsNotNone(m)
+                px, py, end_x, end_y = map(int, m.groups())
+                if vertical:
+                    self.assertEqual((px, end_x), (x, x))
+                    self.assertEqual(end_y, y + (900 if py < y else -900))
+                else:
+                    self.assertEqual((py, end_y), (y, y))
+                    self.assertEqual(end_x, x + (900 if px < x else -900))
+                for level in range(3, 5 if vertical else 4):
+                    array = "10_60_10_60" if level == 4 else "0_60_10_60"
+                    name = f"Via{level}_2CUT_V" if narrow else f"Via{level}_2X2_{array}_H_H"
+                    self.assertIn(f"NEW Metal{level} 0 + SHAPE STRIPE ( {at} {y} ) {name}", rail)
 
     def test_floorplan_cannot_be_emitted_as_routed(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -169,7 +205,7 @@ class CompactCarrierGeometry(unittest.TestCase):
             dummy_keepouts(layout.top_cell()),
         )
 
-    def test_preview_rejects_bridges_to_another_dut_or_open_decoder_net(self):
+    def core_preview(self):
         layout = stream(self.powered)
         top = layout.top_cell()
         top.name = "chip_top"
@@ -206,6 +242,11 @@ class CompactCarrierGeometry(unittest.TestCase):
             core_def += write_section(f"{name} 0 ;\nEND {name}\n", name, rows)
         routed = self.work / "core.def"
         routed.write_text(core_def)
+        return layout, routed
+
+    def test_preview_rejects_bridges_between_distinct_contacts(self):
+        layout, routed = self.core_preview()
+        top = layout.top_cell()
         gds = self.work / "preview.gds"
         layout.write(str(gds), route.options())
         clean = probe(gds, routed, self.work, preview=True)
@@ -213,26 +254,96 @@ class CompactCarrierGeometry(unittest.TestCase):
         self.assertEqual(clean["digital_nets_physically_connected"], 0)
         self.assertEqual(clean["isolated_capacitor_plates"], 8)
 
-        # Both bridges are 0.28 µm-wide Metal2 wires between real bank 28 pins.
-        for x1, x2, y, error in (
+        # Add one 0.28 µm-wide Metal2 bridge to the clean layout per readback.
+        for points, error in (
             (
-                536000,
-                551000,
-                4659600,
-                r"F1_452 reaches unexpected bank contact sw_bank_28\.F1_451",
+                [(536000, 4659600), (551000, 4659600)],
+                r"sw_bank_28\.F1_451.*sw_bank_28\.F1_452",
             ),
             (
-                721500,
-                727500,
-                4601400,
+                [(721500, 4601400), (727500, 4601400)],
                 r"bank_enable\[28\] and bank_enable_b\[28\] share a component",
+            ),
+            (
+                [(3082000, 4554600), (3082800, 4554600)],
+                r"sw_bank_31\.F1_510.*sw_bank_31\.S1_510",
+            ),
+            (
+                [
+                    (2744500, 4559400),
+                    (2744500, 4557000),
+                    (2748000, 4557000),
+                    (2748000, 4554600),
+                ],
+                r"sw_bank_05\.men_b00.*sw_bank_24\.F1_384",
+            ),
+            (
+                [(536000, 4659600), (536800, 4659600)],
+                r"sw_bank_28\.F1_451.*sw_bank_28\.F2_451",
             ),
         ):
             with self.subTest(bridge=error):
                 shape = top.shapes(layout.layer(36, 0)).insert(
-                    db.Box(x1, y - 140, x2, y + 140)
+                    db.Path([db.Point(x, y) for x, y in points], 280)
                 )
                 layout.write(str(gds), route.options())
                 shape.delete()
                 with self.assertRaisesRegex(ValueError, error):
                     probe(gds, routed, self.work, preview=True)
+
+    def test_preview_rejects_dut_bridge_to_an_isolated_standard_cell_input(self):
+        layout, routed = self.core_preview()
+        top = layout.top_cell()
+        # Place an extra decoder load north of F1_451, with a Via1 at its input.
+        # A bridge here reaches a digital endpoint without reaching any bank input.
+        load = layout.cell("gf180mcu_fd_sc_mcu7t5v0__inv_1")
+        x, y = 535160, 4663000
+        top.insert(db.CellInstArray(load.cell_index(), db.Trans(x, y)))
+        port = db.Point(x + 840, y + 1960)
+        top.shapes(layout.layer(35, 0)).insert(db.Box(port, port).enlarged(130))
+        top.shapes(layout.layer(36, 0)).insert(db.Box(port, port).enlarged(280))
+        core_def = routed.read_text()
+        rows = section(core_def, "COMPONENTS")
+        rows["load"] = f"load {load.name} + FIXED ( {2 * x} {2 * y} ) N"
+        core_def = write_section(core_def, "COMPONENTS", rows)
+        nets = section(core_def, "NETS")
+        net = "bank_enable[0]"
+        nets[net] = nets[net].replace(" + USE ", " ( load I ) + USE ")
+        routed.write_text(write_section(core_def, "NETS", nets))
+
+        gds = self.work / "standard-cell.gds"
+        layout.write(str(gds), route.options())
+        self.assertEqual(
+            probe(gds, routed, self.work, preview=True)["digital_nets"], 90
+        )
+        top.shapes(layout.layer(36, 0)).insert(
+            db.Path([db.Point(536000, 4659600), port], 280)
+        )
+        layout.write(str(gds), route.options())
+        with self.assertRaisesRegex(
+            ValueError, r"bank_enable\[0\] reaches DUT contact sw_bank_28\.F1_451"
+        ):
+            probe(gds, routed, self.work, preview=True)
+
+    def test_preview_requires_the_short_standard_strap(self):
+        layout, routed = self.core_preview()
+        bank = layout.cell("sw_bank_31")
+        sense = next(
+            sh.text
+            for sh in bank.shapes(layout.layer(36, 10)).each()
+            if sh.is_text() and sh.text.string == "S1_511"
+        )
+        # Open the via from the Metal2 sense contact to the strapped node.
+        (via,) = (
+            sh
+            for sh in bank.shapes(layout.layer(38, 0)).each()
+            if sh.bbox().contains(db.Point(sense.x, sense.y))
+        )
+        via.delete()
+        gds = self.work / "open-strap.gds"
+        layout.write(str(gds), route.options())
+        with self.assertRaisesRegex(
+            ValueError,
+            r"expects sw_bank_31\.F1_511, sw_bank_31\.S1_511 .*found sw_bank_31\.F1_511$",
+        ):
+            probe(gds, routed, self.work, preview=True)

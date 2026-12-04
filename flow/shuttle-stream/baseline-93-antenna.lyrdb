@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="utf-8"?>
+<report-database>
+ <description>Report for antenna_metal1</description>
+ <original-file/>
+ <generator>drc: script='../pdk/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc'</generator>
+ <top-cell>chip_top</top-cell>
+ <tags>
+  <tag>
+   <name>RATIO</name>
+   <description/>
+  </tag>
+  <tag>
+   <name>DIODES_AREA</name>
+   <description/>
+  </tag>
+  <tag>
+   <name>ANT_PERIMETER</name>
+   <description/>
+  </tag>
+  <tag>
+   <name>GATE_AREA</name>
+   <description/>
+  </tag>
+  <tag>
+   <name>RATIO</name>
+   <description/>
+  </tag>
+  <tag>
+   <name>DIODES_AREA</name>
+   <description/>
+  </tag>
+  <tag>
+   <name>ANT_PERIMETER</name>
+   <description/>
+  </tag>
+  <tag>
+   <name>GATE_AREA</name>
+   <description/>
+  </tag>
+ </tags>
+ <categories>
+  <category>
+   <name>ANT.16_i_ANT.2</name>
+   <description>ANT.16_i_ANT.2: Maximum ratio of Metal1 perimeter area to related thin gate oxide area: 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_ii_ANT.2</name>
+   <description>ANT.16_ii_ANT.2: Maximum ratio of Metal1 perimeter area to related thick gate oxide area: 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.8</name>
+   <description>ANT.8: Maximum ratio of contact area to related gate oxide area: 10</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_i_ANT.3</name>
+   <description>ANT.16_i_ANT.3: Maximum ratio of Metal2 perimeter area to related gate oxide area: 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_ii_ANT.3</name>
+   <description>ANT.16_ii_ANT.3: Maximum ratio of Metal2 perimeter area to related gate oxide area: 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_i_ANT.4</name>
+   <description>ANT.16_i_ANT.4: Maximum ratio of Metal3 perimeter area to related thin gate oxide area: 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_ii_ANT.4</name>
+   <description>ANT.16_ii_ANT.4: Maximum ratio of Metal3 perimeter area to related thick gate oxide area: 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_i_ANT.5</name>
+   <description>ANT.16_i_ANT.5: Maximum ratio of Metal4 perimeter area to related gate oxide area: 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_ii_ANT.5</name>
+   <description>ANT.16_ii_ANT.5: Maximum ratio of Metal4 perimeter area to related gate oxide area: 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_iii_ANT.14_M4_MIMB</name>
+   <description>ANT.16_iii_ANT.14_M4_MIMB: Maximum ratio of Metal4 perimeter area to related MIM area is 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.1</name>
+   <description>ANT.1: Maximum ratio of Poly2 perimeter area to related gate oxide area: 200</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_i_ANT.9</name>
+   <description>ANT.16_i_ANT.9: Maximum ratio of Via1 area to related thin gate oxide area: 20</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_ii_ANT.9</name>
+   <description>ANT.16_ii_ANT.9: Maximum ratio of Via1 area to related thick gate oxide area: 20</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_i_ANT.10</name>
+   <description>ANT.16_i_ANT.10: Maximum ratio of Via2 area to related thin gate oxide area: 20</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_ii_ANT.10</name>
+   <description>ANT.16_ii_ANT.10: Maximum ratio of Via2 area to related thick gate oxide area: 20</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_i_ANT.6</name>
+   <description>ANT.16_i_ANT.6: Maximum ratio of Metal5 perimeter area to related thin gate oxide area: 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_ii_ANT.6</name>
+   <description>ANT.16_ii_ANT.6: Maximum ratio of Metal5 perimeter area to related thick gate oxide area 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_iii_ANT.14_M5_MIMB</name>
+   <description>ANT.16_iii_ANT.14_M5_MIMB: Maximum ratio of Metal5 perimeter area to related MIM area is 400</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_i_ANT.11</name>
+   <description>ANT.16_i_ANT.11: Maximum ratio of Via3 area to related thin gate oxide area: 20</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_ii_ANT.11</name>
+   <description>ANT.16_ii_ANT.11: Maximum ratio of Via3 area to related thick gate oxide area: 20</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_iii_ANT.15_V3_MIMB</name>
+   <description>ANT.16_iii_ANT.15_V3_MIMB: Maximum ratio of Via3 area to related MIM area is 20</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_i_ANT.12</name>
+   <description>ANT.16_i_ANT.12: Maximum ratio of Via4 area to related thin gate oxide area: 20</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_ii_ANT.12</name>
+   <description>ANT.16_ii_ANT.12: Maximum ratio of Via4 area to related thick gate oxide area: 20</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ANT.16_iii_ANT.15_V4_MIMB</name>
+   <description>ANT.16_iii_ANT.15_V4_MIMB: Maximum ratio of Via4 area to related MIM area is 20</description>
+   <categories>
+   </categories>
+  </category>
+ </categories>
+ <cells>
+  <cell>
+   <name>chip_top</name>
+   <variant/>
+   <layout-name/>
+   <references>
+   </references>
+  </cell>
+ </cells>
+ <items>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (1723.685,2053.225;1723.685,2053.86;1646.29,2053.86;1646.29,2054.14;1723.95,2054.14;1723.95,2054.04;1724.285,2054.04;1724.285,2053.225)</value>
+    <value>[#RATIO] float: 565.694904826</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1471.0896</value>
+    <value>[#GATE_AREA] float: 2.6005</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (1723.785,2055.24;1723.785,2056.455;1724.285,2056.455;1724.285,2055.24)</value>
+    <value>[#RATIO] float: 565.694904826</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1471.0896</value>
+    <value>[#GATE_AREA] float: 2.6005</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (1646.6,2057.58;1646.6,2058.36;1647.1,2058.36;1647.1,2057.58)</value>
+    <value>[#RATIO] float: 565.694904826</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1471.0896</value>
+    <value>[#GATE_AREA] float: 2.6005</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (1721.58,2057.14;1721.58,2058.36;1722.08,2058.36;1722.08,2057.14)</value>
+    <value>[#RATIO] float: 565.694904826</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1471.0896</value>
+    <value>[#GATE_AREA] float: 2.6005</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (1646.72,2059.58;1646.72,2059.94;1647.32,2059.94;1647.32,2059.58)</value>
+    <value>[#RATIO] float: 565.694904826</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1471.0896</value>
+    <value>[#GATE_AREA] float: 2.6005</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (1721.58,2059.56;1721.58,2060.04;1722.18,2060.04;1722.18,2059.56)</value>
+    <value>[#RATIO] float: 565.694904826</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1471.0896</value>
+    <value>[#GATE_AREA] float: 2.6005</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (375.01,2143.54;375.01,2143.82;1658.91,2143.82;1658.91,2143.54)</value>
+    <value>[#RATIO] float: 565.694904826</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1471.0896</value>
+    <value>[#GATE_AREA] float: 2.6005</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (1725.06,2076.85;1725.06,2077.56;1725.66,2077.56;1725.66,2076.85)</value>
+    <value>[#RATIO] float: 1428.191582</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1476.036</value>
+    <value>[#GATE_AREA] float: 1.0335</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (1724.88,2078.76;1724.88,2079.975;1725.38,2079.975;1725.38,2078.76)</value>
+    <value>[#RATIO] float: 1428.191582</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1476.036</value>
+    <value>[#GATE_AREA] float: 1.0335</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (1718.53,2080.74;1718.53,2081.02;1729.55,2081.02;1729.55,2080.74)</value>
+    <value>[#RATIO] float: 1428.191582</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1476.036</value>
+    <value>[#GATE_AREA] float: 1.0335</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (1725.81,2139.54;1725.81,2139.82;1730.11,2139.82;1730.11,2139.54)</value>
+    <value>[#RATIO] float: 1428.191582</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1476.036</value>
+    <value>[#GATE_AREA] float: 1.0335</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'ANT.16_ii_ANT.4'</category>
+   <cell>chip_top</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (375.57,2148.02;375.57,2148.3;1726.11,2148.3;1726.11,2148.02)</value>
+    <value>[#RATIO] float: 1428.191582</value>
+    <value>[#DIODES_AREA] float: 0</value>
+    <value>[#ANT_PERIMETER] float: 1476.036</value>
+    <value>[#GATE_AREA] float: 1.0335</value>
+   </values>
+  </item>
+ </items>
+</report-database>
