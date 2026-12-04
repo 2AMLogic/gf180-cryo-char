@@ -24,6 +24,8 @@ from layout.selection import landing  # noqa: E402
 BANK = generate.BANK
 DENSITY_MIN_PCT = 30.0
 RUNSET = Path("libs.tech") / "klayout" / "tech" / "lvs" / "gf180mcu.lvs"
+DECKS = ("deck", "deck_file")
+DECK_ROOT = "$PDK_ROOT"
 DECK_VARS = {
     "metal_level": "5LM",
     "metal_top": "11K",
@@ -397,14 +399,44 @@ def spelled(path, scratch):
     return str(path.relative_to(HERE.parents[1]))
 
 
-def normalise(path, scratch):
-    """Stabilise runset input paths and omit the native DRC console log.
+def deck_spelled(value, pdk):
+    """A `deck` or `deck_file` leaf as the record spells it. klt names the curated deck
+    without a path and writes the PDK's own as the file it ran, under the PDK verify.py
+    was given: that file becomes `$PDK_ROOT/<variant>/<path under it>`, klt's token for
+    a file under the install root it is passed as `--pdk-root`. Any other path is
+    refused: it would name a deck this record cannot pin, by its host location."""
+    if not value.startswith("/"):
+        return value
+    root, file = pdk.resolve(), Path(value).resolve()
+    if not file.is_relative_to(root):
+        raise ValueError(f"{value}: a deck outside the PDK at {root}")
+    return f"{DECK_ROOT}/{root.name}/{file.relative_to(root)}"
+
+
+def respell(node, pdk):
+    """`node` with every `deck` / `deck_file` string leaf under it spelled stable, at any
+    depth: a DRC report names its deck at the top level and again under `native_deck`,
+    an LVS report at the top level and under `provenance.runset`."""
+    if isinstance(node, dict):
+        return {
+            key: deck_spelled(value, pdk)
+            if key in DECKS and isinstance(value, str)
+            else respell(value, pdk)
+            for key, value in node.items()
+        }
+    if isinstance(node, list):
+        return [respell(item, pdk) for item in node]
+    return node
+
+
+def normalise(path, scratch, pdk):
+    """Stabilise runset input and deck paths and omit the native DRC console log.
 
     Check KLT's serialisation before editing a report to preserve every other byte.
     """
     raw = path.read_bytes()
     report = json.loads(raw)
-    recorded = report.copy()
+    recorded = respell(report, pdk)
     for key in ("layout", "reference"):
         if isinstance(report.get(key), str):
             recorded[key] = spelled(report[key], scratch)
@@ -420,13 +452,13 @@ def normalise(path, scratch):
     return (json.dumps(recorded, indent=2) + "\n").encode()
 
 
-def publish(results, scratch, record):
+def publish(results, scratch, record, pdk):
     """Record the normalised KLT reports and verification summary, or compare the
     summary on replay."""
     report = HERE / "verification.json"
     if record:
         for path in sorted(scratch.glob("drc-*.json")) + sorted(scratch.glob("lvs-*.json")):
-            (HERE / path.name).write_bytes(normalise(path, scratch))
+            (HERE / path.name).write_bytes(normalise(path, scratch, pdk))
         report.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
     elif json.loads(report.read_text()) != results:
         raise ValueError("The physical evidence differs from the recorded results")
@@ -451,7 +483,12 @@ def main():
                 fresh != (builds[1] / produced.name).read_bytes()
                 or fresh != (HERE / produced.name).read_bytes()
             ):
-                raise ValueError(f"{produced.name} differs from a fresh regeneration")
+                raise ValueError(
+                    f"{produced.name} differs from a fresh regeneration or from the committed "
+                    "bytes. The committed streams are reproduced byte for byte on Linux only "
+                    "(see README, Replay). Earlier streams matched on Linux arm64 and amd64. "
+                    "On macOS arm64 their geometry matched but their GDS bytes differed."
+                )
         control = scratch / "control"
         control.mkdir()
         generate.generate(control, trim=False)
@@ -483,7 +520,7 @@ def main():
             "mixed_metal_lvs_metal_top": "11K",
             "lvs_deck_vars": DECK_VARS,
         }
-        publish(results, scratch, args.record)
+        publish(results, scratch, args.record, pdk)
     print(
         "Reproduced the streams byte for byte, clean DRC on both decks, the bank LVS match, "
         "the fault controls and every pin's landing window clear."
