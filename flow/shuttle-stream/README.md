@@ -132,6 +132,8 @@ The next placement contains 45 core macros. It brings the five transistor-array 
 
 A separate geometry-only placement fits the same 45 unrotated footprints into **1,591.98 × 2,556.12 µm, with 2.91% open area**. A MaxRects search supplied the initial arrangement. CP-SAT then moved subsets of the rectangles and compacted the rest. KLayout independently checked dimensions against the full-die GDS and all 990 pairs for at least 4 µm clearance. The packing allows the controller, capacitors and banks to move, and reserves no tracks for signal escape, analog buses or the power grid. The physical candidate retains the 50.41% open placement. [Both arrangements at the same scale](figures/packing-comparison.png) · [45 coordinates](device-carrier/packed-footprints.csv)
 
+A second arrangement retains the 4 µm clearance and the same 2.91% open area while reducing the summed half-perimeter wirelength of 1,363 core-to-core signal nets. Using 3,472 actual GDS pin positions, the integrated floorplan measures 2.380 m, the first area-only packing 1.655 m, and the placement after swapping blocks 1.559 m. This last arrangement reduces the estimate by 34.5% from the integrated floorplan. The estimate omits nets to the package, the power network, fixed analog routes, congestion and routing detours. Run `packing_wirelength.py /tmp/receiver.gds /tmp/receiver.def /tmp/carrier-lefs` with the two packing CSVs as its final arguments. [Alternative placements](device-carrier/packed-low-wirelength.csv) · [Pin-to-pin estimates](device-carrier/packing-wirelength.json)
+
 ```sh
 python flow/shuttle-stream/check_packing.py /tmp/receiver.gds flow/shuttle-stream/device-carrier/packed-footprints.csv
 ```
