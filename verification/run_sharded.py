@@ -1,29 +1,35 @@
 """Run every `test_*.py` module in its own `unittest discover` process, `--jobs` at a time.
 
 `unittest` has no `-j`, so the serial `discover -s verification -p 'test_*.py'` pays
-for 33 modules one after another. This runner gives each module a process running
+for all modules one after another. This runner gives each module a process running
 the identical discover invocation (same start directory, same import semantics),
 keeps `--jobs` of them alive at once, and exits non-zero if any module fails,
 errors on import, or reports no test count. The module list is the directory's
 `test_*.py` files, and the run is checked against it: a module that did not run,
-or ran twice, fails the run. `--jobs` defaults to `os.cpu_count()`; pass a smaller
+or ran twice, fails the run. `--jobs` defaults to the available CPUs; pass a smaller
 number on a shared host (`--jobs 2`). Each shard also prints unittest's own
 `--durations` table, merged here into one slowest-tests list.
 """
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 PATTERN = "test_*.py"
-RAN = re.compile(r"^Ran (\d+) tests? in ", re.M)
-DURATION = re.compile(r"^(\d+\.\d+)s\s+(\S+ \(\S+\))\s*$", re.M)
+RAN = re.compile(r"^Ran (\d+) tests? in ", re.MULTILINE)
+DURATION = re.compile(r"^(\d+\.\d+)s\s+(\S+ \(\S+\))\s*$", re.MULTILINE)
 LIVE = []
+
+
+def available_cpus():
+    if hasattr(os, "sched_getaffinity"):
+        return len(os.sched_getaffinity(0))
+    return os.cpu_count() or 1
 
 
 def modules(directory):
@@ -32,7 +38,16 @@ def modules(directory):
 
 
 def shard_argv(directory, module, durations=None):
-    argv = [sys.executable, "-m", "unittest", "discover", "-s", str(directory), "-p", module]
+    argv = [
+        sys.executable,
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        str(directory),
+        "-p",
+        module,
+    ]
     return argv if not durations else [*argv, f"--durations={durations}"]
 
 
@@ -51,53 +66,91 @@ def run_shard(directory, module, durations):
     started = time.monotonic()
     try:
         child = subprocess.Popen(
-            shard_argv(directory, module, durations), stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, text=True,
+            shard_argv(directory, module, durations),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
         )
     except OSError as error:
-        return {"module": module, "exit": None, "count": None, "seconds": 0.0,
-                "output": f"{error}\n", "slowest": []}
+        return {
+            "module": module,
+            "exit": None,
+            "count": None,
+            "seconds": 0.0,
+            "output": f"{error}\n",
+            "slowest": [],
+        }
     LIVE.append(child)
     try:
         output = child.communicate()[0]
     finally:
         LIVE.remove(child)
     return {
-        "module": module, "exit": child.returncode, "count": ran_count(output),
-        "seconds": time.monotonic() - started, "output": output, "slowest": slowest(output),
+        "module": module,
+        "exit": child.returncode,
+        "count": ran_count(output),
+        "seconds": time.monotonic() - started,
+        "output": output,
+        "slowest": slowest(output),
     }
 
 
 def stop():
     """Terminate every shard still running (Ctrl-C must not leave orphans)."""
-    for child in list(LIVE):
+    for child in LIVE.copy():
         child.terminate()
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--start-dir", default=str(Path(__file__).resolve().parent),
-                        help="directory holding the test_*.py modules (default: this file's)")
-    parser.add_argument("--jobs", type=int, default=None,
-                        help="concurrent module processes (default: os.cpu_count())")
-    parser.add_argument("--durations", type=int, default=20,
-                        help="print the N slowest tests across all shards (0 hides the table)")
+    parser.add_argument(
+        "--start-dir",
+        default=str(Path(__file__).resolve().parent),
+        help="directory holding the test_*.py modules (default: this file's)",
+    )
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        default=None,
+        help="maximum concurrent module processes (default: available CPUs)",
+    )
+    parser.add_argument(
+        "--durations",
+        type=int,
+        default=20,
+        help="print the N slowest tests across all shards (0 hides the table)",
+    )
     args = parser.parse_args(argv)
+    if args.jobs is not None and args.jobs < 1:
+        parser.error("--jobs must be positive")
+    if args.durations < 0:
+        parser.error("--durations cannot be negative")
     directory = Path(args.start_dir)
     plan = modules(directory)
     if not plan:
         print(f"no {PATTERN} modules in {directory}", file=sys.stderr)
         return 1
-    jobs = max(1, min(args.jobs or os.cpu_count() or 1, len(plan)))
+    jobs = min(args.jobs or available_cpus(), len(plan))
     print(f"{directory}: {len(plan)} modules, {jobs} jobs", flush=True)
     started = time.monotonic()
     results = []
     pool = ThreadPoolExecutor(max_workers=jobs)
     try:
         for result in pool.map(lambda m: run_shard(directory, m, args.durations), plan):
-            status = "ok" if result["exit"] == 0 and result["count"] is not None else "FAIL"
-            count = f"{result['count']} tests" if result["count"] is not None else "no test count"
-            print(f"  {status:<4} {result['module']:<32} {count:>12}  {result['seconds']:7.2f}s", flush=True)
+            status = (
+                "ok" if result["exit"] == 0 and result["count"] is not None else "FAIL"
+            )
+            count = (
+                f"{result['count']} tests"
+                if result["count"] is not None
+                else "no test count"
+            )
+            notes = re.search(r"^OK (\(.+\))$", result["output"], re.MULTILINE)
+            print(
+                f"  {status:<4} {result['module']:<32} {count:>12}  {result['seconds']:7.2f}s"
+                + (f" {notes[1]}" if notes else ""),
+                flush=True,
+            )
             results.append(result)
     except BaseException:
         stop()
@@ -111,20 +164,29 @@ def main(argv=None):
     failed = [r for r in results if r["exit"] != 0 or r["count"] is None]
     tests = sum(r["count"] or 0 for r in results)
     slowest_module = max(results, key=lambda r: r["seconds"])
-    print(f"Ran {tests} tests across {len(results)} modules in {wall:.3f}s "
-          f"({jobs} jobs; slowest module {slowest_module['module']} {slowest_module['seconds']:.1f}s)")
+    print(
+        f"Ran {tests} tests across {len(results)} modules in {wall:.3f}s "
+        f"({jobs} jobs; slowest module {slowest_module['module']} {slowest_module['seconds']:.1f}s)"
+    )
     if not complete:
         print(f"shard plan violated: ran {ran}, planned {plan}", file=sys.stderr)
     if args.durations:
-        rows = sorted((row for r in results for row in r["slowest"]), reverse=True)[:args.durations]
+        rows = sorted((row for r in results for row in r["slowest"]), reverse=True)[
+            : args.durations
+        ]
         if rows:
             print("Slowest test durations\n" + "-" * 70)
             for seconds, name in rows:
                 print(f"{seconds:.3f}s    {name}")
     for result in failed:
-        print(f"\n{'=' * 70}\n{result['module']} (exit {result['exit']})\n{'=' * 70}\n{result['output']}")
+        print(
+            f"\n{'=' * 70}\n{result['module']} (exit {result['exit']})\n{'=' * 70}\n{result['output']}"
+        )
     if not complete or failed:
-        print(f"FAILED ({len(failed)} of {len(plan)} modules)" + ("" if complete else "; plan violated"))
+        print(
+            f"FAILED ({len(failed)} of {len(plan)} modules)"
+            + ("" if complete else "; plan violated")
+        )
         return 1
     return 0
 

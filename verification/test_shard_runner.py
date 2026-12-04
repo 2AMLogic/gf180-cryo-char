@@ -6,12 +6,12 @@ doubled mark rather than a green run.
 """
 
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import run_sharded
 
@@ -29,7 +29,7 @@ MARK = Path(os.environ["MARK_DIR"]) / {name!r}
 
 class Mark(unittest.TestCase):
     def test_mark(self):
-        MARK.with_suffix(".ran").write_text("ran")
+        MARK.with_suffix(".ran").touch(exist_ok=False)
         MARK.with_suffix(".pid").write_text(str(os.getpid()))
 {body}
 """
@@ -50,22 +50,46 @@ def fake_module(directory, name, extra="", body=""):
 
 def run(directory, marks, *options):
     done = subprocess.run(
-        [sys.executable, str(RUNNER), "--start-dir", str(directory), "--durations", "0", *options],
-        env=dict(os.environ, MARK_DIR=str(marks)), capture_output=True, text=True, timeout=300,
+        [
+            sys.executable,
+            str(RUNNER),
+            "--start-dir",
+            str(directory),
+            "--durations",
+            "0",
+            *options,
+        ],
+        env=dict(os.environ, MARK_DIR=str(marks)),
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=300,
     )
     return done.returncode, done.stdout + done.stderr
 
 
 class PlanTests(unittest.TestCase):
+    def test_default_worker_count_respects_cpu_affinity(self):
+        with patch.object(os, "sched_getaffinity", return_value={2, 3}, create=True):
+            self.assertEqual(run_sharded.available_cpus(), 2)
+
     def test_plan_is_the_sorted_test_files_and_nothing_else(self):
         with tempfile.TemporaryDirectory() as tmp:
-            for name in ("test_b.py", "test_a.py", "test_c.py.bak", "helper.py", "Test_d.py"):
+            for name in (
+                "test_b.py",
+                "test_a.py",
+                "test_c.py.bak",
+                "helper.py",
+                "Test_d.py",
+            ):
                 (Path(tmp) / name).write_text("")
             (Path(tmp) / "test_dir.py").mkdir()
             (Path(tmp) / "test_dir.py" / "test_inner.py").write_text("")
             self.assertEqual(run_sharded.modules(tmp), ["test_a.py", "test_b.py"])
 
-    def test_plan_equals_what_the_serial_discover_command_imports_from_verification(self):
+    def test_plan_equals_what_the_serial_discover_command_imports_from_verification(
+        self,
+    ):
         code = (
             "import sys, unittest\n"
             f"sys.path.insert(0, {str(HERE)!r})\n"
@@ -81,7 +105,13 @@ class PlanTests(unittest.TestCase):
             "walk(suite)\n"
             "print('\\n'.join(sorted(names)))\n"
         )
-        done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300, check=True)
+        done = subprocess.run(
+            [sys.executable, "-c", code],
+            capture_output=True,
+            text=True,
+            timeout=300,
+            check=True,
+        )
         loaded = set(done.stdout.split())
         self.assertIn("test_shard_runner", loaded)
         self.assertEqual(loaded, {name[:-3] for name in run_sharded.modules(HERE)})
@@ -120,12 +150,16 @@ class ShardRunTests(unittest.TestCase):
         self.assertIn("deliberate failure", out)
         self.assertIn("FAIL test_d.py", out)
         self.assertIn("Ran 5 tests across 4 modules", out)
-        self.assertEqual(self.marked(), ["test_a.ran", "test_b.ran", "test_c.ran", "test_d.ran"])
+        self.assertEqual(
+            self.marked(), ["test_a.ran", "test_b.ran", "test_c.ran", "test_d.ran"]
+        )
 
     def test_a_module_that_fails_to_import_is_reported_not_dropped(self):
         for letter in "ab":
             fake_module(self.directory, f"test_{letter}.py")
-        (self.directory / "test_c.py").write_text("import no_such_module_shard_runner\n")
+        (self.directory / "test_c.py").write_text(
+            "import no_such_module_shard_runner\n"
+        )
         code, out = run(self.directory, self.marks, "--jobs", "2")
         self.assertEqual(code, 1, out)
         self.assertIn("FAIL test_c.py", out)
@@ -136,7 +170,12 @@ class ShardRunTests(unittest.TestCase):
     def test_jobs_bound_how_many_modules_run_at_once(self):
         for letter in "ab":
             other = f"test_{'b' if letter == 'a' else 'a'}.py"
-            fake_module(self.directory, f"test_{letter}.py", extra=WAITS_FOR.format(other=other), body=WAIT)
+            fake_module(
+                self.directory,
+                f"test_{letter}.py",
+                extra=WAITS_FOR.format(other=other),
+                body=WAIT,
+            )
         code, out = run(self.directory, self.marks, "--jobs", "2")
         self.assertEqual(code, 0, out)
         self.assertEqual(self.marked(), ["test_a.ran", "test_b.ran"])
@@ -150,19 +189,43 @@ class ShardRunTests(unittest.TestCase):
 class ParsingTests(unittest.TestCase):
     def test_ran_count_reads_the_unittest_summary_line(self):
         self.assertEqual(run_sharded.ran_count("..\nRan 13 tests in 0.5s\n\nOK\n"), 13)
-        self.assertEqual(run_sharded.ran_count("E\nRan 1 test in 0.000s\n\nFAILED (errors=1)"), 1)
+        self.assertEqual(
+            run_sharded.ran_count("E\nRan 1 test in 0.000s\n\nFAILED (errors=1)"), 1
+        )
         self.assertIsNone(run_sharded.ran_count("OK"))
 
     def test_slowest_reads_only_the_durations_table(self):
-        out = ("Slowest test durations\n" + "-" * 70 + "\n0.050s     test_a (test_probe.P.test_a)\n\n"
-               "(durations < 0.001s were hidden; use -v to show these durations)\n"
-               + "-" * 70 + "\nRan 2 tests in 0.050s\n\nOK\n")
-        self.assertEqual(run_sharded.slowest(out), [(0.05, "test_a (test_probe.P.test_a)")])
+        out = (
+            "Slowest test durations\n"
+            + "-" * 70
+            + "\n0.050s     test_a (test_probe.P.test_a)\n\n"
+            "(durations < 0.001s were hidden; use -v to show these durations)\n"
+            + "-" * 70
+            + "\nRan 2 tests in 0.050s\n\nOK\n"
+        )
+        self.assertEqual(
+            run_sharded.slowest(out), [(0.05, "test_a (test_probe.P.test_a)")]
+        )
 
     def test_a_shard_is_the_serial_discover_command_narrowed_to_one_module(self):
         argv = run_sharded.shard_argv("verification", "test_a.py")
-        self.assertEqual(argv, [sys.executable, "-m", "unittest", "discover", "-s", "verification", "-p", "test_a.py"])
-        self.assertEqual(run_sharded.shard_argv("verification", "test_a.py", 20)[-1], "--durations=20")
+        self.assertEqual(
+            argv,
+            [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "verification",
+                "-p",
+                "test_a.py",
+            ],
+        )
+        self.assertEqual(
+            run_sharded.shard_argv("verification", "test_a.py", 20)[-1],
+            "--durations=20",
+        )
 
 
 if __name__ == "__main__":
