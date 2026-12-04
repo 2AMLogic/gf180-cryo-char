@@ -187,3 +187,5 @@ To regenerate the wire parasitics, import the assembled receiver DEF and its LEF
 extract_parasitics -ext_model_file $::env(PDK_ROOT)/gf180mcuD/libs.tech/librelane/rules.openrcx.gf180mcuD.nom
 write_spef /tmp/receiver.spef
 ```
+
+At 3.3 V, the pad, ties, inverter and extracted receiver wires were also simulated against a 100 pF fixture with a 10 Ω driver and 100 nA of leakage into the released pin. With the GF180 typical, slow and fast MOS models at −40, 25 and 125 °C and nominal passives, all nine cases selected current measurement through 0.9599 V input and frequency readout from 1.2000 V. The DC sweep used 10 mV steps and required both internal controls to reach 10% or 90% of the logic supply. After the driver released from high, the slowest return to valid current mode was 16.711 µs. These simulations describe this load and model range. Physical fixture impedance, colder operation and package behavior still need qualification. Run `measure_pad_release.py /tmp/receiver.spice /tmp/release.json --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-46` and compare with the saved results. [Nine fixture simulations](device-carrier/fixture-release.json)
