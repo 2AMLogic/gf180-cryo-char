@@ -222,6 +222,30 @@ def placements(layout, top, routed, lef_dir):
     return {name: mask[key] for name, key in components.items()}
 
 
+def receiver_bond(bonds, pad_clusters, plates):
+    name = "bidir_PAD[2]"
+    bond = bonds.get(name, [])
+    if len(bond) != 1 or pad_clusters != set(bond):
+        raise ValueError("The RO_READ package bond misses pad802.PAD")
+    cluster = bond[0]
+    for other, clusters in bonds.items():
+        if other != name and cluster in clusters:
+            raise ValueError(f"The RO_READ package bond is shorted to {other}")
+    if cluster in plates:
+        raise ValueError("The RO_READ package bond is shorted to a capacitor plate")
+    return cluster
+
+
+def check_receiver_signal(name, nets, declared, bonds, other_receiver):
+    if len(nets) != 1 or nets != declared:
+        raise ValueError(f"Open or misconnected receiver signal {name}")
+    for bond, clusters in bonds.items():
+        if not nets.isdisjoint(clusters):
+            raise ValueError(f"Receiver signal {name} is shorted to package bond {bond}")
+    if nets & other_receiver:
+        raise ValueError(f"Receiver signal {name} touches another receiver net")
+
+
 def dut_owners(interface, bank_components, signals, grounded=()):
     """Check which selector contacts may share metal on a declared signal.
 
@@ -297,13 +321,17 @@ def probe(path, routed, lef_dir, preview=False):
             raise ValueError(f"No drawing metal at {pt} on {layer}/0")
         return net.cluster_id
 
+    receiver = "ro_mode_inv" in placed
     bonds = defaultdict(list)
     for shape in top.shapes(layout.layer(81, 10)).each():
         if shape.is_text():
             text = shape.text
-            if text.string in RAILS or text.string.startswith("analog_PAD["):
+            if receiver or text.string in RAILS or text.string.startswith("analog_PAD["):
                 bonds[text.string].append(component(81, db.Point(text.x, text.y)))
-    ids = {name: values[0] for name, values in bonds.items() if len(set(values)) == 1}
+    ids = {
+        name: values[0] for name, values in bonds.items()
+        if (name in RAILS or name.startswith("analog_PAD[")) and len(set(values)) == 1
+    }
     interface = bus_interface.load()
     buses = {
         b["name"]: ids[f"analog_PAD[{b['analog_pad']}]"] for b in interface["buses"]
@@ -408,8 +436,9 @@ def probe(path, routed, lef_dir, preview=False):
         )
     connected = 0
     digital_owner = {}
-    package_components = set(ids.values())
+    package_components = set(ids.values()) | plates
     incomplete = []
+    signal_groups = {}
     for name, pins in signals.items():
         if len(pins) < 2:
             raise ValueError(f"Missing terminals on {name}")
@@ -420,8 +449,12 @@ def probe(path, routed, lef_dir, preview=False):
             if not points:
                 raise ValueError(f"Missing physical pin {cell}.{pin}")
             groups.update(component(layer, inst.trans * pt) for layer, pt in points)
+        if receiver:
+            signal_groups[name] = groups.copy()
         if groups & package_components:
-            raise ValueError(f"Signal {name} reaches a package analog bus or supply")
+            raise ValueError(
+                f"Signal {name} reaches a package analog bus, capacitor or supply"
+            )
         # A specimen net ends on the selector contacts it declares.
         declared = {f"{cell}.{pin}" for cell, pin in pins}
         for net in groups:
@@ -439,6 +472,37 @@ def probe(path, routed, lef_dir, preview=False):
             connected += 1
         else:
             incomplete.append(name)
+    if receiver:
+
+        def clusters(cell, pin):
+            inst = placed[cell]
+            return {
+                component(n, inst.trans * pt) for n, pt in labels[inst.cell.name][pin]
+            }
+
+        checked = {
+            "ro_read": [("pad802", "Y"), ("ro_mode_inv", "I"), ("dut_ro_bank", "read")],
+            "ro_read_b": [("ro_mode_inv", "ZN"), ("dut_ro_bank", "read_b")],
+        }
+        static = {"IE": 1, "PD": 1, "OE": 0, "PU": 0, "A": 0, "CS": 0, "SL": 0}
+        for pin, value in static.items():
+            tie = f"tie_pad802_{pin}"
+            master, output = ("tieh", "Z") if value else ("tiel", "ZN")
+            if placed[tie].cell.name != "gf180mcu_fd_sc_mcu7t5v0__" + master:
+                raise ValueError(f"Wrong physical tie for pad802.{pin}")
+            checked[f"static_pad802_{pin}"] = [(tie, output), ("pad802", pin)]
+        for cell in ["ro_mode_inv", *(f"tie_pad802_{p}" for p in static)]:
+            for rail in RAILS:
+                if clusters(cell, rail) != {ids[rail]}:
+                    raise ValueError(f"Receiver standard cell {cell} misses {rail}")
+        private = {receiver_bond(bonds, clusters("pad802", "PAD"), plates)}
+        for name, terms in checked.items():
+            nets = set().union(*(clusters(cell, pin) for cell, pin in terms))
+            check_receiver_signal(name, nets, signal_groups.get(name), bonds, private)
+            private.update(nets)
+        for name, groups in signal_groups.items():
+            if name not in checked and groups & private:
+                raise ValueError(f"Receiver conductors unexpectedly reach {name}")
     if incomplete and not preview:
         raise ValueError(
             f"{len(incomplete)} digital nets open in carrier, starting with {incomplete[:5]}"
@@ -456,6 +520,14 @@ def probe(path, routed, lef_dir, preview=False):
         "digital_nets_physically_connected": connected,
         "placement_preview": preview,
     }
+    if receiver:
+        report["receiver_mode"] = {
+            "package_input": "bidir_PAD[2]",
+            "pad": "pad802",
+            "static_controls": static,
+            "isolated_routed_nets": sorted(checked),
+            "powered_standard_cells": 1 + len(static),
+        }
     if devices:
         report["oscillator_return"] = ring_return(path)
         report["signal_nets"] = report.pop("digital_nets")

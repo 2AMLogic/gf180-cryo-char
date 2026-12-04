@@ -199,3 +199,87 @@ klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
     -rd input=/tmp/device-views.gds -rd report=/tmp/oscillator-view.lyrdb \
     -rd topcell=dut_ro_bank -rd variant=D -rd run_mode=deep -rd threads=2
 ```
+
+### Footprint packing experiment (superseded)
+
+These packing measurements were made on the receiver die at `d2ca553` (GDS SHA-256 `56d70846…`), where the oscillator bank outline was 201.32 × 403.86 µm and the 45 macros left 50.41% of the bounding rectangle open. The isolated-return bank now placed has a 310.06 × 421.56 µm drawn outline, so `check_packing.py` rejects both coordinate files on the current die with `Incorrect or duplicated placed footprint dut_ro_bank`. The other 44 footprints are unchanged. The search that produced the packings is not in this repository and was not repeated. The record below stays as measured and does not describe the current placement.
+
+A separate geometry-only placement fitted those 45 unrotated footprints into **1,591.98 × 2,556.12 µm, with 2.91% open area**. A MaxRects search supplied the initial arrangement. CP-SAT then moved subsets of the rectangles and compacted the rest. KLayout independently checked dimensions against that full-die GDS and all 990 pairs for at least 4 µm clearance. The packing allows the controller, capacitors and banks to move, and reserves no tracks for signal escape, analog buses or the power grid. [Both arrangements at the same scale](figures/packing-comparison.png) · [45 coordinates](device-carrier/packed-footprints.csv)
+
+A second arrangement retained the 4 µm clearance and the same 2.91% open area while reducing the summed half-perimeter wirelength of 1,363 core-to-core signal nets. Using 3,472 GDS pin positions of that die, the integrated floorplan measured 2.380 m, the first area-only packing 1.655 m, and the placement after swapping blocks 1.559 m, 34.5% below the integrated floorplan. The estimate omits nets to the package, the power network, fixed analog routes, congestion and routing detours. [Alternative placements](device-carrier/packed-low-wirelength.csv) · [Pin-to-pin estimates](device-carrier/packing-wirelength.json)
+
+### Oscillator measurement mode
+
+The south `bidir_PAD[2]` bond drives RO_READ. The GF180 input pad enables its receiver and weak pull-down. A floating or low fixture input selects supply-current measurement. A high input selects frequency readout. Keep RO_EN low during mode changes. Both controls retain independent nets. The interface record for this assignment, `spec/0004-oscillator-receiver-mode.md` in [#259](https://github.com/2AMLogic/gf180-cryo-char/pull/259), is not ratified or merged. The die plan on main still lists south `bidir[2]` as unconnected with its pull-down disabled, so this receiver does not match the ratified spec until that record merges.
+
+The next stage reuses the powered tap row beside pad802 for one 7-track inverter. It fixes the two receiver paths and all seven pad-control ties in the full DEF. The router input is the committed placement DEF with its 9,082 blockages and only these nine nets left open. OpenROAD detailed routing finished them with zero violations on Metal1, Via1 and Metal2, and a second run gave the same routes. The route differs from the one fixed before the isolated-return bank was placed in the last 0.6 µm of the complement's approach to the bank's `read_b` contact. [Router input and result](device-carrier/receiver-route.json) The manufacturer cell models, wired from the emitted full-die SPICE reference, pass an initially released input, drive high, release from high and drive low. The saved-mask probe reaches the bond and pad, both bank gates, all seven tie outputs and both supply rails at each of the eight standard cells. The probe checks all nine receiver nets against every package-bond conductor, including the spare digital pads. On the reconstructed carrier, an 80 nm Metal2 path and Via1 between spare `bidir_PAD[3]` and `ro_read` made it report that short. A 0.8 µm break in the complement's Metal2 trunk at (1,809.92 µm, 1,350.4 µm) makes the probe stop with `Open or misconnected receiver signal ro_read_b`. `open_receiver_trunk.py /tmp/receiver.gds /tmp/receiver-open.gds` writes that copy. [Route geometry and hashes](device-carrier/receiver-routing.json) · [Saved-mask connectivity](device-carrier/receiver-interfaces.json)
+
+The candidate has 1,490 placed instances, of which 45 are core macros. Nine of its 1,638 regular nets pass the conductor check at this stage. The other 1,629 require full-carrier routing. Full-die fill, DRC, LVS and wafer.space precheck remain open. The receiver GDS, DEF, SPICE reference and wire parasitics were regenerated on the placement with the isolated-return bank. The reference, SHA-256 `f46b02b8…`, now carries the bank's 22nd pin `vsub` on VSS and `vprog` on VDD. The earlier records at `d2ca553` described GDS `56d70846…` and reference `ec0fec76…`. They are superseded because that die placed the previous oscillator bank and its DEF lacked the parent's keepouts.
+
+The active bench checks all 22 bank pin assignments in the emitted reference, including the independent enable and clock for each address. It simulates the GF180 pad, ties and inverter, the nine routed receiver nets, and the oscillator bank extracted from its recorded isolated-return mask. The receiver controls use distributed RC. The rest of the bank includes extracted device, wiring and coupling parasitics. The nominal report covers high, driven low, released and matched-control runs on this same bank. [Nominal receiver measurements](device-carrier/receiver-measurements.json) · [Receiver interconnect SPEF](device-carrier/receiver.spef) · [Separate oscillator corner and mismatch measurements](../../design/ro-isolation/README.md)
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+pdk="$PDK_ROOT/gf180mcuD"
+python "$d/route_receiver.py" input /tmp/device-carrier.gds /tmp/device-carrier.def /tmp/carrier-lefs \
+    /tmp/receiver-router.def
+CARRIER_INPUT=/tmp/receiver-router.def CARRIER_LEFS=/tmp/carrier-lefs CARRIER_OUTPUT=/tmp/receiver-route \
+    openroad -no_init -exit "$d/device-carrier/receiver-route.tcl"
+python "$d/route_receiver.py" routes /tmp/device-carrier.def /tmp/receiver-router.def /tmp/receiver-route \
+    /tmp/receiver-routes.def /tmp/receiver-route.json \
+    --image sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774
+cmp /tmp/receiver-routes.def "$d/device-carrier/receiver-routes.def"
+cmp /tmp/receiver-route.json "$d/device-carrier/receiver-route.json"
+python "$d/receiver_mode.py" /tmp/device-carrier.gds /tmp/device-carrier.def /tmp/carrier-lefs \
+    /tmp/receiver.gds /tmp/receiver.def /tmp/receiver-routing.json \
+    --tech "$pdk/libs.tech/klayout/tech/gf180mcu.lyt"
+cmp /tmp/receiver-routing.json "$d/device-carrier/receiver-routing.json"
+python "$d/probe_carrier.py" /tmp/receiver.gds /tmp/receiver.def /tmp/carrier-lefs \
+    /tmp/receiver-interfaces.json --placement-preview
+cmp /tmp/receiver-interfaces.json "$d/device-carrier/receiver-interfaces.json"
+python -m layout.netlist pins /tmp/receiver.gds --out /tmp/receiver-pins.json
+python -m layout.netlist emit /tmp/receiver.def --pins /tmp/receiver-pins.json --out /tmp/receiver.spice
+python "$d/check_receiver_mode.py" /tmp/receiver.spice --pdk "$pdk"
+python "$d/measure_receiver_mode.py" /tmp/receiver.spice /tmp/receiver-nominal.json \
+    --pdk "$pdk" --ngspice /path/to/ngspice-47
+```
+
+The route ran in the OpenROAD container with the image ID above, and `--image` records it. The active measurements use KLayout Tools `0.9.2.dev111+g978f7464fae1`, ngspice 47 on Linux, and GF180D models from open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. Each active report records the SHA-256 of the bank mask and its unmodified extracted SPICE, along with the carrier reference and receiver SPEF digests. The fixture threshold and release-time sweeps used ngspice 46 on macOS arm64 with the same PDK. Compare analog results numerically across hosts.
+
+
+To regenerate the wire parasitics, import the assembled receiver DEF and its LEFs into OpenROAD, run the following commands with the published GF180D nominal rules, and pass the result to the bench with `--spef`. The recorded extractor image ID is `sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774`. OpenRCX reported 42 resistance segments, 42 capacitance nodes and 29 coupling capacitances. The SPEF header includes the extraction time.
+
+```tcl
+extract_parasitics -ext_model_file $::env(PDK_ROOT)/gf180mcuD/libs.tech/librelane/rules.openrcx.gf180mcuD.nom
+write_spef /tmp/receiver.spef
+```
+
+At 3.3 V, the pad, ties, inverter and extracted receiver wires were also simulated against a 100 pF fixture with a 10 Ω driver and 100 nA of leakage into the released pin. With the GF180 typical, slow and fast MOS models at −40, 25 and 125 °C and nominal passives, all nine cases selected current measurement through 0.9599 V input and frequency readout from 1.2000 V. The DC sweep used 10 mV steps and required both internal controls to reach 10% or 90% of the logic supply. After the driver released from high, the slowest return to valid current mode was 16.711 µs. These simulations describe this load and model range. Physical fixture impedance, colder operation and package behavior still need qualification. Run `measure_pad_release.py /tmp/receiver.spice /tmp/release.json --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-46` and compare with the saved results. [Nine fixture simulations](device-carrier/fixture-release.json)
+
+### Oscillator bank current and frequency
+
+The eight-ring bench drives address 482 from the 3.3 V controller rail and holds the seven other enables low. The selected 7T branch drives its extracted divider clock tree. Each idle output sees its own capacitance from the controller SPEF, in femtofarads. With the pad high at 25 °C and VRO at 1.8 V, the selected ring ran at 13.1968 MHz. The first divider stage toggled once in each of four complete cycles. With the pin low or released, the ring kept oscillating and the divider made zero transitions. [Nominal mode and divider measurements](device-carrier/receiver-measurements.json)
+
+With the pin released, the whole bank drew 23.3992 µA. Disconnecting only the oscillator-side diffusion of its selected pass transistor gave 23.3836 µA in the matched control, a difference of 15.6 nA. Both runs retain the same ring wiring, parasitics, eight powered level shifters and idle clock loads. The all-enables-low bank drew 0.00223 µA. These VRO currents assume ideal grounding of the local return and the substrate guard. Qualification of the switched F2/S2 return through the selector and package remains open in #269. [Bank current comparison](device-carrier/bank-receiver-measurements.json) · [Switched-return investigation](https://github.com/2AMLogic/gf180-cryo-char/issues/269)
+
+```sh
+python flow/shuttle-stream/measure_bank_receiver.py /tmp/receiver.spice /tmp/bank.json \
+    --measurements-report /tmp/bank-current.json --nominal-report /tmp/receiver-nominal.json \
+    --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-47
+# Exact on the recording host only. See the host note above.
+cmp /tmp/bank.json flow/shuttle-stream/device-carrier/bank-current-spectrum.json
+cmp /tmp/bank-current.json flow/shuttle-stream/device-carrier/bank-receiver-measurements.json
+```
+
+
+Clamping the selected NAND feedback input to 0.9 V stalls the ring while the bank draws 0.7786 µA. Both stopped and stalled controls had zero divider transitions between 250 and 500 ns. With the pin released and the ring running, the second harmonic at 26.39 MHz measured 0.449–0.450 µA peak over three consecutive cycles. The largest second-harmonic amplitude in either quiet control was 9.5 pA. These amplitudes are at the simulated VRO source. Calibrate the fixture's frequency response and noise floor with stopped and running controls before using a spectral line as evidence of oscillation. Report the whole-bank DC current with restart inconclusive when the package measurement provides only mean current and a quiet divided output. [Current spectra and fault control](device-carrier/bank-current-spectrum.json)
+
+The bank-loaded release bench uses the same pad, ties, inverter, routed receiver SPEF and 100 pF fixture. It adds the 2,400 transistors extracted from the recorded mask of the placed isolated-return bank, SHA-256 `87600d0f…`, with distributed RC wiring on both receiver controls. The local return and the substrate guard `vsub` are both at ground. The placed view differs from that mask only by its four Metal2 leads and the dummy cut around them. With all enables low, the simulation checks all eight pass-gate and eight clamp-gate terminals after drive-high/release. The slowest of nine process and temperature combinations reached valid current mode at all sixteen gates 16.711 µs after release, sampled at 20 ns. The DC input thresholds above were measured only at the bank boundary. Package, fixture and cryogenic timing still need qualification. Reproduce the bank-loaded release with KLayout Tools 0.9.2 and ngspice 46. [Gate-level release times](device-carrier/bank-fixture-release.json)
+
+```sh
+python flow/shuttle-stream/measure_bank_release.py /tmp/receiver.spice /tmp/bank-release.json \
+    --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-46
+# Exact on the recording host only. See the host note above.
+cmp /tmp/bank-release.json flow/shuttle-stream/device-carrier/bank-fixture-release.json
+```
