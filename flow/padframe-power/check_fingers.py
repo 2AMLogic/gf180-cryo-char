@@ -4,10 +4,15 @@ import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import sys
 
 import klayout.db as db
 
 import cut_plan
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.carrier import carrier_lef_files, read_def_layout  # noqa: E402
 
 p = argparse.ArgumentParser(description=__doc__)
 for key in ("routed", "template", "technology", "out"):
@@ -16,18 +21,7 @@ args = p.parse_args()
 base = args.routed.parent
 pads = json.loads((base / "pads.json").read_text())
 cut_plan.check(pads)
-tech = db.Technology()
-tech.load(str(args.technology))
-options = tech.load_layout_options
-reader = options.lefdef_config
-reader.dbu = 0.0005
-reader.lef_files = [
-    str(base / f) for f in ("tech.lef", "ctrl.lef", "mim.lef", "ties.lef")
-] + [str(f) for f in sorted(base.glob("gf180mcu_fd_io__*.lef"))]
-options.lefdef_config = reader
-layout = db.Layout()
-layout.read(str(args.routed), options)
-assert layout.dbu == 0.0005
+layout = read_def_layout(args.routed, args.technology, carrier_lef_files(base))
 cell = layout.top_cell()
 layers = {layout.get_info(i).name: i for i in layout.layer_indices()}
 template = db.Layout()
