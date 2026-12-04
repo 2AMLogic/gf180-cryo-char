@@ -21,10 +21,13 @@ to the per-class loading against `spec/selection-readout.md`.
 
 `--record` submits both requests to the fleet with `--wait-for-capacity 600`
 and rewrites the bench, the requests, the reports, the samples and the
-record. Replay rebuilds the bench byte for byte, re-verifies both committed
+record. Replay verifies the extracted bench, re-verifies both committed
 reports with `klt sim --check`, and re-derives the record from the reports'
 own samples; `--reduce` re-derives and rewrites it after a change to the
-reduction alone. `--dry-run` validates the requests; `--local` runs the deck
+reduction alone. A layout_replay entry identifies a re-extracted placement
+whose transistor instance numbering changed. Its bench must contain the same
+devices and controls as the exact deck used for the seeded campaign.
+`--dry-run` validates the requests; `--local` runs the deck
 check and the determinism controls on the local backend. Prose: README.md.
 """
 
@@ -193,6 +196,40 @@ def bench(report):
     if enabled != 2 * ties["local"]:
         raise ValueError(f"{enabled} enable-gated devices, expected two per isolation switch ({ties['local']})")
     return "\n".join(lines) + "\n", {"banks": len(banks), "nets": len(used), "ties": ties, "devices": len(report["devices"])}
+
+
+def bench_components(text):
+    """The generated flat deck has a preamble followed by numbered X instances."""
+    lines = text.splitlines(keepends=True)
+    start = next((i for i, line in enumerate(lines) if line.startswith("X")), len(lines))
+    devices = []
+    for line in lines[start:]:
+        instance, terminals_and_model = line.split(" ", 1)
+        if not re.fullmatch(r"X[np]\d+", instance):
+            raise ValueError(f"unexpected transistor instance {instance}")
+        devices.append(terminals_and_model)
+    return lines[:start], sorted(devices)
+
+
+def verify_inputs(committed, sources, extraction, text):
+    recorded = committed["sources"]
+    expected = recorded.copy()
+    expected_extraction = committed["extraction"].copy()
+    if "layout_replay" in committed:
+        replay = committed["layout_replay"]
+        for key in ("routing_gds_sha256", "bench_sha256"):
+            expected[key] = replay[key]
+        expected_extraction["netlist_sha256"] = replay["netlist_sha256"]
+        if bench_components(text) != bench_components(BENCH.read_text()):
+            raise ValueError("the re-extracted circuit differs from the simulated bench")
+    if sha(BENCH) != recorded["bench_sha256"]:
+        raise ValueError("the simulated bench changed")
+    # routing.json is a consumer: it embeds this campaign record's digest.
+    for key in expected.keys() - {"routing_record_sha256"}:
+        if sources[key] != expected[key]:
+            raise ValueError(f"{key} moved under the committed record")
+    if extraction != expected_extraction:
+        raise ValueError("the extraction moved under the committed record")
 
 
 # ---------------------------------------------------------------- requests
@@ -364,8 +401,8 @@ def main():
         for kind, req in requests.items():
             REQUESTS[kind].write_text(json.dumps(req, indent=1) + "\n")
     elif not args.dry_run and not args.local:
-        if BENCH.read_text() != text:
-            raise ValueError("the bench rebuilt from the extraction differs from the committed one")
+        committed = json.loads(RECORD.read_text())
+        verify_inputs(committed, sources, extraction, text)
         for kind, req in requests.items():
             if REQUESTS[kind].read_text() != json.dumps(req, indent=1) + "\n":
                 raise ValueError(f"tree-{kind}.request.json differs from the request rebuilt from the tree")
@@ -399,13 +436,11 @@ def main():
     elif args.reduce:
         # The record is a function of the committed reports; re-derive it after a change to
         # the reduction alone. The sources must not have moved, and the replay still guards it.
-        committed = json.loads(RECORD.read_text())
-        if committed["sources"] != sources:
-            raise ValueError("the sources moved under the committed record; record the campaign again")
         reports = {kind: json.loads(gzip.decompress(path.read_bytes())) for kind, path in REPORTS.items()}
         rows = campaign_rows(sel)
-        base = {"sources": sources, "extraction": extraction, "bench": built, "selections": [list(s) for s in sel],
-                "environment": environment_of(reports), "units": {k: len(r["corners"]) for k, r in reports.items()}, "set": committed["set"]}
+        base = {k: committed[k] for k in ("sources", "extraction", "layout_replay") if k in committed}
+        base.update(bench=built, selections=[list(s) for s in sel], environment=environment_of(reports),
+                    units={k: len(r["corners"]) for k, r in reports.items()}, set=committed["set"])
     if args.record or args.reduce:
         record = {"schema_version": 1, "method": "whole-tree klt sim of the flat-extracted routed selection tree: deterministic grid "
                   "and seeded mismatch Monte Carlo, per class against the allocation of spec/selection-readout.md", **base,
@@ -420,17 +455,11 @@ def main():
         if check.get("status") != "match":
             raise ValueError(f"{kind}: klt sim --check {check.get('status')} {check.get('diagnosis')}")
     rows = campaign_rows(sel)
-    committed = json.loads(RECORD.read_text())
     again = tr.summarize(rows, population)
     if again != {k: committed[k] for k in again}:
         raise ValueError("the record re-derived from the committed reports differs from tree-loading.json")
     if tr.read_csv(SAMPLES) != [tr.csv_row(r) for r in rows]:
         raise ValueError("tree-samples.csv differs from the committed reports")
-    for key in ("bench_sha256", "requests_sha256", "routing_gds_sha256", "interface_sha256"):
-        if committed["sources"][key] != sources[key]:
-            raise ValueError(f"{key} moved under the committed record")
-    if committed["extraction"]["netlist_sha256"] != extraction["netlist_sha256"]:
-        raise ValueError("the extraction moved under the committed record")
     print(f"Replayed the whole-tree campaign: {len(rows)} units, both reports intact")
     return 0
 

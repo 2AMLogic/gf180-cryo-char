@@ -2236,7 +2236,7 @@
   },
   "simulation": {
    "record": "sim/switch-loading/tree-loading.json",
-   "record_sha256": "019c9145f4ac88305199c9fff39704b91437dacc137978b7a3453c721273bc81",
+   "record_sha256": "40bc23cac16962785e1b459597adeb076f9a8934438436d1b1b19466fc245b32",
    "units": {
     "corners": 420,
     "montecarlo": 2816

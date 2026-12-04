@@ -34,6 +34,11 @@
   "pdk": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
   "probe": []
  },
+ "layout_replay": {
+  "routing_gds_sha256": "264e61b39e66361f98258e46529c4d110eafef627c284579b6299de8753f2d01",
+  "netlist_sha256": "f52f7b528e74802b0f4298b5fedaf1a817a3e8eb0f8dbbf0ef5d3d7ef7a8b2af",
+  "bench_sha256": "eddde50f1b66db47ef6d3bd93f978ad08eafdbf99e4a80565a9d957d870083f4"
+ },
  "bench": {
   "banks": 29,
   "nets": 1574,
