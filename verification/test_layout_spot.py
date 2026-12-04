@@ -98,6 +98,14 @@ sys.exit(int(os.environ.get("STUB_PRECHECK_RC", "0")))
 # writes a clean report.
 KLT = """#!/usr/bin/env bash
 set -euo pipefail
+interrupt_writer() {
+	if [ "$out" = "${STUB_KILL_REPORT:-}" ]; then
+		if [ "${STUB_REPORT_PREFIX+x}" = x ]; then
+			printf '%s' "$STUB_REPORT_PREFIX" > "$out"
+		fi
+		kill -KILL "$$"
+	fi
+}
 case "${1:-}" in
 	--version) echo "klt 0.9.2" ;;
 	lvs)
@@ -114,6 +122,7 @@ case "${1:-}" in
 			shift
 		done
 		[ -z "${STUB_LVS_SLEEP:-}" ] || sleep "$STUB_LVS_SLEEP"
+		interrupt_writer
 		case "$req" in
 		*open*)
 			printf '%s' '{"status": "mismatch", "mismatch_count": 1, "error_count": 0,
@@ -141,6 +150,7 @@ case "${1:-}" in
 			printf 'A.1\\nB.2\\n'
 			exit 0
 		fi
+		interrupt_writer
 		printf '%s' '{"status": "clean", "violation_count": 0, "rule_counts": {},
 			"engine": "klayout", "provenance": {}}' > "$out"
 		;;
@@ -382,6 +392,60 @@ class DiecheckSubmitTests(unittest.TestCase):
         self.assertNotIn("--budget", " ".join(a for a in argv if a.startswith("--shard=")))
         self.assertEqual(staged["input"]["budget"], {})
 
+    def test_only_requested_verdicts_count_toward_the_cap(self):
+        for spec, options in (
+            ("lvs=1500,drc=4500", ()),  # 6120 s without the control
+            ("lvs=900,drc=4500", ("--break", "ctrl.clk")),  # README example
+            ("lvs=1000,drc=5020", ("--break", "ctrl.clk")),  # exactly 7200 s
+            ("lvs=100", ("--break", "ctrl.clk", "--timeout", "320")),
+            ("drc=100", ("--break", "ctrl.clk", "--timeout", "160")),
+        ):
+            with self.subTest(spec=spec, options=options):
+                _, staged = self.submit("--budget", spec, *options)
+                self.assertEqual(staged["input"]["budget"], spot.parse_budget(spec))
+
+    def test_overcommitted_verdicts_stop_before_staging(self):
+        fixture = REPO / "verification" / "fixtures" / "diecheck"
+        for spec, options, required, cap in (
+            ("lvs=1500,drc=4500", (), 7680, 7200),
+            ("lvs=1500,drc=4500", ("--timeout", "9000"), 7680, 7200),
+            ("lvs=1000,drc=5021", (), 7201, 7200),
+            ("lvs=100", ("--timeout", "319"), 320, 319),
+            ("drc=101", ("--timeout", "160"), 161, 160),
+        ):
+            with (
+                self.subTest(spec=spec, options=options),
+                mock.patch.object(spot, "check_pins", return_value=toolchain_pin.load()),
+                mock.patch.object(spot, "head_and_clean", return_value="c" * 40),
+                mock.patch.object(spot, "upstream") as upstream,
+                mock.patch.object(spot, "stage_tarball") as tarball,
+                mock.patch.object(spot, "submitter_command") as submitter,
+                redirect_stderr(io.StringIO()) as err,
+            ):
+                rc = spot.main(
+                    [
+                        "diecheck",
+                        "submit",
+                        "--gds",
+                        str(fixture / "chip_top.gds"),
+                        "--def",
+                        str(fixture / "routed.def"),
+                        "--label",
+                        "x",
+                        "--break",
+                        "ctrl.clk",
+                        "--budget",
+                        spec,
+                        *options,
+                    ]
+                )
+                self.assertEqual(rc, 1)
+                self.assertIn(str(required), err.getvalue())
+                self.assertIn(str(cap), err.getvalue())
+                upstream.assert_not_called()
+                tarball.assert_not_called()
+                submitter.assert_not_called()
+
     def test_a_budget_the_job_cannot_read_stops_the_submit(self):
         for spec in ("lvs=0", "drc=-5", "lvs", "fill=10", "lvs=abc", "lvs=10,drc="):
             with (
@@ -528,6 +592,46 @@ def klt_help_listing(*present: str) -> str:
     )
 
 
+class PadPlanRecordTests(unittest.TestCase):
+    def test_only_the_submitted_patch_can_pass_a_successful_frame_build(self):
+        patch = b"frame patch"
+        correct = hashlib.sha256(patch).hexdigest()
+        for plan, observed in (("north-analog", None), ("north-analog", "f" * 64),
+                               ("north-analog", correct), ("unknown", correct)):
+            with self.subTest(plan=plan, observed=observed), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                shard = root / "group" / "s00"
+                out = shard / "files/build/out"
+                out.mkdir(parents=True)
+                (out / "chip_top.gds").write_bytes(b"sample")
+                (out / "build.json").write_text(json.dumps(
+                    {"pass": True, "north_analog_patch_sha256": observed}))
+                (shard / "status.json").write_text('{"state":"done"}')
+                (shard / "run.json").write_text(json.dumps(
+                    {"exit_code": 0, "outputs": {"found": ["build/out"]}}))
+                staged = {"stage": "build", "group": "group", "commit": "c" * 40,
+                          "pins": {}, "tarball_sha256": "a" * 64, "pad_plan": plan}
+                (root / "group.submit.json").write_text(json.dumps(staged))
+                records_dir = root / "records"
+                args = spot.build_parser().parse_args(["build", "record", str(shard), "--no-artifact"])
+                with (mock.patch.object(spot, "RUNS_DIR", root),
+                      mock.patch.dict(spot.STAGES["build"], records=records_dir),
+                      mock.patch.object(spot, "die_check", return_value={"die_matches_pin": True}),
+                      mock.patch.object(spot.subprocess, "check_output", return_value=patch) as content,
+                      mock.patch.object(spot, "say")):
+                    result = spot.cmd_record(args)
+                if plan == "north-analog":
+                    content.assert_called_once_with(
+                        ["git", "cat-file", "blob", staged["commit"] + ":layout/padframe/north-analog.patch"],
+                        cwd=spot.REPO_ROOT)
+                else:
+                    content.assert_not_called()
+                expected = plan == "north-analog" and observed == correct
+                self.assertEqual(result, 0 if expected else 1)
+                record = json.loads(next(records_dir.glob("*/record.json")).read_text())
+                self.assertEqual(record["checks"]["pad_plan_matches_pin"], expected)
+
+
 class DiecheckVerdictTests(unittest.TestCase):
     """A verdict that outlived its budget is a recorded timeout; a report
     missing for any other reason is still an error; a job that reached its
@@ -576,6 +680,17 @@ class DiecheckVerdictTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.verdicts(rc_lvs=1, rc_open=-2)
 
+    def test_a_missing_report_after_unbudgeted_exit_137_is_an_error(self):
+        self.write("drc.json", self.DRC)
+        with self.assertRaises(FileNotFoundError):
+            self.verdicts(rc_lvs=137, rc_open=-2, budget_lvs=0)
+        self.write("lvs.json", self.LVS)
+        with self.assertRaises(FileNotFoundError):
+            self.verdicts(rc_open=137, budget_lvs=0)
+        (self.out / "drc.json").unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.verdicts(rc_open=-1, rc_drc=137, budget_drc=0)
+
     def test_a_clean_run_passes_with_its_control(self):
         self.write("lvs.json", self.LVS)
         self.write("lvs-open.json", {
@@ -587,6 +702,12 @@ class DiecheckVerdictTests(unittest.TestCase):
         self.assertEqual(
             self.fields({"state": "done", "ok": True})["status"], "pass"
         )
+
+    def test_unfinished_json_is_an_error_without_a_budgeted_sigkill(self):
+        (self.out / "lvs.json").write_text("{")
+        for rc, budget in ((1, 9), (124, 9), (137, 0)):
+            with self.subTest(rc=rc, budget=budget), self.assertRaises(json.JSONDecodeError):
+                self.verdicts(rc_lvs=rc, budget_lvs=budget)
 
     def fields(self, result, **rc):
         self.write("diecheck.json", self.verdicts(**rc))
@@ -965,10 +1086,9 @@ class JobScriptTests(unittest.TestCase):
     def test_a_diecheck_verdict_that_outlives_its_budget_is_a_timeout_and_the_rest_runs(
         self,
     ):
-        """The harness uploads nothing for a job it kills at the cap, so a
-        compare that cannot finish is bounded in the job: it is recorded as a
-        timeout, its control and replay are skipped, the deck still runs, and
-        the job ends with every verdict accounted for."""
+        """Reaching the outer cap before the summary can leave the job without
+        diecheck.json. A bounded compare lets the deck run and the job record
+        the timeout, the skipped control and replay, and the deck's verdict."""
         result, verdict, out, phases = self.diecheck("--budget", "lvs=2", STUB_LVS_SLEEP="60")
         self.assertEqual(result.returncode, 124, result.stderr)
         self.assertFalse(verdict["pass"])
@@ -1005,6 +1125,93 @@ class JobScriptTests(unittest.TestCase):
             "drc.json", "pins.json", "chip_top.spice", "chip_top.open.spice",
         ):
             self.assertTrue((out / name).is_file(), name)
+
+    def assert_forced_timeout(self, report, prefix, key, phase, statuses, replays):
+        result, job, out, phases = self.diecheck(
+            "--budget", "lvs=9", "--budget", "drc=12",
+            STUB_KILL_REPORT=report, STUB_REPORT_PREFIX=prefix,
+        )
+        self.assertEqual(result.returncode, 137 if key == "lvs" else 0, result.stderr)
+        seconds = 12 if key == "drc" else 9
+        self.assertIn(f"{phase}: timeout after {seconds}s", phases)
+        self.assertFalse(job["pass"])
+        staged = {"input": {**job["input"], "label": "die", "break": "ctrl.clk",
+                            "budget": {"lvs": 9, "drc": 12}}}
+        self.assertEqual((out / report).read_text(), prefix)
+        # Collect the job's actual output through the record command.
+        shard = self.root / "shard"
+        (shard / "files").mkdir(parents=True)
+        (shard / "files" / "diecheck").symlink_to(out.parent)
+        (shard / "run.json").write_text(json.dumps({
+            "exit_code": result.returncode, "outputs": {"found": ["diecheck/out"]},
+        }))
+        (shard / "status.json").write_text(json.dumps({"state": "done"}))
+        staged.update(stage="diecheck", group="test", commit="a" * 40, pins=PINS,
+                      tarball_sha256="b" * 64)
+        (self.root / "test.submit.json").write_text(json.dumps(staged))
+        bundles = self.root / "records"
+        with (mock.patch.object(spot, "RUNS_DIR", self.root),
+              mock.patch.dict(spot.STAGES["diecheck"], records=bundles)):
+            rc = spot.main(["diecheck", "record", str(shard), "--group", "test"])
+        self.assertEqual(rc, 1)
+        record_path, = bundles.glob("*/record.json")
+        fields = json.loads(record_path.read_text())
+        self.assertEqual(fields["status"], "fail")
+        self.assertEqual([fields[k]["status"] for k in ("lvs", "open_control", "drc")], statuses)
+        self.assertEqual(fields[key]["budget_s"], seconds)
+        self.assertEqual(fields[key]["exit_code"], 137)
+        self.assertEqual((fields["check"]["exit_code"], fields["check"]["open_exit_code"]), replays)
+        if key == "lvs":
+            self.assertEqual(fields["open_control"]["skipped"], "the compare produced no report")
+        # The staged budget must corroborate the summary before a broken report is tolerated.
+        staged["input"]["budget"].pop("drc" if key == "drc" else "lvs")
+        with self.assertRaisesRegex(spot.DriverError, "not valid JSON"):
+            spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)
+        (out / report).unlink()
+        self.assertEqual(
+            spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)["status"], "error"
+        )
+
+    def test_forced_kill_of_primary_lvs_keeps_drc(self):
+        self.assert_forced_timeout(
+            "lvs.json", "{", "lvs", "klt lvs", ["timeout", None, "clean"], (-2, -2)
+        )
+
+    def test_forced_kill_of_open_control_keeps_primary_lvs_and_drc(self):
+        self.assert_forced_timeout(
+            "lvs-open.json", '{"status":',
+            "open_control",
+            "klt lvs: open control",
+            ["match", "timeout", "clean"],
+            (0, -2),
+        )
+
+    def test_forced_kill_of_drc_keeps_both_lvs_reports(self):
+        self.assert_forced_timeout(
+            "drc.json", "", "drc", "klt drc", ["match", "mismatch", "timeout"], (0, 0)
+        )
+
+    def test_forced_kill_after_primary_report_keeps_control_and_replays(self):
+        result, job, out, _ = self.diecheck(
+            "--budget", "lvs=9", STUB_KILL_REPORT="lvs.json",
+            STUB_REPORT_PREFIX=json.dumps(DiecheckVerdictTests.LVS),
+        )
+        self.assertEqual(result.returncode, 137, result.stderr)
+        staged = {"input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9}}}
+        fields = spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)
+        self.assertEqual(fields["status"], "fail")
+        self.assertEqual([fields[k]["status"] for k in ("lvs", "open_control", "drc")],
+                         ["match", "mismatch", "clean"])
+        self.assertEqual((fields["check"]["exit_code"], fields["check"]["open_exit_code"]), (0, 0))
+
+    def test_forced_kill_before_opening_a_report_is_also_a_timeout(self):
+        result, job, out, _ = self.diecheck("--budget", "lvs=9", STUB_KILL_REPORT="lvs.json")
+        self.assertEqual(result.returncode, 137, result.stderr)
+        self.assertFalse((out / "lvs.json").exists())
+        staged = {"input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9}}}
+        fields = spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)
+        self.assertEqual(fields["status"], "fail")
+        self.assertEqual(fields["lvs"], {"status": "timeout", "exit_code": 137, "budget_s": 9})
 
     def test_a_budget_the_job_cannot_read_is_a_usage_error(self):
         self.diecheck_stubs()
