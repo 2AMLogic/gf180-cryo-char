@@ -6,7 +6,7 @@
   },
   "controller_lef_sha256": "d732df72173f26e7f6d3182520342acc3666e7467dc19a959075341c1fd4f2c5",
   "connections_sha256": "e9167eac9da541b52bc91a13c22b5526562f85509ef2a6502fe5e6484512985b",
-  "gds_sha256": "4a573f2a5f04136fd550f20afd5805924d854ab3d562b2fc65f8871e6aebf89e",
+  "gds_sha256": "88eea0748ee37ee515bfeb6a7600a4c4b35e5bf55f59963057771cd96e3b4e15",
   "trimmed_dummy_nm2": {
     "sw_bank_01": {
       "36": 4225500,
