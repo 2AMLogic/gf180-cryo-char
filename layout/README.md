@@ -15,7 +15,7 @@ evidence back.
 | `reroute/run.sh` | The readout macro's route and its verification, replayed, on Spot. |
 | `netlist.py` | The `chip_top` reference netlist, generated from the DEF and the GDS's pin labels (#91). |
 | `jobs/` | What the Spot instance runs. `nix-env.sh` is the bootstrap every job shares. |
-| `spot.py`, `records.py` | The submit / collect / record driver and the record format. |
+| `spot.py`, `spot_record.py`, `records.py` | The submit / collect / record driver and the record format. |
 | `build/records/`, `precheck/records/`, `diecheck/records/`, `reroute/records/` | Evidence records, append-only. |
 | `die.json` | The die `main` holds: its GDS by sha256 and the records behind it. |
 | `artifacts.json` | Every GDS this repo has stored, by sha256. |

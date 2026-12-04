@@ -11,6 +11,8 @@ _None yet._
 
 ### 2026-12-04
 
+- **Issue #227** (closed): Split shard recording and die-pointer management out of layout/spot.py
+- **PR #231**: refactor: extract shard recording into layout/spot_record.py
 - **Issue #198** (closed): Split Evidence's serial chain into parallel jobs, add PR concurrency, and skip housekeeping-only changes
 - **PR #303**: ci: skip Evidence setup on housekeeping-only PRs and cancel superseded runs
 - **PR #250**: fix(layout): clear the five-macro die’s two antenna nets with Metal4 jumpers

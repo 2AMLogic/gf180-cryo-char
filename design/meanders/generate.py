@@ -39,6 +39,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.drawing import Pen  # noqa: E402
 from layout.selection import landing  # noqa: E402
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
 MAP = ROOT / "spec" / "structure-map.md"
 BANK = "meander_via_bank"
 CODES = range(464, 482)
@@ -510,9 +511,7 @@ def generate(out, *, trim=True):
     text += [".ends", ""]
     (out / f"{BANK}.spice").write_text("\n".join(text))
     (out / f"{BANK}.lef").write_text(lef(layout, top, placed, placements, size))
-    (out / f"{BANK}.socket.json").write_text(
-        json.dumps(socket(placed, placements, size), indent=2) + "\n"
-    )
+    write_socket(out / f"{BANK}.socket.json", socket(placed, placements, size))
     metadata = {
         "schema_version": 1,
         "generator": "design/meanders/generate.py",
@@ -551,24 +550,13 @@ def socket(placed, placements, size):
     Kelvin terminal of every placed code, named after the selection bus
     interface and placed at the centre of its Metal2 square on the label
     layer the stream carries the name on."""
-    return {
-        "schema": "klt.socket/1",
-        "name": BANK,
-        "outline": dict(
-            zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in (0, 0, *size)), strict=True)
-        ),
-        "pins": [
-            {
-                "name": f"{terminal}_{code}",
-                "layer": list(LABEL),
-                "x": (a + c) / 2000,
-                "y": (b + d) / 2000,
-            }
-            for code in placed
-            for terminal in TERMINALS
-            for a, b, c, d in (placements[code][terminal],)
-        ],
-    }
+    return socket_descriptor(
+        BANK, (0, 0, *size),
+        ({"name": f"{terminal}_{code}", "layer": list(LABEL), "x": (a + c) / 2, "y": (b + d) / 2}
+         for code in placed
+         for terminal in TERMINALS
+         for a, b, c, d in (placements[code][terminal],)),
+    )
 
 
 def rect(box):
