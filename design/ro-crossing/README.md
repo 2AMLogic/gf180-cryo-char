@@ -19,15 +19,15 @@ The current drawn from `vdd33` enters the VRO ammeter reading when both share a 
 | Process and temperature | Ring / controller | Shared feed, added µA | Separate feed, added µA |
 |---|---|---:|---:|
 | Typical, 25 °C | 1.4 V / 3.3 V | 0.477–0.880 | 0.238–0.431 |
-| Fast, −40 °C | 1.4 V / 3.6 V | 0.890–1.388 | 0.443–0.683 |
+| Fast, −40 °C | 1.4 V / 3.6 V | 0.891–1.387 | 0.444–0.682 |
 | Slow, 125 °C | 1.4 V / 3.0 V | 0.262–0.580 | 0.130–0.284 |
-| Fast, −40 °C | 3.6 V / 3.6 V | 9.377–11.489 | 4.221–5.447 |
+| Fast, −40 °C | 3.6 V / 3.6 V | 9.377–11.489 | 4.222–5.447 |
 
 All 32 comparisons exceed the proposed 0.100 µA budget even with separately metered shifter power. These points support frequency readout. A DUT-only current claim still needs a receiver-disconnected measurement mode or a validated loading correction with uncertainty below budget. The assembled die must also account for the enable crossing, interconnect, pads and fixture. [Measurement requirements](../../spec/selection-readout.md)
 
 ## Receiver measurements
 
-The ngspice 46 bench includes the gated 143-stage ring, its output buffer, the extracted shifter, the physical clock-tree buffers, twelve register loads per port and the four clock-net capacitances from the controller SPEF. One register per port is toggle-connected. The measurement counts full ring cycles with exactly one register transition after startup. Zero-volt sense sources measure current into the two shifter supply pins independently. The total VRO current includes the low-side shifter current and the ring's output drive. [Measured points](measurements.csv) · [Receiver bench](../../sim/readout/routed_ring.py)
+The December 4 fleet run used ngspice 47 and the December 1 controller route. The bench includes the gated 143-stage ring, its output buffer, the extracted shifter, the physical clock-tree buffers, twelve register loads per port and the four clock-net capacitances from the controller SPEF. One register per port is toggle-connected. The measurement counts full ring cycles with exactly one register transition after startup. Zero-volt sense sources measure current into the two shifter supply pins independently. The total VRO current includes the low-side shifter current and the ring's output drive. [Measured points](measurements.csv) · [Receiver bench](../../sim/readout/routed_ring.py)
 
 | Process and temperature | Ring / controller | Ports | Captures / complete cycles |
 |---|---|---:|---:|
@@ -42,6 +42,8 @@ The representative ports 0, 2 and 3 exercise the 7-, 9- and 12-track rings. At f
 
 ## Reproduction
 
+The [fleet replay](../../sim/readout/README.md#routed-capture-grids) includes the extracted and schematic receivers, the unloaded controls and both pinned PDK distributions.
+
 The GDS and schematic are isolated from the GF180 eFuse project at `5ff12fe481ca9c52c653896f298aea3241184c51`, under the same Apache 2.0 license. The verifier hashes both upstream inputs, exports only the cell hierarchy without timestamps, and compares the schematic text and GDS byte for byte. It also extracts the shipped stream on the GF180D 11K stack, compares each gate, body, diffusion connection, length and width, and checks that the resulting SPICE is byte-identical to the simulated file. [Upstream layout](https://github.com/2AMLogic/gf180-efuse-otp/blob/5ff12fe481ca9c52c653896f298aea3241184c51/layout/efuse_otp_array.gds) · [Upstream schematic](https://github.com/2AMLogic/gf180-efuse-otp/blob/5ff12fe481ca9c52c653896f298aea3241184c51/design/efuse_otp_array.spice)
 
 Set `PDK_ROOT` to the directory containing the gf180mcuD variant at open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. Run these commands from this directory.
@@ -52,6 +54,6 @@ python replay.py --pdk-source open_pdks --pdk "$PDK_ROOT/gf180mcuD"
 python replay.py --pdk-source wafer-space --pdk /path/to/shuttle/gf180mcuD
 ```
 
-Omit `--efuse-checkout` for extraction, LVS and the physical fault controls using the shipped files alone. Add `--port 2` to replay one port's measurements. The replay checks integer capture counts exactly and each recorded analog measurement to 0.5% relative or 0.001 in the recorded units. Set `NGSPICE` when the ngspice 46 executable is outside PATH.
+Omit `--efuse-checkout` for extraction, LVS and the physical fault controls using the shipped files alone. Add `--port 2` to replay one port's measurements. The replay checks integer capture counts exactly and each recorded analog measurement to 0.5% relative or 0.001 in the recorded units. Set `NGSPICE` when the ngspice 47 executable is outside PATH.
 
 The curated deck returned zero markers across 58 checked rules. The native deck reported one density finding for each of DCF.1b, PL.8, M1.4 through M5.4, and MT.3 on the isolated cell. Recheck these on the assembled die. The cell covers one receiver of the analog partition. Its reports leave the complete analog-partition layout, verification and Bronze criteria open. [Curated DRC](drc-curated.json) · [Native DRC](drc-native.json)
