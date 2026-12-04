@@ -1,0 +1,85 @@
+{
+  "gds_sha256": "8605f161f295c980b0399db0590adad2ace6a3ba9b1bfdf6eebb7f112aae4905",
+  "def_sha256": "1b68e86c681fb2ec6778ecf1eebd601fcc2c693611ac4e7ebe2804c5793049b2",
+  "endpoints": {
+    "addr[0]": [
+      "ctrl.addr[0]",
+      "pad388.Y"
+    ],
+    "addr[1]": [
+      "ctrl.addr[1]",
+      "pad454.Y"
+    ],
+    "addr[2]": [
+      "ctrl.addr[2]",
+      "pad520.Y"
+    ],
+    "addr[3]": [
+      "ctrl.addr[3]",
+      "pad521.Y"
+    ],
+    "addr[4]": [
+      "ctrl.addr[4]",
+      "pad522.Y"
+    ],
+    "addr[5]": [
+      "ctrl.addr[5]",
+      "pad572.Y"
+    ],
+    "addr[6]": [
+      "ctrl.addr[6]",
+      "pad593.Y"
+    ],
+    "addr[7]": [
+      "ctrl.addr[7]",
+      "pad594.Y"
+    ],
+    "addr[8]": [
+      "ctrl.addr[8]",
+      "pad595.Y"
+    ],
+    "addr[9]": [
+      "ctrl.addr[9]",
+      "pad669.Y"
+    ],
+    "clk": [
+      "ctrl.clk",
+      "pad672.Y"
+    ],
+    "meas_en": [
+      "ctrl.meas_en",
+      "pad668.Y"
+    ],
+    "ready": [
+      "ctrl.ready",
+      "pad803.A"
+    ],
+    "ro_en": [
+      "ctrl.ro_en",
+      "pad667.Y"
+    ],
+    "ro_out": [
+      "ctrl.ro_out",
+      "pad775.A"
+    ],
+    "rst_n": [
+      "ctrl.rst_n",
+      "pad780.Y"
+    ]
+  },
+  "intact_connected": 16,
+  "fault": {
+    "gds_layer": 42,
+    "removed_area_nm2": 5600,
+    "cut_box_nm": [
+      1244590,
+      1898819,
+      1244610,
+      1899101
+    ],
+    "open_signals": [
+      "ro_out"
+    ],
+    "others_connected": 15
+  }
+}
