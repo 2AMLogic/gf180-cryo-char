@@ -14,7 +14,7 @@ Low-bank code 0 opens every branch. Codes 510 and 511 select open and short cali
 | MOS and overlap capacitors | Pair 1 gate, 2 common S/D, 3 body when separate. Where specified, short S/D/B at the DUT as on the source module. | Guarded small-signal C–V about a programmed DC bias. |
 | Diodes and MIM | Pair 1 anode/top, 2 cathode/bottom, with well or substrate ties held at their permitted potentials. | Reverse-biased I–V and C–V for diodes, C–V for the MIM structures. Observe voltage polarity and terminal limits. |
 | Precision resistors, metal and via chains | F1/S1 at the top end and F2/S2 at the bottom end. Independent sense contacts inside the force connections. | Determine R from sensed voltage difference and measured force current, reverse current to check offsets. |
-| Ring oscillators | Pair 1 forces/senses VRO, pair 2 returns/senses local ground. RO_EN enables only the selected ring while MEAS_EN is active. | Count RO_OUT over a stated gate interval. Multiply by 1,024 to obtain the ring frequency. Record VRO and supply current. Require a valid digital crossing between VRO and the divider/readout rail before claiming a point. |
+| Ring oscillators | Pair 1 forces/senses VRO, pair 2 returns/senses local ground. RO_EN enables only the selected ring while MEAS_EN is active. | Set RO_READ on south bidir[2] while RO_EN is low, then let the input settle before enabling the oscillator. Drive RO_READ high to count RO_OUT over a stated gate interval. Multiply by 1,024 to obtain the ring frequency. Drive RO_READ low or release it for isolated VRO supply-current measurement. Record VRO and supply current. Require a valid digital crossing between VRO and the divider/readout rail before claiming a point. |
 
 ## Using the shared guard
 
