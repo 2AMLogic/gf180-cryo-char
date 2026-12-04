@@ -84,6 +84,28 @@ class SpecimenCarrier(unittest.TestCase):
         )
         self.assertLess(abs(record["released_minus_bare_ua"]), 0.100)
 
+    def test_eight_ring_fixture_compares_matched_currents_and_observes_restart(self):
+        carrier = FLOW / "device-carrier"
+        record = json.loads((carrier / "bank-receiver-measurements.json").read_text())
+        nominal = json.loads((carrier / "receiver-measurements.json").read_text())
+        self.assertEqual(record["reference_sha256"], nominal["reference_sha256"])
+        self.assertEqual(record["spef_sha256"], nominal["spef_sha256"])
+        bank = ROOT / "design/bank/ro_bank.spice"
+        self.assertEqual(record["source_bank_sha256"], hashlib.sha256(bank.read_bytes()).hexdigest())
+        self.assertEqual((record["selected_code"], record["idle_rings"]), (482, 7))
+        points = record["states"]
+        self.assertEqual(set(points), {"released", "bare", "high", "stopped"})
+        for state in ("released", "bare", "high"):
+            self.assertGreater(points[state]["rising_edges"], 0)
+            self.assertGreater(points[state]["capture_windows"], 0)
+            toggles = points[state]["capture_windows"] if state == "high" else 0
+            self.assertEqual(points[state]["windows_with_one_toggle"], toggles)
+        current = {state: data["average_vro_current_ua"] for state, data in points.items()}
+        self.assertAlmostEqual(record["released_minus_stopped_ua"], current["released"] - current["stopped"])
+        self.assertAlmostEqual(record["released_minus_paired_ua"], current["released"] - current["bare"])
+        self.assertGreater(record["released_minus_stopped_ua"], 20)
+        self.assertLess(abs(record["released_minus_paired_ua"]), 0.100)
+
     def test_bias_routes_select_only_segments_connected_to_their_own_ring(self):
         layout = db.Layout()
         top = layout.create_cell("grid")
