@@ -13,35 +13,35 @@
   "abstracted_cells": [
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__and2_1",
-      "instance_count": 9,
+      "instance_count": 14,
       "pin_count": 5,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__and2_2",
-      "instance_count": 1,
+      "instance_count": 2,
       "pin_count": 5,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
-      "cell": "gf180mcu_fd_sc_mcu7t5v0__and3_1",
-      "instance_count": 1,
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__and3_2",
+      "instance_count": 7,
       "pin_count": 6,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__and4_1",
-      "instance_count": 1,
+      "instance_count": 2,
       "pin_count": 7,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__and4_2",
-      "instance_count": 12,
+      "instance_count": 16,
       "pin_count": 7,
       "resolution_source": "in_cell_labels",
       "lef_path": null
@@ -55,6 +55,20 @@
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__aoi211_1",
+      "instance_count": 6,
+      "pin_count": 7,
+      "resolution_source": "in_cell_labels",
+      "lef_path": null
+    },
+    {
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__aoi211_2",
+      "instance_count": 2,
+      "pin_count": 7,
+      "resolution_source": "in_cell_labels",
+      "lef_path": null
+    },
+    {
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__aoi211_4",
       "instance_count": 1,
       "pin_count": 7,
       "resolution_source": "in_cell_labels",
@@ -62,15 +76,15 @@
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__aoi21_1",
-      "instance_count": 2,
+      "instance_count": 5,
       "pin_count": 6,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
-      "cell": "gf180mcu_fd_sc_mcu7t5v0__aoi221_1",
-      "instance_count": 3,
-      "pin_count": 8,
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__aoi21_2",
+      "instance_count": 1,
+      "pin_count": 6,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
@@ -83,28 +97,42 @@
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__aoi22_1",
-      "instance_count": 6,
+      "instance_count": 3,
+      "pin_count": 7,
+      "resolution_source": "in_cell_labels",
+      "lef_path": null
+    },
+    {
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__aoi22_2",
+      "instance_count": 3,
       "pin_count": 7,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__buf_4",
-      "instance_count": 36,
+      "instance_count": 35,
+      "pin_count": 4,
+      "resolution_source": "in_cell_labels",
+      "lef_path": null
+    },
+    {
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__buf_8",
+      "instance_count": 1,
       "pin_count": 4,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__clkinv_1",
-      "instance_count": 23,
+      "instance_count": 63,
       "pin_count": 4,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__clkinv_2",
-      "instance_count": 6,
+      "instance_count": 7,
       "pin_count": 4,
       "resolution_source": "in_cell_labels",
       "lef_path": null
@@ -118,119 +146,119 @@
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__endcap",
-      "instance_count": 112,
+      "instance_count": 116,
       "pin_count": 2,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__fill_1",
-      "instance_count": 332,
+      "instance_count": 297,
       "pin_count": 2,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__fill_16",
-      "instance_count": 245,
+      "instance_count": 256,
       "pin_count": 2,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__fill_2",
-      "instance_count": 422,
+      "instance_count": 405,
       "pin_count": 2,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__fill_32",
-      "instance_count": 99,
+      "instance_count": 135,
       "pin_count": 2,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__fill_4",
-      "instance_count": 321,
+      "instance_count": 254,
       "pin_count": 2,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__fill_8",
-      "instance_count": 265,
+      "instance_count": 255,
       "pin_count": 2,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__filltie",
-      "instance_count": 435,
+      "instance_count": 450,
       "pin_count": 2,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__inv_1",
-      "instance_count": 2,
+      "instance_count": 1,
+      "pin_count": 4,
+      "resolution_source": "in_cell_labels",
+      "lef_path": null
+    },
+    {
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__inv_2",
+      "instance_count": 1,
+      "pin_count": 4,
+      "resolution_source": "in_cell_labels",
+      "lef_path": null
+    },
+    {
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__inv_3",
+      "instance_count": 3,
       "pin_count": 4,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__inv_4",
-      "instance_count": 4,
+      "instance_count": 2,
+      "pin_count": 4,
+      "resolution_source": "in_cell_labels",
+      "lef_path": null
+    },
+    {
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__inv_8",
+      "instance_count": 1,
       "pin_count": 4,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__nand2_1",
-      "instance_count": 38,
-      "pin_count": 5,
-      "resolution_source": "in_cell_labels",
-      "lef_path": null
-    },
-    {
-      "cell": "gf180mcu_fd_sc_mcu7t5v0__nand2_2",
-      "instance_count": 1,
+      "instance_count": 41,
       "pin_count": 5,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__nand3_1",
-      "instance_count": 24,
+      "instance_count": 19,
       "pin_count": 6,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__nand3_2",
-      "instance_count": 6,
-      "pin_count": 6,
-      "resolution_source": "in_cell_labels",
-      "lef_path": null
-    },
-    {
-      "cell": "gf180mcu_fd_sc_mcu7t5v0__nand3_4",
-      "instance_count": 1,
+      "instance_count": 9,
       "pin_count": 6,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__nand4_1",
-      "instance_count": 7,
-      "pin_count": 7,
-      "resolution_source": "in_cell_labels",
-      "lef_path": null
-    },
-    {
-      "cell": "gf180mcu_fd_sc_mcu7t5v0__nand4_2",
-      "instance_count": 1,
+      "instance_count": 3,
       "pin_count": 7,
       "resolution_source": "in_cell_labels",
       "lef_path": null
@@ -244,7 +272,7 @@
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__nor2_1",
-      "instance_count": 23,
+      "instance_count": 24,
       "pin_count": 5,
       "resolution_source": "in_cell_labels",
       "lef_path": null
@@ -257,15 +285,22 @@
       "lef_path": null
     },
     {
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__nor2_4",
+      "instance_count": 1,
+      "pin_count": 5,
+      "resolution_source": "in_cell_labels",
+      "lef_path": null
+    },
+    {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__nor3_1",
-      "instance_count": 8,
+      "instance_count": 19,
       "pin_count": 6,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__nor3_2",
-      "instance_count": 16,
+      "instance_count": 4,
       "pin_count": 6,
       "resolution_source": "in_cell_labels",
       "lef_path": null
@@ -279,20 +314,27 @@
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__nor4_1",
-      "instance_count": 14,
+      "instance_count": 8,
       "pin_count": 7,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__nor4_2",
-      "instance_count": 14,
+      "instance_count": 2,
       "pin_count": 7,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
-      "cell": "gf180mcu_fd_sc_mcu7t5v0__oai211_1",
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__nor4_4",
+      "instance_count": 1,
+      "pin_count": 7,
+      "resolution_source": "in_cell_labels",
+      "lef_path": null
+    },
+    {
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__oai211_2",
       "instance_count": 2,
       "pin_count": 7,
       "resolution_source": "in_cell_labels",
@@ -300,7 +342,7 @@
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__oai21_1",
-      "instance_count": 3,
+      "instance_count": 5,
       "pin_count": 6,
       "resolution_source": "in_cell_labels",
       "lef_path": null
@@ -313,36 +355,29 @@
       "lef_path": null
     },
     {
-      "cell": "gf180mcu_fd_sc_mcu7t5v0__oai221_2",
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__oai31_4",
       "instance_count": 1,
-      "pin_count": 8,
-      "resolution_source": "in_cell_labels",
-      "lef_path": null
-    },
-    {
-      "cell": "gf180mcu_fd_sc_mcu7t5v0__oai22_1",
-      "instance_count": 1,
-      "pin_count": 7,
-      "resolution_source": "in_cell_labels",
-      "lef_path": null
-    },
-    {
-      "cell": "gf180mcu_fd_sc_mcu7t5v0__oai31_1",
-      "instance_count": 2,
       "pin_count": 7,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__oai32_1",
-      "instance_count": 3,
+      "instance_count": 1,
       "pin_count": 8,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__or2_1",
-      "instance_count": 10,
+      "instance_count": 3,
+      "pin_count": 5,
+      "resolution_source": "in_cell_labels",
+      "lef_path": null
+    },
+    {
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__or2_2",
+      "instance_count": 3,
       "pin_count": 5,
       "resolution_source": "in_cell_labels",
       "lef_path": null
@@ -355,22 +390,29 @@
       "lef_path": null
     },
     {
-      "cell": "gf180mcu_fd_sc_mcu7t5v0__or4_1",
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__or3_2",
       "instance_count": 1,
-      "pin_count": 7,
+      "pin_count": 6,
+      "resolution_source": "in_cell_labels",
+      "lef_path": null
+    },
+    {
+      "cell": "gf180mcu_fd_sc_mcu7t5v0__or3_4",
+      "instance_count": 2,
+      "pin_count": 6,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__or4_2",
-      "instance_count": 1,
+      "instance_count": 3,
       "pin_count": 7,
       "resolution_source": "in_cell_labels",
       "lef_path": null
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__tieh",
-      "instance_count": 9,
+      "instance_count": 44,
       "pin_count": 3,
       "resolution_source": "in_cell_labels",
       "lef_path": null
@@ -398,7 +440,7 @@
     },
     {
       "cell": "gf180mcu_fd_sc_mcu7t5v0__xor2_2",
-      "instance_count": 4,
+      "instance_count": 6,
       "pin_count": 5,
       "resolution_source": "in_cell_labels",
       "lef_path": null
@@ -471,46 +513,52 @@
       "masters": [
         "GF180MCU_FD_SC_MCU7T5V0__AND2_1",
         "GF180MCU_FD_SC_MCU7T5V0__AND2_2",
-        "GF180MCU_FD_SC_MCU7T5V0__AND3_1",
+        "GF180MCU_FD_SC_MCU7T5V0__AND3_2",
         "GF180MCU_FD_SC_MCU7T5V0__AND4_1",
         "GF180MCU_FD_SC_MCU7T5V0__AND4_2",
         "GF180MCU_FD_SC_MCU7T5V0__AND4_4",
         "GF180MCU_FD_SC_MCU7T5V0__AOI211_1",
+        "GF180MCU_FD_SC_MCU7T5V0__AOI211_2",
+        "GF180MCU_FD_SC_MCU7T5V0__AOI211_4",
         "GF180MCU_FD_SC_MCU7T5V0__AOI21_1",
-        "GF180MCU_FD_SC_MCU7T5V0__AOI221_1",
+        "GF180MCU_FD_SC_MCU7T5V0__AOI21_2",
         "GF180MCU_FD_SC_MCU7T5V0__AOI222_1",
         "GF180MCU_FD_SC_MCU7T5V0__AOI22_1",
+        "GF180MCU_FD_SC_MCU7T5V0__AOI22_2",
         "GF180MCU_FD_SC_MCU7T5V0__BUF_4",
+        "GF180MCU_FD_SC_MCU7T5V0__BUF_8",
         "GF180MCU_FD_SC_MCU7T5V0__CLKINV_1",
         "GF180MCU_FD_SC_MCU7T5V0__CLKINV_2",
         "GF180MCU_FD_SC_MCU7T5V0__DFFRNQ_1",
         "GF180MCU_FD_SC_MCU7T5V0__INV_1",
+        "GF180MCU_FD_SC_MCU7T5V0__INV_2",
+        "GF180MCU_FD_SC_MCU7T5V0__INV_3",
         "GF180MCU_FD_SC_MCU7T5V0__INV_4",
+        "GF180MCU_FD_SC_MCU7T5V0__INV_8",
         "GF180MCU_FD_SC_MCU7T5V0__NAND2_1",
-        "GF180MCU_FD_SC_MCU7T5V0__NAND2_2",
         "GF180MCU_FD_SC_MCU7T5V0__NAND3_1",
         "GF180MCU_FD_SC_MCU7T5V0__NAND3_2",
-        "GF180MCU_FD_SC_MCU7T5V0__NAND3_4",
         "GF180MCU_FD_SC_MCU7T5V0__NAND4_1",
-        "GF180MCU_FD_SC_MCU7T5V0__NAND4_2",
         "GF180MCU_FD_SC_MCU7T5V0__NAND4_4",
         "GF180MCU_FD_SC_MCU7T5V0__NOR2_1",
         "GF180MCU_FD_SC_MCU7T5V0__NOR2_2",
+        "GF180MCU_FD_SC_MCU7T5V0__NOR2_4",
         "GF180MCU_FD_SC_MCU7T5V0__NOR3_1",
         "GF180MCU_FD_SC_MCU7T5V0__NOR3_2",
         "GF180MCU_FD_SC_MCU7T5V0__NOR3_4",
         "GF180MCU_FD_SC_MCU7T5V0__NOR4_1",
         "GF180MCU_FD_SC_MCU7T5V0__NOR4_2",
-        "GF180MCU_FD_SC_MCU7T5V0__OAI211_1",
+        "GF180MCU_FD_SC_MCU7T5V0__NOR4_4",
+        "GF180MCU_FD_SC_MCU7T5V0__OAI211_2",
         "GF180MCU_FD_SC_MCU7T5V0__OAI21_1",
         "GF180MCU_FD_SC_MCU7T5V0__OAI221_1",
-        "GF180MCU_FD_SC_MCU7T5V0__OAI221_2",
-        "GF180MCU_FD_SC_MCU7T5V0__OAI22_1",
-        "GF180MCU_FD_SC_MCU7T5V0__OAI31_1",
+        "GF180MCU_FD_SC_MCU7T5V0__OAI31_4",
         "GF180MCU_FD_SC_MCU7T5V0__OAI32_1",
         "GF180MCU_FD_SC_MCU7T5V0__OR2_1",
+        "GF180MCU_FD_SC_MCU7T5V0__OR2_2",
         "GF180MCU_FD_SC_MCU7T5V0__OR3_1",
-        "GF180MCU_FD_SC_MCU7T5V0__OR4_1",
+        "GF180MCU_FD_SC_MCU7T5V0__OR3_2",
+        "GF180MCU_FD_SC_MCU7T5V0__OR3_4",
         "GF180MCU_FD_SC_MCU7T5V0__OR4_2",
         "GF180MCU_FD_SC_MCU7T5V0__TIEH",
         "GF180MCU_FD_SC_MCU7T5V0__TIEL",
@@ -519,11 +567,11 @@
         "GF180MCU_FD_SC_MCU7T5V0__XOR2_2",
         "GF180MCU_FD_SC_MCU7T5V0__XOR2_4"
       ],
-      "master_count": 49,
+      "master_count": 55,
       "corroborated": true,
       "reason": null
     },
-    "instance_count": 2840,
+    "instance_count": 2858,
     "expected_nets": {
       "VDD": "VDD",
       "VNW": "VDD",
@@ -557,9 +605,9 @@
   "category_error_counts": {},
   "counts": {
     "nets": {
-      "layout": 633,
-      "reference": 621,
-      "matched": 916
+      "layout": 714,
+      "reference": 710,
+      "matched": 1029
     },
     "devices": {
       "layout": 0,
@@ -567,9 +615,9 @@
       "matched": 0
     },
     "pins": {
-      "layout": 114,
-      "reference": 112,
-      "matched": 407
+      "layout": 194,
+      "reference": 192,
+      "matched": 511
     }
   },
   "device_classes": [
@@ -597,8 +645,8 @@
     "engine": "klayout",
     "engine_version": "0.30.14",
     "netgen_binary": null,
-    "layout_sha256": "a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
-    "reference_sha256": "0cea676870bbd9d46e403501369b858742b36f96a971576426504735f18224ed",
+    "layout_sha256": "2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
+    "reference_sha256": "b1852e31d8fa3506aff81805a347af6f3c7e280fac9ec2afa4a7d80e91307b89",
     "extracted_netlist": null
   },
   "provenance": {
@@ -609,10 +657,7 @@
     "pdk": {
       "name": "gf180mcuD",
       "source": "PDK_ROOT environment variable",
-      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
-      "ambiguous_sources": [
-        "search root: ~/.volare"
-      ]
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
     },
     "deck": {
       "name": "gf180mcu",
@@ -631,7 +676,7 @@
       "options_hash": "sha256:89cb6001bb2512394da175a3e1f170dfa7b97d8a9470378e9fc2180f6358e7d2"
     },
     "input": {
-      "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
+      "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
       "role": "layout"
     },
     "klayout_version_mismatch": true,
@@ -711,7 +756,7 @@
     {
       "category": "topology.top_level_pins_anchored",
       "severity": "warning",
-      "description": "112 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\"",
+      "description": "192 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\"",
       "side": "both",
       "net": null,
       "device": null,
@@ -739,7 +784,7 @@
           "BANK_ENABLE[17]",
           "BANK_ENABLE[18]"
         ],
-        "pin_count": 112,
+        "pin_count": 192,
         "pins_truncated": true,
         "layout_only_pins": [
           "VDD",
@@ -1055,6 +1100,78 @@
       "heuristic": true
     },
     {
+      "layout": "VDD",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
+      "layout": "VDD",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
+      "layout": "VDD",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
+      "layout": "VDD",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
+      "layout": "VDD",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
+      "layout": "VDD",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
+      "layout": "VSS",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
+      "layout": "VSS",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
+      "layout": "VSS",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
+      "layout": "VSS",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
+      "layout": "VSS",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
+      "layout": "VSS",
+      "reference": null,
+      "pin": true,
+      "heuristic": true
+    },
+    {
       "layout": "VSS",
       "reference": null,
       "pin": true,
@@ -1361,12 +1478,6 @@
       "heuristic": false
     },
     {
-      "layout": "ZN",
-      "reference": null,
-      "pin": true,
-      "heuristic": false
-    },
-    {
       "layout": "A1",
       "reference": "A1",
       "pin": true,
@@ -1609,6 +1720,30 @@
     {
       "layout": "A1",
       "reference": "A1",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "A1",
+      "reference": "A1",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "A1",
+      "reference": "A1",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "A2",
+      "reference": "A2",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "A2",
+      "reference": "A2",
       "pin": true,
       "heuristic": false
     },
@@ -1975,12 +2110,6 @@
     {
       "layout": "A3",
       "reference": "A3",
-      "pin": true,
-      "heuristic": false
-    },
-    {
-      "layout": "A4",
-      "reference": "A4",
       "pin": true,
       "heuristic": false
     },
@@ -2129,8 +2258,20 @@
       "heuristic": false
     },
     {
-      "layout": "B1",
-      "reference": "B1",
+      "layout": "B",
+      "reference": "B",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "B",
+      "reference": "B",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "B",
+      "reference": "B",
       "pin": true,
       "heuristic": false
     },
@@ -2161,24 +2302,6 @@
     {
       "layout": "B1",
       "reference": "B1",
-      "pin": true,
-      "heuristic": false
-    },
-    {
-      "layout": "B1",
-      "reference": "B1",
-      "pin": true,
-      "heuristic": false
-    },
-    {
-      "layout": "B2",
-      "reference": "B2",
-      "pin": true,
-      "heuristic": false
-    },
-    {
-      "layout": "B2",
-      "reference": "B2",
       "pin": true,
       "heuristic": false
     },
@@ -2597,6 +2720,390 @@
       "heuristic": false
     },
     {
+      "layout": "bank_enable_b[0]",
+      "reference": "BANK_ENABLE_B[0]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[10]",
+      "reference": "BANK_ENABLE_B[10]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[11]",
+      "reference": "BANK_ENABLE_B[11]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[12]",
+      "reference": "BANK_ENABLE_B[12]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[13]",
+      "reference": "BANK_ENABLE_B[13]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[14]",
+      "reference": "BANK_ENABLE_B[14]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[15]",
+      "reference": "BANK_ENABLE_B[15]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[16]",
+      "reference": "BANK_ENABLE_B[16]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[17]",
+      "reference": "BANK_ENABLE_B[17]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[18]",
+      "reference": "BANK_ENABLE_B[18]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[19]",
+      "reference": "BANK_ENABLE_B[19]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[1]",
+      "reference": "BANK_ENABLE_B[1]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[20]",
+      "reference": "BANK_ENABLE_B[20]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[21]",
+      "reference": "BANK_ENABLE_B[21]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[22]",
+      "reference": "BANK_ENABLE_B[22]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[23]",
+      "reference": "BANK_ENABLE_B[23]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[24]",
+      "reference": "BANK_ENABLE_B[24]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[25]",
+      "reference": "BANK_ENABLE_B[25]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[26]",
+      "reference": "BANK_ENABLE_B[26]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[27]",
+      "reference": "BANK_ENABLE_B[27]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[28]",
+      "reference": "BANK_ENABLE_B[28]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[29]",
+      "reference": "BANK_ENABLE_B[29]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[2]",
+      "reference": "BANK_ENABLE_B[2]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[30]",
+      "reference": "BANK_ENABLE_B[30]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[31]",
+      "reference": "BANK_ENABLE_B[31]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[32]",
+      "reference": "BANK_ENABLE_B[32]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[33]",
+      "reference": "BANK_ENABLE_B[33]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[34]",
+      "reference": "BANK_ENABLE_B[34]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[35]",
+      "reference": "BANK_ENABLE_B[35]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[36]",
+      "reference": "BANK_ENABLE_B[36]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[37]",
+      "reference": "BANK_ENABLE_B[37]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[38]",
+      "reference": "BANK_ENABLE_B[38]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[39]",
+      "reference": "BANK_ENABLE_B[39]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[3]",
+      "reference": "BANK_ENABLE_B[3]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[40]",
+      "reference": "BANK_ENABLE_B[40]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[41]",
+      "reference": "BANK_ENABLE_B[41]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[42]",
+      "reference": "BANK_ENABLE_B[42]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[43]",
+      "reference": "BANK_ENABLE_B[43]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[44]",
+      "reference": "BANK_ENABLE_B[44]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[45]",
+      "reference": "BANK_ENABLE_B[45]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[46]",
+      "reference": "BANK_ENABLE_B[46]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[47]",
+      "reference": "BANK_ENABLE_B[47]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[48]",
+      "reference": "BANK_ENABLE_B[48]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[49]",
+      "reference": "BANK_ENABLE_B[49]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[4]",
+      "reference": "BANK_ENABLE_B[4]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[50]",
+      "reference": "BANK_ENABLE_B[50]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[51]",
+      "reference": "BANK_ENABLE_B[51]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[52]",
+      "reference": "BANK_ENABLE_B[52]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[53]",
+      "reference": "BANK_ENABLE_B[53]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[54]",
+      "reference": "BANK_ENABLE_B[54]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[55]",
+      "reference": "BANK_ENABLE_B[55]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[56]",
+      "reference": "BANK_ENABLE_B[56]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[57]",
+      "reference": "BANK_ENABLE_B[57]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[58]",
+      "reference": "BANK_ENABLE_B[58]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[59]",
+      "reference": "BANK_ENABLE_B[59]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[5]",
+      "reference": "BANK_ENABLE_B[5]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[60]",
+      "reference": "BANK_ENABLE_B[60]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[61]",
+      "reference": "BANK_ENABLE_B[61]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[62]",
+      "reference": "BANK_ENABLE_B[62]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[63]",
+      "reference": "BANK_ENABLE_B[63]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[6]",
+      "reference": "BANK_ENABLE_B[6]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[7]",
+      "reference": "BANK_ENABLE_B[7]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[8]",
+      "reference": "BANK_ENABLE_B[8]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "bank_enable_b[9]",
+      "reference": "BANK_ENABLE_B[9]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
       "layout": "C",
       "reference": "C",
       "pin": true,
@@ -2885,6 +3392,30 @@
       "heuristic": false
     },
     {
+      "layout": "I",
+      "reference": "I",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "I",
+      "reference": "I",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "I",
+      "reference": "I",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "I",
+      "reference": "I",
+      "pin": true,
+      "heuristic": false
+    },
+    {
       "layout": "meas_en",
       "reference": "MEAS_EN",
       "pin": true,
@@ -2983,6 +3514,102 @@
     {
       "layout": "member_enable[9]",
       "reference": "MEMBER_ENABLE[9]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[0]",
+      "reference": "MEMBER_ENABLE_B[0]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[10]",
+      "reference": "MEMBER_ENABLE_B[10]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[11]",
+      "reference": "MEMBER_ENABLE_B[11]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[12]",
+      "reference": "MEMBER_ENABLE_B[12]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[13]",
+      "reference": "MEMBER_ENABLE_B[13]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[14]",
+      "reference": "MEMBER_ENABLE_B[14]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[15]",
+      "reference": "MEMBER_ENABLE_B[15]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[1]",
+      "reference": "MEMBER_ENABLE_B[1]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[2]",
+      "reference": "MEMBER_ENABLE_B[2]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[3]",
+      "reference": "MEMBER_ENABLE_B[3]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[4]",
+      "reference": "MEMBER_ENABLE_B[4]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[5]",
+      "reference": "MEMBER_ENABLE_B[5]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[6]",
+      "reference": "MEMBER_ENABLE_B[6]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[7]",
+      "reference": "MEMBER_ENABLE_B[7]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[8]",
+      "reference": "MEMBER_ENABLE_B[8]",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "member_enable_b[9]",
+      "reference": "MEMBER_ENABLE_B[9]",
       "pin": true,
       "heuristic": false
     },
@@ -3701,6 +4328,12 @@
       "heuristic": false
     },
     {
+      "layout": "select_path/net4",
+      "reference": "SELECT_PATH/NET4",
+      "pin": false,
+      "heuristic": false
+    },
+    {
       "layout": "select_path/pending_addr[0]",
       "reference": "SELECT_PATH/PENDING_ADDR[0]",
       "pin": false,
@@ -4193,20 +4826,32 @@
       "heuristic": false
     },
     {
-      "layout": "select_path/_014_",
-      "reference": "SELECT_PATH/_014_",
+      "layout": "select_path/_015_",
+      "reference": "SELECT_PATH/_015_",
       "pin": false,
       "heuristic": false
     },
     {
-      "layout": "select_path/_016_",
-      "reference": "SELECT_PATH/_016_",
+      "layout": "select_path/_017_",
+      "reference": "SELECT_PATH/_017_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_018_",
+      "reference": "SELECT_PATH/_018_",
       "pin": false,
       "heuristic": false
     },
     {
       "layout": "select_path/_019_",
       "reference": "SELECT_PATH/_019_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_020_",
+      "reference": "SELECT_PATH/_020_",
       "pin": false,
       "heuristic": false
     },
@@ -4237,12 +4882,6 @@
     {
       "layout": "select_path/_025_",
       "reference": "SELECT_PATH/_025_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_026_",
-      "reference": "SELECT_PATH/_026_",
       "pin": false,
       "heuristic": false
     },
@@ -4301,12 +4940,6 @@
       "heuristic": false
     },
     {
-      "layout": "select_path/_036_",
-      "reference": "SELECT_PATH/_036_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
       "layout": "select_path/_037_",
       "reference": "SELECT_PATH/_037_",
       "pin": false,
@@ -4333,6 +4966,12 @@
     {
       "layout": "select_path/_041_",
       "reference": "SELECT_PATH/_041_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_042_",
+      "reference": "SELECT_PATH/_042_",
       "pin": false,
       "heuristic": false
     },
@@ -4601,6 +5240,12 @@
       "heuristic": false
     },
     {
+      "layout": "select_path/_087_",
+      "reference": "SELECT_PATH/_087_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
       "layout": "select_path/_088_",
       "reference": "SELECT_PATH/_088_",
       "pin": false,
@@ -4703,12 +5348,6 @@
       "heuristic": false
     },
     {
-      "layout": "select_path/_105_",
-      "reference": "SELECT_PATH/_105_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
       "layout": "select_path/_106_",
       "reference": "SELECT_PATH/_106_",
       "pin": false,
@@ -4727,8 +5366,26 @@
       "heuristic": false
     },
     {
-      "layout": "select_path/_110_",
-      "reference": "SELECT_PATH/_110_",
+      "layout": "select_path/_109_",
+      "reference": "SELECT_PATH/_109_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_111_",
+      "reference": "SELECT_PATH/_111_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_112_",
+      "reference": "SELECT_PATH/_112_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_113_",
+      "reference": "SELECT_PATH/_113_",
       "pin": false,
       "heuristic": false
     },
@@ -4745,8 +5402,20 @@
       "heuristic": false
     },
     {
+      "layout": "select_path/_116_",
+      "reference": "SELECT_PATH/_116_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
       "layout": "select_path/_117_",
       "reference": "SELECT_PATH/_117_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_118_",
+      "reference": "SELECT_PATH/_118_",
       "pin": false,
       "heuristic": false
     },
@@ -4765,216 +5434,6 @@
     {
       "layout": "select_path/_121_",
       "reference": "SELECT_PATH/_121_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_122_",
-      "reference": "SELECT_PATH/_122_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_123_",
-      "reference": "SELECT_PATH/_123_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_124_",
-      "reference": "SELECT_PATH/_124_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_125_",
-      "reference": "SELECT_PATH/_125_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_126_",
-      "reference": "SELECT_PATH/_126_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_127_",
-      "reference": "SELECT_PATH/_127_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_128_",
-      "reference": "SELECT_PATH/_128_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_129_",
-      "reference": "SELECT_PATH/_129_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_130_",
-      "reference": "SELECT_PATH/_130_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_131_",
-      "reference": "SELECT_PATH/_131_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_132_",
-      "reference": "SELECT_PATH/_132_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_133_",
-      "reference": "SELECT_PATH/_133_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_134_",
-      "reference": "SELECT_PATH/_134_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_135_",
-      "reference": "SELECT_PATH/_135_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_136_",
-      "reference": "SELECT_PATH/_136_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_137_",
-      "reference": "SELECT_PATH/_137_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_138_",
-      "reference": "SELECT_PATH/_138_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_139_",
-      "reference": "SELECT_PATH/_139_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_140_",
-      "reference": "SELECT_PATH/_140_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_141_",
-      "reference": "SELECT_PATH/_141_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_142_",
-      "reference": "SELECT_PATH/_142_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_143_",
-      "reference": "SELECT_PATH/_143_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_144_",
-      "reference": "SELECT_PATH/_144_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_145_",
-      "reference": "SELECT_PATH/_145_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_146_",
-      "reference": "SELECT_PATH/_146_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_147_",
-      "reference": "SELECT_PATH/_147_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_148_",
-      "reference": "SELECT_PATH/_148_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_149_",
-      "reference": "SELECT_PATH/_149_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_150_",
-      "reference": "SELECT_PATH/_150_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_151_",
-      "reference": "SELECT_PATH/_151_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_152_",
-      "reference": "SELECT_PATH/_152_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_153_",
-      "reference": "SELECT_PATH/_153_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_154_",
-      "reference": "SELECT_PATH/_154_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_155_",
-      "reference": "SELECT_PATH/_155_",
-      "pin": false,
-      "heuristic": false
-    },
-    {
-      "layout": "select_path/_156_",
-      "reference": "SELECT_PATH/_156_",
       "pin": false,
       "heuristic": false
     },
@@ -5003,9 +5462,189 @@
       "heuristic": false
     },
     {
-      "layout": "Z",
-      "reference": "Z",
-      "pin": true,
+      "layout": "select_path/_161_",
+      "reference": "SELECT_PATH/_161_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_162_",
+      "reference": "SELECT_PATH/_162_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_163_",
+      "reference": "SELECT_PATH/_163_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_164_",
+      "reference": "SELECT_PATH/_164_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_165_",
+      "reference": "SELECT_PATH/_165_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_166_",
+      "reference": "SELECT_PATH/_166_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_167_",
+      "reference": "SELECT_PATH/_167_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_168_",
+      "reference": "SELECT_PATH/_168_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_169_",
+      "reference": "SELECT_PATH/_169_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_170_",
+      "reference": "SELECT_PATH/_170_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_171_",
+      "reference": "SELECT_PATH/_171_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_172_",
+      "reference": "SELECT_PATH/_172_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_173_",
+      "reference": "SELECT_PATH/_173_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_174_",
+      "reference": "SELECT_PATH/_174_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_175_",
+      "reference": "SELECT_PATH/_175_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_176_",
+      "reference": "SELECT_PATH/_176_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_177_",
+      "reference": "SELECT_PATH/_177_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_178_",
+      "reference": "SELECT_PATH/_178_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_179_",
+      "reference": "SELECT_PATH/_179_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_180_",
+      "reference": "SELECT_PATH/_180_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_181_",
+      "reference": "SELECT_PATH/_181_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_182_",
+      "reference": "SELECT_PATH/_182_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_183_",
+      "reference": "SELECT_PATH/_183_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_184_",
+      "reference": "SELECT_PATH/_184_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_185_",
+      "reference": "SELECT_PATH/_185_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_186_",
+      "reference": "SELECT_PATH/_186_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_187_",
+      "reference": "SELECT_PATH/_187_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_188_",
+      "reference": "SELECT_PATH/_188_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_189_",
+      "reference": "SELECT_PATH/_189_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_190_",
+      "reference": "SELECT_PATH/_190_",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "select_path/_191_",
+      "reference": "SELECT_PATH/_191_",
+      "pin": false,
       "heuristic": false
     },
     {
@@ -5089,6 +5728,54 @@
     {
       "layout": "Z",
       "reference": "Z",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "Z",
+      "reference": "Z",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "Z",
+      "reference": "Z",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "Z",
+      "reference": "Z",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "Z",
+      "reference": "Z",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "ZN",
+      "reference": "ZN",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "ZN",
+      "reference": "ZN",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "ZN",
+      "reference": "ZN",
+      "pin": true,
+      "heuristic": false
+    },
+    {
+      "layout": "ZN",
+      "reference": "ZN",
       "pin": true,
       "heuristic": false
     },
@@ -6233,28 +6920,64 @@
       "heuristic": false
     },
     {
-      "layout": "\\$1982",
+      "layout": "\\$609",
+      "reference": "__NC_CLKLOAD0_ZN__",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "\\$1527",
+      "reference": "__NC_CLKLOAD10_ZN__",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "\\$568",
+      "reference": "__NC_CLKLOAD1_ZN__",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "\\$977",
       "reference": "__NC_CLKLOAD2_Z__",
       "pin": false,
       "heuristic": false
     },
     {
-      "layout": "\\$1468",
-      "reference": "__NC_CLKLOAD5_Z__",
+      "layout": "\\$612",
+      "reference": "__NC_CLKLOAD4_ZN__",
       "pin": false,
       "heuristic": false
     },
     {
-      "layout": "\\$2061",
+      "layout": "\\$1205",
       "reference": "__NC_CLKLOAD6_Z__",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "\\$1213",
+      "reference": "__NC_CLKLOAD7_ZN__",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "\\$2205",
+      "reference": "__NC_CLKLOAD8_ZN__",
+      "pin": false,
+      "heuristic": false
+    },
+    {
+      "layout": "\\$2148",
+      "reference": "__NC_CLKLOAD9_ZN__",
       "pin": false,
       "heuristic": false
     }
   ],
   "lvs_input_sha256": {
-    "cryo_char_ctrl.gds": "a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
-    "cryo_char_ctrl.def": "06bf00d536604d33a068aedb250b7124fb112ae35dbda5cb3c81818adade105a",
-    "cryo_char_ctrl.asbuilt.v": "0cea676870bbd9d46e403501369b858742b36f96a971576426504735f18224ed",
+    "cryo_char_ctrl.gds": "2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
+    "cryo_char_ctrl.def": "2e8962c47e0e68ac515075a0ef60a39416f51afb96c7452cd69da889f5537725",
+    "cryo_char_ctrl.asbuilt.v": "b1852e31d8fa3506aff81805a347af6f3c7e280fac9ec2afa4a7d80e91307b89",
     "lvs.json": "12c3f3f72cf6989646ffddf39cbb53ca9450be06023bfa599efb89f868756f80"
   }
 }
