@@ -211,15 +211,17 @@ The first full-die run (2026-12-01, group `cryo4-diecheck-five-macro-20261201a`,
 the filled five-macro die, `m7i.4xlarge` Spot) was killed at the 7200 s cap
 inside its first `klt lvs`. The job never reached its summary, and the shard
 lacked the `run.json` that `record` uses to recover a submit record. Where the compare's time goes, measured
-on the same inputs under the pinned klt on one core (a local probe, not a
+on the same inputs under klt 0.9.2 on one core (a local probe, not a
 record): `read_layout` 1.5 s, layer preparation 129 s, the label walks about
 3 min, `LayoutToNetlist.extract_netlist()` between 6 and 18 min (two samples, 362 s and 1,074 s), the probing of
 5,891 abstract pins 25 s, and then `_detect_dead_metal`, klt's dead-metal
 report, which the compare never reads and which is quadratic in the nets and
 in the dead components: it had not finished 10 min later, and on Spot the
-compare did not finish in 7,180 s. The gap is filed upstream
-([klayout-tools#8453](https://github.com/2AMLogic/klayout-tools/issues/8453))
-and the request is not worked around here. With the open control enabled,
+compare did not finish in 7,180 s. The layout pin now includes the upstream
+fix, which skips this analysis during inline LVS and speeds up the abstract
+label walk. [klayout-tools#8460](https://github.com/2AMLogic/klayout-tools/pull/8460)
+
+With the open control enabled,
 `--break ctrl.clk --budget lvs=900,drc=4500` reserves
 `2 × (900 + 60) + (4500 + 60) = 6480 s`. That leaves 720 s of the 7200 s
 cap for bootstrap, preparation, replays and summary. The DRC allocation
@@ -309,15 +311,25 @@ no signoff record was re-attested.
 `klt lvs --check` re-hashes the inputs a report names. The job tree is a
 `git archive`, so the job gives itself an empty git root and klt records its
 inputs relative to it: the GDS at `layout/diecheck/in/<label>.gds` and the
-netlist at `diecheck/out/chip_top.spice`. To replay a committed record from
-a clone (klt 0.9.2 has `--layout` but no `--reference`, so the netlist must
-sit where the report says):
+netlist at `diecheck/out/chip_top.spice`. Before LVS starts, the worker checks
+that klt reports the pinned Git commit and `dirty: false`, then logs the commit
+in `phases.txt`. This check also applies to an install supplied through
+`WS_KLT_HOME`. For a completed compare, use the
+install spec in the raw report and the GDS whose hash the record names.
+For the five-macro die, unpack `filled/chip_top.gds` from the archive in
+`flow/shuttle-stream/filled.artifacts.json`.
 
-```
-git worktree add /tmp/dc HEAD
-klt artifact get layout/artifacts.json#<entry name> -o /tmp/dc/layout/diecheck/in/<label>.gds
-mkdir -p /tmp/dc/diecheck/out && cp layout/diecheck/records/<record>/chip_top.spice /tmp/dc/diecheck/out/
-cd /tmp/dc && uvx --from klayout-tools==0.9.2 klt lvs --check <repo>/layout/diecheck/records/<record>/lvs.json
+```bash
+record=$(realpath "layout/diecheck/records/<record>")
+gds=/path/to/filled/chip_top.gds
+work=$(mktemp -d)
+git init -q "$work"
+layout_path=$(jq -er '.layout.path' "$record/lvs.json")
+mkdir -p "$work/$(dirname "$layout_path")" "$work/diecheck/out"
+cp "$gds" "$work/$layout_path"
+cp "$record"/{chip_top.spice,lvs.json} "$work/diecheck/out/"
+klt_install=$(jq -er '.provenance.klt_reinstall_spec' "$record/lvs.json")
+cd "$work" && uvx --from "$klt_install" klt lvs --check diecheck/out/lvs.json
 ```
 
 Exit 0 is `match`; 3 is `drifted` and names the input that moved.
