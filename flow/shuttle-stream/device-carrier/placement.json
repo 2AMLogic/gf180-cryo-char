@@ -3,22 +3,22 @@
   "bias_routes": [
     {
       "bend_nm": [
-        2081000,
-        3404480
+        2250500,
+        3141000
       ],
       "instance": "dut_area_diode_bank",
       "layer": 36,
-      "length_nm": 185870,
+      "length_nm": 326760,
       "pin": "VSS",
       "rail": "VSS",
       "start_nm": [
         2250500,
         3404480
       ],
-      "tap_layer": 81,
+      "tap_layer": 46,
       "tap_nm": [
-        2081000,
-        3388110
+        2187220,
+        3141000
       ]
     },
     {
@@ -28,7 +28,7 @@
       ],
       "instance": "dut_array_nnative",
       "layer": 36,
-      "length_nm": 51800,
+      "length_nm": 104010,
       "pin": "VSS",
       "rail": "VSS",
       "start_nm": [
@@ -37,7 +37,7 @@
       ],
       "tap_layer": 81,
       "tap_nm": [
-        2531000,
+        2658230,
         3388110
       ]
     },
@@ -227,8 +227,8 @@
     "VDD": 442,
     "VSS": 455
   },
-  "def_sha256": "8ba7d894f6791ae15fa14ac723b97532f418227e8ac6d0b68ff7ef3dea62ed2a",
-  "gds_sha256": "9bbe43e276dcc773dc8fdc7dfabdc001393d4de35aeb939ccdf74aac82ae4c1a",
+  "def_sha256": "07af37ed5c7ff955d829ddb65130d4dd7fc703cbb3d016ae339d678d9b6d464d",
+  "gds_sha256": "db449a6fab588bd153a6c7ac019b9e89ed1c7f2c6176db18e8d0fbcd566ffed1",
   "parent_def_sha256": "5a75af57838de55b63e26395f58f1ed5cae5a05859326dd0637482f9d05f76b4",
   "parent_gds_sha256": "1ee3b313c4276ebc1610f2857d8d27681649a2de75d02386d09b4b1f446d9e16",
   "placements_nm": {

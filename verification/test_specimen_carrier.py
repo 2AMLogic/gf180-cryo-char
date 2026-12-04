@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 
+import klayout.db as db
+
 from layout import netlist
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,9 +18,37 @@ sys.path.insert(0, str(FLOW))
 from assemble import stream
 from place_specimens import pins_to_route
 from specimen_banks import write_views
+from specimen_supply import grid_stripes
 
 
 class SpecimenCarrier(unittest.TestCase):
+    def test_bias_routes_select_only_segments_connected_to_their_own_ring(self):
+        layout = db.Layout()
+        top = layout.create_cell("grid")
+        m5 = top.shapes(layout.layer(81, 0))
+        m5.insert(db.Box(0, 0, 10000, 2000))
+        m5.insert(db.Box(20000, 0, 30000, 2000))
+        m5.insert(db.Box(0, 10000, 10000, 12000))
+        top.shapes(layout.layer(46, 0)).insert(db.Box(4000, 0, 6000, 8000))
+        top.shapes(layout.layer(41, 0)).insert(db.Box(4500, 500, 5500, 1500))
+        entries = {
+            "VSS": "Metal5 50000 + SHAPE RING ( 0 2000 ) ( 20000 2000 )\n"
+            "Metal4 10000 + SHAPE STRIPE ( 10000 2000 ) ( 10000 14000 )\n"
+            "Metal5 10000 + SHAPE STRIPE ( 40000 2000 ) ( 60000 2000 )",
+            "VDD": "Metal5 50000 + SHAPE RING ( 0 22000 ) ( 20000 22000 )\n"
+            "Metal5 10000 + SHAPE STRIPE ( 4000 22000 ) ( 18000 22000 )",
+        }
+        self.assertEqual(
+            dict(grid_stripes(top, entries)),
+            {
+                "VSS": [(46, 5000, 1000, 5000, 7000)],
+                "VDD": [(81, 2000, 11000, 9000, 11000)],
+            },
+        )
+        m5.insert(db.Box(1000, 1000, 2000, 11000))
+        with self.assertRaisesRegex(ValueError, "Invalid outer VDD ring"):
+            grid_stripes(top, entries)
+
     def test_routing_views_preserve_all_eleven_source_masters_and_expose_their_contacts(
         self,
     ):
@@ -29,7 +59,9 @@ class SpecimenCarrier(unittest.TestCase):
             self.assertEqual(len(views), 11)
             ro_lef = (here / "lef/dut_ro_bank.lef").read_text()
             for pin in ("vro", "vss"):
-                self.assertIn(f"PIN {pin}\n    DIRECTION INOUT ;\n    USE SIGNAL", ro_lef)
+                self.assertIn(
+                    f"PIN {pin}\n    DIRECTION INOUT ;\n    USE SIGNAL", ro_lef
+                )
             self.assertEqual(sum(len(m["pins"]) for m in views.values()), 1274)
             self.assertEqual(len(stream(gds).top_cells()), 11)
             self.assertEqual(

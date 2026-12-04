@@ -12,17 +12,51 @@ SWITCH_GROUNDS = {"F1_445", "F1_450"}
 STRIPE = re.compile(
     r"Metal([45]) 10000 \+ SHAPE STRIPE \( (\d+) (\d+) \) \( (\d+) (\d+) \)"
 )
+RING = re.compile(r"Metal5 50000 \+ SHAPE RING \( (\d+) (\d+) \) \( (\d+) (\d+) \)")
 CLEAR = 650
 RADIUS = 310000
 
 
-def grid_stripes(entries):
+def grid_stripes(top, entries):
+    # After clipping a stripe around two adjacent macros, the piece between
+    # them may have lost every connection to the outer ring.
+    layout = top.layout()
+    graph = db.LayoutToNetlist("surviving_mesh", layout.dbu)
+    metal = {
+        n: db.Region(top.shapes(layout.layer(n, 0))).merged() for n in (46, 41, 81)
+    }
+    for layer, region in metal.items():
+        graph.register(region, str(layer))
+        graph.connect(region)
+    graph.connect(metal[46], metal[41])
+    graph.connect(metal[41], metal[81])
+    graph.extract_netlist()
+
+    def component(layer, x, y):
+        net = graph.probe_net(metal[layer], db.Point(x, y))
+        if net is None:
+            raise ValueError(f"No mesh metal on {layer} at {x},{y}")
+        return net.cluster_id
+
     rails = defaultdict(list)
+    identified = set()
     for rail in ("VSS", "VDD"):
-        for m in STRIPE.finditer(entries[rail]):
-            x, y, xx, yy = (int(z) // 2 for z in m.groups()[1:])
-            layer = 46 if m[1] == "4" else 81
-            if (layer == 46 and x == xx) or (layer == 81 and y == yy):
+        rings = RING.findall(entries[rail])
+        # DEF coordinates are in half-nanometers. Probe at segment midpoints.
+        groups = {
+            component(81, (int(x) + int(xx)) // 4, (int(y) + int(yy)) // 4)
+            for x, y, xx, yy in rings
+        }
+        if len(groups) != 1 or groups & identified:
+            raise ValueError(f"Invalid outer {rail} ring")
+        ring_component = groups.pop()
+        identified.add(ring_component)
+        for match in STRIPE.finditer(entries[rail]):
+            x, y, xx, yy = (int(z) // 2 for z in match.groups()[1:])
+            layer = 46 if match[1] == "4" else 81
+            if x != xx if layer == 46 else y != yy:
+                continue
+            if component(layer, (x + xx) // 2, (y + yy) // 2) == ring_component:
                 rails[rail].append((layer, x, y, xx, yy))
     return rails
 
@@ -165,7 +199,7 @@ def route_one(top, rail, stripes, launch, x, y, box, additions):
 
 def connect(top, definition, records, boxes):
     special = section(definition, "SPECIALNETS")
-    grids = grid_stripes(special)
+    grids = grid_stripes(top, special)
     additions = defaultdict(list)
     reports = []
     for name, pin, rail, layer, x, y, box in accesses(top, records, boxes):
