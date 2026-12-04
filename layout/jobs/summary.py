@@ -35,6 +35,14 @@ def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def read_interrupted_report(path: Path):
+    """A budgeted SIGKILL can leave a complete report, a prefix, or no file."""
+    try:
+        return load_json(path)
+    except (FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):
+        return None
+
+
 def _check_status(path: Path):
     """The status klt lvs --check printed, or None if it emitted no JSON."""
     try:
@@ -223,17 +231,19 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
     (``coverage_unknown``); that is a clean verdict without the proof of
     coverage, and is recorded as the status it is.
 
-    A verdict that outlived its ``--budget`` was killed before it wrote a
-    report. Exit 124 or a budgeted SIGKILL (137) is recorded as a timeout
-    and cannot pass. A report missing for any other reason is still an error.
+    Exit 124 without a report, or a budgeted SIGKILL (137) before the
+    writer finished, is recorded as a timeout. Completed reports keep
+    their verdicts. A report missing for any other reason is an error.
     A control or replay that was not run because the compare produced no
     report exits ``SKIPPED_RC``.
     """
     def read(name: str, rc: int, budget_s: int):
         """Read the report of a verdict that ran. Only a timeout can omit it."""
         path = out / name
+        if rc == 137 and budget_s > 0:
+            return read_interrupted_report(path)
         report = load_json(path) if path.is_file() else None
-        if report is not None or rc == 124 or (rc == 137 and budget_s > 0):
+        if report is not None or rc == 124:
             return report
         raise FileNotFoundError(f"{name} missing after exit {rc} (budget {budget_s}s)")
 
@@ -498,13 +508,15 @@ def main(argv: list[str]) -> int:
         cmd_build(rest)
     elif action == "precheck" and len(rest) == 8:
         cmd_precheck(rest)
+    elif action == "report-complete" and len(rest) == 1:
+        return int(read_interrupted_report(Path(rest[0])) is None)
     elif action == "diecheck" and len(rest) == 11:
         cmd_diecheck(rest)
     elif action == "reroute" and len(rest) == 10:
         cmd_reroute(rest)
     else:
         raise SystemExit(
-            f"usage: summary.py {{pin|tools|build|precheck|diecheck|reroute}} ... ({argv!r})"
+            f"usage: summary.py {{pin|tools|build|precheck|report-complete|diecheck|reroute}} ... ({argv!r})"
         )
     return 0
 

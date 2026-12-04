@@ -98,6 +98,14 @@ sys.exit(int(os.environ.get("STUB_PRECHECK_RC", "0")))
 # writes a clean report.
 KLT = """#!/usr/bin/env bash
 set -euo pipefail
+interrupt_writer() {
+	if [ "$out" = "${STUB_KILL_REPORT:-}" ]; then
+		if [ "${STUB_REPORT_PREFIX+x}" = x ]; then
+			printf '%s' "$STUB_REPORT_PREFIX" > "$out"
+		fi
+		kill -KILL "$$"
+	fi
+}
 case "${1:-}" in
 	--version) echo "klt 0.9.2" ;;
 	lvs)
@@ -114,15 +122,14 @@ case "${1:-}" in
 			shift
 		done
 		[ -z "${STUB_LVS_SLEEP:-}" ] || sleep "$STUB_LVS_SLEEP"
+		interrupt_writer
 		case "$req" in
 		*open*)
-			[ -z "${STUB_OPEN_EXIT:-}" ] || exit "$STUB_OPEN_EXIT"
 			printf '%s' '{"status": "mismatch", "mismatch_count": 1, "error_count": 0,
 				"category_error_counts": {"net.merged": 1}, "counts": {}, "provenance": {},
 				"mismatches": [{"net": "OPEN_CTRL_CLK", "instance": "Xctrl"}]}' > "$out"
 			exit 3 ;;
 		*)
-			[ -z "${STUB_LVS_EXIT:-}" ] || exit "$STUB_LVS_EXIT"
 			printf '%s' '{"status": "match", "mismatch_count": 0, "error_count": 0,
 				"category_error_counts": {}, "counts": {}, "abstracted_cells": ["stub_master"],
 				"layout": {"scope": "repo"}, "provenance": {}}' > "$out" ;;
@@ -143,7 +150,7 @@ case "${1:-}" in
 			printf 'A.1\\nB.2\\n'
 			exit 0
 		fi
-		[ -z "${STUB_DRC_EXIT:-}" ] || exit "$STUB_DRC_EXIT"
+		interrupt_writer
 		printf '%s' '{"status": "clean", "violation_count": 0, "rule_counts": {},
 			"engine": "klayout", "provenance": {}}' > "$out"
 		;;
@@ -656,6 +663,12 @@ class DiecheckVerdictTests(unittest.TestCase):
             self.fields({"state": "done", "ok": True})["status"], "pass"
         )
 
+    def test_unfinished_json_is_an_error_without_a_budgeted_sigkill(self):
+        (self.out / "lvs.json").write_text("{")
+        for rc, budget in ((1, 9), (124, 9), (137, 0)):
+            with self.subTest(rc=rc, budget=budget), self.assertRaises(json.JSONDecodeError):
+                self.verdicts(rc_lvs=rc, budget_lvs=budget)
+
     def fields(self, result, **rc):
         self.write("diecheck.json", self.verdicts(**rc))
         staged = {"input": {
@@ -1073,16 +1086,36 @@ class JobScriptTests(unittest.TestCase):
         ):
             self.assertTrue((out / name).is_file(), name)
 
-    def assert_forced_timeout(self, stub_exit, key, phase, statuses, replays):
+    def assert_forced_timeout(self, report, prefix, key, phase, statuses, replays):
         result, job, out, phases = self.diecheck(
-            "--budget", "lvs=9", "--budget", "drc=12", **{stub_exit: "137"}
+            "--budget", "lvs=9", "--budget", "drc=12",
+            STUB_KILL_REPORT=report, STUB_REPORT_PREFIX=prefix,
         )
         self.assertEqual(result.returncode, 137 if key == "lvs" else 0, result.stderr)
         seconds = 12 if key == "drc" else 9
         self.assertIn(f"{phase}: timeout after {seconds}s", phases)
         self.assertFalse(job["pass"])
-        staged = {"input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9, "drc": 12}}}
-        fields = spot._diecheck_fields(out, staged, {"ok": result.returncode == 0}, self.root, None)
+        staged = {"input": {**job["input"], "label": "die", "break": "ctrl.clk",
+                            "budget": {"lvs": 9, "drc": 12}}}
+        self.assertEqual((out / report).read_text(), prefix)
+        # Collect the job's actual output through the record command.
+        shard = self.root / "shard"
+        (shard / "files").mkdir(parents=True)
+        (shard / "files" / "diecheck").symlink_to(out.parent)
+        (shard / "run.json").write_text(json.dumps({
+            "exit_code": result.returncode, "outputs": {"found": ["diecheck/out"]},
+        }))
+        (shard / "status.json").write_text(json.dumps({"state": "done"}))
+        staged.update(stage="diecheck", group="test", commit="a" * 40, pins=PINS,
+                      tarball_sha256="b" * 64)
+        (self.root / "test.submit.json").write_text(json.dumps(staged))
+        bundles = self.root / "records"
+        with (mock.patch.object(spot, "RUNS_DIR", self.root),
+              mock.patch.dict(spot.STAGES["diecheck"], records=bundles)):
+            rc = spot.main(["diecheck", "record", str(shard), "--group", "test"])
+        self.assertEqual(rc, 1)
+        record_path, = bundles.glob("*/record.json")
+        fields = json.loads(record_path.read_text())
         self.assertEqual(fields["status"], "fail")
         self.assertEqual([fields[k]["status"] for k in ("lvs", "open_control", "drc")], statuses)
         self.assertEqual(fields[key]["budget_s"], seconds)
@@ -1090,20 +1123,23 @@ class JobScriptTests(unittest.TestCase):
         self.assertEqual((fields["check"]["exit_code"], fields["check"]["open_exit_code"]), replays)
         if key == "lvs":
             self.assertEqual(fields["open_control"]["skipped"], "the compare produced no report")
-        # A missing report after an unbounded kill is still a collection error.
+        # The staged budget must corroborate the summary before a broken report is tolerated.
         staged["input"]["budget"].pop("drc" if key == "drc" else "lvs")
+        with self.assertRaisesRegex(spot.DriverError, "not valid JSON"):
+            spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)
+        (out / report).unlink()
         self.assertEqual(
             spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)["status"], "error"
         )
 
     def test_forced_kill_of_primary_lvs_keeps_drc(self):
         self.assert_forced_timeout(
-            "STUB_LVS_EXIT", "lvs", "klt lvs", ["timeout", None, "clean"], (-2, -2)
+            "lvs.json", "{", "lvs", "klt lvs", ["timeout", None, "clean"], (-2, -2)
         )
 
     def test_forced_kill_of_open_control_keeps_primary_lvs_and_drc(self):
         self.assert_forced_timeout(
-            "STUB_OPEN_EXIT",
+            "lvs-open.json", '{"status":',
             "open_control",
             "klt lvs: open control",
             ["match", "timeout", "clean"],
@@ -1112,8 +1148,30 @@ class JobScriptTests(unittest.TestCase):
 
     def test_forced_kill_of_drc_keeps_both_lvs_reports(self):
         self.assert_forced_timeout(
-            "STUB_DRC_EXIT", "drc", "klt drc", ["match", "mismatch", "timeout"], (0, 0)
+            "drc.json", "", "drc", "klt drc", ["match", "mismatch", "timeout"], (0, 0)
         )
+
+    def test_forced_kill_after_primary_report_keeps_control_and_replays(self):
+        result, job, out, _ = self.diecheck(
+            "--budget", "lvs=9", STUB_KILL_REPORT="lvs.json",
+            STUB_REPORT_PREFIX=json.dumps(DiecheckVerdictTests.LVS),
+        )
+        self.assertEqual(result.returncode, 137, result.stderr)
+        staged = {"input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9}}}
+        fields = spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)
+        self.assertEqual(fields["status"], "fail")
+        self.assertEqual([fields[k]["status"] for k in ("lvs", "open_control", "drc")],
+                         ["match", "mismatch", "clean"])
+        self.assertEqual((fields["check"]["exit_code"], fields["check"]["open_exit_code"]), (0, 0))
+
+    def test_forced_kill_before_opening_a_report_is_also_a_timeout(self):
+        result, job, out, _ = self.diecheck("--budget", "lvs=9", STUB_KILL_REPORT="lvs.json")
+        self.assertEqual(result.returncode, 137, result.stderr)
+        self.assertFalse((out / "lvs.json").exists())
+        staged = {"input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9}}}
+        fields = spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)
+        self.assertEqual(fields["status"], "fail")
+        self.assertEqual(fields["lvs"], {"status": "timeout", "exit_code": 137, "budget_s": 9})
 
     def test_a_budget_the_job_cannot_read_is_a_usage_error(self):
         self.diecheck_stubs()

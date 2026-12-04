@@ -46,6 +46,7 @@ import tempfile
 from pathlib import Path
 
 from layout import records, toolchain_pin
+from layout.jobs.summary import read_interrupted_report
 
 LAYOUT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = LAYOUT_DIR.parent
@@ -646,12 +647,10 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
 
     The job's summary is trusted only as far as the reports beside it: each
     verdict is read back from ``lvs.json``, ``lvs-open.json`` and ``drc.json``
-    and must agree with ``diecheck.json``. A verdict
-    that outlived its ``--budget`` left no report, and its recorded timeout
-    is the verdict; so is a control the job skipped because the compare
-    produced no report. Either way the status is ``fail``, as for any verdict
-    that did not pass: the summary's presence is the proof the job reached its
-    own end, whatever state the harness gave it. ``error`` is a job that left
+    and must agree with ``diecheck.json``. A verdict killed before its report
+    was complete can use its recorded timeout. The job may also skip the
+    control when the compare has no usable report. Either case records a
+    ``fail`` regardless of the harness state. ``error`` is a job that left
     no summary (reclaimed or killed at the cap before writing it), or one
     whose report is missing without a recorded timeout or skip.
     """
@@ -662,36 +661,30 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
         raise DriverError("the job checked a different GDS than the one staged")
     if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
         raise DriverError("the job read a different DEF than the one staged")
-    lvs = load_json(out / "lvs.json")
-    control = load_json(out / "lvs-open.json")
-    drc = load_json(out / "drc.json")
-    reports = (("lvs", lvs), ("open_control", control), ("drc", drc))
-    for key, report in reports:
-        needed = key != "open_control" or staged["input"].get("break")
-        if not needed or report is not None:
-            continue
+    reports = (
+        ("lvs", "lvs.json", ("status", "mismatch_count")),
+        ("open_control", "lvs-open.json", ("status",)),
+        ("drc", "drc.json", ("status", "violation_count")),
+    )
+    for key, filename, fields in reports:
         verdict = job[key]
-        if verdict["exit_code"] in (TIMEOUT_RC, SKIPPED_RC):
-            continue
         stage = "lvs" if key == "open_control" else key
         budget = staged["input"].get("budget", {}).get(stage, 0)
-        if not (
-            verdict["exit_code"] == 137
-            and verdict["status"] == "timeout"
+        forced_timeout = (
+            verdict.get("exit_code") == 137
+            and verdict.get("status") == "timeout"
             and budget > 0
             and verdict.get("budget_s") == budget
-        ):
-            return {"status": "error", **{k: job.get(k) for k, _ in reports}}
+        )
+        path = out / filename
+        report = read_interrupted_report(path) if forced_timeout else load_json(path)
+        if report is not None:
+            if any(f not in verdict or report.get(f) != verdict[f] for f in fields):
+                raise DriverError("diecheck.json disagrees with the reports beside it")
+        elif key != "open_control" or staged["input"].get("break"):
+            if not forced_timeout and verdict["exit_code"] not in (TIMEOUT_RC, SKIPPED_RC):
+                return {"status": "error", **{k: job[k] for k, _, _ in reports}}
 
-    def agrees(key: str, report, *fields: str) -> bool:
-        return report is None or all(report.get(f) == job[key][f] for f in fields)
-
-    if not (
-        agrees("lvs", lvs, "status", "mismatch_count")
-        and agrees("drc", drc, "status", "violation_count")
-        and agrees("open_control", control, "status")
-    ):
-        raise DriverError("diecheck.json disagrees with the reports beside it")
     passed = job.get("pass") is True and result["ok"]
     return {
         "status": "pass" if passed else "fail",

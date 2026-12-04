@@ -22,12 +22,12 @@
 # recorded is a failed check, and diecheck.json says so.
 #
 # --budget applies to each LVS compare and to the DRC deck as configured.
-# A bounded verdict killed before writing its report records a timeout (exit
-# 124, or 137 after SIGKILL), and the job continues. Verdicts without a budget
+# Exit 124 without a report, or a budgeted SIGKILL (137) before the writer
+# finishes, records a timeout and the job continues. Verdicts without a budget
 # run until completion or the outer cap. Reaching that cap before the summary
 # can leave the job without diecheck.json.
 # The open control and the replays need the compare's report: when the compare
-# produced none they are not run (exit -2 in diecheck.json).
+# has no complete report they are not run (exit -2 in diecheck.json).
 #
 # The PDK is the one the precheck bootstraps (open_pdks at the pinned commit,
 # delivered by Ciel in the pinned precheck tree's flake). klt is installed
@@ -112,6 +112,15 @@ log_timeout() {
 	fi
 }
 
+# A SIGKILL can interrupt klt after it opens the output file.
+has_lvs_report() {
+	local report="$1" rc="$2"
+	[ -s "$report" ] || return 1
+	if (( rc == 137 && budget_lvs > 0 )); then
+		"$klt_py" "$LAYOUT_JOBS_HELPER" report-complete "$report"
+	fi
+}
+
 # The job tree is a git archive with no .git. klt records an input's path
 # relative to a repository root when it finds one, and that is what lets
 # `klt lvs --check` replay the report later (layout/README.md, "Checking a
@@ -159,9 +168,12 @@ rc_lvs=$?
 set -e
 log_timeout "klt lvs" "$budget_lvs" "$rc_lvs"
 
+lvs_ready=false
+if has_lvs_report lvs.json "$rc_lvs"; then lvs_ready=true; fi
+
 if [ -z "$break_pin" ]; then
 	rc_open=-1
-elif [ -s lvs.json ]; then
+elif "$lvs_ready"; then
 	ws_phase "netlist: open control $break_pin"
 	"$klt_py" -m layout.netlist emit "$def" --pins pins.json --break "$break_pin" --out chip_top.open.spice >>"$WS_OUT/console.log" 2>&1
 	"$klt_py" -m layout.netlist request --pins pins.json --gds "$gds_in_job" --netlist chip_top.open.spice --out lvs-open.req.json >>"$WS_OUT/console.log" 2>&1
@@ -200,13 +212,13 @@ log_timeout "klt drc" "$budget_drc" "$rc_drc"
 
 ws_phase "klt lvs --check on both reports"
 set +e
-if [ -s lvs.json ]; then
+if "$lvs_ready"; then
 	"$klt_bin" lvs --check lvs.json --format json >lvs.check.json 2>>"$WS_OUT/console.log"
 	rc_check=$?
 else
 	rc_check=-2
 fi
-if [ -s lvs-open.json ]; then
+if has_lvs_report lvs-open.json "$rc_open"; then
 	"$klt_bin" lvs --check lvs-open.json --format json >lvs-open.check.json 2>>"$WS_OUT/console.log"
 	rc_check_open=$?
 else

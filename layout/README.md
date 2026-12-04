@@ -180,8 +180,10 @@ layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
   without `diecheck.json`.
 - A bounded call that exits 124 or 137 without a report is recorded in
   `diecheck.json` with `status: timeout`, its exit code and its `budget_s`.
-  A missing primary LVS report skips the open control, and each missing LVS
-  report skips its replay (`exit_code: -2`). Independent verdicts still run.
+  If a forced kill (137) interrupts the JSON write, the unfinished report
+  also counts as a timeout. The open control needs a complete primary LVS
+  report, and each replay needs its own complete report. A skipped step has
+  `exit_code: -2`. Independent verdicts still run.
   Collection records a `fail` and preserves the completed verdicts.
 
 Prove the Spot path in minutes before spending the hour: `submit` the
