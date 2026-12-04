@@ -4,11 +4,10 @@ import argparse
 import csv
 import hashlib
 import json
-import shlex
 from pathlib import Path
 from types import SimpleNamespace
 
-from fleet_waveform import read_waveform
+from fleet_waveform import REMOTE_PDK, file_digests, read_waveform
 import ring_clock
 import routed_ring
 
@@ -19,7 +18,6 @@ TABLES = {
     "crossing": ROOT / "design/ro-crossing/measurements.csv",
     "unloaded": ROOT / "design/ro-crossing/unloaded.csv",
 }
-REMOTE_PDK = Path("$PDK_ROOT/gf180mcuD")
 
 
 def points(source, controller=False):
@@ -78,19 +76,6 @@ def wafer_files():
     return files
 
 
-def required_includes(deck, pins):
-    names = set()
-    for line in deck.splitlines():
-        if line.startswith((".include ", ".lib ")):
-            filename = shlex.split(line)[1]
-            if not filename.startswith(f"{REMOTE_PDK}/"):
-                names.add(filename)
-    # The pinned wafer.space model library references the MIM library by name.
-    if "sm141064.ngspice" in names:
-        names.add("sm141064_mim.ngspice")
-    return {name: pins[name] for name in names}
-
-
 def stage(source, directory, wafer_pdk, controller):
     directory.mkdir(exist_ok=True, parents=True)
     decks = []
@@ -124,13 +109,13 @@ def reduce(source, outdir, controller):
     cases = list(points(source, controller))
     if len(units) != len(report["units"]) or set(units) != {name for name, _, _ in cases}:
         raise ValueError("Result unit IDs differ from the requested grid")
-    pins = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in circuit_files()}
+    pins = file_digests(circuit_files())
     if source == "wafer-space":
         pins.update({Path(f).name: h for f, h in wafer_files().items()})
     output = {}
     for name, table, row in cases:
         args, deck, crossing = bench(table, row, source)
-        wave = read_waveform(outdir, units[name], deck, required_includes(deck, pins))
+        wave = read_waveform(outdir, units[name], deck, pins)
         readings = ring_clock.measure(wave, args, crossing)
         if "wire_ff" in row:
             readings["wire_ff"] = args.load_ff

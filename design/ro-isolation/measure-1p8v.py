@@ -20,7 +20,7 @@ ROOT = HERE.parents[1]
 SPEC = importlib.util.spec_from_file_location("ro_isolation_measure", HERE / "measure.py")
 MEASURE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MEASURE)
-from fleet_waveform import read_waveform
+from fleet_waveform import file_digests, read_waveform
 
 LIMIT_UA = 0.100
 VRO = 1.8
@@ -236,25 +236,20 @@ def deck(u):
     )
 
 
-def netlists():
-    return [
-        ROOT / f"design/rings/ro_{family}.pex.spice" for family in ("7t", "9t", "12t")
-    ] + [
-        HERE / f"ro_{family}_read.pex.spice" for family in ("7t", "9t", "12t")
-    ] + [ROOT / "design/ro-crossing/efuse_ls.pex.spice"]
+def paired_netlists(selected):
+    families = {MEASURE.routed_ring.FAMILIES[u[2]] for u in selected
+                if u[7] == "unloaded" and u[11] == 1 and u[13] is not None}
+    return {family: paired_netlist(family) for family in sorted(families)}
 
 
 def render(staging, selected):
     staging.mkdir(parents=True, exist_ok=True)
-    for path in netlists():
+    for path in MEASURE.netlists():
         (staging / path.name).write_bytes(path.read_bytes())
     paired = {}
-    for u in selected:
-        family = MEASURE.routed_ring.FAMILIES[u[2]]
-        if u[12] is not None and u[11] == 1 and u[7] == "unloaded" and family not in paired:
-            text = paired_netlist(family)
-            (staging / f"ro_{family}.paired.spice").write_text(text)
-            paired[family] = hashlib.sha256(text.encode()).hexdigest()
+    for family, text in paired_netlists(selected).items():
+        (staging / f"ro_{family}.paired.spice").write_bytes(text.encode())
+        paired[family] = hashlib.sha256(text.encode()).hexdigest()
     digests = {}
     for u in selected:
         text = deck(u)
@@ -614,14 +609,18 @@ def collect(args):
     report = json.loads((outdir / "report.json").read_text())
     by_id = {entry["id"]: entry for entry in report["units"]}
     rows, failed = [], []
-    for u in units(args.samples):
+    selected = units(args.samples)
+    pins = file_digests(MEASURE.netlists())
+    for family, text in paired_netlists(selected).items():
+        pins[f"ro_{family}.paired.spice"] = hashlib.sha256(text.encode()).hexdigest()
+    for u in selected:
         name = deck_id(u)
         entry = by_id.get(name)
         if entry is None or entry["status"] != "pass":
             failed.append({"deck": name, "status": (entry or {}).get("status", "missing")})
             continue
         try:
-            measured = reduce(u, read_waveform(outdir, entry, deck(u)))
+            measured = reduce(u, read_waveform(outdir, entry, deck(u), pins))
         except ValueError as error:
             failed.append({"deck": name, "status": "unmeasured", "message": str(error)})
             continue

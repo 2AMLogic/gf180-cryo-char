@@ -47,6 +47,14 @@ def points():
                 yield port, "ff", -40, vro, 3.6, mode, step, duration
 
 
+def netlists():
+    return [
+        ROOT / f"design/rings/ro_{family}.pex.spice" for family in ("7t", "9t", "12t")
+    ] + [
+        HERE / f"ro_{family}_read.pex.spice" for family in ("7t", "9t", "12t")
+    ] + [ROOT / "design/ro-crossing/efuse_ls.pex.spice"]
+
+
 def bench_deck(
     point,
     pdk,

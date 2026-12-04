@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import measure
-from fleet_waveform import read_waveform
+from fleet_waveform import file_digests, read_waveform
 
 PDK = "$PDK_ROOT/gf180mcuD"
 
@@ -19,12 +19,7 @@ def unit_id(point):
 
 def render(directory):
     directory.mkdir(exist_ok=True, parents=True)
-    paths = [
-        *measure.HERE.glob("ro_*_read.pex.spice"),
-        *measure.ring_clock.RING_LAYOUT.glob("ro_*.pex.spice"),
-        measure.routed_ring.CROSSING / "efuse_ls.pex.spice",
-    ]
-    for path in paths:
+    for path in measure.netlists():
         (directory / path.name).write_bytes(path.read_bytes())
     decks = []
     for point in measure.points():
@@ -43,12 +38,13 @@ def reduce(directory):
     points = list(measure.points())
     if len(by_id) != len(report["units"]) or set(by_id) != {unit_id(p) for p in points}:
         raise ValueError("Result unit IDs differ from the 72-point isolation grid")
+    pins = file_digests(measure.netlists())
     rows = []
     for point in points:
         name = unit_id(point)
         unit = by_id[name]
         deck = measure.bench_deck(point, PDK, local=False)
-        wave = read_waveform(directory, unit, deck)
+        wave = read_waveform(directory, unit, deck, pins)
         _, _, _, vro, logic, mode, _, duration = point
         readings = measure.reduce_waveform(wave, vro, logic, duration, mode)
         rows.append({**dict(zip(measure.INPUTS, point)), **readings})

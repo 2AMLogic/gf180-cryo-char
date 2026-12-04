@@ -21,7 +21,7 @@ Read mode produces one divider toggle in each of 139 complete windows, matching 
 
 ## Replay
 
-Render the batch request with `python3 design/ro-isolation/batch_grid.py render STAGING`. Run `klt sim STAGING/request.json --backend batch --wait-for-capacity 600 -o RESULTS --report-out RESULTS/report.json` and reduce with `python3 design/ro-isolation/batch_grid.py reduce RESULTS`. The reducer checks each unit receipt against the rendered deck and the waveform bytes before writing `RESULTS/measurements.csv`.
+Render the batch request with `python3 design/ro-isolation/batch_grid.py render STAGING`. Run `klt sim STAGING/request.json --backend batch --wait-for-capacity 600 -o RESULTS --report-out RESULTS/report.json` and reduce with `python3 design/ro-isolation/batch_grid.py reduce RESULTS`. The reducer checks each unit receipt against the rendered deck, the shifter and ring netlists it includes, and the waveform bytes before writing `RESULTS/measurements.csv`.
 
 Use the GF180D Ciel installation identified in the [measurement manifest](measurements.manifest.json), ngspice 47, and a native KLayout binary on PATH. The physical replay compares regenerated GDS, schematics, extracted SPICE and receipts. The simulation replay verifies the pinned PDK input files and compares measured currents, timing, captures and paired current errors.
 
