@@ -8,8 +8,9 @@ import re
 
 import klayout.db as db
 
-from carrier_ties import MOVES, move_cells, supply_wires
 from assemble import digest, parse_components, stream
+from carrier_straps import pad_straps, stripe_edges
+from carrier_ties import MOVES, move_cells, supply_wires
 from layout.selection import route
 from selection_power import LAYERS, RAILS, STACK, bank_labels
 
@@ -269,6 +270,7 @@ def prepare(baseline, grid, powered, output):
         vias[name] = entry
     power = section(original, "SPECIALNETS")
     new_mesh = section(grid_def, "SPECIALNETS")
+    stripes = stripe_edges(new_mesh)
     for rail in RAILS:
         head, old = wires(power[rail])
         grid_head, new = wires(new_mesh[rail])
@@ -276,14 +278,13 @@ def prepare(baseline, grid, powered, output):
             raise ValueError(
                 f"Unexpected supply declaration in the core grid for {rail}"
             )
-        # The pad straps, static tie supplies and taps remain the carrier's.
+        # Adapt the carrier's pad and static tie supplies to the compact mesh.
         original_pad_routes = [s for s in old if not core_mesh_wire(s)]
         mesh_metal4 = db.Region(
             layout.cell("core_mesh_" + rail).shapes(layout.layer(46, 0))
         )
-        new.extend(
-            supply_wires(original_pad_routes, rail, baseline_members, mesh_metal4)
-        )
+        repaired = pad_straps(original_pad_routes, rail, stripes)
+        new.extend(supply_wires(repaired, rail, baseline_members, mesh_metal4))
         head = head.replace(
             " + USE ",
             " " + terminals((b, rail.lower()) for b in sorted(bank_names)) + " + USE ",

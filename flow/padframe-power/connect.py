@@ -21,6 +21,7 @@ import cut_plan
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.carrier import SUPPLY_PAIRS  # noqa: E402
+from layout.pad_straps import PAD_REACH, ring_landing, via_name  # noqa: E402
 
 src, template, out = map(Path, sys.argv[1:])
 out.mkdir(exist_ok=True)
@@ -37,10 +38,6 @@ design = (src / "trial.def").read_text()
 layout = db.Layout()
 layout.read(str(template))
 assert layout.dbu == 0.001
-# DEF units are half a nanometre: the 2x2 landing via's pad half-width is 0.45 um and the
-# deck's metal spacing and via-array spacing are 0.28 and 0.36 um.
-PAD_REACH = 900
-STRIPE_CLEARANCE = PAD_REACH + 2 * 280
 # A 0.28 um wire of this length completes a stacked single-cut landing pad, whose two
 # 0.28 x 0.38 um rectangles overlap in a 0.1344 um2 cross, under the 0.1444 um2 minimum:
 # the union with the 0.6 um stub is 0.196 um2.
@@ -74,28 +71,6 @@ for net, section in re.findall(
     ]
     assert len(tie_stacks[net]) == 47, (net, len(tie_stacks[net]))
     assert len(mesh_stripes[net]) == {"VDD": 85, "VSS": 86}[net], (net, len(mesh_stripes[net]))
-
-
-def clears(attempt, reach, stripes):
-    """Whether a landing pad of half-width ``reach`` at ``attempt`` misses every stripe by 0.28 um."""
-    return not any(attempt + reach + 560 > left and attempt - reach - 560 < right
-                   for left, right in stripes)
-
-
-def clear_of_stripes(x, stripes, finger_half_width):
-    """Nearest abscissa to x, within the finger, whose 2x2 landing pad clears every stripe, or None."""
-    best = None
-    for attempt in [x] + [
-        edge + sign * STRIPE_CLEARANCE
-        for left, right in stripes
-        for edge in (left, right)
-        for sign in (-1, 1)
-    ]:
-        if abs(attempt - x) > finger_half_width - 4000 or not clears(attempt, PAD_REACH, stripes):
-            continue
-        if best is None or abs(attempt - x) < abs(best - x):
-            best = attempt
-    return best
 
 
 wires = {"VDD": [], "VSS": []}
@@ -163,12 +138,9 @@ for index, inst in enumerate(
         cuts = [(n, 4) for n in range(2, int(ring_layer[-1]))]
         if normal.y:
             stripes = mesh_stripes["VDD"] + mesh_stripes["VSS"]
-            slid = clear_of_stripes(px, stripes, (x2 - x1) * 1000)
-            if slid is None:
-                assert clears(px, 280, stripes), (name, px)
-                cuts = [(2, 4), (3, 2), (4, 2)]
-            else:
-                px = x = slid
+            px, count = ring_landing(px, stripes, round((x2 - x1) * 1000) - 4000)
+            x = px
+            cuts = [(2, 4), (3, count), (4, count)]
         wires[net].append(
             f"      NEW Metal2 8000 + SHAPE STRIPE ( {px} {py} ) ( {x} {y} )"
         )
@@ -182,8 +154,7 @@ for index, inst in enumerate(
             f"      NEW Metal2 8000 + SHAPE STRIPE ( {x} {y} ) ( {x + dx} {y + dy} )"
         )
         for n, count in cuts:
-            shape = "10_60_10_60" if n == 4 else "0_60_10_60"
-            via = f"Via{n}_2X2_{shape}_H_H" if count == 4 else f"Via{n}_2CUT_V"
+            via = via_name(n, count)
             wires[net].append(
                 f"      NEW Metal{n} 0 + SHAPE STRIPE ( {x} {y} ) {via}"
             )
