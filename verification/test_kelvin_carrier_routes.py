@@ -30,9 +30,11 @@ class KelvinCarrierRouting(unittest.TestCase):
         with gzip.open(pads_dir / "routes.def.gz", "rt") as data:
             install(pads, section(data.read(), "NETS"))
         pad_parent = json.loads((pads_dir / "routing.json").read_text())
+        meander_parent = json.loads((FLOW / "meander-routing/routing.json").read_text())
         for stage, folder, nets, before, count in (
             ("oscillators", "oscillator-routing", pads, pad_parent, 277),
             ("fixture-and-kelvin", "meander-routing", base, parent, 325),
+            ("passives", "passive-routing", base, meander_parent, 428),
         ):
             with self.subTest(stage=stage):
                 root = FLOW / folder

@@ -11,7 +11,11 @@ set_thread_count 4
 set_routing_layers -signal Metal1-Metal5
 set_routing_layers -clock Metal2-Metal5
 pin_access
-global_route -congestion_iterations 30 -congestion_report_file $out/congestion.rpt
+set global_args {-congestion_iterations 30}
+if {[info exists ::env(CARRIER_GLOBAL_ROUTE_ARGS)]} {
+    set global_args $::env(CARRIER_GLOBAL_ROUTE_ARGS)
+}
+global_route {*}$global_args -congestion_report_file $out/congestion.rpt
 detailed_route -output_drc $out/detail.drc -output_guide_coverage $out/coverage.rpt
 write_def $out/routed.def
 set complete [design_is_routed -verbose]

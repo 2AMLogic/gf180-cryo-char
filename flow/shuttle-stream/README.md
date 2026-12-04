@@ -251,3 +251,31 @@ done
 ```
 
 To regenerate either router input, run `fixture_routes.py prepare PARENT.def subset.def --stage STAGE`. Use the same OpenROAD command and environment as for the pad-control route.
+
+## Passive-bank carrier wiring
+
+The MOSCAP, precision-resistor and area-diode banks add 103 signal nets to the 325-net carrier. Reading the saved mask through all five metals gives 428 connected signals out of 1,638. The full-metal and independent meander-port checks agree, including all 48 Kelvin connections. The carrier retains the existing oscillator bank. Its shared-substrate return is tracked in [issue 269](https://github.com/2AMLogic/gf180-cryo-char/issues/269).
+
+Use the fixture-and-Kelvin output above as the parent. The compressed route record preserves the original 325 routes. The build checks every terminal, use, and fixed route before streaming the additions.
+
+```sh
+p="$d/passive-routing"
+python "$d/fixture_routes.py" apply /tmp/fixture-and-kelvin.def /tmp/fixture-and-kelvin.gds \
+    /tmp/carrier-lefs "$tech" "$p/routes.def.gz" /tmp/passives.def /tmp/passives.gds \
+    /tmp/passives-routing.json --stage passives
+cmp /tmp/passives-routing.json "$p/routing.json"
+python "$d/probe_carrier.py" /tmp/passives.gds /tmp/passives.def /tmp/carrier-lefs \
+    /tmp/passives-interfaces.json --placement-preview
+cmp /tmp/passives-interfaces.json "$p/interfaces.json"
+```
+
+OpenROAD preserved the FIXED records on a first attempt but crossed fixed metal with new wires. Preparing this stage adds 6,679 explicit metal and via blockages. Use the same router image and LEFs as for the pad controls, with `CARRIER_GLOBAL_ROUTE_ARGS='-allow_congestion -congestion_iterations 10'`.
+
+```sh
+python "$d/fixture_routes.py" prepare /tmp/fixture-and-kelvin.def /tmp/passive-router.def \
+    --stage passives --protect-fixed /tmp/carrier-lefs "$tech"
+```
+
+The raw router writes its DEF and reports one Metal2 spacing violation between F2_422 and F3_422. Run `python "$p/pin_access.py" refine "$CARRIER_OUTPUT/routed.def" /tmp/passive-routes.def.gz` and compare the result with `$p/routes.def.gz`. The refinement requires that exact router finding and original access geometry. It moves the last via and Metal2 segment 0.24 µm onto the center of the F3_422 pin.
+
+The native GF180D metal1–3 and via1–2 decks found one M2.2a marker in the original 24 × 24 µm pin window and zero after the repair. The before and after KLayout report databases are in `passive-routing/`. Recreate the window with `python "$p/pin_access.py" crop /tmp/passives.gds /tmp/pin.gds`. The whole-die signoff remains open. The full-carrier negative control is `python "$p/pin_access.py" bridge /tmp/passives.gds /tmp/bridged.gds`. Run the same carrier probe on the bridged copy to exercise a passive wire touching an existing fixed route.

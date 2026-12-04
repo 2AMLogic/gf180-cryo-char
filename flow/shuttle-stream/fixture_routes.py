@@ -5,9 +5,11 @@ import gzip
 import json
 from pathlib import Path
 import re
+import tempfile
 
-from assemble import digest, stream
+from assemble import digest, route_masks, stream
 from check_members import match
+from layout.carrier import lef_files_in
 from prepare_carrier import section, write_section
 from probe_carrier import placements
 from stream_carrier import add_carrier_routes
@@ -16,7 +18,8 @@ ROUTING = re.compile(r"\s+\+ (FIXED|ROUTED) ")
 PIN = re.compile(r"\( (\S+) (\S+) \)")
 
 
-STAGES = ("pad-controls", "oscillators", "fixture-and-kelvin")
+STAGES = ("pad-controls", "oscillators", "fixture-and-kelvin", "passives")
+PASSIVE_BANKS = {"dut_moscap_bank", "dut_pres_bank", "dut_area_diode_bank"}
 
 
 def selected(nets, stage="pad-controls"):
@@ -30,9 +33,36 @@ def selected(nets, stage="pad-controls"):
         if stage == "fixture-and-kelvin":
             return (name.startswith("static_") or "( dut_ro_bank " in entry
                     or "( dut_meander_via_bank " in entry)
+        if stage == "passives":
+            return any(instance in PASSIVE_BANKS for instance, _ in PIN.findall(entry))
         raise ValueError(f"Unknown routing stage {stage}")
 
     return {name: entry for name, entry in nets.items() if include(name, entry)}
+
+
+def protect_fixed(text, lefs, tech):
+    """Add router blockages on the exact signal metal and via cuts already installed."""
+    if not re.search(r"^UNITS DISTANCE MICRONS 2000 ;$", text, re.M):
+        raise ValueError("Fixed-route protection requires the carrier's 0.5 nm DEF grid")
+    fixed = {name: entry for name, entry in section(text, "NETS").items() if "+ FIXED " in entry}
+    with tempfile.TemporaryDirectory() as directory:
+        source = Path(directory) / "fixed.def"
+        source.write_text(write_section(write_section(text, "SPECIALNETS", {}), "NETS", fixed))
+        masks = route_masks(source, tech.resolve(), lefs=lef_files_in(lefs.resolve()))
+    boxes = []
+    for layer, region in masks.items():
+        for polygon in region.merged().each():
+            for part in polygon.decompose_trapezoids():
+                box = part.bbox()
+                if part.area() != box.area():
+                    raise ValueError(f"Nonrectangular route blockage on {layer}")
+                boxes.append(f"- LAYER {layer}\n  RECT ( {box.left} {box.bottom} ) "
+                             f"( {box.right} {box.top} ) ;")
+    text, count = re.subn(r"^BLOCKAGES (\d+) ;$",
+                          lambda m: f"BLOCKAGES {int(m[1]) + len(boxes)} ;", text, flags=re.M)
+    if count != 1 or text.count("END BLOCKAGES") != 1:
+        raise ValueError("Expected a single BLOCKAGES section in the carrier DEF")
+    return text.replace("END BLOCKAGES", "\n".join([*boxes, "END BLOCKAGES"]))
 
 
 def install(nets, routes, stage="pad-controls"):
@@ -101,6 +131,7 @@ if __name__ == "__main__":
     prepare = subs.add_parser("prepare")
     for name in ("source_def", "subset_def"):
         prepare.add_argument(name, type=Path)
+    prepare.add_argument("--protect-fixed", nargs=2, type=Path, metavar=("LEFS", "TECH"))
     apply = subs.add_parser("apply")
     for name in ("source_def", "source_gds", "lefs", "tech", "routes", "output_def", "output_gds", "report"):
         apply.add_argument(name, type=Path)
@@ -109,6 +140,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.command == "prepare":
         text = args.source_def.read_text()
-        args.subset_def.write_text(write_section(text, "NETS", selected(section(text, "NETS"), args.stage)))
+        subset = write_section(text, "NETS", selected(section(text, "NETS"), args.stage))
+        if args.protect_fixed:
+            subset = protect_fixed(subset, *args.protect_fixed)
+        args.subset_def.write_text(subset)
     else:
         build(args)
