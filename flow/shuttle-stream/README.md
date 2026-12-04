@@ -143,7 +143,7 @@ The south `bidir_PAD[2]` bond drives RO_READ. The GF180 input pad enables its re
 
 The next stage reuses the powered tap row beside pad802 for one 7-track inverter. It fixes the two receiver paths and all seven pad-control ties in the full DEF. OpenROAD detailed routing reported zero violations for those nine nets, using Metal1, Via1 and Metal2. The manufacturer cell models, wired from the emitted full-die SPICE reference, pass an initially released input, drive high, release from high and drive low. The saved-mask probe reaches the bond and pad, both bank gates, all seven tie outputs and both supply rails at each of the eight standard cells. A 0.8 µm break in the complement's Metal2 trunk at (1,809.92 µm, 1,350.4 µm) makes the probe report an open on `ro_read_b`. [Route geometry and hashes](device-carrier/receiver-routing.json) · [Saved-mask connectivity](device-carrier/receiver-interfaces.json)
 
-The candidate has 1,490 placed instances, of which 45 are core macros. Nine of its 1,638 regular nets pass the conductor check at this stage. The other 1,629 require full-carrier routing. Full-die fill, DRC, LVS and wafer.space precheck remain open. The extracted oscillator measurements cover the oscillator and receiver circuitry, with a separate source driving the mode control. [Oscillator measurement conditions](../../design/ro-isolation/README.md)
+The candidate has 1,490 placed instances, of which 45 are core macros. Nine of its 1,638 regular nets pass the conductor check at this stage. The other 1,629 require full-carrier routing. Full-die fill, DRC, LVS and wafer.space precheck remain open. A nominal transient uses the complete foundry pad, actual high and low ties, inverter, the nine routed nets' distributed resistance and capacitance, one extracted 7T oscillator and shifter, and the loaded divider clock tree. At 25 °C, 3.3 V logic and 1.8 V VRO, the oscillator ran at 13.186 MHz in all three modes. The first divider stage toggled once in all four measured windows with the pin high and in zero of four windows with the pin low or released. The released case drew 23.35136 µA from VRO, 0.02993 µA above the paired bare oscillator. This point models one oscillator and omits the other seven gate loads, the external fixture, package parasitics and coupling to future routes. [Nominal receiver measurements](device-carrier/receiver-measurements.json) · [Nominal interconnect SPEF](device-carrier/receiver.spef) · [Separate oscillator corner and mismatch measurements](../../design/ro-isolation/README.md)
 
 ```sh
 export PYTHONPATH="$PWD"
@@ -159,4 +159,14 @@ cmp /tmp/receiver-interfaces.json "$d/device-carrier/receiver-interfaces.json"
 python -m layout.netlist pins /tmp/receiver.gds --out /tmp/receiver-pins.json
 python -m layout.netlist emit /tmp/receiver.def --pins /tmp/receiver-pins.json --out /tmp/receiver.spice
 python "$d/check_receiver_mode.py" /tmp/receiver.spice --pdk "$pdk"
+python "$d/measure_receiver_mode.py" /tmp/receiver.spice /tmp/receiver-nominal.json \
+    --pdk "$pdk" --ngspice /path/to/ngspice-46
+```
+
+
+To regenerate the wire parasitics, import the assembled receiver DEF and its LEFs into OpenROAD, run the following commands with the published GF180D nominal rules, and pass the result to the bench with `--spef`. The recorded extractor image ID is `sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774`. OpenRCX reported 42 resistance segments, 42 capacitance nodes and 29 coupling capacitances. The SPEF header includes the extraction time.
+
+```tcl
+extract_parasitics -ext_model_file $::env(PDK_ROOT)/gf180mcuD/libs.tech/librelane/rules.openrcx.gf180mcuD.nom
+write_spef /tmp/receiver.spef
 ```

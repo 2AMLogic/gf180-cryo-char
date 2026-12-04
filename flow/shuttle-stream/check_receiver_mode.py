@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 
-def simulate(reference, pdk):
+def read_reference(reference):
     ports = {}
     devices = {}
     for line in reference.read_text().splitlines():
@@ -17,6 +17,11 @@ def simulate(reference, pdk):
             name, *nodes, master = fields
             devices[name[1:]] = master, dict(zip(ports[master], nodes, strict=True))
 
+    return devices
+
+
+def simulate(reference, pdk):
+    devices = read_reference(reference)
     pad_master, pad = devices["pad802"]
     bank = devices["dut_ro_bank"][1]
     enables = [bank[f"en_{code}"] for code in (482, 483, 484, 487, 994, 995, 996, 999)]

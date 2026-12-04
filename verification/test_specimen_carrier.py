@@ -57,6 +57,33 @@ class SpecimenCarrier(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Router terminals differ"):
             fix_receiver_routes(dict.fromkeys(nets, ""), routes)
 
+    def test_nominal_receiver_measurements_bind_the_parasitics_and_both_fixture_modes(
+        self,
+    ):
+        carrier = FLOW / "device-carrier"
+        record = json.loads((carrier / "receiver-measurements.json").read_text())
+        self.assertEqual(
+            record["spef_sha256"],
+            hashlib.sha256((carrier / "receiver.spef").read_bytes()).hexdigest(),
+        )
+        states = record["states"]
+        for fixture in ("low", "released", "high"):
+            point = states[fixture]
+            self.assertGreater(point["capture_windows"], 0)
+            self.assertEqual(
+                point["windows_with_one_toggle"],
+                point["capture_windows"] if fixture == "high" else 0,
+            )
+        bare = (
+            states["bare"]["average_vro_current_ua"]
+            - states["bare"]["shifter_ring_supply_ua"]
+        )
+        self.assertAlmostEqual(
+            record["released_minus_bare_ua"],
+            states["released"]["average_vro_current_ua"] - bare,
+        )
+        self.assertLess(abs(record["released_minus_bare_ua"]), 0.100)
+
     def test_bias_routes_select_only_segments_connected_to_their_own_ring(self):
         layout = db.Layout()
         top = layout.create_cell("grid")
