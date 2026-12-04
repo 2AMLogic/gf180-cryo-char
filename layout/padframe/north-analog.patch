@@ -1,0 +1,29 @@
+diff --git a/librelane/slots/slot_1x1.yaml b/librelane/slots/slot_1x1.yaml
+index 18b0cae..048dbf7 100644
+--- a/librelane/slots/slot_1x1.yaml
++++ b/librelane/slots/slot_1x1.yaml
+@@ -64,6 +64,6 @@ PAD_NORTH: [
+-    "bidir\\[39\\].pad",
+-    "bidir\\[38\\].pad",
+-    "bidir\\[37\\].pad",
+-    "bidir\\[36\\].pad",
+-    "bidir\\[35\\].pad",
+-    "bidir\\[34\\].pad",
++    "analog\\[2\\].pad",
++    "analog\\[3\\].pad",
++    "analog\\[4\\].pad",
++    "analog\\[5\\].pad",
++    "analog\\[6\\].pad",
++    "analog\\[7\\].pad",
+@@ -73 +73 @@ PAD_NORTH: [
+-    "bidir\\[33\\].pad",
++    "analog\\[8\\].pad",
+diff --git a/src/slot_defines.svh b/src/slot_defines.svh
+index 23aeb85..39f249e 100644
+--- a/src/slot_defines.svh
++++ b/src/slot_defines.svh
+@@ -12,2 +12,2 @@
+-`define NUM_BIDIR_PADS 40
+-`define NUM_ANALOG_PADS 2
++`define NUM_BIDIR_PADS 33
++`define NUM_ANALOG_PADS 9

@@ -36,11 +36,17 @@ nets, and ``--unpair PIN`` gives a paired supply pin a net of its own.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import sys
 from pathlib import Path
+
+if __name__ == "__main__" and not __package__:
+    # Direct file invocation puts layout/ on sys.path. Add its parent for package imports.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from layout.carrier import ORIENT, SUPPLY_PAIRS
+from layout.records import sha256_file as _digest
 
 TOP = "chip_top"
 # The gf180mcu deck's conductor label purposes: Metal1 .. Metal5 pin text.
@@ -53,24 +59,6 @@ LABEL_LAYERS = ((34, 10), (36, 10), (42, 10), (46, 10), (81, 10))
 # names sit on.
 TERMINAL_LAYER = (81, 10)
 TERMINAL_METAL = (81, 0)
-# The foundry shuttle ties the I/O rails to the core rails of the same
-# polarity (spec/die-plan.md: VDD and DVDD are both 3.3 V nominal, and the
-# I/O library connects those domains). connect.py draws the straps from this
-# same table; a test keeps the two equal.
-SUPPLY_PAIRS = {"DVDD": "VDD", "DVSS": "VSS"}
-# How the stream assembler read a KLayout transform as a DEF orientation when
-# it accepted the frame's pads against the routed floorplan (assemble.py's
-# ORIENT; a test keeps the two equal).
-ORIENT = {
-    "r0": "N",
-    "r90": "W",
-    "r180": "S",
-    "r270": "E",
-    "m0": "FS",
-    "m45": "FW",
-    "m90": "FN",
-    "m135": "FE",
-}
 SCHEMA_PINS = "gf180-cryo-char.layout.die-pins/1"
 
 _COMPONENT = re.compile(
@@ -81,11 +69,6 @@ _PIN = re.compile(r"\(\s*(\S+)\s+(\S+)\s*\)")
 
 class NetlistError(RuntimeError):
     """The generator cannot describe the die; nothing was written."""
-
-
-def _digest(path: Path) -> str:
-    with open(path, "rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def read_def(text: str) -> dict:
@@ -380,7 +363,7 @@ def cmd_pins(argv: list[str]) -> int:
             cells[name] = texts
         else:
             unlabelled.append(name)
-    terminals = _terminals(layout, top, cells)
+    terminals = package_terminals(layout, top, cells)
     report = {
         "schema": SCHEMA_PINS,
         "gds_sha256": _digest(args.gds),
@@ -408,7 +391,7 @@ def _around(point) -> "db.Box":
     return db.Box(point.x - 1, point.y - 1, point.x + 1, point.y + 1)
 
 
-def _terminals(layout, top, cells: dict[str, list[str]]) -> list[dict]:
+def package_terminals(layout, top, masters) -> list[dict]:
     """Every package-terminal label on ``top`` -> the pin it sits on.
 
     The padring names each terminal with a label on the bondpad metal. A cell
@@ -437,7 +420,7 @@ def _terminals(layout, top, cells: dict[str, list[str]]) -> list[dict]:
             if not inst.bbox().contains(point):
                 continue
             cell = inst.cell
-            if cell.name not in cells:
+            if cell.name not in masters:
                 continue
             local = inst.trans.inverted() * point
             region = db.Region(cell.begin_shapes_rec(metal)).merged()
