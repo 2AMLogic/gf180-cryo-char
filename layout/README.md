@@ -426,3 +426,21 @@ test fails even when the record is current. This holds for a template-only
 bump too, whatever the precheck record says. The literals are deliberate: a
 pin moving has to show up as a reviewed change in the test, not only in
 `toolchain.json`.
+
+## Nine-pad characterization frame
+
+`layout/build.sh submit --north-analog` builds the proposed cryo bond interface on the pinned 1×1 template. Seven north bidirectional pads become analog pads 2–8 in order of original bidirectional indices 39 down to 33. The existing analog pads retain indices 0 and 1. The separate patch changes the 1×1 port counts and north-side placement. The other slots retain their upstream definitions. The smoke design still contains the template core and SRAMs. Specimen integration needs a new populated-die build.
+
+Collect and record this candidate using its own group. Compare the resulting stream with the recorded prechecked template using the physical pad openings. The checker requires the same die outline, all 74 bond openings at identical coordinates and orientations, and exactly seven digital-to-analog substitutions. Precheck the resulting GDS separately.
+
+```sh
+uv run --script layout/padframe/check.py /path/to/template/chip_top.gds /path/to/candidate/chip_top.gds
+```
+
+The first complete nine-analog-pad diagnostic shell (`chip_top.gds`, 175,351,346 bytes, SHA-256 `eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`) has committed evidence across all three stages:
+
+- **Build**: [`layout/build/records/20261129-013754-fea37fc-north-analog/`](build/records/20261129-013754-fea37fc-north-analog/record.md) (`record.json` SHA-256 `a23652c6a67ac1166b51a221b35083eefa3256395ae1cd494ad8ff52d16c5687`, status `pass`).
+- **Physical comparison (template vs. configured nine-analog-pad frame)**: [`layout/padframe/records/20261129-fea37fc-north-analog/README.md`](padframe/records/20261129-fea37fc-north-analog/README.md) — verifies all 74 bond openings (`comparison.json`), a 1 nm single-pad displacement fault control (`displaced.json`), and a complete template-to-frame hierarchy check of all 1,140 I/O and filler placements and all 11 cell masters (`io-masters.json`, reference `6a97d4cbd25f4feccf44ed9ac0887d6254208b83050c3e8934672e35d3e8a8a8` vs. configured `eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`).
+- **Official wafer.space precheck**: [`layout/precheck/records/20261130-212834-e210793-north-analog/`](precheck/records/20261130-212834-e210793-north-analog/record.md) (`record.json` SHA-256 `d83e5dbad6abdc23ae22bd5b8d1ff935b527ffa993875a259c4ec9034a2ad01a`, input `north-analog.gds` SHA-256 `eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`, status `pass`, zero KLayout DRC, Magic DRC, antenna, density, and zero-area polygon errors).
+
+`layout/die.json` remains pointed at the prechecked template while the nine-pad interface awaits formal ratification and populated-die integration.

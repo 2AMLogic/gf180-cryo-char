@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -394,6 +395,9 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         "submitted_utc": now().isoformat(),
         "capacity": "on-demand" if args.on_demand else "spot",
     }
+    if stage == "build" and args.north_analog:
+        job_args.append("--north-analog")
+        staged["pad_plan"] = "north-analog"
     if stage == "precheck":
         job_args = _stage_precheck(args, extra, staged)
     elif stage == "diecheck":
@@ -586,6 +590,9 @@ def _build_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> 
     job = load_json(out / "build.json", {}) or {}
     gds = out / "chip_top.gds"
     fields = {key: job.get(key) for key in ("make", "target", "tools", "metrics")}
+    if "pad_plan" in staged:
+        fields["pad_plan"] = staged["pad_plan"]
+        fields["pad_plan_patch_sha256"] = job.get("north_analog_patch_sha256")
     if not (result["ok"] and gds.is_file()):
         fields["status"] = "fail" if result["state"] == "done" else "error"
         return fields
@@ -596,6 +603,16 @@ def _build_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> 
     }
     fields["checks"] = die_check(gds, staged["pins"])
     passed = fields["checks"]["die_matches_pin"] and job.get("pass") is True
+    if "pad_plan" in staged:
+        matches = False
+        if staged["pad_plan"] == "north-analog":
+            patch = subprocess.check_output(
+                ["git", "cat-file", "blob", staged["commit"] + ":layout/padframe/north-analog.patch"],
+                cwd=REPO_ROOT,
+            )
+            matches = fields["pad_plan_patch_sha256"] == hashlib.sha256(patch).hexdigest()
+        fields["checks"]["pad_plan_matches_pin"] = matches
+        passed = passed and matches
     fields["status"] = "pass" if passed else "fail"
     if passed and not args.no_artifact:
         fields["artifact"] = artifact_put(
@@ -936,7 +953,7 @@ def cmd_record(args: argparse.Namespace) -> int:
         return record
 
     label = (
-        args.label
+        (args.label or staged.get("pad_plan", "template"))
         if stage == "build"
         else staged.get("input", {}).get("label", spec.get("label", "precheck"))
     )
@@ -988,7 +1005,10 @@ def build_parser() -> argparse.ArgumentParser:
             "one that cannot be sharded to fit between reclaims",
         )
         if stage == "build":
-            submit_p.add_argument(
+            build_variant = submit_p.add_mutually_exclusive_group()
+            build_variant.add_argument("--north-analog", action="store_true",
+                                       help="replace seven north digital pads with analog pads")
+            build_variant.add_argument(
                 "--probe", action="store_true", help="stop after the bootstrap"
             )
         submit_p.add_argument(
@@ -1033,7 +1053,7 @@ def build_parser() -> argparse.ArgumentParser:
         record_p.add_argument("shard")
         record_p.add_argument("--group", default="")
         if stage == "build":
-            record_p.add_argument("--label", default="template")
+            record_p.add_argument("--label", help="defaults to the submitted pad plan or template")
             record_p.add_argument("--no-artifact", action="store_true")
             record_p.add_argument("--as-die", action="store_true")
         elif stage in ("precheck", "diecheck"):
