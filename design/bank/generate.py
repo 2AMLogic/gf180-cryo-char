@@ -17,6 +17,7 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.drawing import Pen  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
 
@@ -146,13 +147,12 @@ def box(cell, layout, layer, a, b, width):
     if a.x != b.x and a.y != b.y:
         raise ValueError("Route must be Manhattan")
     half = width // 2
-    cell.shapes(layout.layer(*layer)).insert(
-        db.Box(
-            min(a.x, b.x) - (half if a.x == b.x else 0),
-            min(a.y, b.y) - (half if a.y == b.y else 0),
-            max(a.x, b.x) + (half if a.x == b.x else 0),
-            max(a.y, b.y) + (half if a.y == b.y else 0),
-        )
+    Pen(layout, cell).box(
+        layer,
+        min(a.x, b.x) - (half if a.x == b.x else 0),
+        min(a.y, b.y) - (half if a.y == b.y else 0),
+        max(a.x, b.x) + (half if a.x == b.x else 0),
+        max(a.y, b.y) + (half if a.y == b.y else 0),
     )
 
 
@@ -162,10 +162,6 @@ def landing(cell, layout, point, metals):
         box(cell, layout, VIA_FOR[a], point, point, VIA)
     for metal in metals:
         box(cell, layout, metal, point, point, WIDTH)
-
-
-def text(cell, layout, point, name):
-    cell.shapes(layout.layer(*LABEL)).insert(db.Text(name, db.Trans(point)))
 
 
 def signal_x(index):
@@ -304,7 +300,7 @@ def assemble(layout, cores, shifter, built, cut):
     names = []
     for group_pads, offset in zip(pads, offsets):
         for net, point in group_pads.items():
-            text(top, layout, db.Point(point.x + offset, point.y), net)
+            Pen(layout, top).label(net, point.x + offset, point.y)
             if net not in names:
                 names.append(net)
     for net, y in zip(SUPPLIES, range(STRAP_Y0, STRAP_Y0 + 1000 * len(SUPPLIES), 1000)):

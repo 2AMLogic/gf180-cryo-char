@@ -37,6 +37,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.drawing import Pen  # noqa: E402
 from layout.selection import landing  # noqa: E402
 MAP = ROOT / "spec" / "structure-map.md"
 BANK = "meander_via_bank"
@@ -106,26 +107,9 @@ def microns(nm):
     return f"{nm / 1000:.3f}"
 
 
-class Drawer:
-    def __init__(self, layout, cell, offset=(0, 0)):
-        self.layout, self.cell, self.offset = layout, cell, offset
-
-    def box(self, layer, x1, y1, x2, y2):
-        info = layer if isinstance(layer, tuple) else (layer, 0)
-        dx, dy = self.offset
-        self.cell.shapes(self.layout.layer(*info)).insert(
-            db.Box(x1 + dx, y1 + dy, x2 + dx, y2 + dy)
-        )
-
-    def marked(self, metal, x1, y1, x2, y2):
-        self.box(metal, x1, y1, x2, y2)
-        self.box(MARKERS[metal], x1, y1, x2, y2)
-
-    def label(self, name, x, y):
-        dx, dy = self.offset
-        self.cell.shapes(self.layout.layer(*LABEL)).insert(
-            db.Text(name, db.Trans(x + dx, y + dy))
-        )
+def marked(d, metal, x1, y1, x2, y2):
+    d.box(metal, x1, y1, x2, y2)
+    d.box(MARKERS[metal], x1, y1, x2, y2)
 
 
 def map_rows():
@@ -187,11 +171,11 @@ def serpentine(d, layer):
     runs = (WINDOW - width) // pitch + 1
     for k in range(runs):
         y = k * pitch
-        d.marked(layer, 0, y, RUN, y + width)
+        marked(d, layer, 0, y, RUN, y + width)
     for k in range(runs - 1):
         y = k * pitch
         x = RUN - width if k % 2 == 0 else 0
-        d.marked(layer, x, y, x + width, y + pitch + width)
+        marked(d, layer, x, y, x + width, y + pitch + width)
     return runs, pitch, width
 
 
@@ -207,7 +191,7 @@ def via_chain(d, lower, cut, upper):
     layers = (lower, upper)
     for k in range(runs):
         y = k * pitch
-        d.marked(layers[k % 2], 0, y, RUN, y + width)
+        marked(d, layers[k % 2], 0, y, RUN, y + width)
     for k in range(runs - 1):
         mid = k * pitch + width + (pitch - width) // 2
         x = RUN if k % 2 == 0 else -PAD
@@ -244,8 +228,8 @@ def terminal(d, body, width, centre, side, edge, force, sense):
             centre + VIA // 2,
         )
     lead_lo, lead_hi = sorted((far, far + side * LEAD))
-    d.marked(
-        LEAD_METAL, lead_lo, centre - LEAD_WIDTH // 2, lead_hi, centre + LEAD_WIDTH // 2
+    marked(
+        d, LEAD_METAL, lead_lo, centre - LEAD_WIDTH // 2, lead_hi, centre + LEAD_WIDTH // 2
     )
     # The sense bar is flush with the pad's far edge so the force lead, pad and
     # bar merge without a notch.
@@ -302,7 +286,7 @@ def terminal(d, body, width, centre, side, edge, force, sense):
 
 def build_cell(layout, name, key, kind):
     cell = layout.create_cell(name)
-    d = Drawer(layout, cell, OFFSET)
+    d = Pen(layout, cell, OFFSET)
     if kind == "meander":
         layer = MEANDERS[key][1]
         runs, pitch, width = serpentine(d, layer)
@@ -452,7 +436,7 @@ def generate(out, *, trim=True):
         layout = db.Layout()
         layout.dbu = 0.001
         cell, info, lines = build_cell(layout, name, key, kind)
-        Drawer(layout, cell).box(BORDER, *extent)
+        Pen(layout, cell).box(BORDER, *extent)
         receipts[name] = density_fill(layout, cell, db.Box(*extent))
         fill = layout.cell("density_fill")
         fill.name = f"{name}__density_fill"
@@ -475,7 +459,7 @@ def generate(out, *, trim=True):
     layout.dbu = 0.001
     top = layout.create_cell(BANK)
     size = (SLOT[0] * len(placed), SLOT[1])
-    Drawer(layout, top).box(BORDER, 0, 0, *size)
+    Pen(layout, top).box(BORDER, 0, 0, *size)
     placements = {}
     for index, code in enumerate(placed):
         row = rows[code]
@@ -486,7 +470,7 @@ def generate(out, *, trim=True):
         placements[code] = {}
         for terminal, pin in info["pins"].items():
             a, b, c, d = pin["box_nm"]
-            Drawer(layout, top).label(
+            Pen(layout, top).label(
                 f"{terminal}_{code}", index * SLOT[0] + (a + c) // 2, (b + d) // 2
             )
             placements[code][terminal] = [
