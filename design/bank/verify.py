@@ -22,7 +22,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
-from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.klt import KLT, extract, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 
@@ -157,14 +157,7 @@ def physical(pdk, categories, scratch, inherited):
     if (opened["status"] != "mismatch"
             or opened["counts"]["nets"]["layout"] != expected["nets"] + 1):
         raise ValueError("The severed receiver escaped LVS")
-    ext = run(
-        [
-            "extract", str(gds), "--deck", "gf180mcu", "--top", TOP, "--pdk", "gf180mcuD",
-            "--pdk-root", str(pdk.parent), "--deck-option", "metal_top=11K",
-            "--pins", ",".join(pins), "--parasitics", "-o", str(scratch / "bank.pex.spice"),
-        ],
-        cwd=HERE
-    )
+    ext = extract(gds, TOP, scratch / "bank.pex.spice", pdk=pdk, pins=pins, parasitics=True, cwd=HERE)
     bodies = Counter((d["class"], d["nets"]["b"]) for d in ext["devices"])
     if bodies != {("nfet", "vss"): 1208, ("pfet", "vro"): 1176, ("pfet", "vprog"): 16}:
         raise ValueError(f"{TOP}: unexpected transistor bodies: {bodies}")

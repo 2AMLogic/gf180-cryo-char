@@ -2,11 +2,16 @@
 
 import argparse
 from collections import Counter
-import hashlib
 import json
 from pathlib import Path
+import sys
 
 import klayout.db as db
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.carrier import cells_match  # noqa: E402
+from layout.records import sha256_file  # noqa: E402
 
 FILL_LAYERS = {
     "COMP_FILL": 22,
@@ -56,13 +61,7 @@ def check(before, after):
             "polygons": region.count(),
         }
         ref.delete()
-    # LayoutDiff also compares globally declared layer tables. Make a truly
-    # empty layer comparable when the other stream introduced a fill layer.
-    for layer in after.layer_infos():
-        before.layer(layer)
-    for layer in before.layer_infos():
-        after.layer(layer)
-    if not db.LayoutDiff().compare(source, filled, 0, 0):
+    if not cells_match(source, filled):
         raise ValueError("Mask, property or placement outside fill cells changed")
     return counts
 
@@ -76,10 +75,10 @@ def main():
     )
     args = parser.parse_args()
     counts = check(read(args.unfilled), read(args.filled))
-    hashes = {}
-    for name, path in [("unfilled", args.unfilled), ("filled", args.filled)]:
-        with path.open("rb") as data:
-            hashes[name] = hashlib.file_digest(data, "sha256").hexdigest()
+    hashes = {
+        name: sha256_file(path)
+        for name, path in [("unfilled", args.unfilled), ("filled", args.filled)]
+    }
     report = {"sha256": hashes, "fill": counts}
     args.report.write_text(json.dumps(report, indent=2) + "\n")
     if args.reference and json.loads(args.reference.read_text()) != report:

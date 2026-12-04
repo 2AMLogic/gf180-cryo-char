@@ -1,0 +1,139 @@
+2026-12-03 07:38:29 +0000: Memory Usage (414084K) : Starting running GF180MCU Klayout DRC runset on /var/tmp/eda-job-cryo93-five-macro-precheck-20261203T054418Z-s00/src/precheck/flow/runs/RUN_2026-12-03_07-38-11/04-klayout-generateid/chip_top.gds
+2026-12-03 07:38:29 +0000: Memory Usage (414084K) : Ruby Version for klayout: 3.4.9
+2026-12-03 07:38:29 +0000: Memory Usage (415620K) : Input file: /var/tmp/eda-job-cryo93-five-macro-precheck-20261203T054418Z-s00/src/precheck/flow/runs/RUN_2026-12-03_07-38-11/04-klayout-generateid/chip_top.gds
+2026-12-03 07:38:29 +0000: Memory Usage (415620K) : DRC Run Report: /var/tmp/eda-job-cryo93-five-macro-precheck-20261203T054418Z-s00/src/precheck/flow/runs/RUN_2026-12-03_07-38-11/06-klayout-density/reports/density.klayout.lyrdb
+2026-12-03 07:38:29 +0000: Memory Usage (415620K) : MIM Option selected: B
+2026-12-03 07:38:29 +0000: Memory Usage (415620K) : Verbose enabled: false
+2026-12-03 07:38:29 +0000: Memory Usage (415620K) : Number of parallel workers: 8
+2026-12-03 07:38:29 +0000: Memory Usage (415620K) : Number of threads for DRC functions: 16
+2026-12-03 07:38:29 +0000: Memory Usage (415620K) : Run mode: deep
+2026-12-03 07:38:29 +0000: Memory Usage (415620K) : metal_top selected: 11K
+2026-12-03 07:38:29 +0000: Memory Usage (415620K) : metal_level selected: 5LM
+2026-12-03 07:38:29 +0000: Memory Usage (415620K) : Selected decks: density
+2026-12-03 07:38:30 +0000: Memory Usage (569204K) : Total area of the design is 20139704.0 um^2.
+2026-12-03 07:38:30 +0000: Memory Usage (569204K) : Read in polygons from layers
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : comp has 114857 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : dnwell has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : nwell has 15781 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : lvpwell has 53540 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : dualgate has 51349 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : poly2_drawn has 330708 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : nplus has 53489 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : pplus has 31789 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : sab has 2124 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : esd has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : resistor has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : fhres has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : fusetop has 5550 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : fusewindow_d has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : polyfuse has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : mvsd has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : mvpsd has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : nat has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : comp_dummy has 239870 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : poly2_dummy has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : schottky_diode has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : zener has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : res_mk has 970 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : opc_drc has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : v5_xtor has 3144 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : cap_mk has 5550 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : mos_cap_mk has 35900 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : ind_mk has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : diode_mk has 932 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : drc_bjt has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : lvs_bjt has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : mim_l_mk has 5550 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : latchup_mk has 166 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : guard_ring_mk has 4 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : otp_mk has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : mtpmark has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : neo_ee_mk has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : sramcore has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : lvs_rf has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : lvs_drain has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : hvpolyrs has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : lvs_io has 94 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : probe_mk has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : esd_mk has 94 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : lvs_source has 940 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : well_diode_mk has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : ldmos_xtor has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : plfuse has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : efuse_mk has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : mcell_feol_mk has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : ymtp_mk has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : dev_wf_mk has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : comp_label has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : poly2_label has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : mdiode has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : ndmy has 2 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : pmndmy has 4 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : pad has 82 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : ubmpperi has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : ubmparray has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : ubmeplate has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : pr_bndry has 6567 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (569460K) : border has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (571636K) : contact has 5452386 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (586356K) : metal1_drawn has 1815173 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (586356K) : metal1_slot has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (586356K) : metal1_dummy has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (586356K) : metal1_label has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (586356K) : metal1_blk has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (586356K) : metal1_res has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (586356K) : via1 has 1501214 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (603124K) : metal2_drawn has 1434363 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (603124K) : metal2_slot has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (603124K) : metal2_dummy has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (603124K) : metal2_blk has 0 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (603124K) : metal2_label has 112 polygons
+2026-12-03 07:38:30 +0000: Memory Usage (603124K) : metal2_res has 0 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (605172K) : via2 has 2333532 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (631668K) : metal3_drawn has 1075708 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (631668K) : metal3_slot has 0 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (631668K) : metal3_dummy has 0 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (631668K) : metal3_blk has 0 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (631668K) : metal3_label has 0 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (631668K) : metal3_res has 0 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (631668K) : via3 has 10627473 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (668788K) : metal4_drawn has 895528 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (668788K) : metal4_slot has 0 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (668788K) : metal4_dummy has 0 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (668788K) : metal4_blk has 0 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (668788K) : metal4_label has 0 polygons
+2026-12-03 07:38:31 +0000: Memory Usage (668788K) : metal4_res has 0 polygons
+2026-12-03 07:38:32 +0000: Memory Usage (668788K) : via4 has 10127482 polygons
+2026-12-03 07:38:32 +0000: Memory Usage (685940K) : metal5_drawn has 907065 polygons
+2026-12-03 07:38:32 +0000: Memory Usage (685940K) : metal5_slot has 0 polygons
+2026-12-03 07:38:32 +0000: Memory Usage (685940K) : metal5_dummy has 0 polygons
+2026-12-03 07:38:32 +0000: Memory Usage (685940K) : metal5_blk has 0 polygons
+2026-12-03 07:38:32 +0000: Memory Usage (685940K) : metal5_label has 78 polygons
+2026-12-03 07:38:32 +0000: Memory Usage (685940K) : metal5_res has 0 polygons
+2026-12-03 07:38:34 +0000: Memory Usage (776704K) : No rules requiring connectivity, skipping connectivity generation.
+2026-12-03 07:38:34 +0000: Memory Usage (776704K) : # Setup took 5.057021542 seconds
+2026-12-03 07:38:34 +0000: Memory Usage (776704K) : Starting GF180MCU DRC rules.
+2026-12-03 07:38:34 +0000: Memory Usage (776704K) : Starting DRC in isolated parallel mode: executing 1 deck(s).
+2026-12-03 07:38:34 +0000: Memory Usage (588108K) : Executing deck : density
+2026-12-03 07:38:35 +0000: Memory Usage (604140K) : Executing rule DCF.1a
+2026-12-03 07:38:53 +0000: Memory Usage (901064K) : Executing rule DCF.1b
+2026-12-03 07:38:55 +0000: Memory Usage (901064K) : COMP ratio: 47.57106077874828 %
+2026-12-03 07:38:55 +0000: Memory Usage (901064K) : Executing rule DCF.1d
+2026-12-03 07:38:55 +0000: Memory Usage (901064K) : Executing rule PL.8
+2026-12-03 07:38:57 +0000: Memory Usage (901064K) : Poly2 ratio: 47.3227745077584 %
+2026-12-03 07:38:57 +0000: Memory Usage (901064K) : Executing rule M1.4
+2026-12-03 07:40:57 +0000: Memory Usage (1171176K) : Metal1 ratio: 47.0975326417856 %
+2026-12-03 07:40:57 +0000: Memory Usage (1171176K) : Executing rule M2.4
+2026-12-03 07:43:01 +0000: Memory Usage (1311688K) : Metal2 ratio: 45.9978525227481 %
+2026-12-03 07:43:01 +0000: Memory Usage (1311688K) : Executing rule M3.4
+2026-12-03 07:44:08 +0000: Memory Usage (1311688K) : Metal3 ratio: 45.83642745230515 %
+2026-12-03 07:44:08 +0000: Memory Usage (1311688K) : Executing rule M4.4
+2026-12-03 07:44:15 +0000: Memory Usage (1311688K) : Metal4 ratio: 53.516921672081175 %
+2026-12-03 07:44:15 +0000: Memory Usage (1311688K) : Executing rule M5.4
+2026-12-03 07:44:22 +0000: Memory Usage (1311688K) : Metal5 ratio: 46.60955348633227 %
+2026-12-03 07:44:22 +0000: Memory Usage (1311688K) : Executing rule MT.3
+2026-12-03 07:44:22 +0000: Memory Usage (1311688K) : MetalTop ratio: 46.60955348633227 %
+2026-12-03 07:44:22 +0000: Memory Usage (1311944K) : Completed deck : density
+2026-12-03 07:44:22 +0000: Memory Usage (777360K) : 
+2026-12-03 07:44:22 +0000: Memory Usage (777360K) : DRC RESULT: SUCCESS (0 violations)
+2026-12-03 07:44:22 +0000: Memory Usage (777360K) : # DRC Total Run time 353.34191036 seconds
