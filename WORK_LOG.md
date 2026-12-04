@@ -11,6 +11,10 @@ _None yet._
 
 ### 2026-12-04
 
+- **Issue #213** (closed): Consolidate seven klt.socket/1 descriptor builders into layout/klt.py
+- **PR #215**: refactor(klt): consolidate seven klt.socket/1 envelope builders into layout/klt.py
+- **Issue #276** (closed): Replace hand-rolled hashlib.sha256(read_bytes()) at 13 sites with layout.records.sha256_file
+- **PR #285**: refactor: use layout.records.sha256_file at 8 unpinned digest sites
 - **Issue #227** (closed): Split shard recording and die-pointer management out of layout/spot.py
 - **PR #231**: refactor: extract shard recording into layout/spot_record.py
 - **Issue #198** (closed): Split Evidence's serial chain into parallel jobs, add PR concurrency, and skip housekeeping-only changes

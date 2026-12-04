@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-04T13:22:13Z (snapshot; compare against live labels)_
+_Generated: 2026-12-04T16:45:12Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -36,18 +36,19 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#190**: Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate
 - **#191**: Build MOSCAP codes 418, 427-429: un-cut bus_interface, rebuild 20-cell moscap_bank, and reconcile selection banks/routing *(held)*
 - **#269**: Isolate the oscillator Kelvin return from the shared substrate
+- **#307**: Route the full metal RC loading sweep for PR #223 to a Spot-enabled worker *(held)*
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#304**: Verify hosted Evidence behavior for housekeeping PRs, cancellation, and overlapping main pushes
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads — open PR #223 (unlabeled)
+- **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads — open PR #223 (held)
 - **#192**: Consolidate ~10 duplicated structure-map table parsers in generators into one reader — open PR #196 (approved)
 
 ## In Progress
@@ -56,14 +57,13 @@ Issues currently being built (`loom:building`).
 
 - **#142**: A Cut-prefixed structure-map row is labelled dropped by the contract and refused by the meander generator
 - **#190**: Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate
-- **#213**: Consolidate seven klt.socket/1 descriptor builders into layout/klt.py
 - **#214**: Consolidate four klt socket-check / lef-abstract callers into layout/klt.py
 - **#217**: Consolidate 15 deterministic GDS SaveLayoutOptions copies into layout.gds
 - **#222**: Consolidate duplicated KLT envelope normalisation and replay storage (array-banks, diodes) into layout/klt.py
 - **#234**: Split verification, extraction, DRC, and loading analysis out of layout/selection/route.py
 - **#237**: Move the klt pin in layout/toolchain.json past klayout-tools#8460 so die-scale LVS can finish
 - **#269**: Isolate the oscillator Kelvin return from the shared substrate
-- **#276**: Replace hand-rolled hashlib.sha256(read_bytes()) at 13 sites with layout.records.sha256_file
+- **#304**: Verify hosted Evidence behavior for housekeeping PRs, cancellation, and overlapping main pushes
 
 ## PRs Awaiting Review
 
@@ -84,7 +84,6 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 - **#29**: Generate four GF180D MIM specimens for the cryo characterization map *(held: Market requested an operator ruling on the eight standalone density findings for each of specimens 454 and 455 at 9f5765b. The ruling in #238 names cabc29d.)*
 - **#147**: fix(selection): make Dropped the only map-row disposition and refuse Cut in the target column — closes #142
 - **#196**: refactor(spec): consolidate the structure-map table parsers into one reader
-- **#215**: refactor(klt): consolidate seven klt.socket/1 envelope builders into layout/klt.py — closes #213
 - **#216**: refactor(klt): consolidate socket-check and lef-abstract callers — closes #214
 - **#220**: refactor(gds): share deterministic GDS save helper in layout.gds — closes #217 *(held: Issue #217 specifies landing this refactor after these overlapping PRs)*
 - **#224**: refactor: share KLT envelope rendering and replay storage in layout/klt.py — closes #222
@@ -94,8 +93,9 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 - **#271**: Route and verify the 103 passive-bank carrier signals
 - **#275**: docs(spec): confirm the p-channel MOSCAP source mapping — closes #190 *(held: champion merge-risk hold)*
 - **#283**: Close the 428-signal carrier’s native metal and via checks
-- **#285**: refactor: use layout.records.sha256_file at 8 unpinned digest sites — closes #276
 - **#290**: fix(layout): detect oscillator supply shorts through shared wells
+- **#308**: feat(diecheck): record five-macro die check under klt 7ccd868 — closes #237
+- **#309**: chore: install Repo Skills v0.27.8
 
 ## Proposed
 
@@ -137,9 +137,9 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 4 |
 | Very important | 1 |
-| Important | 9 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 10 |
+| Important | 10 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 9 |
 | Held, no other bucket | 14 |
 | PRs awaiting review | 7 |
 | Approved PRs awaiting merge | 15 |
