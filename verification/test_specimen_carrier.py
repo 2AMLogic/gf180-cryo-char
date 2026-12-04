@@ -3,6 +3,7 @@
 import gzip
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 import sys
@@ -27,6 +28,9 @@ from probe_carrier import (
 )
 from specimen_banks import METALS, fill_clearance, write_views
 from specimen_supply import grid_stripes
+from receiver_mode import fix_receiver_routes
+from prepare_carrier import section
+from measure_bank_receiver import current_harmonics
 
 DEVICE = FLOW / "device-carrier"
 PARENT = FLOW / "selection-carrier"
@@ -70,6 +74,141 @@ def lef_obstructions(path):
 
 
 class SpecimenCarrier(unittest.TestCase):
+    def test_receiver_routes_and_measured_revision(self):
+        carrier = FLOW / "device-carrier"
+        routes = carrier / "receiver-routes.def"
+        fixture = section(routes.read_text(), "NETS")
+        nets = {
+            name: route.split(" + USE SIGNAL")[0] + " + USE SIGNAL"
+            for name, route in fixture.items()
+        }
+        self.assertEqual(fix_receiver_routes(nets, routes), 9)
+        self.assertTrue(all(" + FIXED " in net for net in nets.values()))
+        self.assertIn(
+            "( pad802 Y ) ( ro_mode_inv I ) ( dut_ro_bank read )", nets["ro_read"]
+        )
+        self.assertIn("( ro_mode_inv ZN ) ( dut_ro_bank read_b )", nets["ro_read_b"])
+        for pin in ["IE", "PD", "OE", "PU", "A", "CS", "SL"]:
+            output = "Z" if pin in {"IE", "PD"} else "ZN"
+            self.assertIn(
+                f"( tie_pad802_{pin} {output} ) ( pad802 {pin} )",
+                nets[f"static_pad802_{pin}"],
+            )
+        evidence = json.loads((carrier / "receiver-routing.json").read_text())
+        self.assertEqual(
+            evidence["routes_sha256"], hashlib.sha256(routes.read_bytes()).hexdigest()
+        )
+        physical = json.loads((carrier / "receiver-interfaces.json").read_text())
+        self.assertEqual(physical["gds_sha256"], evidence["gds_sha256"])
+        self.assertEqual(
+            physical["receiver_mode"]["isolated_routed_nets"], sorted(nets)
+        )
+        self.assertEqual(physical["signal_nets_physically_connected"], 9)
+        with self.assertRaisesRegex(ValueError, "Router terminals differ"):
+            fix_receiver_routes(dict.fromkeys(nets, ""), routes)
+
+    def test_nominal_receiver_measurements_bind_the_parasitics_and_both_fixture_modes(
+        self,
+    ):
+        carrier = FLOW / "device-carrier"
+        record = json.loads((carrier / "receiver-measurements.json").read_text())
+        self.assertEqual(
+            record["spef_sha256"],
+            hashlib.sha256((carrier / "receiver.spef").read_bytes()).hexdigest(),
+        )
+        self.assertEqual(record["enable_high_v"], record["logic_v"])
+        states = record["states"]
+        for fixture in ("low", "released", "high"):
+            point = states[fixture]
+            self.assertGreater(point["capture_windows"], 0)
+            self.assertEqual(point["divider_transitions"], point["windows_with_one_toggle"])
+            self.assertEqual(
+                point["windows_with_one_toggle"],
+                point["capture_windows"] if fixture == "high" else 0,
+            )
+        bare = states["bare"]["average_vro_current_ua"]
+        self.assertAlmostEqual(
+            record["released_minus_bare_ua"],
+            states["released"]["average_vro_current_ua"] - bare,
+        )
+        self.assertLess(abs(record["released_minus_bare_ua"]), 0.100)
+
+    def test_eight_ring_fixture_compares_matched_currents_and_periodic_activity(self):
+        carrier = FLOW / "device-carrier"
+        record = json.loads((carrier / "bank-receiver-measurements.json").read_text())
+        nominal = json.loads((carrier / "receiver-measurements.json").read_text())
+        self.assertEqual(record["reference_sha256"], nominal["reference_sha256"])
+        self.assertEqual(record["spef_sha256"], nominal["spef_sha256"])
+        bank = ROOT / "design/bank/ro_bank.spice"
+        self.assertEqual(record["source_bank_sha256"], hashlib.sha256(bank.read_bytes()).hexdigest())
+        mask = hashlib.sha256(read_gz(ISOLATED / "ro_bank.gds.gz")).hexdigest()
+        for entry in (record, nominal):
+            self.assertEqual(entry["bank_gds_sha256"], mask)
+            self.assertRegex(entry["bank_pex_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(record["bank_pex_sha256"], nominal["bank_pex_sha256"])
+        self.assertEqual((record["selected_code"], record["idle_rings"]), (482, 7))
+        self.assertEqual(record["enable_high_v"], record["logic_v"])
+        points = record["states"]
+        self.assertEqual(set(points), {"released", "bare", "high", "stopped"})
+        witness_record = json.loads((carrier / "bank-current-spectrum.json").read_text())
+        self.assertEqual(points, {k: witness_record["states"][k] for k in points})
+        self.assertEqual(record["reference_sha256"], witness_record["reference_sha256"])
+        for key in ("bank_gds_sha256", "bank_pex_sha256"):
+            self.assertEqual(record[key], witness_record[key])
+        for state in ("high", "released", "bare"):
+            self.assertEqual(points[state], nominal["states"][state])
+        points = witness_record["states"]
+        self.assertEqual(set(points), {"released", "bare", "high", "stopped", "feedback_stalled"})
+        for state in ("released", "bare", "high"):
+            self.assertGreater(points[state]["rising_edges"], 0)
+            self.assertGreater(points[state]["capture_windows"], 0)
+            toggles = points[state]["capture_windows"] if state == "high" else 0
+            self.assertEqual(points[state]["windows_with_one_toggle"], toggles)
+            self.assertEqual(points[state]["divider_transitions"], toggles)
+        for state in ("stopped", "feedback_stalled"):
+            self.assertEqual(points[state]["divider_transitions"], 0)
+        current = {state: data["average_vro_current_ua"] for state, data in points.items()}
+        self.assertAlmostEqual(record["released_minus_stopped_ua"], current["released"] - current["stopped"])
+        self.assertAlmostEqual(record["released_minus_paired_ua"], current["released"] - current["bare"])
+        self.assertGreater(record["released_minus_stopped_ua"], 20)
+        self.assertLess(abs(record["released_minus_paired_ua"]), 0.100)
+        self.assertGreater(current["feedback_stalled"], current["stopped"])
+        spectrum = witness_record["current_spectrum"]
+        self.assertAlmostEqual(spectrum["reference_hz"], points["high"]["frequency_mhz"] * 1e6)
+        peak = spectrum["peak_ua_by_cycle"]
+        self.assertEqual(len(peak["released"]), 3)
+        for running, stalled, stopped in zip(peak["released"], peak["feedback_stalled"], peak["stopped"]):
+            self.assertGreater(running[1], 0.3)
+            self.assertLess(max(stopped[1], stalled[1]), 0.001)
+
+    def test_supply_spectrum_recovers_peak_current_independently_of_dc(self):
+        frequency = 12e6
+        rows = [(k / 12e9, 19 + 0.4 * math.sin(4 * math.pi * frequency * k / 12e9))
+                for k in range(7000)]
+        for first, second in current_harmonics(rows, frequency):
+            self.assertAlmostEqual(first, 0, places=6)
+            self.assertAlmostEqual(second, 0.4, places=4)
+        with self.assertRaisesRegex(ValueError, "cover three reference cycles"):
+            current_harmonics(rows[:1000], frequency)
+
+    def test_fixture_release_measures_all_sixteen_bank_gates_on_the_placed_sources(self):
+        carrier = FLOW / "device-carrier"
+        record = json.loads((carrier / "bank-fixture-release.json").read_text())
+        reference = json.loads((carrier / "fixture-release.json").read_text())
+        self.assertEqual(record["receiver_reference_sha256"], reference["reference_sha256"])
+        self.assertEqual(record["spef_sha256"], reference["spef_sha256"])
+        # The placed bank is the isolated-return mask, not design/bank/ro_bank.gds.
+        placed = json.loads((ISOLATED / "evidence.json").read_text())["gds_sha256"]
+        self.assertEqual(
+            hashlib.sha256(read_gz(ISOLATED / "ro_bank.gds.gz")).hexdigest(), placed
+        )
+        self.assertEqual(record["bank_gds_sha256"], placed)
+        self.assertEqual(len(set(record["transistor_gates"])), 16)
+        points = {(row["corner"], row["temperature_c"]) for row in record["cases"]}
+        self.assertEqual(points, {(corner,temp) for corner in ("typical","ss","ff")
+                                  for temp in (-40,25,125)})
+        self.assertTrue(all(0 < row["all_gates_valid_after_release_us"] < 17 for row in record["cases"]))
+
     def test_bias_routes_select_only_segments_connected_to_their_own_ring(self):
         layout = db.Layout()
         top = layout.create_cell("grid")
@@ -318,6 +457,16 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertIn(("dut_ro_bank", "en_999"), design["nets"]["ring_enable[7]"])
         self.assertIn(("dut_area_diode_bank", "F1_445"), design["nets"]["VSS"])
         self.assertEqual(record["unpopulated_selector_contacts"], [])
+        for code in (468, 474, 481):
+            for bus in ("F1", "S1", "F2", "S2"):
+                name = f"{bus}_{code}"
+                self.assertCountEqual(
+                    design["nets"][name],
+                    [
+                        (f"sw_bank_{code // 16:02d}", name),
+                        ("dut_meander_via_bank", name),
+                    ],
+                )
         self.assertEqual(len(design["nets"]["S2_481"]), 2)
         self.assertEqual(record["unassigned_ring_mode_pins"], ["read", "read_b"])
         with self.assertRaisesRegex(ValueError, "Unexpected differences"):

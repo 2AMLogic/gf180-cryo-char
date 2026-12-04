@@ -1,0 +1,21 @@
+{
+  "parent_gds_sha256": "52483a2458a220ee77b1786b8d14d9baabe9e8ff082444e82dfe2d2912abe1b4",
+  "parent_def_sha256": "953aec05472b3afe22e032a2a24ca3245a4fff353a71690da90e7f661c74c226",
+  "gds_sha256": "3526de643f03abb167f365a5cf21bdb4bdcbfb0f6d178eb93b9cddfab9d7fd17",
+  "def_sha256": "2648dfe1cc85560a5ab93edbe1024468c33c65b7cf48202fbda307c59184c287",
+  "routes_sha256": "3d1a6911730656855949a02a8bf4953206938d7e971ca1204e6adf70cb1f480d",
+  "receiver_routed_nets": 9,
+  "added_mask_area_nm2": {
+    "Metal1": 324904200,
+    "Metal2": 1163953000,
+    "Metal3": 0,
+    "Metal4": 0,
+    "Metal5": 0,
+    "Via1": 2028000,
+    "Via2": 0,
+    "Via3": 0,
+    "Via4": 0
+  },
+  "placements": 1490,
+  "signal_nets": 1638
+}
