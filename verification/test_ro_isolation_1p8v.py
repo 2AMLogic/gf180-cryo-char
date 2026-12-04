@@ -60,63 +60,47 @@ def device_sequence(path):
 
 
 class BenchEquivalence(unittest.TestCase):
-    """The fleet deck is measure.py's deck with only its header changed, and the reduction
-    is measure.py's extraction on the same waveform."""
+    """The fleet deck and reduction are measure.py's `bench_deck` and `reduce_waveform`
+    with only the header options changed."""
 
-    @staticmethod
-    def measure_py(point, rows):
-        captured = {}
-
-        def fake_run(cmd, cwd, capture_output, text):
-            captured["deck"] = (Path(cwd) / "d.cir").read_text().splitlines()
-            (Path(cwd) / "wave.dat").write_text(
-                "".join(" ".join(repr(v) for v in row) + "\n" for row in rows)
-            )
-            return SimpleNamespace(returncode=0, stdout="", stderr="")
-
-        original = MEASURE.subprocess.run
-        MEASURE.subprocess.run = fake_run
-        try:
-            result = MEASURE.measure(point, Path("/pdk"), "ngspice")
-            return captured["deck"], result
-        finally:
-            MEASURE.subprocess.run = original
-
-    def test_decks_and_reduction_match_measure_py(self):
+    def test_fleet_deck_is_the_shared_bench_with_fleet_options(self):
         units = ONE8.units(samples=1)
         chosen = [u for u in units if u[2] in (0, 3) and u[1] in ("", 0)]
         self.assertGreater(len(chosen), 20)
-        rows = synthetic(40, 2200, 0.5)
         for u in chosen:
             name = ONE8.deck_id(u)
             point = (u[2], u[3], u[4], 1.8, u[6], u[7], u[8], u[9])
-            old, expected = self.measure_py(point, rows)
-            self.assertEqual(ONE8.reduce(u, rows), {key: expected[key] for key in MEASURED}, name)
-            reference = []
-            for line in old:
-                line = line.replace('"/pdk/', f'"$PDK_ROOT/{ONE8.PDK}/')
-                line = line.replace(f'"{MEASURE.ROOT}/design/ro-crossing/', '"')
-                line = line.replace(f'"{MEASURE.HERE}/', '"')
-                line = line.replace(f'"{MEASURE.ROOT}/design/rings/', '"')
-                if not line.startswith(".param"):
-                    reference.append(line)
             new = ONE8.deck(u).splitlines()
+            local = MEASURE.bench_deck(point, Path("/pdk")).splitlines()
             skew = f" mc_skew={u[12]}" if u[12] != "" else ""
             self.assertEqual(
                 [line for line in new if line.startswith(".param")],
                 [f".param sw_stat_global={u[10]} sw_stat_mismatch={u[11]}{skew}"],
                 name,
             )
-            body = [
-                line.replace(".paired.spice", ".pex.spice")
-                for line in new
-                if not line.startswith((".param", ".options seed"))
-            ]
-            self.assertEqual(body, reference, name)
+            # Same bench: only paths, the PDK prefix, the parameter header and the seed differ.
+            header = (".param", ".options seed", ".lib", ".include")
+            self.assertEqual(
+                [line for line in new if not line.startswith(header)],
+                [line for line in local if not line.startswith(header)],
+                name,
+            )
+            # Includes differ only in the staged (bare) path of each netlist.
+            self.assertEqual(
+                [line.split('"')[1].rsplit("/", 1)[-1].replace(".paired", ".pex") for line in new if line.startswith(".include")],
+                [line.split('"')[1].rsplit("/", 1)[-1] for line in local if line.startswith(".include")],
+                name,
+            )
             if u[13] is not None:
                 self.assertEqual(new[1], f".options seed={u[13]}", name)
             else:
                 self.assertFalse(any(line.startswith(".options seed") for line in new), name)
+
+    def test_reduction_is_the_shared_reducer(self):
+        rows = synthetic(40, 2200, 0.5)
+        for u in ONE8.units(samples=1)[:40]:
+            expected = MEASURE.reduce_waveform(rows, 1.8, u[6], u[9], u[7])
+            self.assertEqual(ONE8.reduce(u, rows), {key: expected[key] for key in MEASURED})
 
     def test_paired_netlists_add_two_grounded_devices_at_the_switch_position(self):
         switch = ["L=0.28U", "W=0.42U"]

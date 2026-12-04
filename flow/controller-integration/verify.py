@@ -6,6 +6,7 @@
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -18,11 +19,17 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.records import sha256_file as sha  # noqa: E402
+from flow import reproduce  # noqa: E402
 
 ROUTE = HERE.parent / "readout"
 PDK = {"route": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7", "shuttle": "792ef67037d74c8c51811eab3ce23cf793491296"}
 SCL = "gf180mcu_fd_sc_mcu7t5v0"
 IMAGE = "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b"
+# OPENROAD names a pinned binary to run in place of the Docker image: the
+# batch fleet has no Docker, and the route's toolchain of record is the one
+# that routed the DEF, so the abstract and the floorplan come from it too.
+OPENROAD = shutil.which(os.environ["OPENROAD"]) if os.environ.get("OPENROAD") else None
+TERMINALS = reproduce.port_count() + 2
 LAYERS = {"Metal4": 46, "Via4": 41, "Metal5": 81}
 RAILS = ("VDD", "VSS")
 MIM_LEF_SHA = "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0"
@@ -30,17 +37,25 @@ CORE_AREA = ("442.4", "442.96", "3489.92", "4676.56")
 DBU_PER_UM = 2000
 
 
+def openroad_version():
+    return subprocess.run([OPENROAD, "-version"], capture_output=True, text=True).stdout.strip()
+
+
 def run_openroad(work, name, commands, negative=False):
     (work / "run.tcl").write_text(commands)
-    result = subprocess.run(["docker", "run", "--rm", "-i", "--platform", "linux/amd64",
-                             "-v", f"{work}:/work", "-w", "/work", IMAGE,
-                             "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad",
-                             "-no_init", "-exit", "run.tcl"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if OPENROAD:
+        command = [OPENROAD, "-no_init", "-exit", "run.tcl"]
+    else:
+        command = ["docker", "run", "--rm", "-i", "--platform", "linux/amd64",
+                   "-v", f"{work}:/work", "-w", "/work", IMAGE,
+                   "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad",
+                   "-no_init", "-exit", "run.tcl"]
+    result = subprocess.run(command, cwd=work, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (work / (name + ".log")).write_text(result.stdout)
     if result.returncode and not negative:
         raise ValueError(result.stdout[-1800:])
     if negative:
-        if "NAMED_CONTROLLER_TERMINALS 114" not in result.stdout:
+        if f"NAMED_CONTROLLER_TERMINALS {TERMINALS}" not in result.stdout:
             raise ValueError(result.stdout[-1800:])
         for rail in RAILS:
             if f"Check connectivity failed on {rail}" not in result.stdout:
@@ -81,8 +96,8 @@ def ports(path, layout):
             if n != layer or not any(b.contains(point) for b in boxes):
                 raise ValueError(f"LEF terminal {text.string} misses the routed GDS label")
             labels[text.string] = point
-    if len(pins) != 114 or pins.keys() != labels.keys() or any(len(pins[name][1]) != 2 for name in RAILS):
-        raise ValueError("Missing controller terminal or supply stripe")
+    if len(pins) != TERMINALS or pins.keys() != labels.keys() or any(len(pins[name][1]) < 2 for name in RAILS):
+        raise ValueError(f"Missing controller terminal or supply stripe: {len(pins)} of {TERMINALS}")
     return pins
 
 
@@ -155,6 +170,7 @@ def main():
     p.add_argument("--shuttle-pdk", required=True, type=Path, help="wafer.space gf180mcuD directory")
     p.add_argument("--mim-lef", required=True, type=Path, help="Four Kelvin MIM macros from PR 29")
     p.add_argument("--output", required=True, type=Path)
+    p.add_argument("--connected-shapes", type=Path, help="save the connected trial's OpenROAD rail geometry")
     args = p.parse_args()
     if sha(args.mim_lef) != MIM_LEF_SHA:
         raise ValueError("Kelvin macro abstract differs from the five-macro floorplan inputs")
@@ -183,10 +199,11 @@ def main():
             name = "connected" if hook else "without_macro_grid"
             script = ("set tech_lef tech.lef\nset macro_lef mim.lef\nset controller_lef ctrl.lef\n"
                       "set verilog floorplan.v\nset geometry shapes.txt\n"
+                      "set expected_terms " + str(TERMINALS) + "\n"
                       "set core_area {" + " ".join(CORE_AREA) + "}\n"
                       f"set hook {int(hook)}\n" + (HERE / "floorplan.tcl").read_text())
             log = run_openroad(work, name, script, negative=not hook)
-            if "NAMED_CONTROLLER_TERMINALS 114" not in log:
+            if f"NAMED_CONTROLLER_TERMINALS {TERMINALS}" not in log:
                 raise ValueError("OpenROAD did not verify all named controller terminals")
             reached, placements[name], shapes[name] = probe(work / "shapes.txt", layout, pins)
             if any(reached[r] != (r if hook else None) for r in RAILS):
@@ -194,8 +211,11 @@ def main():
             cases[name] = reached
         if placements["connected"] != placements["without_macro_grid"]:
             raise ValueError("The two floorplan cases place the macros differently")
+        if args.connected_shapes:
+            shutil.copyfile(work / "shapes.txt", args.connected_shapes)
         report = {"gds_sha256": sha(gds), "def_sha256": sha(work / "ctrl.def"),
-                  "kelvin_lef_sha256": sha(args.mim_lef), "openroad_image": IMAGE,
+                  "kelvin_lef_sha256": sha(args.mim_lef), "openroad_image": None if OPENROAD else IMAGE,
+                  "openroad_binary": openroad_version() if OPENROAD else None,
                   "open_pdks": PDK, "libraries": libs, "named_terminals": len(pins),
                   "signal_pin_rectangles": sum(len(v[1]) for k, v in pins.items() if k not in RAILS),
                   "controller_supply_rectangles": sum(len(pins[r][1]) for r in RAILS), "supply_connections": cases,

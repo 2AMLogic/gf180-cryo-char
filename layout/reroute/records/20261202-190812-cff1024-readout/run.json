@@ -1,0 +1,24 @@
+{
+ "kind": "repo-script",
+ "repo": "2AMLogic/gf180-cryo-char",
+ "commit": "cff10249323f1fc0e916b948912e2b0f38dfe9e2",
+ "script": "layout/jobs/reroute.sh",
+ "shard": "s00",
+ "exit_code": 0,
+ "requirements_exit_code": 0,
+ "started_at": "2026-12-01T17:37:06Z",
+ "wall_seconds": 536,
+ "instance_type": "m7i.4xlarge",
+ "image_id": "ami-08688417b66e0c74d",
+ "retry_count": 1,
+ "input_sha256": {
+  "source_tarball": "44058c9bc408564114c0ad61b9f2f368b8fdac4e464e8193d37988c5d0882e82",
+  "runner": "6649ba4d3bec681d36e9a98304171ef99f1f097772dbac54bb91949b50ca5565"
+ },
+ "outputs": {
+  "found": [
+   "reroute/out"
+  ],
+  "missing": []
+ }
+}
