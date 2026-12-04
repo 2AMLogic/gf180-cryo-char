@@ -18,13 +18,13 @@ All three filled GDS streams pass the native GF180D deck with zero markers acros
 
 ## Extracted readout
 
-The ngspice bench connects the extracted core, the extracted level shifter, the routed divider clock-tree buffers, their SPEF wire capacitances and the twelve register loads for the selected port. It counts complete oscillator cycles after startup. At the fast −40 °C corner with VRO at 1.4 V and the controller at 3.6 V, all eight ports together captured **108/108** complete cycles. Applying the same extracted ring outputs directly to the divider on ports 0, 2 and 3 gave **0/43**. Holding enable low produced zero edges on all three cores. [Transients and unloaded controls](measurements.csv)
+The December 4 ngspice 47 fleet run used the December 1 controller route. The bench connects the extracted core, the extracted level shifter, the routed divider clock-tree buffers, their SPEF wire capacitances and the twelve register loads for the selected port. It counts complete oscillator cycles after startup. At the fast −40 °C corner with VRO at 1.4 V and the controller at 3.6 V, all eight ports together captured **108/108** complete cycles. Applying the same extracted ring outputs directly to the divider on ports 0, 2 and 3 gave **0/43**. Holding enable low produced zero edges on all three cores. [Transients and unloaded controls](measurements.csv)
 
 | Representative port | Frequency at 1.4 V / 3.6 V, fast −40 °C | Extra shared VRO current vs. unloaded | Extra VRO current after subtracting the shifter supply |
 |---:|---:|---:|---:|
 | 0, foundry 7-track | 13.405 MHz | 0.568 µA | 0.280 µA |
 | 2, foundry 9-track | 14.115 MHz | 0.602 µA | 0.297 µA |
-| 3, OSU 12-track | 25.702 MHz | 1.102 µA | 0.540 µA |
+| 3, OSU 12-track | 25.702 MHz | 1.102 µA | 0.541 µA |
 
 The residual exceeds the proposed 0.100 µA oscillator-current budget on each representative core. A DUT-only current measurement still requires isolation or a correction with validated uncertainty. The oscillator core, shifter and divider have distinct physical boundaries. The measurements exclude die-level interconnect between them and the real enable driver, pads and fixture. The extractor uses a 1 TΩ substrate reference and omits capacitance to the dummy-fill layers. No silicon or cryogenic floor has been measured. [Measurement requirements](../../spec/selection-readout.md)
 
@@ -34,11 +34,13 @@ At 3.6 V on both supplies, each representative port was simulated at five proces
 |---|---:|---:|---:|---:|
 | Foundry 7-track | 21.11–54.14 MHz | 18.470 ns | 12.0 ns | 89/89 |
 | Foundry 9-track | 22.51–57.37 MHz | 17.429 ns | 12.0 ns | 95/95 |
-| OSU 12-track | 42.07–80.64 MHz | 12.401 ns | 9.5 ns | 172/172 |
+| OSU 12-track | 42.07–80.64 MHz | 12.400 ns | 9.5 ns | 172/172 |
 
 ## Replay
 
-Use the gf180mcuD variant of open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`, ngspice 46, and KLayout CLI on PATH. The physical scripts pin KLT 0.9.2 and the KLayout 0.30.14 Python binding. The native DRC record was produced with KLayout CLI 0.30.12. Set `NGSPICE` to select the simulator executable. Run from this directory.
+The [fleet replay](../../sim/readout/README.md#routed-capture-grids) reproduces all 68 extracted-core measurements and verifies each returned waveform against the corresponding deck and output digests.
+
+Use the gf180mcuD variant of open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`, ngspice 47, and KLayout CLI on PATH. The physical scripts pin KLT 0.9.2 and the KLayout 0.30.14 Python binding. The native DRC record was produced with KLayout CLI 0.30.12. Set `NGSPICE` to select the simulator executable. Run from this directory.
 
 ```sh
 uv run --script generate.py --pdk "$PDK_ROOT/gf180mcuD" --out /tmp/cryo-ring-rebuild

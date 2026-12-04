@@ -207,8 +207,8 @@ def main():
         if hashlib.sha256((pdk / path).read_bytes()).hexdigest() != digest:
             raise ValueError(f"Unexpected PDK file {path}")
     ngspice = os.environ.get("NGSPICE", "ngspice")
-    if "ngspice-46 " not in subprocess.check_output([ngspice, "--version"], text=True):
-        parser.error("ngspice 46 is required")
+    if "ngspice-47 " not in subprocess.check_output([ngspice, "--version"], text=True):
+        parser.error("ngspice 47 is required")
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     selected = [
