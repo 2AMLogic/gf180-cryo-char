@@ -1,0 +1,336 @@
+"""Fault controls for the oscillator carrier's measurement benches and bond probe."""
+
+import csv
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import re
+from subprocess import CompletedProcess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import klayout.db as db
+
+FLOW = Path(__file__).resolve().parents[1] / "flow/shuttle-stream"
+sys.path.insert(0, str(FLOW))
+import measure_bank_receiver as bank
+import measure_bank_release as release
+import measure_receiver_mode as single
+from place_specimens import blockages
+from probe_carrier import receiver_bond
+from route_receiver import RECEIVER_NETS, save_routes
+
+CARRIER = FLOW / "device-carrier"
+# Default routing widths of the two receiver metals, in the DEF's half-nanometres.
+WIRE_WIDTH = {"Metal1": 460, "Metal2": 560}
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def record(name):
+    return json.loads((CARRIER / name).read_text())
+
+
+def route_wires(text):
+    """Centre-line wires of a routed NETS section by metal, in DEF units."""
+    wires = {metal: db.Region() for metal in WIRE_WIDTH}
+    segment = re.compile(
+        r"(?:ROUTED|NEW) (Metal\d) \( (\d+) (\d+)(?: \d+)? \) \( (\S+) (\S+)(?: \d+)? \)"
+    )
+    for metal, x1, y1, x2, y2 in segment.findall(text):
+        start = db.Point(int(x1), int(y1))
+        end = db.Point(int(x1 if x2 == "*" else x2), int(y1 if y2 == "*" else y2))
+        half = WIRE_WIDTH[metal] // 2
+        wires[metal].insert(db.Path([start, end], 2 * half, half, half).polygon())
+    return wires
+
+
+class CarrierReceiver(unittest.TestCase):
+    def test_carrier_decks_and_double_toggle_fault(self):
+        # Two divider transitions in each measured oscillator period.
+        # The former one-toggle-window check classified this as quiet.
+        def simulate(command, cwd, **kwargs):
+            deck = (cwd / command[-1]).read_text()
+            source = (
+                "VEN en 0 0"
+                if state == "stopped"
+                else "VEN en 0 PWL(0 0 10n 0 10.2n 3.3)"
+            )
+            self.assertIn(source, deck.splitlines())
+            if bench is bank.run:
+                codes = [483, 484, 487, 994, 995, 996, 999]
+                loads = [line for line in deck.splitlines() if line.startswith("Cidle")]
+                self.assertIn("Cidle483 clk483 0 13.681018f", loads)
+                expected = []
+                for port, code in enumerate(codes, 1):
+                    load, _ = bank.measure.routed_ring.tree(port)
+                    expected.append(f"Cidle{code} clk{code} 0 {load}f")
+                self.assertEqual(loads, expected)
+            rows = []
+            for ns in range(501):
+                raw = 1.8 if ns % 70 >= 20 else 0
+                if state in ("stopped", "feedback_stalled"):
+                    raw = 1.8
+                divider = 3.3 if 30 <= ns % 70 < 45 else 0
+                rows.append(f"{ns * 1e-9} {raw} {divider} -0.00002 0 0 0 0")
+            (cwd / "wave.dat").write_text("\n".join(rows))
+            (cwd / "ctrl.dat").write_text("0 0 0 3.3\n5e-7 0 0 3.3\n")
+            return CompletedProcess(command, 0, "", "")
+
+        with patch("subprocess.run", side_effect=simulate):
+            for bench in (single.run_fixture, bank.run):
+                states = ("released", "bare")
+                if bench is bank.run:
+                    states += ("stopped", "feedback_stalled")
+                for state in states:
+                    with self.subTest(bench=bench, state=state):
+                        with self.assertRaisesRegex(
+                            ValueError, "Unexpected divider activity"
+                        ):
+                            bench(state, "", Path("/pdk"), "ngspice")
+
+    def test_bond_rejects_bridges_to_other_package_conductors(self):
+        for other in ("VSS", "VDD", "analog_PAD[0]", "bidir_PAD[1]", "plate"):
+            with self.subTest(other=other):
+                layout = db.Layout()
+                cell = layout.create_cell("pads")
+                metal = cell.shapes(layout.layer(81, 0))
+                metal.insert(db.Box(0, 0, 10, 10))
+                metal.insert(db.Box(20, 0, 30, 10))
+                for bridged in (False, True):
+                    if bridged:
+                        metal.insert(db.Box(9, 3, 21, 7))
+                    graph = db.LayoutToNetlist("pads", layout.dbu)
+                    layer = db.Region(metal).merged()
+                    graph.register(layer, "Metal5")
+                    graph.connect(layer)
+                    graph.extract_netlist()
+
+                    def cluster(x):
+                        return graph.probe_net(layer, db.Point(x, 5)).cluster_id
+
+                    bonds = {"bidir_PAD[2]": [cluster(2)]}
+                    plates = []
+                    if other == "plate":
+                        plates.append(cluster(22))
+                    else:
+                        bonds[other] = [cluster(22)]
+                    if bridged:
+                        with self.assertRaisesRegex(ValueError, "bond is shorted"):
+                            receiver_bond(bonds, {cluster(8)}, plates)
+                    else:
+                        self.assertEqual(
+                            receiver_bond(bonds, {cluster(8)}, plates), cluster(2)
+                        )
+
+    def test_reference_rail_signal_and_package_assignment(self):
+        lib = single.measure.routed_ring.LIBRARY
+        controls = ("A", "CS", "IE", "OE", "PD", "PU", "SL")
+        sc = f""".subckt {lib}__inv_1 I ZN VDD VNW VPW VSS
+.subckt {lib}__tieh Z VDD VNW VPW VSS
+.subckt {lib}__tiel ZN VDD VNW VPW VSS
+"""
+        pad = f".SUBCKT {single.IO} A CS DVDD DVSS IE OE PAD PD PU SL VDD VSS Y\n.ENDS"
+        reference = [
+            pad.splitlines()[0].replace(".SUBCKT", ".subckt"),
+            sc.replace(" VNW VPW", ""),
+            ".subckt dut_ro_bank read read_b",
+            f"Xro_mode_inv ro_read ro_read_b VDD VSS {lib}__inv_1",
+            "Xdut_ro_bank ro_read ro_read_b dut_ro_bank",
+        ]
+        reference.append(
+            "Xpad802 static_pad802_A static_pad802_CS VDD VSS "
+            "static_pad802_IE static_pad802_OE bidir_PAD[2] static_pad802_PD "
+            f"static_pad802_PU static_pad802_SL VDD VSS ro_read {single.IO}"
+        )
+        for pin in controls:
+            master = "tieh" if pin in ("IE", "PD") else "tiel"
+            reference.append(
+                f"Xtie_pad802_{pin} static_pad802_{pin} VDD VSS {lib}__{master}"
+            )
+        original = "\n".join(reference)
+        spef = FLOW / "device-carrier/receiver.spef"
+        with tempfile.TemporaryDirectory() as tmp:
+            pdk = Path(tmp)
+            standard_cells = pdk / single.measure.ring_clock.cell_path(lib)
+            pad_library = pdk / "libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice"
+            for path, content in ((standard_cells, sc), (pad_library, pad)):
+                path.parent.mkdir(parents=True)
+                path.write_text(content)
+            ref = pdk / "chip_top.spice"
+            ref.write_text(original)
+            self.assertIn(
+                "Xchip_ro_mode_inv ro_mode_inv_I ro_mode_inv_ZN vc vc 0 0",
+                single.receiver_cards(pdk, ref, spef),
+            )
+            for old, new, message in (
+                ("ro_read_b VDD VSS", "ro_read_b VSS VSS", "ro_mode_inv.VDD"),
+                ("Xro_mode_inv ro_read ", "Xro_mode_inv open ", "endpoints differ"),
+                (
+                    "Xdut_ro_bank ro_read ro_read_b",
+                    "Xdut_ro_bank ro_read_b ro_read",
+                    "endpoints differ",
+                ),
+                ("bidir_PAD[2]", "bidir_PAD[0]", "pad802.PAD"),
+            ):
+                with self.subTest(fault=new):
+                    ref.write_text(original.replace(old, new, 1))
+                    with self.assertRaisesRegex(ValueError, message):
+                        single.receiver_cards(pdk, ref, spef)
+
+
+class RegeneratedReceiver(unittest.TestCase):
+    def test_receiver_is_routed_and_built_on_the_committed_placement(self):
+        placement = record("placement.json")
+        routing = record("receiver-routing.json")
+        route = record("receiver-route.json")
+        physical = record("receiver-interfaces.json")
+        with gzip.open(CARRIER / "input.def.gz", "rb") as f:
+            parent = hashlib.sha256(f.read()).hexdigest()
+        self.assertEqual(placement["def_sha256"], parent)
+        for evidence in (routing, route):
+            self.assertEqual(evidence["parent_def_sha256"], parent)
+            self.assertEqual(
+                evidence["routes_sha256"], sha256(CARRIER / "receiver-routes.def")
+            )
+        self.assertEqual(routing["parent_gds_sha256"], placement["gds_sha256"])
+        keepouts = (
+            placement["inherited_dummy_keepouts"] + placement["specimen_dummy_keepouts"]
+        )
+        self.assertEqual((route["blockages"], keepouts), (9082, 9082))
+        self.assertEqual((route["routed_nets"], route["router_drc_findings"]), (9, 0))
+        self.assertEqual(route["routing_layers"], ["Metal1", "Metal2"])
+        self.assertEqual(routing["signal_nets"], placement["signal_nets"] + 2)
+        self.assertEqual(routing["placements"], 1490)
+        self.assertEqual(physical["gds_sha256"], routing["gds_sha256"])
+        self.assertEqual(physical["placed_instances"], 1490)
+        self.assertEqual(
+            (physical["specimen_contacts"], physical["specimen_bias_contacts"]),
+            (1287, 12),
+        )
+        # The receiver stream repeats the placement's substrate-return check.
+        returned = physical["oscillator_return"]
+        self.assertEqual(
+            returned["substrate_paths"],
+            {"package_nets": [], "grounded_specimen_contacts": []},
+        )
+        self.assertIn("VSS", returned["without_isolation_wells"]["package_nets"])
+        self.assertEqual(
+            returned, record("physical-interfaces.json")["oscillator_return"]
+        )
+
+    def test_fixed_receiver_wires_clear_every_blockage_of_the_committed_input(self):
+        with gzip.open(CARRIER / "input.def.gz", "rt") as f:
+            count, blocked = blockages(f.read())
+        self.assertEqual(count, 9082)
+        routes = (CARRIER / "receiver-routes.def").read_text()
+        wires = route_wires(routes)
+        for metal, drawn in wires.items():
+            with self.subTest(metal=metal):
+                self.assertGreater(drawn.area(), 0)
+                self.assertTrue((drawn & blocked[metal]).is_empty())
+        # A wire drawn through a keepout is reported by the same comparison.
+        box = next(blocked["Metal2"].each()).bbox()
+        fault = (
+            f"NEW Metal2 ( {box.left} {box.center().y} ) ( {box.right} * )"
+        )
+        self.assertFalse((route_wires(fault)["Metal2"] & blocked["Metal2"]).is_empty())
+
+    def test_route_record_refuses_dropped_blockages_findings_and_open_nets(self):
+        keepouts = (
+            "BLOCKAGES 2 ;\n    - LAYER Metal1 RECT ( 0 0 ) ( 10 10 ) ;\n"
+            "    - LAYER Metal2 RECT ( 0 0 ) ( 10 10 ) ;\nEND BLOCKAGES\n"
+        )
+        nets = "".join(
+            f"    - {name} ( a Z ) ( b A ) + USE SIGNAL\n"
+            "      + ROUTED Metal2 ( 0 0 ) ( 100 * ) ;\n"
+            for name in RECEIVER_NETS
+        )
+        routed = keepouts + f"NETS 9 ;\n{nets}END NETS\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            parent, router, out = here / "parent.def", here / "router.def", here / "out"
+            out.mkdir()
+            parent.write_text(keepouts)
+            router.write_text(keepouts)
+            (out / "routed.def").write_text(routed)
+            (out / "detail.drc").write_text("")
+            result = save_routes(parent, router, out, here / "routes.def", "image")
+            self.assertEqual((result["blockages"], result["routed_nets"]), (2, 9))
+            self.assertEqual(result["routes_sha256"], sha256(here / "routes.def"))
+            one = keepouts.replace("BLOCKAGES 2", "BLOCKAGES 1").replace(
+                "    - LAYER Metal2 RECT ( 0 0 ) ( 10 10 ) ;\n", ""
+            )
+            for path, text, message in (
+                (router, one, "changed the parent's blockages"),
+                (out / "routed.def", routed.replace(keepouts, one), "dropped a blockage"),
+                (out / "detail.drc", "violation type: Metal Spacing\n", "design-rule"),
+                (
+                    out / "routed.def",
+                    routed.replace("+ ROUTED Metal2 ( 0 0 ) ( 100 * )", "", 1),
+                    "nine routed receiver nets",
+                ),
+            ):
+                with self.subTest(fault=message):
+                    original = path.read_text()
+                    path.write_text(text)
+                    with self.assertRaisesRegex(ValueError, message):
+                        save_routes(parent, router, out, here / "routes.def", "image")
+                    path.write_text(original)
+
+    def test_analog_records_share_the_regenerated_reference_and_parasitics(self):
+        spef = sha256(CARRIER / "receiver.spef")
+        references = set()
+        for name, key in (
+            ("receiver-measurements.json", "reference_sha256"),
+            ("fixture-release.json", "reference_sha256"),
+            ("bank-receiver-measurements.json", "reference_sha256"),
+            ("bank-current-spectrum.json", "reference_sha256"),
+            ("bank-fixture-release.json", "receiver_reference_sha256"),
+        ):
+            with self.subTest(record=name):
+                evidence = record(name)
+                self.assertEqual(evidence["spef_sha256"], spef)
+                references.add(evidence[key])
+        self.assertEqual(len(references), 1)
+
+    def test_bank_release_bench_extracts_the_placed_isolated_mask(self):
+        evidence = record("bank-fixture-release.json")
+        placed = json.loads((release.RECORD / "evidence.json").read_text())
+        self.assertEqual(evidence["bank_gds_sha256"], placed["gds_sha256"])
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(
+                release.placed_bank(Path(tmp) / "bank.gds"), placed["gds_sha256"]
+            )
+            pins = "en_482 read read_b vss vro vprog " + " ".join(
+                f"p{i}" for i in range(15)
+            )
+            gates = "".join(
+                f"X{i} d {net}__t{i} s b nfet_06v0\n"
+                for i, net in enumerate(["read"] * 8 + ["read_b"] * 8)
+            )
+            pex = Path(tmp) / "bank.spi"
+            pex.write_text(f".SUBCKT ro_bank {pins} vsub\n{gates}.ENDS\n")
+            found, instance = release.gates_and_instance(pex)
+            self.assertEqual(len(found), 16)
+            # Enable, local return and substrate guard at ground, vprog on logic.
+            self.assertEqual(instance.split()[:7], ["Xbank", "0", "read", "readb", "0", "vro", "vc"])
+            self.assertEqual(instance.split()[-2:], ["0", "ro_bank"])
+            pex.write_text(f".SUBCKT ro_bank {pins} p15\n{gates}.ENDS\n")
+            with self.assertRaisesRegex(ValueError, "22 bank pins"):
+                release.gates_and_instance(pex)
+
+    def test_packing_record_predates_the_isolated_oscillator_footprint(self):
+        left, bottom, right, top = record("placement.json")["placements_nm"]["dut_ro_bank"]
+        for name in ("packed-footprints.csv", "packed-low-wirelength.csv"):
+            with (CARRIER / name).open() as f:
+                rows = {row["id"]: row for row in csv.DictReader(f)}
+            packed = int(rows["dut_ro_bank"]["width_nm"]), int(rows["dut_ro_bank"]["height_nm"])
+            self.assertEqual(packed, (201320, 403860))
+            self.assertGreater(right - left, packed[0])
+            self.assertGreater(top - bottom, packed[1])

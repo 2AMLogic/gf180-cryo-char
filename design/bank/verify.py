@@ -22,7 +22,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
-from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.klt import KLT, extract, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 
@@ -43,7 +43,7 @@ CATEGORIES = 763
 CORE_UM = ((442.40, 442.96), (3489.92, 4676.56))
 TRIAL_DBU_UM = 2000
 ANALOG_Y_UM = 3000.0
-PLACEMENT_UM = (1600.0, 2200.0)
+PLACEMENT_UM = (1600.0, 2205.0)
 FAULT_CUTS = {"ro_bank_r1": (7130, 373960)}
 CUT_REASONS = {487: "freeze cut control, port=3", 999: "freeze cut control, port=7"}
 
@@ -157,14 +157,7 @@ def physical(pdk, categories, scratch, inherited):
     if (opened["status"] != "mismatch"
             or opened["counts"]["nets"]["layout"] != expected["nets"] + 1):
         raise ValueError("The severed receiver escaped LVS")
-    ext = run(
-        [
-            "extract", str(gds), "--deck", "gf180mcu", "--top", TOP, "--pdk", "gf180mcuD",
-            "--pdk-root", str(pdk.parent), "--deck-option", "metal_top=11K",
-            "--pins", ",".join(pins), "--parasitics", "-o", str(scratch / "bank.pex.spice"),
-        ],
-        cwd=HERE
-    )
+    ext = extract(gds, TOP, scratch / "bank.pex.spice", pdk=pdk, pins=pins, parasitics=True, cwd=HERE)
     bodies = Counter((d["class"], d["nets"]["b"]) for d in ext["devices"])
     if bodies != {("nfet", "vss"): 1208, ("pfet", "vro"): 1176, ("pfet", "vprog"): 16}:
         raise ValueError(f"{TOP}: unexpected transistor bodies: {bodies}")

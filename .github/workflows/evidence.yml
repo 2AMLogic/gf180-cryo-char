@@ -8,14 +8,45 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          # PR comparisons need the merge base. Main only needs the pushed tree.
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+      - name: Check for housekeeping-only changes
+        id: changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          paths="$RUNNER_TEMP/evidence-paths"
+          if [[ -z "$BASE_SHA" || -z "$HEAD_SHA" ]] ||
+             ! git diff --no-renames --name-only -z "$BASE_SHA...$HEAD_SHA" -- > "$paths" ||
+             [[ ! -s "$paths" ]]; then
+            exit 0
+          fi
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              WORK_LOG.md|WORK_PLAN.md|work_log/*|.loom/*|.claude/*|.agents/*) ;;
+              *) exit 0 ;;
+            esac
+          done < "$paths"
+          echo "housekeeping=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: steps.changes.outputs.housekeeping != 'true'
         with:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y "iverilog=$(cat signoff/iverilog-pin.txt)" ngspice
+        if: steps.changes.outputs.housekeeping != 'true'
       - run: python -m pip install -r signoff/klt-pin.txt -r verification/requirements.txt -r rtl/synth-pin.txt
+        if: steps.changes.outputs.housekeeping != 'true'
       - run: npm run check:ci
+        if: steps.changes.outputs.housekeeping != 'true'

@@ -1,0 +1,249 @@
+{
+  "gds_sha256": "87600d0f01b1a5d967e80f646d3e3603740c70f1446db3bd63e6e28fa9e4abca",
+  "fill_extent_um": [
+    0.35,
+    0.0,
+    310.41,
+    421.56
+  ],
+  "total_routed_signals": 30,
+  "reused_interface_pins": 21,
+  "new_guard_pin": "vsub",
+  "logical_addresses": [
+    482,
+    483,
+    484,
+    487,
+    994,
+    995,
+    996,
+    999
+  ],
+  "lvs": {
+    "status": "match",
+    "counts": {
+      "nets": {
+        "layout": 1214,
+        "reference": 1214,
+        "matched": 1214
+      },
+      "devices": {
+        "layout": 2400,
+        "reference": 2400,
+        "matched": 2400
+      },
+      "pins": {
+        "layout": 22,
+        "reference": 22,
+        "matched": 22
+      }
+    }
+  },
+  "substrate": {
+    "return_isolated": true,
+    "local_pickups": 1188,
+    "substrate_pickups": 4208,
+    "has_guard_pin": true
+  },
+  "removed_wells": {
+    "return_isolated": false,
+    "local_pickups": 0,
+    "substrate_pickups": 5396,
+    "has_guard_pin": true
+  },
+  "native_drc": {
+    "variant": "D",
+    "metal_top": "11K",
+    "engine": "KLayout 0.30.12",
+    "categories": 763,
+    "rule_counts": {}
+  },
+  "router_violations_before_antenna_repair": 0,
+  "router_pin_clearance": {
+    "ports": 22,
+    "clearance_nm": 2500,
+    "covered_before": 22,
+    "covered_after": 0,
+    "density_percent": {
+      "Metal1": 42.77,
+      "Metal2": 39.26,
+      "Metal3": 47.72,
+      "Metal4": 59.43,
+      "Metal5": 71.14
+    },
+    "windows_nm": {
+      "en_482": [
+        11050,
+        0,
+        11450,
+        400
+      ],
+      "en_483": [
+        8650,
+        0,
+        9050,
+        400
+      ],
+      "en_484": [
+        6250,
+        0,
+        6650,
+        400
+      ],
+      "en_487": [
+        3850,
+        0,
+        4250,
+        400
+      ],
+      "en_994": [
+        113560,
+        0,
+        113960,
+        400
+      ],
+      "en_995": [
+        111160,
+        0,
+        111560,
+        400
+      ],
+      "en_996": [
+        108760,
+        0,
+        109160,
+        400
+      ],
+      "en_999": [
+        106360,
+        0,
+        106760,
+        400
+      ],
+      "read": [
+        2750,
+        0,
+        3300,
+        700
+      ],
+      "read_b": [
+        1550,
+        0,
+        2100,
+        700
+      ],
+      "ro_clk_482": [
+        12250,
+        0,
+        12650,
+        400
+      ],
+      "ro_clk_483": [
+        9850,
+        0,
+        10250,
+        400
+      ],
+      "ro_clk_484": [
+        7450,
+        0,
+        7850,
+        400
+      ],
+      "ro_clk_487": [
+        5050,
+        0,
+        5450,
+        400
+      ],
+      "ro_clk_994": [
+        114760,
+        0,
+        115160,
+        400
+      ],
+      "ro_clk_995": [
+        112360,
+        0,
+        112760,
+        400
+      ],
+      "ro_clk_996": [
+        109960,
+        0,
+        110360,
+        400
+      ],
+      "ro_clk_999": [
+        107560,
+        0,
+        107960,
+        400
+      ],
+      "vprog": [
+        98260,
+        402860,
+        98810,
+        403860
+      ],
+      "vro": [
+        95600,
+        402860,
+        96150,
+        403860
+      ],
+      "vss": [
+        350,
+        402860,
+        900,
+        403860
+      ],
+      "vsub": [
+        151500,
+        402860,
+        152500,
+        403860
+      ]
+    }
+  },
+  "well_domains": {
+    "vprog": {
+      "5/6V": {
+        "deep_wells": 8,
+        "nwells": 16,
+        "gates": 32
+      }
+    },
+    "vro": {
+      "3.3V": {
+        "deep_wells": 16,
+        "nwells": 26,
+        "gates": 616
+      },
+      "5/6V": {
+        "deep_wells": 6,
+        "nwells": 36,
+        "gates": 1752
+      }
+    }
+  },
+  "body_connections": {
+    "isolated_shifter": {
+      "pfet_vro": 8,
+      "nfet_vss": 24,
+      "pfet_vprog": 16
+    },
+    "isolated_12t": {
+      "pfet_vro": 292,
+      "nfet_vss": 296
+    },
+    "isolated_9t": {
+      "nfet_vss": 592,
+      "pfet_vro": 584
+    },
+    "isolated_7t": {
+      "nfet_vss": 296,
+      "pfet_vro": 292
+    }
+  }
+}

@@ -1,5 +1,6 @@
-"""The one klt invocation, native-deck option list and evidence hash that every
-``design/<name>/verify.py`` replays through (issue #137).
+"""The one klt invocation, native-deck option list, evidence hash and ``klt.socket/1``
+envelope that every ``design/<name>/verify.py`` and generator replays through (issues #137,
+#213).
 
 ``klt`` is the pinned ``klayout-tools`` CLI, resolved beside the running interpreter so a
 PEP 723 ``uv run --script`` finds the one its header pinned.
@@ -27,6 +28,24 @@ def native_options(pdk=None, decks="all"):
     ]
 
 
+def socket_descriptor(name, outline_nm, pins):
+    """The ``klt.socket/1`` envelope of a placeable macro. ``outline_nm`` is its
+    ``(x0, y0, x1, y1)`` and every pin's ``x``/``y`` its point, both in nm and written in µm.
+    A pin names its own ``layer`` and may carry further keys behind ``name``, ``layer``,
+    ``x``, ``y``; where the pins come from stays with the caller."""
+    return {
+        "schema": "klt.socket/1",
+        "name": name,
+        "outline": dict(zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in outline_nm), strict=True)),
+        "pins": [{**pin, "x": pin["x"] / 1000, "y": pin["y"] / 1000} for pin in pins],
+    }
+
+
+def write_socket(path, descriptor):
+    """Write ``descriptor`` as every generator does: two-space indent and one trailing newline."""
+    path.write_text(json.dumps(descriptor, indent=2) + "\n")
+
+
 def run(args, *, request=None, codes=(0,), cwd=None, env=None):
     """``klt <args> --format json`` with ``request`` on stdin, in ``cwd`` under ``env`` (both
     inherited from this process when unset). ``codes`` are the exit codes that carry a report;
@@ -47,3 +66,21 @@ def run(args, *, request=None, codes=(0,), cwd=None, env=None):
         raise RuntimeError(
             f"{args}: exit {proc.returncode} printed no JSON report: {proc.stderr[-600:]}"
         ) from error
+
+
+def extract(gds, top, output, *, pdk=None, pins=None, parasitics=False, metal_top="11K", cwd=None, env=None):
+    """``klt extract`` the stream ``gds`` into the SPICE netlist ``output``, both spelled as
+    given so a report records a relative name verbatim. Without ``pdk`` the PDK is resolved
+    from the environment as ``native_options`` does; ``metal_top=None`` leaves the deck's own
+    top metal, ``pins`` declares the extracted ports and ``parasitics`` adds the RC network."""
+    args = ["extract", str(gds), "--deck", "gf180mcu", "--top", top, "--pdk", "gf180mcuD"]
+    if pdk is not None:
+        args += ["--pdk-root", str(Path(pdk).parent)]
+    if metal_top is not None:
+        args += ["--deck-option", f"metal_top={metal_top}"]
+    if pins is not None:
+        args += ["--pins", ",".join(pins)]
+    if parasitics:
+        args.append("--parasitics")
+    args += ["-o", str(output)]
+    return run(args, cwd=cwd, env=env)
