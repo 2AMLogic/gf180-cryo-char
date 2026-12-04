@@ -432,17 +432,13 @@ class CommittedLayoutTests(unittest.TestCase):
         return bundle.name
 
     def test_the_diecheck_gate_keys_on_the_die_not_on_record_existence(self):
-        """Issue #159: a ``fail`` record for a GDS that is not the die is
-        evidence beside the die, not a verdict on it, so it leaves the gate
-        off. The gate bites once ``die.json`` names a record or a record
-        names the die, and then only a passing record of the die's sha256
-        that ``die.json`` names clears it."""
-        die_sha = json.loads((LAYOUT / "die.json").read_text())["gds"]["sha256"]
+        """The empty template stays exempt alongside unrelated evidence.
+        Once a record checks it or the pointer names a record, the pointer
+        must name a passing check of the template's own GDS."""
+        die_sha = TEMPLATE_DIE_SHA256
         other_sha = "f" * 64
         with tempfile.TemporaryDirectory() as tmp:
-            layout = self._standing_copy(tmp)
-            self._rewrite(layout / "die.json", lambda die: die.update(diecheck_record=None))
-            shutil.rmtree(layout / "diecheck" / "records", ignore_errors=True)
+            layout = self._layout_with_die(tmp, die_sha, prechecked=True)
             with self.assertRaises(unittest.SkipTest):
                 self._assert_die_is_diecheck_clean(layout)
             committed = self._commit_fixture_record(layout, "diecheck-fail")
@@ -529,36 +525,29 @@ class CommittedLayoutTests(unittest.TestCase):
                 self._rewrite(layout / "die.json", lambda die: die.update(diecheck_record=remedy))
                 self._assert_die_is_diecheck_clean(layout)
 
-    def _with_populated_die(
-        self, layout: Path, sha: str, *, precheck_record: str | None = None, diecheck_record: str | None = None
-    ) -> None:
-        """Point ``layout``'s die, build record and artifact manifest at ``sha``."""
+    def _layout_with_die(self, tmp: str, sha: str, *, prechecked: bool = False) -> Path:
+        """Make a die and matching records independently of the standing die."""
+        layout = Path(tmp)
+        shutil.copy2(LAYOUT / "toolchain.json", layout / "toolchain.json")
         build_id = f"99999999-999999-build-{sha[:8]}"
         build_bundle = layout / "build" / "records" / build_id
-        build_bundle.mkdir(parents=True, exist_ok=True)
+        build_bundle.mkdir(parents=True)
+        gds = {"name": "chip_top.gds", "sha256": sha, "bytes": 1}
         (build_bundle / "record.json").write_text(
-            json.dumps({"status": "pass", "gds": {"sha256": sha}}) + "\n"
+            json.dumps({"status": "pass", "gds": gds}) + "\n"
         )
-        self._rewrite(
-            layout / "artifacts.json",
-            lambda m: m["entries"].append(
-                {
-                    "sha256": sha,
-                    "size": 1,
-                    "kind": "evidence",
-                    "name": f"build/{build_id}/chip_top.gds",
-                }
-            ),
-        )
-        self._rewrite(
-            layout / "die.json",
-            lambda die: die.update(
-                gds={"name": "chip_top.gds", "sha256": sha, "bytes": 1},
-                build_record=build_id,
-                precheck_record=precheck_record,
-                diecheck_record=diecheck_record,
-            ),
-        )
+        artifact = f"build/{build_id}/chip_top.gds"
+        entry = {"sha256": sha, "size": 1, "kind": "evidence", "name": artifact}
+        (layout / "artifacts.json").write_text(json.dumps({"entries": [entry]}) + "\n")
+        die = {
+            "gds": gds,
+            "artifact": {"manifest": "layout/artifacts.json", "name": artifact},
+            "build_record": build_id,
+            "precheck_record": self._with_precheck_record(layout, sha) if prechecked else None,
+            "diecheck_record": None,
+        }
+        (layout / "die.json").write_text(json.dumps(die) + "\n")
+        return layout
 
     def _with_precheck_record(
         self, layout: Path, sha: str, status: str = "pass", record_id: str = ""
@@ -590,7 +579,7 @@ class CommittedLayoutTests(unittest.TestCase):
         die pointer must supply passing precheck and die-check records for its
         own sha256; unrelated evidence beside the template stays exempt, while
         missing, stale or failing records on a populated die fail."""
-        template_sha = "6a97d4cbd25f4feccf44ed9ac0887d6254208b83050c3e8934672e35d3e8a8a8"
+        template_sha = TEMPLATE_DIE_SHA256
         populated_sha = "1" * 64
         stale_sha = "2" * 64
         unrelated_sha = "3" * 64
@@ -598,13 +587,7 @@ class CommittedLayoutTests(unittest.TestCase):
         # 1. Known empty template with unrelated failing and summaryless error
         # evidence beside it: precheck passes, die-check skips.
         with tempfile.TemporaryDirectory() as tmp:
-            layout = self._standing_copy(tmp)
-            self.assertEqual(
-                json.loads((layout / "die.json").read_text())["gds"]["sha256"],
-                template_sha,
-            )
-            self._rewrite(layout / "die.json", lambda die: die.update(diecheck_record=None))
-            shutil.rmtree(layout / "diecheck" / "records", ignore_errors=True)
+            layout = self._layout_with_die(tmp, template_sha, prechecked=True)
             self._commit_fixture_record(layout, "diecheck-fail")
             self._with_diecheck_record(layout, unrelated_sha, status="fail")
             err_bundle = layout / "diecheck" / "records" / "99999999-999999-err-summaryless"
@@ -618,12 +601,10 @@ class CommittedLayoutTests(unittest.TestCase):
         # evidence): both precheck and die-check gates fail instead of skipping.
         for with_unrelated in (False, True):
             with self.subTest(populated_without_records=with_unrelated), tempfile.TemporaryDirectory() as tmp:
-                layout = self._standing_copy(tmp)
-                shutil.rmtree(layout / "diecheck" / "records", ignore_errors=True)
+                layout = self._layout_with_die(tmp, populated_sha)
                 if with_unrelated:
                     self._commit_fixture_record(layout, "diecheck-fail")
                     self._with_diecheck_record(layout, unrelated_sha, status="fail")
-                self._with_populated_die(layout, populated_sha)
                 with self.assertRaises(AssertionError) as pre_err:
                     self._assert_die_is_precheck_clean(layout)
                 self.assertIn("names no precheck record", str(pre_err.exception))
@@ -634,9 +615,7 @@ class CommittedLayoutTests(unittest.TestCase):
 
         # 3. Stale, failing and matching records for a populated GDS.
         with tempfile.TemporaryDirectory() as tmp:
-            layout = self._standing_copy(tmp)
-            shutil.rmtree(layout / "diecheck" / "records", ignore_errors=True)
-            self._with_populated_die(layout, populated_sha)
+            layout = self._layout_with_die(tmp, populated_sha)
 
             # Uncommitted named records fail cleanly.
             self._rewrite(
@@ -1428,39 +1407,67 @@ class ShardRecordTests(unittest.TestCase):
         self.assertIn("nothing to recover a submit record for group g", got.err)
         self.assertFalse((self.home / "runs" / "g.submit.json").exists())
 
+    def test_summaryless_diecheck_preserves_partial_metadata_and_raw_evidence(self):
+        pins = json.dumps({"gds_sha256": GDS_SHA})
+        req = json.dumps({"layout": {"file": "in/five-macro.gds"}})
+        for pins_text, req_text, expected_gds, label in (
+            (pins, None, {"sha256": GDS_SHA}, "diecheck"),
+            (pins, "{", {"sha256": GDS_SHA}, "diecheck"),
+            ("{", req, {"name": "five-macro.gds"}, "five-macro"),
+            (None, req, {"name": "five-macro.gds"}, "five-macro"),
+            ("{", "{", {}, "diecheck"),
+            ("[]", '{"layout": 1}', {}, "diecheck"),
+            (pins, '{"layout": {"file": "unusable label.gds"}}',
+             {"sha256": GDS_SHA, "name": "unusable label.gds"}, "diecheck"),
+        ):
+            with self.subTest(pins=pins_text, req=req_text):
+                self.fresh_home()
+                out = self.home / "runs/g/s00/files/diecheck/out"
+                out.mkdir(parents=True)
+                files = {"pins.json": pins_text, "lvs.req.json": req_text}
+                for name, content in files.items():
+                    if content is not None:
+                        (out / name).write_text(content)
+                got = self.record("diecheck", job=None, run=RECOVERED_RUN, submit_record=False)
+                self.assertEqual(got.rc, 1)
+                self.assertEqual(len(got.bundles), 1, got.err)
+                self.assertEqual(got.record["status"], "error")
+                self.assertEqual(got.record.get("input", {}).get("gds", {}), expected_gds)
+                self.assertTrue(got.record["record_id"].endswith("-" + label))
+                bundle = got.bundles[0]
+                self.assertEqual(records.check_intact(bundle), [])
+                for name, content in files.items():
+                    if content is not None:
+                        self.assertEqual((bundle / name).read_bytes(), content.encode())
+
     def test_pins_at_reads_the_pin_file_as_committed(self):
         head = spot.git("rev-parse", "HEAD")
         self.assertEqual(spot.pins_at(head), toolchain_pin.load())
         with self.assertRaises(spot.DriverError):
             spot.pins_at("0" * 40)
+        with self.assertRaisesRegex(spot.DriverError, "full commit SHA"):
+            spot.pins_at("HEAD")
 
-        # Historical commits before a new section (e.g. ``reroute``) entered
-        # ``toolchain.json`` still validate against that commit's schema.
-        older_pins = json.loads((LAYOUT / "toolchain.json").read_text())
-        older_pins.pop("reroute", None)
-        older_validator = (LAYOUT / "toolchain_pin.py").read_text().replace(
-            '    "reroute": {\n'
-            '        "openroad_version": _STR,\n'
-            '        "klt_route_commit": _SHA1,\n'
-            '        "klt_route_version": _STR,\n'
-            '        "klt_extract_commit": _SHA1,\n'
-            '        "route_pdk_open_pdks_commit": _SHA1,\n'
-            '        "klayout_package": _VERSION,\n'
-            "    },\n",
-            "",
-        )
-
-        def fake_git(*args, cwd=None):
-            if args == ("show", "old:layout/toolchain.json"):
-                return json.dumps(older_pins)
-            if args == ("show", "old:layout/toolchain_pin.py"):
-                return older_validator
-            raise AssertionError(f"unexpected git args: {args}")
-
-        with mock.patch.object(spot, "git", side_effect=fake_git):
-            loaded = spot.pins_at("old")
-        self.assertNotIn("reroute", loaded)
-        self.assertEqual(loaded["die"], toolchain_pin.load()["die"])
+        # A historical shard supplies only the pin data. Its validator lives
+        # in the collecting checkout, so an extra git read fails this test.
+        legacy = toolchain_pin.load()
+        del legacy["reroute"]
+        command = ["git", "cat-file", "blob", f"{head}:layout/toolchain.json"]
+        blob = subprocess.CompletedProcess(command, 0, stdout=json.dumps(legacy).encode())
+        with mock.patch.object(spot.subprocess, "run", return_value=blob) as read:
+            self.assertEqual(spot.pins_at(head), legacy)
+            read.assert_called_once_with(command, cwd=spot.REPO_ROOT, capture_output=True)
+        with self.assertRaisesRegex(toolchain_pin.PinError, "missing required key 'reroute'"):
+            toolchain_pin.validate(legacy)
+        for invalid in (
+            {**legacy, "klt_last_verified_commit": "short"},
+            {**legacy, "klt_install": ""},
+            {**legacy, "reroute": {}},
+        ):
+            with self.subTest(invalid_keys=invalid.keys()), mock.patch.object(
+                spot, "git_bytes", return_value=json.dumps(invalid).encode()
+            ), self.assertRaises(toolchain_pin.PinError):
+                spot.pins_at(head)
 
     def test_a_written_record_shares_its_shape_with_the_committed_evidence(self):
         for stage in ("build", "precheck"):

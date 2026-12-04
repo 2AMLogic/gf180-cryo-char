@@ -34,10 +34,10 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import gzip
-import importlib.util
 import io
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -818,27 +818,40 @@ _POINT_DIE = {
     "diecheck": _die_diechecked_by,
 }
 
-def pins_at(commit: str) -> dict:
-    """The validated pin file as committed at ``commit``, read from git.
 
-    Validated with ``toolchain_pin.py`` from the same commit so a pin section
-    added later on ``main`` does not reject an earlier shard's valid pin file.
-    """
-    with tempfile.TemporaryDirectory() as tmp:
-        layout_dir = Path(tmp)
-        (layout_dir / toolchain_pin.PINS_FILENAME).write_text(
-            git("show", f"{commit}:layout/{toolchain_pin.PINS_FILENAME}")
-        )
-        validator = layout_dir / "toolchain_pin.py"
-        validator.write_text(git("show", f"{commit}:layout/toolchain_pin.py"))
-        spec = importlib.util.spec_from_file_location("_pins_at", validator)
-        assert spec is not None and spec.loader is not None
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        try:
-            return module.load(layout_dir)
-        except module.PinError as exc:
-            raise toolchain_pin.PinError(str(exc)) from exc
+def pins_at(commit: str) -> dict:
+    """Read the job's pin blob and validate it with the collector's schema."""
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise DriverError("the collected job must name a full commit SHA")
+    source = f"{commit}:layout/{toolchain_pin.PINS_FILENAME}"
+    return toolchain_pin.parse(git_bytes("cat-file", "blob", source), source, historical=True)
+
+
+def _optional_shard_object(path: Path) -> dict:
+    """An interrupted job can leave partial JSON. Its raw bytes are still evidence."""
+    try:
+        obj = load_json(path)
+    except DriverError:
+        return {}
+    return obj if isinstance(obj, dict) else {}
+
+
+def _partial_diecheck_input(out: Path) -> dict:
+    gds = {}
+    recovered = {}
+    layout = _optional_shard_object(out / "lvs.req.json").get("layout")
+    filename = layout.get("file") if isinstance(layout, dict) else None
+    if isinstance(filename, str) and Path(filename).name:
+        path = Path(filename)
+        gds["name"] = path.name
+        if records.LABEL_RE.fullmatch(path.stem):
+            recovered["label"] = path.stem
+    sha = _optional_shard_object(out / "pins.json").get("gds_sha256")
+    if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha):
+        gds["sha256"] = sha
+    if gds:
+        recovered["gds"] = gds
+    return recovered
 
 
 def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
@@ -896,16 +909,9 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "budget": (job.get("options") or {}).get("budget", {}),
             }
         else:
-            pins_doc = load_json(out_dir / "pins.json") or {}
-            req_doc = load_json(out_dir / "lvs.req.json") or {}
-            gds_file = (req_doc.get("layout") or {}).get("file")
-            gds_sha = pins_doc.get("gds_sha256")
-            if gds_file and gds_sha:
-                name = Path(gds_file).name
-                staged["input"] = {
-                    "label": Path(name).stem,
-                    "gds": {"name": name, "sha256": gds_sha},
-                }
+            partial = _partial_diecheck_input(out_dir)
+            if partial:
+                staged["input"] = partial
     elif stage == "reroute":
         job = load_json(shard / "files" / STAGES[stage]["output"] / "reroute.json")
         if job:
