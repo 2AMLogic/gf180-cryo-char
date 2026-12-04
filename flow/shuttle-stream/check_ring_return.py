@@ -1,17 +1,17 @@
 """Check the carrier's oscillator well isolation and selected Kelvin paths."""
 
 import argparse
-from collections import defaultdict, deque
 import json
-from pathlib import Path
 import sys
 import tempfile
-
-import klayout.db as db
+from collections import defaultdict, deque
+from pathlib import Path
 
 from assemble import stream
-from layout.selection import route, switch_banks
 from integrate_ring_return import BANK, SAMPLE
+from klayout import db
+
+from layout.selection import route, switch_banks
 
 sys.path.insert(0, str(SAMPLE.parent))
 from probe import probe as substrate_probe
@@ -41,9 +41,13 @@ def check_bodies(layout, scratch):
                 dest.insert(shape, bank.trans)
     path = scratch / "body.gds"
     window.write(str(path), route.options())
-    intact = substrate_probe(path, "isolated", None)
+    intact = substrate_probe(path, "isolated", None, check_domains=True)
     fault = substrate_probe(path, "bypassed", scratch / "removed-wells.gds")
     bank_report = json.loads((SAMPLE / "evidence.json").read_text())
+    if intact.pop("well_domains") != bank_report["well_domains"]:
+        raise ValueError(
+            "Carrier wiring changed oscillator well bias or oxide separation"
+        )
     if intact != bank_report["substrate"] or fault != bank_report["removed_wells"]:
         raise ValueError("Carrier wiring changed oscillator substrate isolation")
     return {"intact": intact, "removed_wells": fault}
