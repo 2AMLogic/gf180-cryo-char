@@ -38,6 +38,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -104,6 +105,7 @@ STAGES = {
         "records": LAYOUT_DIR / "diecheck" / "records",
         "schema": records.SCHEMA_DIECHECK,
         "upstream": "precheck",
+        "label": "diecheck",
         "evidence": (
             "console.log",
             "diecheck.json",
@@ -116,6 +118,7 @@ STAGES = {
             "lvs-open.json",
             "lvs.check.json",
             "lvs-open.check.json",
+            "drc.categories.txt",
             "drc.json",
             "tools.json",
             "phases.txt",
@@ -673,7 +676,10 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     """
     job = load_json(out / "diecheck.json")
     if job is None:
-        return {"status": "error"}
+        return {
+            "status": "error",
+            **({"input": staged["input"]} if staged.get("input") else {}),
+        }
     if job["input"]["gds"]["sha256"] != staged["input"]["gds"]["sha256"]:
         raise DriverError("the job checked a different GDS than the one staged")
     if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
@@ -844,14 +850,40 @@ _POINT_DIE = {
     "diecheck": _die_diechecked_by,
 }
 
+
 def pins_at(commit: str) -> dict:
-    """The validated pin file as committed at ``commit``, read from git."""
-    with tempfile.TemporaryDirectory() as tmp:
-        layout_dir = Path(tmp)
-        (layout_dir / toolchain_pin.PINS_FILENAME).write_text(
-            git("show", f"{commit}:layout/{toolchain_pin.PINS_FILENAME}")
-        )
-        return toolchain_pin.load(layout_dir)
+    """Read the job's pin blob and validate it with the collector's schema."""
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise DriverError("the collected job must name a full commit SHA")
+    source = f"{commit}:layout/{toolchain_pin.PINS_FILENAME}"
+    return toolchain_pin.parse(git_bytes("cat-file", "blob", source), source, historical=True)
+
+
+def _optional_shard_object(path: Path) -> dict:
+    """An interrupted job can leave partial JSON. Its raw bytes are still evidence."""
+    try:
+        obj = load_json(path)
+    except DriverError:
+        return {}
+    return obj if isinstance(obj, dict) else {}
+
+
+def _partial_diecheck_input(out: Path) -> dict:
+    gds = {}
+    recovered = {}
+    layout = _optional_shard_object(out / "lvs.req.json").get("layout")
+    filename = layout.get("file") if isinstance(layout, dict) else None
+    if isinstance(filename, str) and Path(filename).name:
+        path = Path(filename)
+        gds["name"] = path.name
+        if records.LABEL_RE.fullmatch(path.stem):
+            recovered["label"] = path.stem
+    sha = _optional_shard_object(out / "pins.json").get("gds_sha256")
+    if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha):
+        gds["sha256"] = sha
+    if gds:
+        recovered["gds"] = gds
+    return recovered
 
 
 def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
@@ -898,7 +930,8 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "bytes": job["input"]["bytes"],
             }
     elif stage == "diecheck":
-        job = load_json(shard / "files" / STAGES[stage]["output"] / "diecheck.json")
+        out_dir = shard / "files" / STAGES[stage]["output"]
+        job = load_json(out_dir / "diecheck.json")
         if job:
             staged["input"] = {
                 "label": Path(job["input"]["gds"]["name"]).stem,
@@ -907,6 +940,10 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "break": (job.get("open_control") or {}).get("break"),
                 "budget": (job.get("options") or {}).get("budget", {}),
             }
+        else:
+            partial = _partial_diecheck_input(out_dir)
+            if partial:
+                staged["input"] = partial
     elif stage == "reroute":
         job = load_json(shard / "files" / STAGES[stage]["output"] / "reroute.json")
         if job:
