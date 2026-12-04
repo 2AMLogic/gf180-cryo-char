@@ -236,6 +236,22 @@ def receiver_bond(bonds, pad_clusters, plates):
     return cluster
 
 
+def fixed_signals(fixed, signal_groups):
+    """Require each fixed net to be one conductor that no other net reaches."""
+    fixed_clusters = {}
+    for name in sorted(fixed):
+        groups = signal_groups[name]
+        if len(groups) != 1:
+            raise ValueError(f"Open fixed carrier signal {name}")
+        fixed_clusters[next(iter(groups))] = name
+    for name, groups in signal_groups.items():
+        for cluster in groups:
+            owner = fixed_clusters.get(cluster)
+            if owner is not None and owner != name:
+                raise ValueError(f"Fixed carrier signal {owner} also reaches {name}")
+    return len(fixed_clusters)
+
+
 def dut_owners(interface, bank_components, signals, grounded=()):
     """Check which selector contacts may share metal on a declared signal.
 
@@ -383,9 +399,11 @@ def probe(path, routed, lef_dir, preview=False):
             "Capacitor plates are not isolated from one another and the package buses"
         )
 
+    entries = section(routed.read_text(), "NETS")
+    fixed = {name for name, entry in entries.items() if "+ FIXED " in entry}
     signals = {
         name: re.findall(r"\( (\S+) (\S+) \)", entry.split(" + USE ")[0])
-        for name, entry in section(routed.read_text(), "NETS").items()
+        for name, entry in entries.items()
     }
     duts = dut_owners(interface, bank_components, signals, diode_returns)
 
@@ -463,18 +481,7 @@ def probe(path, routed, lef_dir, preview=False):
         else:
             incomplete.append(name)
     if receiver:
-        fixed = {name for name, entry in signals.items() if "+ FIXED " in entry}
-        fixed_clusters = {}
-        for name in sorted(fixed):
-            groups = signal_groups[name]
-            if len(groups) != 1:
-                raise ValueError(f"Open fixed carrier signal {name}")
-            fixed_clusters[next(iter(groups))] = name
-        for name, groups in signal_groups.items():
-            for cluster in groups:
-                owner = fixed_clusters.get(cluster)
-                if owner is not None and owner != name:
-                    raise ValueError(f"Fixed carrier signal {owner} also reaches {name}")
+        fixed_signals(fixed, signal_groups)
 
         def clusters(cell, pin):
             inst = placed[cell]
@@ -497,6 +504,8 @@ def probe(path, routed, lef_dir, preview=False):
             for rail in RAILS:
                 if clusters(cell, rail) != {ids[rail]}:
                     raise ValueError(f"Receiver standard cell {cell} misses {rail}")
+        if not set(checked) <= fixed:
+            raise ValueError("A receiver net is not fixed in the DEF")
         private = {receiver_bond(bonds, clusters("pad802", "PAD"), plates)}
         for name, terms in checked.items():
             nets = set().union(*(clusters(cell, pin) for cell, pin in terms))
