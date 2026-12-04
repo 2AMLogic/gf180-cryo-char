@@ -917,6 +917,7 @@ class ShardRecordTests(unittest.TestCase):
                 "break": "ctrl.clk",
             }
             summary = DIECHECK_JOB if job is DEFAULT else job
+            reports = {}
             if summary is not None:
                 self._json(out / "diecheck.json", summary)
                 self._json(out / "pins.json", {"abstract_cells": ["cryo_char_ctrl"]})
@@ -927,9 +928,10 @@ class ShardRecordTests(unittest.TestCase):
                     "lvs-open": {"status": summary["open_control"]["status"]},
                     "drc": {"status": summary["drc"]["status"], "violation_count": summary["drc"]["violation_count"]},
                 }
-                for name, report in {**reports, **stub}.items():
-                    self._json(out / f"{name}.json", report)
                 (out / "chip_top.spice").write_text(".subckt chip_top\n.ends\n")
+            for name, report in {**reports, **stub}.items():
+                if report is not None:
+                    self._json(out / f"{name}.json", report)
         if submit_record:
             self._json(runs / f"{group}.submit.json", staged)
         die_path = self.home / "layout" / "die.json"
@@ -1058,6 +1060,32 @@ class ShardRecordTests(unittest.TestCase):
         got = self.record("diecheck", stub={"lvs": {"status": "mismatch", "mismatch_count": 5}})
         self.assertEqual(got.bundles, [])
         self.assertIn("diecheck.json disagrees with the reports beside it", got.err)
+
+    def test_partial_diecheck_checks_the_commit_before_archiving_reports(self):
+        pin = "0" * 40
+        other = "1" * 40
+        for missing in ("diecheck", "lvs", "lvs-open"):
+            for commit in (other, pin, None):
+                with self.subTest(missing=missing, commit=commit):
+                    self.fresh_home()
+                    drc = {"status": "clean", "violation_count": 0}
+                    if commit is not None:
+                        drc["provenance"] = {"klt_git_commit": commit}
+                    stub = {"drc": drc}
+                    if missing != "diecheck":
+                        stub[missing] = None
+                    with mock.patch.dict(SHARD_PINS, klt_last_verified_commit=pin):
+                        got = self.record(
+                            "diecheck", job=None if missing == "diecheck" else DIECHECK_JOB, stub=stub
+                        )
+                    self.assertEqual(got.rc, 1)
+                    if commit == other:
+                        self.assertIn(f"drc report used klt {other}", got.err)
+                        self.assertEqual(got.bundles, [])
+                    else:
+                        self.assertEqual(got.record["status"], "error")
+                        (bundle,) = got.bundles
+                        self.assertEqual(json.loads((bundle / "drc.json").read_text()), drc)
 
     def test_diecheck_refuses_a_job_that_checked_another_gds_or_def(self):
         other = {**DIECHECK_JOB, "input": {**DIECHECK_JOB["input"], "def": {**DIECHECK_JOB["input"]["def"], "sha256": "e" * 64}}}

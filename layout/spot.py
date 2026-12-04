@@ -643,6 +643,16 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     no summary (reclaimed or killed at the cap before writing it), or one whose report is missing
     without a recorded timeout or skip.
     """
+    lvs = load_json(out / "lvs.json")
+    control = load_json(out / "lvs-open.json")
+    drc = load_json(out / "drc.json")
+    reports = (("lvs", lvs), ("open_control", control), ("drc", drc))
+    # Error records also archive the available reports.
+    for key, report in reports:
+        commit = ((report or {}).get("provenance") or {}).get("klt_git_commit")
+        if commit and commit != staged["pins"]["klt_last_verified_commit"]:
+            raise DriverError(f"{key} report used klt {commit}, which differs from the staged pin")
+
     job = load_json(out / "diecheck.json")
     if job is None:
         return {"status": "error"}
@@ -650,14 +660,7 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
         raise DriverError("the job checked a different GDS than the one staged")
     if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
         raise DriverError("the job read a different DEF than the one staged")
-    lvs = load_json(out / "lvs.json")
-    control = load_json(out / "lvs-open.json")
-    drc = load_json(out / "drc.json")
-    reports = (("lvs", lvs), ("open_control", control), ("drc", drc))
     for key, report in reports:
-        commit = ((report or {}).get("provenance") or {}).get("klt_git_commit")
-        if commit and commit != staged["pins"]["klt_last_verified_commit"]:
-            raise DriverError(f"{key} report used klt {commit}, which differs from the staged pin")
         needed = key != "open_control" or staged["input"].get("break")
         if needed and report is None and job[key]["exit_code"] not in (TIMEOUT_RC, SKIPPED_RC):
             return {"status": "error", **{k: job.get(k) for k, _ in reports}}
