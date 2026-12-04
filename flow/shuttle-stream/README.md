@@ -279,3 +279,28 @@ python "$d/fixture_routes.py" prepare /tmp/fixture-and-kelvin.def /tmp/passive-r
 The raw router writes its DEF and reports one Metal2 spacing violation between F2_422 and F3_422. Run `python "$p/pin_access.py" refine "$CARRIER_OUTPUT/routed.def" /tmp/passive-routes.def.gz` and compare the result with `$p/routes.def.gz`. The refinement requires that exact router finding and original access geometry. It moves the last via and Metal2 segment 0.24 µm onto the center of the F3_422 pin.
 
 The native GF180D metal1–3 and via1–2 decks found one M2.2a marker in the original 24 × 24 µm pin window and zero after the repair. The before and after KLayout report databases are in `passive-routing/`. Recreate the window with `python "$p/pin_access.py" crop /tmp/passives.gds /tmp/pin.gds`. The whole-die signoff remains open. The full-carrier negative control is `python "$p/pin_access.py" bridge /tmp/passives.gds /tmp/bridged.gds`. Run the same carrier probe on the bridged copy to exercise a passive wire touching an existing fixed route.
+
+## Package power on the 428-signal carrier
+
+The populated carrier inherited 232 native metal and via rule markers at the supply landings. Extending the 108 Metal2 pad straps to the far edges of their landing pads removes 216 Via2 enclosure markers. The repair checks each north/south finger against the adjacent Metal4 mesh. Two fingers require a 5 nm shift and narrower Via3 and Via4 arrays. All 18 supply pads retain six working fingers with 904 landing cuts in total. Two pairs of adjacent grounded Via4 arrays at x = 1360.98 µm also receive a Metal4 bridge across their 0.24 µm gap. The repaired mask passes the 52 native GF180D Metal1–Metal5 and Via1–Via4 rules. [Measurements](device-carrier/package-power.json)
+
+Starting with the passive-bank DEF and GDS above, run the following from the repository root. The checker reads the six physical pad windows and their cuts. Its fault control opens one strap. The carrier probe checks the package, selector banks, specimens and four-terminal connections on the saved file.
+
+```sh
+d=flow/shuttle-stream
+p=flow/padframe-power
+out=/tmp/cryo-populated-power
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+python "$d/repair_carrier_power.py" /tmp/passives.def /tmp/passives.gds /tmp/carrier-lefs "$tech" "$out"
+python "$p/check_fingers.py" "$out/candidate.def" "$out/candidate.gds" "$tech" "$out/fingers.json" \
+  --populated-lefs /tmp/carrier-lefs
+python "$p/check_open.py" "$out" "$out/candidate.gds" "$tech" \
+  --routed "$out/candidate.def" --populated-lefs /tmp/carrier-lefs
+python "$d/probe_carrier.py" "$out/candidate.gds" "$out/candidate.def" /tmp/carrier-lefs \
+  "$out/interfaces.json" --placement-preview
+for gds in /tmp/passives.gds "$out/candidate.gds"; do
+  klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
+    -rd "input=$gds" -rd "report=$out/$(basename "$gds" .gds).lyrdb" -rd variant=D \
+    -rd run_mode=deep -rd threads=3 -rd decks=metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
+done
+```

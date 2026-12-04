@@ -12,16 +12,18 @@ import cut_plan
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.carrier import carrier_lef_files, read_def_layout  # noqa: E402
+from layout.carrier import carrier_lef_files, lef_files_in, read_def_layout  # noqa: E402
 
 p = argparse.ArgumentParser(description=__doc__)
 for key in ("routed", "template", "technology", "out"):
     p.add_argument(key, type=Path)
+p.add_argument("--populated-lefs", type=Path, help="Use the populated carrier LEFs and named DEF placements")
 args = p.parse_args()
 base = args.routed.parent
 pads = json.loads((base / "pads.json").read_text())
 cut_plan.check(pads)
-layout = read_def_layout(args.routed, args.technology, carrier_lef_files(base))
+libraries = lef_files_in(args.populated_lefs.resolve()) if args.populated_lefs else carrier_lef_files(base)
+layout = read_def_layout(args.routed, args.technology, libraries)
 cell = layout.top_cell()
 layers = {layout.get_info(i).name: i for i in layout.layer_indices()}
 template = db.Layout()
@@ -33,6 +35,12 @@ io = [
     if i.cell.name.startswith("gf180mcu_fd_io__")
 ]
 assert len(io) == 1140
+if args.populated_lefs:
+    sys.path.insert(0, str(HERE.parent / "shuttle-stream"))
+    from probe_carrier import placements
+    by_pad = placements(template, template.top_cell(), args.routed, args.populated_lefs)
+else:
+    by_pad = {f"pad{i}": inst for i, inst in enumerate(io)}
 metal2 = defaultdict(db.Region)
 for shape in cell.shapes(layers["Metal2"]).each():
     net = shape.property(1)
@@ -52,7 +60,7 @@ for inst in cell.each_inst():
 results = {}
 errors = []
 for pad, info in pads.items():
-    inst = io[int(pad.removeprefix("pad"))]
+    inst = by_pad[pad]
     assert inst.cell.name == info["master"]
     placed = db.Region(inst.cell.begin_shapes_rec(template.layer(36, 0))).transformed(
         inst.trans

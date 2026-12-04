@@ -1,16 +1,23 @@
 """Open one proven strap and require the geometry checker to identify that finger alone."""
 
+import argparse
 import json
 from pathlib import Path
 import subprocess
 import sys
 
-out, template, technology = map(Path, sys.argv[1:])
+parser = argparse.ArgumentParser(description=__doc__)
+for name in ("out", "template", "technology"):
+    parser.add_argument(name, type=Path)
+parser.add_argument("--routed", type=Path)
+parser.add_argument("--populated-lefs", type=Path)
+args = parser.parse_args()
+out, template, technology = args.out, args.template, args.technology
 pads = json.loads((out / "pads.json").read_text())
 pad = sorted(pads)[0]
 finger = pads[pad]["fingers"][0]
 (x, y), (a, b) = finger["pad_m2"], finger["ring"]
-routed = (out / "routed.def").read_text()
+routed = (args.routed or out / "routed.def").read_text()
 segments = [
     f"      NEW Metal2 8000 + SHAPE STRIPE ( {start_x} {start_y} ) ( {end_x} {end_y} )\n"
     for start_x, start_y, end_x, end_y in ((x, y, a, b), (a, b, x, y))
@@ -21,8 +28,11 @@ damaged = out / "open-finger.def"
 damaged.write_text(routed.replace(segment, ""))
 report = out / "open-finger.json"
 checker = Path(__file__).with_name("check_fingers.py")
+command = [sys.executable, checker, damaged, template, technology, report]
+if args.populated_lefs:
+    command.extend(["--populated-lefs", args.populated_lefs])
 run = subprocess.run(
-    [sys.executable, checker, damaged, template, technology, report],
+    command,
     capture_output=True,
     text=True,
 )
