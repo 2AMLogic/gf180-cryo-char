@@ -1,7 +1,6 @@
 """Replay the GF180D macro LVS, optionally recording it or exercising physical faults."""
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -14,6 +13,7 @@ import klayout.db as db
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from flow import reproduce  # noqa: E402
+from layout.records import sha256_file  # noqa: E402
 
 MACRO = Path(__file__).resolve().parent / "readout"
 REQUEST = MACRO / "lvs.json"
@@ -29,7 +29,7 @@ def inputs():
         REQUEST.name,
     ]
     return {
-        name: hashlib.sha256((MACRO / name).read_bytes()).hexdigest() for name in names
+        name: sha256_file(MACRO / name) for name in names
     }
 
 

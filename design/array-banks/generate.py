@@ -14,7 +14,6 @@ rail; each P-channel device keeps its own well and body pad. Each macro also shi
 
 import argparse
 from contextlib import chdir
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -29,6 +28,7 @@ MAP = HERE.parents[1] / "spec" / "structure-map.md"
 CONTRACT = HERE.parents[1] / "layout" / "selection" / "bus-interface.json"
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.pcell import copy_shapes, instantiate, load_cells  # noqa: E402
+from layout.records import sha256_file  # noqa: E402
 ARRAY = range(1, 401)
 FAMILIES = {
     "nthin": ("nfet", "3.3V", "nfet_03v3"),
@@ -310,7 +310,7 @@ def interface(banks, dest):
     for bank in banks:
         gds = dest / f"{bank.name}.gds"
         out["banks"][bank.family] = {
-            "gds": gds.name, "gds_sha256": hashlib.sha256(gds.read_bytes()).hexdigest(),
+            "gds": gds.name, "gds_sha256": sha256_file(gds),
             "reference": f"{bank.name}.spice", "top": bank.name,
             "outline_nm": [bank.outline.width(), bank.outline.height()],
             "area_um2": bank.outline.width() * bank.outline.height() / 1e6,
