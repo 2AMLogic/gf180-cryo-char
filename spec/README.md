@@ -7,4 +7,4 @@ Decision 0001 defines the structure population, measurement limits, electrical i
 - [Source map, GF180 counterparts and drops](structure-map.md)
 - [Selection, readout and leakage acceptance](selection-readout.md)
 - [Full-slot pad assignment and die plan](die-plan.md)
-- [0002 — Oscillator VRO supply-current operating window](0002-oscillator-vro-window.md) (ratified on merge as V2A: qualified at VRO 1.4 V only, 1.8 V pending in #81; changes no row or bound of 0001)
+- [0002 — Oscillator VRO supply-current operating window](0002-oscillator-vro-window.md) qualifies VRO at 1.4 V under V2A and retains Decision 0001’s bounds. The 1.8 V study is complete. Extending the ratified window is pending. [1.8 V results](../design/ro-isolation/vro-window-1p8v.md#verdict-at-18-v)
