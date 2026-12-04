@@ -1,7 +1,9 @@
 """The incremental router must see fixed wires, their bends and both via enclosures."""
 
 from pathlib import Path
+import os
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,6 +16,28 @@ from fixture_routes import protect_fixed
 
 
 class FixedRouteBlockages(unittest.TestCase):
+    def test_passive_cli_requires_protection_before_writing_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, output = root / "source.def", root / "router.def"
+            source.write_text("NETS 1 ;\n    - static_one ( pad IE ) + USE SIGNAL ;\nEND NETS\n")
+            cmd = [sys.executable, str(FLOW / "fixture_routes.py"), "prepare", str(source), str(output)]
+            env = {**os.environ, "PYTHONPATH": str(FLOW.parents[1])}
+            output.write_text("previous router input\n")
+            tech = root / "test.lyt"
+            db.Technology().save(str(tech))
+            for extra, expected in (([], "--protect-fixed"),
+                                    (["--protect-fixed", str(root), str(root / "missing.lyt")], "technology file"),
+                                    (["--protect-fixed", str(root), str(tech)], "technology LEF")):
+                with self.subTest(extra=extra):
+                    result = subprocess.run([*cmd, "--stage", "passives", *extra],
+                                            capture_output=True, text=True, env=env)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(expected, result.stderr)
+                    self.assertEqual(output.read_text(), "previous router input\n")
+            subprocess.run(cmd, check=True, env=env)
+            self.assertEqual(output.read_text(), source.read_text())
+
     def test_masks_include_the_via_and_exclude_power_and_unfixed_routes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

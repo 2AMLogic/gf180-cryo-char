@@ -42,6 +42,10 @@ def selected(nets, stage="pad-controls"):
 
 def protect_fixed(text, lefs, tech):
     """Add router blockages on the exact signal metal and via cuts already installed."""
+    if not tech.is_file():
+        raise ValueError(f"Missing KLayout technology file: {tech}")
+    if not (lefs / "tech.lef").is_file():
+        raise ValueError(f"Missing carrier technology LEF: {lefs / 'tech.lef'}")
     if not re.search(r"^UNITS DISTANCE MICRONS 2000 ;$", text, re.M):
         raise ValueError("Fixed-route protection requires the carrier's 0.5 nm DEF grid")
     fixed = {name: entry for name, entry in section(text, "NETS").items() if "+ FIXED " in entry}
@@ -139,6 +143,8 @@ if __name__ == "__main__":
         subcommand.add_argument("--stage", choices=STAGES, default="pad-controls")
     args = parser.parse_args()
     if args.command == "prepare":
+        if args.stage == "passives" and not args.protect_fixed:
+            parser.error("the passives stage requires --protect-fixed LEFS TECH")
         text = args.source_def.read_text()
         subset = write_section(text, "NETS", selected(section(text, "NETS"), args.stage))
         if args.protect_fixed:
