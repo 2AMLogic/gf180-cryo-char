@@ -14,13 +14,13 @@ import json
 import math
 from pathlib import Path
 import subprocess
-from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SPEC = importlib.util.spec_from_file_location("ro_isolation_measure", HERE / "measure.py")
 MEASURE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MEASURE)
+from fleet_waveform import file_digests, read_waveform
 
 LIMIT_UA = 0.100
 VRO = 1.8
@@ -95,6 +95,7 @@ SOURCES = (
     "design/rings/ro_9t.pex.spice",
     "design/rings/ro_12t.pex.spice",
     "design/ro-crossing/efuse_ls.pex.spice",
+    "sim/readout/fleet_waveform.py",
     "sim/readout/ring_clock.py",
     "sim/readout/routed_ring.py",
     "sim/readout/ring_inputs.json",
@@ -223,88 +224,32 @@ def paired_netlist(family):
 
 def deck(u):
     _, _, port, section, temp, _, logic, mode, step, duration, global_, mismatch, skew, seed = u
-    family = MEASURE.routed_ring.FAMILIES[port]
-    name = "ro_" + family
-    paired = seed is not None and mismatch == 1
-    tree_load, tree = MEASURE.routed_ring.tree(port, "translated")
-    library = MEASURE.routed_ring.LIBRARY
-    lines = ["Extracted oscillator, isolation, and routed GF180D divider"]
-    if seed is not None:
-        lines.append(f".options seed={seed}")
-    params = f".param sw_stat_global={global_} sw_stat_mismatch={mismatch}"
-    if skew != "":
-        params += f" mc_skew={skew}"
-    lines += [
-        f'.include "$PDK_ROOT/{PDK}/libs.tech/ngspice/design.ngspice"',
-        f'.lib "$PDK_ROOT/{PDK}/libs.tech/ngspice/sm141064.ngspice" {section}',
-        f'.include "$PDK_ROOT/{PDK}/{MEASURE.ring_clock.cell_path(library)}"',
-        '.include "efuse_ls.pex.spice"',
-        params,
-        f".temp {temp}",
-        f"VRO vv 0 {VRO}",
-        f"VCTRL vc 0 {logic}",
-        f"VEN en 0 PWL(0 0 10n 0 10.2n {VRO})",
-        f"VRST rst 0 PWL(0 0 4n 0 4.1n {logic})",
-        "VSHIFTLO vv shlo 0",
-        "VSHIFTHI vc shhi 0",
-    ]
-    if mode in ("isolated", "read"):
-        lines += [
-            f'.include "{name}_read.pex.spice"',
-            f"XRING en rx read readb vv 0 {name}_read",
-            f"VREAD read 0 {logic if mode == 'read' else 0}",
-            f"XINVB read readb vc vc 0 0 {library}__inv_1",
-        ]
-        raw, receiver = "xring.out", "rx"
-    else:
-        bare = f"{name}.paired.spice" if paired else f"{name}.pex.spice"
-        lines += [f'.include "{bare}"', f"XRING en raw vv 0 {name}"]
-        raw, receiver = "raw", "0"
-    lines.extend(
-        [
-            f"XSHIFT {receiver} translated shlo shhi 0 efuse_ls",
-            f"XINV q d vc vc 0 0 {library}__inv_1",
-            *tree,
-            f"CL translated 0 {tree_load}f",
-        ]
+    return MEASURE.bench_deck(
+        (port, section, temp, VRO, logic, mode, step, duration),
+        f"$PDK_ROOT/{PDK}",
+        local=False,
+        seed=seed,
+        sw_global=global_,
+        sw_mismatch=mismatch,
+        mc_skew=skew,
+        paired=seed is not None and mismatch == 1,
     )
-    vectors = f"v({raw}) v(q) i(VRO) v(translated) i(VSHIFTLO) i(VSHIFTHI) v({receiver if receiver != '0' else 'en'})"
-    lines.extend(
-        [
-            ".options num_threads=1",
-            ".control",
-            "set wr_singlescale",
-            "set numdgt=10",
-            f"save {vectors}",
-            f"tran {step}n {duration}n",
-            f"wrdata wave.dat {vectors}",
-            "quit",
-            ".endc",
-            ".end",
-        ]
-    )
-    return "\n".join(lines) + "\n"
 
 
-def netlists():
-    return [
-        ROOT / f"design/rings/ro_{family}.pex.spice" for family in ("7t", "9t", "12t")
-    ] + [
-        HERE / f"ro_{family}_read.pex.spice" for family in ("7t", "9t", "12t")
-    ] + [ROOT / "design/ro-crossing/efuse_ls.pex.spice"]
+def paired_netlists(selected):
+    families = {MEASURE.routed_ring.FAMILIES[u[2]] for u in selected
+                if u[7] == "unloaded" and u[11] == 1 and u[13] is not None}
+    return {family: paired_netlist(family) for family in sorted(families)}
 
 
 def render(staging, selected):
     staging.mkdir(parents=True, exist_ok=True)
-    for path in netlists():
+    for path in MEASURE.netlists():
         (staging / path.name).write_bytes(path.read_bytes())
     paired = {}
-    for u in selected:
-        family = MEASURE.routed_ring.FAMILIES[u[2]]
-        if u[12] is not None and u[11] == 1 and u[7] == "unloaded" and family not in paired:
-            text = paired_netlist(family)
-            (staging / f"ro_{family}.paired.spice").write_text(text)
-            paired[family] = hashlib.sha256(text.encode()).hexdigest()
+    for family, text in paired_netlists(selected).items():
+        (staging / f"ro_{family}.paired.spice").write_bytes(text.encode())
+        paired[family] = hashlib.sha256(text.encode()).hexdigest()
     digests = {}
     for u in selected:
         text = deck(u)
@@ -375,10 +320,6 @@ def run(args):
     if args.resume:
         cmd.append("--resume")
     raise SystemExit(subprocess.run(cmd, check=False).returncode)
-
-
-def waveform(path):
-    return [tuple(map(float, line.split())) for line in Path(path).read_text().splitlines()]
 
 
 def load(path=None):
@@ -660,16 +601,7 @@ def derive_command(args):
 
 
 def reduce(u, rows):
-    logic, mode, duration = u[6], u[7], u[9]
-    args = SimpleNamespace(voltage=VRO, logic_supply=logic, duration_ns=duration, disabled=False)
-    if any(len(row) != 8 or not math.isfinite(row[7]) for row in rows):
-        raise ValueError("Invalid receiver waveform")
-    measured = MEASURE.ring_clock.measure([row[:7] for row in rows], args, True)
-    edges = [t for t in MEASURE.ring_clock.crossings(rows, 1, VRO / 2, True) if t > 10.2e-9]
-    samples = (
-        [r[7] for r in rows if edges[1] <= r[0] <= edges[-1]] if mode != "unloaded" else [0]
-    )
-    return {**measured, "rx_min": min(samples), "rx_max": max(samples)}
+    return MEASURE.reduce_waveform(rows, VRO, u[6], u[9], u[7])
 
 
 def collect(args):
@@ -677,15 +609,18 @@ def collect(args):
     report = json.loads((outdir / "report.json").read_text())
     by_id = {entry["id"]: entry for entry in report["units"]}
     rows, failed = [], []
-    for u in units(args.samples):
+    selected = units(args.samples)
+    pins = file_digests(MEASURE.netlists())
+    for family, text in paired_netlists(selected).items():
+        pins[f"ro_{family}.paired.spice"] = hashlib.sha256(text.encode()).hexdigest()
+    for u in selected:
         name = deck_id(u)
         entry = by_id.get(name)
-        wave = outdir / name / "wave.dat"
-        if entry is None or entry["status"] != "pass" or not wave.exists():
+        if entry is None or entry["status"] != "pass":
             failed.append({"deck": name, "status": (entry or {}).get("status", "missing")})
             continue
         try:
-            measured = reduce(u, waveform(wave))
+            measured = reduce(u, read_waveform(outdir, entry, deck(u), pins))
         except ValueError as error:
             failed.append({"deck": name, "status": "unmeasured", "message": str(error)})
             continue
@@ -756,6 +691,11 @@ def manifest(report, failed, rendered, shard_map):
 
 def write(args):
     report, rows, failed = collect(args)
+    rendered = json.loads((Path(args.staging) / "rendered.json").read_text())
+    for row in rows:
+        name = row["deck"]
+        if rendered["decks"].get(name) != row["deck_sha256"]:
+            raise ValueError(f"Staging manifest differs from the measured deck for {name}")
     target = HERE / "measurements-1p8v.csv"
     with target.open("w", newline="") as stream:
         writer = csv.DictWriter(
@@ -766,7 +706,6 @@ def write(args):
         )
         writer.writeheader()
         writer.writerows(rows)
-    rendered = json.loads((Path(args.staging) / "rendered.json").read_text())
     shard_map_path = Path(args.outdir) / "batch-shards.json"
     shard_map = json.loads(shard_map_path.read_text()) if shard_map_path.exists() else None
     data = manifest(report, failed, rendered, shard_map)

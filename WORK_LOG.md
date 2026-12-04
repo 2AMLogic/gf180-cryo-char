@@ -11,6 +11,14 @@ _None yet._
 
 ### 2026-12-01
 
+- **Issue #161** (closed): meanders: confirm a full verify.py --record on klt 0.9.2 leaves all 13 runset reports byte-identical
+- **PR #124**: feat: add complementary bank and member enable outputs to the selector
+- **Issue #119** (closed): Decoder must supply the switch banks' complementary controls: bank_enable_b and member_enable_b
+- **PR #187**: refactor(landing): consolidate five landing_evidence tails into landing.py
+- **Issue #186** (closed): Consolidate five landing_evidence tails into layout/selection/landing.py
+- **PR #184**: refactor: point 11 sha/digest helpers at layout.records.sha256_file
+- **Issue #174** (closed): Consolidate the remaining sha/digest helper copies outside design/*/verify.py
+- **PR #180**: fix(layout): place package terminals on rotated pads
 - **PR #183**: fix: make the rings and array-banks replays independent of the host
 - **PR #182**: refactor(landing): consolidate four over_pins copies into landing.py
 - **PR #179**: refactor: move the klt replay helpers into layout/klt.py
