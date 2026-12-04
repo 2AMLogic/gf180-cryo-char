@@ -7,16 +7,13 @@ import re
 import klayout.db as db
 
 from assemble import (
-    STACK,
     digest,
     lef_sizes,
-    on_stream_grid,
     parse_components,
-    route_masks,
     stream,
 )
 from check_members import match
-from layout.selection import route
+from stream_carrier import add_carrier_routes
 from prepare_carrier import section, write_section
 from probe_carrier import placements
 
@@ -111,31 +108,9 @@ def build(physical, definition, lefs, output, routed, paths, tech):
     count = fix_receiver_routes(nets, paths)
     text = write_section(write_section(text, "COMPONENTS", cells), "NETS", nets)
     routed.write_text(text)
-    libraries = [
-        lefs / "tech.lef",
-        *sorted(p for p in lefs.glob("*.lef") if p.name != "tech.lef"),
-    ]
-    before = route_masks(definition, tech, lefs=libraries)
-    after = route_masks(routed, tech, lefs=libraries)
-    if set(before) != set(after):
-        raise ValueError("Routed DEF layer stack changed")
-    added = {}
-    for name in sorted(after):
-        number = STACK[name]
-        shapes = top.shapes(layout.layer(number, 0))
-        base = on_stream_grid(name, before[name])
-        result = on_stream_grid(name, after[name])
-        if not (db.Region(shapes) ^ base).is_empty() or not (base - result).is_empty():
-            raise ValueError(f"Source carrier metal differs from the DEF on {name}")
-        added[name] = (result - base).area()
-        shapes.clear()
-        shapes.insert(result)
+    saved, added = add_carrier_routes(layout, definition, routed, lefs, tech, output)
     if not all(added[n] for n in ("Metal1", "Via1", "Metal2")):
         raise ValueError("Missing receiver routing masks")
-    options = route.options()
-    options.select_cell(top.cell_index())
-    layout.write(str(output), options)
-    saved = stream(output)
     actual = placements(saved, saved.top_cell(), routed, lefs)
     if set(actual) != set(placed) | {INVERTER} or saved.top_cell().bbox() != top.bbox():
         raise ValueError("Changed package boundary or unexpected component population")
@@ -143,11 +118,6 @@ def build(physical, definition, lefs, output, routed, paths, tech):
     # inverter reused from the controller, after serializing the layout.
     for name in {i.cell.name for i in actual.values()}:
         match(saved.cell(name), layout.cell(name))
-    for name in sorted(after):
-        number = STACK[name]
-        result = db.Region(saved.top_cell().shapes(saved.layer(number, 0)))
-        if not (result ^ on_stream_grid(name, after[name])).is_empty():
-            raise ValueError(f"Routed {name} changed on GDS readback")
     for name, cell in placed.items():
         other = actual[name]
         if cell.trans != other.trans or cell.cell.name != other.cell.name:

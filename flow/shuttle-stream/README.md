@@ -185,3 +185,24 @@ To regenerate the wire parasitics, import the assembled receiver DEF and its LEF
 extract_parasitics -ext_model_file $::env(PDK_ROOT)/gf180mcuD/libs.tech/librelane/rules.openrcx.gf180mcuD.nom
 write_spef /tmp/receiver.spef
 ```
+
+## Static pad-control routing
+
+The receiver stage fixes nine of the die's 1,638 regular signal nets. The next build routes the other 250 static pad controls with all 1,490 instances and all special nets present. OpenROAD finished with zero detailed-router violations. Reinstalling those paths on the complete DEF gives 259 connected regular nets and leaves 1,379 for subsequent routing. KLayout reads back the saved masks and traces the 184 bank bus contacts, 87 bank supply contacts, 1,286 specimen terminals, eight capacitor plates and both RO_READ paths. [Route record](pad-control-routing/routing.json) · [Mask connectivity](pad-control-routing/interfaces.json)
+
+After building the receiver stream above, reproduce the pad-control stage with KLayout Python 0.30.14.
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+p="$d/pad-control-routing"
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+python "$d/fixture_routes.py" apply /tmp/receiver.def /tmp/receiver.gds /tmp/carrier-lefs \
+    "$tech" "$p/routes.def.gz" /tmp/pad-control.def /tmp/pad-control.gds /tmp/pad-control.json
+cmp /tmp/pad-control.json "$p/routing.json"
+python "$d/probe_carrier.py" /tmp/pad-control.gds /tmp/pad-control.def /tmp/carrier-lefs \
+    /tmp/pad-interfaces.json --placement-preview
+cmp /tmp/pad-interfaces.json "$p/interfaces.json"
+```
+
+To repeat the route in OpenROAD, generate the focused input with `python "$d/fixture_routes.py" prepare /tmp/receiver.def /tmp/pad-router.def`. Set `CARRIER_INPUT` to that DEF, `CARRIER_LEFS` to the carrier LEF directory, and `CARRIER_OUTPUT` to an existing output directory. Run `openroad -no_init -exit "$p/route.tcl"` with the OpenROAD image recorded above. The checked-in compressed DEF contains the NETS section of the router output. The build requires the original terminals and preserves the exact fixed geometry on the pre-existing receiver nets.

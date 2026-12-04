@@ -232,6 +232,18 @@ def probe(path, routed, lef_dir, preview=False):
         else:
             incomplete.append(name)
     if receiver:
+        fixed = {name for name, entry in signals.items() if "+ FIXED " in entry}
+        fixed_clusters = {}
+        for name in sorted(fixed):
+            groups = signal_groups[name]
+            if len(groups) != 1:
+                raise ValueError(f"Open fixed carrier signal {name}")
+            fixed_clusters[next(iter(groups))] = name
+        for name, groups in signal_groups.items():
+            for cluster in groups:
+                owner = fixed_clusters.get(cluster)
+                if owner is not None and owner != name:
+                    raise ValueError(f"Fixed carrier signal {owner} also reaches {name}")
 
         def clusters(cell, pin):
             inst = placed[cell]

@@ -24,7 +24,39 @@ from assemble import (
 )
 from check_members import match
 from prepare_carrier import section
+from layout.carrier import lef_files_in
 from layout.selection import pad_access, bus_interface, route
+
+
+def add_carrier_routes(layout, definition, routed, lefs, tech, output):
+    """Write a carrier with the new DEF metal and verify every saved routing layer."""
+    top = layout.top_cell()
+    libraries = lef_files_in(lefs)
+    before = route_masks(definition, tech, lefs=libraries)
+    after = route_masks(routed, tech, lefs=libraries)
+    if set(before) != set(after):
+        raise ValueError("Routed DEF layer stack changed")
+    added = {}
+    for name in sorted(after):
+        number = STACK[name]
+        shapes = top.shapes(layout.layer(number, 0))
+        base = on_stream_grid(name, before[name])
+        result = on_stream_grid(name, after[name])
+        if not (db.Region(shapes) ^ base).is_empty() or not (base - result).is_empty():
+            raise ValueError(f"Source carrier metal differs from the DEF on {name}")
+        added[name] = (result - base).area()
+        shapes.clear()
+        shapes.insert(result)
+    options = route.options()
+    options.select_cell(top.cell_index())
+    layout.write(str(output), options)
+    saved = stream(output)
+    for name in sorted(after):
+        number = STACK[name]
+        result = db.Region(saved.top_cell().shapes(saved.layer(number, 0)))
+        if not (result ^ on_stream_grid(name, after[name])).is_empty():
+            raise ValueError(f"Routed {name} changed on GDS readback")
+    return saved, added
 
 
 def carrier(frame, powered, routed, lef_dir, tech, output, preview=False):
