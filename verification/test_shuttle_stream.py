@@ -393,7 +393,7 @@ class CarrierModuleTests(unittest.TestCase):
     def test_read_def_layout_loads_tech_first_and_enforces_dbu(self):
         from layout import carrier
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
             root = Path(tmp)
             tech_xml = root / "test.lyt"
             tech = db.Technology()
@@ -429,6 +429,10 @@ class CarrierModuleTests(unittest.TestCase):
             self.assertEqual(via_dir.dbu, 0.0005)
             self.assertEqual(via_dir.top_cell().name, "chip_top")
             self.assertIsNotNone(via_dir.cell("box"))
+
+            relative = carrier.read_def_layout(def_path, tech_xml, lef_dir=root.relative_to(Path.cwd()))
+            self.assertFalse(via_dir.cell("box").bbox().empty())
+            self.assertEqual(relative.cell("box").bbox(), via_dir.cell("box").bbox())
 
             deck = runpy.run_path(
                 str(Path(__file__).resolve().parents[1] / "flow/padframe-power/check_deck.py")
