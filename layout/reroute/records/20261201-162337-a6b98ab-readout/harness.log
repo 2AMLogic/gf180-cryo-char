@@ -1,0 +1,54 @@
+[harness 2026-12-01T16:15:49Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-01T16:15:50Z] instance=i-0449ea66261a335a4 type=m7i.4xlarge az=us-east-1c ami=ami-08688417b66e0c74d lifecycle=spot
+[harness 2026-12-01T16:15:50Z] job=cryo123-reroute-20261201T161454Z-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-01T16:15:50Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-01T16:15:50Z] aws CLI already on the image
+[harness 2026-12-01T16:15:50Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-12-01T16:15:59Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-12-01T16:15:59Z] status=running (fetching inputs)
+[harness 2026-12-01T16:16:00Z] WARNING: PDK_ROOT unresolved (see eda-runner-env.sh's four layers)
+[harness 2026-12-01T16:16:00Z] status=running (executing)
+[harness 2026-12-01T16:16:00Z] running (timeout 7200s): RS_SRC_SHA256=80c8f7327644664faff84b74bef2238a6d8999bf009a0939411dae46ae83aec1 bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-01T16:16:02Z] running layout/jobs/reroute.sh (1 args)
+[layout-job 2026-12-01T16:16:02Z] git root for klt path scopes: /var/tmp/eda-job-cryo123-reroute-20261201T161454Z-s00/src
+[layout-job 2026-12-01T16:16:02Z] record the image's OpenROAD
+[layout-job 2026-12-01T16:16:17Z] 26Q4-1310-g98c6045c72  at /usr/local/bin/openroad
+[layout-job 2026-12-01T16:16:17Z] bootstrap: nix, the shuttle PDK, the tool record
+[layout-job 2026-12-01T16:16:17Z] install nix 2.28.4
+Note: a multi-user installation is possible. See https://nixos.org/manual/nix/stable/installation/installing-binary.html#multi-user-installation
+[1;31mwarning: installing Nix as root is not supported by this script![0m
+performing a single-user installation of Nix...
+directory /nix does not exist; creating it by running 'mkdir -m 0755 /nix && chown root /nix' using sudo
+copying Nix to /nix/store...
+
+installing 'nix-2.28.4'
+building '/nix/store/kan4b2s450daf0674v3f1gvskws44dky-user-environment.drv'...
+unpacking 1 channels...
+modifying /root/.profile...
+
+Installation finished!  To ensure that the necessary environment
+variables are set, either log in again, or type
+
+  . /root/.nix-profile/etc/profile.d/nix.sh
+
+in your shell.
+[layout-job 2026-12-01T16:16:28Z] fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+[layout-job 2026-12-01T16:17:41Z] check the PDK revision
+[layout-job 2026-12-01T16:17:41Z] record the toolchain
+[layout-job 2026-12-01T16:17:43Z] fetch the route PDK (open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7) with Ciel
+[layout-job 2026-12-01T16:18:04Z] install the pinned klt revisions
+[layout-job 2026-12-01T16:19:04Z] klt route klt 0.9.3.dev5698+g4f24005b034d, signoff klt 0.9.2, extract klt 0.9.3.dev4036+gab8e93cca745
+[layout-job 2026-12-01T16:19:05Z] route: reproduce.py --record
+[layout-job 2026-12-01T16:20:43Z] abstract LEF from the routed DEF
+[layout-job 2026-12-01T16:20:43Z] klt drc: the released deck
+[layout-job 2026-12-01T16:20:56Z] klt drc: the native deck, in the dev shell for its klayout
+warning: Git tree '/var/tmp/eda-job-cryo123-reroute-20261201T161454Z-s00/src' is dirty
+[layout-job 2026-12-01T16:21:25Z] klt lvs and the two fault controls
+[layout-job 2026-12-01T16:22:05Z] klt erc and the open-contact control
+[layout-job 2026-12-01T16:22:12Z] klt extract: the pinned extractor
+[layout-job 2026-12-01T16:22:43Z] klt sta: the measured and the stressed case
+[layout-job 2026-12-01T16:22:52Z] controller integration: the five-macro floorplan
+[layout-job 2026-12-01T16:23:03Z] collect the artifacts
+[layout-job 2026-12-01T16:23:03Z] summary: route 0, drc 0/3, lvs 0, erc 0, extract 0, sta 0, controller 0
+2026-12-01T16:23:03.835267+00:00 reroute pass=True
+[repo-script-run 2026-12-01T16:23:03Z] complete: all 1 declared output(s) present

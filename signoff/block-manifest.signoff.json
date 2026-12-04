@@ -51,13 +51,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:48192424bf6d328c92e45ad2ca58797d2c1e58efc8c3ec5e3324565809049a86",
+        "content_hash": "sha256:869ec5a9ee2478c7d561e3f46ff93461e6996ad2fd37e01a4aeb0c14d3ed884d",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:48192424bf6d328c92e45ad2ca58797d2c1e58efc8c3ec5e3324565809049a86",
+          "content_hash": "sha256:869ec5a9ee2478c7d561e3f46ff93461e6996ad2fd37e01a4aeb0c14d3ed884d",
           "input_verified": true,
           "members": [
             {
@@ -65,7 +65,7 @@
                 "path": "rtl/cryo_char_ctrl.gl.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:4c515f6fbdecf9cfdcea46d4da7518cb708d566d87aec863a71dfe5792f03e88",
+              "content_hash": "sha256:edba685c99d6f2383fbadfe49650551380d94787fb3e6564ed735a4ff9952551",
               "status": "verified"
             },
             {
@@ -73,7 +73,7 @@
                 "path": "rtl/cryo_char_ctrl.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:fc22c42e1179f98bda2c40bb52408bc7c9e4910aa243dda1de3abbb5140dba87",
+              "content_hash": "sha256:289c3a19516a732825bc64ffd32707c0864b8c7e764f89511946cebbb1e43796",
               "status": "verified"
             },
             {
@@ -89,7 +89,7 @@
                 "path": "rtl/selector.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:b98199e2981aaa8cb5d082b6f56d2fec167243c10fd5a8ef14514a245d86b775",
+              "content_hash": "sha256:477c08b0cf332d88bedafb48897bdcc9e4313273af6ff130aff0c6aee515ddbf",
               "status": "verified"
             },
             {
@@ -129,7 +129,7 @@
                 "path": "verification/tb_ring_readout.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:2bc913d64e093c1f68340e075bbddbfaf9e81433136937d95bbd5fc447d9874b",
+              "content_hash": "sha256:1db9bb88e9037958a6f4bd9f98ebe5a8b29e45712e4f111b7754e7f77b6ad3f0",
               "status": "verified"
             }
           ],
@@ -173,7 +173,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
+        "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -182,10 +182,16 @@
             "path": "flow/readout/cryo_char_ctrl.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
+          "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
           "input_verified": true,
-          "summary": "Reproducibly routed seven-track GF180D readout macro. The physical clock tree serves one selector root and eight independent oscillator roots. The 1 nm stream matches the original drawn masks, labels and placements.",
-          "source": "flow/readout/route.json"
+          "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
+          "source": "flow/readout/cryo_char_ctrl.gds",
+          "attestation": {
+            "producer": "klt signoff --attest",
+            "inventory_schema_version": null,
+            "check_count": 3,
+            "passed_count": 3
+          }
         }
       }
     },
@@ -244,7 +250,7 @@
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
+        "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
         "input_verified": true,
         "exit_status": 0
       }
@@ -554,7 +560,7 @@
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
+        "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
         "input_verified": true,
         "exit_status": 0,
         "parts": [
@@ -563,7 +569,7 @@
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
+            "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
             "input_verified": true,
             "exit_status": 0
           },
@@ -572,7 +578,7 @@
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
+            "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
             "input_verified": true,
             "exit_status": 0
           },
@@ -581,7 +587,7 @@
             "command": null,
             "kind": "place-and-route",
             "check_status": "ok",
-            "content_hash": "sha256:4c515f6fbdecf9cfdcea46d4da7518cb708d566d87aec863a71dfe5792f03e88",
+            "content_hash": "sha256:edba685c99d6f2383fbadfe49650551380d94787fb3e6564ed735a4ff9952551",
             "input_verified": null,
             "exit_status": 0
           }
