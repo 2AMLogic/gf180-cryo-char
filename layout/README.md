@@ -411,6 +411,8 @@ and 12 antenna (`ANT.16_ii_ANT.4`), so `die.json` still names the empty
 template. The nine-analog-pad frame around it passed on its own
 (`20261130-212834-e210793-north-analog`), on the third launch.
 
+On December 3, the full-slot five-macro GDS `aed69119…` passed the pinned wafer.space precheck. All five reported counts were zero, including KLayout DRC, antenna, density, zero-area polygons and Magic DRC. Reading back the submitted GDS gives a 3,932 × 5,122 µm `chip_top` with one 244.42 µm-square controller and one capacitor at each address 452–455. The north-edge switch banks and remaining characterization structures still need integration. Die-level LVS and its broken-net control must also be verified against this exact stream before promotion. PR #250 publishes another candidate (`b7d9956a…`) with its own routing and verification history. [December 3 precheck record](precheck/records/20261204-054224-9da807a-five-macro-integration/record.md) · [PR #250](https://github.com/2AMLogic/gf180-cryo-char/pull/250)
+
 A die check that fails is recorded the same way, and the gate does not
 count it against the die: it keys on `die.json` and on the die's own
 sha256, so a `status: fail` die-check record for a GDS that is not the die
