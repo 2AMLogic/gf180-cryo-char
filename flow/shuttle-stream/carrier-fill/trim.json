@@ -1,0 +1,237 @@
+{
+  "parent_gds_sha256": "2f01739c52a2ac60c1dbb4a104de8b13495754ae920aa47b4a276c3406eef020",
+  "gds_sha256": "afeeefbb29ca79979ac41f34f6595e8919d300dc7e5dace654f6d4b7875e5cc0",
+  "clearance_um": 2.0,
+  "changed_fill_cells": {
+    "area_diode_bank__density_fill": {
+      "Metal2": {
+        "touched_polygons": 8,
+        "removed_nm2": 33600000
+      },
+      "Metal3": {
+        "touched_polygons": 2,
+        "removed_nm2": 116918400
+      },
+      "Metal4": {
+        "touched_polygons": 1,
+        "removed_nm2": 4684600
+      },
+      "Metal5": {
+        "touched_polygons": 1,
+        "removed_nm2": 311476000
+      }
+    },
+    "isofet_bank__density_fill": {
+      "Metal3": {
+        "touched_polygons": 2,
+        "removed_nm2": 262327000
+      },
+      "Metal5": {
+        "touched_polygons": 1,
+        "removed_nm2": 131757000
+      }
+    },
+    "meander_via_bank__density_fill": {
+      "Metal1": {
+        "touched_polygons": 46,
+        "removed_nm2": 524050200
+      },
+      "Metal2": {
+        "touched_polygons": 10,
+        "removed_nm2": 43660000
+      },
+      "Metal3": {
+        "touched_polygons": 50,
+        "removed_nm2": 374142800
+      },
+      "Metal4": {
+        "touched_polygons": 6,
+        "removed_nm2": 57090000
+      },
+      "Metal5": {
+        "touched_polygons": 34,
+        "removed_nm2": 100994400
+      }
+    },
+    "mim_452__density_fill": {
+      "Metal1": {
+        "touched_polygons": 1,
+        "removed_nm2": 2046025
+      }
+    },
+    "mim_454__density_fill": {
+      "Metal1": {
+        "touched_polygons": 2,
+        "removed_nm2": 12660125
+      },
+      "Metal2": {
+        "touched_polygons": 4,
+        "removed_nm2": 2904426000
+      },
+      "Metal3": {
+        "touched_polygons": 171,
+        "removed_nm2": 26393393200
+      },
+      "Metal4": {
+        "touched_polygons": 4,
+        "removed_nm2": 26306574000
+      },
+      "Metal5": {
+        "touched_polygons": 1,
+        "removed_nm2": 10162800
+      }
+    },
+    "mim_455__density_fill": {
+      "Metal1": {
+        "touched_polygons": 2,
+        "removed_nm2": 467018350
+      },
+      "Metal2": {
+        "touched_polygons": 4,
+        "removed_nm2": 3382378000
+      },
+      "Metal3": {
+        "touched_polygons": 113,
+        "removed_nm2": 13560000
+      },
+      "Metal4": {
+        "touched_polygons": 3,
+        "removed_nm2": 1731218800
+      },
+      "Metal5": {
+        "touched_polygons": 1,
+        "removed_nm2": 18266400
+      }
+    },
+    "pres_bank__density_fill": {
+      "Metal1": {
+        "touched_polygons": 4,
+        "removed_nm2": 62308075
+      },
+      "Metal2": {
+        "touched_polygons": 1,
+        "removed_nm2": 936200
+      },
+      "Metal3": {
+        "touched_polygons": 13,
+        "removed_nm2": 183497400
+      },
+      "Metal4": {
+        "touched_polygons": 1,
+        "removed_nm2": 41400
+      },
+      "Metal5": {
+        "touched_polygons": 6,
+        "removed_nm2": 56077200
+      }
+    },
+    "sw_bank_01__density_fill": {
+      "Metal1": {
+        "touched_polygons": 5,
+        "removed_nm2": 2747988125
+      }
+    },
+    "sw_bank_02__density_fill": {
+      "Metal1": {
+        "touched_polygons": 1,
+        "removed_nm2": 162033025
+      }
+    },
+    "sw_bank_03__density_fill": {
+      "Metal1": {
+        "touched_polygons": 1,
+        "removed_nm2": 1298610000
+      }
+    },
+    "sw_bank_05__density_fill": {
+      "Metal1": {
+        "touched_polygons": 2,
+        "removed_nm2": 931915000
+      }
+    },
+    "sw_bank_06__density_fill": {
+      "Metal1": {
+        "touched_polygons": 8,
+        "removed_nm2": 3031450775
+      }
+    },
+    "sw_bank_08__density_fill": {
+      "Metal1": {
+        "touched_polygons": 2,
+        "removed_nm2": 929275000
+      }
+    },
+    "sw_bank_16__density_fill": {
+      "Metal1": {
+        "touched_polygons": 1,
+        "removed_nm2": 1726845000
+      }
+    },
+    "sw_bank_17__density_fill": {
+      "Metal1": {
+        "touched_polygons": 6,
+        "removed_nm2": 2380561800
+      }
+    },
+    "sw_bank_20__density_fill": {
+      "Metal1": {
+        "touched_polygons": 5,
+        "removed_nm2": 941563375
+      }
+    },
+    "sw_bank_23__density_fill": {
+      "Metal1": {
+        "touched_polygons": 2,
+        "removed_nm2": 2164815500
+      }
+    },
+    "sw_bank_24__density_fill": {
+      "Metal1": {
+        "touched_polygons": 2,
+        "removed_nm2": 2164815500
+      }
+    },
+    "sw_bank_26__density_fill": {
+      "Metal1": {
+        "touched_polygons": 2,
+        "removed_nm2": 936759875
+      }
+    },
+    "sw_bank_27__density_fill": {
+      "Metal1": {
+        "touched_polygons": 1,
+        "removed_nm2": 2027486775
+      }
+    },
+    "sw_bank_28__density_fill": {
+      "Metal1": {
+        "touched_polygons": 1,
+        "removed_nm2": 1592063300
+      }
+    },
+    "sw_bank_29__density_fill": {
+      "Metal1": {
+        "touched_polygons": 1,
+        "removed_nm2": 277369425
+      }
+    },
+    "sw_bank_30__density_fill": {
+      "Metal1": {
+        "touched_polygons": 2,
+        "removed_nm2": 630698300
+      }
+    },
+    "sw_bank_60__density_fill": {
+      "Metal1": {
+        "touched_polygons": 1,
+        "removed_nm2": 419712975
+      }
+    },
+    "sw_bank_62__density_fill": {
+      "Metal1": {
+        "touched_polygons": 1,
+        "removed_nm2": 267940300
+      }
+    }
+  }
+}

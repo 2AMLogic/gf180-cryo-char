@@ -1,0 +1,41 @@
+{
+  "parent_gds_sha256": "afeeefbb29ca79979ac41f34f6595e8919d300dc7e5dace654f6d4b7875e5cc0",
+  "gds_sha256": "ca1e8cb9e06ec4b91cfd78f1e40c882dd5dadf06987fe0e9400c02e574c12db5",
+  "fill_deck_sha256": {
+    "fill_all.rb": "50c408c946eecbbfbbcf80a5256fb7798784f24b3d74e6f6894dcc9e6888544f",
+    "fill_comp.rb": "23379ed4ea30e00dc3c2821b4d1d3def6648db65cc1b7fd376e832510028f267",
+    "fill_poly2.rb": "b655993d1e803d6a17e3274a41557f29bccafaee712fdf07b126446d765b9021",
+    "fill_metal.rb": "0fb84f18367151b85ffec0c693d41ac6134febe77d53592f9d219b6892f1021c"
+  },
+  "protected_area_nm2": 10772123571300,
+  "fill": {
+    "COMP_FILL": {
+      "gds_layer": "22/4",
+      "polygons": 156640
+    },
+    "POLY2_FILL": {
+      "gds_layer": "30/4",
+      "polygons": 138001
+    },
+    "METAL1_FILL": {
+      "gds_layer": "34/4",
+      "polygons": 925254
+    },
+    "METAL2_FILL": {
+      "gds_layer": "36/4",
+      "polygons": 928856
+    },
+    "METAL3_FILL": {
+      "gds_layer": "42/4",
+      "polygons": 679619
+    },
+    "METAL4_FILL": {
+      "gds_layer": "46/4",
+      "polygons": 519951
+    },
+    "METAL5_FILL": {
+      "gds_layer": "81/4",
+      "polygons": 330654
+    }
+  }
+}
