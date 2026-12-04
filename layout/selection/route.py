@@ -7,8 +7,8 @@
 `selection_top` is the die-level cell of the selection path: the 29 switch
 banks of `switch_banks.gds` placed in three rows under the north edge, the
 13-track Metal3 trunk of `bus-interface.json` in the channel between the core
-and the pad ring, one Metal2 riser from every bank's bus pin to its trunk
-track, one Metal2 landing per analog pad on the `asig_5p0` core-side fingers,
+and the pad ring, shared Metal4 risers from the bank pins to those trunks,
+one Metal2 landing per analog pad on the `asig_5p0` core-side fingers,
 and the four MIM specimens (codes 452-455) placed as their LEF abstracts and
 routed to bank 28's DUT pins. The script builds the stream twice and requires
 identical bytes, extracts the routed metal with `klt extract`, runs the
@@ -36,7 +36,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.records import sha256_file as sha  # noqa: E402
-from layout.selection import bus_interface, probe  # noqa: E402
+from layout.selection import bus_interface, landing, probe, trial_grid  # noqa: E402
 from layout.selection import switch_banks as banks_module  # noqa: E402
 
 KLT = Path(sys.executable).with_name("klt")
@@ -76,9 +76,9 @@ FILL_SPACE = 2500                               # DM.n.3 is 2.0: drawn metal in 
 X_START, X_END = 490000, 3480000               # the rows; x < X_START is the west margin channel
 BANK_GAP = 4000                                # room for the supply gap straps #91 adds
 HALO = 2000                                    # DM.n.3: drawn metal to the dummy metal of a neighbour's fill
-MIM_CHANNEL = 40000                            # south of the bottom row
+MIM_CHANNEL = 48000                            # south of the bottom row
 MIM_BOTTOM_ROW_Y = 3100000                     # the trial floorplan's lowest north-edge specimen (y = 3100 um)
-MIM_MARGIN = 8000                              # the approach channel beside a specimen
+MIM_MARGIN = 4000                              # the approach channel beside a specimen
 MIM_SIZES = {"452": (286800, 130000), "453": (286800, 130000), "454": (1277000, 1036200), "455": (1280800, 1040000)}
 MIM_X = {"452": 860000, "453": 2475000, "454": 625000, "455": 2090000}  # flow/shuttle-stream floor/full.def
 DECODER = (1600000, 1900000, 1844420, 2144420)  # cryo_char_ctrl at the controller-integration trial placement
@@ -154,68 +154,48 @@ def banks():
     return {int(n): dict(outline=b["outline_nm"], pins=b["pins_nm"]) for n, b in record["banks"].items()}
 
 
-def pack_row(names, widths, forced=None):
-    """First-fit-decreasing of a row's banks from the west end, `BANK_GAP` apart.
-    `forced` is a bank that takes the row's west end."""
-    segments = [(X_START, X_END)]
-    placed = {}
-
-    def take(x, w):
-        for i, (s0, s1) in enumerate(segments):
-            if s0 <= x and x + w <= s1:
-                segments[i] = (x + w + BANK_GAP, s1)
-                return True
-        return False
-
-    if forced is not None:
-        placed[forced] = X_START
-        take(X_START, widths[forced])
-    for n in names:
-        if n == forced:
-            continue
-        for s0, _ in segments:
-            if take(s0, widths[n]):
-                placed[n] = s0
-                break
-        else:
-            return None
-    return placed
+# West to east, then north to south within each column. Banks in a column
+# tap the same vertical Metal4 lines. The four-pair banks cluster near pads
+# 6/7, and bank 28 opens onto the west channel to the MIM specimens.
+BANK_COLUMNS = (
+    (60, 29, 28), (62, 31), (2, 23, 1), (19, 21, 6), (7, 8, 25),
+    (20, 22, 5), (26, 9, 15), (0, 27, 30), (4, 16, 17), (3, 18, 24),
+)
 
 
 def plan(info):
-    """Three tightly packed rows under the north edge, largest banks first.
-    The bottom row carries bank 28 at its west end so the MIM routes leave
-    through the west margin. The risers run on Metal4 over the rows above, so
-    no row waits for another's riser. The first split that fits wins."""
-    numbers = sorted(info)
-    widths = {n: info[n]["outline"][2] for n in numbers}
-    order = [28] + sorted((n for n in numbers if n != 28), key=lambda n: (-widths[n], n))
-    for n_bottom in range(9, 13):
-        for n_middle in range(9, 13):
-            bottom, middle = order[:n_bottom], order[n_bottom:n_bottom + n_middle]
-            rows = [order[n_bottom + n_middle:], middle, bottom]          # index 0 is the top row
-            if any(not r for r in rows):
-                continue
-            placed_rows = [pack_row(names, widths, forced=28 if i == 2 else None) for i, names in enumerate(rows)]
-            if all(p is not None for p in placed_rows):
-                break
-        else:
-            continue
-        break
-    else:
-        raise ValueError("the 29 banks do not fit in three rows")
-    heights = [max(info[n]["outline"][3] for n in r) for r in rows]
-    y, top = {}, TRUNK_Y0 - TRUNK_W // 2 - TOP_CHANNEL
-    for r in (0, 1, 2):
-        y[r] = top - heights[r]
-        top = y[r] - ROW_CHANNEL
-    placements = {n: {"number": n, "x": x, "y": y[r], "row": r} for r, placed in enumerate(placed_rows) for n, x in placed.items()}
-    mim_y = {code: (y[2] - MIM_CHANNEL - MIM_SIZES[code][1] if code in ("452", "453") else MIM_BOTTOM_ROW_Y)
+    """Pack columns at the bank gap, lining up F1 across rows and the pin
+    edges within each row. Other bus pins follow F1 on the common pin pitch."""
+    numbers = [n for column in BANK_COLUMNS for n in column]
+    if sorted(numbers) != sorted(info):
+        raise ValueError("the bank floorplan must place every generated bank exactly once")
+    heights = [max(info[column[r]]["outline"][3] for column in BANK_COLUMNS if len(column) > r)
+               for r in range(3)]
+    rows = []
+    top = TRUNK_Y0 - TRUNK_W // 2 - TOP_CHANNEL
+    for r, h in enumerate(heights):
+        members = sorted(column[r] for column in BANK_COLUMNS if len(column) > r)
+        rows.append({"row": r, "banks": members, "y_nm": top - h, "height_nm": h,
+                     "channel_above_nm": [top, top + (ROW_CHANNEL if r else TOP_CHANNEL)]})
+        top -= h + ROW_CHANNEL
+
+    placements = {}
+    left = X_START
+    for column in BANK_COLUMNS:
+        offsets = {n: next(x for pin, x, _ in info[n]["pins"] if pin == "F1") for n in column}
+        axis = left + max(offsets.values())
+        for r, n in enumerate(column):
+            x = axis - offsets[n]
+            y = rows[r]["channel_above_nm"][0] - info[n]["outline"][3]
+            placements[n] = {"number": n, "x": x, "y": y, "row": r}
+        right = max(placements[n]["x"] + info[n]["outline"][2] for n in column)
+        if right > X_END:
+            raise ValueError(f"bank column {column} exceeds the east placement boundary")
+        left = right + BANK_GAP
+
+    mim_y = {code: (rows[2]["y_nm"] - MIM_CHANNEL - MIM_SIZES[code][1] if code in ("452", "453") else MIM_BOTTOM_ROW_Y)
              for code in MIM_SIZES}
-    return {"rows": [{"row": r, "banks": sorted(placed_rows[r]), "y_nm": y[r], "height_nm": heights[r],
-                      "channel_above_nm": [y[r] + heights[r], y[r - 1] if r else TRUNK_Y0 - TRUNK_W // 2]}
-                     for r in (0, 1, 2)],
-            "banks": placements, "mim_y_nm": mim_y,
+    return {"rows": rows, "banks": placements, "mim_y_nm": mim_y,
             "trunk_spans_nm": trunk_spans(placements, info)}
 
 
@@ -265,45 +245,36 @@ class Pen:
 
 
 def windowed_banks(layout, floor, info):
-    """For every bank a `sw_bank_NN` cell for the routed stream: the bank of
-    `switch_banks.gds` with its density-fill instance pointed at a copy whose
-    Metal4 dummy (`46/4`) has a window cut for each riser column of a bank
-    below it that crosses it. Nothing else changes, so the committed abstract
-    (`banks/sw_bank_NN.lef`) still describes it. The untouched cells are kept
-    as `*_source` and pruned from the stream."""
+    """Reserve space in each placed bank's fill for the signal risers and supply rails."""
+    band = db.Box()
+    for n, at in floor["banks"].items():
+        band += db.Box(*info[n]["outline"]).moved(at["x"], at["y"])
+    supplies = trial_grid.bank_stripes(band)
+    grid_keepouts = {number: (supplies[layer, "VDD"] + supplies[layer, "VSS"]).sized(HALO)
+                     for layer, number in trial_grid.LAYERS.items()}
     columns = {n: riser_column(info, at) for n, at in floor["banks"].items()}
     windows = {}
     for n, at in sorted(floor["banks"].items()):
-        name, w = f"sw_bank_{n:02d}", info[n]["outline"][2]
-        boxes = []
-        h = info[n]["outline"][3]
-        for m, below in sorted(floor["banks"].items()):
-            if below["row"] <= at["row"]:
-                continue
-            c0, c1 = columns[m]
-            if c1 > at["x"] and c0 < at["x"] + w:
-                # In this bank's frame: the riser column of the bank below, across this bank's whole height.
-                boxes.append(db.Box(max(c0, at["x"]) - at["x"], -1000, min(c1, at["x"] + w) - at["x"], h + 1000))
-        source, fill = layout.cell(name), layout.cell(f"{name}__density_fill")
-        source.name, fill.name = f"{name}_source", f"{name}__density_fill_source"
-        cut = db.Region(boxes)
-        new_fill = layout.create_cell(f"{name}__density_fill")
-        for li in layout.layer_indexes():
-            info_li = layout.get_info(li)
-            if info_li.layer == METAL4[0] and info_li.datatype == 4 and boxes:
-                new_fill.shapes(li).insert(db.Region(fill.shapes(li)) - cut)
-            else:
-                new_fill.shapes(li).insert(fill.shapes(li))
-        cell = layout.create_cell(name)
-        for li in layout.layer_indexes():
-            cell.shapes(li).insert(source.shapes(li))
-        for inst in source.each_inst():
-            target = new_fill if inst.cell.name == fill.name else inst.cell
-            cell.insert(db.CellInstArray(target.cell_index(), inst.trans))
-        windows[n] = [[b.left + at["x"], b.bottom + at["y"], b.right + at["x"], b.top + at["y"]] for b in boxes]
-    for n in sorted(floor["banks"]):
-        for suffix in ("_source", "__density_fill_source"):
-            layout.delete_cell(layout.cell(f"sw_bank_{n:02d}{suffix}").cell_index())
+        x, y = at["x"], at["y"]
+        w, h = info[n]["outline"][2:]
+        outline = db.Region(db.Box(x, y, x + w, y + h))
+        windows_on_bank = db.Region()
+        for m, below in floor["banks"].items():
+            if below["row"] > at["row"]:
+                c0, c1 = columns[m]
+                if c1 > x and c0 < x + w:
+                    windows_on_bank.insert(db.Box(max(c0, x), y - 1000, min(c1, x + w), y + h + 1000))
+        windows_on_bank.merge()
+        windows[n] = [[b.left, b.bottom, b.right, b.top] for b in (p.bbox() for p in windows_on_bank.each())]
+        fill = layout.cell(f"sw_bank_{n:02d}__density_fill")
+        for number, keepout in grid_keepouts.items():
+            cut = keepout & outline
+            if number == METAL4[0]:
+                cut += windows_on_bank
+            shapes = fill.shapes(layout.layer(number, 4))
+            remaining = landing.sturdy(db.Region(shapes) - cut.moved(-x, -y), layout.dbu)
+            shapes.clear()
+            shapes.insert(remaining)
     return windows
 
 
@@ -354,19 +325,24 @@ def build(floor, info, abstract, pins_only=False):
             pen.square(VIA2, sx, yc, VIA, net=bus)
         pen.label(bus, sx, PAD_Y0 + by0 + 1000)
     # Risers: every bank's bus pin straight up on Metal4 to its trunk track, over the rows above.
+    riser_starts = {}
     risers = 0
     for n, at in sorted(floor["banks"].items()):
         top_y = at["y"] + info[n]["outline"][3]
         for name, px, _ in info[n]["pins"]:
             if name in BUSES:
-                x, ys, yc = at["x"] + px, top_y + STACK, tracks[name][0]
+                x, ys = at["x"] + px, top_y + STACK
                 pen.box(METAL2, x - WIRE // 2, top_y - PIN_H, x + WIRE // 2, ys + WIRE // 2, net=name)
                 pen.square(VIA2, x, ys, VIA, net=name)
                 pen.box(METAL3, x - WIRE // 2, ys - WIRE // 2, x + WIRE // 2, ys + WIRE // 2, net=name)
                 pen.square(VIA3, x, ys, VIA, net=name)
-                pen.box(METAL4, x - WIRE // 2, ys - WIRE // 2, x + WIRE // 2, yc + WIRE // 2, net=name)
-                pen.square(VIA3, x, yc, VIA, net=name)
+                key = (name, x)
+                riser_starts[key] = min(ys, riser_starts.get(key, ys))
                 risers += 1
+    for (name, x), start in sorted(riser_starts.items()):
+        end = tracks[name][0]
+        pen.box(METAL4, x - WIRE // 2, start - WIRE // 2, x + WIRE // 2, end + WIRE // 2, net=name)
+        pen.square(VIA3, x, end, VIA, net=name)
     return layout, top, pen, tracks, risers, windows
 
 
@@ -375,8 +351,8 @@ def mim_routes(floor, info, abstract, pen):
     layer separation: Metal2 risers up into the channel above the bottom row,
     Metal3 lines west, Metal2 verticals down the west margin, Metal3 horizontals
     east along the channel south of the bottom row, then the approach beside the
-    specimen on the pin's own layer: Metal3 for the bottom plate (F2/S2), Metal5
-    for the top plate (F1/S1). The Kelvin sense contact joins the force contact
+    specimen on Metal3 for the bottom plate or Metal4 for the top plate, with
+    local Via4 contacts to the Metal5 top-plate pins. The Kelvin sense contact joins the force contact
     at the DUT-side node, which is what `sense_contact: shared` says. Every net
     gets a labelled Metal2 pad at its approach corner."""
     at = floor["banks"][28]
@@ -409,19 +385,25 @@ def mim_routes(floor, info, abstract, pen):
         pen.box(METAL2, x_t - WIRE // 2, yh - WIRE // 2, x_t + WIRE // 2, yh + WIRE // 2, net=net)
         pen.square(VIA2, x_t, yh, VIA, net=net)
         pen.label(net, x_t, yh)
-        low = min(my + force["rect_nm"][1], my + sense["rect_nm"][1])
-        layer = {"Metal3": METAL3, "Metal5": METAL5}[force["layer"]]
-        if layer == METAL5:
+        top_plate = force["layer"] == "Metal5"
+        approach = METAL4 if top_plate else METAL3
+        if top_plate:
             pen.square(VIA3, x_t, yh, VIA, net=net)
-            pen.box(METAL4, x_t - WIRE // 2, yh - WIRE // 2, x_t + WIRE // 2, yh + WIRE // 2, net=net)
-            pen.square(VIA4, x_t, yh, VIA, net=net)
-        pen.box(layer, x_t - WIRE // 2, low - WIRE // 2, x_t + WIRE // 2, yh + WIRE // 2, net=net)
-        for p in (force, sense):
-            px0, py0, px1, py1 = p["rect_nm"]
-            reach = mx + px1 if layer == METAL3 else mx + px0
-            pen.box(layer, min(reach, x_t), my + py0, max(reach, x_t), my + py1, net=net)
+        for pin in (force, sense):
+            px0, py0, px1, py1 = pin["rect_nm"]
+            pin_y = my + (py0 + py1) // 2
+            if top_plate:
+                pen.square(VIA4, x_t, pin_y, VIA, net=net)
+            reach = mx + (px0 if top_plate else px1)
+            layer = METAL5 if top_plate else METAL3
+            outer = x_t + WIRE // 2 if top_plate else x_t - WIRE // 2
+            pen.box(layer, min(reach, outer), my + py0, max(reach, outer), my + py1, net=net)
+        lowest_pin = min(my + (p["rect_nm"][1] + p["rect_nm"][3]) // 2 for p in (force, sense))
+        pen.box(approach, x_t - WIRE // 2, lowest_pin - WIRE // 2,
+                x_t + WIRE // 2, yh + WIRE // 2, net=net)
         routes[net] = {"dut_x_nm": xr, "line_y_nm": yl, "margin_x_nm": xv, "horizontal_y_nm": yh,
-                       "approach_x_nm": x_t, "approach_layer": force["layer"], "pins": [f"F{pair}", f"S{pair}"],
+                       "approach_x_nm": x_t, "approach_layer": "Metal4" if top_plate else "Metal3",
+                       "pins": [f"F{pair}", f"S{pair}"],
                        "mim": f"mim_{code}_kelvin", "code": code}
     return routes
 
@@ -546,16 +528,30 @@ def pinonly_sibling(floor, info, abstract, path):
     return path, pen
 
 
-def extract_top(gds, pdk_root, scratch):
+def extract_top(gds, pdk_root, scratch, *, parasitics=False):
     """Unscoped: `--pins` would keep only the declared pins' nets and drop every
     DUT net, which hangs off the banks' undeclared pins."""
     report = banks_module.run(["extract", str(gds), "--deck", "gf180mcu", "--top", TOP, "--pdk", "gf180mcuD",
                                "--pdk-root", str(pdk_root.parent), "--deck-option", "metal_top=11K",
-                               "-o", str(scratch / "selection_top.spice")])
+                               *(["--parasitics"] if parasitics else []), "-o", str(scratch / "selection_top.spice")])
     if report["status"] != "extracted" or report["ignored_layers"] or report["dead_metal"]:
         raise ValueError(f"{TOP}: extraction {report['status']}, ignored {report['ignored_layers']}, "
                          f"dead metal {report['dead_metal'][:2]}")
     return report
+
+
+def bus_capacitance(report):
+    """The pin-only routing view's effective ground C and vertical-overlap C per bus."""
+    pex = report["parasitics"]
+    if (pex["integrity"]["nets_with_findings"] or pex["metals_without_coefficient"]
+            or pex["overlap_pairs_without_coefficient"]):
+        raise ValueError("incomplete parasitic extraction on the routed bus view")
+    values = {n["net"]: {"ground_ff": n["capacitance_ff"],
+                         "vertical_coupling_ff": round(sum(c["capacitance_ff"] for c in n["coupled"]), 6)}
+              for n in pex["nets"] if n["net"] in BUSES}
+    if values.keys() != set(BUSES):
+        raise ValueError(f"missing extracted buses: {set(BUSES) - values.keys()}")
+    return values
 
 
 def extract_banks(gds, info, scratch, pdk_root, numbers):
@@ -640,7 +636,7 @@ def controls(sibling, floor, info, pdk_root, scratch, interface, bank_models):
     at = floor["banks"][5]
     f1 = next(px for name, px, _ in info[5]["pins"] if name == "F1")
     faults = {
-        # bank 05 sits in the bottom row, so its F1 riser crosses the top channel on Metal4 like every riser does.
+        # Cut the shared F1 riser above the top bank in the column containing bank 05.
         "cut_riser": ("erase", METAL4, (at["x"] + f1 - 300, TRUNK_Y0 - 14000, at["x"] + f1 + 300, TRUNK_Y0 - 13000)),
         "trunk_short": ("insert", METAL3, (2000000, yc["F1"] - 500, 2001000, yc["S1"] + 500)),
     }
@@ -839,7 +835,8 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         sibling, sibling_pen = pinonly_sibling(floor, info, abstract, scratch / "selection_top_pins_only.gds")
-        report = extract_top(sibling, pdk_root, scratch)
+        trial_grid.check(layout, top, HALO)
+        report = extract_top(sibling, pdk_root, scratch, parasitics=True)
         top_nets = top_model(report, floor)["nets"]
         bank_models, devices = extract_banks(GDS, info, scratch, pdk_root, sorted(floor["banks"]))
         model = {"nets": top_nets + [n for m in bank_models.values() for n in m["nets"]],
@@ -869,6 +866,10 @@ def main():
                 "regions_nm": {"decoder": list(DECODER), "oscillator": list(OSCILLATOR)},
             },
             "routing": {"risers": risers, "mim": routes, "length_um": metal_lengths(pen)},
+            "trial_power_grid": {"gds_sha256": sha(trial_grid.GRID),
+                                 "trial_record_sha256": sha(trial_grid.TRIAL),
+                                 "clearance_nm": trial_grid.CLEARANCE_NM, "dummy_clearance_nm": HALO},
+            "pin_only_bus_capacitance": bus_capacitance(report),
             "extraction": {"mode": "the pin-only sibling (each bank its recorded pin pads and labels) extracted as " +
                            f"{TOP}, plus every windowed bank of {GDS.name} extracted in place; a bank's global bus, vdd "
                            "and vss pins carry the bank number in the model, so the path joins through metal only",

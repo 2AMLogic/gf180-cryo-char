@@ -90,7 +90,8 @@ class RecordTest(unittest.TestCase):
             self.assertEqual([at["w"], at["h"]], BANKS[name]["outline_nm"][2:], name)
             box = [at["x"], at["y"], at["x"] + at["w"], at["y"] + at["h"]]
             self.assertTrue(core[0] <= box[0] and box[2] <= core[2] and core[1] <= box[1] and box[3] <= core[3], name)
-            self.assertEqual(FLOOR["rows"][at["row"]]["y_nm"], at["y"], name)
+            row = FLOOR["rows"][at["row"]]
+            self.assertEqual(row["y_nm"] + row["height_nm"], at["y"] + at["h"], name)
             self.assertIn(int(name), FLOOR["rows"][at["row"]]["banks"])
             self.assertLess(box[3], FLOOR["trunk"]["track0_y_nm"] - 500, name)
             boxes.append((box, name))
@@ -101,22 +102,23 @@ class RecordTest(unittest.TestCase):
         self.assertEqual(PLACED["28"]["x"], min(at["x"] for at in PLACED.values()))
 
     def test_the_risers_of_a_bank_pass_through_windows_in_the_fill_of_every_bank_above(self):
-        for name, at in PLACED.items():
-            c0, c1 = at["riser_column_nm"]
-            self.assertLess(c0, c1)
-            for above, upper in PLACED.items():
-                if upper["row"] >= at["row"]:
-                    continue
-                expected = [[max(c0, upper["x"]), upper["y"] - 1000, min(c1, upper["x"] + upper["w"]),
-                             upper["y"] + upper["h"] + 1000]] if c1 > upper["x"] and c0 < upper["x"] + upper["w"] else []
-                got = [w for w in upper["fill_windows_nm"] if w[0] >= upper["x"] and w[2] <= upper["x"] + upper["w"]
-                       and w[1] == upper["y"] - 1000 and w[3] == upper["y"] + upper["h"] + 1000
-                       and w[0] >= max(c0, upper["x"]) - 1 and w[2] <= min(c1, upper["x"] + upper["w"]) + 1]
-                self.assertEqual(len(got), len(expected), (name, above))
-        self.assertEqual(sum(len(at["fill_windows_nm"]) for at in PLACED.values()),
-                         sum(1 for n, at in PLACED.items() for m, low in PLACED.items()
-                             if low["row"] > at["row"] and low["riser_column_nm"][1] > at["x"]
-                             and low["riser_column_nm"][0] < at["x"] + at["w"]))
+        for name, upper in PLACED.items():
+            left, right = upper["x"], upper["x"] + upper["w"]
+            spans = []
+            for lower in PLACED.values():
+                if lower["row"] > upper["row"]:
+                    lo, hi = lower["riser_column_nm"]
+                    if lo < right and hi > left:
+                        spans.append((max(lo, left), min(hi, right)))
+            merged = []
+            for lo, hi in sorted(spans):
+                if merged and lo <= merged[-1][1]:
+                    merged[-1][1] = max(hi, merged[-1][1])
+                else:
+                    merged.append([lo, hi])
+            expected = [[lo, upper["y"] - 1000, hi, upper["y"] + upper["h"] + 1000]
+                        for lo, hi in merged]
+            self.assertEqual(sorted(upper["fill_windows_nm"]), expected, name)
 
     def test_every_mim_specimen_reaches_its_force_and_kelvin_pins_through_bank_28(self):
         self.assertEqual(set(RECORD["connectivity"]["mim"]), MIM_NETS)
@@ -128,14 +130,14 @@ class RecordTest(unittest.TestCase):
             self.assertEqual(entry["bank_pin_um"], [(at28["x"] + pins28[net][0]) / 1000, (at28["y"] + pins28[net][1]) / 1000])
             route_entry = RECORD["routing"]["mim"][net]
             self.assertEqual(route_entry["pins"], [f"F{net[1]}", f"S{net[1]}"])
-            self.assertEqual(route_entry["approach_layer"], "Metal5" if net[1] == "1" else "Metal3")
+            self.assertEqual(route_entry["approach_layer"], "Metal4" if net[1] == "1" else "Metal3")
             self.assertEqual(entry["approach_um"], [route_entry["approach_x_nm"] / 1000, route_entry["horizontal_y_nm"] / 1000])
             self.assertTrue(all(RECORD["mim_reach"][net]["pins"].values()), net)
         mim = FLOOR["mim"]
         self.assertEqual(mim["454"]["y_nm"], 3100000)
         self.assertEqual(mim["455"]["y_nm"], 3100000)
         for code in ("452", "453"):
-            self.assertEqual(mim[code]["y_nm"] + mim[code]["size_nm"][1], FLOOR["rows"][2]["y_nm"] - 40000)
+            self.assertEqual(mim[code]["y_nm"] + mim[code]["size_nm"][1], FLOOR["rows"][2]["y_nm"] - 48000)
         self.assertGreater(mim["452"]["y_nm"], mim["454"]["y_nm"] + mim["454"]["size_nm"][1])
 
     def test_the_drc_record_holds_the_whole_top_density_rules_alone_and_saw_its_control(self):
@@ -153,6 +155,16 @@ class RecordTest(unittest.TestCase):
         self.assertEqual(RECORD["extraction"]["devices"], 2 * RECORD["extraction"]["switches"])
         self.assertEqual(RECORD["routing"]["risers"], sum(1 for bank in BANKS.values() for pin, _, _ in bank["pins_nm"]
                                                           if pin in BUSES and pin != "GUARD"))
+
+    def test_each_bus_has_lower_extracted_routing_capacitance(self):
+        baseline = {"F1": 464.798411, "S1": 460.308142, "F2": 474.484735, "S2": 482.565298,
+                    "F3": 446.005793, "S3": 452.275670, "F4": 311.994265, "S4": 314.944551}
+        caps = RECORD["pin_only_bus_capacitance"]
+        self.assertEqual(caps.keys(), baseline.keys())
+        for bus, old_ground_ff in baseline.items():
+            self.assertGreater(caps[bus]["ground_ff"], 0)
+            self.assertLess(caps[bus]["ground_ff"], old_ground_ff, bus)
+            self.assertGreater(caps[bus]["vertical_coupling_ff"], 0)
 
     def test_the_loading_block_counts_every_off_branch_of_the_extracted_tree(self):
         """Replayed from the bank record: per bus, the isolation switches of the other
@@ -229,18 +241,72 @@ class StreamTest(unittest.TestCase):
             self.assertEqual(cell.bbox(), db.Box(0, 0, at["w"], at["h"]), name)
             self.assertEqual(sum(1 for i in cell.each_inst() if i.cell.name == "sw_tg"), len(BANKS[name]["switches"]))
 
+    def test_shared_risers_reach_the_lowest_bank_with_one_via_per_track(self):
+        metal = db.Region(self.top.shapes(self.layout.layer(*route.METAL4)))
+        cuts = [s.bbox().center() for s in self.top.shapes(self.layout.layer(*route.VIA3)).each()]
+        for i, bus in enumerate(FLOOR["trunk"]["order"]):
+            if bus == "GUARD":
+                continue
+            y = FLOOR["trunk"]["track0_y_nm"] + i * FLOOR["trunk"]["pitch_nm"]
+            starts = {}
+            for n, at in PLACED.items():
+                for pin, dx, _ in BANKS[n]["pins_nm"]:
+                    if pin == bus:
+                        x, start = at["x"] + dx, at["y"] + at["h"] + route.STACK
+                        starts[x] = min(starts.get(x, start), start)
+            self.assertCountEqual([p.x for p in cuts if p.y == y], starts.keys(), bus)
+            self.assertLess(len(starts), len(banks_with_pin(bus)), bus)
+            length = 0
+            for x, start in starts.items():
+                half = route.WIRE // 2
+                wire = db.Box(x - half, start - half, x + half, y + half)
+                self.assertTrue((db.Region(wire) - metal).is_empty(), (bus, x))
+                length += wire.height()
+            self.assertEqual(RECORD["routing"]["length_um"][bus]["46/0"], length / 1000, bus)
+
+    def test_trial_power_grid_clearance_and_controls(self):
+        from layout.selection import trial_grid
+        record = RECORD["trial_power_grid"]
+        self.assertEqual(record["trial_record_sha256"], sha(trial_grid.TRIAL))
+        self.assertEqual(record["gds_sha256"], sha(trial_grid.GRID))
+        self.assertEqual(record["clearance_nm"], trial_grid.CLEARANCE_NM)
+        self.assertEqual(record["dummy_clearance_nm"], 2000)
+        trial_grid.check(self.layout, self.top, record["dummy_clearance_nm"])
+        for layer, rail, box in [(route.METAL4, "VSS", (610000, 4600000, 611000, 4601000)),
+                                 (route.METAL5, "VDD", (1154000, 4279000, 1155000, 4281000)),
+                                 ((46, 4), "VSS", (616000, 4600000, 616500, 4601000))]:
+            with self.subTest(rail=rail):
+                fault = self.layout.dup()
+                fault.top_cell().shapes(fault.layer(*layer)).insert(db.Box(*box))
+                with self.assertRaisesRegex(ValueError, rail):
+                    trial_grid.check(fault, fault.top_cell(), record["dummy_clearance_nm"])
+
     def test_the_routed_banks_differ_from_the_recorded_banks_only_by_their_fill_windows(self):
-        dummy = (46, 4)
+        from layout.selection import landing, trial_grid
+        band = db.Box()
+        for n, at in PLACED.items():
+            band += db.Box(*BANKS[n]["outline_nm"]).moved(at["x"], at["y"])
+        rails = trial_grid.bank_stripes(band)
+        restored = self.layout.dup()
+        for li in restored.layer_infos():
+            self.original.layer(li)
         for name, at in PLACED.items():
-            source = db.Region(self.original.cell(f"sw_bank_{name}__density_fill").shapes(self.original.layer(*dummy)))
-            fill = self.layout.cell(f"sw_bank_{name}__density_fill")
-            cut = db.Region([db.Box(w[0] - at["x"], w[1] - at["y"], w[2] - at["x"], w[3] - at["y"])
-                             for w in at["fill_windows_nm"]])
-            routed = db.Region(fill.shapes(self.layout.layer(*dummy))).merged()
-            self.assertTrue((routed ^ (source - cut).merged()).is_empty(), name)
-            other = {str(self.layout.get_info(li)) for li in self.layout.layer_indexes()}
-            self.assertLessEqual({str(self.original.get_info(li)) for li in self.original.layer_indexes()}, other)
-            self.assertIn("46/0", other)
+            master = f"sw_bank_{name}"
+            fill = restored.cell(f"{master}__density_fill")
+            original_fill = self.original.cell(fill.name)
+            signal_windows = db.Region([db.Box(*w) for w in at["fill_windows_nm"]])
+            for layer, number in trial_grid.LAYERS.items():
+                grid = rails[layer, "VDD"] + rails[layer, "VSS"]
+                cut = grid.sized(2000)
+                if layer == "Metal4":
+                    cut += signal_windows
+                source = original_fill.shapes(self.original.layer(number, 4))
+                expected = landing.sturdy(db.Region(source) - cut.moved(-at["x"], -at["y"]), restored.dbu)
+                shapes = fill.shapes(restored.layer(number, 4))
+                self.assertTrue((db.Region(shapes) ^ expected).is_empty(), (name, layer))
+                shapes.clear()
+                shapes.insert(source)
+            self.assertTrue(db.LayoutDiff().compare(restored.cell(master), self.original.cell(master), 0, 0), name)
 
     def test_every_riser_carries_its_bank_pin_to_its_trunk_track_through_the_stack(self):
         regs = route.regions(self.layout, self.top)
