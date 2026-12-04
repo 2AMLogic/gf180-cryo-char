@@ -52,6 +52,7 @@ NATIVE = banks_module.NATIVE
 BUSES = banks_module.GLOBAL_BUSES
 
 METAL2, VIA2, METAL3, VIA3, METAL4, VIA4, METAL5 = (36, 0), (38, 0), (42, 0), (40, 0), (46, 0), (41, 0), (81, 0)   # the deck's numbers: via3 is 40/0, via4 41/0
+LABEL = 10
 WIRE, TRUNK_W, VIA = 500, 1000, 260
 TRUNK_PITCH = 5000
 STACK = 500                                    # the Via2/Via3 stack of a riser, above the bank's top edge
