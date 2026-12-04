@@ -21,6 +21,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.drawing import Pen  # noqa: E402
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import check_pins, copy_shapes, instantiate, load_cells  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
@@ -439,21 +440,10 @@ def build_bank(layout, cells, specs, cut, size, exits):
 
 def socket(bounds, pins):
     """The placeable macro's contract for `klt socket-check` and `klt lef-abstract`."""
-    return {
-        "schema": "klt.socket/1",
-        "name": BANK,
-        "outline": dict(
-            zip(
-                ("x0", "y0", "x1", "y1"),
-                (v / 1000 for v in (0, 0, *bounds)),
-                strict=True,
-            )
-        ),
-        "pins": [
-            {"name": name, "layer": [METAL2[0], 10], "x": x / 1000, "y": y / 1000}
-            for name, (x, y) in pins.items()
-        ],
-    }
+    return socket_descriptor(
+        BANK, (0, 0, *bounds),
+        ({"name": name, "layer": [METAL2[0], 10], "x": x, "y": y} for name, (x, y) in pins.items()),
+    )
 
 
 def fill(stream, top, dest, report, script, scratch, pads, trim=True):
@@ -550,9 +540,7 @@ def generate(pdk, out, cut, fill_script, cells_too=True, trim=True):
         stream(scratch, out, BANK, layout, fill_script, bank_pads, trim)
         (out / f"{BANK}.spice").write_text("\n".join(bank_ref) + "\n")
         if not cut:
-            (out / f"{BANK}.socket.json").write_text(
-                json.dumps(socket(bounds, pins), indent=2) + "\n"
-            )
+            write_socket(out / f"{BANK}.socket.json", socket(bounds, pins))
     return summary
 
 
