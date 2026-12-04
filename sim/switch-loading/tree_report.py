@@ -68,6 +68,10 @@ def magnitude(ac):
     return math.hypot(ac["re"], ac["im"])
 
 
+def pad_ac(row, pad):
+    return math.hypot(row[f"re_{pad}"], row[f"im_{pad}"])
+
+
 def sign_of(dc):
     return "the rail's charge into the instrument" if dc > 0 else "the instrument's charge into the rail"
 
@@ -130,13 +134,16 @@ def summarize(rows, population):
             subset = [r for r in mc if r["instrument_v"] == inst]
             terms = [terminal(r, max(pins, key=lambda p: figure(terminal(r, p)))) for r in subset]
             dcs, acs = [abs(t["dc"]) for t in terms], [magnitude(t) for t in terms]
-            mean = sum(dcs) / len(dcs)
+            # Keep the recorded moments reproducible across Python's float sum implementations.
+            mean = math.fsum(dcs) / len(dcs)
             dc_bound, k, n = p95_bound(dcs)
             ac_bound, _, _ = p95_bound(acs)
             mc_pol[f"{inst:g}/{far:g}"] = {
-                "n": n, "rank": k, "dc_mean_pa": mean * 1e12, "dc_sigma_pa": (sum((d - mean) ** 2 for d in dcs) / (n - 1)) ** 0.5 * 1e12,
-                "dc_signed_mean_pa": sum(t["dc"] for t in terms) / n * 1e12, "dc_min_pa": min(dcs) * 1e12, "dc_max_pa": max(dcs) * 1e12,
-                "dc_p95_bound_pa": dc_bound * 1e12, "ac_mean_pa": sum(acs) / n * 1e12, "ac_p95_bound_pa": ac_bound * 1e12,
+                "n": n, "rank": k, "dc_mean_pa": mean * 1e12,
+                "dc_sigma_pa": (math.fsum((d - mean) ** 2 for d in dcs) / (n - 1)) ** 0.5 * 1e12,
+                "dc_signed_mean_pa": math.fsum(t["dc"] for t in terms) / n * 1e12,
+                "dc_min_pa": min(dcs) * 1e12, "dc_max_pa": max(dcs) * 1e12, "dc_p95_bound_pa": dc_bound * 1e12,
+                "ac_mean_pa": math.fsum(acs) / n * 1e12, "ac_p95_bound_pa": ac_bound * 1e12,
                 "seeds": [min(r["seed"] for r in subset), max(r["seed"] for r in subset)]}
         key = "dc_p95_bound_pa" if entry["kind"] == "dc" else "ac_p95_bound_pa"
         mc_worst = max(mc_pol.values(), key=lambda m: m[key])
@@ -155,18 +162,24 @@ def summarize(rows, population):
             "monte_carlo": {"condition": {"process": MC_CORNER[0], "temperature_c": MC_CORNER[1]}, "by_polarity": mc_pol},
             "loading_pa": round(loading, 4), "ratio": round(loading / allocation, 1), "verdict": "within" if loading <= allocation else "miss",
             "origin": "monte carlo p95 bound" if mc_worst[key] > overall["loading_pa"] else "deterministic worst",
-            "per_pad_pa": {p: {"dc": row[f"dc_{p}"] * 1e12, "ac": magnitude({q: row[f"{q}_{p}"] for q in ("re", "im")}) * 1e12} for p in PADS},
+            "per_pad_pa": {p: {"dc": row[f"dc_{p}"] * 1e12, "ac": pad_ac(row, p) * 1e12} for p in PADS},
         }
     others = {}
     for label, key in (("reset", (RESET, 0)), ("calibration:510", (510 >> BANK_SHIFT, 510 & 15)), ("calibration:511", (511 >> BANK_SHIFT, 511 & 15))):
         group = [r for r in groups[key] if not r["mismatch"]]
         if len(group) != grid:
             raise ValueError(f"{label}: {len(group)} units, expected {grid}")
-        worst = max(group, key=lambda r: max(abs(r[f"dc_{p}"]) for p in PADS))
-        others[label] = {"units": len(group), "corner_id": worst["corner_id"], **condition(worst),
-                         "pads_dc_pa": {p: worst[f"dc_{p}"] * 1e12 for p in PADS},
-                         "pads_ac_pa": {p: magnitude({q: worst[f"{q}_{p}"] for q in ("re", "im")}) * 1e12 for p in PADS}}
-    reset = {"dc": max(others["reset"]["pads_dc_pa"].values()), "ac": max(others["reset"]["pads_ac_pa"].values())}
+        dc = max(group, key=lambda r: max(abs(r[f"dc_{p}"]) for p in PADS))
+        ac = max(group, key=lambda r: max(pad_ac(r, p) for p in PADS))
+        others[label] = {
+            "units": len(group),
+            "dc_corner": {"corner_id": dc["corner_id"], **condition(dc)},
+            "pads_dc_pa": {p: dc[f"dc_{p}"] * 1e12 for p in PADS},
+            "ac_corner": {"corner_id": ac["corner_id"], **condition(ac)},
+            "pads_ac_pa": {p: pad_ac(ac, p) * 1e12 for p in PADS},
+        }
+    reset = {"dc": max(abs(v) for v in others["reset"]["pads_dc_pa"].values()),
+             "ac": max(others["reset"]["pads_ac_pa"].values())}
     for name, c in classes.items():
         # Every branch the reset leaves open is one a selected code also leaves open, so the
         # all-open state cannot load a pad more than the worst selected code does.

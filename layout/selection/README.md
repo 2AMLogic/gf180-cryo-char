@@ -456,10 +456,11 @@ cmp /tmp/trial-grid.gds layout/selection/trial-grid.gds
 
 ### Extraction and probe
 
-The transistor extraction of 29 filled banks does not finish on this host
-inside `klt extract` (`--abstract-cells` and `--hierarchical-cells` both stall
-in device extraction past nine minutes; [2AMLogic/klayout-tools#8419](https://github.com/2AMLogic/klayout-tools/issues/8419)),
-so the record is hierarchical. `klt extract` runs on a byte-reproducible pin-only sibling of
+The routing connectivity record uses hierarchical extraction. The original
+extractor stalled on the 29 filled banks. The whole-tree loading campaign
+uses the subsequent flat-extraction fix. [Extractor issue](https://github.com/2AMLogic/klayout-tools/issues/8419)
+
+For the connectivity record, `klt extract` runs on a byte-reproducible pin-only sibling of
 `selection_top`, each bank reduced to its recorded pin pads and labels, which
 extracts in two seconds; and every windowed bank of `routing.gds` is extracted
 in place as its own top. In the combined model a bank's global bus, `vdd` and
@@ -485,9 +486,10 @@ switches of its own bank, and the same on the sense bus for a shared-contact
 class. The record multiplies that population by the committed single-branch
 controls at their worst condition (the deck's off controls, FF/125 °C, far
 terminal at 3.3 V: 42.28 pA DC into the instrument; one branch, 12.00 pA AC)
-and sets the result against the class allocation. It is a bound from the
-extracted population and the recorded controls, not a whole-tree simulation;
-that simulation with mismatch Monte Carlo is the remaining step.
+and sets the result against the class allocation. The table below gives this
+population bound. In `routing.json`, `loading.simulation` gives the corresponding
+whole-tree result from the deterministic grid and mismatch Monte Carlo.
+[Whole-tree campaign and replay](../../sim/switch-loading/README.md#whole-tree-loading)
 
 | Measurement class | Worst code | Bank | Off branches | Loading | Allocation | | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -502,9 +504,8 @@ that simulation with mismatch Monte Carlo is the remaining step.
 | Via-chain R | 478 | 29 | 148 | 1.78 nA | 74 pA | ×24 | miss |
 | RO VRO current | 482 | 30 | 132 | 5.6 nA | 100 nA | ×0.06 | within |
 
-Every DC class misses by the ratio the single-switch controls already
-showed, carried to the whole tree; every C–V and resistance class misses by
-two orders of magnitude. Each miss is recorded by code, bank, condition and
+Only RO falls within its allocation under both the population bound and the
+whole-tree simulation. Each miss is recorded by code, bank, condition and
 sign in `routing.json` and is not waived: the per-branch current is the
 reference switch's at the reference geometry, which the issue forbids
 changing here, and the die's matched-blank calibration is what the spec
@@ -537,9 +538,8 @@ stream's input archive. The `--build-only` option verifies that the two builds p
 
 ## Not in this directory yet
 
-The whole-tree simulation of the routed path with mismatch Monte Carlo and
-the die fill that sets the eight whole-top densities; the structure families
-themselves (#83-#88), oscillator banks (#89), the decoder and supply routing,
-die-level DRC and LVS (#91).
+The die fill that sets the eight whole-top densities, the structure families
+themselves (#83–#88), oscillator banks (#89), decoder and supply routing,
+and die-level DRC and LVS (#91).
 
 The corrected package landing build and a full second extraction and DRC replay both completed in project runner job `cryo90-selection-package-replay-20261204a-s00`. The resulting selection GDS has SHA-256 `264e61b39e66361f98258e46529c4d110eafef627c284579b6299de8753f2d01`.

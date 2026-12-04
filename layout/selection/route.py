@@ -839,7 +839,7 @@ def simulation():
     return {"record": "sim/switch-loading/tree-loading.json", "record_sha256": sha(TREE_LOADING), "units": record["units"],
             "engine_version": environment.get("engine_version"), "backend": (environment.get("backend") or {}).get("resolved"),
             "monte_carlo": {k: (environment.get("monte_carlo") or {}).get(k) for k in ("n", "seed", "vary", "mismatch_scale", "seed_scope")},
-            "classes": classes, "others": {label: {k: e[k] for k in ("pads_dc_pa", "pads_ac_pa")} for label, e in record["others"].items()},
+            "classes": classes, "others": record["others"],
             "reset_below_every_class_pa": record["reset_below_every_class_pa"]}
 
 
