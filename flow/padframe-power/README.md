@@ -41,7 +41,8 @@ V2.3b 216 -> 0, M2.3 94 -> 0, M3.3 94 -> 0, M4.2a 2 -> 0, V4.2b 8 -> 0, V2.2b an
 every other rule 0 -> 0. These counts compare the pre-fix and repaired DEF files. The historical
 filled-GDS precheck also recorded 8 V4.2b findings. For M4.2a, the DEF replay reproduces one of
 the three edge pairs at each of the two historical sites. The source of the other four edge pairs
-remains undetermined. The fleet precheck of the rebuilt, refilled GDS (`layout/precheck/run.sh`,
-`--wait-for-capacity 600`) is pending under #240 as part of #93.
+remains undetermined. The December 3 fleet precheck passed on GDS `aed69119…`. Issue #240
+tracks matching a rebuilt, refilled GDS from the repaired geometry to its precheck by SHA-256
+and byte count. [December 3 precheck record](../../layout/precheck/records/20261204-054224-9da807a-five-macro-integration/record.md)
 `verification/test_padframe_power.py` (`DeckRulePortTests`) pins the port on small violating and
 repaired shapes.

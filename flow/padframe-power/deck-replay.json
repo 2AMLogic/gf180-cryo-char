@@ -69,7 +69,7 @@
    "V4.4a": 0
   }
  },
- "v4_2b_baseline": "The pre-fix and repaired trial.def files yield 8 and 0 V4.2b findings, respectively. V2.2b and V3.2b count 0 on both DEF files. The historical filled-GDS precheck also recorded 8 V4.2b findings. The fleet precheck of the rebuilt, refilled GDS is pending under #240.",
+ "v4_2b_baseline": "The pre-fix and repaired trial.def files yield 8 and 0 V4.2b findings, respectively. V2.2b and V3.2b count 0 on both DEF files. The historical filled-GDS precheck also recorded 8 V4.2b findings. Issue #240 tracks verification of the rebuilt, refilled GDS against a precheck record with matching SHA-256 and byte count.",
  "m4_2a_reconciliation": {
   "replay_count": 2,
   "record_count": 6,
