@@ -138,14 +138,15 @@ starts the reviews over.
 ## Repo layout
 
 ```
-design/        schematics (xschem)
+design/        per-structure generators, GDS, SPICE + DRC/LVS reports
 flow/          synthesis + place-and-route (Yosys, OpenROAD)
 layout/        GDS + DRC/LVS reports (klayout-tools driven)
 measurements/  silicon characterization (empty until tape-out)
 rtl/           Verilog sources
-sim/           analog testbenches + PVT corner results
+signoff/       tool pins, block manifests + attestations
+sim/           ngspice harness + measurement campaigns
 spec/          ratified spec + decision records
-verification/  cocotb testbenches
+verification/  unittest regression suite + cocotb testbench
 ```
 
 ## License
