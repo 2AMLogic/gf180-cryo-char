@@ -28,7 +28,7 @@ from generate import (
 )  # noqa: E402
 
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.klt import KLT, extract, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 # KLT resolves the pinned PDK from this environment, so every report it
@@ -182,28 +182,6 @@ def lvs(gds, top, reference, pins, classes, codes=(0,)):
     return report, anchored, request
 
 
-def extract(gds, top, netlist):
-    """Extract one stream; the report names the netlist path as given."""
-    return run(
-        [
-            "extract",
-            gds,
-            "--deck",
-            "gf180mcu",
-            "--top",
-            top,
-            "--pdk",
-            "gf180mcuD",
-            "--deck-option",
-            "metal_top=11K",
-            "-o",
-            netlist,
-        ],
-        cwd=HERE,
-        env=PDK_ENV
-    )
-
-
 def both_decks(gds, top, pdk, categories_file, declared):
     curated = run(["drc", gds, "--deck", "gf180mcu", "--top", top], codes=(0, 3), cwd=HERE, env=PDK_ENV)
     native = run(
@@ -304,7 +282,7 @@ def check_cell(code, summary, pdk, categories_file, declared, scratch):
     counts = matched(report, anchored, len(pins), 5, pins)
     if anchored != {(pin, (pin,)) for pin in pins}:
         raise ValueError(f"{name}: pin correspondence differs {anchored}")
-    drawn = extract(gds, name, scratch / f"{name}.spice")
+    drawn = extract(gds, name, scratch / f"{name}.spice", cwd=HERE, env=PDK_ENV)
     if (
         junctions(drawn, classes) != {c: 5 for c in classes}
         or drawn["merged_net_labels"]
@@ -353,7 +331,7 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
     buses = sorted(set(bank["pins"]) - set(ports))
     report, anchored, request = lvs(gds, BANK, HERE / f"{BANK}.spice", ports, CLASSES)
     counts = matched(report, anchored, 7, 20, ports)
-    drawn = extract(gds, BANK, f"{BANK}.extracted.spice")
+    drawn = extract(gds, BANK, f"{BANK}.extracted.spice", cwd=HERE, env=PDK_ENV)
     if (
         junctions(drawn, CLASSES) != {name: 10 for name in CLASSES}
         or drawn["net_count"] != 7
