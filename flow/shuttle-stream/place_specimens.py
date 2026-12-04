@@ -93,12 +93,9 @@ def pins_to_route(masters, targets):
                 found.add(pin)
     fixed = {f"F{pair}_{code}" for code in range(452, 456) for pair in (1, 2)}
     missing = expected - found - fixed
-    unbuilt = {
-        f"{s}{i}_{code}" for code in (468, 474, 481) for i in (1, 2) for s in "FS"
-    }
-    if missing - unbuilt or not (found | fixed) <= expected or found - set(targets):
+    if missing or not (found | fixed) <= expected or found - set(targets):
         raise ValueError(
-            f"Unexpected differences between placed specimens and selector: {sorted(missing - unbuilt)}"
+            f"Unexpected differences between placed specimens and selector: {sorted(missing)}"
         )
     return out, sorted(missing)
 

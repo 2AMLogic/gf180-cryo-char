@@ -34,13 +34,20 @@ if {$nets != 90 || $sinks != 822 || $fixed != 17 || $fixed_terms != 217} {
 }
 puts "CONTROL_ENDPOINTS $nets nets $sinks sinks"
 puts "FIXED_ANALOG $fixed nets $fixed_terms terminals"
+set receiver [expr {[$block findInst ro_mode_inv] ne "NULL"}]
+if {$receiver} {
+    foreach name {ro_read ro_read_b static_pad802_A static_pad802_CS static_pad802_IE static_pad802_OE static_pad802_PD static_pad802_PU static_pad802_SL} {
+        set net [$block findNet $name]
+        if {$net eq "NULL" || [$net getWire] eq "NULL"} {error "Missing receiver wiring on $name"}
+    }
+}
 set devices 0
 foreach inst [$block getInsts] {
     if {![string match "dut_*" [$inst getName]]} {continue}
     incr devices
     foreach term [$inst getITerms] {
         set pin [[$term getMTerm] getName]
-        if {[$term getNet] == "NULL" && !([$inst getName] == "dut_ro_bank" && $pin in {read read_b})} {
+        if {[$term getNet] == "NULL" && !(!$receiver && [$inst getName] == "dut_ro_bank" && $pin in {read read_b})} {
             error "No declared connection for [$inst getName].$pin"
         }
     }

@@ -19,9 +19,44 @@ from assemble import stream
 from place_specimens import pins_to_route
 from specimen_banks import write_views
 from specimen_supply import grid_stripes
+from receiver_mode import fix_receiver_routes
+from prepare_carrier import section
 
 
 class SpecimenCarrier(unittest.TestCase):
+    def test_receiver_routes_and_measured_revision(self):
+        carrier = FLOW / "device-carrier"
+        routes = carrier / "receiver-routes.def"
+        fixture = section(routes.read_text(), "NETS")
+        nets = {
+            name: route.split(" + USE SIGNAL")[0] + " + USE SIGNAL"
+            for name, route in fixture.items()
+        }
+        self.assertEqual(fix_receiver_routes(nets, routes), 9)
+        self.assertTrue(all(" + FIXED " in net for net in nets.values()))
+        self.assertIn(
+            "( pad802 Y ) ( ro_mode_inv I ) ( dut_ro_bank read )", nets["ro_read"]
+        )
+        self.assertIn("( ro_mode_inv ZN ) ( dut_ro_bank read_b )", nets["ro_read_b"])
+        for pin in ["IE", "PD", "OE", "PU", "A", "CS", "SL"]:
+            output = "Z" if pin in {"IE", "PD"} else "ZN"
+            self.assertIn(
+                f"( tie_pad802_{pin} {output} ) ( pad802 {pin} )",
+                nets[f"static_pad802_{pin}"],
+            )
+        evidence = json.loads((carrier / "receiver-routing.json").read_text())
+        self.assertEqual(
+            evidence["routes_sha256"], hashlib.sha256(routes.read_bytes()).hexdigest()
+        )
+        physical = json.loads((carrier / "receiver-interfaces.json").read_text())
+        self.assertEqual(physical["gds_sha256"], evidence["gds_sha256"])
+        self.assertEqual(
+            physical["receiver_mode"]["isolated_routed_nets"], sorted(nets)
+        )
+        self.assertEqual(physical["signal_nets_physically_connected"], 9)
+        with self.assertRaisesRegex(ValueError, "Router terminals differ"):
+            fix_receiver_routes(dict.fromkeys(nets, ""), routes)
+
     def test_bias_routes_select_only_segments_connected_to_their_own_ring(self):
         layout = db.Layout()
         top = layout.create_cell("grid")
@@ -57,7 +92,7 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertTrue(report["placement_preview"])
         self.assertEqual(report["placed_instances"], 1489)
         self.assertEqual(report["specimen_banks"], 11)
-        self.assertEqual(report["specimen_contacts"], 1274)
+        self.assertEqual(report["specimen_contacts"], 1286)
         self.assertEqual(report["specimen_bias_contacts"], 11)
         self.assertEqual(report["grounded_diode_selection_contacts"], 2)
         self.assertEqual(report["signal_nets"], record["signal_nets"])
@@ -81,7 +116,7 @@ class SpecimenCarrier(unittest.TestCase):
                 self.assertIn(
                     f"PIN {pin}\n    DIRECTION INOUT ;\n    USE SIGNAL", ro_lef
                 )
-            self.assertEqual(sum(len(m["pins"]) for m in views.values()), 1274)
+            self.assertEqual(sum(len(m["pins"]) for m in views.values()), 1286)
             self.assertEqual(len(stream(gds).top_cells()), 11)
             self.assertEqual(
                 views["dut_isofet_bank"]["pins"]["F4_401"]["source_label"], "c401_b"
@@ -119,10 +154,17 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertEqual(len(design["nets"]["ring_vro"]), 9)
         self.assertIn(("dut_ro_bank", "en_999"), design["nets"]["ring_enable[7]"])
         self.assertIn(("dut_area_diode_bank", "F1_445"), design["nets"]["VSS"])
-        self.assertEqual(len(record["unpopulated_selector_contacts"]), 12)
-        self.assertFalse(
-            set(record["unpopulated_selector_contacts"]) & set(design["nets"])
-        )
+        self.assertEqual(record["unpopulated_selector_contacts"], [])
+        for code in (468, 474, 481):
+            for bus in ("F1", "S1", "F2", "S2"):
+                name = f"{bus}_{code}"
+                self.assertCountEqual(
+                    design["nets"][name],
+                    [
+                        (f"sw_bank_{code // 16:02d}", name),
+                        ("dut_meander_via_bank", name),
+                    ],
+                )
         self.assertEqual(record["unassigned_ring_mode_pins"], ["read", "read_b"])
         with self.assertRaisesRegex(ValueError, "Unexpected differences"):
             pins_to_route({}, {})

@@ -1,5 +1,5 @@
 {
-  "added_signal_nets": 1261,
+  "added_signal_nets": 1273,
   "bias_routes": [
     {
       "bend_nm": [
@@ -224,11 +224,11 @@
   ],
   "core_macros": 45,
   "cut_mesh_wires_and_vias": {
-    "VDD": 442,
-    "VSS": 455
+    "VDD": 447,
+    "VSS": 460
   },
-  "def_sha256": "07af37ed5c7ff955d829ddb65130d4dd7fc703cbb3d016ae339d678d9b6d464d",
-  "gds_sha256": "db449a6fab588bd153a6c7ac019b9e89ed1c7f2c6176db18e8d0fbcd566ffed1",
+  "def_sha256": "c8902695bbfa8179dfddc8436ef3a04f2251e9ec13ee778c8435d7c3c7a6a19d",
+  "gds_sha256": "f1663aaa3930cf13f2979371191b9643a1d6d03bccf4ea3bd8792e2151b9ea63",
   "parent_def_sha256": "5a75af57838de55b63e26395f58f1ed5cae5a05859326dd0637482f9d05f76b4",
   "parent_gds_sha256": "1ee3b313c4276ebc1610f2857d8d27681649a2de75d02386d09b4b1f446d9e16",
   "placements_nm": {
@@ -277,7 +277,7 @@
     "dut_meander_via_bank": [
       490000,
       3230000,
-      1106000,
+      1162000,
       3278600
     ],
     "dut_moscap_bank": [
@@ -299,24 +299,11 @@
       2303860
     ]
   },
-  "signal_nets": 1624,
-  "specimen_views_sha256": "de9c4c4b5e6219a3e04233713ca56301f540baa6af96fdf4669e926476c07129",
+  "signal_nets": 1636,
+  "specimen_views_sha256": "c3a6feca3f6dd6c5669a961a117a572548595944c9aff4ed55eb61e97751ed36",
   "unassigned_ring_mode_pins": [
     "read",
     "read_b"
   ],
-  "unpopulated_selector_contacts": [
-    "F1_468",
-    "F1_474",
-    "F1_481",
-    "F2_468",
-    "F2_474",
-    "F2_481",
-    "S1_468",
-    "S1_474",
-    "S1_481",
-    "S2_468",
-    "S2_474",
-    "S2_481"
-  ]
+  "unpopulated_selector_contacts": []
 }

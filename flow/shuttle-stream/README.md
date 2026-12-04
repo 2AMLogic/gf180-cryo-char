@@ -119,11 +119,11 @@ The full detailed router runs on the Spot pool. Set `CARRIER_INPUT`, `CARRIER_LE
 
 ## Carrier with the eleven specimen banks
 
-The next placement contains 45 core macros. It brings the five transistor-array banks, isolated transistors, MOS capacitors, area diodes, precision resistors, metal and via chains, and ring oscillators into the same die as the controller, selection banks and MIM capacitors. The 11 added bank footprints total 0.479122 mm². All 45 macros occupy 3.948172 mm² in the same 2,886.8 × 2,760.0 µm bounding rectangle. Its open fraction is 50.45%. [Annotated placement](figures/specimen-carrier-placement.png) · [Full-die KLayout rendering](figures/specimen-carrier-masks.png) · [Placement manifest](device-carrier/placement.json) · [Input DEF](device-carrier/input.def.gz)
+The next placement contains 45 core macros. It brings the five transistor-array banks, isolated transistors, MOS capacitors, area diodes, precision resistors, metal and via chains, and ring oscillators into the same die as the controller, selection banks and MIM capacitors. The 11 added bank footprints total 0.481844 mm². All 45 macros occupy 3.950894 mm² in the same 2,886.8 × 2,760.0 µm bounding rectangle. Its open fraction is 50.41%. [Annotated placement](figures/specimen-carrier-placement.png) · [Full-die KLayout rendering](figures/specimen-carrier-masks.png) · [Placement manifest](device-carrier/placement.json) · [Input DEF](device-carrier/input.def.gz)
 
 Each added master retains the source GDS as a child. Its routing view brings the published contact names to the top of the macro and checks each pin window against actual metal. This includes the 64 Metal3 labels inside the isolated-FET bank's sixteen children. Reading back the saved GDS checks each new hierarchy and every earlier pad, bank, controller, tie and marker against its source. The placement search uses specimen-to-selector pin distance, keeps the fixed analog wiring clear and interrupts the upper metal supply grid around each new block. Eleven fixed routes attach nine specimen bias terminals and two substrate-connected diode selector terminals to stripes with a continuous Metal4–Via4–Metal5 path to the corresponding outer ring. Their metal and via geometries match an independent DEF readback on each routing layer.
 
-The input describes 1,624 signal nets, including 1,261 for this integration. It includes independent force and sense paths for both placements of every precision resistor and connects the eight oscillator enable/clock pairs in controller port order. The diode bank joins the anodes of 445 and 450 to its substrate rail. The ring bank exposes a shared metered supply and local return. Its receiver controls `read` and `read_b` still need a pad assignment ([issue #257](https://github.com/2AMLogic/gf180-cryo-char/issues/257)). The contract also names twelve terminals for three unpopulated MetalTop devices at addresses 468, 474 and 481. Issue #127 tracks that discrepancy. The saved placement passed a conductor-level check against the package rails and analog buses. All eleven intended device-bias terminals, 87 selector supply contacts, 184 bank-to-bus contacts, eight isolated MIM plates and 1,274 device terminals were checked. Its 1,624 declared signal nets still require routing. Full-chip fill, DRC, LVS and the wafer.space precheck also remain open. [Physical interface report](device-carrier/physical-interfaces.json)
+The input describes 1,636 signal nets, including 1,273 for the eleven added banks. Each precision resistor has independent force and sense paths. The eight oscillator enable/clock pairs follow the controller port order. The diode bank joins the anodes of 445 and 450 to its substrate rail. The ring bank exposes a shared metered supply and local return. Addresses 468, 474 and 481 each expose four Kelvin pins in the restored 48-pin meander bank. The saved placement passed a conductor check on 11 specimen bias contacts, 87 selector supply contacts, 184 bank-to-bus contacts, eight isolated MIM plates and 1,286 specimen contacts. At this stage the 1,636 regular signal nets are open. [Physical interface report](device-carrier/physical-interfaces.json)
 
 To reproduce, start with the 34-macro placement GDS, its input DEF and technology/LEF directory from the preceding section. Run from the repository root with KLayout Python 0.30.14.
 
@@ -135,4 +135,28 @@ python flow/shuttle-stream/place_specimens.py /tmp/carrier-input.def /tmp/carrie
     "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt" \
     /tmp/device-carrier.def /tmp/device-carrier.gds /tmp/device-placement.json
 cmp /tmp/device-placement.json flow/shuttle-stream/device-carrier/placement.json
+```
+
+### Oscillator measurement mode
+
+The south `bidir_PAD[2]` bond drives RO_READ. The GF180 input pad enables its receiver and weak pull-down. A floating or low fixture input selects supply-current measurement. A high input selects frequency readout. Keep RO_EN low during mode changes. Both controls retain independent nets. [Interface decision](https://github.com/2AMLogic/gf180-cryo-char/pull/259)
+
+The next stage reuses the powered tap row beside pad802 for one 7-track inverter. It fixes the two receiver paths and all seven pad-control ties in the full DEF. OpenROAD detailed routing reported zero violations for those nine nets, using Metal1, Via1 and Metal2. The manufacturer cell models, wired from the emitted full-die SPICE reference, pass an initially released input, drive high, release from high and drive low. The saved-mask probe reaches the bond and pad, both bank gates, all seven tie outputs and both supply rails at each of the eight standard cells. A 0.8 µm break in the complement's Metal2 trunk at (1,809.92 µm, 1,350.4 µm) makes the probe report an open on `ro_read_b`. [Route geometry and hashes](device-carrier/receiver-routing.json) · [Saved-mask connectivity](device-carrier/receiver-interfaces.json)
+
+The candidate has 1,490 placed instances, of which 45 are core macros. Nine of its 1,638 regular nets pass the conductor check at this stage. The other 1,629 require full-carrier routing. Full-die fill, DRC, LVS and wafer.space precheck remain open. The extracted oscillator measurements cover the oscillator and receiver circuitry, with a separate source driving the mode control. [Oscillator measurement conditions](../../design/ro-isolation/README.md)
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+pdk="$PDK_ROOT/gf180mcuD"
+python "$d/receiver_mode.py" /tmp/device-carrier.gds /tmp/device-carrier.def /tmp/carrier-lefs \
+    /tmp/receiver.gds /tmp/receiver.def /tmp/receiver-routing.json \
+    --tech "$pdk/libs.tech/klayout/tech/gf180mcu.lyt"
+cmp /tmp/receiver-routing.json "$d/device-carrier/receiver-routing.json"
+python "$d/probe_carrier.py" /tmp/receiver.gds /tmp/receiver.def /tmp/carrier-lefs \
+    /tmp/receiver-interfaces.json --placement-preview
+cmp /tmp/receiver-interfaces.json "$d/device-carrier/receiver-interfaces.json"
+python -m layout.netlist pins /tmp/receiver.gds --out /tmp/receiver-pins.json
+python -m layout.netlist emit /tmp/receiver.def --pins /tmp/receiver-pins.json --out /tmp/receiver.spice
+python "$d/check_receiver_mode.py" /tmp/receiver.spice --pdk "$pdk"
 ```

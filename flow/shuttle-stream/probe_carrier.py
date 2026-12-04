@@ -177,14 +177,35 @@ def probe(path, routed, lef_dir, preview=False):
                     f"Specimen contact {name}.{pin} reaches a package rail, analog bus or MIM plate"
                 )
             terminals_checked += 1
-    if devices and (len(devices), terminals_checked, bias_contacts) != (11, 1274, 11):
-        raise ValueError(
-            f"Unexpected specimen interfaces: {len(devices)} banks, {terminals_checked} contacts, {bias_contacts} bias contacts"
-        )
+    signals = section(routed.read_text(), "NETS")
+    if devices:
+        # The earlier placement used the 36-pin meander bank. Cross-check the
+        # mask revision against the declared routes before accepting either view.
+        restored = {
+            f"{bus}_{code}"
+            for code in (468, 474, 481)
+            for bus in ("F1", "F2", "S1", "S2")
+        }
+        populated = restored.intersection(labels["dut_meander_via_bank"])
+        if populated != restored.intersection(signals) or (
+            populated and populated != restored
+        ):
+            raise ValueError(
+                "MetalTop specimen contacts differ between the full bank and router input"
+            )
+        if (len(devices), terminals_checked, bias_contacts) != (
+            11,
+            1274 + len(populated),
+            11,
+        ):
+            raise ValueError(
+                f"Unexpected specimen interfaces: {len(devices)} banks, {terminals_checked} contacts, {bias_contacts} bias contacts"
+            )
     connected = 0
     digital = set()
     incomplete = []
-    signals = section(routed.read_text(), "NETS")
+    receiver = "ro_mode_inv" in placed
+    signal_groups = {}
     for name, entry in signals.items():
         pins = re.findall(r"\( (\S+) (\S+) \)", entry.split(" + USE ")[0])
         if len(pins) < 2:
@@ -196,6 +217,8 @@ def probe(path, routed, lef_dir, preview=False):
             if not points:
                 raise ValueError(f"Missing physical pin {cell}.{pin}")
             groups.update(component(layer, inst.trans * pt) for layer, pt in points)
+        if receiver:
+            signal_groups[name] = groups.copy()
         if groups & (set(plates) | set(ids.values())):
             raise ValueError(
                 f"Signal {name} reaches a package analog bus, capacitor or supply"
@@ -208,6 +231,49 @@ def probe(path, routed, lef_dir, preview=False):
             connected += 1
         else:
             incomplete.append(name)
+    if receiver:
+
+        def clusters(cell, pin):
+            inst = placed[cell]
+            return {
+                component(n, inst.trans * pt) for n, pt in labels[inst.cell.name][pin]
+            }
+
+        checked = {
+            "ro_read": [("pad802", "Y"), ("ro_mode_inv", "I"), ("dut_ro_bank", "read")],
+            "ro_read_b": [("ro_mode_inv", "ZN"), ("dut_ro_bank", "read_b")],
+        }
+        static = {"IE": 1, "PD": 1, "OE": 0, "PU": 0, "A": 0, "CS": 0, "SL": 0}
+        for pin, value in static.items():
+            tie = f"tie_pad802_{pin}"
+            master, output = ("tieh", "Z") if value else ("tiel", "ZN")
+            if placed[tie].cell.name != "gf180mcu_fd_sc_mcu7t5v0__" + master:
+                raise ValueError(f"Wrong physical tie for pad802.{pin}")
+            checked[f"static_pad802_{pin}"] = [(tie, output), ("pad802", pin)]
+        for cell in ["ro_mode_inv", *(f"tie_pad802_{p}" for p in static)]:
+            for rail in RAILS:
+                if clusters(cell, rail) != {ids[rail]}:
+                    raise ValueError(f"Receiver standard cell {cell} misses {rail}")
+        bond = [
+            component(81, db.Point(s.text.x, s.text.y))
+            for s in top.shapes(layout.layer(81, 10)).each()
+            if s.is_text() and s.text.string == "bidir_PAD[2]"
+        ]
+        if len(bond) != 1 or clusters("pad802", "PAD") != set(bond):
+            raise ValueError("The RO_READ package bond misses pad802.PAD")
+        private = set()
+        for name, terms in checked.items():
+            nets = set().union(*(clusters(cell, pin) for cell, pin in terms))
+            if len(nets) != 1 or nets != signal_groups.get(name):
+                raise ValueError(f"Open or misconnected receiver signal {name}")
+            if nets & (set(bond) | private):
+                raise ValueError(
+                    f"Receiver signal {name} touches another receiver net or PAD"
+                )
+            private.update(nets)
+        for name, groups in signal_groups.items():
+            if name not in checked and groups & (set(bond) | private):
+                raise ValueError(f"Receiver conductors unexpectedly reach {name}")
     if incomplete and not preview:
         raise ValueError(
             f"{len(incomplete)} digital nets open in carrier, starting with {incomplete[:5]}"
@@ -225,6 +291,14 @@ def probe(path, routed, lef_dir, preview=False):
         "digital_nets_physically_connected": connected,
         "placement_preview": preview,
     }
+    if receiver:
+        report["receiver_mode"] = {
+            "package_input": "bidir_PAD[2]",
+            "pad": "pad802",
+            "static_controls": static,
+            "isolated_routed_nets": sorted(checked),
+            "powered_standard_cells": 1 + len(static),
+        }
     if devices:
         report["signal_nets"] = report.pop("digital_nets")
         report["signal_nets_physically_connected"] = report.pop(
