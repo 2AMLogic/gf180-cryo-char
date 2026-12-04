@@ -1,118 +1,151 @@
 {
   "bank": {
-    "area_mm2": 0.0299376,
+    "area_mm2": 0.0326592,
     "curated": {
       "rules": {},
       "status": "clean"
     },
     "curated_lvs": {
-      "message": "could not parse reference netlist '<path> Can't find a value for a R, C or L device in <path> line 18 in Netlist.read (hint: a foundry-style resistor card with a model name and W<path> but no value token needs `reference.form: \"subckt-call\"` together with `reference.deck`, which rewrites it for the deck's resistor classes)",
-      "status": "error"
+      "counts": {
+        "devices": {
+          "layout": 369,
+          "matched": 369,
+          "reference": 369
+        },
+        "nets": {
+          "layout": 381,
+          "matched": 381,
+          "reference": 381
+        },
+        "pins": {
+          "layout": 48,
+          "matched": 48,
+          "reference": 48
+        }
+      },
+      "mismatches": {
+        "device.geometry_not_compared": 5,
+        "device.parameter_excluded": 5,
+        "device.placeholder_value": 5,
+        "topology": 21,
+        "topology.flattened": 1
+      },
+      "status": "match"
     },
     "faults": {
       "meander_open": {
-        "checked_classes": [
-          "RM1",
-          "RM2",
-          "RM3",
-          "RM4",
-          "rm1",
-          "rm2",
-          "rm3",
-          "rm4"
-        ],
         "counts": {
           "devices": {
-            "layout": 296,
-            "matched": 294,
-            "reference": 297
+            "layout": 368,
+            "matched": 366,
+            "reference": 369
           },
           "nets": {
-            "layout": 306,
-            "matched": 302,
-            "reference": 306
+            "layout": 381,
+            "matched": 377,
+            "reference": 381
           },
           "pins": {
-            "layout": 36,
-            "matched": 32,
-            "reference": 36
+            "layout": 48,
+            "matched": 52,
+            "reference": 48
           }
         },
         "mismatches": {
-          "device.property": 2,
-          "device.unmatched": 1,
+          "device.geometry_not_compared": 5,
+          "device.parameter_excluded": 5,
+          "device.placeholder_value": 5,
+          "device.unmatched": 3,
           "net.unmatched": 8,
-          "pin.unmatched": 8
+          "topology": 19,
+          "topology.flattened": 1
         },
         "status": "mismatch"
       },
       "terminal_short": {
-        "checked_classes": [
-          "RM1",
-          "RM2",
-          "RM3",
-          "RM4",
-          "rm1",
-          "rm2",
-          "rm3",
-          "rm4"
-        ],
         "counts": {
           "devices": {
-            "layout": 297,
-            "matched": 294,
-            "reference": 297
+            "layout": 369,
+            "matched": 366,
+            "reference": 369
           },
           "nets": {
-            "layout": 305,
-            "matched": 302,
-            "reference": 306
+            "layout": 380,
+            "matched": 377,
+            "reference": 381
           },
           "pins": {
-            "layout": 35,
-            "matched": 32,
-            "reference": 36
+            "layout": 47,
+            "matched": 51,
+            "reference": 48
           }
         },
         "mismatches": {
-          "device.property": 3,
+          "device.geometry_not_compared": 5,
+          "device.parameter_excluded": 5,
+          "device.placeholder_value": 5,
+          "device.unmatched": 3,
           "net.unmatched": 7,
-          "pin.unmatched": 7
+          "topology": 19,
+          "topology.flattened": 1
+        },
+        "status": "mismatch"
+      },
+      "via4_open": {
+        "counts": {
+          "devices": {
+            "layout": 369,
+            "matched": 368,
+            "reference": 369
+          },
+          "nets": {
+            "layout": 382,
+            "matched": 380,
+            "reference": 381
+          },
+          "pins": {
+            "layout": 48,
+            "matched": 48,
+            "reference": 48
+          }
+        },
+        "mismatches": {
+          "device.geometry_not_compared": 5,
+          "device.parameter_excluded": 5,
+          "device.placeholder_value": 5,
+          "device.unmatched": 1,
+          "net.split": 1,
+          "topology": 21,
+          "topology.flattened": 1
         },
         "status": "mismatch"
       },
       "via_open": {
-        "checked_classes": [
-          "RM1",
-          "RM2",
-          "RM3",
-          "RM4",
-          "rm1",
-          "rm2",
-          "rm3",
-          "rm4"
-        ],
         "counts": {
           "devices": {
-            "layout": 297,
-            "matched": 204,
-            "reference": 297
+            "layout": 369,
+            "matched": 276,
+            "reference": 369
           },
           "nets": {
-            "layout": 307,
-            "matched": 212,
-            "reference": 306
+            "layout": 382,
+            "matched": 287,
+            "reference": 381
           },
           "pins": {
-            "layout": 36,
-            "matched": 32,
-            "reference": 36
+            "layout": 48,
+            "matched": 52,
+            "reference": 48
           }
         },
         "mismatches": {
-          "device.property": 93,
+          "device.geometry_not_compared": 5,
+          "device.parameter_excluded": 5,
+          "device.placeholder_value": 5,
+          "device.unmatched": 93,
           "net.unmatched": 189,
-          "pin.unmatched": 8
+          "topology": 19,
+          "topology.flattened": 1
         },
         "status": "mismatch"
       }
@@ -137,26 +170,26 @@
           4
         ]
       ],
-      "pins": 36,
+      "pins": 48,
       "removed_um2": {
-        "34/4": 455.99,
-        "42/4": 360.98,
-        "46/4": 414.42,
-        "81/4": 521.8
+        "34/4": 597.14,
+        "42/4": 465.61,
+        "46/4": 519.05,
+        "81/4": 563.6
       },
       "trimmed": {
         "density_percent": {
-          "Metal1": 68.71,
-          "Metal2": 56.4,
+          "Metal1": 68.58,
+          "Metal2": 56.22,
           "Metal3": 58.51,
-          "Metal4": 63.16,
-          "Metal5": 73.35
+          "Metal4": 60.16,
+          "Metal5": 63.7
         },
         "dummy_um2": {
-          "34/4": 20031.01,
-          "42/4": 14848.02,
-          "46/4": 16778.58,
-          "81/4": 21958.2
+          "34/4": 21860.86,
+          "42/4": 16440.39,
+          "46/4": 16931.95,
+          "81/4": 18650.4
         },
         "pin_coverage_pct": {
           "34/4": [
@@ -186,17 +219,17 @@
       },
       "untrimmed": {
         "density_percent": {
-          "Metal1": 70.23,
-          "Metal2": 56.4,
-          "Metal3": 59.72,
-          "Metal4": 64.54,
-          "Metal5": 75.09
+          "Metal1": 70.41,
+          "Metal2": 56.22,
+          "Metal3": 59.94,
+          "Metal4": 61.75,
+          "Metal5": 65.42
         },
         "dummy_um2": {
-          "34/4": 20487.0,
-          "42/4": 15209.0,
-          "46/4": 17193.0,
-          "81/4": 22480.0
+          "34/4": 22458.0,
+          "42/4": 16906.0,
+          "46/4": 17451.0,
+          "81/4": 19214.0
         },
         "pin_coverage_pct": {
           "34/4": [
@@ -216,15 +249,15 @@
             100.0
           ]
         },
-        "pins_with_dummy": 27,
+        "pins_with_dummy": 24,
         "window_under_dummy_um2": {
-          "34/4": 422.68,
-          "42/4": 328.67,
-          "46/4": 380.11,
-          "81/4": 484.99
+          "34/4": 564.29,
+          "42/4": 434.3,
+          "46/4": 485.74,
+          "81/4": 531.29
         }
       },
-      "window_um2": 843.32
+      "window_um2": 1094.856
     },
     "lvs": {
       "checked_classes": [
@@ -232,30 +265,36 @@
         "RM2",
         "RM3",
         "RM4",
+        "TM11K",
         "rm1",
         "rm2",
         "rm3",
-        "rm4"
+        "rm4",
+        "tm11k"
       ],
       "counts": {
         "devices": {
-          "layout": 297,
-          "matched": 297,
-          "reference": 297
+          "layout": 369,
+          "matched": 299,
+          "reference": 369
         },
         "nets": {
-          "layout": 306,
-          "matched": 306,
-          "reference": 306
+          "layout": 449,
+          "matched": 308,
+          "reference": 381
         },
         "pins": {
-          "layout": 36,
-          "matched": 36,
-          "reference": 36
+          "layout": 48,
+          "matched": 38,
+          "reference": 48
         }
       },
-      "mismatches": {},
-      "status": "match"
+      "mismatches": {
+        "device.property": 70,
+        "net.unmatched": 213,
+        "pin.unmatched": 20
+      },
+      "status": "mismatch"
     },
     "native": {
       "checked_categories": 763,
@@ -280,7 +319,7 @@
     "outline_nm": [
       0,
       0,
-      616000,
+      672000,
       48600
     ]
   },
@@ -972,8 +1011,31 @@
         "status": "clean"
       },
       "curated_lvs": {
-        "message": "could not parse reference netlist '<path> Can't find a value for a R, C or L device in <path> line 4 in Netlist.read (hint: a foundry-style resistor card with a model name and W<path> but no value token needs `reference.form: \"subckt-call\"` together with `reference.deck`, which rewrites it for the deck's resistor classes)",
-        "status": "error"
+        "counts": {
+          "devices": {
+            "layout": 66,
+            "matched": 66,
+            "reference": 66
+          },
+          "nets": {
+            "layout": 67,
+            "matched": 67,
+            "reference": 67
+          },
+          "pins": {
+            "layout": 4,
+            "matched": 4,
+            "reference": 4
+          }
+        },
+        "mismatches": {
+          "device.geometry_not_compared": 3,
+          "device.parameter_excluded": 3,
+          "device.placeholder_value": 3,
+          "topology": 3,
+          "topology.top_level_pins_anchored": 1
+        },
+        "status": "match"
       },
       "landing": {
         "density_percent": {
@@ -1094,7 +1156,7 @@
     "mismatches": {
       "pin.unmatched": 2
     },
-    "status": "mismatch"
+    "status": "match"
   },
   "pdk": {
     "lvs_deck_vars": {
@@ -1104,18 +1166,20 @@
       "top_lvl_pins": "true"
     },
     "lvs_engine": "klayout-runset",
+    "mixed_metal_lvs_deck": "gf180mcu",
+    "mixed_metal_lvs_metal_top": "11K",
     "open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
   },
   "sha256": {
-    "meander_via_bank.gds": "e6049c1bd6c4b5f064d3ffe8fde56d0f1f882d53a5e17a6145b5fc2656ccdf41",
-    "meander_via_bank.lef": "560a69e2f590f0e51531e615b5e858991966a8a76491b9c9b5ed76bf92cb0676",
-    "meander_via_bank.socket.json": "6bcb4960832f4f2603a3953b17c4899355f1e89238d654b34cd5036fb895c8bc",
-    "meander_via_bank.spice": "6ee6651566406f08b8bc1986bd5d16e9f9cc6c8d786e5467184cee1f6704a658",
+    "meander_via_bank.gds": "4920d21a8afa3f82a084e56adf469d2f6da1a01490abba7786645c92bf66b62b",
+    "meander_via_bank.lef": "b0f8113616c7695fbd42bc21dd9c5068a6309572ea82cbf6c3d22aed097ce842",
+    "meander_via_bank.socket.json": "a61ed185fdac63d1d9c6e95a47dcdb846325ba18a47a9c4d60b24130296479fd",
+    "meander_via_bank.spice": "1a5f4cdbcda34dc4b793529fdf54d335d0a5e00918ccc535d15a8d98f973458f",
     "resmet_m2.gds": "ba403f1dc33ae7314b9ed4faf5f4d921a3e11bbf18a156cecdf1ec7d8a3038d1",
     "resmet_m3.gds": "680548c4b11c3a39401f5c659e6554f9142a828559bf6bb87c3492713b2bde31",
     "resmet_m4.gds": "dcb0fc19071a2e4edf720cb2a36c15ae66f9c92060cdb9052d64afbad7165923",
     "resmet_m5.gds": "6c4d6c55400661e49da7af687fd055cc47df9e77006f6583059ae30873b60883",
-    "structures.json": "29bf51f13233277fb4b92627f3fe0f979f5830c3de251731480f953e7b94091e",
+    "structures.json": "05788b991629fed1391b248957c4e8767564315b4e2072c325f0fffeb6e479d7",
     "vdaisy_v1.gds": "eac94554c9a9f2790679a7416fc8a3aaac94d3bb4080feb976fb8b68deb1670e",
     "vdaisy_v2.gds": "16d81ef577c0d4b1918ea9a7f37cf966e0d3f7db17c43322eacc694f8679cbe3",
     "vdaisy_v3.gds": "a1b4e8b0c22094b2e7761d029e0fdf92565d82fe487f4e34ea39f0d6d8b4c1cc",

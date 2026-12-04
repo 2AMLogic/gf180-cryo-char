@@ -211,15 +211,17 @@ The first full-die run (2026-12-01, group `cryo4-diecheck-five-macro-20261201a`,
 the filled five-macro die, `m7i.4xlarge` Spot) was killed at the 7200 s cap
 inside its first `klt lvs`. The job never reached its summary, and the shard
 lacked the `run.json` that `record` uses to recover a submit record. Where the compare's time goes, measured
-on the same inputs under the pinned klt on one core (a local probe, not a
+on the same inputs under klt 0.9.2 on one core (a local probe, not a
 record): `read_layout` 1.5 s, layer preparation 129 s, the label walks about
 3 min, `LayoutToNetlist.extract_netlist()` between 6 and 18 min (two samples, 362 s and 1,074 s), the probing of
 5,891 abstract pins 25 s, and then `_detect_dead_metal`, klt's dead-metal
 report, which the compare never reads and which is quadratic in the nets and
 in the dead components: it had not finished 10 min later, and on Spot the
-compare did not finish in 7,180 s. The gap is filed upstream
-([klayout-tools#8453](https://github.com/2AMLogic/klayout-tools/issues/8453))
-and the request is not worked around here. With the open control enabled,
+compare did not finish in 7,180 s. The layout pin now includes the upstream
+fix, which skips this analysis during inline LVS and speeds up the abstract
+label walk. [klayout-tools#8460](https://github.com/2AMLogic/klayout-tools/pull/8460)
+
+With the open control enabled,
 `--break ctrl.clk --budget lvs=900,drc=4500` reserves
 `2 × (900 + 60) + (4500 + 60) = 6480 s`. That leaves 720 s of the 7200 s
 cap for bootstrap, preparation, replays and summary. The DRC allocation
@@ -286,30 +288,48 @@ with its controls 40 s, extraction 31 s, native DRC 29 s). The route is
 single-threaded OpenROAD on a 650-cell macro and the verification is
 KLayout. The passing runs produced byte-identical DEF, GDS, LEF, SPEF,
 as-built netlist and `route.json`; only the reports that embed the job's
-path or an OpenROAD invocation id differ between runs. Two records are
+path or an OpenROAD invocation id differ between runs. Three records are
 kept: `20261201-160534-d2f2f6d-readout` ran the recipe before the
-extraction record was slimmed by `flow/extract_readout.py`, and
+extraction record was slimmed by `flow/extract_readout.py`,
 `20261201-162337-a6b98ab-readout` is the recipe before the final
-`--reroute` phase was added. That phase's own run, group
-`cryo123-reroute-20261201T162815Z`, was launched and had not come back
-when this was written (a Spot reclaim waits for the captain's two-hourly
-reconcile): `layout/reroute/run.sh collect` that group and `record` its
-shard, and that record is the replay's evidence.
+`--reroute` phase was added, and `20261202-190812-cff1024-readout` is
+that phase's own run and the replay's evidence: group
+`cryo123-reroute-20261201T162815Z`, the recipe as committed at
+`cff1024`, reclaimed by Spot once and relaunched by the captain's
+reconcile (`retry_count` 1, 536 s of wall on `m7i.4xlarge`, 101 s of
+it the replay against the 98 s route it checked), with
+`exit_codes.replay` 0: a second, independent route reproduced the bytes
+`--record` had just written. Its 11 deterministic artifacts are
+byte-identical to the ones committed under `flow/readout/` and
+`flow/controller-integration/` from `20261201-162337-a6b98ab-readout`;
+only the four reports that embed the job's path or an OpenROAD
+invocation id differ, so nothing under `flow/` was replaced for it and
+no signoff record was re-attested.
 
 ### Checking a committed report
 
 `klt lvs --check` re-hashes the inputs a report names. The job tree is a
 `git archive`, so the job gives itself an empty git root and klt records its
 inputs relative to it: the GDS at `layout/diecheck/in/<label>.gds` and the
-netlist at `diecheck/out/chip_top.spice`. To replay a committed record from
-a clone (klt 0.9.2 has `--layout` but no `--reference`, so the netlist must
-sit where the report says):
+netlist at `diecheck/out/chip_top.spice`. Before LVS starts, the worker checks
+that klt reports the pinned Git commit and `dirty: false`, then logs the commit
+in `phases.txt`. This check also applies to an install supplied through
+`WS_KLT_HOME`. For a completed compare, use the
+install spec in the raw report and the GDS whose hash the record names.
+For the five-macro die, unpack `filled/chip_top.gds` from the archive in
+`flow/shuttle-stream/filled.artifacts.json`.
 
-```
-git worktree add /tmp/dc HEAD
-klt artifact get layout/artifacts.json#<entry name> -o /tmp/dc/layout/diecheck/in/<label>.gds
-mkdir -p /tmp/dc/diecheck/out && cp layout/diecheck/records/<record>/chip_top.spice /tmp/dc/diecheck/out/
-cd /tmp/dc && uvx --from klayout-tools==0.9.2 klt lvs --check <repo>/layout/diecheck/records/<record>/lvs.json
+```bash
+record=$(realpath "layout/diecheck/records/<record>")
+gds=/path/to/filled/chip_top.gds
+work=$(mktemp -d)
+git init -q "$work"
+layout_path=$(jq -er '.layout.path' "$record/lvs.json")
+mkdir -p "$work/$(dirname "$layout_path")" "$work/diecheck/out"
+cp "$gds" "$work/$layout_path"
+cp "$record"/{chip_top.spice,lvs.json} "$work/diecheck/out/"
+klt_install=$(jq -er '.provenance.klt_reinstall_spec' "$record/lvs.json")
+cd "$work" && uvx --from "$klt_install" klt lvs --check diecheck/out/lvs.json
 ```
 
 Exit 0 is `match`; 3 is `drifted` and names the input that moved.
@@ -410,6 +430,8 @@ template. The nine-analog-pad frame around it passed on its own
 (`20261130-212834-e210793-north-analog`), on the third launch.
 
 On December 3, the full-slot five-macro GDS `aed69119…` passed the pinned wafer.space precheck. All five reported counts were zero, including KLayout DRC, antenna, density, zero-area polygons and Magic DRC. Reading back the submitted GDS gives a 3,932 × 5,122 µm `chip_top` with one 244.42 µm-square controller and one capacitor at each address 452–455. The north-edge switch banks and remaining characterization structures still need integration. Die-level LVS and its broken-net control must also be verified against this exact stream before promotion. PR #250 publishes another candidate (`b7d9956a…`) with its own routing and verification history. [December 3 precheck record](precheck/records/20261204-054224-9da807a-five-macro-integration/record.md) · [PR #250](https://github.com/2AMLogic/gf180-cryo-char/pull/250)
+
+On December 4, the repaired full-slot five-macro GDS from PR #250 (`b7d9956a6028427a4d05a774179bfd4df812e250bf9fabf51ecbcfc21eeae125`, 169,841,162 bytes, retrievable via the KLT artifact broker from `flow/shuttle-stream/repaired.artifacts.json` in PR #250) passed the official wafer.space precheck at the baseline pins (`precheck 9b4e7dab`, `open_pdks 792ef670`, `id=FFFFFFFF`, `slot=1x1`, `threads=2`, `workers=8`, `cob=false`, Spot group `cryo240-five-macro-precheck-20261204T091039Z`). All five metrics were zero (`klayout__drc_error__count = 0` down from 418 across all 737 KLayout DRC categories, `klayout__antenna_error__count = 0` down from 12, `klayout__density_error__count = 0`, `klayout__zero_area_polygons__count = 0`, and `magic__drc_error__count = 0`), with overall status `pass`. Replaying the build chain from the broker-fetched routed DEF (`06d5ea023e2332a811821b3289b63107fbebbe0284090d91609cf6bc45aa4928`, 2,451,751 bytes; 108 power fingers and 904 via cuts) and configured frame (`eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`) reproduced the unfilled stream (`4ed40ed07629f190ba20d074a55e6ed705542640a98634695c5f7bb7967f66fc`, 96,798,482 bytes) and matched the seven-layer GF180D dummy fill readback to the exact prechecked bytes (`b7d9956a…`, 169,841,162 bytes). `layout/die.json` stays on the empty template until #93 completes promotion with die-level LVS on the same bytes. [December 4 precheck record](precheck/records/20261204-101055-8eace96-five-macro-integration/record.md)
 
 A die check that fails is recorded the same way, and the gate does not
 count it against the die: it keys on `die.json` and on the die's own

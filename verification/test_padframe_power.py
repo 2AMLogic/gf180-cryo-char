@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 
+from layout.pad_straps import PAD_REACH, ring_landing, via_name
+
 ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/padframe-power"
 REPLAY = (FLOW / "replay.sh").read_text()
@@ -113,13 +115,17 @@ class PadframePowerTests(unittest.TestCase):
     def test_straps_and_stacks_land_precheck_legal_geometry(self):
         """The DEF edits that removed the #93 findings stay in the connect step (issue #93)."""
         # The reader gives special-net wires no end extension: carry each strap to its via's far pad edge.
-        self.assertIn("PAD_REACH = 900", CONNECT)
+        self.assertEqual(PAD_REACH, 900)
         self.assertRegex(CONNECT, r"NEW Metal2 8000 \+ SHAPE STRIPE \( \{x\} \{y\} \) \( \{x \+ dx\} \{y \+ dy\} \)")
         # A 2x2 landing pad is 0.45 um wide and needs 0.28 um to a Metal4 stripe, from both polarities.
-        self.assertIn("STRIPE_CLEARANCE = PAD_REACH + 2 * 280", CONNECT)
         self.assertIn('mesh_stripes["VDD"] + mesh_stripes["VSS"]', CONNECT)
-        self.assertIn('cuts = [(2, 4), (3, 2), (4, 2)]', CONNECT)
-        self.assertIn('"Via{n}_2CUT_V"', CONNECT)
+        self.assertEqual(ring_landing(20000, [(9500, 19500)], 5500), (20960, 4))
+        # The compact 0.90 µm gap needs a 5 nm slide even for the narrow stack.
+        edges = [(3907640, 3917640), (3919440, 3929440)]
+        self.assertEqual(ring_landing(3918470, edges, 3100), (3918480, 2))
+        self.assertEqual(via_name(4, 2), "Via4_2CUT_V")
+        with self.assertRaisesRegex(ValueError, "No legal"):
+            ring_landing(3918470, edges, 0)
         # Every one of the 47 VDD and 47 VSS tie-bank stacks gets a 0.28 um wire on Metal2 and on Metal3.
         self.assertIn("STUB_HALF_LENGTH = 600", CONNECT)
         self.assertIn('assert len(tie_stacks[net]) == 47', CONNECT)

@@ -74,3 +74,83 @@ cmp /tmp/selection-populated.json flow/shuttle-stream/populated-selection.json
 The builder accounts for each physical capacitor's local origin. After writing the stream it checks the 29 bank hierarchies, four capacitor hierarchies, placements and parent wiring. On the eight device nets of bank 28 it traces the parent metal and vias from the labelled bank pin to the force and sense access areas. Each of the 16 accesses overlaps its labelled physical electrode over 3.2 µm². A regression opens the wire to the sense contact on capacitor 452 and requires readback to identify that contact.
 
 The next full-die route must use these compact placements when generating the power grid and routing the carrier signals. The previous carrier's Metal3 wiring intersects the selection routing at ten locations, and its upper-metal power grid crosses the relocated capacitor footprints. Controller-to-bank wiring, bank power, other device families and full-die signoff are tracked in [#90](https://github.com/2AMLogic/gf180-cryo-char/issues/90) and [#91](https://github.com/2AMLogic/gf180-cryo-char/issues/91).
+
+## Powering the compact selection block
+
+The routed readout controller and all 29 switch banks share a core power mesh. On a fresh read of the saved `powered_selection` stream, KLayout traces the two controller VDD stripes and three VSS stripes to all 87 bank supply contacts. All 2,479 other labelled bank contacts remain clear of the supply rails. Removing one Via2 disconnects only bank 3's VDD contact. Adding a Metal5 bridge joins the rails. [Physical readback](selection-power/record.json)
+
+The mesh uses the compact capacitor placements and the 249.47 µm controller. Moving the vertical VDD stripes 0.1 µm east gives capacitor 455 at least 2 µm of clearance to its existing dummy metal. The VSS stripe positions are preserved. The builder opens windows in 15 banks' dummy fill around the new power connections and checks the 2 µm clearance on Metal2 through Metal5 after serialization. [Bank power routes](selection-power/connections.csv)
+
+Fourteen bank straps land on an existing same-rail Via4. The generator reuses those cuts and checks cut dimensions and minimum spacing on the serialized block. The foundry deck independently checked V2.1, V2.2a, V2.2b, V3.1, V3.2a, V3.2b, V4.1, V4.2a and V4.2b on GDS `88eea0748ee37ee515bfeb6a7600a4c4b35e5bf55f59963057771cd96e3b4e15`. All nine categories are present with zero findings, including array spacing. [Native report](selection-power/via-drc.lyrdb) · [Foundry rules](https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_07_15.html)
+
+```sh
+klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
+    -rd input=/tmp/powered.gds -rd report=/tmp/vias.lyrdb -rd variant=D \
+    -rd run_mode=tiling -rd threads=8 \
+    -rd decks=V2.1,V2.2a,V2.2b,V3.1,V3.2a,V3.2b,V4.1,V4.2a,V4.2b
+```
+
+Rebuild the physical block with KLayout Python 0.30.14 from the repository root.
+
+```sh
+python flow/shuttle-stream/selection_power.py build \
+    flow/shuttle-stream/populated-selection.gds.gz flow/readout/cryo_char_ctrl.gds \
+    flow/shuttle-stream/selection-power/core-mesh.gds.gz /tmp/powered.gds /tmp/power.json
+cmp /tmp/power.json flow/shuttle-stream/selection-power/record.json
+```
+
+To regenerate the mesh and its routed DEF in OpenROAD, use the project route PDK's nominal technology LEF and the original Kelvin capacitor LEF. The physical-model replay above uses the checked-in mesh directly.
+
+```sh
+git show 1275dfcb3f0a96c07dca6ea689ccc814293e0424:layout/mim/mim_kelvin.lef > /tmp/kelvin.lef
+python flow/shuttle-stream/selection-power/replay_grid.py \
+    "$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef" \
+    /tmp/kelvin.lef /tmp/selection-grid
+python flow/shuttle-stream/selection_power.py mesh /tmp/selection-grid/core-shapes.txt /tmp/core-mesh.gds
+gzip -dc flow/shuttle-stream/selection-power/core-mesh.gds.gz | cmp - /tmp/core-mesh.gds
+```
+
+This block is ready for carrier routing. Full-die pad hookups, the detailed decoder signal routes, remaining specimens and density after final fill are part of the integrated chip's verification.
+
+## Full-slot compact carrier
+
+The placement preview puts the 29 physical selection banks, four capacitor specimens and the 249.47 µm readout controller inside the original 1,140-instance I/O frame. OpenROAD imports nine pad buses and eight capacitor nets with 217 terminals, 90 decoder nets with 822 bank inputs, and the 273 pad and static-control nets. [Placement image](figures/compact-carrier-placement.png) · [Saved GDS measurements](selection-carrier/placement.json) · [Routing input](selection-carrier/carrier-input.def.gz)
+
+The original north and west pad-control rows overlapped the compact blocks. Ten tie groups moved together with their taps, followpin rails and via stacks. All 65 moved cells remain on the placement grid. The streamer compares all 34 macro hierarchies with their physical sources and rejects a static tie or tap overlapping a macro.
+
+The archived placement and connectivity reports describe the preview before the package strap repair (DEF `7f08419c…`, GDS `1c2e32b4…`). Its full-die metal connectivity check traced the nine analog pads to all 184 bank bus contacts, and the eight VDD and ten VSS bonds to all 87 bank supply contacts. It found eight separate capacitor plates at the 16 force and sense accesses. All 363 digital signal nets remain open in this placement preview. KLayout repeated this check on the GDS with the corrected supply vias from #254. Spot group `cryo90-moved-ties-carrier-probe-20261204c` checked the preceding layout. The earlier official five-macro precheck applies to the GDS in #251. [Full-die connectivity report](selection-carrier/physical-interfaces.json)
+
+The current routing input extends all 108 Metal2 straps 0.45 µm past their ring landing centers. Finger 2 on pads 2 and 3 keeps its pad contact and moves the via stack 5 nm along the Metal5 ring. Two-cut Via3 and Via4 arrays fit the compact Metal4 stripe gap at both sites. On the decompressed DEF, V2.3b fell from 216 to zero, M4.2a from two to zero, and V4.2b from eight to zero. All 24 checks in the padframe-power deck replay returned zero. [DEF hashes and rule counts](selection-carrier/pad-strap-drc.json)
+
+Reading the saved GDS gives **4.84% open area** in the 2,886.8 × 1,240.2 µm bounding rectangle of the 29 banks and four capacitors. Including the separately placed controller gives a 2,886.8 × 2,760.0 µm rectangle with **56.46% open area**. Both measurements use the union of the physical macro footprints.
+
+The die-level SPICE generator maps both force and sense accesses for each capacitor plate to its GDS terminal. For specimen 452, for example, the `bot` and `top` pins connect to `F2_452` and `F1_452`. Separate DEF nets assigned to one physical plate produce an error.
+
+### Reproduce the preview and route
+
+Start with the powered GDS, Kelvin capacitor LEF and `core.def` from the preceding section. The carrier baseline is `layout/diecheck/in/five-macro.def` in the original `cryo4-diecheck-five-macro-20261203a-s00` job input. The unfilled frame is `input.gds` in the `cryo93-fill-m23-20261203T054004Z-s00` job input. Both input checksums are in the records above. Use the same pinned route PDK for the technology and I/O LEFs.
+
+```sh
+python flow/shuttle-stream/selection-carrier/stage_lefs.py \
+    "$PDK_ROOT/gf180mcuD" /tmp/kelvin.lef /tmp/carrier-lefs
+python flow/shuttle-stream/prepare_carrier.py /tmp/five-macro.def /tmp/selection-grid/core.def \
+    /tmp/powered.gds /tmp/carrier-input.def /tmp/carrier-input.json
+cmp /tmp/carrier-input.json flow/shuttle-stream/selection-carrier/preparation.json
+python flow/shuttle-stream/stream_carrier.py /tmp/input.gds /tmp/powered.gds /tmp/carrier-input.def \
+    /tmp/carrier-lefs "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt" \
+    /tmp/carrier-placement.gds /tmp/placement.json --placement-preview
+python flow/shuttle-stream/probe_carrier.py /tmp/carrier-placement.gds /tmp/carrier-input.def \
+    /tmp/carrier-lefs /tmp/physical-interfaces.json --placement-preview
+```
+
+To repeat the strap checks directly on the committed routing input, use the staged LEFs above.
+
+```sh
+gzip -dc flow/shuttle-stream/selection-carrier/carrier-input.def.gz > /tmp/carrier-input.def
+python flow/padframe-power/check_deck.py /tmp/carrier-input.def /tmp/strap-counts.json \
+    --lef-dir /tmp/carrier-lefs --technology "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+jq -e -s '.[0].counts == .[1].after.counts' /tmp/strap-counts.json \
+    flow/shuttle-stream/selection-carrier/pad-strap-drc.json
+```
+
+The full detailed router runs on the Spot pool. Set `CARRIER_INPUT`, `CARRIER_LEFS` and `CARRIER_OUTPUT` before invoking `openroad -no_init -exit flow/shuttle-stream/selection-carrier/route.tcl`. Stream its routed DEF with the same command and omit `--placement-preview`. Run `probe_carrier.py chip_top.gds routed.def /tmp/carrier-lefs probe.json` to trace the package bonds, all bank contacts, capacitor isolation and digital endpoints on the resulting GDS. It applies the GF180D deck's FUSEtop exclusion to ordinary via connectivity over the MIM dielectric. The die-level LVS, native DRC and official wafer.space precheck still apply to the final artifact.

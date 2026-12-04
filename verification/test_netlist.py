@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from layout import carrier, netlist, records
+from layout import carrier, netlist, records, toolchain_pin
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = REPO / "verification" / "fixtures" / "diecheck"
@@ -133,6 +133,17 @@ class DiecheckSummaryTests(unittest.TestCase):
 
 
 class EmitTests(unittest.TestCase):
+    def test_kelvin_accesses_name_the_two_physical_capacitor_plates(self):
+        defn = netlist.read_def(DEF)
+        defn["nets"]["plate1"] = [("spec_1", "F1"), ("spec_1", "S1")]
+        defn["nets"]["plate2"] = [("spec_1", "F2"), ("spec_1", "S2")]
+        spice = netlist.emit(defn, PINS, netlist.place_terminals(defn, TERM, IO))
+        self.assertIn("Xspec_1 plate2 plate1 mim_1", spice.splitlines())
+        defn["nets"]["plate1"].pop()
+        defn["nets"]["other"] = [("spec_1", "S1")]
+        with self.assertRaisesRegex(netlist.NetlistError, r"spec_1\.top.*plate1.*other"):
+            netlist.connections(defn, PINS)
+
     def emit(self, **kw):
         defn = netlist.read_def(DEF)
         return netlist.emit(defn, PINS, netlist.place_terminals(defn, TERM, IO), **kw)
@@ -392,17 +403,23 @@ class FixtureCompareTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
-        cls.dir = Path(cls.tmp.name)
+        cls.root = Path(cls.tmp.name)
+        subprocess.run(["git", "init", "-q", str(cls.root)], check=True)
+        cls.dir = cls.root / "diecheck/out"
+        cls.dir.mkdir(parents=True)
         pins = cls.dir / "pins.json"
         _quiet("pins", str(FIXTURE / "chip_top.gds"), "--out", str(pins))
         _quiet("emit", str(FIXTURE / "routed.def"), "--pins", str(pins), "--out", str(cls.dir / "chip_top.spice"))
         _quiet("emit", str(FIXTURE / "routed.def"), "--pins", str(pins), "--break", "tie_pad1016_A.ZN", "--out", str(cls.dir / "chip_top.open.spice"))
-        shutil.copy2(FIXTURE / "chip_top.gds", cls.dir / "chip_top.gds")
-        for name in ("", "-open"):
-            _quiet("request", "--pins", str(pins), "--netlist", f"chip_top{name.replace('-', '.')}.spice", "--out", str(cls.dir / f"lvs{name}.req.json"))
+        shutil.copy2(FIXTURE / "chip_top.gds", cls.root / "diecheck.gds")
         cls.klt = _klt()
         codes = {}
         for name in ("", "-open"):
+            _quiet(
+                "request", "--pins", str(pins), "--gds", "../../diecheck.gds",
+                "--netlist", f"chip_top{name.replace('-', '.')}.spice",
+                "--out", str(cls.dir / f"lvs{name}.req.json"),
+            )
             done = subprocess.run([*cls.klt, "lvs", f"lvs{name}.req.json", "--format", "json", "-o", f"lvs{name}.json"], cwd=cls.dir, capture_output=True, text=True)
             if done.returncode not in (0, 3):
                 raise AssertionError(done.stderr[-2000:])
@@ -412,7 +429,16 @@ class FixtureCompareTests(unittest.TestCase):
         cls.open = json.loads((cls.dir / "lvs-open.json").read_text())
 
     def test_the_compare_runs_on_the_pinned_klt_and_the_curated_deck(self):
-        self.assertEqual(self.lvs["provenance"]["klt_version"], KLT_PIN)
+        build = json.loads(subprocess.check_output([*self.klt, "version", "--format", "json"]))
+        self.assertIs(build["dirty"], False)
+        self.assertTrue(build["reinstall_spec"])
+        if build["git_commit"] != toolchain_pin.load()["klt_last_verified_commit"]:
+            self.assertTrue(build["is_release"], "expected the layout commit or the signoff release")
+            self.assertEqual(build["version"], KLT_PIN)
+        for report in (self.lvs, self.open):
+            self.assertEqual(report["provenance"]["klt_git_commit"], build["git_commit"])
+            self.assertEqual(report["provenance"]["klt_version"], build["version"])
+            self.assertEqual(report["provenance"]["klt_reinstall_spec"], build["reinstall_spec"])
         self.assertEqual(self.lvs["provenance"]["deck"]["name"], "gf180mcu")
         self.assertEqual(self.lvs["abstract_cells"], ["gf180mcu_fd_io__bi_24t", "gf180mcu_fd_io__dvdd", "gf180mcu_fd_sc_mcu7t5v0__tiel", "mim_452"])
         self.assertEqual({c["cell"]: c["pin_count"] for c in self.lvs["abstracted_cells"]}, {"gf180mcu_fd_io__bi_24t": 13, "gf180mcu_fd_io__dvdd": 3, "gf180mcu_fd_sc_mcu7t5v0__tiel": 3, "mim_452": 2})
@@ -443,23 +469,22 @@ class FixtureCompareTests(unittest.TestCase):
         self.assertEqual(added[0]["category"], "net.merged")
         self.assertEqual(added[0]["net"]["reference"], "OPEN_TIE_PAD1016_A_ZN")
 
-    def test_klt_check_replays_the_report_where_its_inputs_are_recorded(self):
+    def test_klt_check_replays_both_reports_where_their_inputs_are_recorded(self):
         """The job's tree: a git root above OUTDIR, the GDS staged beside it.
         ``--check`` re-hashes both inputs and the deck and must not drift."""
-        job = self.dir / "job"
-        (job / "diecheck" / "out").mkdir(parents=True)
-        subprocess.run(["git", "init", "-q", str(job)], check=True)
-        shutil.copy2(FIXTURE / "chip_top.gds", job / "diecheck.gds")
-        shutil.copy2(self.dir / "chip_top.spice", job / "diecheck" / "out" / "chip_top.spice")
-        _quiet("request", "--pins", str(self.dir / "pins.json"), "--gds", "../../diecheck.gds", "--netlist", "chip_top.spice", "--out", str(job / "diecheck" / "out" / "lvs.req.json"))
-        done = subprocess.run([*self.klt, "lvs", "lvs.req.json", "--format", "json", "-o", "lvs.json"], cwd=job / "diecheck" / "out", capture_output=True, text=True)
-        self.assertEqual(done.returncode, 3, done.stderr[-2000:])
-        report = json.loads((job / "diecheck" / "out" / "lvs.json").read_text())
-        self.assertEqual(report["layout"], {"path": "diecheck.gds", "scope": "repo"})
-        self.assertEqual(report["reference"], {"path": "diecheck/out/chip_top.spice", "scope": "repo"})
-        checked = subprocess.run([*self.klt, "lvs", "--check", "diecheck/out/lvs.json", "--format", "json"], cwd=job, capture_output=True, text=True)
-        self.assertEqual(checked.returncode, 0, checked.stderr[-2000:])
-        self.assertEqual(json.loads(checked.stdout)["status"], "match")
+        for name, spice, report in (
+            ("lvs.json", "chip_top.spice", self.lvs),
+            ("lvs-open.json", "chip_top.open.spice", self.open),
+        ):
+            with self.subTest(report=name):
+                self.assertEqual(report["layout"], {"path": "diecheck.gds", "scope": "repo"})
+                self.assertEqual(report["reference"], {"path": f"diecheck/out/{spice}", "scope": "repo"})
+                checked = subprocess.run(
+                    [*self.klt, "lvs", "--check", f"diecheck/out/{name}", "--format", "json"],
+                    cwd=self.root, capture_output=True, text=True,
+                )
+                self.assertEqual(checked.returncode, 0, checked.stderr[-2000:])
+                self.assertEqual(json.loads(checked.stdout)["status"], "match")
 
 
 if __name__ == "__main__":

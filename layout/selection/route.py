@@ -35,6 +35,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.drawing import Pen  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import bus_interface, landing, pad_access, probe, trial_grid  # noqa: E402
 from layout.selection import switch_banks as banks_module  # noqa: E402
@@ -84,7 +85,7 @@ MIM_X = {"452": 1787000, "453": 1787000, "454": X_START, "455": 2096000}
 MIM_LANES = {"452": (1773000, 2088000), "453": (1770000, 2091000),
              "454": (486000, 1771000), "455": (2092000, 3392800)}
 DECODER = (1600000, 1900000, 1844420, 2144420)  # cryo_char_ctrl at the controller-integration trial placement
-OSCILLATOR = (1600000, 2200000, 1801320, 2603860)  # ro_bank at the placement design/bank/README.md records
+OSCILLATOR = (1600000, 2205000, 1801320, 2608860)  # ro_bank at the placement design/bank/verification.json records
 
 
 def run(args, *, request=None, codes=(0,)):
@@ -253,28 +254,6 @@ def placement_area(floor, abstract):
 
 
 # ---------------------------------------------------------------- geometry
-
-
-class Pen:
-    """Draws into one cell and remembers every box by the net it belongs to."""
-
-    def __init__(self, layout, cell):
-        self.layout, self.cell, self.nets = layout, cell, {}
-
-    def _record(self, net, layer, box):
-        if net is not None:
-            self.nets.setdefault(net, {}).setdefault(layer, db.Region()).insert(box)
-
-    def box(self, layer, x0, y0, x1, y1, net=None):
-        box = db.Box(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
-        self.cell.shapes(self.layout.layer(*layer)).insert(box)
-        self._record(net, layer, box)
-
-    def square(self, layer, x, y, size, net=None):
-        self.box(layer, x - size // 2, y - size // 2, x + size // 2, y + size // 2, net)
-
-    def label(self, name, x, y):
-        self.cell.shapes(self.layout.layer(METAL2[0], LABEL)).insert(db.Text(name, db.Trans(x, y)))
 
 
 def windowed_banks(layout, floor, info):

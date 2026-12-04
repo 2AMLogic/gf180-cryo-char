@@ -1,0 +1,21 @@
+{
+  "job_id": "cryo240-five-macro-precheck-20261204T091039Z-s00",
+  "state": "done",
+  "detail": "",
+  "instance_id": "i-07ee1cb97b8ed9d5d",
+  "instance_type": "m7i.4xlarge",
+  "availability_zone": "us-east-1a",
+  "region": "us-east-1",
+  "ami_id": "ami-08688417b66e0c74d",
+  "lifecycle": "spot",
+  "spot": true,
+  "concurrency": "8",
+  "physical_cores": "8",
+  "vcpus": "16",
+  "tool": "repo-script",
+  "exit_code": "0",
+  "cpu_busy_fraction": "0.2010",
+  "started_at": "2026-12-04T09:11:39Z",
+  "updated_at": "2026-12-04T10:09:33Z",
+  "elapsed_seconds": 3474
+}
