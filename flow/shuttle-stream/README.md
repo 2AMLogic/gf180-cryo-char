@@ -42,3 +42,19 @@ uv run --no-project --python 3.12 --with klayout==0.30.14 python flow/shuttle-st
 The measured digests and polygon counts are in `fill-reference.json`. The new geometry is confined to the COMP, POLY2 and Metal1–5 dummy datatypes. The official diagnostic precheck submission used that exact filled GDS.
 
 That precheck failed: 418 KLayout DRC findings and 12 antenna findings, located and attributed in `findings-93-five-macro-precheck.json` (issue #93). Every DRC finding is in the unfilled stream's drawn metal, none in the fill, and all 418 trace to the padframe-power special-net geometry that `flow/padframe-power/connect.py` now writes differently. The stream, the fill and `fill-reference.json` here still describe the failing candidate until the padframe-power replay is re-run with the router and the precheck is repeated; `layout/die.json` stays on the empty template until a record passes.
+
+## Compact selection block with physical capacitors
+
+The saved selection block contains all 29 switch banks and the four physical MIM capacitor masters. Its top cell is `selection_top`. Read the block and its measured plate contacts directly. [Compressed GDS](populated-selection.gds.gz) · [Readback record](populated-selection.json)
+
+For a replay from the original masks, use the unfilled carrier supplied as `input.gds` in the source archive of project runner job `cryo93-fill-m23-20261203T054004Z-s00`. Its SHA-256 is `fb05be24ebf03255545a5cebf3b7f456ae85864df4f221178fa3cbc9f407c106`. Run the builder with the pinned KLayout Python package at version 0.30.14.
+
+```sh
+python flow/shuttle-stream/populate_selection.py layout/selection/routing.gds \
+    /path/to/input.gds /tmp/selection-populated.gds /tmp/selection-populated.json
+cmp /tmp/selection-populated.json flow/shuttle-stream/populated-selection.json
+```
+
+The builder accounts for each physical capacitor's local origin. After writing the stream it checks the 29 bank hierarchies, four capacitor hierarchies, placements and parent wiring. On the eight device nets of bank 28 it traces the parent metal and vias from the labelled bank pin to the force and sense access areas. Each of the 16 accesses overlaps its labelled physical electrode over 3.2 µm². A regression opens the wire to the sense contact on capacitor 452 and requires readback to identify that contact.
+
+The next full-die route must use these compact placements when generating the power grid and routing the carrier signals. The previous carrier's Metal3 wiring intersects the selection routing at ten locations, and its upper-metal power grid crosses the relocated capacitor footprints. Controller-to-bank wiring, bank power, other device families and full-die signoff are tracked in [#90](https://github.com/2AMLogic/gf180-cryo-char/issues/90) and [#91](https://github.com/2AMLogic/gf180-cryo-char/issues/91).
