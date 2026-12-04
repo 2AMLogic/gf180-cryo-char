@@ -38,6 +38,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -104,6 +105,7 @@ STAGES = {
         "records": LAYOUT_DIR / "diecheck" / "records",
         "schema": records.SCHEMA_DIECHECK,
         "upstream": "precheck",
+        "label": "diecheck",
         "evidence": (
             "console.log",
             "diecheck.json",
@@ -116,6 +118,7 @@ STAGES = {
             "lvs-open.json",
             "lvs.check.json",
             "lvs-open.check.json",
+            "drc.categories.txt",
             "drc.json",
             "tools.json",
             "phases.txt",
@@ -413,8 +416,6 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         job_args = _stage_precheck(args, extra, staged)
     elif stage == "diecheck":
         job_args = _stage_diecheck(args, extra, staged)
-        # The job installs klt at the version this file names.
-        extra["signoff/klt-pin.txt"] = REPO_ROOT / "signoff" / "klt-pin.txt"
     elif stage == "reroute":
         job_args = _stage_reroute(args, extra, staged)
     vendors = {f"{VENDOR}/{spec['upstream']}": upstream(spec["upstream"], pins)}
@@ -672,21 +673,19 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     whose report is missing without a recorded timeout or skip.
     """
     job = load_json(out / "diecheck.json")
-    if job is None:
-        return {"status": "error"}
-    if job["input"]["gds"]["sha256"] != staged["input"]["gds"]["sha256"]:
-        raise DriverError("the job checked a different GDS than the one staged")
-    if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
-        raise DriverError("the job read a different DEF than the one staged")
     reports = (
         ("lvs", "lvs.json", ("status", "mismatch_count")),
         ("open_control", "lvs-open.json", ("status",)),
         ("drc", "drc.json", ("status", "violation_count")),
     )
-    for key, filename, fields in reports:
-        verdict = job[key]
+    # Error records archive the available reports too. Verify each commit
+    # before returning for a missing summary or required report.
+    raw = {}
+    budgets = staged.get("input", {}).get("budget", {})
+    for key, filename, _ in reports:
+        verdict = job[key] if job is not None else {}
         stage = "lvs" if key == "open_control" else key
-        budget = staged["input"].get("budget", {}).get(stage, 0)
+        budget = budgets.get(stage, 0)
         forced_timeout = (
             verdict.get("exit_code") == 137
             and verdict.get("status") == "timeout"
@@ -694,13 +693,33 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
             and verdict.get("budget_s") == budget
         )
         path = out / filename
-        report = read_interrupted_report(path) if forced_timeout else load_json(path)
+        if job is None:
+            report = _optional_shard_object(path)
+        else:
+            report = read_interrupted_report(path) if forced_timeout else load_json(path)
+        commit = ((report or {}).get("provenance") or {}).get("klt_git_commit")
+        if commit and commit != staged["pins"]["klt_last_verified_commit"]:
+            raise DriverError(f"{key} report used klt {commit}, which differs from the staged pin")
+        raw[key] = report, forced_timeout
+
+    if job is None:
+        return {
+            "status": "error",
+            **({"input": staged["input"]} if staged.get("input") else {}),
+        }
+    if job["input"]["gds"]["sha256"] != staged["input"]["gds"]["sha256"]:
+        raise DriverError("the job checked a different GDS than the one staged")
+    if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
+        raise DriverError("the job read a different DEF than the one staged")
+    for key, _, fields in reports:
+        verdict = job[key]
+        report, forced_timeout = raw[key]
         if report is not None:
             if any(f not in verdict or report.get(f) != verdict[f] for f in fields):
                 raise DriverError("diecheck.json disagrees with the reports beside it")
         elif key != "open_control" or staged["input"].get("break"):
             if not forced_timeout and verdict["exit_code"] not in (TIMEOUT_RC, SKIPPED_RC):
-                return {"status": "error", **{k: job[k] for k, _, _ in reports}}
+                return {"status": "error", **{k: job[k] for k in raw}}
 
     passed = job.get("pass") is True and result["ok"]
     return {
@@ -844,14 +863,40 @@ _POINT_DIE = {
     "diecheck": _die_diechecked_by,
 }
 
+
 def pins_at(commit: str) -> dict:
-    """The validated pin file as committed at ``commit``, read from git."""
-    with tempfile.TemporaryDirectory() as tmp:
-        layout_dir = Path(tmp)
-        (layout_dir / toolchain_pin.PINS_FILENAME).write_text(
-            git("show", f"{commit}:layout/{toolchain_pin.PINS_FILENAME}")
-        )
-        return toolchain_pin.load(layout_dir)
+    """Read the job's pin blob and validate it with the collector's schema."""
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise DriverError("the collected job must name a full commit SHA")
+    source = f"{commit}:layout/{toolchain_pin.PINS_FILENAME}"
+    return toolchain_pin.parse(git_bytes("cat-file", "blob", source), source, historical=True)
+
+
+def _optional_shard_object(path: Path) -> dict:
+    """An interrupted job can leave partial JSON. Its raw bytes are still evidence."""
+    try:
+        obj = load_json(path)
+    except DriverError:
+        return {}
+    return obj if isinstance(obj, dict) else {}
+
+
+def _partial_diecheck_input(out: Path) -> dict:
+    gds = {}
+    recovered = {}
+    layout = _optional_shard_object(out / "lvs.req.json").get("layout")
+    filename = layout.get("file") if isinstance(layout, dict) else None
+    if isinstance(filename, str) and Path(filename).name:
+        path = Path(filename)
+        gds["name"] = path.name
+        if records.LABEL_RE.fullmatch(path.stem):
+            recovered["label"] = path.stem
+    sha = _optional_shard_object(out / "pins.json").get("gds_sha256")
+    if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha):
+        gds["sha256"] = sha
+    if gds:
+        recovered["gds"] = gds
+    return recovered
 
 
 def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
@@ -898,7 +943,8 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "bytes": job["input"]["bytes"],
             }
     elif stage == "diecheck":
-        job = load_json(shard / "files" / STAGES[stage]["output"] / "diecheck.json")
+        out_dir = shard / "files" / STAGES[stage]["output"]
+        job = load_json(out_dir / "diecheck.json")
         if job:
             staged["input"] = {
                 "label": Path(job["input"]["gds"]["name"]).stem,
@@ -907,6 +953,10 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "break": (job.get("open_control") or {}).get("break"),
                 "budget": (job.get("options") or {}).get("budget", {}),
             }
+        else:
+            partial = _partial_diecheck_input(out_dir)
+            if partial:
+                staged["input"] = partial
     elif stage == "reroute":
         job = load_json(shard / "files" / STAGES[stage]["output"] / "reroute.json")
         if job:
@@ -916,6 +966,10 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "netlist": {"name": "cryo_char_ctrl.gl.v", "sha256": bound.get("rtl/cryo_char_ctrl.gl.v")},
                 "request": {"name": "request-par.json", "sha256": bound.get("flow/request-par.json")},
             }
+    elif stage == "build":
+        job = load_json(shard / "files" / STAGES[stage]["output"] / "build.json")
+        if job and "north_analog_patch_sha256" in job:
+            staged["pad_plan"] = "north-analog"
     return staged
 
 

@@ -3,17 +3,25 @@
 import gzip
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 
+import klayout.db as db
+
 from layout import netlist
-from layout.selection import route
+from layout.selection import bus_interface, route
 
 FLOW = route.ROOT / "flow/shuttle-stream"
 DATA = FLOW / "selection-carrier"
+sys.path.insert(0, str(FLOW))
+from assemble import stream
+from prepare_carrier import dummy_keepouts, section, write_section
+from probe_carrier import probe
+from selection_power import build
 
 
 class CompactCarrier(unittest.TestCase):
@@ -38,6 +46,8 @@ class CompactCarrier(unittest.TestCase):
             hashlib.sha256(staged.encode()).hexdigest(),
             record["carrier_input_def_sha256"],
         )
+        placement = json.loads((DATA / "placement.json").read_text())
+        self.assertEqual(placement["def_sha256"], record["carrier_input_def_sha256"])
         d = netlist.read_def(staged)
         self.assertEqual(len(d["components"]), 1478)
         for name in ["F1", "S1", "F2", "S2", "F3", "S3", "F4", "S4", "GUARD"]:
@@ -99,3 +109,130 @@ class CompactCarrier(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("Only 0 of 363", result.stderr)
             self.assertFalse((d / "out.gds").exists())
+
+
+class CompactCarrierGeometry(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.work = Path(temp.name)
+        cls.powered = cls.work / "powered.gds"
+        build(
+            FLOW / "populated-selection.gds.gz",
+            FLOW.parent / "readout/cryo_char_ctrl.gds",
+            FLOW / "selection-power/core-mesh.gds.gz",
+            cls.powered,
+        )
+        with gzip.open(DATA / "carrier-input.def.gz", "rt") as f:
+            cls.staged = f.read()
+
+    def test_staged_keepouts_cover_bank_and_capacitor_fill(self):
+        layout = stream(self.powered)
+        instances = list(layout.top_cell().each_inst())
+        banks = [i for i in instances if i.cell.name.startswith("sw_bank_")]
+        capacitors = [i for i in instances if i.cell.name.startswith("mim_")]
+        self.assertCountEqual(
+            [i.cell.name for i in capacitors],
+            [f"mim_{code}" for code in range(452, 456)],
+        )
+        self.assertEqual(len(banks), 29)
+        block = re.search(
+            r"^BLOCKAGES (\d+) ;\n(.*?)^END BLOCKAGES$", self.staged, re.M | re.S
+        )
+        rects = re.findall(
+            r"- LAYER (Metal\d+)\s+RECT \( (-?\d+) (-?\d+) \) \( (-?\d+) (-?\d+) \) ;",
+            block[2],
+        )
+        self.assertEqual(len(rects), int(block[1]))
+        record = json.loads((DATA / "preparation.json").read_text())
+        self.assertEqual(len(rects), record["dummy_keepouts"])
+        for i, gds_layer in enumerate((34, 36, 42, 46, 81), 1):
+            metal = f"Metal{i}"
+            with self.subTest(metal=metal):
+                blocked = db.Region()
+                for layer, *coords in rects:
+                    if layer == metal:
+                        blocked.insert(db.Box(*(int(v) for v in coords)))
+                clearance = db.Region()
+                for inst in banks + capacitors:
+                    local = db.Region(
+                        inst.cell.begin_shapes_rec(layout.layer(gds_layer, 4))
+                    )
+                    clearance += local.sized(2000).transformed(inst.trans)
+                # GDS uses nanometres, DEF uses half-nanometres.
+                expected = clearance.transformed(db.ICplxTrans(2))
+                self.assertFalse(expected.is_empty())
+                self.assertTrue((expected ^ blocked).is_empty(), metal)
+        self.assertCountEqual(
+            re.findall(r"- LAYER [^;]+;", block[2]),
+            dummy_keepouts(layout.top_cell()),
+        )
+
+    def test_preview_rejects_bridges_to_another_dut_or_open_decoder_net(self):
+        layout = stream(self.powered)
+        top = layout.top_cell()
+        top.name = "chip_top"
+        # Substitute package bond markers at the core interfaces. The switch banks,
+        # capacitors, controller, and their fixed wiring are the physical masters.
+        bonds = top.shapes(layout.layer(81, 10))
+        for rail, count in (("VDD", 8), ("VSS", 10)):
+            mesh = layout.cell("core_mesh_" + rail)
+            stripes = list(mesh.shapes(layout.layer(81, 0)).each())
+            for stripe in stripes[:count]:
+                pt = stripe.bbox().center()
+                bonds.insert(db.Text(rail, pt.x, pt.y))
+        buses = {b["name"]: b["analog_pad"] for b in bus_interface.load()["buses"]}
+        for sh in top.shapes(layout.layer(36, 10)).each():
+            if sh.is_text() and sh.text.string in buses:
+                x, y = sh.text.x, sh.text.y
+                for layer in (38, 42, 40, 46, 41, 81):
+                    top.shapes(layout.layer(layer, 0)).insert(
+                        db.Box(x - 130, y - 130, x + 130, y + 130)
+                    )
+                bonds.insert(db.Text(f"analog_PAD[{buses[sh.text.string]}]", x, y))
+
+        # Retain only the placed core and its decoder nets from the carrier DEF.
+        core_def = "VERSION 5.8 ;\n"
+        for name, prefixes in (
+            ("COMPONENTS", ("ctrl ", "spec_", "sw_bank_")),
+            ("NETS", ("bank_enable", "member_enable")),
+        ):
+            rows = {
+                k: v
+                for k, v in section(self.staged, name).items()
+                if v.startswith(prefixes)
+            }
+            core_def += write_section(f"{name} 0 ;\nEND {name}\n", name, rows)
+        routed = self.work / "core.def"
+        routed.write_text(core_def)
+        gds = self.work / "preview.gds"
+        layout.write(str(gds), route.options())
+        clean = probe(gds, routed, self.work, preview=True)
+        self.assertEqual(clean["digital_nets"], 90)
+        self.assertEqual(clean["digital_nets_physically_connected"], 0)
+        self.assertEqual(clean["isolated_capacitor_plates"], 8)
+
+        # Both bridges are 0.28 µm-wide Metal2 wires between real bank 28 pins.
+        for x1, x2, y, error in (
+            (
+                536000,
+                551000,
+                4659600,
+                r"F1_452 reaches unexpected bank contact sw_bank_28\.F1_451",
+            ),
+            (
+                721500,
+                727500,
+                4601400,
+                r"bank_enable\[28\] and bank_enable_b\[28\] share a component",
+            ),
+        ):
+            with self.subTest(bridge=error):
+                shape = top.shapes(layout.layer(36, 0)).insert(
+                    db.Box(x1, y - 140, x2, y + 140)
+                )
+                layout.write(str(gds), route.options())
+                shape.delete()
+                with self.assertRaisesRegex(ValueError, error):
+                    probe(gds, routed, self.work, preview=True)

@@ -46,7 +46,7 @@ _STR, _POS, _SHA1, _SHA256, _VERSION, _COMMANDS = (
     "commands",
 )
 
-_SCHEMA = {
+_PRE_REROUTE_SCHEMA = {
     "klt_install": _STR,
     "klt_required_commands": _COMMANDS,
     "klt_last_verified_commit": _SHA1,
@@ -72,6 +72,10 @@ _SCHEMA = {
         "precheck": {"repo": _STR, "commit": _SHA1},
     },
     "nix": {"version": _VERSION, "url": _STR, "sha256": _SHA256},
+}
+
+_SCHEMA = {
+    **_PRE_REROUTE_SCHEMA,
     "reroute": {
         "openroad_version": _STR,
         "klt_route_commit": _SHA1,
@@ -119,6 +123,7 @@ def _check(value, kind, where):
     }[kind]
     if not ok(value):
         wanted = {
+            "str": "a non-empty string",
             "sha1": "a full 40-hex commit sha",
             "sha256": "a 64-hex sha256",
             "pos": "a positive number",
@@ -142,7 +147,7 @@ def _validate(value, schema, where):
             _check(value[key], kind, f"{where}.{key}")
 
 
-def validate(pins, source: str = "pins") -> dict:
+def validate(pins, source: str = "pins", *, historical: bool = False) -> dict:
     """Validate a pin mapping and return it without the ``_`` commentary.
 
     ``source`` names the origin and prefixes every :class:`PinError`.
@@ -157,7 +162,10 @@ def validate(pins, source: str = "pins") -> dict:
                 f"{source}: unknown pin key {key!r} (expected one of "
                 f"{', '.join(_SCHEMA)}; prefix a comment key with '_')"
             )
-    _validate(pins, _SCHEMA, source)
+    # The first pin format predates the reroute job. Only a collector
+    # reading an archived pin file accepts that format.
+    schema = _PRE_REROUTE_SCHEMA if historical and "reroute" not in pins else _SCHEMA
+    _validate(pins, schema, source)
     at = pins["klt_install"].rpartition("@")[2]
     if _SHA1_RE.fullmatch(at) and at != pins["klt_last_verified_commit"]:
         raise PinError(
@@ -167,16 +175,23 @@ def validate(pins, source: str = "pins") -> dict:
     return {k: v for k, v in pins.items() if not k.startswith("_")}
 
 
+def parse(raw: bytes, source: str, *, historical: bool = False) -> dict:
+    """Decode the pin file with duplicate-key checks before validation."""
+    try:
+        pins = json.loads(raw, object_pairs_hook=_no_duplicate_keys)
+    except ValueError as exc:
+        raise PinError(f"{source} is not valid JSON: {exc}") from exc
+    return validate(pins, source, historical=historical)
+
+
 def load(layout_dir: Path | None = None) -> dict:
     """Read and validate ``layout/toolchain.json``."""
     path = (layout_dir or LAYOUT_DIR) / PINS_FILENAME
     try:
-        pins = json.loads(path.read_text(), object_pairs_hook=_no_duplicate_keys)
-    except ValueError as exc:
-        raise PinError(f"{path} is not valid JSON: {exc}") from exc
+        raw = path.read_bytes()
     except OSError as exc:
         raise PinError(f"{path} cannot be read: {exc}") from exc
-    return validate(pins, str(path))
+    return parse(raw, str(path))
 
 
 def klt_subcommands(help_text: str) -> set[str]:
