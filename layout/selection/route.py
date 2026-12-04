@@ -84,7 +84,7 @@ MIM_X = {"452": 1787000, "453": 1787000, "454": X_START, "455": 2096000}
 MIM_LANES = {"452": (1773000, 2088000), "453": (1770000, 2091000),
              "454": (486000, 1771000), "455": (2092000, 3392800)}
 DECODER = (1600000, 1900000, 1844420, 2144420)  # cryo_char_ctrl at the controller-integration trial placement
-OSCILLATOR = (1600000, 2200000, 1801320, 2603860)  # ro_bank at the placement design/bank/README.md records
+OSCILLATOR = (1600000, 2205000, 1801320, 2608860)  # ro_bank at the placement design/bank/verification.json records
 
 
 def run(args, *, request=None, codes=(0,)):
