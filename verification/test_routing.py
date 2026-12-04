@@ -233,8 +233,8 @@ class TreeSimulationTest(unittest.TestCase):
             self.assertNotEqual(components(changed), recorded)
 
     def test_the_record_carries_the_simulation_it_names_and_each_class_miss_is_a_miss(self):
-        tree = ROOT / "sim/switch-loading/tree-loading.json"
         sim = RECORD["loading"]["simulation"]
+        tree = ROOT / sim["record"]
         record = json.loads(tree.read_text())
         self.assertEqual(sim["record_sha256"], sha(tree))
         layout = record.get("layout_replay", record["sources"])

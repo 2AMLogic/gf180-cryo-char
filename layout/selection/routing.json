@@ -1766,7 +1766,7 @@
  },
  "probe": [],
  "loading": {
-  "method": "off-branch population of the extracted tree times the committed single-branch controls at their worst condition (the labelled bound), beside the whole-tree simulation of the extracted tree with mismatch Monte Carlo (`simulation`), which is the extracted-path result",
+  "method": "off-branch population of the extracted tree times the committed single-branch controls at their worst condition (the labelled bound), beside the whole-tree simulation with mismatch Monte Carlo (`simulation`; see its model field). simulation.routed_comparison records the metal RC comparison at FF/125 C",
   "per_branch": {
    "dc_a": 4.227883069387e-11,
    "dc_condition": {
@@ -2083,7 +2083,7 @@
     "class": "pres",
     "measurement": "Precision poly R",
     "allocation_pa": 4.9,
-    "kind": "ac",
+    "kind": "dc",
     "worst": {
      "code": 456,
      "bank": "28",
@@ -2113,8 +2113,8 @@
       }
      }
     },
-    "loading_pa": 1967.2906,
-    "ratio": 401.5,
+    "loading_pa": 6933.7282,
+    "ratio": 1415.0,
     "verdict": "miss",
     "sign": "out of the instrument"
    },
@@ -2122,7 +2122,7 @@
     "class": "meander",
     "measurement": "Metal line R",
     "allocation_pa": 13,
-    "kind": "ac",
+    "kind": "dc",
     "worst": {
      "code": 465,
      "bank": "29",
@@ -2152,8 +2152,8 @@
       }
      }
     },
-    "loading_pa": 1775.3598,
-    "ratio": 136.6,
+    "loading_pa": 6257.2669,
+    "ratio": 481.3,
     "verdict": "miss",
     "sign": "out of the instrument"
    },
@@ -2161,7 +2161,7 @@
     "class": "via_chain",
     "measurement": "Via-chain R",
     "allocation_pa": 74,
-    "kind": "ac",
+    "kind": "dc",
     "worst": {
      "code": 478,
      "bank": "29",
@@ -2191,8 +2191,8 @@
       }
      }
     },
-    "loading_pa": 1775.3598,
-    "ratio": 24.0,
+    "loading_pa": 6257.2669,
+    "ratio": 84.6,
     "verdict": "miss",
     "sign": "out of the instrument"
    },
@@ -2236,11 +2236,18 @@
   },
   "simulation": {
    "record": "sim/switch-loading/tree-loading.json",
-   "record_sha256": "61d1baa7afd6a282c98044af3fb4d9df936d72826fa059c345a2d02cd44ac00a",
+   "record_sha256": "946cc23e1f0907c9bc7d5f9eb03a91deea8f7ea2f2aea30fafe493ee7c57b2c2",
+   "model": "transistor-only",
+   "transistor_only_record": "sim/switch-loading/tree-loading.json",
    "units": {
     "corners": 420,
     "montecarlo": 2816
    },
+   "routed_comparison": {
+    "record": "sim/switch-loading/routed/screen.json",
+    "record_sha256": "5deb745f67869f2b72d4c5694a5fbea73497369d28c3f737f939fcf0dabf9c26"
+   },
+   "ac_reference": "10 mV RMS at 10 kHz, all pads in phase; current from instrument into mux (-i(Vpad)).",
    "engine_version": "47",
    "backend": "batch",
    "monte_carlo": {
@@ -2267,14 +2274,24 @@
       "0/3.3": {
        "loading_pa": 3637.1482686480003,
        "terminal": "F1",
-       "sign": "the rail's charge into the instrument",
+       "dc_pa": 3637.1482686480003,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 1021.3407446706,
+        "im": 175.31853215686
+       },
        "process": "ff",
        "temperature_c": 125
       },
       "3.3/0": {
        "loading_pa": 3700.17976818,
        "terminal": "F2",
-       "sign": "the instrument's charge into the rail",
+       "dc_pa": -3700.17976818,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 81.83177767226,
+        "im": 169.61445821204
+       },
        "process": "ff",
        "temperature_c": 125
       }
@@ -2300,14 +2317,24 @@
       "0/3.3": {
        "loading_pa": 3637.1482686480003,
        "terminal": "F1",
-       "sign": "the rail's charge into the instrument",
+       "dc_pa": 3637.1482686480003,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 1021.3407446725998,
+        "im": 175.31853215686
+       },
        "process": "ff",
        "temperature_c": 125
       },
       "3.3/0": {
        "loading_pa": 3700.1797681099997,
        "terminal": "F1",
-       "sign": "the instrument's charge into the rail",
+       "dc_pa": -3700.1797681099997,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 81.83177767208,
+        "im": 169.61445821204
+       },
        "process": "ff",
        "temperature_c": 125
       }
@@ -2333,14 +2360,24 @@
       "0/3.3": {
        "loading_pa": 844.4851941544603,
        "terminal": "F1",
-       "sign": "the rail's charge into the instrument",
+       "dc_pa": 2960.778311004,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 831.4258807640001,
+        "im": 147.94001467454
+       },
        "process": "ff",
        "temperature_c": 125
       },
       "3.3/0": {
        "loading_pa": 158.2012156575341,
        "terminal": "F1",
-       "sign": "the instrument's charge into the rail",
+       "dc_pa": -3012.0106233,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 66.67846069649,
+        "im": 143.46291337718
+       },
        "process": "ff",
        "temperature_c": 125
       }
@@ -2366,14 +2403,24 @@
       "0/3.3": {
        "loading_pa": 916.4080713181334,
        "terminal": "F1",
-       "sign": "the rail's charge into the instrument",
+       "dc_pa": 3214.4248203459997,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 902.6483878938001,
+        "im": 158.20758834437999
+       },
        "process": "ff",
        "temperature_c": 125
       },
       "3.3/0": {
        "loading_pa": 169.49290005427073,
        "terminal": "F2",
-       "sign": "the instrument's charge into the rail",
+       "dc_pa": -3270.0760798799997,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 72.36146090694,
+        "im": 153.26989966794
+       },
        "process": "ff",
        "temperature_c": 125
       }
@@ -2399,14 +2446,24 @@
       "0/3.3": {
        "loading_pa": 916.4080713167543,
        "terminal": "F1",
-       "sign": "the rail's charge into the instrument",
+       "dc_pa": 3214.4248203459997,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 902.6483878924,
+        "im": 158.20758834437999
+       },
        "process": "ff",
        "temperature_c": 125
       },
       "3.3/0": {
        "loading_pa": 169.49290005430487,
        "terminal": "F1",
-       "sign": "the instrument's charge into the rail",
+       "dc_pa": -3270.07607976,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 72.36146090701999,
+        "im": 153.26989966794
+       },
        "process": "ff",
        "temperature_c": 125
       }
@@ -2432,14 +2489,24 @@
       "0/3.3": {
        "loading_pa": 3468.061999304,
        "terminal": "F1",
-       "sign": "the rail's charge into the instrument",
+       "dc_pa": 3468.061999304,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 973.8655750947,
+        "im": 168.47440645336
+       },
        "process": "ff",
        "temperature_c": 125
       },
       "3.3/0": {
        "loading_pa": 3528.13910429,
        "terminal": "F1",
-       "sign": "the instrument's charge into the rail",
+       "dc_pa": -3528.13910429,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 78.04385349964,
+        "im": 163.07669757696
+       },
        "process": "ff",
        "temperature_c": 125
       }
@@ -2465,14 +2532,24 @@
       "0/3.3": {
        "loading_pa": 988.3308069597476,
        "terminal": "F2",
-       "sign": "the rail's charge into the instrument",
+       "dc_pa": 3468.061999304,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 973.8655750953999,
+        "im": 168.47440645336
+       },
        "process": "ff",
        "temperature_c": 125
       },
       "3.3/0": {
        "loading_pa": 180.78952503292928,
        "terminal": "F1",
-       "sign": "the instrument's charge into the rail",
+       "dc_pa": -3528.1391042299997,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 78.04385349933,
+        "im": 163.07669757696
+       },
        "process": "ff",
        "temperature_c": 125
       }
@@ -2484,101 +2561,131 @@
     },
     "pres": {
      "measurement": "Precision poly R",
-     "kind": "ac",
+     "kind": "dc",
      "allocation_pa": 4.9,
      "code": 456,
      "bank": "28",
      "terminal_off_branches": 82,
      "off_branches": 164,
-     "loading_pa": 1021.7363,
-     "ratio": 208.5,
+     "loading_pa": 3647.5651,
+     "ratio": 744.4,
      "verdict": "miss",
      "origin": "monte carlo p95 bound",
      "deterministic": {
       "0/3.3": {
-       "loading_pa": 988.3308167316566,
-       "terminal": "F2",
-       "sign": "the rail's charge into the instrument",
+       "loading_pa": 3468.06529903,
+       "terminal": "F1",
+       "dc_pa": 3468.06529903,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 973.8655850121999,
+        "im": 168.47440645310002
+       },
        "process": "ff",
        "temperature_c": 125
       },
       "3.3/0": {
-       "loading_pa": 180.78952933921934,
-       "terminal": "F1",
-       "sign": "the instrument's charge into the rail",
+       "loading_pa": 3528.14240346,
+       "terminal": "F2",
+       "dc_pa": -3528.14240346,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 78.04386347685,
+        "im": 163.07669757598
+       },
        "process": "ff",
        "temperature_c": 125
       }
      },
      "monte_carlo_p95_bound_pa": {
-      "0/3.3": 1021.7363063030932,
-      "3.3/0": 181.79460859006494
+      "0/3.3": 3583.5206471320002,
+      "3.3/0": 3647.56508412
      }
     },
     "meander": {
      "measurement": "Metal line R",
-     "kind": "ac",
+     "kind": "dc",
      "allocation_pa": 13,
      "code": 465,
      "bank": "29",
      "terminal_off_branches": 74,
      "off_branches": 148,
-     "loading_pa": 924.1366,
-     "ratio": 71.1,
+     "loading_pa": 3287.9292,
+     "ratio": 252.9,
      "verdict": "miss",
      "origin": "monte carlo p95 bound",
      "deterministic": {
       "0/3.3": {
-       "loading_pa": 892.4337420090314,
-       "terminal": "F2",
-       "sign": "the rail's charge into the instrument",
+       "loading_pa": 3129.880320538,
+       "terminal": "F1",
+       "dc_pa": 3129.880320538,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 878.9081532865999,
+        "im": 154.78514774318
+       },
        "process": "ff",
        "temperature_c": 125
       },
       "3.3/0": {
-       "loading_pa": 165.7284059425971,
-       "terminal": "F2",
-       "sign": "the instrument's charge into the rail",
+       "loading_pa": 3184.0578324900002,
+       "terminal": "F1",
+       "dc_pa": -3184.0578324900002,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 70.4672050293,
+        "im": 150.0009251692
+       },
        "process": "ff",
        "temperature_c": 125
       }
      },
      "monte_carlo_p95_bound_pa": {
-      "0/3.3": 924.1365584813026,
-      "3.3/0": 166.7044352945063
+      "0/3.3": 3238.7044316879997,
+      "3.3/0": 3287.92916195
      }
     },
     "via_chain": {
      "measurement": "Via-chain R",
-     "kind": "ac",
+     "kind": "dc",
      "allocation_pa": 74,
      "code": 478,
      "bank": "29",
      "terminal_off_branches": 74,
      "off_branches": 148,
-     "loading_pa": 924.9928,
-     "ratio": 12.5,
+     "loading_pa": 3284.7686,
+     "ratio": 44.4,
      "verdict": "miss",
      "origin": "monte carlo p95 bound",
      "deterministic": {
       "0/3.3": {
-       "loading_pa": 892.4337420135619,
+       "loading_pa": 3129.880320538,
        "terminal": "F1",
-       "sign": "the rail's charge into the instrument",
+       "dc_pa": 3129.880320538,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 878.9081532916,
+        "im": 154.78514774318
+       },
        "process": "ff",
        "temperature_c": 125
       },
       "3.3/0": {
-       "loading_pa": 165.7284059425971,
-       "terminal": "F2",
-       "sign": "the instrument's charge into the rail",
+       "loading_pa": 3184.05783241,
+       "terminal": "F1",
+       "dc_pa": -3184.05783241,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 70.46720502939999,
+        "im": 150.0009251692
+       },
        "process": "ff",
        "temperature_c": 125
       }
      },
      "monte_carlo_p95_bound_pa": {
-      "0/3.3": 924.9927654019341,
-      "3.3/0": 166.60723845838024
+      "0/3.3": 3244.390723799,
+      "3.3/0": 3284.76856712
      }
     },
     "ro": {
@@ -2597,14 +2704,24 @@
       "0/3.3": {
        "loading_pa": 2791.6754541580003,
        "terminal": "F1",
-       "sign": "the rail's charge into the instrument",
+       "dc_pa": 2791.6754541580003,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 783.9412534943999,
+        "im": 141.09454575326
+       },
        "process": "ff",
        "temperature_c": 125
       },
       "3.3/0": {
        "loading_pa": 2839.96563459,
        "terminal": "F1",
-       "sign": "the instrument's charge into the rail",
+       "dc_pa": -2839.96563459,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 62.889456276180006,
+        "im": 136.92481784274
+       },
        "process": "ff",
        "temperature_c": 125
       }
@@ -2619,7 +2736,7 @@
     "reset": {
      "units": 30,
      "dc_corner": {
-      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=-1,sel_member=0",
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=-1,sel_member=-1",
       "process": "ff",
       "temperature_c": 125,
       "instrument_v": 3.3,
@@ -2630,13 +2747,13 @@
       "S1": -1247.34998918,
       "F2": -1247.34998918,
       "S2": -1247.34998918,
-      "F3": -989.2775776200001,
-      "S3": -989.2775776200001,
-      "F4": -473.132754517,
-      "S4": -473.132754517
+      "F3": -989.2775776170001,
+      "S3": -989.2775776170001,
+      "F4": -473.13275451600003,
+      "S4": -473.13275451600003
      },
      "ac_corner": {
-      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=-1,sel_member=0",
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=-1,sel_member=-1",
       "process": "ff",
       "temperature_c": 125,
       "instrument_v": 0.0,
@@ -2651,6 +2768,40 @@
       "S3": 275.9005051867678,
       "F4": 131.95241552415325,
       "S4": 131.95241552415325
+     },
+     "pads_ac_current_pa": {
+      "F1": {
+       "re": 344.31453546390003,
+       "im": 49.640741519349994
+      },
+      "S1": {
+       "re": 344.31453546390003,
+       "im": 49.640741519349994
+      },
+      "F2": {
+       "re": 344.31453546390003,
+       "im": 49.640741519349994
+      },
+      "S2": {
+       "re": 344.31453546390003,
+       "im": 49.640741519349994
+      },
+      "F3": {
+       "re": 273.07704536790004,
+       "im": 39.37024327397
+      },
+      "S3": {
+       "re": 273.07704536790004,
+       "im": 39.37024327397
+      },
+      "F4": {
+       "re": 130.602065176,
+       "im": 18.8292467832
+      },
+      "S4": {
+       "re": 130.602065176,
+       "im": 18.8292467832
+      }
      }
     },
     "calibration:510": {
@@ -2688,6 +2839,40 @@
       "S3": 275.9005051867678,
       "F4": 131.95241552415325,
       "S4": 131.95241552415325
+     },
+     "pads_ac_current_pa": {
+      "F1": {
+       "re": 344.4824570049,
+       "im": 63.70130011552
+      },
+      "S1": {
+       "re": 344.4824570053,
+       "im": 63.70130011552
+      },
+      "F2": {
+       "re": 344.4824570049,
+       "im": 63.70130011552
+      },
+      "S2": {
+       "re": 344.4824570053,
+       "im": 63.70130011552
+      },
+      "F3": {
+       "re": 273.07704536790004,
+       "im": 39.37024327397
+      },
+      "S3": {
+       "re": 273.07704536790004,
+       "im": 39.37024327397
+      },
+      "F4": {
+       "re": 130.602065176,
+       "im": 18.8292467832
+      },
+      "S4": {
+       "re": 130.602065176,
+       "im": 18.8292467832
+      }
      }
     },
     "calibration:511": {
@@ -2725,6 +2910,40 @@
       "S3": 275.9005051867678,
       "F4": 131.95241552415325,
       "S4": 131.95241552415325
+     },
+     "pads_ac_current_pa": {
+      "F1": {
+       "re": 344.4824520113,
+       "im": 63.70130011555
+      },
+      "S1": {
+       "re": 344.4824520112,
+       "im": 63.70130011555
+      },
+      "F2": {
+       "re": 344.4824520112,
+       "im": 63.70130011555
+      },
+      "S2": {
+       "re": 344.4824520112,
+       "im": 63.70130011555
+      },
+      "F3": {
+       "re": 273.07704536790004,
+       "im": 39.37024327397
+      },
+      "S3": {
+       "re": 273.07704536790004,
+       "im": 39.37024327397
+      },
+      "F4": {
+       "re": 130.602065176,
+       "im": 18.8292467832
+      },
+      "S4": {
+       "re": 130.602065176,
+       "im": 18.8292467832
+      }
      }
     }
    },

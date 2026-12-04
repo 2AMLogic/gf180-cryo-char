@@ -730,7 +730,7 @@ ALLOCATION_PA = {
     "moscap": ("Area MOS C-V", 3.5, "ac"), "moscap_substrate": ("Area MOS C-V", 3.5, "ac"),
     "moscap_body": ("Overlap MOS C-V", 18, "ac"), "moscap_substrate_body": ("Overlap MOS C-V", 18, "ac"),
     "mim": ("MIM C-V", 4.1, "ac"),
-    "pres": ("Precision poly R", 4.9, "ac"), "meander": ("Metal line R", 13, "ac"), "via_chain": ("Via-chain R", 74, "ac"),
+    "pres": ("Precision poly R", 4.9, "dc"), "meander": ("Metal line R", 13, "dc"), "via_chain": ("Via-chain R", 74, "dc"),
     "ro": ("RO VRO current", 100000, "dc"),
 }
 
@@ -804,18 +804,25 @@ def simulation():
     Monte Carlo bound at each polarity, against the allocation. The record
     (sim/switch-loading/tree-loading.json, its reports and samples) is the
     evidence; this is the figure the routing record carries beside the bound."""
-    record = json.loads(TREE_LOADING.read_text())
+    routed_dir = TREE_LOADING.parent / "routed"
+    routed_campaign = routed_dir / TREE_LOADING.name
+    campaign = routed_campaign if routed_campaign.is_file() else TREE_LOADING
+    record = json.loads(campaign.read_text())
+    screen = routed_dir / "screen.json"
     environment = record["environment"]
     classes = {}
     for name, c in record["classes"].items():
         mc = c["monte_carlo"]["by_polarity"]
         classes[name] = {k: c[k] for k in ("measurement", "kind", "allocation_pa", "code", "bank", "terminal_off_branches",
                                            "off_branches", "loading_pa", "ratio", "verdict", "origin")}
-        classes[name]["deterministic"] = {pol: {k: e[k] for k in ("loading_pa", "terminal", "sign", "process", "temperature_c")}
+        classes[name]["deterministic"] = {pol: {k: e[k] for k in ("loading_pa", "terminal", "dc_pa", "dc_direction", "ac_current_pa", "process", "temperature_c")}
                                           for pol, e in c["deterministic"]["by_polarity"].items()}
         classes[name]["monte_carlo_p95_bound_pa"] = {pol: e["dc_p95_bound_pa"] if c["kind"] == "dc" else e["ac_p95_bound_pa"]
                                                      for pol, e in mc.items()}
-    return {"record": "sim/switch-loading/tree-loading.json", "record_sha256": sha(TREE_LOADING), "units": record["units"],
+    return {"record": str(campaign.relative_to(ROOT)), "record_sha256": sha(campaign), "model": record["model"],
+            "transistor_only_record": str(TREE_LOADING.relative_to(ROOT)), "units": record["units"],
+            "routed_comparison": {"record": str(screen.relative_to(ROOT)), "record_sha256": sha(screen)},
+            "ac_reference": record["ac_reference"],
             "engine_version": environment.get("engine_version"), "backend": (environment.get("backend") or {}).get("resolved"),
             "monte_carlo": {k: (environment.get("monte_carlo") or {}).get(k) for k in ("n", "seed", "vary", "mismatch_scale", "seed_scope")},
             "classes": classes, "others": record["others"],
@@ -925,8 +932,8 @@ def main():
             "connectivity": conn, "mim_reach": reach, "probe": violations,
             "loading": {"method": "off-branch population of the extracted tree times the committed single-branch "
                                  "controls at their worst condition (the labelled bound), beside the whole-tree "
-                                 "simulation of the extracted tree with mismatch Monte Carlo (`simulation`), which is the "
-                                 "extracted-path result", **population(model, interface), "simulation": simulation()},
+                                 "simulation with mismatch Monte Carlo (`simulation`; see its model field). "
+                                 "simulation.routed_comparison records the metal RC comparison at FF/125 C", **population(model, interface), "simulation": simulation()},
             "controls": controls(sibling, floor, info, pdk_root, scratch, interface, bank_models),
             "clearance": clearance(layout, top, floor, info, routes),
             "name_joined": {"nets": ["vdd", "vss", "men<m>", "men_b<m>"], "ben": "per bank (ben00..ben62), not shared",

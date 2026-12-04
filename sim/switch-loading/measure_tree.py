@@ -4,36 +4,27 @@
 # ///
 """Simulate the whole extracted selection tree against the readout budget (issue #90).
 
-The routed die-level cell of `layout/selection/routing.gds` is extracted flat
-(`klt extract` on `selection_top`: every transistor of the 29 switch banks
-with the metal that joins them, 5,284 devices), checked against the interface
-with the connectivity probe, and put on a bench: every pad on an ideal
-instrument, every bank and member control on its own source so one selection
-is enabled, every inactive terminal on the adverse rail through a tie that
-opens only for the selected code. The bench goes through `klt sim` twice --
-the deterministic grid (five MOS sections, three temperatures, both
-polarities, mismatch off) and a mismatch Monte Carlo at the adverse condition
-(FF, 125 C, 128 seeded samples) -- and `tree_report.py` reduces the reports
-to the per-class loading against `spec/selection-readout.md`.
+Both models use the 5,284 extracted transistors of selection_top and the same
+ideal pad instruments, decoder controls and adverse-rail ties. The original
+transistor-only fleet campaign and its all-off reset replay live beside this
+script. The routed/ bench includes the extractor's metal resistors, substrate
+capacitors and individual vertical coupling capacitors.
 
-    uv run --script sim/switch-loading/measure_tree.py --pdk "$PDK_ROOT/gf180mcuD" --record
-    uv run --script sim/switch-loading/measure_tree.py --pdk "$PDK_ROOT/gf180mcuD"          # replay
+    uv run --script sim/switch-loading/measure_tree.py --pdk "$PDK_ROOT/gf180mcuD"
+    uv run --script sim/switch-loading/measure_tree.py --pdk "$PDK_ROOT/gf180mcuD" --routed
 
-`--record` submits both requests to the fleet with `--wait-for-capacity 600`
-and rewrites the bench, the requests, the reports, the samples and the
-record. Replay verifies the extracted bench, re-verifies both committed
-reports with `klt sim --check`, and re-derives the record from the reports'
-own samples; `--reduce` re-derives and rewrites it after a change to the
-reduction alone. A layout_replay entry identifies a re-extracted placement
-whose transistor instance numbering changed. Its bench must contain the same
-devices and controls as the exact deck used for the seeded campaign.
-`--dry-run` validates the requests; `--local` runs the deck
-check and the determinism controls on the local backend. Prose: README.md.
+Replay verifies the extraction, simulator reports and reductions for the
+selected model. --routed --record-screen regenerates the small FF/125 C
+comparison. --routed --record submits the five-corner deterministic grid and
+the seeded mismatch campaign to the Spot fleet. --dry-run validates their
+expansion, --local exercises the local deck controls and --reduce refreshes
+the summary from the reports. README.md describes the coverage of each record.
 """
 
 import argparse
 import gzip
 import hashlib
+from contextlib import contextmanager
 import io
 import json
 import re
@@ -49,15 +40,15 @@ sys.path.insert(0, str(HERE))
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import bus_interface, probe  # noqa: E402
 from layout.selection import route, switch_banks as banks_module  # noqa: E402
+from routed_bench import routed_bench  # noqa: E402
 import tree_report as tr  # noqa: E402
 
 KLT = Path(sys.executable).with_name("klt")
 SELECTION = ROOT / "layout/selection"
 BENCH = HERE / "tree.spice"
-REQUESTS = {"corners": HERE / "tree-corners.request.json", "montecarlo": HERE / "tree-montecarlo.request.json"}
-REPORTS = {"corners": HERE / "tree-corners.report.json.gz", "montecarlo": HERE / "tree-montecarlo.report.json.gz"}
-SAMPLES = HERE / "tree-samples.csv"
 RECORD = HERE / "tree-loading.json"
+RESET_REPORT = HERE / "tree-reset.report.json.gz"
+RESET_REQUEST = HERE / "tree-reset.request.json"
 TOP = "selection_top"
 OPEN_PDKS = banks_module.OPEN_PDKS
 AC_RMS = 0.01
@@ -69,7 +60,7 @@ UNITS_PER_JOB = 174                              # the fleet's 3600 s ceiling ad
 # ---------------------------------------------------------------- extraction
 
 
-def extract(gds, pdk_root, scratch):
+def extract(gds, pdk_root, scratch, *, parasitics=False):
     """The flat transistor extraction of the routed top in one `klt extract`
     run: every device with the metal that joins it. The pin-only sibling of
     route.py is not used. Checked here: the device count against the bank
@@ -78,7 +69,7 @@ def extract(gds, pdk_root, scratch):
     out = scratch / f"{TOP}.spice"
     proc = subprocess.run([KLT, "extract", str(gds), "--deck", "gf180mcu", "--top", TOP, "--pdk", "gf180mcuD",
                            "--pdk-root", str(pdk_root.parent), "--deck-option", "metal_top=11K",
-                           "-o", str(out), "--format", "json"], cwd=HERE, capture_output=True, text=True)
+                           *(["--parasitics"] if parasitics else []), "-o", str(out), "--format", "json"], cwd=HERE, capture_output=True, text=True)
     if proc.returncode:
         raise RuntimeError(f"extract: rc={proc.returncode}\n{proc.stdout[-2000:]}\n{proc.stderr[-2000:]}")
     report = json.loads(proc.stdout)
@@ -211,7 +202,7 @@ def bench_components(text):
     return lines[:start], sorted(devices)
 
 
-def verify_inputs(committed, sources, extraction, text):
+def verify_inputs(committed, sources, extraction, text, bench_path):
     recorded = committed["sources"]
     expected = recorded.copy()
     expected_extraction = committed["extraction"].copy()
@@ -220,9 +211,9 @@ def verify_inputs(committed, sources, extraction, text):
         for key in ("routing_gds_sha256", "bench_sha256"):
             expected[key] = replay[key]
         expected_extraction["netlist_sha256"] = replay["netlist_sha256"]
-        if bench_components(text) != bench_components(BENCH.read_text()):
+        if bench_components(text) != bench_components(bench_path.read_text()):
             raise ValueError("the re-extracted circuit differs from the simulated bench")
-    if sha(BENCH) != recorded["bench_sha256"]:
+    if sha(bench_path) != recorded["bench_sha256"]:
         raise ValueError("the simulated bench changed")
     # routing.json is a consumer: it embeds this campaign record's digest.
     for key in expected.keys() - {"routing_record_sha256"}:
@@ -235,7 +226,7 @@ def verify_inputs(committed, sources, extraction, text):
 # ---------------------------------------------------------------- requests
 
 
-def request(kind, selections):
+def request(kind, selections, *, routed=False):
     """One `klt sim` request over the committed bench. `corners.params` zips
     `sel_bank` with `sel_member` (one point per selection), `corners.supply_v`
     moves the eight instruments against the far rail (both polarities), and
@@ -264,6 +255,12 @@ def request(kind, selections):
         "options": {"timeout_s": 20, "ngspice_init": ["set numdgt=12"],
                     "ngspice_options": {"abstol": 1e-17, "gmin": 1e-18, "reltol": 1e-6}},
     }
+    if routed:
+        # Star resistance legs carry currents set by tiny voltage differences.
+        # The routed screen uses 10 ppm relative tolerance and the control's
+        # 10 aA absolute tolerance and 1e-18 S junction conductance.
+        req["options"]["timeout_s"] = 180
+        req["options"]["ngspice_options"]["reltol"] = 1e-5
     if kind == "montecarlo":
         req["monte_carlo"] = {"n": tr.MC_N, "seed": MC_SEED, "vary": "mismatch", "mismatch_scale": 1,
                               "seed_scope": "point", "quantiles": [50, 95]}
@@ -282,34 +279,55 @@ def klt(args, *, cwd=HERE, codes=(0,)):
     return envelope
 
 
-def simulate_fleet(wait, jobs):
+@contextmanager
+def campaign_inputs(bench_path, text, paths, requests):
+    # Reports record repository-relative input paths. Use the final names and
+    # restore previous input bytes if simulation or reduction fails.
+    inputs = {bench_path: text, **{paths[k]: json.dumps(r, indent=1) + "\n" for k, r in requests.items()}}
+    previous = {path: path.read_bytes() if path.exists() else None for path in inputs}
+    try:
+        for path, value in inputs.items():
+            path.write_text(value)
+        yield
+    except BaseException:
+        for path, value in previous.items():
+            if value is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.write_bytes(value)
+        raise
+
+
+def simulate_fleet(wait, jobs, paths, units_per_job):
     """Both requests as one `--batch-set` on the fleet, `--wait-for-capacity`
     on every member and two retries of a capacity refusal. A job's bound is
     `timeout_s x units`, so each request is split into shards the 3600 s
     ceiling admits, `jobs` of them in flight; the member directories and
     shard maps land under `.klt/sim/` beside the requests."""
-    envelope = klt(["sim", "--batch-set", *(str(p) for p in REQUESTS.values()), "--wait-for-capacity", str(wait),
-                    "--capacity-retries", "2", "--max-units-per-job", str(UNITS_PER_JOB), "--max-concurrent-jobs", str(jobs),
+    envelope = klt(["sim", "--batch-set", *(str(p) for p in paths.values()), "--wait-for-capacity", str(wait),
+                    "--capacity-retries", "2", "--max-units-per-job", str(units_per_job), "--max-concurrent-jobs", str(jobs),
                     "--max-in-flight", "2", "--format", "json"], codes=(0, 3, 4))
     reports = {}
     for member in envelope["requests"]:
-        kind = next(k for k, p in REQUESTS.items() if p.name.removesuffix(".request.json") in Path(member["report"]).parts)
+        if not member.get("report"):
+            raise RuntimeError(f"fleet request failed: {member}")
+        kind = next(k for k, p in paths.items() if p.name.removesuffix(".request.json") in Path(member["report"]).parts)
         reports[kind] = json.loads(Path(member["report"]).read_text())
     return envelope, reports
 
 
-def trimmed(kind, selection, *, n=3, scale=1.0):
+def trimmed(kind, selection, *, n=3, scale=1.0, routed=False):
     """One selection at one condition, both polarities, for the local deck
     check; the Monte Carlo form with `n` samples at `scale`."""
-    req = request(kind, [(selection[1], selection[2])])
+    req = request(kind, [(selection[1], selection[2])], routed=routed)
     req["corners"]["process"], req["corners"]["temperature_c"] = [tr.MC_CORNER[0]], [tr.MC_CORNER[1]]
-    req["options"]["timeout_s"] = 120
+    req["options"]["timeout_s"] = max(120, req["options"]["timeout_s"])
     if kind == "montecarlo":
         req["monte_carlo"].update(n=n, mismatch_scale=scale)
     return req
 
 
-def deck_check(sel, directory, text, pdk_root):
+def deck_check(sel, directory, text, pdk_root, *, routed=False):
     """The local controls, a handful of units on the local backend: the deck
     solves and every measurement parses; mismatch at nominal sigma moves the
     loading from seed to seed; mismatch scaled to zero holds it fixed (the
@@ -319,7 +337,7 @@ def deck_check(sel, directory, text, pdk_root):
     out = {}
     for label, kind, n, scale in (("deck", "corners", 0, 1.0), ("mismatch", "montecarlo", 3, 1.0), ("nominal", "montecarlo", 3, 0.0)):
         path = directory / f"{label}.request.json"
-        path.write_text(json.dumps(trimmed(kind, worst, n=n, scale=scale)))
+        path.write_text(json.dumps(trimmed(kind, worst, n=n, scale=scale, routed=routed)))
         envelope = klt(["sim", str(path), "--backend", "local", "--pdk-root", str(pdk_root.parent), "--format", "json",
                         "--report-out", str(directory / f"{label}.report.json")], cwd=directory, codes=(0, 3))
         rows = tr.rows_of(envelope)
@@ -344,12 +362,43 @@ def gzip_bytes(data):
     return buf.getvalue()
 
 
-def campaign_rows(sel):
-    """Every unit of both committed reports, labelled with its selection."""
-    rows = []
-    for kind, path in REPORTS.items():
-        rows += tr.labelled(sel, tr.rows_of(json.loads(gzip.decompress(path.read_bytes()))))
-    return rows
+def read_report(path):
+    return json.loads(gzip.decompress(path.read_bytes()))
+
+
+def screen_record(directory, elements, results):
+    return {"model": "extracted metal star resistance, capacitance to powered substrate and vertical coupling",
+            "routing_gds_sha256": sha(SELECTION / "routing.gds"), "bench_sha256": sha(directory / BENCH.name),
+            "request_sha256": sha(directory / "screen.request.json"), "report_sha256": sha(directory / "screen.report.json.gz"),
+            "elements": elements, **results}
+
+
+def screen_evidence(directory, text, req, sel, population, built, pdk_root, *, record):
+    bench_path = directory / BENCH.name
+    request_path = directory / "screen.request.json"
+    report_path = directory / "screen.report.json.gz"
+    summary_path = directory / "screen.json"
+    if record:
+        with campaign_inputs(bench_path, text, {"screen": request_path}, {"screen": req}):
+            with tempfile.TemporaryDirectory() as tmp:
+                report = klt(["sim", str(request_path), "--backend", "local-parallel", "--max-workers", "4",
+                              "--pdk-root", str(pdk_root.parent), "--format", "json",
+                              "--report-out", str(Path(tmp) / "screen.json")], cwd=directory)
+            results = tr.screen_summary(sel, report, population)
+            report_path.write_bytes(gzip_bytes(json.dumps(report, indent=1).encode()))
+    else:
+        if bench_path.read_text() != text or json.loads(request_path.read_text()) != req:
+            raise ValueError("routed screening inputs differ from the extracted bench or the request")
+        check = klt(["sim", "--check", str(report_path), "--root", str(ROOT), "--format", "json"], codes=(0, 3))
+        if check["status"] != "match":
+            raise ValueError(f"routed screening report failed verification: {check.get('diagnosis')}")
+        results = tr.screen_summary(sel, read_report(report_path), population)
+    summary = screen_record(directory, built["metal_rc"], results)
+    if record:
+        summary_path.write_text(json.dumps(summary, indent=1) + "\n")
+    elif json.loads(summary_path.read_text()) != summary:
+        raise ValueError("routed screening summary differs from the solved cases")
+    print(f"Verified {summary['units']} routed screening cases")
 
 
 def environment_of(reports):
@@ -373,6 +422,8 @@ def environment_of(reports):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pdk", type=Path, required=True, help="pinned gf180mcuD directory")
+    parser.add_argument("--routed", action="store_true", help="use the extracted metal RC bench under routed/")
+    parser.add_argument("--record-screen", action="store_true", help="record the 28-point routed FF/125 C comparison locally")
     parser.add_argument("--record", action="store_true", help="run the fleet campaign and rewrite the record")
     parser.add_argument("--reduce", action="store_true", help="re-derive the record from the committed reports; run nothing")
     parser.add_argument("--dry-run", action="store_true", help="validate both requests and report their expansion; submit nothing")
@@ -383,29 +434,52 @@ def main():
     pdk_root = args.pdk.resolve()
     if OPEN_PDKS not in (pdk_root / "SOURCES").read_text():
         raise ValueError("the PDK is not the pinned open_pdks revision")
+    routed = args.routed or args.record_screen
+    directory = HERE / "routed" if routed else HERE
+    bench_path, record_path = directory / BENCH.name, directory / RECORD.name
+    paths = {k: directory / f"tree-{k}.request.json" for k in ("corners", "montecarlo")}
+    report_paths = {k: directory / f"tree-{k}.report.json.gz" for k in paths}
+    samples = directory / "tree-samples.csv"
     interface = bus_interface.load()
     with tempfile.TemporaryDirectory() as tmp:
-        report, model, extraction = extract(SELECTION / "routing.gds", pdk_root, Path(tmp))
+        scratch = Path(tmp)
+        report, model, extraction = extract(SELECTION / "routing.gds", pdk_root, scratch, parasitics=routed)
         text, built = bench(report)
+        if routed:
+            preamble = text.split("\nX", 1)[0] + "\n"
+            text = routed_bench(report, (scratch / f"{TOP}.spice").read_text(), preamble)
+            built["metal_rc"] = {k: report["parasitics"][k] for k in ("r_count", "c_count", "cc_count")}
         population = route.population(suffixed(model), interface)
     sel = tr.selections(population)
-    requests = {"corners": request("corners", [(b, m) for _, b, m, _, _ in sel]),
-                "montecarlo": request("montecarlo", [(b, m) for _, b, m, c, _ in sel if c not in ("reset", "calibration")])}
+    check_inputs = not (args.record or args.dry_run or args.local or args.record_screen)
+    committed = json.loads(record_path.read_text()) if check_inputs and record_path.exists() else {}
+    if args.reduce and not committed:
+        parser.error(f"no full campaign to reduce in {directory.name}")
+    reset_replay = committed.get("reset_replay")
+    corners = [(b, 0 if reset_replay and b == tr.RESET else m) for _, b, m, _, _ in sel]
+    requests = {"corners": request("corners", corners, routed=routed),
+                "montecarlo": request("montecarlo", [(b, m) for _, b, m, c, _ in sel if c not in ("reset", "calibration")], routed=routed)}
+    if routed:
+        if args.record_screen or (check_inputs and not args.reduce):
+            screen = request("corners", [(b, m) for _, b, m, _, _ in sel], routed=True)
+            screen["corners"].update(process=[tr.MC_CORNER[0]], temperature_c=[tr.MC_CORNER[1]])
+            screen_evidence(directory, text, screen, sel, population, built, pdk_root, record=args.record_screen)
+            if args.record_screen or not committed:
+                return 0
     sources = {"routing_gds_sha256": sha(SELECTION / "routing.gds"), "routing_record_sha256": sha(SELECTION / "routing.json"),
                "interface_sha256": sha(bus_interface.JSON), "switch_reference_sha256": sha(ROOT / "spec/switch-reference.spice"),
                "bench_sha256": hashlib.sha256(text.encode()).hexdigest(),
                "requests_sha256": {k: hashlib.sha256(json.dumps(r, indent=1).encode() + b"\n").hexdigest() for k, r in requests.items()},
                "open_pdks_commit": OPEN_PDKS, "klt": extraction["klt"], "klt_git_commit": extraction["klt_git_commit"], "klayout": extraction["klayout"]}
-    if args.record:
-        BENCH.write_text(text)
+    if check_inputs:
+        verify_inputs(committed, sources, extraction, text, bench_path)
         for kind, req in requests.items():
-            REQUESTS[kind].write_text(json.dumps(req, indent=1) + "\n")
-    elif not args.dry_run and not args.local:
-        committed = json.loads(RECORD.read_text())
-        verify_inputs(committed, sources, extraction, text)
-        for kind, req in requests.items():
-            if REQUESTS[kind].read_text() != json.dumps(req, indent=1) + "\n":
+            if paths[kind].read_text() != json.dumps(req, indent=1) + "\n":
                 raise ValueError(f"tree-{kind}.request.json differs from the request rebuilt from the tree")
+        if reset_replay:
+            if (sha(RESET_REPORT) != reset_replay["report_sha256"] or sha(RESET_REQUEST) != reset_replay["request_sha256"]
+                    or json.loads(RESET_REQUEST.read_text()) != request("corners", [(tr.RESET, tr.RESET)])):
+                raise ValueError("all-off reset request or report changed")
     if args.dry_run or args.local:
         # The request names the bench beside it, so both go into one directory.
         with tempfile.TemporaryDirectory() as tmp:
@@ -414,53 +488,56 @@ def main():
                 for kind, req in requests.items():
                     # No --pdk-root on batch: the runner resolves gf180mcuD from its own store,
                     # which the fleet pins to the same open_pdks revision as this repo.
-                    path = Path(tmp) / REQUESTS[kind].name
+                    path = Path(tmp) / paths[kind].name
                     path.write_text(json.dumps(req, indent=1) + "\n")
                     envelope = klt(["sim", str(path), "--dry-run", "--format", "json"], cwd=tmp)
                     print(f"{kind}: {envelope['status']}, {envelope['unit_count']} units, backend {envelope['backend']}, "
                           f"first {envelope['units'][0]['corner_id']}")
             if args.local:
-                print(json.dumps(deck_check(sel, Path(tmp), text, pdk_root), indent=1))
+                print(json.dumps(deck_check(sel, Path(tmp), text, pdk_root, routed=routed), indent=1))
         return 0
     if args.record:
-        envelope, reports = simulate_fleet(args.wait, args.jobs)
-        rows = []
-        for kind, rep in reports.items():
-            if rep["status"] not in ("pass", "characterized"):
-                raise ValueError(f"{kind}: klt sim status {rep['status']}: {rep.get('error') or rep.get('diagnostics', [])[:2]}")
-            REPORTS[kind].write_bytes(gzip_bytes(json.dumps(rep, indent=1).encode()))
-        rows = campaign_rows(sel)
+        with campaign_inputs(bench_path, text, paths, requests):
+            envelope, reports = simulate_fleet(args.wait, args.jobs, paths, 19 if routed else UNITS_PER_JOB)
+            rows = tr.campaign_rows(sel, reports)
+            tr.summarize(rows, population)
+            for kind, rep in reports.items():
+                if rep["status"] not in ("pass", "characterized"):
+                    raise ValueError(f"{kind}: klt sim status {rep['status']}")
+            for kind, rep in reports.items():
+                report_paths[kind].write_bytes(gzip_bytes(json.dumps(rep, indent=1).encode()))
         base = {"sources": sources, "extraction": extraction, "bench": built, "selections": [list(s) for s in sel],
                 "environment": environment_of(reports), "units": {k: len(r["corners"]) for k, r in reports.items()},
                 "set": {k: envelope.get(k) for k in ("status", "refused_codes", "job_ids")}}
     elif args.reduce:
         # The record is a function of the committed reports; re-derive it after a change to
         # the reduction alone. The sources must not have moved, and the replay still guards it.
-        reports = {kind: json.loads(gzip.decompress(path.read_bytes())) for kind, path in REPORTS.items()}
-        rows = campaign_rows(sel)
-        base = {k: committed[k] for k in ("sources", "extraction", "layout_replay") if k in committed}
+        reports = {k: read_report(path) for k, path in report_paths.items()}
+        rows = tr.campaign_rows(sel, reports, read_report(RESET_REPORT) if reset_replay else None)
+        base = {k: committed[k] for k in ("sources", "extraction", "layout_replay", "reset_replay") if k in committed}
         base.update(bench=built, selections=[list(s) for s in sel], environment=environment_of(reports),
                     units={k: len(r["corners"]) for k, r in reports.items()}, set=committed["set"])
     if args.record or args.reduce:
-        record = {"schema_version": 1, "method": "whole-tree klt sim of the flat-extracted routed selection tree: deterministic grid "
+        record = {"schema_version": 2, "model": "routed metal RC" if routed else "transistor-only",
+                  "method": "whole-tree klt sim of the extracted selection tree: deterministic grid "
                   "and seeded mismatch Monte Carlo, per class against the allocation of spec/selection-readout.md", **base,
                   **tr.summarize(rows, population)}
-        RECORD.write_text(json.dumps(record, indent=1) + "\n")
-        tr.write_csv(SAMPLES, rows)
+        record_path.write_text(json.dumps(record, indent=1) + "\n")
+        tr.write_csv(samples, rows)
         print(f"recorded {RECORD.name}: {record['units']}; " + "; ".join(
             f"{n} {c['loading_pa']} pA vs {c['allocation_pa']} ({c['verdict']})" for n, c in record["classes"].items()))
         return 0
-    for kind, path in REPORTS.items():
+    for kind, path in (dict(report_paths, reset=RESET_REPORT) if reset_replay else report_paths).items():
         check = klt(["sim", "--check", str(path), "--root", str(ROOT), "--format", "json"], codes=(0, 3))
         if check.get("status") != "match":
             raise ValueError(f"{kind}: klt sim --check {check.get('status')} {check.get('diagnosis')}")
-    rows = campaign_rows(sel)
+    rows = tr.campaign_rows(sel, {k: read_report(p) for k, p in report_paths.items()}, read_report(RESET_REPORT) if reset_replay else None)
     again = tr.summarize(rows, population)
     if again != {k: committed[k] for k in again}:
         raise ValueError("the record re-derived from the committed reports differs from tree-loading.json")
-    if tr.read_csv(SAMPLES) != [tr.csv_row(r) for r in rows]:
+    if tr.read_csv(samples) != [tr.csv_row(r) for r in rows]:
         raise ValueError("tree-samples.csv differs from the committed reports")
-    print(f"Replayed the whole-tree campaign: {len(rows)} units, both reports intact")
+    print(f"Replayed the whole-tree campaign: {len(rows)} units, reports intact")
     return 0
 
 

@@ -487,8 +487,10 @@ class. The record multiplies that population by the committed single-branch
 controls at their worst condition (the deck's off controls, FF/125 °C, far
 terminal at 3.3 V: 42.28 pA DC into the instrument; one branch, 12.00 pA AC)
 and sets the result against the class allocation. The table below gives this
-population bound. In `routing.json`, `loading.simulation` gives the corresponding
-whole-tree result from the deterministic grid and mismatch Monte Carlo.
+population bound. The routing record identifies the circuit used for each
+comparison. The transistor-only campaign covers the deterministic grid and
+seeded mismatch. The routed comparison includes the metal RC network at
+FF and 125 °C, with both bias polarities for every class, reset and calibration.
 [Whole-tree campaign and replay](../../sim/switch-loading/README.md#whole-tree-loading)
 
 | Measurement class | Worst code | Bank | Off branches | Loading | Allocation | | Verdict |
@@ -499,17 +501,17 @@ whole-tree result from the deterministic grid and mismatch Monte Carlo.
 | Area MOS C–V | 417 | 26 | 70 | 840 pA | 3.5 pA | ×240 | miss |
 | Overlap MOS C–V | 439 | 27 | 200 | 2.4 nA | 18 pA | ×133 | miss |
 | MIM C–V | 452 | 28 | 164 | 1.97 nA | 4.1 pA | ×480 | miss |
-| Precision poly R | 456 | 28 | 164 | 1.97 nA | 4.9 pA | ×402 | miss |
-| Metal line R | 465 | 29 | 148 | 1.78 nA | 13 pA | ×137 | miss |
-| Via-chain R | 478 | 29 | 148 | 1.78 nA | 74 pA | ×24 | miss |
+| Precision poly R | 456 | 28 | 164 | 6.93 nA | 4.9 pA | ×1415 | miss |
+| Metal line R | 465 | 29 | 148 | 6.26 nA | 13 pA | ×481 | miss |
+| Via-chain R | 478 | 29 | 148 | 6.26 nA | 74 pA | ×85 | miss |
 | RO VRO current | 482 | 30 | 132 | 5.6 nA | 100 nA | ×0.06 | within |
 
-Only RO falls within its allocation under both the population bound and the
-whole-tree simulation. Each miss is recorded by code, bank, condition and
-sign in `routing.json` and is not waived: the per-branch current is the
-reference switch's at the reference geometry, which the issue forbids
-changing here, and the die's matched-blank calibration is what the spec
-says closes the gap. The record also carries the drawn length of every net
+Only RO falls within its allocation under the population bound and the
+transistor-only campaign. The three Kelvin rows use DC force-plus-sense
+loading. Qualification still requires direct and muxed force-current readings
+at equal sensed DUT voltage with current reversal. The simulation record gives
+the terminal, bias, signed DC and complex AC for the worst deterministic
+case at each polarity. The record also carries the drawn length of every net
 by layer (`F1` uses 2,650.5 µm of Metal3 and 2,178 µm of Metal4) for the resistance
 extraction.
 
