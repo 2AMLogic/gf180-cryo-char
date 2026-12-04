@@ -286,7 +286,7 @@ The receiver stage fixes nine of the die's 1,638 regular signal nets. The next b
 
 The earlier record of this stage described GDS `af8df737…` on parent GDS `56d70846…` and DEF `60fb2d7e…`. It is superseded because that parent placed the previous oscillator bank and its DEF carried 5,569 blockages instead of 9,082. The 250 pad-control routes came out the same on the new input. The archive differs from the earlier one only in the fixed `ro_read_b` route it carries over from the receiver stage.
 
-After building the receiver stream above, reproduce the pad-control stage with KLayout Python 0.30.14. The route takes about 20 seconds in the OpenROAD image recorded above and ran on the workstation. `CARRIER_OUTPUT` must exist.
+After building the receiver stream above, reproduce the pad-control stage with KLayout Python 0.30.14. The route takes about 20 seconds in the OpenROAD image recorded above and ran on the workstation.
 
 ```sh
 export PYTHONPATH="$PWD"
@@ -294,7 +294,6 @@ d=flow/shuttle-stream
 p="$d/pad-control-routing"
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
 python "$d/fixture_routes.py" prepare /tmp/receiver.def /tmp/pad-router.def
-mkdir -p /tmp/pad-route
 CARRIER_INPUT=/tmp/pad-router.def CARRIER_LEFS=/tmp/carrier-lefs CARRIER_OUTPUT=/tmp/pad-route \
     openroad -no_init -exit "$p/route.tcl"
 python "$d/fixture_routes.py" routes /tmp/receiver.def /tmp/pad-router.def /tmp/pad-route \
@@ -310,7 +309,7 @@ python "$d/probe_carrier.py" /tmp/pad-control.gds /tmp/pad-control.def /tmp/carr
 cmp /tmp/pad-interfaces.json "$p/interfaces.json"
 ```
 
-The checked-in compressed DEF contains the NETS section of the router output. `routes` requires the router input to be the one `prepare` writes from the parent, an unchanged blockage count, an empty violation report, the original terminals and the exact fixed geometry on the nine receiver nets. A 0.8 µm break in the Metal2 route of `static_pad1016_A` at (2,538.48 µm, 470.00 µm) makes the probe stop with `Open fixed carrier signal static_pad1016_A`. `open_pad_control.py /tmp/pad-control.gds /tmp/pad-control-open.gds` writes that copy.
+The checked-in compressed DEF contains the NETS section of the router output. `routes` requires the router input to be the one `prepare` writes from the parent, the same component placements in the routed DEF, an unchanged blockage count, an empty violation report, the original terminals and the exact fixed geometry on the nine receiver nets. A 0.8 µm break in the Metal2 route of `static_pad1016_A` at (2,538.48 µm, 470.00 µm) makes the probe stop with `Open fixed carrier signal static_pad1016_A`. `open_pad_control.py /tmp/pad-control.gds /tmp/pad-control-open.gds` writes that copy.
 
 ## Oscillator and Kelvin signal routing
 
@@ -360,7 +359,6 @@ for stage in oscillators oscillators-and-kelvin; do
         oscillators-and-kelvin) p="$d/meander-routing" ;;
     esac
     python "$d/fixture_routes.py" prepare /tmp/pad-control.def "/tmp/$stage-router.def" --stage "$stage"
-    mkdir -p "/tmp/$stage-route"
     CARRIER_INPUT="/tmp/$stage-router.def" CARRIER_LEFS=/tmp/carrier-lefs CARRIER_OUTPUT="/tmp/$stage-route" \
         openroad -no_init -exit "$d/oscillator-routing/route.tcl"
     python "$d/fixture_routes.py" routes /tmp/pad-control.def "/tmp/$stage-router.def" "/tmp/$stage-route" \
@@ -381,7 +379,6 @@ The attempt on site 481 uses the same parent and route script. The script ends w
 ```sh
 p="$d/meander-routing"
 python "$d/route_attempt.py" input /tmp/pad-control.def /tmp/site-481-router.def --stage oscillators-and-kelvin
-mkdir -p /tmp/site-481-route
 CARRIER_INPUT=/tmp/site-481-router.def CARRIER_LEFS=/tmp/carrier-lefs CARRIER_OUTPUT=/tmp/site-481-route \
     openroad -no_init -exit "$d/oscillator-routing/route.tcl" || true
 python "$d/route_attempt.py" record /tmp/pad-control.def /tmp/site-481-router.def /tmp/site-481-route \

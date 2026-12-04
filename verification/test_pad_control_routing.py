@@ -4,6 +4,7 @@ import gzip
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -170,7 +171,32 @@ class PadControlRoutes(unittest.TestCase):
             blocked_overlap(before, inside, keepouts), (1, {"Metal2": 200 * 200})
         )
 
+    def test_cli_refuses_a_substitute_parent_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            stale = here / "stale.def"
+            stale.write_text("NETS 0 ;\nEND NETS\n")
+            (here / "stale.json").write_text(json.dumps({"def_sha256": digest(stale)}))
+            for args in (
+                ("prepare", "stale.def", "prepared.def"),
+                ("routes", "stale.def", "in.def", "out", "routes.gz", "route.json", "--image", "test"),
+                ("apply", "stale.def", "in.gds", "lefs", "tech", "routes.gz", "out.def", "out.gds", "report.json"),
+            ):
+                with self.subTest(command=args[0]):
+                    result = subprocess.run(
+                        [sys.executable, FLOW / "fixture_routes.py", *args,
+                         "--parent-record", "stale.json"],
+                        cwd=here,
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn("unrecognized arguments: --parent-record", result.stderr)
+
     def test_route_record_refuses_a_changed_input_findings_and_open_nets(self):
+        tie = "    - tie_pad1016_A gf180mcu_fd_sc_mcu7t5v0__tiel + FIXED ( 5038880 1105440 ) N ;\n"
+        pad = "    - pad1016 gf180mcu_fd_io__bi_24t + FIXED ( 4700000 52000 ) N ;\n"
+        components = f"COMPONENTS 2 ;\n{tie}{pad}END COMPONENTS\n"
         keepouts = (
             "BLOCKAGES 2 ;\n    - LAYER Metal1 RECT ( 0 0 ) ( 10 10 ) ;\n"
             "    - LAYER Metal2 RECT ( 0 0 ) ( 10 10 ) ;\nEND BLOCKAGES\n"
@@ -188,11 +214,13 @@ class PadControlRoutes(unittest.TestCase):
             parent, router, out = here / "parent.def", here / "router.def", here / "out"
             committed = here / "receiver-routing.json"
             out.mkdir()
-            parent.write_text(keepouts + f"NETS 4 ;\n{fixed}{opened}{other}END NETS\n")
+            parent.write_text(components + keepouts + f"NETS 4 ;\n{fixed}{opened}{other}END NETS\n")
             committed.write_text(json.dumps({"def_sha256": digest(parent)}))
             router.write_text(router_input(parent.read_text()))
             self.assertEqual(len(section(router.read_text(), "NETS")), 3)
-            routed = keepouts + f"NETS 3 ;\n{fixed}{done}END NETS\n"
+            # OpenROAD can serialize the same placements in a different order.
+            routed = components.replace(tie + pad, pad + tie)
+            routed += keepouts + f"NETS 3 ;\n{fixed}{done}END NETS\n"
             (out / "routed.def").write_text(routed)
             (out / "detail.drc").write_text("")
             routes = here / "routes.def.gz"
@@ -206,6 +234,21 @@ class PadControlRoutes(unittest.TestCase):
             first = routes.read_bytes()
             save_routes(parent, router, out, routes, "image", committed)
             self.assertEqual(routes.read_bytes(), first)
+            routes.unlink()
+            for field, replacement in (
+                ("5038880", "5041120"),
+                ("1105440", "1107680"),
+                (") N", ") FN"),
+                ("__tiel", "__tieh"),
+                ("tie_pad1016_A", "tie_pad1016_B"),
+            ):
+                with self.subTest(changed_component_field=field):
+                    changed = tie.replace(field, replacement)
+                    (out / "routed.def").write_text(routed.replace(tie, changed))
+                    with self.assertRaisesRegex(ValueError, "component|placement"):
+                        save_routes(parent, router, out, routes, "image", committed)
+                    self.assertFalse(routes.exists())
+            (out / "routed.def").write_text(routed)
             one = keepouts.replace("BLOCKAGES 2", "BLOCKAGES 1").replace(
                 "    - LAYER Metal2 RECT ( 0 0 ) ( 10 10 ) ;\n", ""
             )

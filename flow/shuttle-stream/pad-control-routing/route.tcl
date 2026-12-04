@@ -1,5 +1,6 @@
 set lib $::env(CARRIER_LEFS)
 set out $::env(CARRIER_OUTPUT)
+file mkdir $out
 read_lef $lib/tech.lef
 read_lef $lib/cells.lef
 foreach path [lsort [glob $lib/gf180mcu_fd_io__*.lef]] {read_lef $path}
