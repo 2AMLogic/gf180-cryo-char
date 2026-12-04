@@ -196,11 +196,17 @@ ws_nix_develop "$pdk_root/.." env "$klt_bin" drc --engine klayout --deck-file "$
 	--deck-var "variant=$pdk_name" --deck-var decks=all --deck-var workers=8 \
 	--list-rule-categories >drc.categories.txt 2>>"$WS_OUT/console.log"
 [ -s drc.categories.txt ] || { ws_log "FATAL: no rule categories listed for $deck"; exit 1; }
+# The outer timer starts before KLayout. Give the deck the same budget, or
+# the heavy profile's full job window when no DRC budget was requested.
+drc_timeout_s="$budget_drc"
+if [ "$budget_drc" = 0 ]; then
+	drc_timeout_s=7200
+fi
 set +e
 # timeout(1) takes a command, not the ws_nix_develop function: the budget
 # wraps the same `nix develop` call the function makes.
 budgeted "$budget_drc" nix develop "$pdk_root/.." --accept-flake-config --command env "$klt_bin" drc "$gds" --top "$(ws_pin die.top)" \
-	--engine klayout --deck-file "$deck" --klayout-binary "$klayout_bin" \
+	--engine klayout --deck-file "$deck" --klayout-binary "$klayout_bin" --timeout-s "$drc_timeout_s" \
 	--expect-rule-categories-file drc.categories.txt \
 	--pdk "$pdk_name" --pdk-root "$pdk_root" --deck-var "variant=$pdk_name" \
 	--deck-var decks=all --deck-var workers=8 --min-klayout-version 0.30.9 \
