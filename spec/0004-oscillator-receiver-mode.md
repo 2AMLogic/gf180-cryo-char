@@ -1,6 +1,6 @@
 # Decision 0004 — Oscillator receiver mode at the package
 
-Status: proposed
+Status: RATIFIED
 
 South bidirectional bond 2 supplies a fixture input named `RO_READ`. It is the existing `bidir_PAD[2]` bond on `pad802`. The operator selected this interface on 2026-12-03. It gives the fixture independent control of oscillator drive (`RO_EN`) and receiver isolation while retaining all 74 package bonds. [Interface decision](https://github.com/2AMLogic/gf180-cryo-char/issues/257)
 
