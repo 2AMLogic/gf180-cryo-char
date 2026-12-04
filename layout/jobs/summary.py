@@ -35,12 +35,24 @@ def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def read_interrupted_report(path: Path):
+    """A budgeted SIGKILL can leave a complete report, a prefix, or no file."""
+    try:
+        return load_json(path)
+    except (FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):
+        return None
+
+
 def _check_status(path: Path):
     """The status klt lvs --check printed, or None if it emitted no JSON."""
     try:
         return (load_json(path) or {}).get("status")
     except (OSError, ValueError):
         return None
+
+
+# A control or replay not run because the compare produced no report.
+SKIPPED_RC = -2
 
 
 def first_json(*paths: Path):
@@ -115,6 +127,17 @@ def cmd_pin(dotted_key: str) -> None:
     print(node)
 
 
+def cmd_verify_klt() -> None:
+    expected = load_json(LAYOUT_DIR / "toolchain.json")["klt_last_verified_commit"]
+    build = json.load(sys.stdin)
+    commit = build.get("git_commit")
+    if commit != expected:
+        raise SystemExit(f"FATAL: installed klt {commit} differs from layout pin {expected}")
+    if build.get("dirty") is not False:
+        raise SystemExit(f"FATAL: installed klt {commit} must report dirty=false")
+    print(commit)
+
+
 def cmd_tools() -> None:
     def probe(command: list[str]) -> str:
         try:
@@ -148,6 +171,8 @@ def cmd_build(argv: list[str]) -> None:
             "pass": not is_probe,
             "probe": is_probe,
             "template_commit": pinned["wafer_space"]["template"]["commit"],
+            **({"north_analog_patch_sha256": os.environ["CRYO_PAD_PLAN_SHA256"]}
+               if os.environ.get("CRYO_PAD_PLAN_SHA256") else {}),
             "target": target,
             "make": dict(argument.split("=", 1) for argument in make_vars),
             "run_tag": os.path.basename(run_dir.rstrip("/")),
@@ -209,7 +234,7 @@ def _entry_key(mismatch: dict) -> tuple:
     )
 
 
-def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open: int, rc_drc: int, rc_check: int, rc_check_open: int, break_pin: str) -> dict:
+def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open: int, rc_drc: int, rc_check: int, rc_check_open: int, break_pin: str, budget_lvs: int = 0, budget_drc: int = 0) -> dict:
     """The three verdicts of a die check, each read back from its own report.
 
     ``pass`` needs all three: the compare matched (exit 0), the open control
@@ -218,10 +243,26 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
     found nothing but was not given a coverage assertion exits 4
     (``coverage_unknown``); that is a clean verdict without the proof of
     coverage, and is recorded as the status it is.
+
+    Exit 124 without a report, or a budgeted SIGKILL (137) before the
+    writer finished, is recorded as a timeout. Completed reports keep
+    their verdicts. A report missing for any other reason is an error.
+    A control or replay that was not run because the compare produced no
+    report exits ``SKIPPED_RC``.
     """
-    lvs = load_json(out / "lvs.json")
-    control = load_json(out / "lvs-open.json") if rc_open >= 0 else None
-    drc = load_json(out / "drc.json")
+    def read(name: str, rc: int, budget_s: int):
+        """Read the report of a verdict that ran. Only a timeout can omit it."""
+        path = out / name
+        if rc == 137 and budget_s > 0:
+            return read_interrupted_report(path)
+        report = load_json(path) if path.is_file() else None
+        if report is not None or rc == 124:
+            return report
+        raise FileNotFoundError(f"{name} missing after exit {rc} (budget {budget_s}s)")
+
+    lvs = read("lvs.json", rc_lvs, budget_lvs)
+    control = read("lvs-open.json", rc_open, budget_lvs) if rc_open >= 0 else None
+    drc = read("drc.json", rc_drc, budget_drc)
     pins = load_json(out / "pins.json")
 
     def prov(report: dict) -> dict:
@@ -255,40 +296,55 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
         and drc.get("violation_count") == 0
     )
     replayed = rc_check == 0 and (rc_open < 0 or rc_check_open == 0)
+    open_control = {
+        "break": break_pin or None,
+        "exit_code": rc_open,
+        "status": control["status"] if control else None,
+        "mismatch_count": control["mismatch_count"] if control else None,
+        "category_error_counts": control["category_error_counts"] if control else None,
+        "opened_net_entries": opened,
+    }
+    if rc_open == SKIPPED_RC:
+        open_control["skipped"] = "the compare produced no report"
+    elif rc_open >= 0 and control is None:
+        open_control.update(status="timeout", budget_s=budget_lvs)
     return {
         "pass": lvs_match and control_failed and drc_clean and replayed,
         "check": {
             "exit_code": rc_check,
             "open_exit_code": rc_check_open,
             "status": _check_status(out / "lvs.check.json"),
-            "layout_scope": (lvs.get("layout") or {}).get("scope"),
+            "layout_scope": (lvs.get("layout") or {}).get("scope") if lvs else None,
         },
-        "lvs": {
-            "status": lvs["status"],
-            "exit_code": rc_lvs,
-            "mismatch_count": lvs["mismatch_count"],
-            "error_count": lvs["error_count"],
-            "category_error_counts": lvs["category_error_counts"],
-            "counts": lvs["counts"],
-            "abstracted_cells": lvs.get("abstracted_cells"),
-            "provenance": prov(lvs),
-        },
-        "open_control": {
-            "break": break_pin or None,
-            "exit_code": rc_open,
-            "status": control["status"] if control else None,
-            "mismatch_count": control["mismatch_count"] if control else None,
-            "category_error_counts": control["category_error_counts"] if control else None,
-            "opened_net_entries": opened,
-        },
-        "drc": {
-            "status": drc.get("status"),
-            "exit_code": rc_drc,
-            "engine": drc.get("engine"),
-            "violation_count": drc.get("violation_count"),
-            "rule_counts": drc.get("rule_counts"),
-            "provenance": prov(drc),
-        },
+        "lvs": (
+            {"status": "timeout", "exit_code": rc_lvs, "budget_s": budget_lvs}
+            if lvs is None
+            else {
+                "status": lvs["status"],
+                "exit_code": rc_lvs,
+                "budget_s": budget_lvs,
+                "mismatch_count": lvs["mismatch_count"],
+                "error_count": lvs["error_count"],
+                "category_error_counts": lvs["category_error_counts"],
+                "counts": lvs["counts"],
+                "abstracted_cells": lvs.get("abstracted_cells"),
+                "provenance": prov(lvs),
+            }
+        ),
+        "open_control": open_control,
+        "drc": (
+            {"status": "timeout", "exit_code": rc_drc, "budget_s": budget_drc}
+            if drc is None
+            else {
+                "status": drc.get("status"),
+                "exit_code": rc_drc,
+                "budget_s": budget_drc,
+                "engine": drc.get("engine"),
+                "violation_count": drc.get("violation_count"),
+                "rule_counts": drc.get("rule_counts"),
+                "provenance": prov(drc),
+            }
+        ),
         "input": {"gds": gds_descriptor(gds), "def": gds_descriptor(def_path)},
         "pins": {
             "gds_sha256": pins["gds_sha256"],
@@ -299,6 +355,7 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
         "options": {
             "drc": {"decks": "all", "variant": pinned_name(), "workers": 8},
             "netlist": {"label_layers": {"well": None}},
+            "budget": {"lvs": budget_lvs, "drc": budget_drc},
         },
     }
 
@@ -445,11 +502,11 @@ def cmd_reroute(argv: list[str]) -> None:
 
 
 def cmd_diecheck(argv: list[str]) -> None:
-    out_arg, gds_arg, def_arg, rc_lvs, rc_open, rc_drc, rc_check, rc_check_open, break_pin = argv
+    out_arg, gds_arg, def_arg, rc_lvs, rc_open, rc_drc, rc_check, rc_check_open, break_pin, budget_lvs, budget_drc = argv
     out = Path(out_arg)
     verdicts = diecheck_verdicts(
         out, Path(gds_arg), Path(def_arg), int(rc_lvs), int(rc_open), int(rc_drc),
-        int(rc_check), int(rc_check_open), break_pin,
+        int(rc_check), int(rc_check_open), break_pin, int(budget_lvs), int(budget_drc),
     )
     write_summary(out, "diecheck.json", verdicts, f"diecheck pass={verdicts['pass']}")
 
@@ -458,19 +515,23 @@ def main(argv: list[str]) -> int:
     action, *rest = argv if argv else [""]
     if action == "pin" and len(rest) == 1:
         cmd_pin(rest[0])
+    elif action == "verify-klt" and not rest:
+        cmd_verify_klt()
     elif action == "tools" and not rest:
         cmd_tools()
     elif action == "build" and len(rest) >= 5:
         cmd_build(rest)
     elif action == "precheck" and len(rest) == 8:
         cmd_precheck(rest)
-    elif action == "diecheck" and len(rest) == 9:
+    elif action == "report-complete" and len(rest) == 1:
+        return int(read_interrupted_report(Path(rest[0])) is None)
+    elif action == "diecheck" and len(rest) == 11:
         cmd_diecheck(rest)
     elif action == "reroute" and len(rest) == 10:
         cmd_reroute(rest)
     else:
         raise SystemExit(
-            f"usage: summary.py {{pin|tools|build|precheck|diecheck|reroute}} ... ({argv!r})"
+            f"usage: summary.py {{pin|verify-klt|tools|build|precheck|report-complete|diecheck|reroute}} ... ({argv!r})"
         )
     return 0
 

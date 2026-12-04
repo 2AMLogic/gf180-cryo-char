@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from typing import ClassVar
 
 import klayout.db as db
 
@@ -16,6 +17,7 @@ FILL = runpy.run_path(str(DIRECTORY / "check_fill.py"))
 MEMBERS = runpy.run_path(str(DIRECTORY / "check_members.py"))
 Masters = ASSEMBLE["Masters"]
 on_stream_grid = ASSEMBLE["on_stream_grid"]
+FINDINGS = json.loads((DIRECTORY / "findings-93-five-macro-precheck.json").read_text())
 
 LEF = """\
 VERSION 5.8 ;
@@ -252,3 +254,232 @@ class FillReference(unittest.TestCase):
                 )
                 self.assertNotEqual(failed.returncode, 0)
                 self.assertIn("differs", failed.stderr)
+
+
+class PrecheckFindingsTests(unittest.TestCase):
+    """The located #93 findings cover the record's counts and name one source per rule."""
+
+    RULES: ClassVar[dict] = {"V2.3b": 216, "M2.3": 94, "M3.3": 94, "V4.2b": 8, "M4.2a": 6, "ANT.16_ii_ANT.4": 12}
+
+    def test_every_recorded_finding_is_located(self):
+        findings = FINDINGS["findings"]
+        self.assertEqual({rule: body["count"] for rule, body in findings.items()}, self.RULES)
+        self.assertEqual(sum(self.RULES.values()), 430)
+        self.assertEqual(FINDINGS["gds_sha256"], "cf71b5a88c972dd31daca20fd0979a25c8c78a58e2e2784453f4d4db7f1e116c")
+        self.assertEqual(FINDINGS["unfilled_gds_sha256"], json.loads(
+            (DIRECTORY / "fill-reference.json").read_text())["sha256"]["unfilled"])
+        for rule, body in findings.items():
+            self.assertTrue(body["source"], rule)
+            self.assertTrue(body["attribution"], rule)
+
+    def test_locations_match_the_counts(self):
+        findings = FINDINGS["findings"]
+        landings = findings["V2.3b"]["locations"]
+        self.assertEqual(len(landings), 108)
+        self.assertEqual(findings["V2.3b"]["by_ring_layer"], {"Metal4": 96, "Metal5": 12})
+        self.assertEqual(len({tuple(row["via_centre_nm"]) for row in landings}), 108)
+        self.assertEqual(len(findings["M2.3"]["locations"]), 94)
+        self.assertEqual([row["via_centre_nm"] for row in findings["M2.3"]["locations"]],
+                         [row["via_centre_nm"] for row in findings["M3.3"]["locations"]])
+        self.assertEqual(len(findings["M4.2a"]["edge_pair_centres_nm"]), 2)
+        self.assertEqual(len(findings["V4.2b"]["pairs"]), 8)
+        self.assertEqual(len(findings["ANT.16_ii_ANT.4"]["signal_nets_by_metal3_length"]), 16)
+
+
+class CarrierModuleTests(unittest.TestCase):
+    def test_constants_are_shared_with_stream_scripts(self):
+        from layout import carrier
+
+        self.assertIs(ASSEMBLE["STACK"], carrier.STACK)
+        self.assertIs(ASSEMBLE["MARKS"], carrier.MARKS)
+        self.assertIs(ASSEMBLE["ORIENT"], carrier.ORIENT)
+        self.assertIs(ASSEMBLE["FRAME_LAYERS"], carrier.FRAME_LAYERS)
+        self.assertIs(ASSEMBLE["lef_files"], carrier.carrier_lef_files)
+        self.assertIs(MEMBERS["MARKS"], carrier.MARKS)
+        self.assertIs(MEMBERS["FRAME_LAYERS"], carrier.FRAME_LAYERS)
+        self.assertIs(MEMBERS["ROUTED_LAYERS"], carrier.ROUTED_LAYERS)
+        self.assertEqual(carrier.ROUTED_LAYERS, frozenset(carrier.STACK.values()))
+        self.assertEqual(sorted(carrier.FRAME_LAYERS), [(0, 0), (81, 10)])
+
+    def test_carrier_imports_without_klayout(self):
+        repo = Path(__file__).resolve().parents[1]
+        script = (
+            "import sys\n"
+            "class BlockKlayout:\n"
+            "    def find_spec(self, name, path=None, target=None):\n"
+            "        if name == 'klayout' or name.startswith('klayout.'):\n"
+            "            raise ModuleNotFoundError(name)\n"
+            "sys.meta_path.insert(0, BlockKlayout())\n"
+            "from layout import carrier\n"
+            "assert len(carrier.ORIENT) == 8\n"
+            "assert carrier.SUPPLY_PAIRS == {'DVDD': 'VDD', 'DVSS': 'VSS'}\n"
+            "assert carrier.ROUTED_LAYERS == frozenset(carrier.STACK.values())\n"
+        )
+        run = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+
+    def test_cells_match_equalises_declared_layers_and_detects_diffs(self):
+        from layout import carrier
+
+        a = db.Layout()
+        ca = a.create_cell("blk")
+        ca.shapes(a.layer(34, 0)).insert(db.Box(0, 0, 100, 100))
+
+        b = db.Layout()
+        cb = b.create_cell("blk")
+        cb.shapes(b.layer(34, 0)).insert(db.Box(0, 0, 100, 100))
+        b.layer(81, 4)  # Extra empty layer declared only in b.
+
+        self.assertTrue(carrier.cells_match(ca, cb))
+
+        cb.shapes(b.layer(34, 0)).insert(db.Box(0, 0, 101, 100))
+        self.assertFalse(carrier.cells_match(ca, cb))
+
+    def test_lef_files_in_places_tech_lef_first_and_carrier_lef_files_preserves_order(self):
+        from layout import carrier
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            names = [
+                "ctrl.lef",
+                "mim.lef",
+                "tech.lef",
+                "ties.lef",
+                "gf180mcu_fd_io__dvss.lef",
+                "gf180mcu_fd_io__dvdd.lef",
+                "extra.lef",
+            ]
+            for name in names:
+                (root / name).write_text("END LIBRARY\n")
+
+            self.assertEqual(
+                [p.name for p in carrier.lef_files_in(root)],
+                [
+                    "tech.lef",
+                    "ctrl.lef",
+                    "extra.lef",
+                    "gf180mcu_fd_io__dvdd.lef",
+                    "gf180mcu_fd_io__dvss.lef",
+                    "mim.lef",
+                    "ties.lef",
+                ],
+            )
+            self.assertEqual(
+                [p.name for p in carrier.carrier_lef_files(root)],
+                [
+                    "tech.lef",
+                    "ctrl.lef",
+                    "mim.lef",
+                    "ties.lef",
+                    "gf180mcu_fd_io__dvdd.lef",
+                    "gf180mcu_fd_io__dvss.lef",
+                ],
+            )
+
+            no_tech = root / "no_tech"
+            no_tech.mkdir()
+            for name in ("z.lef", "a.lef"):
+                (no_tech / name).write_text("END LIBRARY\n")
+            self.assertEqual(
+                [p.name for p in carrier.lef_files_in(no_tech)],
+                ["a.lef", "z.lef"],
+            )
+
+    def test_read_def_layout_loads_tech_first_and_enforces_dbu(self):
+        from layout import carrier
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tech_xml = root / "test.lyt"
+            tech = db.Technology()
+            tech.name = "test"
+            tech.save(str(tech_xml))
+            (root / "tech.lef").write_text(
+                "VERSION 5.8 ;\n"
+                "UNITS\n  DATABASE MICRONS 2000 ;\nEND UNITS\n"
+                "LAYER Metal1\n  TYPE ROUTING ;\n  DIRECTION HORIZONTAL ;\n"
+                "  PITCH 0.56 ;\n  WIDTH 0.28 ;\nEND Metal1\n"
+                "END LIBRARY\n"
+            )
+            (root / "ctrl.lef").write_text(
+                "VERSION 5.8 ;\n"
+                "MACRO box\n  CLASS BLOCK ;\n  ORIGIN 0 0 ;\n  SIZE 2.0 BY 2.0 ;\n"
+                "  PIN A\n    PORT\n      LAYER Metal1 ;\n        RECT 0.0 0.0 1.0 1.0 ;\n"
+                "    END\n  END A\nEND box\n"
+                "END LIBRARY\n"
+            )
+            def_path = root / "sample.def"
+            def_path.write_text(
+                "VERSION 5.8 ;\n"
+                "DESIGN chip_top ;\n"
+                "UNITS DISTANCE MICRONS 2000 ;\n"
+                "DIEAREA ( 0 0 ) ( 10000 10000 ) ;\n"
+                "COMPONENTS 1 ;\n"
+                "  - u0 box + FIXED ( 1000 2000 ) N ;\n"
+                "END COMPONENTS\n"
+                "END DESIGN\n"
+            )
+
+            via_dir = carrier.read_def_layout(def_path, tech_xml, lef_dir=root)
+            self.assertEqual(via_dir.dbu, 0.0005)
+            self.assertEqual(via_dir.top_cell().name, "chip_top")
+            self.assertIsNotNone(via_dir.cell("box"))
+
+            deck = runpy.run_path(
+                str(Path(__file__).resolve().parents[1] / "flow/padframe-power/check_deck.py")
+            )
+            via_deck = deck["read_def"](def_path, root, tech_xml)
+            self.assertEqual(via_deck.dbu, 0.0005)
+            self.assertEqual(via_deck.top_cell().name, "chip_top")
+            self.assertIsNotNone(via_deck.cell("box"))
+
+            via_list = carrier.read_def_layout(
+                def_path, tech_xml, [root / "tech.lef", root / "ctrl.lef"]
+            )
+            self.assertEqual(via_list.dbu, 0.0005)
+            self.assertEqual(via_list.top_cell().name, "chip_top")
+
+            with self.assertRaises(ValueError):
+                carrier.read_def_layout(def_path, tech_xml)
+            with self.assertRaises(ValueError):
+                carrier.read_def_layout(
+                    def_path,
+                    tech_xml,
+                    [root / "tech.lef"],
+                    lef_dir=root,
+                )
+
+            wrong_scale = root / "wrong_scale.gds"
+            gds = db.Layout()
+            gds.dbu = 0.001
+            gds.create_cell("chip_top")
+            gds.write(str(wrong_scale))
+            with self.assertRaisesRegex(ValueError, "DEF scale"):
+                carrier.read_def_layout(wrong_scale, tech_xml, lef_dir=root)
+
+    def test_frame_layer_write_order_matches_original_bytes(self):
+        from layout import carrier
+
+        def render(layer_order):
+            layout = db.Layout()
+            layout.dbu = 0.001
+            top = layout.create_cell("chip_top")
+            for li in layer_order:
+                top.shapes(layout.layer(*li)).insert(db.Box(0, 0, 100, 100))
+            options = db.SaveLayoutOptions()
+            options.gds2_write_timestamps = False
+            options.select_cell(top.cell_index())
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "out.gds"
+                layout.write(str(out), options)
+                return out.read_bytes()
+
+        self.assertEqual(
+            render(sorted(carrier.FRAME_LAYERS)),
+            render([(0, 0), (81, 10)]),
+        )

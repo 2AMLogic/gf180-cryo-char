@@ -19,9 +19,9 @@ import klayout.db as db
 
 from layout.selection import bus_interface, probe
 from layout.selection import switch_banks as banks_module
-from layout.selection.route import (BUSES, DECODER, METAL2, METAL3, METAL4, METAL5, MIM_ABSTRACT, MIM_SIZES, MIM_X,
-                                    OSCILLATOR, ROOT, TOP, TRUNK_PITCH, TRUNK_X0, TRUNK_Y0, VIA2, VIA3, VIA4,
-                                    build, mim_routes, options, run)
+from layout.selection.route import (BAR, BUSES, DECODER, METAL2, METAL3, METAL4, METAL5, MIM_ABSTRACT, MIM_SIZES,
+                                    MIM_X, OSCILLATOR, PAD_W, PAD_X0, PAD_Y0, ROOT, TOP, TRUNK_PITCH, TRUNK_Y0,
+                                    VIA2, VIA3, VIA4, build, mim_routes, options, run)
 
 
 def box_distance(a, b):
@@ -31,19 +31,15 @@ def box_distance(a, b):
 
 
 def sense_metal(layout, top, floor, info, routes):
-    """The drawn metal of every sense-carrying net, read back from the stream:
-    the global sense nets S1-S4 traced from their trunk tracks through every
-    layer (trunk, stubs, Metal4 risers, bank pin pads), and each MIM DUT net
-    traced from both pin rectangles of its specimen, which carry the Kelvin
-    sense contact. Returns [(net, layer, box)] over the merged polygons'
-    edges of the merged polygons, as [(net, layer, edge_box)]."""
+    """Trace S1-S4 from their pad landings and the MIM nets from their pin
+    rectangles. Return (net, layer, edge_box) for each drawn metal edge."""
     regs = regions(layout, top)
-    tracks = bus_interface.load()["tracks"]["order"]
     seeds = []
-    for k, bus in enumerate(tracks):
-        if bus in ("S1", "S2", "S3", "S4"):
-            yc = TRUNK_Y0 + k * TRUNK_PITCH
-            seeds.append((bus, METAL3, (TRUNK_X0 + 1000, yc - 500, TRUNK_X0 + 2000, yc + 500)))
+    for pad in bus_interface.load()["buses"]:
+        if pad["side"] == "sense":
+            x = PAD_X0[pad["analog_pad"]] + PAD_W // 2
+            y = PAD_Y0 + BAR[2] + 1000
+            seeds.append((pad["name"], METAL2, (x - 100, y - 100, x + 100, y + 100)))
     abstract = json.loads(MIM_ABSTRACT.read_text())
     for net, r in sorted(routes.items()):
         m = abstract["macros"][r["mim"]]
@@ -95,10 +91,9 @@ def regions(layout, top):
 def trace(regs, seed_layer, seed_box):
     """Every shape of the routing stack one physical net reaches from `seed_box`
     on `seed_layer`: same-layer overlap, or a cut between neighbouring metals."""
-    frontier, seen = [], {}
-    for p in regs[seed_layer].interacting(db.Region(db.Box(*seed_box))).each():
-        seen[(seed_layer, p.bbox())] = True
-        frontier.append((seed_layer, p))
+    seen = {layer: set() for layer in LAYERS}
+    seen[seed_layer].update(regs[seed_layer].overlapping(db.Region(db.Box(*seed_box))).each())
+    frontier = [(seed_layer, p) for p in seen[seed_layer]]
     while frontier:
         layer, p = frontier.pop()
         i = LAYERS.index(layer)
@@ -106,12 +101,11 @@ def trace(regs, seed_layer, seed_box):
             if 0 <= j < len(LAYERS):
                 other, one = LAYERS[j], db.Region()
                 one.insert(p)
-                for q in regs[other].interacting(one).each():
-                    key = (other, q.bbox())
-                    if key not in seen:
-                        seen[key] = True
+                for q in regs[other].overlapping(one).each():
+                    if q not in seen[other]:
+                        seen[other].add(q)
                         frontier.append((other, q))
-    return {layer: db.Region([db.Box(b) for (at, b) in seen if at == layer]) for layer in LAYERS}
+    return {layer: db.Region(list(polygons)) for layer, polygons in seen.items()}
 
 
 def suffix(model, number):
@@ -150,16 +144,30 @@ def pinonly_sibling(floor, info, abstract, path):
     return path, pen
 
 
-def extract_top(gds, pdk_root, scratch):
+def extract_top(gds, pdk_root, scratch, *, parasitics=False):
     """Unscoped: `--pins` would keep only the declared pins' nets and drop every
     DUT net, which hangs off the banks' undeclared pins."""
     report = banks_module.run(["extract", str(gds), "--deck", "gf180mcu", "--top", TOP, "--pdk", "gf180mcuD",
                                "--pdk-root", str(pdk_root.parent), "--deck-option", "metal_top=11K",
-                               "-o", str(scratch / "selection_top.spice")])
+                               *(["--parasitics"] if parasitics else []), "-o", str(scratch / "selection_top.spice")])
     if report["status"] != "extracted" or report["ignored_layers"] or report["dead_metal"]:
         raise ValueError(f"{TOP}: extraction {report['status']}, ignored {report['ignored_layers']}, "
                          f"dead metal {report['dead_metal'][:2]}")
     return report
+
+
+def bus_capacitance(report):
+    """The pin-only routing view's effective ground C and vertical-overlap C per bus."""
+    pex = report["parasitics"]
+    if (pex["integrity"]["nets_with_findings"] or pex["metals_without_coefficient"]
+            or pex["overlap_pairs_without_coefficient"]):
+        raise ValueError("incomplete parasitic extraction on the routed bus view")
+    values = {n["net"]: {"ground_ff": n["capacitance_ff"],
+                         "vertical_coupling_ff": round(sum(c["capacitance_ff"] for c in n["coupled"]), 6)}
+              for n in pex["nets"] if n["net"] in BUSES}
+    if values.keys() != set(BUSES):
+        raise ValueError(f"missing extracted buses: {set(BUSES) - values.keys()}")
+    return values
 
 
 def extract_banks(gds, info, scratch, pdk_root, numbers):
@@ -230,7 +238,7 @@ def mim_reach(layout, top, floor, info, abstract, routes):
             layer = {"Metal3": METAL3, "Metal5": METAL5}[p["layer"]]
             x0, y0, x1, y1 = p["rect_nm"]
             box = db.Box(mx + x0, my + y0, mx + x1, my + y1)
-            pins[pin] = bool(reached[layer].interacting(db.Region(box)).count())
+            pins[pin] = (db.Region(box) - reached[layer]).is_empty()
         if not all(pins.values()):
             raise ValueError(f"{net}: the traced net does not cover {pins}")
         out[net] = {"pins": pins, "reached_shapes": sum(reg.count() for reg in reached.values())}
@@ -244,7 +252,7 @@ def controls(sibling, floor, info, pdk_root, scratch, interface, bank_models):
     at = floor["banks"][5]
     f1 = next(px for name, px, _ in info[5]["pins"] if name == "F1")
     faults = {
-        # bank 05 sits in the bottom row, so its F1 riser crosses the top channel on Metal4 like every riser does.
+        # Cut the shared F1 riser above the top bank in the column containing bank 05.
         "cut_riser": ("erase", METAL4, (at["x"] + f1 - 300, TRUNK_Y0 - 14000, at["x"] + f1 + 300, TRUNK_Y0 - 13000)),
         "trunk_short": ("insert", METAL3, (2000000, yc["F1"] - 500, 2001000, yc["S1"] + 500)),
     }
