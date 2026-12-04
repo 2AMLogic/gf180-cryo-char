@@ -40,7 +40,7 @@ uv run --no-project --python 3.12 --with klayout==0.30.14 python flow/shuttle-st
 
 The router places a Metal4 jog near the controller on each of the two affected routes. The unfilled stream readback matches all 1,449 DEF placements and the 25 source hierarchies. The original 1,140 I/O placements, 257 ties, 47 taps and five macros account for every component.
 
-The fill used KLayout 0.30.12, open_pdks `792ef67037d74c8c51811eab3ce23cf793491296` and the baseline archive's `invoke-fill.rb` with eight threads and `Metal2_ignore_active=true`. To repeat the fill, set `pdk` to that release's `gf180mcuD` directory and `unfilled` to the rebuilt stream. To check the exact saved candidate, retrieve the GDS and DEF from `repaired.artifacts.json`.
+The fill used KLayout 0.30.12, open_pdks `792ef67037d74c8c51811eab3ce23cf793491296` and the baseline archive's `invoke-fill.rb` with eight threads and `Metal2_ignore_active=true`. To repeat the fill, set `pdk` to that release's `gf180mcuD` directory and `unfilled` to the rebuilt stream. Retrieve the saved GDS and DEF from `repaired.artifacts.json` to compare the refill byte for byte and run the antenna check on the saved candidate.
 
 ```sh
 klayout -b -r "$baseline/invoke-fill.rb" -rd deck="$pdk/libs.tech/klayout/tech/scripts/fill_all.rb" \
@@ -49,7 +49,8 @@ klayout -b -r "$baseline/invoke-fill.rb" -rd deck="$pdk/libs.tech/klayout/tech/s
 klt artifact get flow/shuttle-stream/repaired.artifacts.json#five-macro-repaired.gds -o repaired.gds
 klt artifact get flow/shuttle-stream/repaired.artifacts.json#five-macro-repaired.def -o repaired.def
 uv run --no-project --python 3.12 --with klayout==0.30.14 python flow/shuttle-stream/check_fill.py \
-  "$unfilled" repaired.gds readback.json --reference flow/shuttle-stream/fill-reference.json
+  "$unfilled" refilled.gds readback.json --reference flow/shuttle-stream/fill-reference.json
+cmp refilled.gds repaired.gds
 klayout -b -r "$pdk/libs.tech/klayout/tech/drc/gf180mcu.drc" -rd input=repaired.gds \
   -rd report=antenna.klayout.lyrdb -rd topcell=chip_top -rd variant=gf180mcuD \
   -rd decks=antenna -rd workers=2 -rd threads=1
@@ -57,7 +58,7 @@ klayout -b -r "$pdk/libs.tech/klayout/tech/drc/gf180mcu.drc" -rd input=repaired.
 
 The filled candidate is 169,841,162 bytes, SHA-256 `b7d9956a6028427a4d05a774179bfd4df812e250bf9fabf51ecbcfc21eeae125`. Its seven dummy layers passed the fill readback and its standalone pinned antenna deck reported zero violations. The selected metal and via checks also returned zero markers across 18 rules, including all five that failed in the original record. All 91,036 named connectivity probes resolved on the filled GDS. The artifact `five-macro-repaired-reports.tar.gz` contains the input identities, both antenna reports, the selected DRC report, OpenROAD log, placement and fill readbacks, and connectivity results.
 
-The December 3 wafer.space precheck passed on a different five-macro GDS (SHA-256 `aed69119…`, 170,913,636 bytes). All five reported violation counts were zero. Promotion of the repaired `b7d9956a…` stream still requires an official precheck and a #91 die-level DRC/LVS record for its exact bytes. `layout/die.json` currently selects the empty template. [December 3 precheck record](../../layout/precheck/records/20261204-054224-9da807a-five-macro-integration/record.md)
+The repaired GDS (`b7d9956a…`, 169,841,162 bytes) passed the official wafer.space precheck on December 4. All five violation counts were zero. The December 3 run passed on the earlier `aed69119…` GDS (170,913,636 bytes). Promotion still requires a passing die-level DRC/LVS record under #91 for the repaired GDS. `layout/die.json` currently selects the empty template. [December 4 precheck record](../../layout/precheck/records/20261204-101055-8eace96-five-macro-integration/record.md) · [December 3 precheck record](../../layout/precheck/records/20261204-054224-9da807a-five-macro-integration/record.md)
 
 ## Compact selection block with physical capacitors
 
