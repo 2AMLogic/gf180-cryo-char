@@ -54,6 +54,8 @@ RUNS_DIR = WORK_DIR / "runs"
 REPO_SLUG = "2AMLogic/gf180-cryo-char"
 ISSUE = "4"
 CAPACITY_WAIT = "600"
+HEAVY_TIMEOUT_S = 7200
+DIECHECK_KILL_GRACE_S = 60  # timeout -k in layout/jobs/diecheck.sh
 SUBMITTER = Path(
     os.environ.get("REPO_SCRIPT_SUBMIT")
     or Path.home() / "GitHub/2am/infra/aws/repo-script-submit.py"
@@ -97,6 +99,7 @@ STAGES = {
         "records": LAYOUT_DIR / "diecheck" / "records",
         "schema": records.SCHEMA_DIECHECK,
         "upstream": "precheck",
+        "label": "diecheck",
         "evidence": (
             "console.log",
             "diecheck.json",
@@ -109,6 +112,7 @@ STAGES = {
             "lvs-open.json",
             "lvs.check.json",
             "lvs-open.check.json",
+            "drc.categories.txt",
             "drc.json",
             "tools.json",
             "phases.txt",
@@ -279,15 +283,40 @@ def _stage_precheck(args, extra: dict, staged: dict) -> list[str]:
     )
 
 
+def parse_budget(spec: str) -> dict[str, int]:
+    """``lvs=SECONDS,drc=SECONDS`` as ``{"lvs": ..., "drc": ...}``; empty is
+    ``{}`` (no verdict bounded)."""
+    budget: dict[str, int] = {}
+    for item in filter(None, (part.strip() for part in spec.split(","))):
+        stage, _, seconds = item.partition("=")
+        if stage not in ("lvs", "drc") or not seconds.isdigit() or int(seconds) < 1:
+            raise DriverError(
+                f"--budget wants lvs=SECONDS and/or drc=SECONDS, got {item!r}"
+            )
+        budget[stage] = int(seconds)
+    return budget
+
+
 def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
     """Stage the GDS and the DEF it was routed from; the job's args.
 
     Both go under ``layout/diecheck/in/<label>.*``, named for the label the
     record will carry, so a collected shard says which die it checked. The
     DEF is the wiring source of the reference netlist and is pinned in the
-    submit record by its own sha256.
+    submit record by its own sha256. Each ``--budget`` bounds one verdict's
+    wall time in the job and is pinned the same way.
     """
     gds, routed = Path(args.gds).resolve(), Path(args.def_file).resolve()
+    budget = parse_budget(args.budget)
+    calls = ("lvs", "lvs", "drc") if args.break_pin else ("lvs", "drc")
+    required = sum(
+        budget[stage] + DIECHECK_KILL_GRACE_S for stage in calls if stage in budget
+    )
+    cap = min(args.timeout or HEAVY_TIMEOUT_S, HEAVY_TIMEOUT_S)
+    if required > cap:
+        raise DriverError(
+            f"--budget requires {required}s including kill grace, exceeding the {cap}s job cap"
+        )
     for path in (gds, routed):
         if not path.is_file():
             raise DriverError(f"no input at {path}")
@@ -309,6 +338,10 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
         },
     }
     job_args = [names["gds"], STAGES["diecheck"]["output"], names["def"]]
+    for stage in ("lvs", "drc"):
+        if stage in budget:
+            job_args += ["--budget", f"{stage}={budget[stage]}"]
+    staged["input"]["budget"] = budget
     if args.break_pin:
         instance, _, pin = args.break_pin.rpartition(".")
         if not instance or not pin:
@@ -361,7 +394,6 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
     spec = STAGES[stage]
     commit = head_and_clean(spec.get("clean", CLEAN_PATHS))
     group = args.group or f"cryo4-{stage}-{now():%Y%m%dT%H%M%SZ}"
-    vendors = {f"{VENDOR}/{spec['upstream']}": upstream(spec["upstream"], pins)}
     extra: dict = {}
     job_args: list[str] = []
     staged = {
@@ -371,14 +403,16 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         "submitted_utc": now().isoformat(),
         "capacity": "on-demand" if args.on_demand else "spot",
     }
+    if stage == "build" and args.north_analog:
+        job_args.append("--north-analog")
+        staged["pad_plan"] = "north-analog"
     if stage == "precheck":
         job_args = _stage_precheck(args, extra, staged)
     elif stage == "diecheck":
         job_args = _stage_diecheck(args, extra, staged)
-        # The job installs klt at the version this file names.
-        extra["signoff/klt-pin.txt"] = REPO_ROOT / "signoff" / "klt-pin.txt"
     elif stage == "reroute":
         job_args = _stage_reroute(args, extra, staged)
+    vendors = {f"{VENDOR}/{spec['upstream']}": upstream(spec["upstream"], pins)}
     tarball = WORK_DIR / "tarballs" / f"{group}.tar.gz"
     staged["tarball_sha256"] = stage_tarball(
         commit, vendors, extra, tarball, paths=spec.get("paths", ARCHIVE_PATHS)
@@ -505,7 +539,10 @@ def build_parser() -> argparse.ArgumentParser:
             "one that cannot be sharded to fit between reclaims",
         )
         if stage == "build":
-            submit_p.add_argument(
+            build_variant = submit_p.add_mutually_exclusive_group()
+            build_variant.add_argument("--north-analog", action="store_true",
+                                       help="replace seven north digital pads with analog pads")
+            build_variant.add_argument(
                 "--probe", action="store_true", help="stop after the bootstrap"
             )
         submit_p.add_argument(
@@ -532,6 +569,13 @@ def build_parser() -> argparse.ArgumentParser:
                 metavar="INST.PIN",
                 help="open this pin in the netlist copy: the negative control",
             )
+            submit_p.add_argument(
+                "--budget",
+                default="",
+                metavar="lvs=SECONDS,drc=SECONDS",
+                help="kill a verdict that outlives its wall time and record it as a "
+                "timeout, so the job ends with its evidence instead of at the cap",
+            )
         collect_p = stage_sub.add_parser(
             "collect", help="wait for the group and collect it"
         )
@@ -543,7 +587,7 @@ def build_parser() -> argparse.ArgumentParser:
         record_p.add_argument("shard")
         record_p.add_argument("--group", default="")
         if stage == "build":
-            record_p.add_argument("--label", default="template")
+            record_p.add_argument("--label", help="defaults to the submitted pad plan or template")
             record_p.add_argument("--no-artifact", action="store_true")
             record_p.add_argument("--as-die", action="store_true")
         elif stage in ("precheck", "diecheck"):
