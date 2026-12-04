@@ -2,6 +2,8 @@
 
 The fixture leaves south `bidir[2]` released for current measurement and drives it high for frequency readout. The on-chip input receiver, weak pull-down, complementary inverter and seven ties come from the populated carrier's reference. The bench includes their nine-net routed SPEF, all 2,400 extracted devices in the oscillator bank, both extracted selector masters, the selected controller clock tree and its twelve divider clock loads. The first register uses inverter feedback to expose missed or extra captures. Each inactive translated clock has its own extracted root-wire capacitance.
 
+The earlier 1.8 V bench now also reads the seven inactive root loads in the controller SPEF's declared femtofarads. Replaying all four states with the original reference gives 23.34837 µA released minus stopped, and 30.0224 nA released minus paired bare. [Earlier bench replay](../device-carrier/bank-receiver-measurements.json)
+
 The nominal fixture uses 3.3 V logic, 1.4 V between the force pins, 1 TΩ sense inputs and 50 fF of assumed capacitance on each local supply terminal. Logic reaches full voltage at 0.2 µs. The ideal selector controls establish the address at 1.0–1.05 µs and the force bias ramps at 2.0–2.2 µs. In frequency mode, a 10 Ω fixture driver raises the package pin at 5 µs. The fixture releases divider reset by 6 µs and enables the selected ring at 6.5 µs. Results use rising crossings of the internal NAND output referred to the instantaneous DUT bias, and trapezoidal averages over complete cycles after 7.5 µs.
 
 | Address | Package mode | DUT bias (V) | Ring (MHz) | High force (µA) | Return (µA) | Divider captures per complete clock period |

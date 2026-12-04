@@ -46,11 +46,11 @@ def run(state, cards, pdk, engine):
         if include not in deck:
             extra.append(include)
     for index, (code, family) in enumerate(branches[1:], start=1):
-        load, _ = measure.routed_ring.tree(index, "translated")
+        load_ff, _ = measure.routed_ring.tree(index, "translated")
         extra.extend([
             f"Xidle{code} 0 gate{code} read readb vv 0 ro_{family}_read",
             f"Xsh{code} gate{code} clk{code} shlo shhi 0 efuse_ls",
-            f"Cidle{code} clk{code} 0 {load}p",
+            f"Cidle{code} clk{code} 0 {load_ff}f",
         ])
     deck = deck.replace(".options num_threads=1", "\n".join(extra) + "\n.options num_threads=1")
     with tempfile.TemporaryDirectory() as tmp:
