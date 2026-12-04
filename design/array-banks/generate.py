@@ -27,11 +27,10 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
+from layout.pcell import copy_shapes, instantiate, load_cells  # noqa: E402
 
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
 CONTRACT = HERE.parents[1] / "layout" / "selection" / "bus-interface.json"
-sys.path.insert(0, str(HERE.parents[1]))
-from layout.pcell import copy_shapes, instantiate, load_cells  # noqa: E402
 ARRAY = range(1, 401)
 FAMILIES = {
     "nthin": ("nfet", "3.3V", "nfet_03v3"),
