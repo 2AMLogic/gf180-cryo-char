@@ -168,7 +168,9 @@ def contacts(path, cell, labels):
     return pins
 
 
-def write_views(destination, directory):
+def build_views():
+    """Serialize the eleven specimen masters into one layout. Returns the layout,
+    the source stream every view was cut from, and each view's pin record."""
     layout = db.Layout()
     layout.dbu = 0.001
     load = db.LoadLayoutOptions()
@@ -272,29 +274,39 @@ def write_views(destination, directory):
         )
         if leads:
             record[name]["dummy_metal2_removed_nm2"] = removed
+    return layout, chosen, record
+
+
+def check_placed(saved, name, original, data):
+    """One serialized view must hold exactly its source mask, its leads and its contacts."""
+    source = original.top_cell()
+    c = saved.cell(name)
+    insts = list(c.each_inst())
+    leads = db.Region(c.shapes(saved.layer(36, 0)))
+    expected = db.Region()
+    for p in data["pins"].values():
+        if "lead_nm" in p:
+            expected.insert(db.Box(*p["lead_nm"]))
+    if (
+        len(insts) != 1
+        or insts[0].cell.name != source.name
+        or c.bbox() != db.Box(*data["drawn_nm"])
+        or not (leads ^ expected).is_empty()
+    ):
+        raise ValueError(f"Unexpected serialized hierarchy in {name}")
+    match(insts[0].cell, source)
+    actual = pin_labels(c)
+    for pin, p in data["pins"].items():
+        if actual[p["layer"], *p["center_nm"]] != {pin}:
+            raise ValueError(f"{name}.{pin} lost its serialized contact label")
+
+
+def write_views(destination, directory):
+    layout, chosen, record = build_views()
     layout.write(str(destination), route.options())
     saved = stream(destination)
     for name, original in chosen.items():
-        source = original.top_cell()
-        c = saved.cell(name)
-        insts = list(c.each_inst())
-        leads = db.Region(c.shapes(saved.layer(36, 0)))
-        expected = db.Region()
-        for p in record[name]["pins"].values():
-            if "lead_nm" in p:
-                expected.insert(db.Box(*p["lead_nm"]))
-        if (
-            len(insts) != 1
-            or insts[0].cell.name != source.name
-            or c.bbox() != db.Box(*record[name]["drawn_nm"])
-            or not (leads ^ expected).is_empty()
-        ):
-            raise ValueError(f"Unexpected serialized hierarchy in {name}")
-        match(insts[0].cell, source)
-        actual = pin_labels(c)
-        for pin, p in record[name]["pins"].items():
-            if actual[p["layer"], *p["center_nm"]] != {pin}:
-                raise ValueError(f"{name}.{pin} lost its serialized contact label")
+        check_placed(saved, name, original, record[name])
     directory.mkdir(parents=True, exist_ok=True)
     for name, data in record.items():
         data["exterior_keepouts_nm"] = write_lef(
