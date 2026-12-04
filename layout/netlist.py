@@ -41,6 +41,10 @@ import re
 import sys
 from pathlib import Path
 
+if __name__ == "__main__" and not __package__:
+    # Direct file invocation puts layout/ on sys.path. Add its parent for package imports.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from layout.carrier import ORIENT, SUPPLY_PAIRS
 from layout.records import sha256_file as _digest
 
