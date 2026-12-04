@@ -54,7 +54,7 @@ The bank routing uses Metal3 for the stubs, Metal4 for each signal vertical that
 
 ## Placement
 
-The outline is **201.32 × 403.86 µm, 0.0813 mm²**, two 98.81 µm groups with a 3.7 µm gap. The proposed placement puts its lower-left corner at (1600, 2200) µm: 55.58 µm above the controller the [trial floorplan](../../flow/controller-integration/README.md) places at (1600, 1900) µm, inside the core rectangle of the [die plan](../../spec/die-plan.md). The die plan gives no numeric analog-bus boundary, so the check takes the band north of y = 3000 µm as the analog bus region, below the lowest north-edge specimen of that trial at y = 3100 µm; the bank's top edge is 396.14 µm south of it. The bank's die-level routes, supply straps and precheck are #4's integration.
+The outline is **201.32 × 403.86 µm, 0.0813 mm²**, two 98.81 µm groups with a 3.7 µm gap. The proposed placement puts its lower-left corner at (1600, 2205) µm: 55.53 µm above the controller the [trial floorplan](../../flow/controller-integration/README.md) places at (1600, 1900) µm, inside the core rectangle of the [die plan](../../spec/die-plan.md). The die plan gives no numeric analog-bus boundary, so the check takes the band north of y = 3000 µm as the analog bus region, below the lowest north-edge specimen of that trial at y = 3100 µm; the bank's top edge is 391.14 µm south of it. The bank's die-level routes, supply straps and precheck are #4's integration.
 
 ## Replay
 
