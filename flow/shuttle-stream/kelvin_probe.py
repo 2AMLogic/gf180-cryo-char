@@ -1,4 +1,4 @@
-"""Metal-only and independent carrier-port views of the twelve four-wire meanders."""
+"""The twelve four-terminal metal and via specimens and their carrier connections."""
 
 from collections import defaultdict
 
@@ -54,16 +54,28 @@ def verify_bank(layout, bank, lef_dir):
     return ports
 
 
-def carrier_metals(layout, top, ports=None):
-    metals = {}
-    for layer in LAYERS:
-        it = top.begin_shapes_rec(layout.layer(layer, 0))
-        if ports is not None:
-            # Skip only this occurrence hierarchy. A carrier wire through the bank
-            # remains in the graph, including a wire tying force to sense too soon.
-            it.unselect_cells(BANK)
-        region = db.Region(it)
-        if ports is not None and layer == 36:
-            region += ports
-        metals[layer] = region.merged()
-    return metals
+def four_terminal_sites(routed, components):
+    """Require four separate carrier conductors at every routed Kelvin specimen.
+
+    `components` gives, for each net, the conductors found at its terminals on
+    an extraction that cuts the resistor bodies. A force wire joined to a sense
+    wire ahead of the specimen would put two terminals on one conductor."""
+    sites = 0
+    for code in CODES:
+        names = sorted(name for name, site in PORTS.items() if site == code)
+        if not routed.intersection(names):
+            continue
+        if not routed.issuperset(names):
+            raise ValueError(f"Kelvin specimen {code} has an unrouted terminal")
+        conductors = {}
+        for name in names:
+            if len(components[name]) != 1:
+                raise ValueError(f"Open Kelvin connection {name}")
+            (net,) = components[name]
+            other = conductors.setdefault(net, name)
+            if other != name:
+                raise ValueError(
+                    f"Kelvin connection {name} is joined to {other} ahead of the specimen"
+                )
+        sites += 1
+    return sites

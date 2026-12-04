@@ -3,13 +3,13 @@
   "power_bonds": 8,
   "ground_bonds": 10,
   "metal2_fingers": 108,
-  "via_cuts": 912,
+  "via_cuts": 904,
   "named_probes": 91036,
   "final_routing_violations": 0,
   "sha256": {
-    "routed.def": "53c20239d5c4955c2e4f8a7a0d9fb53dd99be33a89b73ea0b3234810777f3d20",
-    "pads.json": "0875789572112cfd483ede2fae207f99b53641c36ec6f2b3944dc9bb04965ad6",
-    "fingers.json": "81ccc28839f272c938af90779cd38eae3ff95862ff272039d27dd4c3323ea0b2"
+    "routed.def": "06d5ea023e2332a811821b3289b63107fbebbe0284090d91609cf6bc45aa4928",
+    "pads.json": "8e79a1b2e103dd12856c75efa522a1ff12b044ae9758ce46d55b61f078705433",
+    "fingers.json": "dcab15239bfd098f92ebb26a072b15333a32ff67d8a7bc28bc3854878914fff2"
   },
   "coverage": {
     "fields": {

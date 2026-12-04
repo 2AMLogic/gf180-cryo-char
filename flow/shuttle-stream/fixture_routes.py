@@ -1,4 +1,15 @@
-"""Prepare a signal group for detailed routing and install its routes on chip_top."""
+"""Prepare, record and install one staged group of signal routes on chip_top.
+
+`prepare` writes the router input: the full placement, blockages and fixed
+special wiring with the stage's open nets and every net fixed before it.
+`routes` checks the router's output and saves its NETS section with a record of
+what the router was given. `apply` fixes those routes into the full DEF and
+streams them. Every command refuses a parent other than the committed record of
+the stage before it: the receiver stage for the 250 pad controls, and the
+pad-control stage for the oscillator signals, alone or together with the Kelvin
+signals. Those two groups share escapes at one selector bank, so the die takes
+them from one route. The four connections of Kelvin site 481 stay open: the
+router finds no path out of their selector pins that clears the blockages."""
 
 import argparse
 import gzip
@@ -6,33 +17,65 @@ import json
 from pathlib import Path
 import re
 
-from assemble import digest, stream
+import klayout.db as db
+
+from assemble import STACK, digest, stream
 from check_members import match
+from place_specimens import blockages
 from prepare_carrier import section, write_section
 from probe_carrier import placements
+from route_receiver import blockage_block
 from stream_carrier import add_carrier_routes
 
 ROUTING = re.compile(r"\s+\+ (FIXED|ROUTED) ")
 PIN = re.compile(r"\( (\S+) (\S+) \)")
+HERE = Path(__file__).parent
+PARENT = HERE / "device-carrier/receiver-routing.json"
+PAD_CONTROLS = HERE / "pad-control-routing/routing.json"
+# Each stage's committed parent record and the banks whose open nets it routes.
+STAGES = {
+    "pad-controls": (PARENT, ()),
+    "oscillators": (PAD_CONTROLS, ("dut_ro_bank",)),
+    "oscillators-and-kelvin": (PAD_CONTROLS, ("dut_ro_bank", "dut_meander_via_bank")),
+}
+# Selector bank 30 leaves no exit from the four pins of address 481 once the
+# inherited keepouts and the VSS strap beside them are in the DEF. The record
+# of the attempt is meander-routing/site-481.json.
+UNROUTED = {"oscillators-and-kelvin": {f"{pin}_481" for pin in ("F1", "S1", "F2", "S2")}}
+# The DEF counts half-nanometres and the stream counts nanometres.
+DEF_UNITS = db.ICplxTrans(2.0)
 
 
-STAGES = ("pad-controls", "oscillators", "fixture-and-kelvin")
+def parent_record(stage, record=None):
+    return Path(record) if record is not None else STAGES[stage][0]
+
+
+def check_parent(definition, physical=None, record=PARENT):
+    """Refuse a parent DEF or GDS other than the committed stage before this one."""
+    expected = json.loads(Path(record).read_text())
+    if digest(definition) != expected["def_sha256"]:
+        raise ValueError("Stale parent DEF: not the committed parent stage")
+    if physical is not None and digest(physical) != expected["gds_sha256"]:
+        raise ValueError("Stale parent GDS: not the committed parent stage")
+    return expected
 
 
 def selected(nets, stage="pad-controls"):
-    def include(name, entry):
-        if "+ FIXED " in entry:
-            return True
-        if stage == "pad-controls":
-            return name.startswith("static_")
-        if stage == "oscillators":
-            return "( dut_ro_bank " in entry
-        if stage == "fixture-and-kelvin":
-            return (name.startswith("static_") or "( dut_ro_bank " in entry
-                    or "( dut_meander_via_bank " in entry)
-        raise ValueError(f"Unknown routing stage {stage}")
+    """The stage's nets and every net fixed before it."""
+    banks = STAGES[stage][1]
 
-    return {name: entry for name, entry in nets.items() if include(name, entry)}
+    def routed_here(name, entry):
+        if name in UNROUTED.get(stage, ()):
+            return False
+        if not banks:
+            return name.startswith("static_")
+        return any(cell in banks for cell, _ in PIN.findall(entry.split(" + USE ")[0]))
+
+    return {
+        name: entry
+        for name, entry in nets.items()
+        if "+ FIXED " in entry or routed_here(name, entry)
+    }
 
 
 def install(nets, routes, stage="pad-controls"):
@@ -62,7 +105,70 @@ def install(nets, routes, stage="pad-controls"):
     return sorted(fixed)
 
 
+def router_input(text, stage="pad-controls"):
+    return write_section(text, "NETS", selected(section(text, "NETS"), stage))
+
+
+def save_routes(parent, router, out, routes, image, record=None, stage="pad-controls"):
+    """Save the routed nets and record what the router was given and reported."""
+    check_parent(parent, record=parent_record(stage, record))
+    source = router.read_text()
+    if source != router_input(parent.read_text(), stage):
+        raise ValueError("The router input is not the one prepared from the parent")
+    count, keepouts = blockage_block(source)
+    text = (out / "routed.def").read_text()
+    if blockage_block(text)[0] != count:
+        raise ValueError("The router dropped a blockage")
+    findings = out / "detail.drc"
+    if not findings.is_file() or findings.stat().st_size:
+        raise ValueError("The detailed router left design-rule findings")
+    block = re.search(r"^NETS \d+ ;\n.*?^END NETS\n", text, re.M | re.S)[0]
+    new = install(section(source, "NETS"), section(block, "NETS"), stage)
+    # No name or time in the header, so the same routes give the same archive.
+    with open(routes, "wb") as raw, gzip.GzipFile("", "wb", 9, raw, 0) as f:
+        f.write(block.encode())
+    fresh = "\n".join(
+        entry.split(" + ROUTED ", 1)[1]
+        for name, entry in section(block, "NETS").items()
+        if name in new
+    )
+    return {
+        "parent_def_sha256": digest(parent),
+        "router_input_sha256": digest(router),
+        "router_image": image,
+        "blockages": count,
+        "routed_nets": len(new),
+        "fixed_nets_kept": len(section(block, "NETS")) - len(new),
+        "router_drc_findings": 0,
+        "routing_layers": sorted(set(re.findall(r"(Metal\d) \(", fresh))),
+        "vias": sorted(set(re.findall(r"\) (Via\d\S*)", fresh))),
+        "routes_sha256": digest(routes),
+    }
+
+
+def top_metal(layout):
+    top = layout.top_cell()
+    return {
+        metal: db.Region(top.shapes(layout.layer(number, 0)))
+        for metal, number in sorted(STACK.items())
+        if metal.startswith("Metal")
+    }
+
+
+def blocked_overlap(before, after, definition):
+    """Area of the added top-level routing metal inside the DEF's blockages."""
+    count, blocked = blockages(definition)
+    overlap = {}
+    for metal, drawn in after.items():
+        added = (drawn - before[metal]).transformed(DEF_UNITS)
+        overlap[metal] = (added & blocked[metal]).area() if metal in blocked else 0
+    return count, overlap
+
+
 def build(args):
+    check_parent(
+        args.source_def, args.source_gds, parent_record(args.stage, args.parent_record)
+    )
     text = args.source_def.read_text()
     nets = section(text, "NETS")
     with gzip.open(args.routes, "rt") as f:
@@ -70,6 +176,7 @@ def build(args):
     args.output_def.write_text(write_section(text, "NETS", nets))
     layout = stream(args.source_gds)
     before = placements(layout, layout.top_cell(), args.source_def, args.lefs)
+    source_metal = top_metal(layout)
     saved, added = add_carrier_routes(
         layout, args.source_def, args.output_def, args.lefs, args.tech, args.output_gds
     )
@@ -81,6 +188,9 @@ def build(args):
             raise ValueError(f"Placement changed for {name}")
     for master in {i.cell.name for i in before.values()}:
         match(saved.cell(master), layout.cell(master))
+    count, overlap = blocked_overlap(source_metal, top_metal(saved), text)
+    if any(overlap.values()):
+        raise ValueError(f"New routes enter a routing blockage: {overlap}")
     result = {
         "parent_gds_sha256": digest(args.source_gds),
         "parent_def_sha256": digest(args.source_def),
@@ -91,6 +201,8 @@ def build(args):
         "total_fixed_nets": sum("+ FIXED " in entry for entry in nets.values()),
         "total_signal_nets": len(nets),
         "added_mask_area_nm2": added,
+        "blockages": count,
+        "added_metal_inside_blockages": overlap,
     }
     args.report.write_text(json.dumps(result, indent=2) + "\n")
 
@@ -101,14 +213,29 @@ if __name__ == "__main__":
     prepare = subs.add_parser("prepare")
     for name in ("source_def", "subset_def"):
         prepare.add_argument(name, type=Path)
+    finish = subs.add_parser("routes")
+    for name in ("source_def", "router_def", "router_output", "routes", "record"):
+        finish.add_argument(name, type=Path)
+    finish.add_argument("--image", required=True, help="router container image ID")
     apply = subs.add_parser("apply")
     for name in ("source_def", "source_gds", "lefs", "tech", "routes", "output_def", "output_gds", "report"):
         apply.add_argument(name, type=Path)
-    for subcommand in (prepare, apply):
-        subcommand.add_argument("--stage", choices=STAGES, default="pad-controls")
+    for command in (prepare, finish, apply):
+        command.add_argument("--stage", choices=sorted(STAGES), default="pad-controls")
+        command.add_argument("--parent-record", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        text = args.source_def.read_text()
-        args.subset_def.write_text(write_section(text, "NETS", selected(section(text, "NETS"), args.stage)))
+        check_parent(
+            args.source_def, record=parent_record(args.stage, args.parent_record)
+        )
+        args.subset_def.write_text(
+            router_input(args.source_def.read_text(), args.stage)
+        )
+    elif args.command == "routes":
+        result = save_routes(
+            args.source_def, args.router_def, args.router_output, args.routes,
+            args.image, args.parent_record, args.stage,
+        )
+        args.record.write_text(json.dumps(result, indent=2) + "\n")
     else:
         build(args)

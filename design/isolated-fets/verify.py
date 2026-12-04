@@ -322,27 +322,6 @@ def pins(record, placed, rails):
     return out
 
 
-def over_pins(path, boxes, keepout):
-    """Dummy metal over each pad in `boxes` and under `keepout`, and the metal
-    density of the stream at `path`."""
-    layout = db.Layout()
-    layout.read(str(path))
-    top = layout.top_cell()
-    dummy = landing.dummy_regions(layout, top)
-    hits, shares = landing.covered(list(boxes.values()), dummy)
-    return {
-        "pins_with_dummy": hits,
-        "pin_coverage_pct": {
-            layer: {name: round(v, 2) for name, v in zip(boxes, vals)}
-            for layer, vals in shares.items()
-        },
-        "density_percent": landing.density(layout, top),
-        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
-        "window_under_dummy_um2": {layer: round((keepout & region).area() / 1e6, 3)
-                                   for layer, region in dummy.items()},
-    }
-
-
 def landing_evidence(untrimmed, pads, track, limits):
     """The bus landing window at the bank's two declared Metal2 supply pads: each pad
     whole inside its window once clipped to the outline, dummy over every pad on the
@@ -355,7 +334,7 @@ def landing_evidence(untrimmed, pads, track, limits):
     keepout = landing.window(list(boxes.values()), layout.top_cell().bbox(), track, layout.dbu)
     if any((db.Region(box) - keepout).area() for box in boxes.values()):
         raise ValueError(f"{TOP}: the outline clip drops part of a supply pad from its window")
-    before, after = (over_pins(path, boxes, keepout) for path in (untrimmed, stream))
+    before, after = (landing.over_pins(path, boxes, keepout) for path in (untrimmed, stream))
     return landing.clearance_evidence(before, after, boxes, keepout, track, limits, label=TOP)
 
 

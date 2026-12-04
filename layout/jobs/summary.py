@@ -127,6 +127,17 @@ def cmd_pin(dotted_key: str) -> None:
     print(node)
 
 
+def cmd_verify_klt() -> None:
+    expected = load_json(LAYOUT_DIR / "toolchain.json")["klt_last_verified_commit"]
+    build = json.load(sys.stdin)
+    commit = build.get("git_commit")
+    if commit != expected:
+        raise SystemExit(f"FATAL: installed klt {commit} differs from layout pin {expected}")
+    if build.get("dirty") is not False:
+        raise SystemExit(f"FATAL: installed klt {commit} must report dirty=false")
+    print(commit)
+
+
 def cmd_tools() -> None:
     def probe(command: list[str]) -> str:
         try:
@@ -504,6 +515,8 @@ def main(argv: list[str]) -> int:
     action, *rest = argv if argv else [""]
     if action == "pin" and len(rest) == 1:
         cmd_pin(rest[0])
+    elif action == "verify-klt" and not rest:
+        cmd_verify_klt()
     elif action == "tools" and not rest:
         cmd_tools()
     elif action == "build" and len(rest) >= 5:
@@ -518,7 +531,7 @@ def main(argv: list[str]) -> int:
         cmd_reroute(rest)
     else:
         raise SystemExit(
-            f"usage: summary.py {{pin|tools|build|precheck|report-complete|diecheck|reroute}} ... ({argv!r})"
+            f"usage: summary.py {{pin|verify-klt|tools|build|precheck|report-complete|diecheck|reroute}} ... ({argv!r})"
         )
     return 0
 
