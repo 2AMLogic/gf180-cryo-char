@@ -12,6 +12,7 @@ import unittest
 import klayout.db as db
 
 from layout import netlist
+from layout.selection import bus_interface
 
 ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
@@ -345,11 +346,61 @@ class SpecimenCarrier(unittest.TestCase):
             ("sw_bank_27", "F2_445"): {9},
         }
         with self.assertRaisesRegex(ValueError, "expects sw_bank_27.F1_445"):
-            dut_owners(interface, components)
+            dut_owners(interface, components, {})
         self.assertEqual(
-            dut_owners(interface, components, {("sw_bank_27", "F1_445")}),
-            {9: "sw_bank_27.F2_445"},
+            dut_owners(interface, components, {}, {("sw_bank_27", "F1_445")}),
+            {9: {"sw_bank_27.F2_445"}},
         )
+
+    def test_partial_and_complete_oscillator_rails_reject_a_cross_rail_bridge(self):
+        design = netlist.read_def(read_gz(DEVICE / "input.def.gz").decode())
+        rails = {name: design["nets"][name] for name in ("ring_vro", "ring_vss")}
+        interface = bus_interface.load()
+        interface["codes"] = {
+            code: entry
+            for code, entry in interface["codes"].items()
+            if entry.get("class") == "ro"
+        }
+
+        # One row of Metal2 pads per rail, including the oscillator socket.
+        layout = db.Layout()
+        top = layout.create_cell("rails")
+        metal = top.shapes(layout.layer(36, 0))
+        points = {}
+        for row, pins in enumerate(rails.values()):
+            self.assertEqual(len(pins), 9)
+            for col, pin in enumerate(pins):
+                point = db.Point(col * 1000, row * 1000)
+                metal.insert(db.Box(point, point).enlarged(100))
+                points[pin] = point
+
+        def check_components():
+            ids = self._ids(layout, top, [(36, (p.x, p.y)) for p in points.values()])
+            groups = dict(zip(points, ids))
+            bank = {
+                pin: {net} for pin, net in groups.items() if pin[0].startswith("sw_bank_")
+            }
+            owners = dut_owners(interface, bank, rails)
+            for pin in bank:
+                self.assertIn(".".join(pin), owners[groups[pin]])
+            return groups
+
+        # Leave four contacts open on each rail, then finish both routes.
+        for y in (0, 1000):
+            metal.insert(db.Box(0, y - 100, 4000, y + 100))
+        groups = check_components()
+        for pins in rails.values():
+            self.assertEqual(len({groups[pin] for pin in pins}), 5)
+        for y in (0, 1000):
+            metal.insert(db.Box(4000, y - 100, 8000, y + 100))
+        groups = check_components()
+        for pins in rails.values():
+            self.assertEqual(len({groups[pin] for pin in pins}), 1)
+        self.assertNotEqual(groups["dut_ro_bank", "vro"], groups["dut_ro_bank", "vss"])
+
+        metal.insert(db.Box(3900, 0, 4100, 1000))
+        with self.assertRaisesRegex(ValueError, r"found .*F1_482.*F2_482"):
+            check_components()
 
     def test_device_def_starts_from_the_committed_parent_and_keeps_its_blockages(self):
         record = json.loads((DEVICE / "placement.json").read_text())
