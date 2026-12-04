@@ -1,0 +1,27 @@
+{
+  "routed_baseline_sha256": "53c20239d5c4955c2e4f8a7a0d9fb53dd99be33a89b73ea0b3234810777f3d20",
+  "compact_mesh_def_sha256": "49ae7088510f3e3b006f4d6c61bac2e55b486ea6650665d333315ce916179fca",
+  "powered_selection_sha256": "826b40572a06c366e86eefdb6b4b33938627e3f69cbb34f0d2ad1cdd6c20ec03",
+  "carrier_input_def_sha256": "5a75af57838de55b63e26395f58f1ed5cae5a05859326dd0637482f9d05f76b4",
+  "components": 1478,
+  "moved_tie_groups": [
+    "pad155",
+    "pad156",
+    "pad157",
+    "pad160",
+    "pad454",
+    "pad520",
+    "pad521",
+    "pad6",
+    "pad79",
+    "pad80"
+  ],
+  "moved_tie_cells_and_taps": 65,
+  "fixed_analog_nets": 17,
+  "analog_endpoints": 217,
+  "fixed_supply_nets": 2,
+  "control_nets": 90,
+  "bank_control_inputs": 822,
+  "carrier_signal_nets": 273,
+  "dummy_keepouts": 5569
+}

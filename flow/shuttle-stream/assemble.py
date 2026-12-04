@@ -134,13 +134,13 @@ def lef_sizes(paths):
     return sizes
 
 
-def route_masks(routed, tech):
+def route_masks(routed, tech, *, lefs=None):
     technology = db.Technology()
     technology.load(str(tech))
     options = technology.load_layout_options
     config = options.lefdef_config
     config.dbu = 0.0005
-    config.lef_files = [str(p) for p in lef_files(routed.parent)]
+    config.lef_files = [str(p) for p in (lefs if lefs is not None else lef_files(routed.parent))]
     options.lefdef_config = config
     layout = db.Layout()
     layout.read(str(routed), options)
