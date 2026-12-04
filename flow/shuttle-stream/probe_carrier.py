@@ -41,6 +41,20 @@ def placements(layout, top, routed, lef_dir):
     return {name: mask[key] for name, key in components.items()}
 
 
+def receiver_bond(bonds, pad_clusters, plates):
+    name = "bidir_PAD[2]"
+    bond = bonds.get(name, [])
+    if len(bond) != 1 or pad_clusters != set(bond):
+        raise ValueError("The RO_READ package bond misses pad802.PAD")
+    cluster = bond[0]
+    for other, clusters in bonds.items():
+        if other != name and cluster in clusters:
+            raise ValueError(f"The RO_READ package bond is shorted to {other}")
+    if cluster in plates:
+        raise ValueError("The RO_READ package bond is shorted to a capacitor plate")
+    return cluster
+
+
 def probe(path, routed, lef_dir, preview=False):
     layout = stream(path)
     top = layout.top_cell()
@@ -81,13 +95,17 @@ def probe(path, routed, lef_dir, preview=False):
             raise ValueError(f"No drawing metal at {pt} on {layer}/0")
         return net.cluster_id
 
+    receiver = "ro_mode_inv" in placed
     bonds = defaultdict(list)
     for shape in top.shapes(layout.layer(81, 10)).each():
         if shape.is_text():
             text = shape.text
-            if text.string in RAILS or text.string.startswith("analog_PAD["):
+            if receiver or text.string in RAILS or text.string.startswith("analog_PAD["):
                 bonds[text.string].append(component(81, db.Point(text.x, text.y)))
-    ids = {name: values[0] for name, values in bonds.items() if len(set(values)) == 1}
+    ids = {
+        name: values[0] for name, values in bonds.items()
+        if (name in RAILS or name.startswith("analog_PAD[")) and len(set(values)) == 1
+    }
     buses = {
         b["name"]: ids[f"analog_PAD[{b['analog_pad']}]"]
         for b in bus_interface.load()["buses"]
@@ -204,7 +222,6 @@ def probe(path, routed, lef_dir, preview=False):
     connected = 0
     digital = set()
     incomplete = []
-    receiver = "ro_mode_inv" in placed
     signal_groups = {}
     for name, entry in signals.items():
         pins = re.findall(r"\( (\S+) (\S+) \)", entry.split(" + USE ")[0])
@@ -254,25 +271,18 @@ def probe(path, routed, lef_dir, preview=False):
             for rail in RAILS:
                 if clusters(cell, rail) != {ids[rail]}:
                     raise ValueError(f"Receiver standard cell {cell} misses {rail}")
-        bond = [
-            component(81, db.Point(s.text.x, s.text.y))
-            for s in top.shapes(layout.layer(81, 10)).each()
-            if s.is_text() and s.text.string == "bidir_PAD[2]"
-        ]
-        if len(bond) != 1 or clusters("pad802", "PAD") != set(bond):
-            raise ValueError("The RO_READ package bond misses pad802.PAD")
-        private = set()
+        private = {receiver_bond(bonds, clusters("pad802", "PAD"), plates)}
         for name, terms in checked.items():
             nets = set().union(*(clusters(cell, pin) for cell, pin in terms))
             if len(nets) != 1 or nets != signal_groups.get(name):
                 raise ValueError(f"Open or misconnected receiver signal {name}")
-            if nets & (set(bond) | private):
+            if nets & private:
                 raise ValueError(
                     f"Receiver signal {name} touches another receiver net or PAD"
                 )
             private.update(nets)
         for name, groups in signal_groups.items():
-            if name not in checked and groups & (set(bond) | private):
+            if name not in checked and groups & private:
                 raise ValueError(f"Receiver conductors unexpectedly reach {name}")
     if incomplete and not preview:
         raise ValueError(

@@ -8,74 +8,80 @@
   "temperature_c": 25,
   "logic_v": 3.3,
   "vro_v": 1.8,
+  "enable_high_v": 3.3,
   "step_ns": 0.05,
   "duration_ns": 500,
   "ngspice": 46,
   "states": {
     "released": {
       "rising_edges": 6,
-      "period_min_ns": 75.84183682829705,
-      "period_max_ns": 75.84348673368513,
-      "frequency_mhz": 13.18515254237107,
-      "average_vro_current_ua": 23.35053456068822,
-      "output_low_v": -0.050387051581,
-      "output_high_v": 1.8637440266,
-      "translated_low_v": -4.4436845268e-05,
-      "translated_high_v": 2.5909107977e-05,
-      "shifter_ring_supply_ua": 1.5702303201160755e-05,
-      "shifter_controller_supply_ua": 5.492964374688864e-05,
+      "period_min_ns": 75.7691027916734,
+      "period_max_ns": 75.77157005506074,
+      "frequency_mhz": 13.197746994140008,
+      "average_vro_current_ua": 23.371930555207562,
+      "output_low_v": -0.049982123254,
+      "output_high_v": 1.8637488375,
+      "translated_low_v": -4.4416023106e-05,
+      "translated_high_v": 2.591946606e-05,
+      "shifter_ring_supply_ua": 1.5769331048236097e-05,
+      "shifter_controller_supply_ua": 5.478999776557641e-05,
       "capture_windows": 4,
       "windows_with_one_toggle": 0,
-      "rx_min": -0.00010921259379,
-      "rx_max": 6.2523467715e-05
+      "rx_min": -0.00010915289934,
+      "rx_max": 6.2556409659e-05,
+      "divider_transitions": 0
     },
     "stopped": {
-      "average_vro_current_ua": 0.0021690272951366127,
+      "divider_transitions": 0,
+      "average_vro_current_ua": 0.002165380547880324,
       "raw_min_v": 1.799999941,
       "raw_max_v": 1.799999941
     },
     "bare": {
       "rising_edges": 6,
-      "period_min_ns": 75.84188982936783,
-      "period_max_ns": 75.8434197484529,
-      "frequency_mhz": 13.185164401616829,
-      "average_vro_current_ua": 23.320512816986536,
-      "output_low_v": -0.054949335091,
-      "output_high_v": 1.8688314209,
-      "translated_low_v": -4.4622805784e-05,
-      "translated_high_v": 2.6052157004e-05,
-      "shifter_ring_supply_ua": 1.552893615551133e-05,
-      "shifter_controller_supply_ua": 5.4076138513767915e-05,
+      "period_min_ns": 75.76885965025907,
+      "period_max_ns": 75.77176396655162,
+      "frequency_mhz": 13.197750534957542,
+      "average_vro_current_ua": 23.34202697484979,
+      "output_low_v": -0.054496597022,
+      "output_high_v": 1.8689249227,
+      "translated_low_v": -4.4596798822e-05,
+      "translated_high_v": 2.6067851163e-05,
+      "shifter_ring_supply_ua": 1.5279557637184635e-05,
+      "shifter_controller_supply_ua": 5.394830644789483e-05,
       "capture_windows": 4,
       "windows_with_one_toggle": 0,
       "rx_min": 0,
-      "rx_max": 0
+      "rx_max": 0,
+      "divider_transitions": 0
     },
     "high": {
       "rising_edges": 6,
-      "period_min_ns": 75.84078706075081,
-      "period_max_ns": 75.84326077439769,
-      "frequency_mhz": 13.185280270226013,
-      "average_vro_current_ua": 24.14026197141867,
-      "output_low_v": -0.028153472178,
-      "output_high_v": 1.8325435715,
-      "translated_low_v": -0.11698538357,
-      "translated_high_v": 3.3188187774,
-      "shifter_ring_supply_ua": 0.3741146539206549,
-      "shifter_controller_supply_ua": 2.700202545614051,
+      "period_min_ns": 75.7701867334842,
+      "period_max_ns": 75.77067258723905,
+      "frequency_mhz": 13.197770935371333,
+      "average_vro_current_ua": 24.16240645234803,
+      "output_low_v": -0.028028993279,
+      "output_high_v": 1.8325222423,
+      "translated_low_v": -0.11682767298,
+      "translated_high_v": 3.3187547208,
+      "shifter_ring_supply_ua": 0.37447896078439585,
+      "shifter_controller_supply_ua": 2.7025074640927698,
       "capture_windows": 4,
       "windows_with_one_toggle": 4,
-      "rx_min": -0.024756162657,
-      "rx_max": 1.82308619
+      "rx_min": -0.025029583795,
+      "rx_max": 1.8230257666,
+      "divider_transitions": 4
     },
     "feedback_stalled": {
-      "average_vro_current_ua": 0.7784284152647979,
+      "divider_transitions": 0,
+      "average_vro_current_ua": 0.7785543611588636,
       "raw_min_v": 1.7999999402,
       "raw_max_v": 1.7999999402
     }
   },
   "current_spectrum": {
-    "reference_hz": 13185280.270226013,
+    "reference_hz": 13197770.935371332,
     "start_ns": 250,
     "samples_per_cycle": 1024,
     "harmonics": [
@@ -85,49 +91,49 @@
     "peak_ua_by_cycle": {
       "released": [
         [
-          0.11998388598559682,
-          0.349477807875495
+          0.08784766547843917,
+          0.3928039000650734
         ],
         [
-          0.11953281251361836,
-          0.3522856240427666
+          0.08773151597208909,
+          0.39176959093836455
         ],
         [
-          0.12130720543190239,
-          0.3499585853994525
+          0.08667874399720353,
+          0.39251582640899535
         ]
       ],
       "stopped": [
         [
-          4.390770246001002e-10,
-          9.554733614712647e-10
+          2.9341463668893907e-10,
+          5.743092999548825e-10
         ],
         [
-          4.240083935207293e-10,
-          7.048069673556113e-10
+          3.004647941997088e-09,
+          3.7236526221724473e-09
         ],
         [
-          1.0439141636416406e-09,
-          3.6814943906700035e-10
+          2.4883161589159712e-08,
+          4.4241673235385385e-09
         ]
       ],
       "feedback_stalled": [
         [
-          8.075485901882292e-05,
-          6.703650769137218e-05
+          1.887715644988766e-05,
+          8.23997591279296e-06
         ],
         [
-          5.5366040538942535e-05,
-          5.533996019606127e-05
+          3.286177353410277e-05,
+          3.203161995459147e-05
         ],
         [
-          4.203049323363293e-05,
-          5.223391407144886e-05
+          2.225996250935025e-05,
+          2.1026362638859925e-05
         ]
       ]
     },
     "feedback_fault_v": 0.9
   },
-  "released_minus_stopped_ua": 23.348365533393086,
-  "released_minus_paired_ua": 0.030021743701684755
+  "released_minus_stopped_ua": 23.369765174659683,
+  "released_minus_paired_ua": 0.02990358035777163
 }

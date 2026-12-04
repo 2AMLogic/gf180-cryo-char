@@ -68,10 +68,12 @@ class SpecimenCarrier(unittest.TestCase):
             record["spef_sha256"],
             hashlib.sha256((carrier / "receiver.spef").read_bytes()).hexdigest(),
         )
+        self.assertEqual(record["enable_high_v"], record["logic_v"])
         states = record["states"]
         for fixture in ("low", "released", "high"):
             point = states[fixture]
             self.assertGreater(point["capture_windows"], 0)
+            self.assertEqual(point["divider_transitions"], point["windows_with_one_toggle"])
             self.assertEqual(
                 point["windows_with_one_toggle"],
                 point["capture_windows"] if fixture == "high" else 0,
@@ -95,6 +97,7 @@ class SpecimenCarrier(unittest.TestCase):
         bank = ROOT / "design/bank/ro_bank.spice"
         self.assertEqual(record["source_bank_sha256"], hashlib.sha256(bank.read_bytes()).hexdigest())
         self.assertEqual((record["selected_code"], record["idle_rings"]), (482, 7))
+        self.assertEqual(record["enable_high_v"], record["logic_v"])
         points = record["states"]
         self.assertEqual(set(points), {"released", "bare", "high", "stopped"})
         witness_record = json.loads((carrier / "bank-current-spectrum.json").read_text())
@@ -107,6 +110,9 @@ class SpecimenCarrier(unittest.TestCase):
             self.assertGreater(points[state]["capture_windows"], 0)
             toggles = points[state]["capture_windows"] if state == "high" else 0
             self.assertEqual(points[state]["windows_with_one_toggle"], toggles)
+            self.assertEqual(points[state]["divider_transitions"], toggles)
+        for state in ("stopped", "feedback_stalled"):
+            self.assertEqual(points[state]["divider_transitions"], 0)
         current = {state: data["average_vro_current_ua"] for state, data in points.items()}
         self.assertAlmostEqual(record["released_minus_stopped_ua"], current["released"] - current["stopped"])
         self.assertAlmostEqual(record["released_minus_paired_ua"], current["released"] - current["bare"])
