@@ -12,6 +12,13 @@
     "Metal5": 375799.2
   },
   "congested": true,
+  "final_3d_congestion": {
+    "resource": 642005,
+    "demand": 261044,
+    "total_overflow": 95465,
+    "max_horizontal": 30,
+    "max_vertical": 25
+  },
   "reported_congestion_markers": 20000,
   "overflow_in_reported_markers": 47758,
   "worst_reported_edge_overflow": 21,
