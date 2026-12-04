@@ -6,7 +6,6 @@
 
 import argparse
 import hashlib
-import json
 import math
 from pathlib import Path
 import re
@@ -20,6 +19,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.selection import landing  # noqa: E402
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
 
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
 CODES = range(456, 464)
@@ -263,7 +263,7 @@ def generate(dest, fill_script, scratch, codes=CODES, trim=True):
     layout.write(str(dest / "pres_bank.gds"), options())
     if codes == CODES:
         reference(table, dest / "pres_bank.spice")
-        (dest / "pres_bank.socket.json").write_text(json.dumps(socket(interface), indent=2) + "\n")
+        write_socket(dest / "pres_bank.socket.json", socket(interface))
     return interface
 
 
@@ -276,15 +276,10 @@ def socket(interface):
     pins = {}
     for name, x, y in interface["pins_nm"]:
         pins.setdefault(name, [x, y])
-    return {
-        "schema": "klt.socket/1",
-        "name": TOP,
-        "outline": dict(zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in interface["outline_nm"]), strict=True)),
-        "pins": [
-            {"name": name, "layer": [METAL2[0], LABEL], "x": x / 1000, "y": y / 1000}
-            for name, (x, y) in pins.items()
-        ],
-    }
+    return socket_descriptor(
+        TOP, interface["outline_nm"],
+        ({"name": name, "layer": [METAL2[0], LABEL], "x": x, "y": y} for name, (x, y) in pins.items()),
+    )
 
 
 def main():
