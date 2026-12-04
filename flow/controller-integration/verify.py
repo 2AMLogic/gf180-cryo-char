@@ -170,6 +170,7 @@ def main():
     p.add_argument("--shuttle-pdk", required=True, type=Path, help="wafer.space gf180mcuD directory")
     p.add_argument("--mim-lef", required=True, type=Path, help="Four Kelvin MIM macros from PR 29")
     p.add_argument("--output", required=True, type=Path)
+    p.add_argument("--connected-shapes", type=Path, help="save the connected trial's OpenROAD rail geometry")
     args = p.parse_args()
     if sha(args.mim_lef) != MIM_LEF_SHA:
         raise ValueError("Kelvin macro abstract differs from the five-macro floorplan inputs")
@@ -210,6 +211,8 @@ def main():
             cases[name] = reached
         if placements["connected"] != placements["without_macro_grid"]:
             raise ValueError("The two floorplan cases place the macros differently")
+        if args.connected_shapes:
+            shutil.copyfile(work / "shapes.txt", args.connected_shapes)
         report = {"gds_sha256": sha(gds), "def_sha256": sha(work / "ctrl.def"),
                   "kelvin_lef_sha256": sha(args.mim_lef), "openroad_image": None if OPENROAD else IMAGE,
                   "openroad_binary": openroad_version() if OPENROAD else None,

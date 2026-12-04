@@ -380,7 +380,7 @@ def cmd_pins(argv: list[str]) -> int:
             cells[name] = texts
         else:
             unlabelled.append(name)
-    terminals = _terminals(layout, top, cells)
+    terminals = package_terminals(layout, top, cells)
     report = {
         "schema": SCHEMA_PINS,
         "gds_sha256": _digest(args.gds),
@@ -408,7 +408,7 @@ def _around(point) -> "db.Box":
     return db.Box(point.x - 1, point.y - 1, point.x + 1, point.y + 1)
 
 
-def _terminals(layout, top, cells: dict[str, list[str]]) -> list[dict]:
+def package_terminals(layout, top, masters) -> list[dict]:
     """Every package-terminal label on ``top`` -> the pin it sits on.
 
     The padring names each terminal with a label on the bondpad metal. A cell
@@ -437,7 +437,7 @@ def _terminals(layout, top, cells: dict[str, list[str]]) -> list[dict]:
             if not inst.bbox().contains(point):
                 continue
             cell = inst.cell
-            if cell.name not in cells:
+            if cell.name not in masters:
                 continue
             local = inst.trans.inverted() * point
             region = db.Region(cell.begin_shapes_rec(metal)).merged()
