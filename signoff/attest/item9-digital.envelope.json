@@ -52,7 +52,7 @@
         "role": "testbench",
         "path": "spec/selection-readout.md",
         "passed": true,
-        "content_hash": "sha256:ad59ecbc9d037c7c9d25aedbae8e256395242efe9dca7c384cd777a2f85e3d3d"
+        "content_hash": "sha256:d2ec0730a54424a9dacf4f348fa8c6ab598c5a9b8e651ccc96f659cf6f8037a4"
       },
       {
         "check": "present",
