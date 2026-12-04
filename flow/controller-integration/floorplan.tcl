@@ -72,5 +72,5 @@ foreach term [[$block findInst ctrl] getITerms] {
   if {[$net getName] ne $pin} {error "Controller terminal $pin connects to [$net getName]"}
   incr count
 }
-if {$count != 114} {error "Expected 114 named controller terminals, found $count"}
+if {$count != $expected_terms} {error "Expected $expected_terms named controller terminals, found $count"}
 puts "NAMED_CONTROLLER_TERMINALS $count"

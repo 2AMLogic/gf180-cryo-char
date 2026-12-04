@@ -1,18 +1,18 @@
 {
   "sha256": {
-    "rtl/cryo_char_ctrl.gl.v": "4c515f6fbdecf9cfdcea46d4da7518cb708d566d87aec863a71dfe5792f03e88",
+    "rtl/cryo_char_ctrl.gl.v": "edba685c99d6f2383fbadfe49650551380d94787fb3e6564ed735a4ff9952551",
     "flow/request-par.json": "3a5077e1cdc8e10ffbeee3b057e5488d32acb33c695f8b64f4110f0e34c79f0f",
-    "flow/readout/cryo_char_ctrl.def": "06bf00d536604d33a068aedb250b7124fb112ae35dbda5cb3c81818adade105a",
-    "flow/readout/cryo_char_ctrl.gds": "a1b773aa99b7b77fd896b7b373331160021719cb38739bd8dfdce6787daf7e33",
-    "flow/readout/cryo_char_ctrl.asbuilt.v": "0cea676870bbd9d46e403501369b858742b36f96a971576426504735f18224ed"
+    "flow/readout/cryo_char_ctrl.def": "2e8962c47e0e68ac515075a0ef60a39416f51afb96c7452cd69da889f5537725",
+    "flow/readout/cryo_char_ctrl.gds": "2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
+    "flow/readout/cryo_char_ctrl.asbuilt.v": "b1852e31d8fa3506aff81805a347af6f3c7e280fac9ec2afa4a7d80e91307b89"
   },
-  "engine_version": "26Q3-1510-g6cb3f2b704",
+  "engine_version": "26Q4-1310-g98c6045c72",
   "pdk": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
   "source_dbu_um": 0.0005,
   "shipped_dbu_um": 0.001,
   "route_drc_violation_count": 0,
-  "core_area_um2": 49172.5,
-  "die_area_um2": 59741.1,
+  "core_area_um2": 52074.5,
+  "die_area_um2": 62235.3,
   "global_connect": true,
   "pdn": true,
   "cts_sinks": {
@@ -26,6 +26,6 @@
     "ro_clk[6]": 12,
     "ro_clk[7]": 12
   },
-  "placed_components": 2840,
-  "placed_taps": 435
+  "placed_components": 2858,
+  "placed_taps": 450
 }

@@ -1,0 +1,20 @@
+2026-12-01T16:16:02Z 1796141762 record the image's OpenROAD
+2026-12-01T16:16:17Z 1796141777 bootstrap: nix, the shuttle PDK, the tool record
+2026-12-01T16:16:17Z 1796141777 install nix 2.28.4
+2026-12-01T16:16:28Z 1796141788 fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+2026-12-01T16:17:41Z 1796141861 check the PDK revision
+2026-12-01T16:17:41Z 1796141861 record the toolchain
+2026-12-01T16:17:43Z 1796141863 fetch the route PDK (open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7) with Ciel
+2026-12-01T16:18:04Z 1796141884 install the pinned klt revisions
+2026-12-01T16:19:04Z 1796141944 klt route klt 0.9.3.dev5698+g4f24005b034d, signoff klt 0.9.2, extract klt 0.9.3.dev4036+gab8e93cca745
+2026-12-01T16:19:05Z 1796141945 route: reproduce.py --record
+2026-12-01T16:20:43Z 1796142043 abstract LEF from the routed DEF
+2026-12-01T16:20:43Z 1796142043 klt drc: the released deck
+2026-12-01T16:20:56Z 1796142056 klt drc: the native deck, in the dev shell for its klayout
+2026-12-01T16:21:25Z 1796142085 klt lvs and the two fault controls
+2026-12-01T16:22:05Z 1796142125 klt erc and the open-contact control
+2026-12-01T16:22:12Z 1796142132 klt extract: the pinned extractor
+2026-12-01T16:22:43Z 1796142163 klt sta: the measured and the stressed case
+2026-12-01T16:22:52Z 1796142172 controller integration: the five-macro floorplan
+2026-12-01T16:23:03Z 1796142183 collect the artifacts
+2026-12-01T16:23:03Z 1796142183 summary: route 0, drc 0/3, lvs 0, erc 0, extract 0, sta 0, controller 0

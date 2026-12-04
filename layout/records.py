@@ -23,12 +23,13 @@ from pathlib import Path
 SCHEMA_BUILD = "gf180-cryo-char.layout.build-record/1"
 SCHEMA_PRECHECK = "gf180-cryo-char.layout.precheck-record/1"
 SCHEMA_DIECHECK = "gf180-cryo-char.layout.diecheck-record/1"
+SCHEMA_REROUTE = "gf180-cryo-char.layout.reroute-record/1"
 INCOMPLETE_MARKER = "INCOMPLETE"
 RECORD_JSON = "record.json"
 RECORD_MD = "record.md"
 STATUSES = ("pass", "fail", "error")
 
-_LABEL_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,39}\Z")
+LABEL_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,39}\Z")
 _RESERVED = {RECORD_JSON, RECORD_MD, INCOMPLETE_MARKER}
 
 
@@ -46,8 +47,8 @@ def sha256_file(path: Path) -> str:
 
 def record_id(when: dt.datetime, short_sha: str, label: str) -> str:
     """``<YYYYMMDD>-<HHMMSS>-<short-sha>-<label>``, as under ``sim/``."""
-    if not _LABEL_RE.fullmatch(label):
-        raise ValueError(f"label {label!r} must match {_LABEL_RE.pattern}")
+    if not LABEL_RE.fullmatch(label):
+        raise ValueError(f"label {label!r} must match {LABEL_RE.pattern}")
     return f"{when:%Y%m%d-%H%M%S}-{short_sha}-{label}"
 
 
