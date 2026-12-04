@@ -10,12 +10,12 @@ Fast corner, −40 °C, controller 3.6 V, full transient step. Added current in 
 
 | VRO | Port 0, 7T residual | Port 0, 7T isolated | Port 2, 9T residual | Port 2, 9T isolated | Port 3, 12T residual | Port 3, 12T isolated |
 |---|---:|---:|---:|---:|---:|---:|
-| 1.4 V | 0.28066 | 0.02355 | 0.29785 | 0.02517 | 0.54270 | 0.04688 |
-| 1.8 V | — | 0.05084 | — | 0.05476 | — | 0.09244 |
-| 2.6 V | — | **0.11473** | — | **0.12280** | — | **0.19351** |
-| 3.6 V | 2.82854 | **0.19489** | 2.98564 | **0.20712** | 4.27653 | **0.31713** |
+| 1.4 V | 0.28077 | 0.02355 | 0.29790 | 0.02518 | 0.54269 | 0.04688 |
+| 1.8 V | — | 0.05084 | — | 0.05477 | — | 0.09244 |
+| 2.6 V | — | **0.11473** | — | **0.12279** | — | **0.19351** |
+| 3.6 V | 2.82846 | **0.19491** | 2.98453 | **0.20712** | 4.27689 | **0.31717** |
 
-**Pass and fail.** With the switched receiver every port meets 0.100 µA at **1.4 V and 1.8 V** and every port exceeds it at **2.6 V and 3.6 V**. The boundary lies between 1.8 V and 2.6 V; the grid does not resolve it. At 1.8 V the remaining headroom is 0.04916 µA (7T), 0.04524 µA (9T) and 0.00756 µA (12T). At 1.4 V the typical 25 °C point with a 3.3 V controller adds 0.01272–0.03025 µA and the slow 125 °C point with a 3.0 V controller adds 0.00699–0.02031 µA; both pass. Halving the transient step at 1.4 V and 3.6 V moves the isolated error by at most 0.00041 µA. Without the switch the residual exceeds the budget on every family at every fast-corner VRO it was measured at (2.8–5.4× the budget at 1.4 V and 28–43× at 3.6 V) and on every family at typical, 25 °C, 1.4 V (0.14798, 0.15742 and 0.34327 µA). At slow, 125 °C, 1.4 V only 12T exceeds it (0.22754 µA); 7T (0.08061 µA) and 9T (0.08604 µA) pass.
+**Pass and fail.** With the switched receiver every port meets 0.100 µA at **1.4 V and 1.8 V** and every port exceeds it at **2.6 V and 3.6 V**. The boundary lies between 1.8 V and 2.6 V; the grid does not resolve it. At 1.8 V the remaining headroom is 0.04916 µA (7T), 0.04523 µA (9T) and 0.00756 µA (12T). At 1.4 V the typical 25 °C point with a 3.3 V controller adds 0.01272–0.03025 µA and the slow 125 °C point with a 3.0 V controller adds 0.00699–0.02031 µA; both pass. Halving the transient step at 1.4 V and 3.6 V moves the isolated error by at most 0.00041 µA. Without the switch the residual exceeds the budget on every family at every fast-corner VRO it was measured at (2.8–5.4× the budget at 1.4 V and 28–43× at 3.6 V) and on every family at typical, 25 °C, 1.4 V (0.14798, 0.15742 and 0.34327 µA). At slow, 125 °C, 1.4 V only 12T exceeds it (0.22754 µA); 7T (0.08061 µA) and 9T (0.08604 µA) pass.
 
 ## Equivalent output capacitance
 
@@ -23,9 +23,9 @@ A load C charged once per cycle from the VRO rail draws C · VRO · f. Dividing 
 
 | Port | Residual 1.4 V | Residual 3.6 V | Isolated 1.4 V | Isolated 1.8 V | Isolated 2.6 V | Isolated 3.6 V |
 |---|---:|---:|---:|---:|---:|---:|
-| 0, foundry 7-track | 14.94 fF | 14.51 fF | 1.254 fF | 1.218 fF | 1.117 fF | 1.000 fF |
-| 2, foundry 9-track | 15.06 fF | 14.46 fF | 1.273 fF | 1.239 fF | 1.128 fF | 1.003 fF |
-| 3, OSU 12-track | 15.04 fF | 14.73 fF | 1.299 fF | 1.266 fF | 1.183 fF | 1.092 fF |
+| 0, foundry 7-track | 14.95 fF | 14.51 fF | 1.254 fF | 1.218 fF | 1.117 fF | 1.000 fF |
+| 2, foundry 9-track | 15.06 fF | 14.45 fF | 1.273 fF | 1.240 fF | 1.128 fF | 1.003 fF |
+| 3, OSU 12-track | 15.04 fF | 14.73 fF | 1.299 fF | 1.266 fF | 1.183 fF | 1.093 fF |
 
 The residual's equivalent capacitance is 14.46–15.45 fF on all three families at both voltages and all three corners, a 7% spread across a 2.6× voltage range and a 21× overall frequency range (3.76–80.6 MHz). The #27 residuals alone give 14.92, 15.03 and 15.02 fF. **The loading mechanism is confirmed**: the residual is one capacitive load of about 15 fF, the same on each family, presented by the level shifter's input stage to the oscillator output buffer. It is not a shared-rail subtraction artefact.
 
@@ -37,7 +37,7 @@ The isolated error is also capacitive: 1.00–1.38 fF, about one twelfth of the 
 
 [selection-readout.md](../../spec/selection-readout.md) sets the 0.100 µA allowance as one tenth of an assumed 1 µA supply signal and names no VRO operating window; decision 0001 does not either. With no basis to exclude 2.6 V or 3.6 V from the intended window, this record treats them as in-window (Champion's note on #62). The switched receiver therefore exceeds the budget inside the intended window.
 
-[Decision 0002](../../spec/0002-oscillator-vro-window.md) offered two rows: V2A, qualify the oscillator supply-current budget at the low rail only, and V2B, commission a high-supply isolation redesign. The operator ruled on 2026-11-30 (#64): V2A is ratified and V2B is struck and not commissioned. The qualified VRO operating window for the oscillator supply-current budget is therefore VRO = 1.4 V at the recorded corners; 1.8 V is measured passing at one corner but is not claimed until the verification tracked in #81 lands. The 2.6 V and 3.6 V readings above stay exceeded allocations and are routed to #2 below. No spec row or bound is changed by this record, and relaxing 0.100 µA is not proposed.
+[Decision 0002](../../spec/0002-oscillator-vro-window.md) offered two rows: V2A, qualify the oscillator supply-current budget at the low rail only, and V2B, commission a high-supply isolation redesign. The operator ruled on 2026-11-30 (#64): V2A is ratified and V2B is struck and not commissioned. The qualified VRO operating window for the oscillator supply-current budget is therefore VRO = 1.4 V at the recorded corners; the subsequent 1.8 V fleet qualification and its uncertainty are recorded in the linked measurement report at the end of this document. Decision 0002 remains the authority for the operating window. The 2.6 V and 3.6 V readings above stay exceeded allocations and are routed to #2 below. No spec row or bound is changed by this record, and relaxing 0.100 µA is not proposed.
 
 The failing structure codes route to **#2**, as `selection-readout.md` requires ("Record every exceeded allocation by code, condition and sign"; "record the failing terminal, bias and structure code in #2"): 482 and its replica (foundry 7-track), 483, 484 and their replicas (foundry 9-track), and 487 and its replica (OSU 12-track), each at VRO = 2.6 V and 3.6 V, FF, −40 °C, controller 3.6 V, terminal VRO, positive added current.
 
