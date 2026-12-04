@@ -579,6 +579,20 @@ class MapRows(unittest.TestCase):
             ):
                 self.specimens(cut=cut, cut_row=445)
 
+    def test_an_unexpected_area_diode_row_outside_the_expected_codes_is_refused(self):
+        line = next(l for l in MAP.read_text().splitlines() if l.startswith("| 452 |"))
+        cells = line.split("|")
+        cells[2], cells[3] = " AreaDiodes!B9 ", " AreaDiode9 "
+        text = MAP.read_text().replace(line, "|".join(cells))
+        with tempfile.TemporaryDirectory() as tmp:
+            edited = Path(tmp) / "structure-map.md"
+            edited.write_text(text)
+            with (
+                mock.patch.object(self.generate, "MAP", edited),
+                self.assertRaisesRegex(ValueError, r"area-diode rows changed.*452"),
+            ):
+                self.generate.specimens()
+
     def test_cutting_every_code_is_refused(self):
         with self.assertRaisesRegex(ValueError, r"--cut removes every area diode"):
             self.specimens(cut=(445, 446, 450, 451))

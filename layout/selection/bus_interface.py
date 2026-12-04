@@ -14,9 +14,12 @@ import json
 import sys
 from pathlib import Path
 
-from spec.structure_map import MAP, read_map
-
 HERE = Path(__file__).resolve().parent
+# Direct file invocation puts layout/selection on sys.path, not the repo root.
+sys.path.insert(0, str(HERE.parents[1]))
+
+from spec.structure_map import MAP, read_map  # noqa: E402
+
 JSON = HERE / "bus-interface.json"
 
 OPEN_PDKS_COMMIT = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"

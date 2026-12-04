@@ -63,6 +63,27 @@ class StructureMapTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, r"code 1 appears twice in the structure map"):
                 structure_map.read_map(edited)
 
+    def edited_map(self, tmp, transform):
+        edited = Path(tmp) / "structure-map.md"
+        edited.write_text(transform(structure_map.MAP.read_text()))
+        return edited
+
+    def test_an_indented_code_row_is_read_not_dropped(self):
+        row = next(l for l in structure_map.MAP.read_text().splitlines() if l.startswith("| 445 |"))
+        with tempfile.TemporaryDirectory() as tmp:
+            edited = self.edited_map(tmp, lambda t: t.replace(row, "  " + row + "  "))
+            self.assertEqual(structure_map.read_map(edited)[445], structure_map.read_map()[445])
+            doubled = self.edited_map(tmp, lambda t: t + "  " + row + "\n")
+            with self.assertRaisesRegex(ValueError, r"code 445 appears twice"):
+                structure_map.read_map(doubled)
+
+    def test_a_second_final_pipe_is_an_empty_eighth_cell(self):
+        row = next(l for l in structure_map.MAP.read_text().splitlines() if l.startswith("| 445 |"))
+        with tempfile.TemporaryDirectory() as tmp:
+            edited = self.edited_map(tmp, lambda t: t.replace(row, row + "|"))
+            with self.assertRaisesRegex(ValueError, r"code 445 does not carry seven cells"):
+                structure_map.read_map(edited)
+
 
 if __name__ == "__main__":
     unittest.main()

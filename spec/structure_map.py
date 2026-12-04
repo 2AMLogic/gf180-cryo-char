@@ -41,7 +41,11 @@ def read_map(path=MAP, *, codes=None):
     """
     rows = {}
     for line in path.read_text().splitlines():
-        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        line = line.strip()
+        # Drop at most one boundary pipe at each end: a second one is an empty cell, not padding.
+        line = line[1:] if line.startswith("|") else line
+        line = line[:-1] if line.endswith("|") else line
+        cells = [cell.strip() for cell in line.split("|")]
         if not CODE.fullmatch(cells[0]):
             continue
         if len(cells) != 7:

@@ -75,7 +75,11 @@ def specimens(cut=()):
     row stays built, so a row marked `Cut` is refused.
     """
     built, dropped = {}, {}
-    for code, row in read_map(MAP, codes=ROWS).items():
+    everything = read_map(MAP)
+    present = sorted(code for code, row in everything.items() if row.worksheet == "AreaDiodes")
+    if present != list(ROWS):
+        raise ValueError(f"The area-diode rows changed: {present}")
+    for code, row in ((code, everything[code]) for code in ROWS):
         if not ROW.fullmatch(row.cell) or not MODULE.fullmatch(row.module):
             raise ValueError(f"Map row {code} is not an area-diode row: {row.cell}")
         target = row.target

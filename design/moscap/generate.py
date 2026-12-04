@@ -84,6 +84,10 @@ def rows():
     gated = "An independent source review must confirm this before generation" in text
     found = {}
     for code, cells in read_map(MAP, codes=CODES).items():
+        for name, cell in (("workbook cell", cells.cell), ("module", cells.module),
+                           ("source device", cells.device)):
+            if not cell or len(cell.split()) != 1:
+                raise ValueError(f"Map row {code}: the {name} must be one nonempty token: {cell!r}")
         row = dict(code=code, sheet=cells.cell, module=cells.module, source=cells.device,
                    geometry=cells.geometry, terminals=cells.terminals, target=cells.target)
         target = TARGET.match(row["target"])
