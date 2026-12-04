@@ -384,34 +384,41 @@ in the banks.
 |---|---|
 | Trunk | 13 Metal3 tracks at 5 µm pitch, starting at y = 4679. The five GUARD tracks span x = 488 to 3483. Each force and sense track ends 0.5 µm beyond its outermost via centres. |
 | Pad landings | a Metal2 bar across the eight ASIG5V fingers of each pad, 0.5 µm into the pad cell at y = 4746; one Metal2 stub per pad with a Via2 where it meets its tracks (GUARD's stub takes all five) |
-| Bank rows | The banks occupy x = 490–3238. Their north pin edges align at y = 4660, 4543 and 4426. Bank 28 sits at the west end of the bottom row. |
+| Bank rows | Two rows span the north edge, with their pin edges at y = 4660 and 4555. Seven more banks extend the column at x = 1777–2084 down to y = 3709. Bank 28 sits at the west end of the north row. |
 | West margin | The eight MIM routes leave bank 28 through the channel at x = 442–490. |
-| MIM specimens | Codes 452 and 453 sit at y = 4147, 48 µm below the bottom row at their north edges. Codes 454 and 455 sit at y = 3100. |
+| MIM specimens | Codes 454 and 455 flank the central bank column at x = 490 and 2096. Their south edges align at y = 3419.8. The 12 µm routing channel above 454 carries eight Metal3 tracks at 1 µm pitch. The taller 455 extends 3.8 µm into the channel below its top-plate route. Codes 452 and 453 sit below the central column at x = 1787 with a 26 µm gap between them. |
 
-The 29 banks form ten columns. Each bank makes a short Metal2 connection to
+The tight rectangle around all 29 banks and four MIM specimens measures
+**2886.8 × 1240.2 µm**. The bank outlines and full MIM LEF footprints occupy
+3.4068144 mm². The tighter channels and common south edge of the large
+capacitors reduce the empty area from 0.2421008 to **0.17339496 mm²**, or **4.84%** of the new
+rectangle. The regression test reads the instance placements from `routing.gds`
+and checks the unrounded fraction against 5%.
+
+The 29 banks form eleven columns. Each bank makes a short Metal2 connection to
 a Via2/Via3 stack above its north edge. Banks in the same column align their
 F1 pins, so each bus needs one vertical Metal4 wire and one trunk via per
-column that uses it. The 184 bank connections reach the trunks on 64 shared
-wires. The column assignment was selected by comparing row and column swaps
-for total trunk and riser length while keeping bank 28 at the west edge.
-Clustering the four-pair banks near pads 6 and 7 cuts the longest F4 path
-from pad landing to bank pin from 1926.7 to 888.7 µm, and S4 from 1747.5 to
-709.5 µm. The longest path on each of the other six buses drops by 3 µm.
+column that uses it. The 184 bank connections reach the trunks on 78 shared
+wires. The central column shares nine banks' risers. Bank 28 breaks out to
+the west above the north row. The two northern rows use a 4 µm gap for their
+bus vias. The seven banks between the large capacitors retain 16 µm between rows.
 
-| Routed signal geometry | Previous placement (`6b9e217`) | Shared columns |
-|---|---:|---:|
-| Eight horizontal Metal3 trunks | 20.203 mm | 15.921 mm |
-| Vertical Metal4 bus wiring, coincident shapes counted once | 31.177 mm | 16.876 mm |
-| Sum of extracted bus-to-ground capacitances | 3.407 pF | 2.248 pF |
+| Routed signal geometry | Original placement (`6b9e217`) | First shared columns (`c808ad5`) | 6.63% open | 4.84% open |
+|---|---:|---:|---:|---:|
+| Eight horizontal Metal3 trunks | 20.203 mm | 15.921 mm | 19.197 mm | 19.197 mm |
+| Vertical Metal4 bus wiring, coincident shapes counted once | 31.177 mm | 16.876 mm | 16.429 mm | 15.177 mm |
+| Longest F4 path from pad landing to bank pin | 1926.7 µm | 888.7 µm | 1474.7 µm | 1468.7 µm |
+| Longest S4 path from pad landing to bank pin | 1747.5 µm | 709.5 µm | 1295.5 µm | 1289.5 µm |
+| Sum of extracted bus-to-ground capacitances | 3.407 pF | 2.248 pF | 2.451 pF | 2.375 pF |
 
 The capacitance figures use the same KLT 0.9.2 GF180 lumped extraction on
-the pin-only routing view with `metal_top=11K`. Every force and sense bus
-improved individually. `pin_only_bus_capacitance` records each bus's effective
+the pin-only routing view with `metal_top=11K`. `pin_only_bus_capacitance` records each bus's effective
 ground capacitance and modeled vertical-overlap coupling in fF. Device, powered
 pad and fixture loading require separate measurements.
 
 Bank 28's MIM routes use Metal3 to cross the west margin and run east toward
-the specimens. The bottom plates connect on Metal3. Each top-plate approach
+the specimens. The two approaches to 453 pass outside those of 452 to reach
+the lower specimen. The bottom plates connect on Metal3. Each top-plate approach
 uses Metal4 to cross the horizontal supply stripes and rises to Metal5 at
 each force and sense contact. This keeps the long approaches clear of the
 power mesh.
@@ -425,10 +432,10 @@ The two-case replay matched every field of the controller-integration evidence
 except the local tool's version string (`unknown`). On the previous layout, the routed metal overlapped
 VDD or VSS at 27 places on Metal4 and 30 on Metal5. The routing replay checks
 the revised stream against both supplies with a 1 µm clearance for drawn
-metal and the 2 µm dummy-metal clearance. Across the bank rows it also reserves
-the continuous stripe lanes through the two former MIM locations. This covers
-the stripes that can extend when the smaller specimens move. The placed bank
-copies have 19 signal-riser windows and cut their Metal4/Metal5 fill around the
+metal and the 2 µm dummy-metal clearance. Across the banks and MIM approaches
+it also reserves the continuous stripe lanes through the former MIM locations,
+including the areas exposed by moving the large specimens. The placed bank
+copies have 18 signal-riser windows and cut their Metal4/Metal5 fill around the
 power grid. The stream tests compare the bank hierarchy to the source after
 accounting for these fill cuts.
 
@@ -460,8 +467,8 @@ passes on it: 2,207 top nets, 5,284 devices, 2,642 switches.
 |---|---|
 | Buses | one extracted net per bus from its landing to every bank that carries the pin: F1/S1/F2/S2 30 positions each (29 banks and the landing), F3/S3 24, F4/S4 12, GUARD the landing alone |
 | MIM specimens | each of the eight nets carries bank 28's DUT pin and its approach label; the net traced from the DUT pad through the stream covers both pin rectangles of its specimen |
-| Controls | Cutting the shared F1 riser disconnects banks 05, 20 and 22. Bridging F1 to S1 triggers 30 probe violations. |
-| Sense clearance | The nearest drawn metal on `F1_454` lies **959.262 µm** from the trial decoder placement and **508.055 µm** from the trial oscillator placement. Both minima occur at (1901.2, 3102) µm on Metal5. The check traces S1–S4 from the pad landings and all eight MIM DUT nets from the pin rectangles. |
+| Controls | Cutting the shared F1 riser disconnects banks 05 and 24. Bridging F1 to S1 triggers 30 probe violations. |
+| Sense clearance | The nearest drawn metal lies **1277.380 µm** from the trial decoder and **817.940 µm** from the trial oscillator. Both minima occur at (1766.2, 3421.8) µm on the Metal5 contact of `F1_454`. The check traces S1–S4 from the pad landings and all eight MIM DUT nets from the pin rectangles. |
 | Native DRC | 771 categories; the eight whole-top density rules alone (DCF.1b, M1.4–M5.4, MT.3, PL.8), which the die fill sets; a control pair of Metal2 lines 0.1 µm apart is reported as M2.2a |
 | Curated DRC | clean |
 
@@ -498,7 +505,7 @@ sign in `routing.json` and is not waived: the per-branch current is the
 reference switch's at the reference geometry, which the issue forbids
 changing here, and the die's matched-blank calibration is what the spec
 says closes the gap. The record also carries the drawn length of every net
-by layer (`F1` uses 2,698.5 µm of Metal3 and 2,463 µm of Metal4) for the resistance
+by layer (`F1` uses 2,830.5 µm of Metal3 and 2,178 µm of Metal4) for the resistance
 extraction.
 
 ### What is name-joined, and what is open

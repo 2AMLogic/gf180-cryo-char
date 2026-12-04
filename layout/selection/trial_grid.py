@@ -63,10 +63,9 @@ def rails():
     return regions
 
 
-def bank_stripes(band):
-    """Continue the regular grid through the bank rows, including the two former
-    MIM locations. Sample vertical stripes at the north edge and horizontal
-    stripes at the west edge of the bank band, clear of the trial's macros."""
+def continuous_stripes(band):
+    """Extend the trial grid through vacated macro locations. The north and
+    west edges of the placement band are clear of the trial's macros."""
     supplies = rails()
     for (layer, rail), supply in supplies.items():
         if layer == "Metal4":
@@ -81,7 +80,7 @@ def bank_stripes(band):
             else:
                 stripes.insert(db.Box(band.left, b.bottom, band.right, b.top))
         if stripes.is_empty():
-            raise ValueError(f"no {rail} {layer} stripes at the bank band")
+            raise ValueError(f"no {rail} {layer} stripes at the placement band")
         supplies[layer, rail] = (supply + stripes).merged()
     return supplies
 
@@ -90,11 +89,15 @@ def check(layout, top, dummy_clearance_nm):
     """Check all routed metal, MIM pin abstracts and dummy fill on the grid layers."""
     if layout.dbu != 0.001:
         raise ValueError("expected routing in nm")
+    # Include the outside approaches to the MIM contacts. Sample the vertical
+    # stripes at the banks' north edge, below the pad ring.
+    north = max(i.bbox().top for i in top.each_inst() if i.cell.name.startswith("sw_bank_"))
     band = db.Box()
     for inst in top.each_inst():
-        if inst.cell.name.startswith("sw_bank_"):
-            band += inst.bbox()
-    supplies = bank_stripes(band)
+        band += inst.bbox()
+    for number in LAYERS.values():
+        band += top.bbox_per_layer(layout.layer(number, 0))
+    supplies = continuous_stripes(db.Box(band.left, band.bottom, band.right, north))
     for layer, number in LAYERS.items():
         metal = db.Region(top.begin_shapes_rec(layout.layer(number, 0))).merged()
         dummy = db.Region(top.begin_shapes_rec(layout.layer(number, 4))).merged()

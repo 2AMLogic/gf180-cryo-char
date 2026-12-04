@@ -98,7 +98,7 @@ class RecordTest(unittest.TestCase):
         for i, (a, na) in enumerate(boxes):
             for b, nb in boxes[i + 1:]:
                 self.assertFalse(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3], (na, nb))
-        self.assertEqual(PLACED["28"]["row"], 2)
+        self.assertEqual(PLACED["28"]["row"], 0)
         self.assertEqual(PLACED["28"]["x"], min(at["x"] for at in PLACED.values()))
 
     def test_the_risers_of_a_bank_pass_through_windows_in_the_fill_of_every_bank_above(self):
@@ -133,12 +133,6 @@ class RecordTest(unittest.TestCase):
             self.assertEqual(route_entry["approach_layer"], "Metal4" if net[1] == "1" else "Metal3")
             self.assertEqual(entry["approach_um"], [route_entry["approach_x_nm"] / 1000, route_entry["horizontal_y_nm"] / 1000])
             self.assertTrue(all(RECORD["mim_reach"][net]["pins"].values()), net)
-        mim = FLOOR["mim"]
-        self.assertEqual(mim["454"]["y_nm"], 3100000)
-        self.assertEqual(mim["455"]["y_nm"], 3100000)
-        for code in ("452", "453"):
-            self.assertEqual(mim[code]["y_nm"] + mim[code]["size_nm"][1], FLOOR["rows"][2]["y_nm"] - 48000)
-        self.assertGreater(mim["452"]["y_nm"], mim["454"]["y_nm"] + mim["454"]["size_nm"][1])
 
     def test_the_drc_record_holds_the_whole_top_density_rules_alone_and_saw_its_control(self):
         native, curated = RECORD["drc"]["native"], RECORD["drc"]["curated"]
@@ -264,6 +258,44 @@ class StreamTest(unittest.TestCase):
                 length += wire.height()
             self.assertEqual(RECORD["routing"]["length_um"][bus]["46/0"], length / 1000, bus)
 
+    def test_open_area_inside_the_placed_device_bounds_is_below_5_percent(self):
+        # GDS abstracts contain pins only. Transform each full LEF outline at its
+        # streamed instance so that the blank space inside a MIM counts as occupied.
+        mim = json.loads((SELECTION / "mim-abstract.json").read_text())["macros"]
+        outlines = {f"{name}_abstract": db.Box(0, 0, *m["size_nm"]) for name, m in mim.items()}
+        outlines.update({f"sw_bank_{n}": self.original.cell(f"sw_bank_{n}").bbox() for n in BANKS})
+        instances = list(self.top.each_inst())
+        self.assertCountEqual([i.cell.name for i in instances], outlines.keys())
+        boxes = [i.trans * outlines[i.cell.name] for i in instances]
+        occupied = db.Region(boxes).merged()
+        self.assertEqual(occupied.area(), sum(b.width() * b.height() for b in boxes))
+        self.assertTrue((occupied - db.Region(db.Box(*FLOOR["core_nm"]))).is_empty())
+        bounds = occupied.bbox()
+        total = bounds.width() * bounds.height()
+        empty = (db.Region(bounds) - occupied).area()
+        self.assertLess(100 * empty, 5 * total)
+        self.assertEqual(FLOOR["placed_device_area"], {
+            "bounds_nm": [bounds.left, bounds.bottom, bounds.right, bounds.top],
+            "footprint_area_nm2": occupied.area(), "empty_area_nm2": empty,
+            "empty_percent": round(100 * empty / total, 6)})
+
+    def test_routes_enter_mim_footprints_only_at_their_lef_pins(self):
+        macros = json.loads((SELECTION / "mim-abstract.json").read_text())["macros"]
+        for at in FLOOR["mim"].values():
+            name = at["macro"]
+            inst, = (i for i in self.top.each_inst() if i.cell.name == f"{name}_abstract")
+            self.assertEqual(inst.trans, db.Trans(at["x_nm"], at["y_nm"]))
+            macro = macros[name]
+            self.assertEqual(at["size_nm"], macro["size_nm"])
+            outline = db.Region(inst.trans * db.Box(0, 0, *macro["size_nm"]))
+            for layer in route.LAYERS:
+                pins = db.Region()
+                for pin in macro["pins"].values():
+                    if {"Metal3": route.METAL3, "Metal5": route.METAL5}[pin["layer"]] == layer:
+                        pins.insert(inst.trans * db.Box(*pin["rect_nm"]))
+                drawn = db.Region(self.top.shapes(self.layout.layer(*layer)))
+                self.assertTrue(((drawn & outline) - pins).is_empty(), (name, layer))
+
     def test_trial_power_grid_clearance_and_controls(self):
         from layout.selection import trial_grid
         record = RECORD["trial_power_grid"]
@@ -274,7 +306,9 @@ class StreamTest(unittest.TestCase):
         trial_grid.check(self.layout, self.top, record["dummy_clearance_nm"])
         for layer, rail, box in [(route.METAL4, "VSS", (610000, 4600000, 611000, 4601000)),
                                  (route.METAL5, "VDD", (1154000, 4279000, 1155000, 4281000)),
-                                 ((46, 4), "VSS", (616000, 4600000, 616500, 4601000))]:
+                                 ((46, 4), "VSS", (616000, 4600000, 616500, 4601000)),
+                                 # A stripe suppressed by MIM 454 in the original five-macro trial.
+                                 (route.METAL5, "VDD", (700000, 3456000, 701000, 3457000))]:
             with self.subTest(rail=rail):
                 fault = self.layout.dup()
                 fault.top_cell().shapes(fault.layer(*layer)).insert(db.Box(*box))
@@ -286,7 +320,7 @@ class StreamTest(unittest.TestCase):
         band = db.Box()
         for n, at in PLACED.items():
             band += db.Box(*BANKS[n]["outline_nm"]).moved(at["x"], at["y"])
-        rails = trial_grid.bank_stripes(band)
+        rails = trial_grid.continuous_stripes(band)
         restored = self.layout.dup()
         for li in restored.layer_infos():
             self.original.layer(li)
@@ -412,7 +446,7 @@ class StreamTest(unittest.TestCase):
             hits = [(n, l) for n, l, g in edges if g.bbox() == e]
             self.assertIn((entry["closest_net"], tuple(int(v) for v in entry["closest_layer"].split("/"))), hits, name)
             self.assertLess(entry["min_distance_um"], entry["bank_outline_min_distance_um"], name)
-            self.assertLess(region[3], FLOOR["rows"][2]["y_nm"])
+            self.assertLess(region[3], min(at["y"] for at in PLACED.values()))
 
     def test_the_mim_pin_rectangles_are_on_the_net_of_their_bank_pin(self):
         abstract = json.loads((SELECTION / "mim-abstract.json").read_text())

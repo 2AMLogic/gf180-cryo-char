@@ -5,7 +5,7 @@
 """Route the analog selection switch banks to the nine north analog pads (issue #90, PR 3).
 
 `selection_top` is the die-level cell of the selection path: the 29 switch
-banks of `switch_banks.gds` placed in three rows under the north edge, the
+banks of `switch_banks.gds` placed under the north edge, the
 13-track Metal3 trunk of `bus-interface.json` in the channel between the core
 and the pad ring, shared Metal4 risers from the bank pins to those trunks,
 one Metal2 landing per analog pad on the `asig_5p0` core-side fingers,
@@ -70,17 +70,20 @@ FINGERS = [(15340, 17880), (21020, 23560), (26700, 29240), (32380, 34920),
 BAR = (15000, 60000, -5500, 500)              # the landing across the fingers, relative to (pad x0, PAD_Y0)
 TRUNK_Y0 = 4679000                             # track 0 centre; the bundle sits in the pad-to-core channel
 TRUNK_X0, TRUNK_X1 = 488000, 3483000
-TOP_CHANNEL = 18500                            # top row to the trunk
-ROW_CHANNEL = 16000                            # between rows: the DUT-pin breakouts of the row below
+TOP_CHANNEL = 18500                            # top row to the trunk, including bank 28's breakout
+ROW_CHANNEL = 16000                            # channels within the long central bank column
 FILL_SPACE = 2500                               # DM.n.3 is 2.0: drawn metal in a channel stays this far from a bank's fill
 X_START, X_END = 490000, 3480000               # the rows; x < X_START is the west margin channel
 BANK_GAP = 4000                                # room for the supply gap straps #91 adds
 HALO = 2000                                    # DM.n.3: drawn metal to the dummy metal of a neighbour's fill
-MIM_CHANNEL = 48000                            # south of the bottom row
-MIM_BOTTOM_ROW_Y = 3100000                     # the trial floorplan's lowest north-edge specimen (y = 3100 um)
-MIM_MARGIN = 4000                              # the approach channel beside a specimen
+MIM_CHANNEL = 12000                            # eight 0.5 µm tracks at 1 µm pitch below the two full rows
+SMALL_MIM_GAP = 26000                          # keeps both top-plate contacts between Metal5 supply stripes
 MIM_SIZES = {"452": (286800, 130000), "453": (286800, 130000), "454": (1277000, 1036200), "455": (1280800, 1040000)}
-MIM_X = {"452": 860000, "453": 2475000, "454": 625000, "455": 2090000}  # flow/shuttle-stream floor/full.def
+MIM_X = {"452": 1787000, "453": 1787000, "454": X_START, "455": 2096000}
+# West (bottom plate) and east (top plate) access lanes. The small pair's
+# lanes flank the entire central bank column; 455's east lane clears a VSS stripe.
+MIM_LANES = {"452": (1773000, 2088000), "453": (1770000, 2091000),
+             "454": (486000, 1771000), "455": (2092000, 3392800)}
 DECODER = (1600000, 1900000, 1844420, 2144420)  # cryo_char_ctrl at the controller-integration trial placement
 OSCILLATOR = (1600000, 2200000, 1801320, 2603860)  # ro_bank at the placement design/bank/README.md records
 
@@ -154,38 +157,44 @@ def banks():
     return {int(n): dict(outline=b["outline_nm"], pins=b["pins_nm"]) for n, b in record["banks"].items()}
 
 
-# West to east, then north to south within each column. Banks in a column
-# tap the same vertical Metal4 lines. The four-pair banks cluster near pads
-# 6/7, and bank 28 opens onto the west channel to the MIM specimens.
+# F1 riser x coordinate and bank numbers from north to south. The 2055 µm
+# column runs between the large MIMs. All risers clear the vertical supply stripes.
 BANK_COLUMNS = (
-    (60, 29, 28), (62, 31), (2, 23, 1), (19, 21, 6), (7, 8, 25),
-    (20, 22, 5), (26, 9, 15), (0, 27, 30), (4, 16, 17), (3, 18, 24),
+    (731000, (28, 29)), (1035000, (22, 0)), (1241000, (9, 15)),
+    (1552000, (25, 18)), (1743000, (26, 30)),
+    (2055000, (6, 1, 19, 7, 21, 3, 4, 16, 2)),
+    (2366000, (20, 17)), (2677000, (8, 23)), (2988000, (5, 24)),
+    (3112000, (62, 31)), (3341000, (27, 60)),
 )
 
 
 def plan(info):
     """Pack columns at the bank gap, lining up F1 across rows and the pin
     edges within each row. Other bus pins follow F1 on the common pin pitch."""
-    numbers = [n for column in BANK_COLUMNS for n in column]
+    columns = [members for _, members in BANK_COLUMNS]
+    numbers = [n for column in columns for n in column]
     if sorted(numbers) != sorted(info):
         raise ValueError("the bank floorplan must place every generated bank exactly once")
-    heights = [max(info[column[r]]["outline"][3] for column in BANK_COLUMNS if len(column) > r)
-               for r in range(3)]
     rows = []
-    top = TRUNK_Y0 - TRUNK_W // 2 - TOP_CHANNEL
-    for r, h in enumerate(heights):
-        members = sorted(column[r] for column in BANK_COLUMNS if len(column) > r)
+    ceiling = TRUNK_Y0 - TRUNK_W // 2
+    for r in range(max(map(len, columns))):
+        members = sorted(column[r] for column in columns if len(column) > r)
+        h = max(info[n]["outline"][3] for n in members)
+        # Bank 28 breaks out to the north. Only the bus via stacks need the
+        # gap between the two full rows, so the usual bank clearance suffices.
+        channel = {0: TOP_CHANNEL, 1: BANK_GAP, 2: MIM_CHANNEL}.get(r, ROW_CHANNEL)
+        top = ceiling - channel
         rows.append({"row": r, "banks": members, "y_nm": top - h, "height_nm": h,
-                     "channel_above_nm": [top, top + (ROW_CHANNEL if r else TOP_CHANNEL)]})
-        top -= h + ROW_CHANNEL
+                     "channel_above_nm": [top, ceiling]})
+        ceiling = top - h
 
     placements = {}
     left = X_START
-    for column in BANK_COLUMNS:
-        offsets = {n: next(x for pin, x, _ in info[n]["pins"] if pin == "F1") for n in column}
-        axis = left + max(offsets.values())
+    for axis, column in BANK_COLUMNS:
         for r, n in enumerate(column):
-            x = axis - offsets[n]
+            x = axis - next(dx for pin, dx, _ in info[n]["pins"] if pin == "F1")
+            if x < left:
+                raise ValueError(f"bank {n} lacks its west placement clearance")
             y = rows[r]["channel_above_nm"][0] - info[n]["outline"][3]
             placements[n] = {"number": n, "x": x, "y": y, "row": r}
         right = max(placements[n]["x"] + info[n]["outline"][2] for n in column)
@@ -193,8 +202,11 @@ def plan(info):
             raise ValueError(f"bank column {column} exceeds the east placement boundary")
         left = right + BANK_GAP
 
-    mim_y = {code: (rows[2]["y_nm"] - MIM_CHANNEL - MIM_SIZES[code][1] if code in ("452", "453") else MIM_BOTTOM_ROW_Y)
-             for code in MIM_SIZES}
+    # Align the large specimens' south edges. The extra 3.8 µm of height
+    # on 455 fits below its top-plate track at the east end of the channel.
+    south = rows[2]["channel_above_nm"][0] - MIM_SIZES["454"][1]
+    mim_y = {"454": south, "455": south,
+             "453": south, "452": south + MIM_SIZES["453"][1] + SMALL_MIM_GAP}
     return {"rows": rows, "banks": placements, "mim_y_nm": mim_y,
             "trunk_spans_nm": trunk_spans(placements, info)}
 
@@ -217,6 +229,28 @@ def riser_column(info, at):
     """The x extent of a bank's global bus pins at its placement, halo included."""
     xs = [at["x"] + px for name, px, _ in info[at["number"]]["pins"] if name in BUSES]
     return [min(xs) - WIRE // 2 - HALO, max(xs) + WIRE // 2 + HALO]
+
+
+def placement_area(floor, abstract):
+    """Measure the tight envelope of the bank outlines and full MIM LEF footprints."""
+    boxes = [db.Box(at["x"], at["y"], at["x"] + at["w"], at["y"] + at["h"])
+             for at in floor["banks"].values()]
+    for m in abstract["macros"].values():
+        code = str(m["code"])
+        if tuple(m["size_nm"]) != MIM_SIZES[code]:
+            raise ValueError(f"MIM {code} footprint differs from its LEF size")
+        x, y = MIM_X[code], floor["mim_y_nm"][code]
+        w, h = m["size_nm"]
+        boxes.append(db.Box(x, y, x + w, y + h))
+    placed = db.Region(boxes).merged()
+    bounds = placed.bbox()
+    if placed.area() != sum(box.area() for box in boxes):
+        raise ValueError("placed device footprints overlap")
+    envelope_area = bounds.width() * bounds.height()
+    empty = envelope_area - placed.area()
+    return {"bounds_nm": [bounds.left, bounds.bottom, bounds.right, bounds.top],
+            "footprint_area_nm2": placed.area(), "empty_area_nm2": empty,
+            "empty_percent": round(100 * empty / envelope_area, 6)}
 
 
 # ---------------------------------------------------------------- geometry
@@ -249,7 +283,7 @@ def windowed_banks(layout, floor, info):
     band = db.Box()
     for n, at in floor["banks"].items():
         band += db.Box(*info[n]["outline"]).moved(at["x"], at["y"])
-    supplies = trial_grid.bank_stripes(band)
+    supplies = trial_grid.continuous_stripes(band)
     grid_keepouts = {number: (supplies[layer, "VDD"] + supplies[layer, "VSS"]).sized(HALO)
                      for layer, number in trial_grid.LAYERS.items()}
     columns = {n: riser_column(info, at) for n, at in floor["banks"].items()}
@@ -348,9 +382,9 @@ def build(floor, info, abstract, pins_only=False):
 
 def mim_routes(floor, info, abstract, pen):
     """Bank 28's eight MIM DUT pins to the four MIM abstracts, crossing-free by
-    layer separation: Metal2 risers up into the channel above the bottom row,
+    layer separation: Metal2 risers up into the channel above bank 28,
     Metal3 lines west, Metal2 verticals down the west margin, Metal3 horizontals
-    east along the channel south of the bottom row, then the approach beside the
+    east along the channel south of the two full rows, then the approach beside the
     specimen on Metal3 for the bottom plate or Metal4 for the top plate, with
     local Via4 contacts to the Metal5 top-plate pins. The Kelvin sense contact joins the force contact
     at the DUT-side node, which is what `sense_contact: shared` says. Every net
@@ -358,22 +392,23 @@ def mim_routes(floor, info, abstract, pen):
     at = floor["banks"][28]
     top_y = at["y"] + info[28]["outline"][3]
     dut = {name: at["x"] + px for name, px, _ in info[28]["pins"] if name[-3:] in MIM_SIZES}
-    ch2_top = floor["rows"][2]["channel_above_nm"][1]
-    mim_south = floor["rows"][2]["y_nm"] - MIM_CHANNEL
+    breakout_top = floor["rows"][at["row"]]["channel_above_nm"][1]
+    channel_floor = floor["rows"][2]["channel_above_nm"][0]
     riser_order = sorted(dut, key=dut.get)
     # The four bottom-plate approaches go south on Metal3 through the horizontals,
     # so the one that turns furthest west takes the southernmost horizontal.
-    plate_order = ["F2_454", "F2_452", "F2_455", "F2_453", "F1_452", "F1_453", "F1_454", "F1_455"]
-    line_y = {net: ch2_top - FILL_SPACE - 1500 * i for i, net in enumerate(riser_order)}
-    vert_x = {net: X_START - 20000 + 2000 * i for i, net in enumerate(riser_order)}
-    hor_y = {net: mim_south + 4000 + 2000 * i for i, net in enumerate(plate_order)}
+    plate_order = ["F2_454", "F2_453", "F2_452", "F2_455", "F1_452", "F1_453", "F1_454", "F1_455"]
+    line_y = {net: breakout_top - FILL_SPACE - 1500 * i for i, net in enumerate(riser_order)}
+    vert_x = {net: X_START - 24000 + 2000 * i for i, net in enumerate(riser_order)}
+    hor_y = {net: channel_floor + FILL_SPACE + 1000 * i for i, net in enumerate(plate_order)}
     routes = {}
     for net in riser_order:
         pair, code = net[1], net[-3:]                   # F1_452 is pair 1, the top plate; F2_452 pair 2, the bottom
         m = abstract["macros"][f"mim_{code}_kelvin"]
         mx, my = MIM_X[code], floor["mim_y_nm"][code]
         force, sense = m["pins"][f"F{pair}"], m["pins"][f"S{pair}"]
-        x_t = mx - MIM_MARGIN if pair == "2" else mx + m["size_nm"][0] + MIM_MARGIN
+        west, east = MIM_LANES[code]
+        x_t = west if pair == "2" else east
         xr, xv, yl, yh = dut[net], vert_x[net], line_y[net], hor_y[net]
         pen.box(METAL2, xr - WIRE // 2, top_y - PIN_H, xr + WIRE // 2, yl + WIRE // 2, net=net)
         pen.square(VIA2, xr, yl, VIA, net=net)
@@ -854,6 +889,7 @@ def main():
                         "pads": "flow/shuttle-stream/frame.artifacts.json: the configured nine-analog-pad frame"},
             "floorplan": {
                 "core_nm": list(CORE), "pad_cell_nm": [PAD_W, PAD_H], "pad_y0_nm": PAD_Y0,
+                "placed_device_area": placement_area(floor, abstract),
                 "pads": [{"bus": bus, "analog_pad": pad, "x0_nm": PAD_X0[pad], "landing_nm": [PAD_X0[pad] + BAR[0], PAD_Y0 + BAR[2], PAD_X0[pad] + BAR[1], PAD_Y0 + BAR[3]],
                           "stub_x_nm": PAD_X0[pad] + PAD_W // 2} for bus, pad in sorted(pad_of.items(), key=lambda kv: kv[1])],
                 "fingers_x_nm": [list(f) for f in FINGERS],
