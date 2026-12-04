@@ -382,7 +382,7 @@ in the banks.
 
 | Element | Placement (µm) |
 |---|---|
-| Trunk | 13 Metal3 tracks, track 0 at y = 4679, pitch 5, from x = 488 to 3483: the pad-to-core channel |
+| Trunk | 13 Metal3 tracks at 5 µm pitch, starting at y = 4679. The five GUARD tracks span x = 488 to 3483. Each force and sense track ends 0.5 µm beyond its outermost via centres. |
 | Pad landings | a Metal2 bar across the eight ASIG5V fingers of each pad, 0.5 µm into the pad cell at y = 4746; one Metal2 stub per pad with a Via2 where it meets its tracks (GUARD's stub takes all five) |
 | Top row | banks 00, 09, 15, 25–27, 29–31, 60, 62 at y = 4559 |
 | Middle row | banks 16–24 at y = 4442; a 16 µm channel above each row |
@@ -390,8 +390,9 @@ in the banks.
 | West margin | x = 442–490: the MIM routes leave the bottom row here |
 | MIM channel | 40 µm south of the bottom row; the MIM 452/453 row at y = 4155, 454/455 at the stream's y = 3100 |
 
-The banks sit under the pads, not east of them, so every track runs the whole
-width and a pad's stub crosses the tracks above its own on Metal2. The rows
+The eight signal tracks use 20,202.8 µm of Metal3, down from 23,960 µm in
+the full-width layout. Their spans follow the bank risers and the pad stub
+for each bus. The stub crosses other tracks on Metal2. The rows
 are packed tightly, largest first, and the risers cross the rows above on
 **Metal4**: the pin's Metal2 stub rises 0.5 µm, a Via2/Via3 stack takes it to
 Metal4, and a Via3 lands it on its Metal3 track. The interface's pin layer and
@@ -432,7 +433,7 @@ passes on it: 2,207 top nets, 5,284 devices, 2,642 switches.
 | Buses | one extracted net per bus from its landing to every bank that carries the pin: F1/S1/F2/S2 30 positions each (29 banks and the landing), F3/S3 24, F4/S4 12, GUARD the landing alone |
 | MIM specimens | each of the eight nets carries bank 28's DUT pin and its approach label; the net traced from the DUT pad through the stream covers both pin rectangles of its specimen |
 | Controls | a riser cut in the top channel: `bank 05: F1 must be reached through exactly one isolation switch`; a Metal3 strap between the F1 and S1 tracks: `force/sense short` (30 violations) |
-| Sense clearance | minimum over all drawn sense metal read back from `routing.gds` (S1-S4 traced through every layer, and the eight MIM DUT nets traced from both pin rectangles of their specimens, which carry the Kelvin sense contact): **957.33 µm** to the decoder region (`cryo_char_ctrl` at the controller-integration trial placement) and **497.89 µm** to the oscillator region (`ro_bank` at its recorded placement). The nearest shape in both cases is net `F2_455`'s Metal3 (`42/0`) approach on specimen 455, the edge at y = 3,101.75 µm, x 483.75-2,090.8 µm (`closest_edge_nm` in `routing.json`). Separately, the conservative bound from the outlines of the banks that carry bank-local sense tracks is 2,180.58 µm and 1,721.14 µm (`bank_outline_min_distance_um`); it is not the minimum. `spec/die-plan.md` sets no numeric bound ("keep sense traces away from the decoder and oscillator"), so this is a recorded measurement, not a pass or a fail: whether ~0.5 mm from the oscillator is far enough is a design call for the die integration (#91), where both regions are trial placements. |
+| Sense clearance | The nearest drawn edge is the Metal5 approach to specimen 454 on `F1_454`, at y = 3102 µm and x = 1901.2–1909.75 µm. It lies **959.262 µm** from the trial decoder placement and **508.055 µm** from the trial oscillator placement. The check traces S1–S4 from the pad landings and all eight MIM DUT nets from their pin rectangles. Measuring the polygon edges in the earlier full-width stream gives the same distances. The earlier record used bounding boxes around bends. Die integration (#91) owns the placement decision. |
 | Native DRC | 771 categories; the eight whole-top density rules alone (DCF.1b, M1.4–M5.4, MT.3, PL.8), which the die fill sets; a control pair of Metal2 lines 0.1 µm apart is reported as M2.2a |
 | Curated DRC | clean |
 
@@ -469,7 +470,7 @@ sign in `routing.json` and is not waived: the per-branch current is the
 reference switch's at the reference geometry, which the issue forbids
 changing here, and the die's matched-blank calibration is what the spec
 says closes the gap. The record also carries the drawn length of every net
-by layer (`F1`: 3,009.5 µm of Metal3, 4,275 µm of Metal4) for the resistance
+by layer (`F1` uses 2,745.5 µm of Metal3 and 4,275 µm of Metal4) for the resistance
 extraction.
 
 ### What is name-joined, and what is open

@@ -171,6 +171,44 @@
     488000,
     3483000
    ],
+   "bus_x_nm": {
+    "F1": [
+     525500,
+     3256500
+    ],
+    "S1": [
+     705500,
+     3257300
+    ],
+    "F2": [
+     732100,
+     3258100
+    ],
+    "S2": [
+     732900,
+     3258900
+    ],
+    "F3": [
+     770700,
+     3259700
+    ],
+    "S3": [
+     771500,
+     3260500
+    ],
+    "F4": [
+     772300,
+     3217300
+    ],
+    "S4": [
+     773100,
+     3218100
+    ],
+    "GUARD": [
+     488000,
+     3483000
+    ]
+   },
    "track0_y_nm": 4679000,
    "pitch_nm": 5000,
    "width_nm": 1000,
@@ -969,7 +1007,7 @@
   "length_um": {
    "F1": {
     "36/0": 147.7,
-    "42/0": 3009.5,
+    "42/0": 2745.5,
     "46/0": 4275.0
    },
    "F1_452": {
@@ -998,7 +1036,7 @@
    },
    "F2": {
     "36/0": 132.7,
-    "42/0": 3009.5,
+    "42/0": 2540.5,
     "46/0": 4710.0
    },
    "F2_452": {
@@ -1019,12 +1057,12 @@
    },
    "F3": {
     "36/0": 108.4,
-    "42/0": 3006.5,
+    "42/0": 2500.5,
     "46/0": 4335.0
    },
    "F4": {
     "36/0": 74.8,
-    "42/0": 3000.5,
+    "42/0": 2450.5,
     "46/0": 2163.0
    },
    "GUARD": {
@@ -1033,29 +1071,29 @@
    },
    "S1": {
     "36/0": 142.7,
-    "42/0": 3009.5,
+    "42/0": 2566.3,
     "46/0": 4420.0
    },
    "S2": {
     "36/0": 127.7,
-    "42/0": 3009.5,
+    "42/0": 2540.5,
     "46/0": 4855.0
    },
    "S3": {
     "36/0": 103.4,
-    "42/0": 3006.5,
+    "42/0": 2500.5,
     "46/0": 4450.0
    },
    "S4": {
     "36/0": 69.8,
-    "42/0": 3000.5,
+    "42/0": 2450.5,
     "46/0": 2218.0
    }
   }
  },
  "extraction": {
   "mode": "the pin-only sibling (each bank its recorded pin pads and labels) extracted as selection_top, plus every windowed bank of routing.gds extracted in place; a bank's global bus, vdd and vss pins carry the bank number in the model, so the path joins through metal only",
-  "sibling_sha256": "7dbb609e6f3cffcb962f14deb683bd6a42289f37a170c5f5db4057d3b6b53361",
+  "sibling_sha256": "be886dbad2be153b314a282ab267283e951724342673abcf1ff34ebd710f75ce",
   "top": {
    "nets": 2207,
    "pins": 2207
@@ -2136,14 +2174,14 @@
     1844420,
     2144420
    ],
-   "min_distance_um": 957.33,
-   "closest_net": "F2_455",
-   "closest_layer": "42/0",
+   "min_distance_um": 959.262,
+   "closest_net": "F1_454",
+   "closest_layer": "81/0",
    "closest_edge_nm": [
-    483750,
-    3101750,
-    2090800,
-    3101750
+    1901200,
+    3102000,
+    1909750,
+    3102000
    ],
    "bank_outline_min_distance_um": 2180.58
   },
@@ -2154,14 +2192,14 @@
     1801320,
     2603860
    ],
-   "min_distance_um": 497.89,
-   "closest_net": "F2_455",
-   "closest_layer": "42/0",
+   "min_distance_um": 508.055,
+   "closest_net": "F1_454",
+   "closest_layer": "81/0",
    "closest_edge_nm": [
-    483750,
-    3101750,
-    2090800,
-    3101750
+    1901200,
+    3102000,
+    1909750,
+    3102000
    ],
    "bank_outline_min_distance_um": 1721.14
   }
@@ -2177,7 +2215,7 @@
   "reason": "the supplies and the decoder controls are not routed here: the supply grid is #91's integration and the complements come from the decoder (#119, #124)"
  },
  "files": {
-  "gds_sha256": "4fa1f32412c5a42172bf589aa181d068d590ede793bdff1a7d495885e72a55f3"
+  "gds_sha256": "65b0442d0b5259749258bc168f615f6f1d5255bab2837646fb06e0a4aacd6a37"
  },
  "drc": {
   "native": {

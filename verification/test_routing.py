@@ -244,6 +244,7 @@ class StreamTest(unittest.TestCase):
 
     def test_every_riser_carries_its_bank_pin_to_its_trunk_track_through_the_stack(self):
         regs = route.regions(self.layout, self.top)
+        pads = {p["bus"]: p for p in FLOOR["pads"]}
         for name, at in PLACED.items():
             for pin, x, y in BANKS[name]["pins_nm"]:
                 if pin not in BUSES or pin == "GUARD":
@@ -251,9 +252,42 @@ class StreamTest(unittest.TestCase):
                 reached = route.trace(regs, route.METAL2, (at["x"] + x - 200, at["y"] + y - 400, at["x"] + x + 200, at["y"] + y - 200))
                 k = FLOOR["trunk"]["order"].index(pin)
                 yc = FLOOR["trunk"]["track0_y_nm"] + k * FLOOR["trunk"]["pitch_nm"]
-                track = db.Box(FLOOR["trunk"]["x_nm"][0], yc - 500, FLOOR["trunk"]["x_nm"][1], yc + 500)
-                self.assertFalse(reached[route.METAL3].interacting(db.Region(db.Box(track.left + 1000, track.bottom, track.left + 2000, track.top))).is_empty(), (name, pin))
+                x = pads[pin]["stub_x_nm"]
+                pad_via = db.Region(db.Box(x - route.VIA // 2, yc - route.VIA // 2,
+                                           x + route.VIA // 2, yc + route.VIA // 2))
+                self.assertTrue((pad_via - reached[route.VIA2]).is_empty(), (name, pin))
                 self.assertFalse(reached[route.METAL4].is_empty(), (name, pin))
+
+    def test_trunks_end_at_the_outermost_drawn_cuts_and_guards_span_the_channel(self):
+        trunk = FLOOR["trunk"]
+        metal = db.Region(self.top.shapes(self.layout.layer(*route.METAL3)))
+        cuts = [shape.bbox().center() for layer in (route.VIA2, route.VIA3)
+                for shape in self.top.shapes(self.layout.layer(*layer)).each()]
+        half = trunk["width_nm"] // 2
+        for i, bus in enumerate(trunk["order"]):
+            y = trunk["track0_y_nm"] + i * trunk["pitch_nm"]
+            channel = db.Region(db.Box(self.top.bbox().left, y - half, self.top.bbox().right, y + half))
+            x0, x1 = trunk["x_nm"]
+            if bus != "GUARD":
+                taps = {cut.x for cut in cuts if cut.y == y}
+                expected_taps = {at["x"] + x for n, at in PLACED.items()
+                                 for pin, x, _ in BANKS[n]["pins_nm"] if pin == bus}
+                expected_taps.add(next(p["stub_x_nm"] for p in FLOOR["pads"] if p["bus"] == bus))
+                self.assertEqual(taps, expected_taps, bus)
+                x0, x1 = min(taps) - half, max(taps) + half
+            self.assertEqual(trunk["bus_x_nm"][bus], [x0, x1], bus)
+            expected = db.Region(db.Box(x0, y - half, x1, y + half))
+            self.assertTrue(((metal & channel) ^ expected).is_empty(), bus)
+
+    def test_trace_keeps_concave_metal_and_requires_overlap_at_a_cut(self):
+        regs = {layer: db.Region() for layer in route.LAYERS}
+        metal = db.Region(db.Box(0, 0, 20, 5)) + db.Region(db.Box(0, 0, 5, 20))
+        regs[route.METAL2] = metal.merged()
+        # The left cut lands on the L. The right cut only touches its outer edge.
+        regs[route.VIA2] = db.Region([db.Box(1, 1, 3, 3), db.Box(20, 1, 22, 3)])
+        reached = route.trace(regs, route.METAL2, (1, 12, 3, 14))
+        self.assertTrue((reached[route.METAL2] ^ metal).is_empty())
+        self.assertTrue((reached[route.VIA2] ^ db.Region(db.Box(1, 1, 3, 3))).is_empty())
 
     def test_every_pad_landing_spans_the_pad_fingers_and_reaches_every_guard_track(self):
         regs = route.regions(self.layout, self.top)
@@ -279,9 +313,13 @@ class StreamTest(unittest.TestCase):
         nearest edge is a drawn edge of that net on that layer."""
         regs = route.regions(self.layout, self.top)
         order = INTERFACE["tracks"]["order"]
-        seeds = [(bus, route.METAL3, (route.TRUNK_X0 + 1000, route.TRUNK_Y0 + k * route.TRUNK_PITCH - 500,
-                                      route.TRUNK_X0 + 2000, route.TRUNK_Y0 + k * route.TRUNK_PITCH + 500))
-                 for k, bus in enumerate(order) if bus in ("S1", "S2", "S3", "S4")]
+        seeds = []
+        for pad in FLOOR["pads"]:
+            bus = pad["bus"]
+            if bus in ("S1", "S2", "S3", "S4"):
+                x = pad["stub_x_nm"]
+                y = FLOOR["trunk"]["track0_y_nm"] + order.index(bus) * FLOOR["trunk"]["pitch_nm"]
+                seeds.append((bus, route.METAL3, (x - 100, y - 100, x + 100, y + 100)))
         for net, entry in RECORD["routing"]["mim"].items():
             macro = json.loads((SELECTION / "mim-abstract.json").read_text())["macros"][entry["mim"]]
             for pin in entry["pins"]:

@@ -215,7 +215,22 @@ def plan(info):
     return {"rows": [{"row": r, "banks": sorted(placed_rows[r]), "y_nm": y[r], "height_nm": heights[r],
                       "channel_above_nm": [y[r] + heights[r], y[r - 1] if r else TRUNK_Y0 - TRUNK_W // 2]}
                      for r in (0, 1, 2)],
-            "banks": placements, "mim_y_nm": mim_y}
+            "banks": placements, "mim_y_nm": mim_y,
+            "trunk_spans_nm": trunk_spans(placements, info)}
+
+
+def trunk_spans(placements, info):
+    """Stop each signal track half a track width beyond its outermost via centre."""
+    connections = {b["name"]: [PAD_X0[b["analog_pad"]] + PAD_W // 2]
+                   for b in bus_interface.load()["buses"]}
+    for n, at in placements.items():
+        for pin, x, _ in info[n]["pins"]:
+            if pin in connections:
+                connections[pin].append(at["x"] + x)
+    spans = {bus: [min(xs) - TRUNK_W // 2, max(xs) + TRUNK_W // 2]
+             for bus, xs in connections.items()}
+    spans["GUARD"] = [TRUNK_X0, TRUNK_X1]  # shield all four pairs along the channel
+    return spans
 
 
 def riser_column(info, at):
@@ -323,13 +338,12 @@ def build(floor, info, abstract, pins_only=False):
             cell.shapes(layout.layer(*{"Metal3": METAL3, "Metal5": METAL5}[p["layer"]])).insert(db.Box(*p["rect_nm"]))
         top.insert(db.CellInstArray(cell.cell_index(), db.Trans(MIM_X[f"{m['code']}"], floor["mim_y_nm"][f"{m['code']}"])))
 
-    # Trunk: 13 Metal3 tracks across the whole band. The banks sit under the pads, so a
-    # track reaches every riser west and east of its own pad; the pad stubs are Metal2 under
-    # the tracks they cross and take a Via2 only where they meet their own.
+    # The Metal2 pad stubs cross under the Metal3 tracks, taking a Via2 only on their bus.
     tracks = {}
     for k, bus in enumerate(interface["tracks"]["order"]):
         yc = TRUNK_Y0 + k * TRUNK_PITCH
-        pen.box(METAL3, TRUNK_X0, yc - TRUNK_W // 2, TRUNK_X1, yc + TRUNK_W // 2, net=bus)
+        left, right = floor["trunk_spans_nm"][bus]
+        pen.box(METAL3, left, yc - TRUNK_W // 2, right, yc + TRUNK_W // 2, net=bus)
         tracks.setdefault(bus, []).append(yc)
     for bus, pad in sorted(pad_of.items(), key=lambda kv: kv[1]):
         x0, (bx0, bx1, by0, by1) = PAD_X0[pad], BAR
@@ -419,19 +433,15 @@ def box_distance(a, b):
 
 
 def sense_metal(layout, top, floor, info, routes):
-    """The drawn metal of every sense-carrying net, read back from the stream:
-    the global sense nets S1-S4 traced from their trunk tracks through every
-    layer (trunk, stubs, Metal4 risers, bank pin pads), and each MIM DUT net
-    traced from both pin rectangles of its specimen, which carry the Kelvin
-    sense contact. Returns [(net, layer, box)] over the merged polygons'
-    edges of the merged polygons, as [(net, layer, edge_box)]."""
+    """Trace S1-S4 from their pad landings and the MIM nets from their pin
+    rectangles. Return (net, layer, edge_box) for each drawn metal edge."""
     regs = regions(layout, top)
-    tracks = bus_interface.load()["tracks"]["order"]
     seeds = []
-    for k, bus in enumerate(tracks):
-        if bus in ("S1", "S2", "S3", "S4"):
-            yc = TRUNK_Y0 + k * TRUNK_PITCH
-            seeds.append((bus, METAL3, (TRUNK_X0 + 1000, yc - 500, TRUNK_X0 + 2000, yc + 500)))
+    for pad in bus_interface.load()["buses"]:
+        if pad["side"] == "sense":
+            x = PAD_X0[pad["analog_pad"]] + PAD_W // 2
+            y = PAD_Y0 + BAR[2] + 1000
+            seeds.append((pad["name"], METAL2, (x - 100, y - 100, x + 100, y + 100)))
     abstract = json.loads(MIM_ABSTRACT.read_text())
     for net, r in sorted(routes.items()):
         m = abstract["macros"][r["mim"]]
@@ -483,10 +493,9 @@ def regions(layout, top):
 def trace(regs, seed_layer, seed_box):
     """Every shape of the routing stack one physical net reaches from `seed_box`
     on `seed_layer`: same-layer overlap, or a cut between neighbouring metals."""
-    frontier, seen = [], {}
-    for p in regs[seed_layer].interacting(db.Region(db.Box(*seed_box))).each():
-        seen[(seed_layer, p.bbox())] = True
-        frontier.append((seed_layer, p))
+    seen = {layer: set() for layer in LAYERS}
+    seen[seed_layer].update(regs[seed_layer].overlapping(db.Region(db.Box(*seed_box))).each())
+    frontier = [(seed_layer, p) for p in seen[seed_layer]]
     while frontier:
         layer, p = frontier.pop()
         i = LAYERS.index(layer)
@@ -494,12 +503,11 @@ def trace(regs, seed_layer, seed_box):
             if 0 <= j < len(LAYERS):
                 other, one = LAYERS[j], db.Region()
                 one.insert(p)
-                for q in regs[other].interacting(one).each():
-                    key = (other, q.bbox())
-                    if key not in seen:
-                        seen[key] = True
+                for q in regs[other].overlapping(one).each():
+                    if q not in seen[other]:
+                        seen[other].add(q)
                         frontier.append((other, q))
-    return {layer: db.Region([db.Box(b) for (at, b) in seen if at == layer]) for layer in LAYERS}
+    return {layer: db.Region(list(polygons)) for layer, polygons in seen.items()}
 
 
 def suffix(model, number):
@@ -618,7 +626,7 @@ def mim_reach(layout, top, floor, info, abstract, routes):
             layer = {"Metal3": METAL3, "Metal5": METAL5}[p["layer"]]
             x0, y0, x1, y1 = p["rect_nm"]
             box = db.Box(mx + x0, my + y0, mx + x1, my + y1)
-            pins[pin] = bool(reached[layer].interacting(db.Region(box)).count())
+            pins[pin] = (db.Region(box) - reached[layer]).is_empty()
         if not all(pins.values()):
             raise ValueError(f"{net}: the traced net does not cover {pins}")
         out[net] = {"pins": pins, "reached_shapes": sum(reg.count() for reg in reached.values())}
@@ -852,7 +860,8 @@ def main():
                 "pads": [{"bus": bus, "analog_pad": pad, "x0_nm": PAD_X0[pad], "landing_nm": [PAD_X0[pad] + BAR[0], PAD_Y0 + BAR[2], PAD_X0[pad] + BAR[1], PAD_Y0 + BAR[3]],
                           "stub_x_nm": PAD_X0[pad] + PAD_W // 2} for bus, pad in sorted(pad_of.items(), key=lambda kv: kv[1])],
                 "fingers_x_nm": [list(f) for f in FINGERS],
-                "trunk": {"x_nm": [TRUNK_X0, TRUNK_X1], "track0_y_nm": TRUNK_Y0, "pitch_nm": TRUNK_PITCH, "width_nm": TRUNK_W,
+                "trunk": {"x_nm": [TRUNK_X0, TRUNK_X1], "bus_x_nm": floor["trunk_spans_nm"],
+                          "track0_y_nm": TRUNK_Y0, "pitch_nm": TRUNK_PITCH, "width_nm": TRUNK_W,
                           "layer": "Metal3", "order": interface["tracks"]["order"], "stub_layer": "Metal2", "riser_layer": "Metal4"},
                 "rows": floor["rows"], "row_channel_nm": ROW_CHANNEL, "top_channel_nm": TOP_CHANNEL, "west_margin_nm": [CORE[0], X_START],
                 "banks": {f"{n:02d}": dict(at, riser_column_nm=riser_column(info, at), fill_windows_nm=windows[n]) for n, at in sorted(floor["banks"].items())},
