@@ -236,8 +236,8 @@ def receiver_bond(bonds, pad_clusters, plates):
     return cluster
 
 
-def dut_owners(interface, bank_components, grounded=()):
-    """Check each DUT's bank contacts and identify its metal for the digital probe.
+def dut_owners(interface, bank_components, signals, grounded=()):
+    """Check which selector contacts may share metal on a declared signal.
 
     A `grounded` contact is strapped to package VSS on purpose and was checked
     against that rail by the caller."""
@@ -245,6 +245,14 @@ def dut_owners(interface, bank_components, grounded=()):
     for (bank, pin), groups in bank_components.items():
         for net in groups:
             contacts[net].add(f"{bank}.{pin}")
+
+    declared = {}
+    for pins in signals.values():
+        bank_pins = {
+            f"{cell}.{pin}" for cell, pin in pins if (cell, pin) in bank_components
+        }
+        for terminal in bank_pins:
+            declared[terminal] = bank_pins
 
     owners = {}
     bank_shift = interface["addressing"]["bank_shift"]
@@ -261,16 +269,20 @@ def dut_owners(interface, bank_components, grounded=()):
                         f"DUT contact {terminal} has {len(groups)} components"
                     )
                 (net,) = groups
-                expected = {terminal}
                 if entry.get("wiring") == "short":
                     # The short standard joins force and sense within each pair.
                     expected = {f"{bank}.{side}{pin[1:]}" for side in "FS"}
-                if contacts[net] != expected:
+                    valid = contacts[net] == expected
+                else:
+                    # A partially routed signal may occupy several components.
+                    expected = declared.get(terminal, {terminal})
+                    valid = contacts[net] <= expected
+                if not valid:
                     raise ValueError(
                         f"DUT contact {terminal} expects {', '.join(sorted(expected))} "
                         f"on its component, found {', '.join(sorted(contacts[net]))}"
                     )
-                owners[net] = terminal
+                owners[net] = contacts[net]
     return owners
 
 
@@ -371,7 +383,11 @@ def probe(path, routed, lef_dir, preview=False):
             "Capacitor plates are not isolated from one another and the package buses"
         )
 
-    duts = dut_owners(interface, bank_components, diode_returns)
+    signals = {
+        name: re.findall(r"\( (\S+) (\S+) \)", entry.split(" + USE ")[0])
+        for name, entry in section(routed.read_text(), "NETS").items()
+    }
+    duts = dut_owners(interface, bank_components, signals, diode_returns)
 
     labels = {}
     for name, inst in placed.items():
@@ -404,7 +420,6 @@ def probe(path, routed, lef_dir, preview=False):
                     f"Specimen contact {name}.{pin} reaches a package rail, analog bus or MIM plate"
                 )
             terminals_checked += 1
-    signals = section(routed.read_text(), "NETS")
     if devices and (len(devices), terminals_checked, bias_contacts) != (11, 1287, 12):
         raise ValueError(
             f"Unexpected specimen interfaces: {len(devices)} banks, {terminals_checked} contacts, {bias_contacts} bias contacts"
@@ -414,8 +429,7 @@ def probe(path, routed, lef_dir, preview=False):
     package_components = set(ids.values()) | plates
     incomplete = []
     signal_groups = {}
-    for name, entry in signals.items():
-        pins = re.findall(r"\( (\S+) (\S+) \)", entry.split(" + USE ")[0])
+    for name, pins in signals.items():
         if len(pins) < 2:
             raise ValueError(f"Missing terminals on {name}")
         groups = set()
@@ -434,9 +448,10 @@ def probe(path, routed, lef_dir, preview=False):
         # A specimen net ends on the selector contacts it declares.
         declared = {f"{cell}.{pin}" for cell, pin in pins}
         for net in groups:
-            if net in duts and duts[net] not in declared:
+            unexpected = duts.get(net, set()) - declared
+            if unexpected:
                 raise ValueError(
-                    f"Signal {name} reaches DUT contact {duts[net]}"
+                    f"Signal {name} reaches DUT contact {', '.join(sorted(unexpected))}"
                 )
             owner = digital_owner.setdefault(net, name)
             if owner != name:
