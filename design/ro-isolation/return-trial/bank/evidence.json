@@ -1,0 +1,66 @@
+{
+  "gds_sha256": "229f6e332df50510b4507727e65dbebee92ad2b6fd2964f94e7b5956674c8579",
+  "fill_extent_um": [
+    0.35,
+    0.0,
+    310.41,
+    421.56
+  ],
+  "total_routed_signals": 30,
+  "reused_interface_pins": 21,
+  "new_guard_pin": "vsub",
+  "logical_addresses": [
+    482,
+    483,
+    484,
+    487,
+    994,
+    995,
+    996,
+    999
+  ],
+  "lvs": {
+    "status": "match",
+    "counts": {
+      "nets": {
+        "layout": 1214,
+        "reference": 1214,
+        "matched": 1214
+      },
+      "devices": {
+        "layout": 2400,
+        "reference": 2400,
+        "matched": 2400
+      },
+      "pins": {
+        "layout": 22,
+        "reference": 22,
+        "matched": 22
+      }
+    }
+  },
+  "substrate": {
+    "return_isolated": true,
+    "local_pickups": 1188,
+    "substrate_pickups": 4208,
+    "has_guard_pin": true
+  },
+  "removed_wells": {
+    "return_isolated": false,
+    "local_pickups": 0,
+    "substrate_pickups": 5396,
+    "has_guard_pin": true
+  },
+  "router_violations": 0,
+  "native_drc": {
+    "variant": "D",
+    "metal_top": "11K",
+    "engine": "KLayout 0.30.12",
+    "categories": 763,
+    "rule_counts": {
+      "ANT.16_i_ANT.3": 7,
+      "ANT.16_i_ANT.5": 10,
+      "ANT.16_i_ANT.6": 18
+    }
+  }
+}
