@@ -298,9 +298,10 @@ d=flow/shuttle-stream
 p="$d/pad-control-routing"
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
 python "$d/fixture_routes.py" prepare /tmp/receiver.def /tmp/pad-router.def
-CARRIER_INPUT=/tmp/pad-router.def CARRIER_LEFS=/tmp/carrier-lefs CARRIER_OUTPUT=/tmp/pad-route \
+run_dir=$(mktemp -d /tmp/pad-route.XXXXXXXX)
+CARRIER_INPUT=/tmp/pad-router.def CARRIER_LEFS=/tmp/carrier-lefs CARRIER_OUTPUT="$run_dir" \
     openroad -no_init -exit "$p/route.tcl"
-python "$d/fixture_routes.py" routes /tmp/receiver.def /tmp/pad-router.def /tmp/pad-route \
+python "$d/fixture_routes.py" routes /tmp/receiver.def /tmp/pad-router.def "$run_dir" \
     /tmp/pad-routes.def.gz /tmp/pad-route.json \
     --image sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774
 cmp /tmp/pad-routes.def.gz "$p/routes.def.gz"
@@ -313,4 +314,6 @@ python "$d/probe_carrier.py" /tmp/pad-control.gds /tmp/pad-control.def /tmp/carr
 cmp /tmp/pad-interfaces.json "$p/interfaces.json"
 ```
 
-The checked-in compressed DEF contains the NETS section of the router output. `routes` requires the router input to be the one `prepare` writes from the parent, the same component placements in the routed DEF, an unchanged blockage count, an empty violation report, the original terminals and the exact fixed geometry on the nine receiver nets. A 0.8 µm break in the Metal2 route of `static_pad1016_A` at (2,538.48 µm, 470.00 µm) makes the probe stop with `Open fixed carrier signal static_pad1016_A`. `open_pad_control.py /tmp/pad-control.gds /tmp/pad-control-open.gds` writes that copy.
+Use a fresh output directory for each routing attempt. OpenROAD reads a copy of the prepared DEF there. Once the design is fully routed and the DRC report is empty, `route.tcl` records SHA-256 checksums for that input, `routed.def` and `detail.drc` in `run.sha256`. Before archiving the NETS section, `routes` verifies all three checksums and compares the input with the one prepared from the committed receiver. It also checks the component placements, blockage count, original terminals and fixed geometry on the nine receiver nets.
+
+A 0.8 µm break in the Metal2 route of `static_pad1016_A` at (2,538.48 µm, 470.00 µm) makes the probe stop with `Open fixed carrier signal static_pad1016_A`. `open_pad_control.py /tmp/pad-control.gds /tmp/pad-control-open.gds` writes that copy.
