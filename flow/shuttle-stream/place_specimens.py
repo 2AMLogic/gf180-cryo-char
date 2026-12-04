@@ -11,6 +11,7 @@ import klayout.db as db
 from assemble import digest, stream, route_masks, on_stream_grid, STACK
 from check_members import match
 from layout.selection import bus_interface, route
+from mesh_islands import clean_mesh
 from selection_power import bank_labels
 from prepare_carrier import section, write_section, terminals
 from specimen_banks import DUT_PIN, pin_labels
@@ -285,6 +286,7 @@ def build(parent, physical, views, records, lefs, tech, output, gds, report):
         old = root.shapes(base.layer(n, 0))
         old.clear()
         old.insert(geometries)
+    text, floating_islands = clean_mesh(root, text)
     special, bias_routes, additions = connect(root, text, data, positions)
     output.write_text(write_section(text, "SPECIALNETS", special))
     for lname, reg in route_masks(output, tech, lefs=paths).items():
@@ -340,6 +342,7 @@ def build(parent, physical, views, records, lefs, tech, output, gds, report):
         signal_nets=len(signals),
         added_signal_nets=len(nets),
         cut_mesh_wires_and_vias=cuts,
+        removed_metal5_islands_nm=floating_islands,
         bias_routes=bias_routes,
         unpopulated_selector_contacts=missing,
         unassigned_ring_mode_pins=["read", "read_b"],
