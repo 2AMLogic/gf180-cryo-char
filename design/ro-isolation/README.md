@@ -30,4 +30,4 @@ python3 design/ro-isolation/measure.py --pdk "$PDK_ROOT/gf180mcuD" --jobs 3
 
 ## VRO operating window
 
-The per-VRO pass/fail table against 0.100 µA, the equivalent-capacitance check behind it and the proposed window decision are in [the VRO window record](vro-window.md).
+The per-VRO pass/fail table against 0.100 µA, the equivalent-capacitance check behind it and the ratified window decision are in [the VRO window record](vro-window.md).
