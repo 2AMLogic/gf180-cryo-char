@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from typing import ClassVar
 
 import klayout.db as db
 
@@ -16,6 +17,7 @@ FILL = runpy.run_path(str(DIRECTORY / "check_fill.py"))
 MEMBERS = runpy.run_path(str(DIRECTORY / "check_members.py"))
 Masters = ASSEMBLE["Masters"]
 on_stream_grid = ASSEMBLE["on_stream_grid"]
+FINDINGS = json.loads((DIRECTORY / "findings-93-five-macro-precheck.json").read_text())
 
 LEF = """\
 VERSION 5.8 ;
@@ -252,3 +254,33 @@ class FillReference(unittest.TestCase):
                 )
                 self.assertNotEqual(failed.returncode, 0)
                 self.assertIn("differs", failed.stderr)
+
+
+class PrecheckFindingsTests(unittest.TestCase):
+    """The located #93 findings cover the record's counts and name one source per rule."""
+
+    RULES: ClassVar[dict] = {"V2.3b": 216, "M2.3": 94, "M3.3": 94, "V4.2b": 8, "M4.2a": 6, "ANT.16_ii_ANT.4": 12}
+
+    def test_every_recorded_finding_is_located(self):
+        findings = FINDINGS["findings"]
+        self.assertEqual({rule: body["count"] for rule, body in findings.items()}, self.RULES)
+        self.assertEqual(sum(self.RULES.values()), 430)
+        self.assertEqual(FINDINGS["gds_sha256"], "cf71b5a88c972dd31daca20fd0979a25c8c78a58e2e2784453f4d4db7f1e116c")
+        self.assertEqual(FINDINGS["unfilled_gds_sha256"], json.loads(
+            (DIRECTORY / "fill-reference.json").read_text())["sha256"]["unfilled"])
+        for rule, body in findings.items():
+            self.assertTrue(body["source"], rule)
+            self.assertTrue(body["attribution"], rule)
+
+    def test_locations_match_the_counts(self):
+        findings = FINDINGS["findings"]
+        landings = findings["V2.3b"]["locations"]
+        self.assertEqual(len(landings), 108)
+        self.assertEqual(findings["V2.3b"]["by_ring_layer"], {"Metal4": 96, "Metal5": 12})
+        self.assertEqual(len({tuple(row["via_centre_nm"]) for row in landings}), 108)
+        self.assertEqual(len(findings["M2.3"]["locations"]), 94)
+        self.assertEqual([row["via_centre_nm"] for row in findings["M2.3"]["locations"]],
+                         [row["via_centre_nm"] for row in findings["M3.3"]["locations"]])
+        self.assertEqual(len(findings["M4.2a"]["edge_pair_centres_nm"]), 2)
+        self.assertEqual(len(findings["V4.2b"]["pairs"]), 8)
+        self.assertEqual(len(findings["ANT.16_ii_ANT.4"]["signal_nets_by_metal3_length"]), 16)

@@ -1039,7 +1039,11 @@ class ShardRecordTests(unittest.TestCase):
             ("the compare matched and the deck was clean", {}, 0, "pass"),
             ("the compare mismatched", {"job": {**DIECHECK_JOB, "pass": False, "lvs": {**DIECHECK_JOB["lvs"], "status": "mismatch", "mismatch_count": 22}, "open_control": {**DIECHECK_JOB["open_control"], "status": "mismatch"}}}, 1, "fail"),
             ("the deck found a violation", {"job": FAILING_DIECHECK_JOB}, 1, "fail"),
-            ("Spot reclaimed the job", {"status": STATUS_RECLAIMED}, 1, "error"),
+            # Superseded (#188): a reclaimed harness state that still left a
+            # summary is a job that reached its own end, so it records ``fail``
+            # as the precheck does; ``error`` is a job with no summary at all.
+            ("Spot reclaimed the job after it wrote its summary", {"status": STATUS_RECLAIMED}, 1, "fail"),
+            ("Spot reclaimed the job before any summary", {"status": STATUS_RECLAIMED, "job": None}, 1, "error"),
             ("no diecheck.json came back", {"job": None}, 1, "error"),
         ]
         for what, changes, rc, status in cases:
@@ -1078,7 +1082,7 @@ class ShardRecordTests(unittest.TestCase):
         die = {"gds": {"sha256": GDS_SHA}, "build_record": "b", "precheck_record": "p"}
         for status, changes in (
             ("fail", {"job": FAILING_DIECHECK_JOB}),
-            ("error", {"status": STATUS_RECLAIMED}),
+            ("error", {"status": STATUS_RECLAIMED, "job": None}),
         ):
             with self.subTest(status=status):
                 self.fresh_home()

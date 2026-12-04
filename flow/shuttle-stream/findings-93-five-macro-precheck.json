@@ -1,0 +1,2801 @@
+{
+ "schema": "gf180-cryo-char.flow/precheck-findings/1",
+ "issue": 93,
+ "record": "20261130-212834-3474200-five-macro-integration",
+ "gds_sha256": "cf71b5a88c972dd31daca20fd0979a25c8c78a58e2e2784453f4d4db7f1e116c",
+ "unfilled_gds_sha256": "84109514f98d9ad4564c1822713bde360eeca9822f1555c5666f9526644f1411",
+ "routed_def_sha256": "53c20239d5c4955c2e4f8a7a0d9fb53dd99be33a89b73ea0b3234810777f3d20",
+ "method": "Each rule re-implemented from gf180mcu_fd_pv a561909 (rule_decks/via.rb, metal.rb) with the klayout 0.30.14 Python module on the unfilled and the filled stream to locate the record's findings (M4.2a: 6 edge pairs at 2 sites); that stream-level run is not committed and cannot be replayed from this repo. The committed, replayable evidence is the DEF-level flow/padframe-power/deck-replay.json, which reproduces V2.3b 216, M2.3 94 and M3.3 94 and takes each to 0, counts M4.2a 2 -> 0 against 6 in the record, and does not evaluate V4.2b (the ported rule was inert when it ran; the port is fixed, the replay not yet re-run). The precheck of the rebuilt die is pending under #93. The fill adds nothing: every finding is on a drawn datatype in the unfilled stream.",
+ "coordinate_space": "chip_top, 1 nm database units, as streamed by flow/shuttle-stream/assemble.py",
+ "findings": {
+  "V2.3b": {
+   "count": 216,
+   "rule": "Metal2 overlap of Via2 >= 0.01 um",
+   "source": "flow/padframe-power/connect.py pad-finger straps",
+   "attribution": "Every one of the 108 straps ends at its landing via's centre because KLayout's DEF reader gives special-net wiring no end extension (dbDEFImporter.cc: def_ext is half width for NETS only). The tech LEF's Via2_2X2_0_60_10_60_H_H Metal2 pad is 0.90 x 0.78 um over a 0.78 um cut span, so the two cuts beyond the strap end are enclosed by 0 on their outer edges: 2 edge pairs per strap.",
+   "by_ring_layer": {
+    "Metal5": 12,
+    "Metal4": 96
+   },
+   "locations": [
+    {
+     "pad": "pad2",
+     "finger": 0,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1934610,
+      397760
+     ]
+    },
+    {
+     "pad": "pad2",
+     "finger": 1,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1947385,
+      397760
+     ]
+    },
+    {
+     "pad": "pad2",
+     "finger": 2,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1959235,
+      397760
+     ]
+    },
+    {
+     "pad": "pad2",
+     "finger": 3,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1972765,
+      397760
+     ]
+    },
+    {
+     "pad": "pad2",
+     "finger": 4,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1984615,
+      397760
+     ]
+    },
+    {
+     "pad": "pad2",
+     "finger": 5,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1997390,
+      397760
+     ]
+    },
+    {
+     "pad": "pad3",
+     "finger": 0,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1934610,
+      4721760
+     ]
+    },
+    {
+     "pad": "pad3",
+     "finger": 1,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1947385,
+      4721760
+     ]
+    },
+    {
+     "pad": "pad3",
+     "finger": 2,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1959235,
+      4721760
+     ]
+    },
+    {
+     "pad": "pad3",
+     "finger": 3,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1972765,
+      4721760
+     ]
+    },
+    {
+     "pad": "pad3",
+     "finger": 4,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1984615,
+      4721760
+     ]
+    },
+    {
+     "pad": "pad3",
+     "finger": 5,
+     "net": "VSS",
+     "ring_layer": "Metal5",
+     "via_centre_nm": [
+      1997390,
+      4721760
+     ]
+    },
+    {
+     "pad": "pad43",
+     "finger": 0,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4534110
+     ]
+    },
+    {
+     "pad": "pad43",
+     "finger": 1,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4546885
+     ]
+    },
+    {
+     "pad": "pad43",
+     "finger": 2,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4558735
+     ]
+    },
+    {
+     "pad": "pad43",
+     "finger": 3,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4572265
+     ]
+    },
+    {
+     "pad": "pad43",
+     "finger": 4,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4584115
+     ]
+    },
+    {
+     "pad": "pad43",
+     "finger": 5,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4596890
+     ]
+    },
+    {
+     "pad": "pad115",
+     "finger": 0,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4112110
+     ]
+    },
+    {
+     "pad": "pad115",
+     "finger": 1,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4124885
+     ]
+    },
+    {
+     "pad": "pad115",
+     "finger": 2,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4136735
+     ]
+    },
+    {
+     "pad": "pad115",
+     "finger": 3,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4150265
+     ]
+    },
+    {
+     "pad": "pad115",
+     "finger": 4,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4162115
+     ]
+    },
+    {
+     "pad": "pad115",
+     "finger": 5,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      4174890
+     ]
+    },
+    {
+     "pad": "pad117",
+     "finger": 0,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      4323110
+     ]
+    },
+    {
+     "pad": "pad117",
+     "finger": 1,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      4335885
+     ]
+    },
+    {
+     "pad": "pad117",
+     "finger": 2,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      4347735
+     ]
+    },
+    {
+     "pad": "pad117",
+     "finger": 3,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      4361265
+     ]
+    },
+    {
+     "pad": "pad117",
+     "finger": 4,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      4373115
+     ]
+    },
+    {
+     "pad": "pad117",
+     "finger": 5,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      4385890
+     ]
+    },
+    {
+     "pad": "pad118",
+     "finger": 0,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      3901110
+     ]
+    },
+    {
+     "pad": "pad118",
+     "finger": 1,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      3913885
+     ]
+    },
+    {
+     "pad": "pad118",
+     "finger": 2,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      3925735
+     ]
+    },
+    {
+     "pad": "pad118",
+     "finger": 3,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      3939265
+     ]
+    },
+    {
+     "pad": "pad118",
+     "finger": 4,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      3951115
+     ]
+    },
+    {
+     "pad": "pad118",
+     "finger": 5,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      3963890
+     ]
+    },
+    {
+     "pad": "pad452",
+     "finger": 0,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      3901110
+     ]
+    },
+    {
+     "pad": "pad452",
+     "finger": 1,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      3913885
+     ]
+    },
+    {
+     "pad": "pad452",
+     "finger": 2,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      3925735
+     ]
+    },
+    {
+     "pad": "pad452",
+     "finger": 3,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      3939265
+     ]
+    },
+    {
+     "pad": "pad452",
+     "finger": 4,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      3951115
+     ]
+    },
+    {
+     "pad": "pad452",
+     "finger": 5,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      3963890
+     ]
+    },
+    {
+     "pad": "pad453",
+     "finger": 0,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      4112110
+     ]
+    },
+    {
+     "pad": "pad453",
+     "finger": 1,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      4124885
+     ]
+    },
+    {
+     "pad": "pad453",
+     "finger": 2,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      4136735
+     ]
+    },
+    {
+     "pad": "pad453",
+     "finger": 3,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      4150265
+     ]
+    },
+    {
+     "pad": "pad453",
+     "finger": 4,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      4162115
+     ]
+    },
+    {
+     "pad": "pad453",
+     "finger": 5,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      4174890
+     ]
+    },
+    {
+     "pad": "pad570",
+     "finger": 0,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      2635110
+     ]
+    },
+    {
+     "pad": "pad570",
+     "finger": 1,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      2647885
+     ]
+    },
+    {
+     "pad": "pad570",
+     "finger": 2,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      2659735
+     ]
+    },
+    {
+     "pad": "pad570",
+     "finger": 3,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      2673265
+     ]
+    },
+    {
+     "pad": "pad570",
+     "finger": 4,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      2685115
+     ]
+    },
+    {
+     "pad": "pad570",
+     "finger": 5,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      2697890
+     ]
+    },
+    {
+     "pad": "pad571",
+     "finger": 0,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      2846110
+     ]
+    },
+    {
+     "pad": "pad571",
+     "finger": 1,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      2858885
+     ]
+    },
+    {
+     "pad": "pad571",
+     "finger": 2,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      2870735
+     ]
+    },
+    {
+     "pad": "pad571",
+     "finger": 3,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      2884265
+     ]
+    },
+    {
+     "pad": "pad571",
+     "finger": 4,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      2896115
+     ]
+    },
+    {
+     "pad": "pad571",
+     "finger": 5,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      2908890
+     ]
+    },
+    {
+     "pad": "pad714",
+     "finger": 0,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      947110
+     ]
+    },
+    {
+     "pad": "pad714",
+     "finger": 1,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      959885
+     ]
+    },
+    {
+     "pad": "pad714",
+     "finger": 2,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      971735
+     ]
+    },
+    {
+     "pad": "pad714",
+     "finger": 3,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      985265
+     ]
+    },
+    {
+     "pad": "pad714",
+     "finger": 4,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      997115
+     ]
+    },
+    {
+     "pad": "pad714",
+     "finger": 5,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      1009890
+     ]
+    },
+    {
+     "pad": "pad715",
+     "finger": 0,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      1158110
+     ]
+    },
+    {
+     "pad": "pad715",
+     "finger": 1,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      1170885
+     ]
+    },
+    {
+     "pad": "pad715",
+     "finger": 2,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      1182735
+     ]
+    },
+    {
+     "pad": "pad715",
+     "finger": 3,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      1196265
+     ]
+    },
+    {
+     "pad": "pad715",
+     "finger": 4,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      1208115
+     ]
+    },
+    {
+     "pad": "pad715",
+     "finger": 5,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      1220890
+     ]
+    },
+    {
+     "pad": "pad716",
+     "finger": 0,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      736110
+     ]
+    },
+    {
+     "pad": "pad716",
+     "finger": 1,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      748885
+     ]
+    },
+    {
+     "pad": "pad716",
+     "finger": 2,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      760735
+     ]
+    },
+    {
+     "pad": "pad716",
+     "finger": 3,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      774265
+     ]
+    },
+    {
+     "pad": "pad716",
+     "finger": 4,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      786115
+     ]
+    },
+    {
+     "pad": "pad716",
+     "finger": 5,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      397200,
+      798890
+     ]
+    },
+    {
+     "pad": "pad751",
+     "finger": 0,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      525110
+     ]
+    },
+    {
+     "pad": "pad751",
+     "finger": 1,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      537885
+     ]
+    },
+    {
+     "pad": "pad751",
+     "finger": 2,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      549735
+     ]
+    },
+    {
+     "pad": "pad751",
+     "finger": 3,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      563265
+     ]
+    },
+    {
+     "pad": "pad751",
+     "finger": 4,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      575115
+     ]
+    },
+    {
+     "pad": "pad751",
+     "finger": 5,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      423900,
+      587890
+     ]
+    },
+    {
+     "pad": "pad898",
+     "finger": 0,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      2213110
+     ]
+    },
+    {
+     "pad": "pad898",
+     "finger": 1,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      2225885
+     ]
+    },
+    {
+     "pad": "pad898",
+     "finger": 2,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      2237735
+     ]
+    },
+    {
+     "pad": "pad898",
+     "finger": 3,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      2251265
+     ]
+    },
+    {
+     "pad": "pad898",
+     "finger": 4,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      2263115
+     ]
+    },
+    {
+     "pad": "pad898",
+     "finger": 5,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      2275890
+     ]
+    },
+    {
+     "pad": "pad899",
+     "finger": 0,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      2424110
+     ]
+    },
+    {
+     "pad": "pad899",
+     "finger": 1,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      2436885
+     ]
+    },
+    {
+     "pad": "pad899",
+     "finger": 2,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      2448735
+     ]
+    },
+    {
+     "pad": "pad899",
+     "finger": 3,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      2462265
+     ]
+    },
+    {
+     "pad": "pad899",
+     "finger": 4,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      2474115
+     ]
+    },
+    {
+     "pad": "pad899",
+     "finger": 5,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      2486890
+     ]
+    },
+    {
+     "pad": "pad1067",
+     "finger": 0,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      736110
+     ]
+    },
+    {
+     "pad": "pad1067",
+     "finger": 1,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      748885
+     ]
+    },
+    {
+     "pad": "pad1067",
+     "finger": 2,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      760735
+     ]
+    },
+    {
+     "pad": "pad1067",
+     "finger": 3,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      774265
+     ]
+    },
+    {
+     "pad": "pad1067",
+     "finger": 4,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      786115
+     ]
+    },
+    {
+     "pad": "pad1067",
+     "finger": 5,
+     "net": "VSS",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3535120,
+      798890
+     ]
+    },
+    {
+     "pad": "pad1131",
+     "finger": 0,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      525110
+     ]
+    },
+    {
+     "pad": "pad1131",
+     "finger": 1,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      537885
+     ]
+    },
+    {
+     "pad": "pad1131",
+     "finger": 2,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      549735
+     ]
+    },
+    {
+     "pad": "pad1131",
+     "finger": 3,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      563265
+     ]
+    },
+    {
+     "pad": "pad1131",
+     "finger": 4,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      575115
+     ]
+    },
+    {
+     "pad": "pad1131",
+     "finger": 5,
+     "net": "VDD",
+     "ring_layer": "Metal4",
+     "via_centre_nm": [
+      3508420,
+      587890
+     ]
+    }
+   ]
+  },
+  "M2.3": {
+   "count": 94,
+   "rule": "Minimum metal2 area 0.1444 um2",
+   "source": "static floorplan tie-bank stacks (scripts/place_controls.py in cryo-static-pad-routes.tar.zst), Via1_HV/Via2_HV/Via3_HV at 47 VDD and 47 VSS rail ends",
+   "attribution": "Each stack lands a cross of two 0.28 x 0.38 um pads, 0.1344 um2, with no wire on Metal2 to complete it.",
+   "locations": [
+    {
+     "via_centre_nm": [
+      1056220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(1056030,556450;1056410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      1062220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(1062030,552530;1062410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      1281220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(1281030,556450;1281410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      1287220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(1287030,552530;1287410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      1431220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(1431030,556450;1431410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      1437220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(1437030,552530;1437410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      1581220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(1581030,556450;1581410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      1587220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(1587030,552530;1587410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      1806220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(1806030,556450;1806410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      1812220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(1812030,552530;1812410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      2181220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2181030,556450;2181410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      2187220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2187030,552530;2187410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      2331220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2331030,4554850;2331410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      2331220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2331030,556450;2331410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      2337220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2337030,4550930;2337410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      2337220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2337030,552530;2337410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      2481220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2481030,4554850;2481410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      2481220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2481030,556450;2481410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      2487220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2487030,4550930;2487410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      2487220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2487030,552530;2487410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      2706220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2706030,4554850;2706410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      2706220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2706030,556450;2706410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      2712220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2712030,4550930;2712410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      2712220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2712030,552530;2712410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      2856220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2856030,4554850;2856410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      2856220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2856030,556450;2856410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      2862220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2862030,4550930;2862410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      2862220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2862030,552530;2862410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      3081220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3081030,4554850;3081410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      3081220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3081030,556450;3081410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      3087220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3087030,4550930;3087410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      3087220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3087030,552530;3087410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      3231220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3231030,4554850;3231410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      3231220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3231030,556450;3231410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      3237220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3237030,4550930;3237410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      3237220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3237030,552530;3237410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      3381220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3381030,4554850;3381410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      3381220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3381030,556450;3381410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      3387220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3387030,4550930;3387410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      3387220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3387030,552530;3387410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      1191680
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,1191490;3456410,1191870)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      1403360
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,1403170;3456410,1403550)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      1615040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,1614850;3456410,1615230)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      1826720
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,1826530;3456410,1826910)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      2038400
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,2038210;3456410,2038590)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      2673440
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,2673250;3456410,2673630)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      2885120
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,2884930;3456410,2885310)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      3088960
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,3088770;3456410,3089150)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      3300640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,3300450;3456410,3300830)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      3512320
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,3512130;3456410,3512510)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      3724000
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,3723810;3456410,3724190)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      980000
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,979810;3456410,980190)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      1187760
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,1187570;3462410,1187950)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      1399440
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,1399250;3462410,1399630)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      1611120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,1610930;3462410,1611310)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      1822800
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,1822610;3462410,1822990)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      2034480
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,2034290;3462410,2034670)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      2669520
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,2669330;3462410,2669710)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      2881200
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,2881010;3462410,2881390)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      3085040
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,3084850;3462410,3085230)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      3296720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,3296530;3462410,3296910)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      3508400
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,3508210;3462410,3508590)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      3720080
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,3719890;3462410,3720270)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      976080
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,975890;3462410,976270)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      1403360
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,1403170;531410,1403550)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      1615040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,1614850;531410,1615230)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      1826720
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,1826530;531410,1826910)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      2038400
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,2038210;531410,2038590)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      2250080
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,2249890;531410,2250270)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      2461760
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,2461570;531410,2461950)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      3088960
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,3088770;531410,3089150)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      3300640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,3300450;531410,3300830)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      3512320
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,3512130;531410,3512510)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      3724000
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,3723810;531410,3724190)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      4359040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,4358850;531410,4359230)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      4562880
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,4562690;531410,4563070)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,556450;531410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      1399440
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,1399250;537410,1399630)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      1611120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,1610930;537410,1611310)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      1822800
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,1822610;537410,1822990)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      2034480
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,2034290;537410,2034670)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      2246160
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,2245970;537410,2246350)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      2457840
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,2457650;537410,2458030)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      3085040
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,3084850;537410,3085230)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      3296720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,3296530;537410,3296910)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      3508400
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,3508210;537410,3508590)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      3720080
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,3719890;537410,3720270)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      4355120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,4354930;537410,4355310)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      4558960
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,4558770;537410,4559150)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,552530;537410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      681220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(681030,556450;681410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      687220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(687030,552530;687410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      906220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(906030,556450;906410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      912220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(912030,552530;912410,552910)"
+    }
+   ]
+  },
+  "M3.3": {
+   "count": 94,
+   "rule": "Minimum metal3 area 0.1444 um2",
+   "source": "same 94 stacks",
+   "attribution": "Same cross on Metal3.",
+   "locations": [
+    {
+     "via_centre_nm": [
+      1056220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(1056030,556450;1056410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      1062220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(1062030,552530;1062410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      1281220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(1281030,556450;1281410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      1287220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(1287030,552530;1287410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      1431220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(1431030,556450;1431410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      1437220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(1437030,552530;1437410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      1581220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(1581030,556450;1581410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      1587220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(1587030,552530;1587410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      1806220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(1806030,556450;1806410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      1812220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(1812030,552530;1812410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      2181220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2181030,556450;2181410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      2187220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2187030,552530;2187410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      2331220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2331030,4554850;2331410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      2331220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2331030,556450;2331410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      2337220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2337030,4550930;2337410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      2337220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2337030,552530;2337410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      2481220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2481030,4554850;2481410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      2481220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2481030,556450;2481410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      2487220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2487030,4550930;2487410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      2487220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2487030,552530;2487410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      2706220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2706030,4554850;2706410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      2706220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2706030,556450;2706410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      2712220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2712030,4550930;2712410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      2712220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2712030,552530;2712410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      2856220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2856030,4554850;2856410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      2856220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(2856030,556450;2856410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      2862220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2862030,4550930;2862410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      2862220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(2862030,552530;2862410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      3081220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3081030,4554850;3081410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      3081220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3081030,556450;3081410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      3087220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3087030,4550930;3087410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      3087220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3087030,552530;3087410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      3231220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3231030,4554850;3231410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      3231220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3231030,556450;3231410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      3237220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3237030,4550930;3237410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      3237220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3237030,552530;3237410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      3381220,
+      4555040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3381030,4554850;3381410,4555230)"
+    },
+    {
+     "via_centre_nm": [
+      3381220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3381030,556450;3381410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      3387220,
+      4551120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3387030,4550930;3387410,4551310)"
+    },
+    {
+     "via_centre_nm": [
+      3387220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3387030,552530;3387410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      1191680
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,1191490;3456410,1191870)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      1403360
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,1403170;3456410,1403550)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      1615040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,1614850;3456410,1615230)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      1826720
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,1826530;3456410,1826910)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      2038400
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,2038210;3456410,2038590)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      2673440
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,2673250;3456410,2673630)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      2885120
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,2884930;3456410,2885310)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      3088960
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,3088770;3456410,3089150)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      3300640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,3300450;3456410,3300830)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      3512320
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,3512130;3456410,3512510)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      3724000
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,3723810;3456410,3724190)"
+    },
+    {
+     "via_centre_nm": [
+      3456220,
+      980000
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(3456030,979810;3456410,980190)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      1187760
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,1187570;3462410,1187950)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      1399440
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,1399250;3462410,1399630)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      1611120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,1610930;3462410,1611310)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      1822800
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,1822610;3462410,1822990)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      2034480
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,2034290;3462410,2034670)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      2669520
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,2669330;3462410,2669710)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      2881200
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,2881010;3462410,2881390)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      3085040
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,3084850;3462410,3085230)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      3296720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,3296530;3462410,3296910)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      3508400
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,3508210;3462410,3508590)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      3720080
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,3719890;3462410,3720270)"
+    },
+    {
+     "via_centre_nm": [
+      3462220,
+      976080
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(3462030,975890;3462410,976270)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      1403360
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,1403170;531410,1403550)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      1615040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,1614850;531410,1615230)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      1826720
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,1826530;531410,1826910)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      2038400
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,2038210;531410,2038590)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      2250080
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,2249890;531410,2250270)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      2461760
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,2461570;531410,2461950)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      3088960
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,3088770;531410,3089150)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      3300640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,3300450;531410,3300830)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      3512320
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,3512130;531410,3512510)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      3724000
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,3723810;531410,3724190)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      4359040
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,4358850;531410,4359230)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      4562880
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,4562690;531410,4563070)"
+    },
+    {
+     "via_centre_nm": [
+      531220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(531030,556450;531410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      1399440
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,1399250;537410,1399630)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      1611120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,1610930;537410,1611310)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      1822800
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,1822610;537410,1822990)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      2034480
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,2034290;537410,2034670)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      2246160
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,2245970;537410,2246350)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      2457840
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,2457650;537410,2458030)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      3085040
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,3084850;537410,3085230)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      3296720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,3296530;537410,3296910)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      3508400
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,3508210;537410,3508590)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      3720080
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,3719890;537410,3720270)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      4355120
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,4354930;537410,4355310)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      4558960
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,4558770;537410,4559150)"
+    },
+    {
+     "via_centre_nm": [
+      537220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(537030,552530;537410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      681220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(681030,556450;681410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      687220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(687030,552530;687410,552910)"
+    },
+    {
+     "via_centre_nm": [
+      906220,
+      556640
+     ],
+     "net": "VDD",
+     "pad_bbox_nm": "(906030,556450;906410,556830)"
+    },
+    {
+     "via_centre_nm": [
+      912220,
+      552720
+     ],
+     "net": "VSS",
+     "pad_bbox_nm": "(912030,552530;912410,552910)"
+    }
+   ]
+  },
+  "M4.2a": {
+   "count": 6,
+   "rule": "min. metal4 spacing 0.28 um",
+   "source": "flow/padframe-power/connect.py strap landings",
+   "attribution": "Two Metal5-ring landings (pad2 finger 2 and pad3 finger 2, VSS, x = 3918470 DEF) sit in the one-micron gap between a VDD/VSS Metal4 stripe pair; the Via4_2X2_10_60_10_60_H_H Metal4 pad (0.90 um wide) clears the stripes by 35 nm. Three edge pairs per site.",
+   "edge_pair_centres_nm": [
+    [
+     1959702,
+     397760
+    ],
+    [
+     1959702,
+     4721760
+    ]
+   ]
+  },
+  "V4.2b": {
+   "count": 8,
+   "rule": "Space in 4x4 or larger Via4 array 0.36 um",
+   "source": "flow/padframe-power/connect.py strap landings",
+   "attribution": "At the same two sites the landing via's right-column cuts are 295 nm from the stripe's own via4_5_10000_50000 array. Four edge pairs per site.",
+   "pairs": [
+    {
+     "landing_via": "VIA_via4_5_10000_50000_4_4_1240_1240",
+     "stripe_via": "VIA_Via4_2X2_10_60_10_60_H_H",
+     "gap_nm": [
+      295,
+      310
+     ]
+    },
+    {
+     "landing_via": "VIA_via4_5_10000_50000_4_4_1240_1240",
+     "stripe_via": "VIA_Via4_2X2_10_60_10_60_H_H",
+     "gap_nm": [
+      295,
+      -210
+     ]
+    },
+    {
+     "landing_via": "VIA_Via4_2X2_10_60_10_60_H_H",
+     "stripe_via": "VIA_via4_5_10000_50000_4_4_1240_1240",
+     "gap_nm": [
+      295,
+      -210
+     ]
+    },
+    {
+     "landing_via": "VIA_Via4_2X2_10_60_10_60_H_H",
+     "stripe_via": "VIA_via4_5_10000_50000_4_4_1240_1240",
+     "gap_nm": [
+      295,
+      310
+     ]
+    },
+    {
+     "landing_via": "VIA_Via4_2X2_10_60_10_60_H_H",
+     "stripe_via": "VIA_via4_5_10000_50000_4_4_1240_1240",
+     "gap_nm": [
+      295,
+      -210
+     ]
+    },
+    {
+     "landing_via": "VIA_Via4_2X2_10_60_10_60_H_H",
+     "stripe_via": "VIA_via4_5_10000_50000_4_4_1240_1240",
+     "gap_nm": [
+      295,
+      310
+     ]
+    },
+    {
+     "landing_via": "VIA_Via4_2X2_10_60_10_60_H_H",
+     "stripe_via": "VIA_via4_5_10000_50000_4_4_1240_1240",
+     "gap_nm": [
+      295,
+      310
+     ]
+    },
+    {
+     "landing_via": "VIA_Via4_2X2_10_60_10_60_H_H",
+     "stripe_via": "VIA_via4_5_10000_50000_4_4_1240_1240",
+     "gap_nm": [
+      295,
+      -210
+     ]
+    }
+   ]
+  },
+  "ANT.16_ii_ANT.4": {
+   "count": 12,
+   "rule": "Maximum ratio of Metal3 perimeter area to related thick gate oxide area: 400",
+   "source": "OpenROAD signal routing (route.tcl in the archive: no antenna repair, no diode cell)",
+   "attribution": "Not yet located per net: the antenna deck needs KLayout's DRC engine, which neither the pip module nor the conda build carries. Candidates ranked by Metal3 length below; the 12 nets are confirmed only by a deck run on the regenerated stream.",
+   "signal_nets_by_metal3_length": [
+    {
+     "net": "addr[8]",
+     "metal3_um": 1353.0,
+     "metal2_um": 84.5
+    },
+    {
+     "net": "addr[5]",
+     "metal3_um": 1350.2,
+     "metal2_um": 4.0
+    },
+    {
+     "net": "addr[6]",
+     "metal3_um": 1350.2,
+     "metal2_um": 346.0
+    },
+    {
+     "net": "addr[2]",
+     "metal3_um": 1347.9,
+     "metal2_um": 1612.6
+    },
+    {
+     "net": "addr[1]",
+     "metal3_um": 1346.8,
+     "metal2_um": 2245.2
+    },
+    {
+     "net": "addr[3]",
+     "metal3_um": 1345.7,
+     "metal2_um": 9.4
+    },
+    {
+     "net": "addr[7]",
+     "metal3_um": 1336.2,
+     "metal2_um": 133.4
+    },
+    {
+     "net": "ro_en",
+     "metal3_um": 1335.0,
+     "metal2_um": 725.4
+    },
+    {
+     "net": "meas_en",
+     "metal3_um": 1326.1,
+     "metal2_um": 502.1
+    },
+    {
+     "net": "addr[4]",
+     "metal3_um": 1314.3,
+     "metal2_um": 9.5
+    },
+    {
+     "net": "addr[9]",
+     "metal3_um": 1296.4,
+     "metal2_um": 301.0
+    },
+    {
+     "net": "addr[0]",
+     "metal3_um": 1283.5,
+     "metal2_um": 5.9
+    },
+    {
+     "net": "clk",
+     "metal3_um": 1117.8,
+     "metal2_um": 1779.3
+    },
+    {
+     "net": "rst_n",
+     "metal3_um": 952.1,
+     "metal2_um": 1769.2
+    },
+    {
+     "net": "ro_out",
+     "metal3_um": 866.3,
+     "metal2_um": 1781.8
+    },
+    {
+     "net": "ready",
+     "metal3_um": 649.6,
+     "metal2_um": 1783.6
+    }
+   ],
+   "signal_net_count": 273
+  }
+ }
+}
