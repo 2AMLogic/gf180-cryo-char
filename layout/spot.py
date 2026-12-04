@@ -47,6 +47,7 @@ import tempfile
 from pathlib import Path
 
 from layout import records, toolchain_pin
+from layout.jobs.summary import read_interrupted_report
 
 LAYOUT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = LAYOUT_DIR.parent
@@ -55,6 +56,8 @@ RUNS_DIR = WORK_DIR / "runs"
 REPO_SLUG = "2AMLogic/gf180-cryo-char"
 ISSUE = "4"
 CAPACITY_WAIT = "600"
+HEAVY_TIMEOUT_S = 7200
+DIECHECK_KILL_GRACE_S = 60  # timeout -k in layout/jobs/diecheck.sh
 SUBMITTER = Path(
     os.environ.get("REPO_SCRIPT_SUBMIT")
     or Path.home() / "GitHub/2am/infra/aws/repo-script-submit.py"
@@ -308,6 +311,15 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
     """
     gds, routed = Path(args.gds).resolve(), Path(args.def_file).resolve()
     budget = parse_budget(args.budget)
+    calls = ("lvs", "lvs", "drc") if args.break_pin else ("lvs", "drc")
+    required = sum(
+        budget[stage] + DIECHECK_KILL_GRACE_S for stage in calls if stage in budget
+    )
+    cap = min(args.timeout or HEAVY_TIMEOUT_S, HEAVY_TIMEOUT_S)
+    if required > cap:
+        raise DriverError(
+            f"--budget requires {required}s including kill grace, exceeding the {cap}s job cap"
+        )
     for path in (gds, routed):
         if not path.is_file():
             raise DriverError(f"no input at {path}")
@@ -385,7 +397,6 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
     spec = STAGES[stage]
     commit = head_and_clean(spec.get("clean", CLEAN_PATHS))
     group = args.group or f"cryo4-{stage}-{now():%Y%m%dT%H%M%SZ}"
-    vendors = {f"{VENDOR}/{spec['upstream']}": upstream(spec["upstream"], pins)}
     extra: dict = {}
     job_args: list[str] = []
     staged = {
@@ -406,6 +417,7 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         extra["signoff/klt-pin.txt"] = REPO_ROOT / "signoff" / "klt-pin.txt"
     elif stage == "reroute":
         job_args = _stage_reroute(args, extra, staged)
+    vendors = {f"{VENDOR}/{spec['upstream']}": upstream(spec["upstream"], pins)}
     tarball = WORK_DIR / "tarballs" / f"{group}.tar.gz"
     staged["tarball_sha256"] = stage_tarball(
         commit, vendors, extra, tarball, paths=spec.get("paths", ARCHIVE_PATHS)
@@ -652,15 +664,12 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
 
     The job's summary is trusted only as far as the reports beside it: each
     verdict is read back from ``lvs.json``, ``lvs-open.json`` and ``drc.json``
-    and must agree with ``diecheck.json``, or no record is written. A verdict
-    that outlived its ``--budget`` left no report, and its recorded timeout
-    is the verdict; so is a control the job skipped because the compare
-    produced no report. Either way the status is ``fail``, as for any verdict
-    that did not pass: the summary's presence is the proof the job reached its
-    own end, whatever state the harness gave it (a job that bounds itself exits
-    124, which the harness reads as ``timeout``). ``error`` is a job that left
-    no summary (reclaimed or killed at the cap before writing it), or one whose report is missing
-    without a recorded timeout or skip.
+    and must agree with ``diecheck.json``. A verdict killed before its report
+    was complete can use its recorded timeout. The job may also skip the
+    control when the compare has no usable report. Either case records a
+    ``fail`` regardless of the harness state. ``error`` is a job that left
+    no summary (reclaimed or killed at the cap before writing it), or one
+    whose report is missing without a recorded timeout or skip.
     """
     job = load_json(out / "diecheck.json")
     if job is None:
@@ -669,24 +678,30 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
         raise DriverError("the job checked a different GDS than the one staged")
     if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
         raise DriverError("the job read a different DEF than the one staged")
-    lvs = load_json(out / "lvs.json")
-    control = load_json(out / "lvs-open.json")
-    drc = load_json(out / "drc.json")
-    reports = (("lvs", lvs), ("open_control", control), ("drc", drc))
-    for key, report in reports:
-        needed = key != "open_control" or staged["input"].get("break")
-        if needed and report is None and job[key]["exit_code"] not in (TIMEOUT_RC, SKIPPED_RC):
-            return {"status": "error", **{k: job.get(k) for k, _ in reports}}
+    reports = (
+        ("lvs", "lvs.json", ("status", "mismatch_count")),
+        ("open_control", "lvs-open.json", ("status",)),
+        ("drc", "drc.json", ("status", "violation_count")),
+    )
+    for key, filename, fields in reports:
+        verdict = job[key]
+        stage = "lvs" if key == "open_control" else key
+        budget = staged["input"].get("budget", {}).get(stage, 0)
+        forced_timeout = (
+            verdict.get("exit_code") == 137
+            and verdict.get("status") == "timeout"
+            and budget > 0
+            and verdict.get("budget_s") == budget
+        )
+        path = out / filename
+        report = read_interrupted_report(path) if forced_timeout else load_json(path)
+        if report is not None:
+            if any(f not in verdict or report.get(f) != verdict[f] for f in fields):
+                raise DriverError("diecheck.json disagrees with the reports beside it")
+        elif key != "open_control" or staged["input"].get("break"):
+            if not forced_timeout and verdict["exit_code"] not in (TIMEOUT_RC, SKIPPED_RC):
+                return {"status": "error", **{k: job[k] for k, _, _ in reports}}
 
-    def agrees(key: str, report, *fields: str) -> bool:
-        return report is None or all(report.get(f) == job[key][f] for f in fields)
-
-    if not (
-        agrees("lvs", lvs, "status", "mismatch_count")
-        and agrees("drc", drc, "status", "violation_count")
-        and agrees("open_control", control, "status")
-    ):
-        raise DriverError("diecheck.json disagrees with the reports beside it")
     passed = job.get("pass") is True and result["ok"]
     return {
         "status": "pass" if passed else "fail",
