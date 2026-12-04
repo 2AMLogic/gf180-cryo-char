@@ -16,7 +16,7 @@ import klayout.db as db
 from generate import HERE, LIBRARIES, PUBLIC, inputs
 
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.klt import KLT, extract, native_options, run, sha  # noqa: E402
 
 
 def lvs(family, gds, fault=False):
@@ -161,28 +161,7 @@ def check(family, pdk, categories, scratch, library_control):
     cut_feedback(gds, opened)
     open_counts = lvs(family, opened, fault=True)
     pex = scratch / (name + ".spice")
-    ext = run(
-        [
-            "extract",
-            gds,
-            "--deck",
-            "gf180mcu",
-            "--top",
-            name,
-            "--pdk",
-            "gf180mcuD",
-            "--pdk-root",
-            pdk.parent,
-            "--deck-option",
-            "metal_top=11K",
-            "--pins",
-            ",".join(PUBLIC),
-            "--parasitics",
-            "-o",
-            pex,
-        ],
-        cwd=HERE
-    )
+    ext = extract(gds, name, pex, pdk=pdk, pins=PUBLIC, parasitics=True, cwd=HERE)
     simulated = canonical_netlist(stem.with_suffix(".pex.spice").read_text())
     fresh = canonical_netlist(pex.read_text())
     if fresh != simulated:
