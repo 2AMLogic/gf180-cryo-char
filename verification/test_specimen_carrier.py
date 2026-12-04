@@ -13,7 +13,7 @@ import unittest
 import klayout.db as db
 
 from layout import netlist
-from layout.selection import bus_interface
+from layout.selection import bus_interface, route
 
 ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
@@ -26,7 +26,15 @@ from probe_carrier import (
     remove_ring_isolation,
     ring_return_paths,
 )
-from specimen_banks import METALS, fill_clearance, write_views
+from specimen_banks import (
+    CLEARANCE,
+    LEADS,
+    METALS,
+    build_views,
+    check_placed,
+    fill_clearance,
+    write_views,
+)
 from specimen_supply import grid_stripes
 from receiver_mode import fix_receiver_routes
 from prepare_carrier import section
@@ -400,7 +408,8 @@ class SpecimenCarrier(unittest.TestCase):
             leads.insert(lead)
         fill = db.Region(cell.begin_shapes_rec(layout.layer(36, 4)))
         self.assertTrue((fill & leads.sized(2000)).is_empty())
-        self.assertGreater(view["dummy_metal2_removed_nm2"], 0)
+        # The recorded cut of the bank's own Metal2 dummy: 128.22 µm².
+        self.assertEqual(view["dummy_metal2_removed_nm2"], 128220000)
 
         def nets(names):
             graph, metal = extract(layout, cell, substrate=True)
@@ -418,6 +427,40 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertGreater(remove_ring_isolation(layout, top), 0)
         guard, local = nets(("vsub", "vss"))
         self.assertEqual(guard, local)
+
+    def test_placement_comparison_rejects_a_changed_polygon_outside_the_lead_keepouts(
+        self,
+    ):
+        """The readback compares the placed bank with its source, shape for shape."""
+        layout, sources, record = build_views()
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            gds = here / "devices.gds"
+            layout.write(str(gds), route.options())
+            saved = stream(gds)
+            view, source = record["dut_ro_bank"], sources["dut_ro_bank"]
+            check_placed(saved, "dut_ro_bank", source, view)
+            leads = db.Region()
+            for pin in LEADS:
+                leads.insert(db.Box(*view["pins"][pin]["lead_nm"]))
+            keepout = leads.sized(CLEARANCE)
+            # Move one drawn Metal3 polygon that the lead cut leaves untouched.
+            cell = source.top_cell()
+            moved = 0
+            for shape in cell.shapes(source.layer(42, 0)).each():
+                if (
+                    not shape.is_text()
+                    and (db.Region(shape.bbox()) & keepout).is_empty()
+                ):
+                    shape.transform(db.Trans(10, 0))
+                    moved += 1
+                    break
+            self.assertEqual(moved, 1)
+            changed = here / "changed.gds"
+            source.write(str(changed), route.options())
+            with self.assertRaisesRegex(ValueError, "Different physical masks"):
+                check_placed(saved, "dut_ro_bank", stream(changed), view)
+
 
     def test_carrier_contains_all_specimen_banks_and_the_declared_selection_connections(
         self,

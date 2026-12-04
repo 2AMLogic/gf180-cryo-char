@@ -164,9 +164,9 @@ Each added master retains the source GDS as a child. Its routing view brings the
 
 ### Oscillator return
 
-The oscillator bank is the isolated-return mask recorded for [issue #269](https://github.com/2AMLogic/gf180-cryo-char/issues/269), SHA-256 `87600d0f…`. Its eight rings and level shifters sit in local P-wells inside deep Nwell, so the local return `vss` has no contact to the common substrate. The substrate guards leave on a separate contact, `vsub`. The placement straps `vsub` to package VSS and the shifter supply `vprog` to package VDD. The DEF assigns `vss` only to `ring_vss` with the eight pair-2 force terminals, and `vro` to `ring_vro` with the eight pair-1 terminals. The bank keeps the placement origin and the 21 contact positions of the bank it replaces. Its outline grows to 310.41 × 421.56 µm. The mask is taken as recorded and checked against its digest. Its generator is not in this repository. [Bank record](../../design/ro-isolation/return-trial/bank/README.md)
+The oscillator bank is the isolated-return mask recorded for [issue #269](https://github.com/2AMLogic/gf180-cryo-char/issues/269), SHA-256 `87600d0f…`. Its eight rings and level shifters sit in local P-wells inside deep Nwell, so the local return `vss` has no contact to the common substrate. The substrate guards leave on a separate contact, `vsub`. The placement straps `vsub` to package VSS and the shifter supply `vprog` to package VDD. The DEF assigns `vss` only to `ring_vss` with the eight pair-2 force terminals, and `vro` to `ring_vro` with the eight pair-1 terminals. The bank keeps the placement origin and the 21 contact positions of the bank it replaces. Its outline grows to 310.41 × 421.56 µm. The mask is taken as recorded and checked against its digest. Its generator is not in this repository; [issue #312](https://github.com/2AMLogic/gf180-cryo-char/issues/312) tracks it. [Bank record](../../design/ro-isolation/return-trial/bank/README.md)
 
-The four contacts `vss`, `vro`, `vprog` and `vsub` lie 18 µm inside the mask, under its dummy metal. The view adds a Metal2 lead from each contact straight to the north edge and cuts the bank's own Metal2 dummy back to 2 µm from the leads, removing 128.22 µm². It applies the same cut to the comparison source, so the readback still compares every other mask of the bank. The foundry GF180D deck reports zero findings in 763 categories on this view. Without the cut it reports four DM2.3 findings. [Native report](device-carrier/oscillator-view-drc.lyrdb)
+The four contacts `vss`, `vro`, `vprog` and `vsub` lie 18 µm inside the mask, under its dummy metal. The view adds a Metal2 lead from each contact straight to the north edge and cuts the bank's own Metal2 dummy back to 2 µm from the leads, removing 128.22 µm². It applies the same cut to the comparison source, so the readback still compares every other mask of the bank. The regression test moves one drawn polygon of that source outside the four lead keepouts and checks that the comparison rejects the placed bank against it. The foundry GF180D deck reports zero findings in 763 categories on this view. Without the cut it reports four DM2.3 findings. [Native report](device-carrier/oscillator-view-drc.lyrdb)
 
 The probe extracts the saved die a second time with every contact on P+ active outside Nwell and deep Nwell joined through the common substrate. On that extraction the local return reaches no package rail, no analog bus and none of the seven specimen banks' grounded VSS contacts. A window around the placed bank repeats the bank's own check. Its 1,188 local pickups stay on the return, its 4,208 guard pickups stay on substrate and all 30 deep Nwells keep their recorded bias and oxide class. The probe then deletes the bank's deep Nwell and P-well masks and repeats both traces. The return now reaches package VSS and all seven grounded contacts, and all 5,396 pickups join the substrate. The selector switches themselves are not extracted in this check. [Physical interface report](device-carrier/physical-interfaces.json)
 
@@ -283,3 +283,37 @@ python flow/shuttle-stream/measure_bank_release.py /tmp/receiver.spice /tmp/bank
 # Exact on the recording host only. See the host note above.
 cmp /tmp/bank-release.json flow/shuttle-stream/device-carrier/bank-fixture-release.json
 ```
+
+## Static pad-control routing
+
+The receiver stage fixes nine of the die's 1,638 regular signal nets. The next build routes the other 250 static pad controls with all 1,490 instances, all special nets and all 9,082 routing blockages present. Its parent is the committed receiver stage, GDS SHA-256 `3526de64…` and DEF `2648dfe1…`, and every command of `fixture_routes.py` refuses another parent. OpenROAD finished with zero detailed-router violations on Metal1 to Metal3, and a second run gave the same routed DEF. Reinstalling those paths on the complete DEF gives 259 connected regular nets and leaves 1,379 for subsequent routing. The build compares the top-level metal it added with every blockage of the DEF and found none of it inside one. KLayout reads back the saved masks and traces the 184 bank bus contacts, 87 bank supply contacts, 1,287 specimen terminals, twelve bias contacts, eight capacitor plates, the oscillator return and both RO_READ paths. Each of the 259 fixed nets is one conductor that reaches no terminal of any other declared net. [Router input and result](pad-control-routing/route.json) · [Route geometry and hashes](pad-control-routing/routing.json) · [Mask connectivity](pad-control-routing/interfaces.json)
+
+The earlier record of this stage described GDS `af8df737…` on parent GDS `56d70846…` and DEF `60fb2d7e…`. It is superseded because that parent placed the previous oscillator bank and its DEF carried 5,569 blockages instead of 9,082. The 250 pad-control routes came out the same on the new input. The archive differs from the earlier one only in the fixed `ro_read_b` route it carries over from the receiver stage.
+
+After building the receiver stream above, reproduce the pad-control stage with KLayout Python 0.30.14. The route takes about 20 seconds in the OpenROAD image recorded above and ran on the workstation.
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+p="$d/pad-control-routing"
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+python "$d/fixture_routes.py" prepare /tmp/receiver.def /tmp/pad-router.def
+run_dir=$(mktemp -d /tmp/pad-route.XXXXXXXX)
+CARRIER_INPUT=/tmp/pad-router.def CARRIER_LEFS=/tmp/carrier-lefs CARRIER_OUTPUT="$run_dir" \
+    openroad -no_init -exit "$p/route.tcl"
+python "$d/fixture_routes.py" routes /tmp/receiver.def /tmp/pad-router.def "$run_dir" \
+    /tmp/pad-routes.def.gz /tmp/pad-route.json \
+    --image sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774
+cmp /tmp/pad-routes.def.gz "$p/routes.def.gz"
+cmp /tmp/pad-route.json "$p/route.json"
+python "$d/fixture_routes.py" apply /tmp/receiver.def /tmp/receiver.gds /tmp/carrier-lefs \
+    "$tech" "$p/routes.def.gz" /tmp/pad-control.def /tmp/pad-control.gds /tmp/pad-control.json
+cmp /tmp/pad-control.json "$p/routing.json"
+python "$d/probe_carrier.py" /tmp/pad-control.gds /tmp/pad-control.def /tmp/carrier-lefs \
+    /tmp/pad-interfaces.json --placement-preview
+cmp /tmp/pad-interfaces.json "$p/interfaces.json"
+```
+
+Use a fresh output directory for each routing attempt. OpenROAD reads a copy of the prepared DEF there. Once the design is fully routed and the DRC report is empty, `route.tcl` records SHA-256 checksums for that input, `routed.def` and `detail.drc` in `run.sha256`. Before archiving the NETS section, `routes` verifies all three checksums and compares the input with the one prepared from the committed receiver. It also checks the component placements, blockage count, original terminals and fixed geometry on the nine receiver nets.
+
+A 0.8 µm break in the Metal2 route of `static_pad1016_A` at (2,538.48 µm, 470.00 µm) makes the probe stop with `Open fixed carrier signal static_pad1016_A`. `open_pad_control.py /tmp/pad-control.gds /tmp/pad-control-open.gds` writes that copy.
