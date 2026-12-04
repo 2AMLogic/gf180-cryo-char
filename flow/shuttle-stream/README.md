@@ -284,7 +284,7 @@ The native GF180D metal1–3 and via1–2 decks found one M2.2a marker in the or
 
 The populated carrier inherited 232 native metal and via rule markers at the supply landings. Extending the 108 Metal2 pad straps to the far edges of their landing pads removes 216 Via2 enclosure markers. The repair checks each north/south finger against the adjacent Metal4 mesh. Two fingers require a 5 nm shift and narrower Via3 and Via4 arrays. All 18 supply pads retain six working fingers with 904 landing cuts in total. Two pairs of adjacent grounded Via4 arrays at x = 1360.98 µm also receive a Metal4 bridge across their 0.24 µm gap. The repaired mask passes the 52 native GF180D Metal1–Metal5 and Via1–Via4 rules. [Measurements](device-carrier/package-power.json)
 
-Starting with the passive-bank DEF and GDS above, run the following from the repository root. The checker reads the six physical pad windows and their cuts. Its fault control opens one strap. The carrier probe checks the package, selector banks, specimens and four-terminal connections on the saved file.
+Starting with the passive-bank DEF and GDS above, run the following from the repository root. For each of the six fingers per pad, the checker verifies the pad contact, Metal2 strap, cut count and overlap between the last via enclosure and the assigned VDD or VSS ring. The fault control opens one strap and checks a fresh report for that finger. The carrier probe checks the package, selector banks, specimens and four-terminal connections on the saved file.
 
 ```sh
 d=flow/shuttle-stream
