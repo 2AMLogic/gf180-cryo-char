@@ -65,7 +65,7 @@ The routed readout controller and all 29 switch banks share a core power mesh. O
 
 The mesh uses the compact capacitor placements and the 249.47 µm controller. Moving the vertical VDD stripes 0.1 µm east gives capacitor 455 at least 2 µm of clearance to its existing dummy metal. The VSS stripe positions are preserved. The builder opens windows in 15 banks' dummy fill around the new power connections and checks the 2 µm clearance on Metal2 through Metal5 after serialization. [Bank power routes](selection-power/connections.csv)
 
-Fourteen bank straps land on an existing same-rail Via4. The generator reuses those cuts and checks cut dimensions and minimum spacing on the serialized block. The foundry deck independently checked V2.1, V2.2a, V2.2b, V3.1, V3.2a, V3.2b, V4.1, V4.2a and V4.2b on GDS `4a573f2a5f04136fd550f20afd5805924d854ab3d562b2fc65f8871e6aebf89e`. All nine categories are present with zero findings, including array spacing. [Native report](selection-power/via-drc.lyrdb) · [Foundry rules](https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_07_15.html)
+Fourteen bank straps land on an existing same-rail Via4. The generator reuses those cuts and checks cut dimensions and minimum spacing on the serialized block. The foundry deck independently checked V2.1, V2.2a, V2.2b, V3.1, V3.2a, V3.2b, V4.1, V4.2a and V4.2b on GDS `88eea0748ee37ee515bfeb6a7600a4c4b35e5bf55f59963057771cd96e3b4e15`. All nine categories are present with zero findings, including array spacing. [Native report](selection-power/via-drc.lyrdb) · [Foundry rules](https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_07_15.html)
 
 ```sh
 klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
@@ -188,6 +188,18 @@ extract_parasitics -ext_model_file $::env(PDK_ROOT)/gf180mcuD/libs.tech/librelan
 write_spef /tmp/receiver.spef
 ```
 
+At 3.3 V, the pad, ties, inverter and extracted receiver wires were also simulated against a 100 pF fixture with a 10 Ω driver and 100 nA of leakage into the released pin. With the GF180 typical, slow and fast MOS models at −40, 25 and 125 °C and nominal passives, all nine cases selected current measurement through 0.9599 V input and frequency readout from 1.2000 V. The DC sweep used 10 mV steps and required both internal controls to reach 10% or 90% of the logic supply. After the driver released from high, the slowest return to valid current mode was 16.711 µs. These simulations describe this load and model range. Physical fixture impedance, colder operation and package behavior still need qualification. Run `measure_pad_release.py /tmp/receiver.spice /tmp/release.json --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-46` and compare with the saved results. [Nine fixture simulations](device-carrier/fixture-release.json)
+
+### Oscillator bank current and frequency
+
+The eight-ring bench enables address 482 and leaves the other seven rings stopped. All eight level shifters draw from the modeled supplies. The selected branch drives the extracted divider clock tree and the other seven branches see their own routed output capacitances. At 25 °C, 1.8 V VRO and 3.3 V logic, releasing the mode pin gave 23.3505 µA with the selected ring running and 0.00217 µA with every ring stopped. The 23.3484 µA change gives the fixture a nominal restart check while the frequency output is quiet. In a matched run with the active ring disconnected from its receiver, the same bank drew 23.3205 µA. The receiver therefore added 30.0 nA at this operating point. With mode high the first divider stage toggled in all four measured windows. These are nominal circuit simulations. Package parasitics and cryogenic behavior still require measurement. [Four bank simulations](device-carrier/bank-receiver-measurements.json)
+
+```sh
+python flow/shuttle-stream/measure_bank_receiver.py /tmp/receiver.spice /tmp/bank.json \
+    --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-46
+cmp /tmp/bank.json flow/shuttle-stream/device-carrier/bank-receiver-measurements.json
+```
+
 ## Static pad-control routing
 
 The receiver stage fixes nine of the die's 1,638 regular signal nets. The next build routes the other 250 static pad controls with all 1,490 instances and all special nets present. OpenROAD finished with zero detailed-router violations. Reinstalling those paths on the complete DEF gives 259 connected regular nets and leaves 1,379 for subsequent routing. KLayout reads back the saved masks and traces the 184 bank bus contacts, 87 bank supply contacts, 1,286 specimen terminals, eight capacitor plates and both RO_READ paths. [Route record](pad-control-routing/routing.json) · [Mask connectivity](pad-control-routing/interfaces.json)
@@ -207,7 +219,7 @@ python "$d/probe_carrier.py" /tmp/pad-control.gds /tmp/pad-control.def /tmp/carr
 cmp /tmp/pad-interfaces.json "$p/interfaces.json"
 ```
 
-To repeat the route in OpenROAD, generate the focused input with `python "$d/fixture_routes.py" prepare /tmp/receiver.def /tmp/pad-router.def`. Set `CARRIER_INPUT` to that DEF, `CARRIER_LEFS` to the carrier LEF directory, and `CARRIER_OUTPUT` to an existing output directory. Run `openroad -no_init -exit "$p/route.tcl"` with the OpenROAD image recorded above. The checked-in compressed DEF contains the NETS section of the router output. The build requires the original terminals and preserves the exact fixed geometry on the pre-existing receiver nets.
+To repeat the route in OpenROAD, generate the focused input with `python "$d/fixture_routes.py" prepare /tmp/receiver.def /tmp/pad-router.def`. Set `CARRIER_INPUT` to that DEF, `CARRIER_LEFS` to the carrier LEF directory, and `CARRIER_OUTPUT` to an existing output directory. Run `openroad -no_init -exit "$p/route.tcl"` with the OpenROAD image recorded above. The checked-in compressed DEF contains the NETS section of the router output. The build requires the original terminals and preserves the exact fixed geometry on the pre-existing receiver nets. Cutting 0.8 µm from the Metal2 route centered at (2,538.48 µm, 470.00 µm) on a copy of the saved die made the full-carrier probe identify the open on `static_pad1016_A`.
 
 ## Oscillator and Kelvin signal routing
 

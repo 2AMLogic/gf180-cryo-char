@@ -1,0 +1,89 @@
+{
+  "logic_v": 3.3,
+  "external_load_pf": 100,
+  "leakage_into_pin_na": 100,
+  "fixture_drive_ohm": 10,
+  "dc_driver_step_v": 0.01,
+  "passive_sections": "typical",
+  "internal_low_max_v": 0.33,
+  "internal_high_min_v": 2.97,
+  "engine": "ngspice-46",
+  "reference_sha256": "ec0fec76f2ebc5637e317196090b2fd70f35e9ebc8a8feed50119f3f7340c8a6",
+  "spef_sha256": "12e0c48bb5108a1dfb307da09287e17cafa8aea7b8fd2c03e7074a64b8468130",
+  "mos_model_sha256": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
+  "pad_library_sha256": "710732fd6a69e165caa2c29e4cdf81b11af41da32705fcd860b7ecfb09630dd1",
+  "cases": [
+    {
+      "corner": "typical",
+      "temperature_c": -40,
+      "low_through_pin_v": 1.11991595,
+      "high_from_pin_v": 1.12991519,
+      "release_to_valid_low_us": 14.6709009,
+      "released_steady_v": 0.0132324903
+    },
+    {
+      "corner": "typical",
+      "temperature_c": 25,
+      "low_through_pin_v": 1.07991847,
+      "high_from_pin_v": 1.08991771,
+      "release_to_valid_low_us": 15.070925500000001,
+      "released_steady_v": 0.0131464476
+    },
+    {
+      "corner": "typical",
+      "temperature_c": 125,
+      "low_through_pin_v": 1.02992246,
+      "high_from_pin_v": 1.03992169,
+      "release_to_valid_low_us": 15.811010300000001,
+      "released_steady_v": 0.0131580478
+    },
+    {
+      "corner": "ss",
+      "temperature_c": -40,
+      "low_through_pin_v": 1.18991087,
+      "high_from_pin_v": 1.19991011,
+      "release_to_valid_low_us": 13.9113116,
+      "released_steady_v": 0.0132664656
+    },
+    {
+      "corner": "ss",
+      "temperature_c": 25,
+      "low_through_pin_v": 1.14991343,
+      "high_from_pin_v": 1.15991267,
+      "release_to_valid_low_us": 14.310908900000001,
+      "released_steady_v": 0.0131927589
+    },
+    {
+      "corner": "ss",
+      "temperature_c": 125,
+      "low_through_pin_v": 1.09991755,
+      "high_from_pin_v": 1.10991679,
+      "release_to_valid_low_us": 15.0508074,
+      "released_steady_v": 0.0132412652
+    },
+    {
+      "corner": "ff",
+      "temperature_c": -40,
+      "low_through_pin_v": 1.04992113,
+      "high_from_pin_v": 1.05992037,
+      "release_to_valid_low_us": 15.5503372,
+      "released_steady_v": 0.0132092099
+    },
+    {
+      "corner": "ff",
+      "temperature_c": 25,
+      "low_through_pin_v": 1.00992364,
+      "high_from_pin_v": 1.01992287,
+      "release_to_valid_low_us": 15.9510944,
+      "released_steady_v": 0.0131142423
+    },
+    {
+      "corner": "ff",
+      "temperature_c": 125,
+      "low_through_pin_v": 0.959927465,
+      "high_from_pin_v": 0.9699267,
+      "release_to_valid_low_us": 16.7106347,
+      "released_steady_v": 0.012938283
+    }
+  ]
+}
