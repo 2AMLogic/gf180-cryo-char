@@ -1,0 +1,21 @@
+{
+  "job_id": "cryo4-north-analog-20261128-s00",
+  "state": "interrupted",
+  "detail": "spot reclamation notice received; job did not complete — re-run it",
+  "instance_id": "i-019d88f37baafb37f",
+  "instance_type": "m6i.4xlarge",
+  "availability_zone": "us-east-1f",
+  "region": "us-east-1",
+  "ami_id": "ami-08688417b66e0c74d",
+  "lifecycle": "spot",
+  "spot": true,
+  "concurrency": "",
+  "physical_cores": "8",
+  "vcpus": "16",
+  "tool": "",
+  "exit_code": "",
+  "cpu_busy_fraction": "",
+  "started_at": "2026-11-28T23:15:00Z",
+  "updated_at": "2026-11-28T23:48:27Z",
+  "elapsed_seconds": 2007
+}
