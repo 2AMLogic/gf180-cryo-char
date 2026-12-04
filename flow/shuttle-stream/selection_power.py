@@ -164,7 +164,12 @@ def build(selection, controller, mesh_path, out):
         # A strap that reaches an existing Via4 needs only the lower landing.
         # Omit coincident cuts so the mesh owns the original via exactly once.
         existing_cuts = db.Region(master.shapes(mesh.layer(41, 0)))
-        regions[41] = regions[41].not_inside(existing_cuts)
+        # KLayout's spatial search enumerates the same cuts in different orders
+        # on Linux and macOS. Serialize them in physical coordinate order.
+        remaining = regions[41].not_inside(existing_cuts)
+        regions[41] = db.Region()
+        for poly in sorted(remaining.each(), key=lambda p: (p.bbox().left, p.bbox().bottom)):
+            regions[41].insert(poly)
         for n, material in regions.items():
             merged = material.merged()
             cell.shapes(layout.layer(n, 0)).insert(merged)
