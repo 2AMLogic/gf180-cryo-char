@@ -1,0 +1,80 @@
+{
+  "logic_v": 3.3,
+  "vro_v": 1.8,
+  "enabled_rings": 0,
+  "external_load_pf": 100,
+  "leakage_into_pin_na": 100,
+  "fixture_drive_ohm": 10,
+  "step_ns": 20,
+  "internal_low_max_v": 0.33,
+  "internal_high_min_v": 2.97,
+  "bank_gds_sha256": "4889e90f57f215bcae79785f3a5744854fb3a94fe3ea1b606724b62a330e9a7a",
+  "receiver_reference_sha256": "ec0fec76f2ebc5637e317196090b2fd70f35e9ebc8a8feed50119f3f7340c8a6",
+  "spef_sha256": "12e0c48bb5108a1dfb307da09287e17cafa8aea7b8fd2c03e7074a64b8468130",
+  "bank_pex_sha256": "706ae8d220e2b6f154629cb5cd0f409ddb8330267321a49d9dbfc5af7db1008f",
+  "transistor_gates": [
+    "read",
+    "read__t0",
+    "read__t1",
+    "read__t2",
+    "read__t3",
+    "read__t4",
+    "read__t5",
+    "read__t7",
+    "read_b",
+    "read_b__t0",
+    "read_b__t1",
+    "read_b__t2",
+    "read_b__t3",
+    "read_b__t4",
+    "read_b__t5",
+    "read_b__t6"
+  ],
+  "cases": [
+    {
+      "corner": "typical",
+      "temperature_c": -40,
+      "all_gates_valid_after_release_us": 14.6708926
+    },
+    {
+      "corner": "typical",
+      "temperature_c": 25,
+      "all_gates_valid_after_release_us": 15.0709105
+    },
+    {
+      "corner": "typical",
+      "temperature_c": 125,
+      "all_gates_valid_after_release_us": 15.811004500000001
+    },
+    {
+      "corner": "ss",
+      "temperature_c": -40,
+      "all_gates_valid_after_release_us": 13.911065200000001
+    },
+    {
+      "corner": "ss",
+      "temperature_c": 25,
+      "all_gates_valid_after_release_us": 14.310892300000003
+    },
+    {
+      "corner": "ss",
+      "temperature_c": 125,
+      "all_gates_valid_after_release_us": 15.0508074
+    },
+    {
+      "corner": "ff",
+      "temperature_c": -40,
+      "all_gates_valid_after_release_us": 15.5503372
+    },
+    {
+      "corner": "ff",
+      "temperature_c": 25,
+      "all_gates_valid_after_release_us": 15.9510583
+    },
+    {
+      "corner": "ff",
+      "temperature_c": 125,
+      "all_gates_valid_after_release_us": 16.710633800000004
+    }
+  ]
+}

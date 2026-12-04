@@ -3,6 +3,7 @@
 import gzip
 import hashlib
 import json
+import math
 from pathlib import Path
 import sys
 import tempfile
@@ -21,6 +22,7 @@ from specimen_banks import write_views
 from specimen_supply import grid_stripes
 from receiver_mode import fix_receiver_routes
 from prepare_carrier import section
+from measure_bank_receiver import current_harmonics
 
 
 class SpecimenCarrier(unittest.TestCase):
@@ -84,7 +86,7 @@ class SpecimenCarrier(unittest.TestCase):
         )
         self.assertLess(abs(record["released_minus_bare_ua"]), 0.100)
 
-    def test_eight_ring_fixture_compares_matched_currents_and_observes_restart(self):
+    def test_eight_ring_fixture_compares_matched_currents_and_periodic_activity(self):
         carrier = FLOW / "device-carrier"
         record = json.loads((carrier / "bank-receiver-measurements.json").read_text())
         nominal = json.loads((carrier / "receiver-measurements.json").read_text())
@@ -95,6 +97,11 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertEqual((record["selected_code"], record["idle_rings"]), (482, 7))
         points = record["states"]
         self.assertEqual(set(points), {"released", "bare", "high", "stopped"})
+        witness_record = json.loads((carrier / "bank-current-spectrum.json").read_text())
+        self.assertEqual(points, {k: witness_record["states"][k] for k in points})
+        self.assertEqual(record["reference_sha256"], witness_record["reference_sha256"])
+        points = witness_record["states"]
+        self.assertEqual(set(points), {"released", "bare", "high", "stopped", "feedback_stalled"})
         for state in ("released", "bare", "high"):
             self.assertGreater(points[state]["rising_edges"], 0)
             self.assertGreater(points[state]["capture_windows"], 0)
@@ -105,6 +112,39 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertAlmostEqual(record["released_minus_paired_ua"], current["released"] - current["bare"])
         self.assertGreater(record["released_minus_stopped_ua"], 20)
         self.assertLess(abs(record["released_minus_paired_ua"]), 0.100)
+
+        self.assertGreater(current["feedback_stalled"], current["stopped"])
+        spectrum = witness_record["current_spectrum"]
+        self.assertAlmostEqual(spectrum["reference_hz"], points["high"]["frequency_mhz"] * 1e6)
+        peak = spectrum["peak_ua_by_cycle"]
+        self.assertEqual(len(peak["released"]), 3)
+        for running, stalled, stopped in zip(peak["released"], peak["feedback_stalled"], peak["stopped"]):
+            self.assertGreater(running[1], 0.3)
+            self.assertLess(max(stopped[1], stalled[1]), 0.001)
+
+    def test_supply_spectrum_recovers_peak_current_independently_of_dc(self):
+        frequency = 12e6
+        rows = [(k / 12e9, 19 + 0.4 * math.sin(4 * math.pi * frequency * k / 12e9))
+                for k in range(7000)]
+        for first, second in current_harmonics(rows, frequency):
+            self.assertAlmostEqual(first, 0, places=6)
+            self.assertAlmostEqual(second, 0.4, places=4)
+        with self.assertRaisesRegex(ValueError, "cover three reference cycles"):
+            current_harmonics(rows[:1000], frequency)
+
+    def test_fixture_release_measures_all_sixteen_bank_gates_on_the_placed_sources(self):
+        carrier = FLOW / "device-carrier"
+        record = json.loads((carrier / "bank-fixture-release.json").read_text())
+        reference = json.loads((carrier / "fixture-release.json").read_text())
+        self.assertEqual(record["receiver_reference_sha256"], reference["reference_sha256"])
+        self.assertEqual(record["spef_sha256"], reference["spef_sha256"])
+        bank = ROOT / "design/bank/ro_bank.gds"
+        self.assertEqual(record["bank_gds_sha256"], hashlib.sha256(bank.read_bytes()).hexdigest())
+        self.assertEqual(len(set(record["transistor_gates"])), 16)
+        points = {(row["corner"], row["temperature_c"]) for row in record["cases"]}
+        self.assertEqual(points, {(corner,temp) for corner in ("typical","ss","ff")
+                                  for temp in (-40,25,125)})
+        self.assertTrue(all(0 < row["all_gates_valid_after_release_us"] < 17 for row in record["cases"]))
 
     def test_bias_routes_select_only_segments_connected_to_their_own_ring(self):
         layout = db.Layout()

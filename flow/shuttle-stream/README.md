@@ -192,10 +192,21 @@ At 3.3 V, the pad, ties, inverter and extracted receiver wires were also simulat
 
 ### Oscillator bank current and frequency
 
-The eight-ring bench enables address 482 and leaves the other seven rings stopped. All eight level shifters draw from the modeled supplies. The selected branch drives the extracted divider clock tree and the other seven branches see their own routed output capacitances. At 25 °C, 1.8 V VRO and 3.3 V logic, releasing the mode pin gave 23.3505 µA with the selected ring running and 0.00217 µA with every ring stopped. The 23.3484 µA change gives the fixture a nominal restart check while the frequency output is quiet. In a matched run with the active ring disconnected from its receiver, the same bank drew 23.3205 µA. The receiver therefore added 30.0 nA at this operating point. With mode high the first divider stage toggled in all four measured windows. These are nominal circuit simulations. Package parasitics and cryogenic behavior still require measurement. [Four bank simulations](device-carrier/bank-receiver-measurements.json)
+The eight-ring bench enables address 482 and leaves the other seven rings stopped. All eight level shifters draw from the modeled supplies. The selected branch drives the extracted divider clock tree and the other seven branches see their own routed output capacitances. At 25 °C, 1.8 V VRO and 3.3 V logic, releasing the mode pin gave 23.3505 µA with the selected ring running and 0.00217 µA with every ring stopped. The 23.3484 µA increase shows that enabling the ring changes the load. A sustained current increase alone can also come from a stalled stage. In a matched run with the active ring disconnected from its receiver, the same bank drew 23.3205 µA. The receiver therefore added 30.0 nA at this operating point. With mode high the first divider stage toggled in all four measured windows. These are nominal circuit simulations. Package parasitics and cryogenic behavior still require measurement. [Bank current and activity measurements](device-carrier/bank-receiver-measurements.json)
 
 ```sh
 python flow/shuttle-stream/measure_bank_receiver.py /tmp/receiver.spice /tmp/bank.json \
     --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-46
-cmp /tmp/bank.json flow/shuttle-stream/device-carrier/bank-receiver-measurements.json
+cmp /tmp/bank.json flow/shuttle-stream/device-carrier/bank-current-spectrum.json
+```
+
+
+An enabled-ring fault control holds the feedback input of its NAND at 0.9 V. The ring output stays still while the bank draws 0.7784 µA, above the 0.00217 µA stopped baseline. To test for periodic activity during current measurement, the bench measures the AC supply current at the frequency from the preceding readout and its second harmonic. With the mode pin released, the second-harmonic current at 26.37 MHz measures 0.349–0.353 µA peak in three successive cycles. The fault control stays below 0.00007 µA peak at that frequency. These amplitudes are at the simulated VRO source. Calibrate the fixture's frequency response and noise floor with stopped and running controls before using a spectral line as evidence of oscillation. Report the whole-bank DC current with restart inconclusive when the package measurement provides only mean current and a quiet divided output. [Current spectra and fault control](device-carrier/bank-current-spectrum.json)
+
+The bank-loaded release bench uses the same pad, ties, inverter, routed receiver SPEF and 100 pF fixture. It adds the extracted 2,400-transistor oscillator bank and distributed RC wiring on both receiver controls. With all enables low, the simulation checks all eight pass-gate and eight clamp-gate terminals after drive-high/release. The slowest of nine process and temperature combinations reached valid current mode at all sixteen gates 16.711 µs after release, sampled at 20 ns. The DC input thresholds above were measured only at the bank boundary. Package, fixture and cryogenic timing still need qualification. Reproduce the bank-loaded release with KLayout Tools 0.9.2 and ngspice 46. [Gate-level release times](device-carrier/bank-fixture-release.json)
+
+```sh
+python flow/shuttle-stream/measure_bank_release.py /tmp/receiver.spice /tmp/bank-release.json \
+    --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-46
+cmp /tmp/bank-release.json flow/shuttle-stream/device-carrier/bank-fixture-release.json
 ```
