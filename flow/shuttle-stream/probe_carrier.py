@@ -183,12 +183,17 @@ def probe_view(path, routed, lef_dir, preview, signals, kelvin, port_view):
                             (n, db.Point(sh.text.x, sh.text.y))
                         )
             labels[master] = by_name
+    vsub = "( dut_ro_bank vsub )" in section(routed.read_text(), "SPECIALNETS").get("VSS", "")
+    if vsub != ("vsub" in labels.get("dut_ro_bank", {})):
+        raise ValueError("Oscillator guard terminal differs between saved mask and VSS declaration")
     terminals_checked = bias_contacts = 0
     for name in sorted(devices):
         inst = placed[name]
         for pin, points in labels[inst.cell.name].items():
             nets = {component(n, inst.trans * pt) for n, pt in points}
             rail = "VDD" if pin == "vprog" else pin
+            if name == "dut_ro_bank" and pin == "vsub":
+                rail = "VSS"
             if name == "dut_area_diode_bank" and pin in ("F1_445", "F1_450"):
                 rail = "VSS"
             if rail in RAILS:
@@ -217,12 +222,14 @@ def probe_view(path, routed, lef_dir, preview, signals, kelvin, port_view):
             )
         if (len(devices), terminals_checked, bias_contacts) != (
             11,
-            1274 + len(populated),
-            11,
+            1274 + len(populated) + int(vsub),
+            11 + int(vsub),
         ):
             raise ValueError(
                 f"Unexpected specimen interfaces: {len(devices)} banks, {terminals_checked} contacts, {bias_contacts} bias contacts"
             )
+    if vsub and not {"ring_vss", "ring_vro"} <= signals.keys():
+        raise ValueError("Missing oscillator measurement conductors")
     connected = 0
     digital = {}
     incomplete = []
@@ -239,6 +246,14 @@ def probe_view(path, routed, lef_dir, preview, signals, kelvin, port_view):
             if not points:
                 raise ValueError(f"Missing physical pin {cell}.{pin}")
             groups.update(component(layer, inst.trans * pt) for layer, pt in points)
+        if vsub and name in ("ring_vss", "ring_vro"):
+            terminal, pair = ("vss", 2) if name == "ring_vss" else ("vro", 1)
+            codes = (482, 483, 484, 487, 994, 995, 996, 999)
+            expected = {("dut_ro_bank", terminal)} | {
+                (f"sw_bank_{code // 16}", f"F{pair}_{code}") for code in codes
+            }
+            if len(pins) != len(expected) or set(pins) != expected or len(groups) != 1:
+                raise ValueError(f"Incomplete oscillator measurement conductor {name}")
         if receiver:
             signal_groups[name] = groups.copy()
         if groups & (set(plates) | set(ids.values())):

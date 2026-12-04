@@ -1,0 +1,24 @@
+{
+  "macros": 45,
+  "minimum_gap_nm": 4000,
+  "current": {
+    "width_nm": 2886800,
+    "height_nm": 2760000,
+    "footprint_area_nm2": 4000444966900,
+    "open_fraction": 0.4979089018255006
+  },
+  "packing": {
+    "width_nm": 1591800,
+    "height_nm": 2589520,
+    "footprint_area_nm2": 4000444966900,
+    "open_fraction": 0.02948884763827786
+  },
+  "core_signal_hpwl_nm": {
+    "nets": 1363,
+    "terminals": 3472,
+    "current": 2379886575,
+    "area_only": 2571754195,
+    "packed": 1872993615
+  },
+  "carrier_gds_sha256": "2f01739c52a2ac60c1dbb4a104de8b13495754ae920aa47b4a276c3406eef020"
+}

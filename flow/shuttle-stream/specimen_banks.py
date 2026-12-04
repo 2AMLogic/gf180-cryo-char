@@ -210,6 +210,7 @@ def write_lef(cell, data, path):
             "VDD": "POWER",
             "VSS": "GROUND",
             "vprog": "POWER",
+            "vsub": "GROUND",
         }.get(pin, "SIGNAL")
         direction = (
             "OUTPUT"

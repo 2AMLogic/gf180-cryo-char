@@ -9,10 +9,13 @@ import subprocess
 import sys
 import tempfile
 
+import klayout.db as db
+
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[3]
 sys.path.insert(0, str(HERE.parent))
 from probe import probe
+from layout.selection import landing
 
 
 def reference(destination):
@@ -39,6 +42,25 @@ def verify(klt, folder):
         raise ValueError("Isolated bank pickup readback changed")
     if probe(gds, "bypassed", folder / "fault.gds") != expected["removed_wells"]:
         raise ValueError("The well-removal fault did not restore the common substrate")
+    clearance = expected["router_pin_clearance"]
+    layout = db.Layout()
+    layout.read(str(gds))
+    top = layout.top_cell()
+    boxes = {pin: db.Box(*rect) for pin, rect in clearance["windows_nm"].items()}
+    labels = {s.text.string: db.Point(s.text.x, s.text.y)
+              for s in top.shapes(layout.layer(36, 10)).each() if s.is_text()}
+    drawn = db.Region(top.begin_shapes_rec(layout.layer(36, 0)))
+    if boxes.keys() != labels.keys() or len(boxes) != 22:
+        raise ValueError("The mask and router socket pin names differ")
+    for pin, box in boxes.items():
+        if not box.contains(labels[pin]) or not (db.Region(box) - drawn).is_empty():
+            raise ValueError(f"Missing Metal2 at the {pin} access window")
+    window = landing.window(boxes.values(), top.bbox(), landing.tracks(), layout.dbu)
+    view = landing.over_pins(gds, boxes.values(), window)
+    if view["pins_with_dummy"] or any(view["window_under_dummy_um2"].values()):
+        raise ValueError("Density fill overlaps the router landing clearance")
+    if view["density_percent"] != clearance["density_percent"]:
+        raise ValueError("Metal density changed after reserving the socket openings")
     ref = folder / "reference.spice"
     pins = reference(ref)
     req = {"layout": {"file": str(gds), "top": "ro_bank", "deck": "gf180mcu",

@@ -69,6 +69,8 @@ def pins_to_route(masters, targets):
             elif name == RING:
                 if pin in rings:
                     out[rings[pin]].extend([("ctrl", rings[pin]), (name, pin)])
+                elif pin == "vsub":
+                    out["VSS"].append((name, pin))
                 elif pin == "vprog":
                     out["VDD"].append((name, pin))
                 elif pin in ("vro", "vss"):
@@ -157,7 +159,7 @@ STRIPE = re.compile(
 VIA = re.compile(r"Metal4 0 \+ SHAPE STRIPE \( (\d+) (\d+) \) (via4_5_10000_10000_\S+)")
 
 
-def cut_mesh(entry, halos):
+def cut_mesh(entry, halos, stripe_layers=("Metal4", "Metal5")):
     """Clip only ordinary core grid stripes and their Via4 arrays around hard macros."""
     lines = entry.splitlines()
     replacements = []
@@ -173,7 +175,7 @@ def cut_mesh(entry, halos):
             ):
                 removed += 1
                 continue
-        if m := STRIPE.fullmatch(body):
+        if (m := STRIPE.fullmatch(body)) and m[1] in stripe_layers:
             x, y, xx, yy = map(int, m.group(2, 3, 4, 5))
             vertical = x == xx
             if not vertical and y != yy:

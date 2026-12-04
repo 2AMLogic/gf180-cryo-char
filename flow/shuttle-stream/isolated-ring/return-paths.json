@@ -1,0 +1,69 @@
+{
+  "substrate": {
+    "intact": {
+      "return_isolated": true,
+      "local_pickups": 1188,
+      "substrate_pickups": 4208,
+      "has_guard_pin": true
+    },
+    "removed_wells": {
+      "return_isolated": false,
+      "local_pickups": 0,
+      "substrate_pickups": 5396,
+      "has_guard_pin": true
+    }
+  },
+  "selector_lvs": {
+    "30": {
+      "nets": {
+        "layout": 40,
+        "reference": 40,
+        "matched": 40
+      },
+      "devices": {
+        "layout": 56,
+        "reference": 56,
+        "matched": 56
+      },
+      "pins": {
+        "layout": 36,
+        "reference": 36,
+        "matched": 36
+      }
+    },
+    "62": {
+      "nets": {
+        "layout": 28,
+        "reference": 28,
+        "matched": 28
+      },
+      "devices": {
+        "layout": 40,
+        "reference": 40,
+        "matched": 40
+      },
+      "pins": {
+        "layout": 24,
+        "reference": 24,
+        "matched": 24
+      }
+    }
+  },
+  "kelvin": {
+    "addresses": [
+      482,
+      483,
+      484,
+      487,
+      994,
+      995,
+      996,
+      999
+    ],
+    "transmission_gates_per_selected_path": 2,
+    "independent_branch_removals": 32,
+    "member_disabled": 8,
+    "bank_disabled": 8,
+    "stimulus": "ideal complementary selector controls"
+  }
+}
