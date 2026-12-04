@@ -4,9 +4,10 @@ Observations of `.github/workflows/evidence.yml` on GitHub Actions, recorded
 for issue #304 after PR #303 landed the housekeeping gate and the concurrency
 block. `verification/test_evidence_gate.py` runs the gate's shell against
 temporary Git histories; the concurrency block only behaves on GitHub, so the
-rows below were read from the Actions Jobs API at 2026-12-04T21:40Z. Times are
-UTC. Job time is `started_at` to `completed_at` of the `check` job. Run time is
-`created_at` to `updated_at` of the run.
+rows below were read from the Actions Jobs API on 2026-12-04, the run tables
+at 21:40Z and the cancellation rows at 21:50Z. Times are UTC. Job time is
+`started_at` to `completed_at` of the `check` job. Run time is `created_at` to
+`updated_at` of the run.
 
 ## Housekeeping-only pull request heads
 
@@ -62,7 +63,8 @@ The gap is from the end of the earlier run to the start of the later one.
 | `layout/staged-carrier-routing` | [47415878485](https://github.com/2AMLogic/gf180-cryo-char/actions/runs/47415878485) | [47419588053](https://github.com/2AMLogic/gf180-cryo-char/actions/runs/47419588053) | 18.6 min |
 | `layout/staged-carrier-routing` | [47419588053](https://github.com/2AMLogic/gf180-cryo-char/actions/runs/47419588053) | [47430066982](https://github.com/2AMLogic/gf180-cryo-char/actions/runs/47430066982) | 60.0 min |
 
-No later head arrived while its predecessor was still active, and
+No later head arrived while its predecessor was still active. At 21:40Z,
+before the pull request described under "Cancellation on a second head",
 `gh run list --workflow=evidence.yml --status cancelled` returned no runs.
 
 ## Concurrency groups
@@ -87,3 +89,22 @@ hold, and cancellation is off, so overlapping pushes run at the same time and
 none of them is cancelled or left pending. The Actions API does not return a
 run's concurrency group, so the live proof of the `push` row is three runs that
 are `in_progress` together; the table above shows only one run at a time.
+
+## Cancellation on a second head
+
+Observed on PR #314, the pull request that carries this record. Its second
+head was pushed on purpose while the first head's run was active, because no
+other pull request had received a second head inside that window.
+
+| Head | Run | Run created | `check` job | Outcome |
+| --- | --- | --- | --- | --- |
+| `531e00a0` | [47431954388](https://github.com/2AMLogic/gf180-cryo-char/actions/runs/47431954388) | 21:47:07 | [145387245788](https://github.com/2AMLogic/gf180-cryo-char/actions/runs/47431954388/job/145387245788) | `cancelled`; job 21:47:10 to 21:47:47 |
+| `642a958b` | [47432019642](https://github.com/2AMLogic/gf180-cryo-char/actions/runs/47432019642) | 21:47:32 | [145387608545](https://github.com/2AMLogic/gf180-cryo-char/actions/runs/47432019642/job/145387608545) | `success`; job 21:47:49 to 21:50:03 |
+
+The first run completed `actions/checkout`, the gate and the three install
+steps and started `npm run check:ci` at 21:47:27. The second head's run was
+created at 21:47:32, 25 s after the first. The first run's `npm run check:ci`
+was cancelled at 21:47:45 and its job ended at 21:47:47. The second run's job
+started at 21:47:49 and ran the full chain. Both runs report `pull_request`
+for PR #314 at `run_attempt=1`, so both evaluated to
+`Evidence-pull_request-314`, and the newer run replaced the older one.
