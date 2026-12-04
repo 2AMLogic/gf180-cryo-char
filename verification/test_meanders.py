@@ -464,6 +464,21 @@ class ReportReplay(unittest.TestCase):
             ],
         )
 
+    def test_record_omits_only_the_native_drc_console_log(self):
+        name = "drc-native-resmet_m2.json"
+        evidence = {
+            "status": "clean",
+            "violation_count": 0,
+            "coverage": {"rules_checked": ["DM1.2b"]},
+            "provenance": {"deck": {"name": "gf180mcu.drc"}},
+        }
+        expected = (json.dumps(evidence, indent=2) + "\n").encode()
+        for log in ("08:07:17 Memory Usage (424752K)", "08:10:07 Memory Usage (426368K)"):
+            report = evidence | {"deck_output": {"stdout": log, "line_count": 1, "truncated": False}}
+            (self.scratch / name).write_text(json.dumps(report, indent=2) + "\n")
+            self.verify.publish(self.results, self.scratch, record=True)
+            self.assertEqual((self.here / name).read_bytes(), expected)
+
 
 class ReportPaths(unittest.TestCase):
     """Issue #145: the runset engine records its two input paths verbatim, so a

@@ -398,32 +398,31 @@ def spelled(path, scratch):
 
 
 def normalise(path, scratch):
-    """The bytes of the KLT report at `path` with the two input paths the runset
-    engine records verbatim spelled stable. Every other byte is kept, which holds
-    only while klt writes the way json.dumps(indent=2) does: a report it wrote any
-    other way is refused, not rewritten. A report without those leaves, such as a DRC
-    report or the curated deck's scoped objects, is returned as klt wrote it."""
+    """Stabilise runset input paths and omit the native DRC console log.
+
+    Check KLT's serialisation before editing a report to preserve every other byte.
+    """
     raw = path.read_bytes()
     report = json.loads(raw)
-    leaves = {
-        key: spelled(report[key], scratch)
-        for key in ("layout", "reference")
-        if isinstance(report.get(key), str)
-    }
-    if not leaves:
+    recorded = report.copy()
+    for key in ("layout", "reference"):
+        if isinstance(report.get(key), str):
+            recorded[key] = spelled(report[key], scratch)
+    if path.name.startswith("drc-native-"):
+        recorded.pop("deck_output", None)
+    if recorded == report:
         return raw
     if (json.dumps(report, indent=2) + "\n").encode() != raw:
         raise ValueError(
             f"{path.name}: klt wrote it in a form json.dumps(indent=2) does not reproduce, "
-            "so respelling its input paths would rewrite other bytes as well"
+            "so normalising it would rewrite other bytes as well"
         )
-    return (json.dumps(report | leaves, indent=2) + "\n").encode()
+    return (json.dumps(recorded, indent=2) + "\n").encode()
 
 
 def publish(results, scratch, record):
-    """Under --record, copy every KLT report from `scratch` into HERE next to the
-    verification record, its input paths normalised; a replay compares the record
-    and writes nothing."""
+    """Record the normalised KLT reports and verification summary, or compare the
+    summary on replay."""
     report = HERE / "verification.json"
     if record:
         for path in sorted(scratch.glob("drc-*.json")) + sorted(scratch.glob("lvs-*.json")):
