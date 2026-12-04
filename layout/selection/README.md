@@ -509,7 +509,7 @@ sign in `routing.json` and is not waived: the per-branch current is the
 reference switch's at the reference geometry, which the issue forbids
 changing here, and the die's matched-blank calibration is what the spec
 says closes the gap. The record also carries the drawn length of every net
-by layer (`F1` uses 2,830.5 µm of Metal3 and 2,178 µm of Metal4) for the resistance
+by layer (`F1` uses 2,650.5 µm of Metal3 and 2,178 µm of Metal4) for the resistance
 extraction.
 
 ### What is name-joined, and what is open
@@ -533,7 +533,7 @@ python3 -m unittest discover -s verification -p test_routing.py
 ```
 
 `--mim-lef path/to/floor/mim.lef` rewrites `mim-abstract.json` from the
-stream's input archive; `--build-only` writes the stream and checks nothing.
+stream's input archive. The `--build-only` option verifies that the two builds produce identical bytes and checks the physical pad landings before writing the stream.
 
 ## Not in this directory yet
 
