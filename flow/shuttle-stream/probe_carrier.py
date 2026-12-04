@@ -2,9 +2,11 @@
 
 import argparse
 from collections import defaultdict
+import importlib.util
 import json
 from pathlib import Path
 import re
+import tempfile
 
 import klayout.db as db
 
@@ -18,6 +20,9 @@ from layout.selection import bus_interface, route
 # body; the body is a device, not a wire, so tracing must not join its ends.
 RESISTOR_MARKER = {34: 11, 36: 12, 42: 13, 46: 14, 81: 15}
 COMP, NWELL, DNWELL, PPLUS, CONTACT = (22, 0), (21, 0), (12, 0), (31, 0), (33, 0)
+LVPWELL = (204, 0)
+RING = "dut_ro_bank"
+RING_RECORD = route.ROOT / "design/ro-isolation/return-trial"
 
 
 def region(layout, top, layer):
@@ -61,8 +66,11 @@ def extract(layout, top, substrate=False):
     return graph, metal
 
 
-def ring_return_paths(layout, top, placed, labels):
-    """Package rails and buses that reach each ring-bank return pin through substrate."""
+def ring_return_paths(layout, top):
+    """What the oscillator's local return reaches when the common substrate conducts.
+
+    Pair 2 must be its only way to the package. Report the package rails and
+    buses on its component, and the specimen banks' grounded VSS contacts."""
     graph, metal = extract(layout, top, substrate=True)
 
     def component(layer, pt):
@@ -77,12 +85,112 @@ def ring_return_paths(layout, top, placed, labels):
             package[component(81, db.Point(shape.text.x, shape.text.y))].add(
                 shape.text.string
             )
-    reached = set()
-    for name, inst in placed.items():
-        if name == "dut_ro_bank":
-            for layer, pt in labels[inst.cell.name].get("vss", []):
-                reached |= package.get(component(layer, inst.trans * pt), set())
-    return sorted(reached)
+    grounded = defaultdict(set)
+    returns = set()
+    for inst in top.each_inst():
+        name = inst.cell.name
+        if not name.startswith("dut_"):
+            continue
+        for layer in (36, 42):
+            for shape in inst.cell.shapes(layout.layer(layer, 10)).each():
+                if not shape.is_text():
+                    continue
+                net = component(layer, inst.trans * db.Point(shape.text.x, shape.text.y))
+                if name == RING and shape.text.string == "vss":
+                    returns.add(net)
+                elif name != RING and shape.text.string == "VSS":
+                    grounded[net].add(f"{name}.VSS")
+    if len(returns) != 1 or None in returns:
+        raise ValueError("Expected one conductor at the oscillator return contact")
+    (net,) = returns
+    return {
+        "package_nets": sorted(package.get(net, set())),
+        "grounded_specimen_contacts": sorted(grounded.get(net, set())),
+    }, sorted(pin for pins in grounded.values() for pin in pins)
+
+
+def remove_ring_isolation(layout, top):
+    """Fault control: delete the oscillator bank's deep Nwell and local P-wells."""
+    (bank,) = [i.cell for i in top.each_inst() if i.cell.name == RING]
+    cells = {bank.cell_index(), *bank.called_cells()}
+    for inst in top.each_inst():
+        if inst.cell.name != RING and cells & {
+            inst.cell_index,
+            *inst.cell.called_cells(),
+        }:
+            raise ValueError(f"{inst.cell.name} shares a cell with the oscillator bank")
+    removed = 0
+    for index in cells:
+        for well in (DNWELL, LVPWELL):
+            shapes = layout.cell(index).shapes(layout.layer(*well))
+            removed += shapes.size()
+            shapes.clear()
+    if not removed:
+        raise ValueError("The oscillator bank has no isolation wells to remove")
+    return removed
+
+
+def ring_pickups(layout, top, scratch):
+    """Repeat the bank's own pickup and well-bias checks on its placed copy.
+
+    The window keeps every mask and carrier conductor within 2 µm of the bank,
+    so a strap or well that joined the return to substrate would be included."""
+    spec = importlib.util.spec_from_file_location(
+        "ring_return_probe", RING_RECORD / "probe.py"
+    )
+    bank_probe = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bank_probe)
+    (bank,) = [i for i in top.each_inst() if i.cell.name == RING]
+    box = bank.bbox().enlarged(2000)
+    window = db.Layout()
+    window.dbu = layout.dbu
+    cell = window.create_cell("carrier_ring_window")
+    for layer in layout.layer_indices():
+        info = layout.get_info(layer)
+        if info.datatype == 10:
+            continue
+        mask = db.Region(top.begin_shapes_rec_touching(layer, box)) & db.Region(box)
+        cell.shapes(window.layer(info)).insert(mask)
+    for metal in (34, 36, 42, 46, 81):
+        labels = cell.shapes(window.layer(metal, 10))
+        for shape in bank.cell.shapes(layout.layer(metal, 10)).each():
+            if shape.is_text():
+                labels.insert(shape, bank.trans)
+    path = scratch / "ring-window.gds"
+    window.write(str(path), route.options())
+    intact = bank_probe.probe(path, "isolated", None, check_domains=True)
+    fault = bank_probe.probe(path, "bypassed", scratch / "ring-window-fault.gds")
+    expected = json.loads((RING_RECORD / "bank/evidence.json").read_text())
+    if intact.pop("well_domains") != expected["well_domains"]:
+        raise ValueError("Placement changed an oscillator well bias or oxide class")
+    if intact != expected["substrate"] or fault != expected["removed_wells"]:
+        raise ValueError("Placement changed the oscillator's substrate isolation")
+    return {"intact": intact, "without_isolation_wells": fault}
+
+
+def ring_return(path):
+    """Check the saved die's oscillator return and prove the check sees a bypass."""
+    layout = stream(path)
+    top = layout.top_cell()
+    intact, grounded = ring_return_paths(layout, top)
+    if intact["package_nets"] or intact["grounded_specimen_contacts"]:
+        raise ValueError(
+            f"Oscillator return bypasses the pair-2 selector through substrate: {intact}"
+        )
+    with tempfile.TemporaryDirectory() as scratch:
+        pickups = ring_pickups(layout, top, Path(scratch))
+    remove_ring_isolation(layout, top)
+    fault, _ = ring_return_paths(layout, top)
+    if "VSS" not in fault["package_nets"] or fault[
+        "grounded_specimen_contacts"
+    ] != grounded:
+        raise ValueError("The substrate trace missed the well-removal bypass")
+    return {
+        "substrate_paths": intact,
+        "grounded_specimen_contacts_checked": len(grounded),
+        "without_isolation_wells": fault,
+        "bank_pickups": pickups,
+    }
 
 
 def placements(layout, top, routed, lef_dir):
@@ -94,9 +202,11 @@ def placements(layout, top, routed, lef_dir):
             point = sizes[master].transformed(inst.trans).p1
         elif master.startswith("gf180mcu_fd_sc_mcu7t5v0__"):
             point = db.Point(inst.trans.disp.x, inst.trans.disp.y)
-        elif master == "cryo_char_ctrl" or master.startswith(
-            ("sw_bank_", "mim_", "dut_")
-        ):
+        elif master.startswith("dut_"):
+            # A specimen view is placed by its origin. The oscillator bank's
+            # drawing starts 0.35 µm east of it.
+            point = db.Point(inst.trans.disp.x, inst.trans.disp.y)
+        elif master == "cryo_char_ctrl" or master.startswith(("sw_bank_", "mim_")):
             point = inst.bbox().p1
             if master.startswith("mim_"):
                 master += "_kelvin"
@@ -112,8 +222,11 @@ def placements(layout, top, routed, lef_dir):
     return {name: mask[key] for name, key in components.items()}
 
 
-def dut_owners(interface, bank_components):
-    """Check each DUT's bank contacts and identify its metal for the digital probe."""
+def dut_owners(interface, bank_components, grounded=()):
+    """Check each DUT's bank contacts and identify its metal for the digital probe.
+
+    A `grounded` contact is strapped to package VSS on purpose and was checked
+    against that rail by the caller."""
     contacts = defaultdict(set)
     for (bank, pin), groups in bank_components.items():
         for net in groups:
@@ -125,6 +238,8 @@ def dut_owners(interface, bank_components):
         for address, pins in entry.get("pins", {}).items():
             bank = f"sw_bank_{int(address) >> bank_shift:02d}"
             for pin in pins:
+                if (bank, pin) in grounded:
+                    continue
                 terminal = f"{bank}.{pin}"
                 groups = bank_components.get((bank, pin), set())
                 if len(groups) != 1:
@@ -238,7 +353,7 @@ def probe(path, routed, lef_dir, preview=False):
             "Capacitor plates are not isolated from one another and the package buses"
         )
 
-    duts = dut_owners(interface, bank_components)
+    duts = dut_owners(interface, bank_components, diode_returns)
 
     labels = {}
     for name, inst in placed.items():
@@ -258,6 +373,8 @@ def probe(path, routed, lef_dir, preview=False):
         for pin, points in labels[inst.cell.name].items():
             nets = {component(n, inst.trans * pt) for n, pt in points}
             rail = "VDD" if pin == "vprog" else pin
+            if name == RING and pin == "vsub":
+                rail = "VSS"
             if name == "dut_area_diode_bank" and pin in ("F1_445", "F1_450"):
                 rail = "VSS"
             if rail in RAILS:
@@ -269,7 +386,7 @@ def probe(path, routed, lef_dir, preview=False):
                     f"Specimen contact {name}.{pin} reaches a package rail, analog bus or MIM plate"
                 )
             terminals_checked += 1
-    if devices and (len(devices), terminals_checked, bias_contacts) != (11, 1274, 11):
+    if devices and (len(devices), terminals_checked, bias_contacts) != (11, 1287, 12):
         raise ValueError(
             f"Unexpected specimen interfaces: {len(devices)} banks, {terminals_checked} contacts, {bias_contacts} bias contacts"
         )
@@ -291,10 +408,12 @@ def probe(path, routed, lef_dir, preview=False):
             groups.update(component(layer, inst.trans * pt) for layer, pt in points)
         if groups & package_components:
             raise ValueError(f"Signal {name} reaches a package analog bus or supply")
+        # A specimen net ends on the selector contacts it declares.
+        declared = {f"{cell}.{pin}" for cell, pin in pins}
         for net in groups:
-            if net in duts:
+            if net in duts and duts[net] not in declared:
                 raise ValueError(
-                    f"Digital signal {name} reaches DUT contact {duts[net]}"
+                    f"Signal {name} reaches DUT contact {duts[net]}"
                 )
             owner = digital_owner.setdefault(net, name)
             if owner != name:
@@ -323,12 +442,7 @@ def probe(path, routed, lef_dir, preview=False):
         "placement_preview": preview,
     }
     if devices:
-        shorted = ring_return_paths(layout, top, placed, labels)
-        if shorted and not preview:
-            raise ValueError(
-                f"Oscillator return reaches {shorted} through the common substrate"
-            )
-        report["ring_return_substrate_paths"] = shorted
+        report["oscillator_return"] = ring_return(path)
         report["signal_nets"] = report.pop("digital_nets")
         report["signal_nets_physically_connected"] = report.pop(
             "digital_nets_physically_connected"

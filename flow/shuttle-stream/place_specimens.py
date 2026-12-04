@@ -13,13 +13,18 @@ from check_members import match
 from layout.selection import bus_interface, route
 from selection_power import bank_labels
 from prepare_carrier import section, write_section, terminals
-from specimen_banks import DUT_PIN, pin_labels
+from specimen_banks import DUT_PIN, METALS, pin_labels
 from specimen_supply import connect
 
 RING = "dut_ro_bank"
 DIODE = "dut_area_diode_bank"
 CLEARANCE = 6000  # nm from macro boundaries to the nearest carrier stripe
 GRID = 10000  # placement search grid in nm
+PARENT = Path(__file__).resolve().parent / "selection-carrier/preparation.json"
+BLOCKAGES = re.compile(r"^BLOCKAGES (\d+) ;\n(.*?)^END BLOCKAGES$", re.M | re.S)
+KEEPOUT = re.compile(
+    r"- LAYER (Metal\d)\s+RECT \( (-?\d+) (-?\d+) \) \( (-?\d+) (-?\d+) \) ;"
+)
 
 
 def source_points(base):
@@ -69,6 +74,10 @@ def pins_to_route(masters, targets):
             elif name == RING:
                 if pin in rings:
                     out[rings[pin]].extend([("ctrl", rings[pin]), (name, pin)])
+                elif pin == "vsub":
+                    # The substrate guards stay on package ground. The local
+                    # return below reaches the package only through pair 2.
+                    out["VSS"].append((name, pin))
                 elif pin == "vprog":
                     out["VDD"].append((name, pin))
                 elif pin in ("vro", "vss"):
@@ -93,12 +102,9 @@ def pins_to_route(masters, targets):
                 found.add(pin)
     fixed = {f"F{pair}_{code}" for code in range(452, 456) for pair in (1, 2)}
     missing = expected - found - fixed
-    unbuilt = {
-        f"{s}{i}_{code}" for code in (468, 474, 481) for i in (1, 2) for s in "FS"
-    }
-    if missing - unbuilt or not (found | fixed) <= expected or found - set(targets):
+    if missing or not (found | fixed) <= expected or found - set(targets):
         raise ValueError(
-            f"Unexpected differences between placed specimens and selector: {sorted(missing - unbuilt)}"
+            f"Unexpected differences between placed specimens and selector: {sorted(missing)}"
         )
     return out, sorted(missing)
 
@@ -213,7 +219,50 @@ def cut_mesh(entry, halos):
     return "\n      ".join([lines[0], *replacements]), removed
 
 
+def blockages(definition):
+    """Blocked routing area of a DEF by metal, in its half-nanometre units."""
+    block = BLOCKAGES.search(definition)
+    if not block:
+        raise ValueError("Missing DEF section BLOCKAGES")
+    rects = KEEPOUT.findall(block[2])
+    if len(rects) != int(block[1]) or len(rects) != block[2].count("- LAYER"):
+        raise ValueError("Unsupported DEF routing blockage")
+    blocked = defaultdict(db.Region)
+    for metal, *box in rects:
+        blocked[metal].insert(db.Box(*map(int, box)))
+    return len(rects), blocked
+
+
+def specimen_keepouts(masters, positions):
+    """Place each bank's dummy-metal clearance that lies beyond its LEF outline."""
+    rows = []
+    for name in sorted(positions):
+        origin = positions[name].p1
+        for metal, rects in sorted(masters[name]["exterior_keepouts_nm"].items()):
+            for rect in rects:
+                box = db.Box(*rect).moved(origin.x, origin.y)
+                rows.append(
+                    f"- LAYER {metal}\n  RECT ( {2 * box.left} {2 * box.bottom} )"
+                    f" ( {2 * box.right} {2 * box.top} ) ;"
+                )
+    return rows
+
+
+def add_keepouts(definition, rows):
+    """Keep every inherited blockage and append the new ones."""
+    block = BLOCKAGES.search(definition)
+    if not block:
+        raise ValueError("The parent routing blockages must be preserved")
+    count = int(block[1]) + len(rows)
+    body = block[2] + "".join(row + "\n" for row in rows)
+    return definition.replace(
+        block[0], f"BLOCKAGES {count} ;\n{body}END BLOCKAGES", 1
+    )
+
+
 def build(parent, physical, views, records, lefs, tech, output, gds, report):
+    if digest(parent) != json.loads(PARENT.read_text())["carrier_input_def_sha256"]:
+        raise ValueError("Expected the committed selection-carrier routing input")
     text = parent.read_text()
     base = stream(physical)
     root = base.top_cell()
@@ -258,6 +307,12 @@ def build(parent, physical, views, records, lefs, tech, output, gds, report):
         ("NETS", signals),
     ):
         text = write_section(text, key, entries)
+    inherited, _ = blockages(text)
+    added = specimen_keepouts(data, positions)
+    text = add_keepouts(text, added)
+    total, keepouts = blockages(text)
+    if total != inherited + len(added):
+        raise ValueError("Lost a routing blockage")
     output.write_text(text)
     load = db.LoadLayoutOptions()
     load.cell_conflict_resolution = (
@@ -287,6 +342,11 @@ def build(parent, physical, views, records, lefs, tech, output, gds, report):
         old.clear()
         old.insert(geometries)
     special, bias_routes, additions = connect(root, text, data, positions)
+    for n, lname in METALS.items():
+        for rail, box in additions[n]:
+            wire = db.Region(box).transformed(db.ICplxTrans(2))
+            if not (wire & keepouts[lname]).is_empty():
+                raise ValueError(f"A {rail} bias route enters {lname} fill clearance")
     output.write_text(write_section(text, "SPECIALNETS", special))
     for lname, reg in route_masks(output, tech, lefs=paths).items():
         n = STACK[lname]
@@ -309,7 +369,8 @@ def build(parent, physical, views, records, lefs, tech, output, gds, report):
         raise ValueError("Slot boundary changed on serialization")
     for n, b in positions.items():
         (inst,) = [i for i in st.each_inst() if i.cell.name == n]
-        if inst.bbox() != b:
+        drawn = db.Box(*data[n]["drawn_nm"]).moved(b.left, b.bottom)
+        if inst.trans != db.Trans(b.left, b.bottom) or inst.bbox() != drawn:
             raise ValueError(f"Saved placement differs for {n}")
         match(inst.cell, src.cell(n))
     actual = {i.cell.name for i in st.each_inst()}
@@ -331,6 +392,13 @@ def build(parent, physical, views, records, lefs, tech, output, gds, report):
     }
     if len(core) != 45:
         raise ValueError(f"Saved {len(core)} core macros")
+    # A specimen bank occupies its placed LEF outline. Other macros occupy their masks.
+    occupied = db.Region()
+    for inst in st.each_inst():
+        if inst.cell.name in core:
+            occupied.insert(positions.get(inst.cell.name, inst.bbox()))
+    occupied = occupied.merged()
+    enclosure = occupied.bbox()
     result = dict(
         gds_sha256=digest(gds),
         def_sha256=digest(output),
@@ -338,9 +406,15 @@ def build(parent, physical, views, records, lefs, tech, output, gds, report):
         parent_def_sha256=digest(parent),
         specimen_views_sha256=digest(views),
         core_macros=len(core),
+        specimen_footprint_nm2=sum(int(b.area()) for b in positions.values()),
+        core_footprint_nm2=occupied.area(),
+        core_enclosure_nm=[enclosure.width(), enclosure.height()],
+        core_open_percent=round(100 - 100 * occupied.area() / enclosure.area(), 2),
         signal_nets=len(signals),
         added_signal_nets=len(nets),
         cut_mesh_wires_and_vias=cuts,
+        inherited_dummy_keepouts=inherited,
+        specimen_dummy_keepouts=len(added),
         bias_routes=bias_routes,
         unpopulated_selector_contacts=missing,
         unassigned_ring_mode_pins=["read", "read_b"],

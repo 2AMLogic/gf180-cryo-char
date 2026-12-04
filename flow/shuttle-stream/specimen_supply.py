@@ -4,11 +4,13 @@ from collections import defaultdict
 import re
 import klayout.db as db
 from prepare_carrier import section, rectangle
-from selection_power import segment, square
+from selection_power import WIDTH, segment, square
 
 LAYERS = (36, 38, 42, 40, 46, 41, 81)
 METALS = (36, 42, 46, 81)
 SWITCH_GROUNDS = {"F1_445", "F1_450"}
+# The oscillator shifter supply joins VDD and its substrate guard joins VSS.
+RAIL = {"VDD": "VDD", "VSS": "VSS", "vprog": "VDD", "vsub": "VSS"}
 STRIPE = re.compile(
     r"Metal([45]) 10000 \+ SHAPE STRIPE \( (\d+) (\d+) \) \( (\d+) (\d+) \)"
 )
@@ -66,15 +68,19 @@ def accesses(top, records, boxes):
     result = []
     for name in sorted(records):
         for pin, p in records[name]["pins"].items():
-            if pin not in ("VDD", "VSS", "vprog"):
+            if pin not in RAIL:
                 continue
             x, y = p["center_nm"]
+            if "lead_nm" in p:
+                # Leave the oscillator bank at the north end of the contact's lead.
+                left, _, right, north = p["lead_nm"]
+                x, y = (left + right) // 2, north - WIDTH // 2
             b = boxes[name]
             result.append(
                 (
                     name,
                     pin,
-                    "VDD" if pin == "vprog" else pin,
+                    RAIL[pin],
                     p["layer"],
                     x + b.left,
                     y + b.bottom,
@@ -88,8 +94,8 @@ def accesses(top, records, boxes):
             if sh.is_text() and sh.text.string == pin:
                 p = inst.trans * db.Point(sh.text.x, sh.text.y)
                 result.append((bank, pin, "VSS", 36, p.x, p.y, inst.bbox()))
-    if len(result) != 11:
-        raise ValueError(f"Expected eleven supply connections, found {len(result)}")
+    if len(result) != 12:
+        raise ValueError(f"Expected twelve supply connections, found {len(result)}")
     return result
 
 
