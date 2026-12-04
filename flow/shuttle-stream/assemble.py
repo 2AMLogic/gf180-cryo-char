@@ -11,39 +11,16 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.carrier import (  # noqa: E402
+    FRAME_LAYERS,
+    MARKS,
+    ORIENT,
+    STACK,
+    carrier_lef_files as lef_files,
+    cells_match,
+    read_def_layout,
+)
 from layout.records import sha256_file as digest  # noqa: E402
-
-STACK = {
-    "Metal1": 34,
-    "Via1": 35,
-    "Metal2": 36,
-    "Via2": 38,
-    "Metal3": 42,
-    "Via3": 40,
-    "Metal4": 46,
-    "Via4": 41,
-    "Metal5": 81,
-    "Via5": 82,
-    "MetalTop": 53,
-}
-MARKS = {
-    "sealring",
-    "gf180mcu_ws_ip__shuttle_id",
-    "gf180mcu_ws_ip__project_id",
-    "gf180mcu_ws_ip__marker",
-    "gf180mcu_ws_ip__logo",
-    "gf180mcu_ws_ip__qrcode_id",
-}
-ORIENT = {
-    "r0": "N",
-    "r90": "W",
-    "r180": "S",
-    "r270": "E",
-    "m0": "FS",
-    "m45": "FW",
-    "m90": "FN",
-    "m135": "FE",
-}
 
 
 def stream(path):
@@ -67,12 +44,7 @@ class Masters:
             return self.cache[key]
         existing = self.output.cell(cell.name)
         if existing is not None:
-            # LayoutDiff treats a missing layer declaration as a difference, even when the cell is empty on it.
-            for info in self.output.layer_infos():
-                layout.layer(info)
-            for info in layout.layer_infos():
-                self.output.layer(info)
-            if not db.LayoutDiff().compare(existing, cell, 0, 0):
+            if not cells_match(existing, cell):
                 raise ValueError(
                     f"Conflicting source geometry in real master {cell.name}"
                 )
@@ -110,12 +82,6 @@ def parse_components(routed):
     }
 
 
-def lef_files(harness):
-    return [
-        harness / name for name in ("tech.lef", "ctrl.lef", "mim.lef", "ties.lef")
-    ] + sorted(harness.glob("gf180mcu_fd_io__*.lef"))
-
-
 def lef_sizes(paths):
     """Map every LEF MACRO to the box its SIZE reserves about its origin, in stream nanometres."""
     sizes = {}
@@ -135,18 +101,7 @@ def lef_sizes(paths):
 
 
 def read_route(routed, tech):
-    technology = db.Technology()
-    technology.load(str(tech))
-    options = technology.load_layout_options
-    config = options.lefdef_config
-    config.dbu = 0.0005
-    config.lef_files = [str(p) for p in lef_files(routed.parent)]
-    options.lefdef_config = config
-    layout = db.Layout()
-    layout.read(str(routed), options)
-    if layout.dbu != 0.0005:
-        raise ValueError("Unexpected DEF scale")
-    return layout
+    return read_def_layout(routed, tech, lef_files(routed.parent))
 
 
 def route_masks(routed, tech):
@@ -262,7 +217,7 @@ def main():
         raise ValueError("Unexpected die top")
     if original.properties():
         top.set_properties(original.properties())
-    for li in [(0, 0), (81, 10)]:
+    for li in sorted(FRAME_LAYERS):
         top.shapes(layout.layer(*li)).insert(original.shapes(frame.layer(*li)))
     pads = Counter()
     marks = Counter()

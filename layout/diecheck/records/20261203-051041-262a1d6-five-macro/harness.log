@@ -1,0 +1,98 @@
+[harness 2026-12-01T13:48:04Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-01T13:48:04Z] instance=i-037e5cf1dac80085f type=c7i.8xlarge az=us-east-1c ami=ami-08688417b66e0c74d lifecycle=spot
+[harness 2026-12-01T13:48:04Z] job=cryo4-diecheck-five-macro-20261201b-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-01T13:48:04Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-01T13:48:05Z] aws CLI already on the image
+[harness 2026-12-01T13:48:05Z] cpu: vcpus=32 physical_cores=16
+[harness 2026-12-01T13:48:14Z] concurrency: 16 (cores_per_job=1, physical_cores=16, vcpus=32)
+[harness 2026-12-01T13:48:15Z] status=running (fetching inputs)
+[harness 2026-12-01T13:48:16Z] WARNING: PDK_ROOT unresolved (see eda-runner-env.sh's four layers)
+[harness 2026-12-01T13:48:16Z] status=running (executing)
+[harness 2026-12-01T13:48:16Z] running (timeout 7200s): RS_SRC_SHA256=7b6121c6ffb3d7667e06da9870f7550fbd29a2702e27ccfedd114acd56e899af bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-01T13:48:20Z] running layout/jobs/diecheck.sh (9 args)
+[layout-job 2026-12-01T13:48:20Z] git root for klt path scopes: /var/tmp/eda-job-cryo4-diecheck-five-macro-20261201b-s00/src
+[layout-job 2026-12-01T13:48:20Z] install nix 2.28.4
+Note: a multi-user installation is possible. See https://nixos.org/manual/nix/stable/installation/installing-binary.html#multi-user-installation
+[1;31mwarning: installing Nix as root is not supported by this script![0m
+performing a single-user installation of Nix...
+directory /nix does not exist; creating it by running 'mkdir -m 0755 /nix && chown root /nix' using sudo
+copying Nix to /nix/store...
+
+installing 'nix-2.28.4'
+building '/nix/store/kan4b2s450daf0674v3f1gvskws44dky-user-environment.drv'...
+unpacking 1 channels...
+modifying /root/.profile...
+
+Installation finished!  To ensure that the necessary environment
+variables are set, either log in again, or type
+
+  . /root/.nix-profile/etc/profile.d/nix.sh
+
+in your shell.
+[layout-job 2026-12-01T13:48:32Z] fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+[layout-job 2026-12-01T13:49:37Z] check the PDK revision
+[layout-job 2026-12-01T13:49:37Z] record the toolchain
+[layout-job 2026-12-01T13:49:40Z] install the pinned klt (klayout-tools==0.9.2)
+[layout-job 2026-12-01T13:49:51Z] klt klt 0.9.2 on /var/tmp/klt-pin/bin/python
+[layout-job 2026-12-01T13:49:51Z] netlist: pins
+[layout-job 2026-12-01T13:49:52Z] netlist: reference
+[layout-job 2026-12-01T13:49:52Z] klt lvs (budget 1500s)
+[layout-job 2026-12-01T14:14:53Z] klt lvs: timeout after 1500s
+[layout-job 2026-12-01T14:14:53Z] open control not run: the compare produced no report (exit 124)
+[layout-job 2026-12-01T14:14:53Z] klt drc: /var/tmp/eda-job-cryo4-diecheck-five-macro-20261201b-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=all), in the flake's dev shell for its klayout
+[layout-job 2026-12-01T14:20:02Z] klt lvs --check on both reports
+[layout-job 2026-12-01T14:20:02Z] summary: lvs exit 124, open control exit -2, drc exit 1, check exits -2/-2
+Traceback (most recent call last):
+  File "/var/tmp/eda-job-cryo4-diecheck-five-macro-20261201b-s00/src/layout/jobs/summary.py", line 378, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/eda-job-cryo4-diecheck-five-macro-20261201b-s00/src/layout/jobs/summary.py", line 369, in main
+    cmd_diecheck(rest)
+  File "/var/tmp/eda-job-cryo4-diecheck-five-macro-20261201b-s00/src/layout/jobs/summary.py", line 351, in cmd_diecheck
+    verdicts = diecheck_verdicts(
+               ^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/eda-job-cryo4-diecheck-five-macro-20261201b-s00/src/layout/jobs/summary.py", line 259, in diecheck_verdicts
+    raise FileNotFoundError(
+FileNotFoundError: a verdict left no report without timing out: lvs exit 124, drc exit 1
+[layout-job 2026-12-01T14:20:02Z] FAILED (exit 1); last 40 lines of the console log:
+klt extract: device_extraction still running (612s in stage, 696s total)
+klt extract: device_extraction still running (642s in stage, 726s total)
+klt extract: device_extraction still running (673s in stage, 756s total)
+klt extract: device_extraction still running (703s in stage, 786s total)
+klt extract: device_extraction still running (733s in stage, 816s total)
+klt extract: device_extraction still running (763s in stage, 846s total)
+klt extract: device_extraction still running (793s in stage, 876s total)
+klt extract: device_extraction still running (823s in stage, 906s total)
+klt extract: device_extraction still running (853s in stage, 936s total)
+klt extract: device_extraction still running (883s in stage, 967s total)
+klt extract: device_extraction still running (913s in stage, 997s total)
+klt extract: device_extraction still running (944s in stage, 1027s total)
+klt extract: device_extraction still running (974s in stage, 1057s total)
+klt extract: device_extraction still running (1004s in stage, 1087s total)
+klt extract: device_extraction still running (1034s in stage, 1117s total)
+klt extract: device_extraction still running (1064s in stage, 1147s total)
+klt extract: device_extraction still running (1094s in stage, 1177s total)
+klt extract: device_extraction still running (1124s in stage, 1207s total)
+klt extract: device_extraction still running (1154s in stage, 1238s total)
+klt extract: device_extraction still running (1185s in stage, 1268s total)
+klt extract: device_extraction still running (1215s in stage, 1298s total)
+klt extract: device_extraction still running (1245s in stage, 1328s total)
+klt extract: device_extraction still running (1275s in stage, 1358s total)
+klt extract: device_extraction still running (1305s in stage, 1388s total)
+klt extract: device_extraction still running (1335s in stage, 1418s total)
+klt extract: device_extraction still running (1365s in stage, 1449s total)
+klt extract: device_extraction still running (1396s in stage, 1479s total)
+klt: warning: resolved klayout engine version '0.30.14' differs from klayout==0.30.12, the version this klayout-tools build/commit was tested against -- DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) may differ from a report generated with klayout==0.30.12, even though the verdict itself is unaffected. To reproduce the exact engine: `uv tool install "klayout-tools @ git+...@<sha>" --with klayout==0.30.12` -- see docs/json-contract.md's "Shared `provenance` block".
+764 rule category/categories declared by /var/tmp/eda-job-cryo4-diecheck-five-macro-20261201b-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (basis: empty_layout_run)
+deck vars: decks=all, variant=gf180mcuD, workers=8
+limitation [geometry_dependent_declarations]: Categories a deck declares only inside a branch taken on measured geometry (e.g. `if layer.area > ...`) are not determinable from this listing: the deck ran against an empty layout, so such a branch was never taken and its category is absent. Feeding this listing to --expect-rule-categories-file still fails closed on the real layout, naming each such category as unexpected.
+limitation [deck_var_dependent]: This listing is valid only for the --deck-var set recorded in `deck_vars`. A variable that selects rule groups, a metal stack or feature switches changes the declared set.
+limitation [deck_revision_scoped]: This listing is valid only for the deck revision pinned in `provenance.deck` (content_hash, plus `tree` for a multi-file deck). Re-derive it when the deck changes.
+{
+  "schema_version": 1,
+  "error": {
+    "command": "drc",
+    "message": "klayout did not complete within 300.0s (raise --timeout-s to allow more time)"
+  }
+}
+[repo-script-run 2026-12-01T14:20:02Z] script exited 1

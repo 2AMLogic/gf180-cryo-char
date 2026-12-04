@@ -36,13 +36,13 @@ The 96 KB baseline review archive contains an independent five-metal connectivit
 regenerates the static inputs from the pinned archive (byte-identical to the recorded `trial.def`),
 runs `connect.py` as it was at `9dc0788` (the last commit that writes the failing geometry) and
 this tree's on them, and checks each result. It refuses to run when the two are the same file.
-`deck-replay.json` records the run: V2.3b 216 -> 0, M2.3 94 -> 0, M3.3 94 -> 0, M4.2a 2 -> 0, and
-no finding after on the rules it evaluated. M4.2a counts 2 here against 6 in the record. The three
-V*.2b rules are **not evaluated** in that file: the port of `via_rule_2b` dropped every array when
-it ran, so its zeros were removed. The port now follows the deck (cuts under 0.4 um apart fuse; a
-fused block with a smaller side of 1.86 um or more and 16 or more cuts is an array; its cuts need
-0.36 um), but the replay has not been re-run with it, so the 8 V4.2b findings of the record are
-neither reproduced nor shown fixed. This is DEF-level evidence only; the verdict is the fleet
-precheck (`layout/precheck/run.sh`, `--wait-for-capacity 600`), pending under #93.
+`deck-replay.json` (`deck-replay/2`) records the broker-backed run with the checker at the commit it names:
+V2.3b 216 -> 0, M2.3 94 -> 0, M3.3 94 -> 0, M4.2a 2 -> 0, V4.2b 8 -> 0, V2.2b and V3.2b 0 -> 0, and
+every other rule 0 -> 0. These counts compare the pre-fix and repaired DEF files. The historical
+filled-GDS precheck also recorded 8 V4.2b findings. For M4.2a, the DEF replay reproduces one of
+the three edge pairs at each of the two historical sites. The source of the other four edge pairs
+remains undetermined. The December 3 fleet precheck passed on GDS `aed69119…`. Issue #240
+tracks matching a rebuilt, refilled GDS from the repaired geometry to its precheck by SHA-256
+and byte count. [December 3 precheck record](../../layout/precheck/records/20261204-054224-9da807a-five-macro-integration/record.md)
 `verification/test_padframe_power.py` (`DeckRulePortTests`) pins the port on small violating and
 repaired shapes.

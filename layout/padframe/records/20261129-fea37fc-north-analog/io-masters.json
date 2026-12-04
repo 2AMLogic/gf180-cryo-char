@@ -1,0 +1,23 @@
+{
+  "master_geometries_equal": {
+    "gf180mcu_fd_io__asig_5p0": true,
+    "gf180mcu_fd_io__bi_24t": true,
+    "gf180mcu_fd_io__cor": true,
+    "gf180mcu_fd_io__dvdd": true,
+    "gf180mcu_fd_io__dvss": true,
+    "gf180mcu_fd_io__fill1": true,
+    "gf180mcu_fd_io__fill10": true,
+    "gf180mcu_fd_io__fill5": true,
+    "gf180mcu_fd_io__fillnc": true,
+    "gf180mcu_fd_io__in_c": true,
+    "gf180mcu_fd_io__in_s": true
+  },
+  "placement_count": 1140,
+  "unique_masters": 11,
+  "substituted_north_pads": 7,
+  "placement_table_sha256": "579aebdce6c4a0ae51dfd31eaf0e97b8e57dd206e143413c50e852354345d9a3",
+  "gds_sha256": {
+    "reference": "6a97d4cbd25f4feccf44ed9ac0887d6254208b83050c3e8934672e35d3e8a8a8",
+    "configured": "eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc"
+  }
+}

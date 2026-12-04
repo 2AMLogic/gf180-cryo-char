@@ -4,18 +4,17 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import sys
 import klayout.db as db
 
-MARKS = {
-    "sealring",
-    "gf180mcu_ws_ip__shuttle_id",
-    "gf180mcu_ws_ip__project_id",
-    "gf180mcu_ws_ip__marker",
-    "gf180mcu_ws_ip__logo",
-    "gf180mcu_ws_ip__qrcode_id",
-}
-FRAME_LAYERS = {(0, 0), (81, 10)}
-ROUTED_LAYERS = {34, 35, 36, 38, 42, 40, 46, 41, 81, 82, 53}
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.carrier import (  # noqa: E402
+    FRAME_LAYERS,
+    MARKS,
+    ROUTED_LAYERS,
+    cells_match,
+)
 
 
 def read(p):
@@ -25,11 +24,7 @@ def read(p):
 
 
 def match(a, b):
-    for item in a.layout().layer_infos():
-        b.layout().layer(item)
-    for item in b.layout().layer_infos():
-        a.layout().layer(item)
-    if not db.LayoutDiff().compare(a, b, 0, 0):
+    if not cells_match(a, b):
         raise ValueError(f"Different physical masks for {a.name} / {b.name}")
 
 
