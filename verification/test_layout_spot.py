@@ -20,7 +20,7 @@ from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from layout import spot, toolchain_pin
+from layout import spot, spot_record, toolchain_pin
 
 REPO = Path(__file__).resolve().parents[1]
 LAYOUT = REPO / "layout"
@@ -582,15 +582,15 @@ class RerouteSubmitTests(unittest.TestCase):
             staged = {"input": {"netlist": {"sha256": netlist}, "request": {"sha256": "b" * 64}}}
             args = spot.build_parser().parse_args(["reroute", "record", "s00"])
             done = {"state": "done", "ok": True}
-            fields = spot._reroute_fields(out, staged, done, out, args)
+            fields = spot_record._reroute_fields(out, staged, done, out, args)
             self.assertEqual(fields["status"], "pass")
             wrong = dict(staged, input={"netlist": {"sha256": "f" * 64}, "request": {"sha256": "b" * 64}})
             with self.assertRaisesRegex(spot.DriverError, "another netlist or OpenROAD"):
-                spot._reroute_fields(out, wrong, done, out, args)
+                spot_record._reroute_fields(out, wrong, done, out, args)
             summary["route"] = {"openroad_matches_pin": False}
             (out / "reroute.json").write_text(json.dumps(summary))
             with self.assertRaisesRegex(spot.DriverError, "another netlist or OpenROAD"):
-                spot._reroute_fields(out, staged, done, out, args)
+                spot_record._reroute_fields(out, staged, done, out, args)
 
 
 def klt_help_listing(*present: str) -> str:
@@ -624,10 +624,10 @@ class PadPlanRecordTests(unittest.TestCase):
                 args = spot.build_parser().parse_args(["build", "record", str(shard), "--no-artifact"])
                 with (mock.patch.object(spot, "RUNS_DIR", root),
                       mock.patch.dict(spot.STAGES["build"], records=records_dir),
-                      mock.patch.object(spot, "die_check", return_value={"die_matches_pin": True}),
-                      mock.patch.object(spot.subprocess, "check_output", return_value=patch) as content,
+                      mock.patch.object(spot_record, "die_check", return_value={"die_matches_pin": True}),
+                      mock.patch.object(spot_record.subprocess, "check_output", return_value=patch) as content,
                       mock.patch.object(spot, "say")):
-                    result = spot.cmd_record(args)
+                    result = spot_record.cmd_record(args)
                 if plan == "north-analog":
                     content.assert_called_once_with(
                         ["git", "cat-file", "blob", staged["commit"] + ":layout/padframe/north-analog.patch"],
@@ -669,12 +669,12 @@ class PadPlanRecordTests(unittest.TestCase):
                 records_dir = root / "records"
                 args = spot.build_parser().parse_args(["build", "record", str(shard), "--no-artifact"])
                 with (mock.patch.object(spot, "RUNS_DIR", root),
-                      mock.patch.object(spot, "pins_at", return_value={}),
+                      mock.patch.object(spot_record, "pins_at", return_value={}),
                       mock.patch.dict(spot.STAGES["build"], records=records_dir),
-                      mock.patch.object(spot, "die_check", return_value={"die_matches_pin": True}),
+                      mock.patch.object(spot_record, "die_check", return_value={"die_matches_pin": True}),
                       mock.patch.object(spot.subprocess, "check_output", return_value=patch) as content,
                       mock.patch.object(spot, "say")):
-                    result = spot.cmd_record(args)
+                    result = spot_record.cmd_record(args)
                 record = json.loads(next(records_dir.glob("*/record.json")).read_text())
                 recovered = json.loads((root / "group.submit.json").read_text())
                 if observed is None:
@@ -781,7 +781,7 @@ class DiecheckVerdictTests(unittest.TestCase):
             "def": {"sha256": SUMMARY.digest(self.routed)},
             "break": "ctrl.clk", "budget": {"lvs": 900, "drc": 3600},
         }}
-        return spot._diecheck_fields(self.out, staged, result, self.root, mock.Mock())
+        return spot_record._diecheck_fields(self.out, staged, result, self.root, mock.Mock())
 
     def test_record_checks_report_provenance_even_when_lvs_timed_out(self):
         timeout = dict(rc_lvs=124, rc_open=-2, rc_check=-2, rc_check_open=-2)
@@ -811,7 +811,7 @@ class DiecheckVerdictTests(unittest.TestCase):
         self.assertEqual(fields["options"]["budget"], {"lvs": 900, "drc": 3600})
 
     def test_a_job_killed_at_the_cap_leaves_no_summary_and_is_an_error(self):
-        fields = spot._diecheck_fields(
+        fields = spot_record._diecheck_fields(
             self.out, {"input": {}}, {"state": "timeout", "ok": False}, self.root,
             mock.Mock(),
         )
@@ -846,7 +846,7 @@ class DiecheckVerdictTests(unittest.TestCase):
             "def": {"sha256": SUMMARY.digest(self.routed)},
             "break": "ctrl.clk", "budget": {"lvs": 900, "drc": 3600},
         }}
-        fields = spot._diecheck_fields(
+        fields = spot_record._diecheck_fields(
             self.out, staged, {"state": "done", "ok": True}, self.root, mock.Mock()
         )
         self.assertEqual(fields["status"], "error")
@@ -1281,10 +1281,10 @@ class JobScriptTests(unittest.TestCase):
         # The staged budget must corroborate the summary before a broken report is tolerated.
         staged["input"]["budget"].pop("drc" if key == "drc" else "lvs")
         with self.assertRaisesRegex(spot.DriverError, "not valid JSON"):
-            spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)
+            spot_record._diecheck_fields(out, staged, {"ok": False}, self.root, None)
         (out / report).unlink()
         self.assertEqual(
-            spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)["status"], "error"
+            spot_record._diecheck_fields(out, staged, {"ok": False}, self.root, None)["status"], "error"
         )
 
     def test_forced_kill_of_primary_lvs_keeps_drc(self):
@@ -1313,7 +1313,7 @@ class JobScriptTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 137, result.stderr)
         staged = {"input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9}}}
-        fields = spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)
+        fields = spot_record._diecheck_fields(out, staged, {"ok": False}, self.root, None)
         self.assertEqual(fields["status"], "fail")
         self.assertEqual([fields[k]["status"] for k in ("lvs", "open_control", "drc")],
                          ["match", "mismatch", "clean"])
@@ -1324,7 +1324,7 @@ class JobScriptTests(unittest.TestCase):
         self.assertEqual(result.returncode, 137, result.stderr)
         self.assertFalse((out / "lvs.json").exists())
         staged = {"input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9}}}
-        fields = spot._diecheck_fields(out, staged, {"ok": False}, self.root, None)
+        fields = spot_record._diecheck_fields(out, staged, {"ok": False}, self.root, None)
         self.assertEqual(fields["status"], "fail")
         self.assertEqual(fields["lvs"], {"status": "timeout", "exit_code": 137, "budget_s": 9})
 

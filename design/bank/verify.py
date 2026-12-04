@@ -43,7 +43,7 @@ CATEGORIES = 763
 CORE_UM = ((442.40, 442.96), (3489.92, 4676.56))
 TRIAL_DBU_UM = 2000
 ANALOG_Y_UM = 3000.0
-PLACEMENT_UM = (1600.0, 2200.0)
+PLACEMENT_UM = (1600.0, 2205.0)
 FAULT_CUTS = {"ro_bank_r1": (7130, 373960)}
 CUT_REASONS = {487: "freeze cut control, port=3", 999: "freeze cut control, port=7"}
 

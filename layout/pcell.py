@@ -15,7 +15,7 @@ Tests: `verification/test_pcell.py`, and the byte-for-byte replays of `design/ar
 import importlib
 import json
 import os
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout
 from pathlib import Path
 import sys
 
@@ -37,17 +37,28 @@ def load_cells(pdk, module, *, quiet=False):
     """Import ``cells.<module>`` of the PDK's ``pymacros``, with ``pymacros`` on ``sys.path``
     once and gdsfactory's port-layer mismatch a warning, and return the module.
 
-    ``quiet`` discards what the import prints on stdout.
+    ``quiet`` discards what the import prints on stdout. A different PDK root
+    requires a fresh interpreter once the ``cells`` package has been imported.
     """
-    library = str(pdk / PCELLS)
-    if library not in sys.path:
-        sys.path.insert(0, library)
+    library = (pdk / PCELLS).resolve()
+    added = str(library) not in sys.path
+    if added:
+        sys.path.insert(0, str(library))
     from gdsfactory.config import CONF
 
     CONF.on_layer_missmatch = "warn"
-    if not quiet:
-        return importlib.import_module(f"cells.{module}")
-    with open(os.devnull, "w") as sink, redirect_stdout(sink):
+    with ExitStack() as stack:
+        if quiet:
+            sink = stack.enter_context(open(os.devnull, "w"))
+            stack.enter_context(redirect_stdout(sink))
+        # Python resolves children through the cached parent's package directory.
+        package = importlib.import_module("cells")
+        origin = getattr(package, "__file__", None)
+        expected = (library / "cells").resolve()
+        if not origin or Path(origin).parent.resolve() != expected:
+            if added:
+                sys.path.remove(str(library))
+            raise ImportError(f"Expected PDK cells package at {expected}, found {origin}")
         return importlib.import_module(f"cells.{module}")
 
 

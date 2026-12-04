@@ -17,6 +17,8 @@ from urllib.request import urlopen
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.records import sha256_file  # noqa: E402
 LIBRARIES = {
     "7t": "gf180mcu_fd_sc_mcu7t5v0",
     "9t": "gf180mcu_fd_sc_mcu9t5v0",
@@ -50,7 +52,7 @@ def inputs(pdk, family):
     for extension in ("gds", "lef", "spice"):
         name = f"{lib}/{extension}/{lib}.{extension}"
         path = pdk / "libs.ref" / name
-        if hashlib.sha256(path.read_bytes()).hexdigest() != pins[name]:
+        if sha256_file(path) != pins[name]:
             raise ValueError(f"{path} differs from the pinned open_pdks cell library")
         paths[extension] = path
     return paths
