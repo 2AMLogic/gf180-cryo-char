@@ -133,12 +133,15 @@ class ShardRunTests(unittest.TestCase):
         names = [f"test_{letter}.py" for letter in "abcde"]
         for name in names:
             fake_module(self.directory, name)
-        code, out = run(self.directory, self.marks, "--jobs", "2")
+        summary = self.marks / "summary.md"
+        with patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(summary)):
+            code, out = run(self.directory, self.marks, "--jobs", "2", "--step-summary")
         self.assertEqual(code, 0, out)
         self.assertEqual(self.marked(), [name[:-3] + ".ran" for name in names])
         pids = [path.read_text() for path in self.marks.glob("*.pid")]
         self.assertEqual(len(set(pids)), len(names))
         self.assertIn("Ran 5 tests across 5 modules", out)
+        self.assertIn("Ran 5 tests across 5 modules", summary.read_text())
         self.assertNotIn("FAIL", out)
 
     def test_a_failing_module_fails_the_run_and_the_other_modules_still_run(self):

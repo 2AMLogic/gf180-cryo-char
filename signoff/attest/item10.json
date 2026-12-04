@@ -42,7 +42,8 @@
       "name": "harness-and-evidence",
       "argv": [
         "python3",
-        "verification/run_sharded.py"
+        "verification/run_sharded.py",
+        "--step-summary"
       ]
     }
   ]

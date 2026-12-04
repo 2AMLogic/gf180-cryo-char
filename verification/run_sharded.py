@@ -120,6 +120,11 @@ def main(argv=None):
         default=20,
         help="print the N slowest tests across all shards (0 hides the table)",
     )
+    parser.add_argument(
+        "--step-summary",
+        action="store_true",
+        help="also write timings to the GitHub Actions job summary when available",
+    )
     args = parser.parse_args(argv)
     if args.jobs is not None and args.jobs < 1:
         parser.error("--jobs must be positive")
@@ -164,10 +169,12 @@ def main(argv=None):
     failed = [r for r in results if r["exit"] != 0 or r["count"] is None]
     tests = sum(r["count"] or 0 for r in results)
     slowest_module = max(results, key=lambda r: r["seconds"])
-    print(
-        f"Ran {tests} tests across {len(results)} modules in {wall:.3f}s "
-        f"({jobs} jobs; slowest module {slowest_module['module']} {slowest_module['seconds']:.1f}s)"
-    )
+    timings = [
+        (
+            f"Ran {tests} tests across {len(results)} modules in {wall:.3f}s "
+            f"({jobs} jobs; slowest module {slowest_module['module']} {slowest_module['seconds']:.1f}s)"
+        )
+    ]
     if not complete:
         print(f"shard plan violated: ran {ran}, planned {plan}", file=sys.stderr)
     if args.durations:
@@ -175,9 +182,12 @@ def main(argv=None):
             : args.durations
         ]
         if rows:
-            print("Slowest test durations\n" + "-" * 70)
-            for seconds, name in rows:
-                print(f"{seconds:.3f}s    {name}")
+            timings.append("Slowest test durations")
+            timings.extend(f"{seconds:.3f}s    {name}" for seconds, name in rows)
+    print("\n".join(timings))
+    if args.step_summary and (summary_path := os.getenv("GITHUB_STEP_SUMMARY")):
+        with Path(summary_path).open("a", encoding="utf-8") as summary:
+            summary.write("\n" + "\n".join(f"    {line}" for line in timings) + "\n")
     for result in failed:
         print(
             f"\n{'=' * 70}\n{result['module']} (exit {result['exit']})\n{'=' * 70}\n{result['output']}"
