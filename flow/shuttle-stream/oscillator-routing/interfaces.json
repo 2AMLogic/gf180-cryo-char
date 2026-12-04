@@ -1,5 +1,5 @@
 {
-  "gds_sha256": "76cdf42f245a2c4bc55411e610ee25c27d3a1d0cdf924a00eade095a025cb55b",
+  "gds_sha256": "b79c60b6da0d37024d7905e661f2c4152a87d117adc0a5eb9db6f75441dc0d3d",
   "placed_instances": 1490,
   "power_bonds": {
     "VDD": 8,
@@ -36,10 +36,62 @@
     ],
     "powered_standard_cells": 8
   },
+  "oscillator_supply": {
+    "oscillator_addresses": [
+      482,
+      483,
+      484,
+      487,
+      994,
+      995,
+      996,
+      999
+    ],
+    "terminals": {
+      "ring_vro": 9,
+      "ring_vss": 9
+    },
+    "distinct_conductors": 2
+  },
+  "oscillator_return": {
+    "substrate_paths": {
+      "package_nets": [],
+      "grounded_specimen_contacts": []
+    },
+    "grounded_specimen_contacts_checked": 7,
+    "without_isolation_wells": {
+      "package_nets": [
+        "VSS"
+      ],
+      "grounded_specimen_contacts": [
+        "dut_area_diode_bank.VSS",
+        "dut_array_nnative.VSS",
+        "dut_array_nthick.VSS",
+        "dut_array_nthin.VSS",
+        "dut_isofet_bank.VSS",
+        "dut_moscap_bank.VSS",
+        "dut_pres_bank.VSS"
+      ]
+    },
+    "bank_pickups": {
+      "intact": {
+        "return_isolated": true,
+        "local_pickups": 1188,
+        "substrate_pickups": 4208,
+        "has_guard_pin": true
+      },
+      "without_isolation_wells": {
+        "return_isolated": false,
+        "local_pickups": 0,
+        "substrate_pickups": 5396,
+        "has_guard_pin": true
+      }
+    }
+  },
   "signal_nets": 1638,
   "signal_nets_physically_connected": 277,
   "specimen_banks": 11,
-  "specimen_contacts": 1286,
-  "specimen_bias_contacts": 11,
+  "specimen_contacts": 1287,
+  "specimen_bias_contacts": 12,
   "grounded_diode_selection_contacts": 2
 }

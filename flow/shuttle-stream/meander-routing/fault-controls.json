@@ -1,0 +1,21 @@
+{
+  "source_gds_sha256": "5d869dd1463d9c6ecb61569602df3cca67b68797e9e707e6cd94aaf1ed1de25d",
+  "faults": {
+    "bridge-kelvin": {
+      "gds_sha256": "e3d7ca39f1e12b11548623049a8f3cc78c98bc6630800aea7c5a51be1dde1ec6",
+      "probe_refusal": "DUT contact sw_bank_29.F1_465 expects sw_bank_29.F1_465 on its component, found sw_bank_29.F1_465, sw_bank_29.S1_465"
+    },
+    "bridge-supplies": {
+      "gds_sha256": "3a5ea924d82181808d4a26778fa2988b72c207a959de3df4f7979594438144c0",
+      "probe_refusal": "DUT contact sw_bank_30.F1_482 expects sw_bank_30.F1_482, sw_bank_30.F1_483, sw_bank_30.F1_484, sw_bank_30.F1_487, sw_bank_62.F1_994, sw_bank_62.F1_995, sw_bank_62.F1_996, sw_bank_62.F1_999 on its component, found sw_bank_30.F1_482, sw_bank_30.F1_483, sw_bank_30.F1_484, sw_bank_30.F1_487, sw_bank_30.F2_482, sw_bank_30.F2_483, sw_bank_30.F2_484, sw_bank_30.F2_487, sw_bank_62.F1_994, sw_bank_62.F1_995, sw_bank_62.F1_996, sw_bank_62.F1_999, sw_bank_62.F2_994, sw_bank_62.F2_995, sw_bank_62.F2_996, sw_bank_62.F2_999"
+    },
+    "open-kelvin": {
+      "gds_sha256": "bff1c46fec02820df3462de9b30e05582945be52b103a13bb1ba0b424e3d0592",
+      "probe_refusal": "Open fixed carrier signal F1_465"
+    },
+    "open-pad-control": {
+      "gds_sha256": "79ba7882705acbdc2f65a9d9cbda6d24811388fdf6849fe2f878f640c0e46d43",
+      "probe_refusal": "Open fixed carrier signal static_pad1016_A"
+    }
+  }
+}

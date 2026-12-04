@@ -1,21 +1,30 @@
 {
-  "parent_gds_sha256": "56d708461ff4df83b9b1a3e2b39113f1cedde92243889e74976d857e2aeb6e4e",
-  "parent_def_sha256": "60fb2d7e288aa49ef2ea7d761c489d76a6491fa1d4aab1a08a216c45b110c12f",
-  "gds_sha256": "819175173b1855354c804f8b4f9f87b6437aee45895ec6d06af1ef8676b46434",
-  "def_sha256": "cc8c4e1669ccdd0f9d0e40f82e1dd3fea68fd3cb70c692d5f8be76cbcac48e65",
-  "routes_sha256": "0de8ea801964d5302dc8e06717373828680e1c2fb877a88d3288c908d8d9f772",
-  "new_fixed_nets": 316,
-  "total_fixed_nets": 325,
+  "parent_gds_sha256": "a9889a18f62b40abe449d5d9cc20f17d95a883ed1c6d3a9867645a6537611222",
+  "parent_def_sha256": "85b3dcf5f37ef7ecc12d727d5ccbf7754bf0254fdc078f6324fc2a0b08e1b41a",
+  "gds_sha256": "5d869dd1463d9c6ecb61569602df3cca67b68797e9e707e6cd94aaf1ed1de25d",
+  "def_sha256": "84ffa7120db057e1f6726db6cabbac38c6b07724c5b13d791f4ef778328308ea",
+  "routes_sha256": "f5ccdc0a10f8e737f044e63a5cbbd4f47ce1f47c0188c4b121cf8ef73565ab76",
+  "new_fixed_nets": 62,
+  "total_fixed_nets": 321,
   "total_signal_nets": 1638,
   "added_mask_area_nm2": {
-    "Metal1": 6546018250,
-    "Metal2": 20535942150,
-    "Metal3": 5055162000,
-    "Metal4": 5462856000,
-    "Metal5": 992851200,
-    "Via1": 66248000,
-    "Via2": 19536400,
-    "Via3": 5543200,
-    "Via4": 1892800
+    "Metal1": 204607800,
+    "Metal2": 9834003600,
+    "Metal3": 6357761200,
+    "Metal4": 7935981200,
+    "Metal5": 2454064800,
+    "Via1": 12573600,
+    "Via2": 26837200,
+    "Via3": 7300800,
+    "Via4": 5543200
+  },
+  "blockages": 9082,
+  "added_metal_inside_blockages": {
+    "Metal1": 0,
+    "Metal2": 0,
+    "Metal3": 0,
+    "Metal4": 0,
+    "Metal5": 0,
+    "MetalTop": 0
   }
 }
