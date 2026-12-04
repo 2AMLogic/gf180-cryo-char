@@ -19,7 +19,7 @@ FLOW = route.ROOT / "flow/shuttle-stream"
 DATA = FLOW / "selection-carrier"
 sys.path.insert(0, str(FLOW))
 from assemble import stream
-from prepare_carrier import bank_keepouts, section, write_section
+from prepare_carrier import dummy_keepouts, section, write_section
 from probe_carrier import probe
 from selection_power import build
 
@@ -127,20 +127,18 @@ class CompactCarrierGeometry(unittest.TestCase):
         with gzip.open(DATA / "carrier-input.def.gz", "rt") as f:
             cls.staged = f.read()
 
-    def test_staged_keepouts_cover_every_bank_metal_with_two_microns_clearance(self):
+    def test_staged_keepouts_cover_bank_and_capacitor_fill(self):
         layout = stream(self.powered)
-        banks = [
-            i
-            for i in layout.top_cell().each_inst()
-            if i.cell.name.startswith("sw_bank_")
-        ]
+        instances = list(layout.top_cell().each_inst())
+        banks = [i for i in instances if i.cell.name.startswith("sw_bank_")]
+        capacitors = [i for i in instances if i.cell.name.startswith("mim_")]
+        self.assertCountEqual(
+            [i.cell.name for i in capacitors],
+            [f"mim_{code}" for code in range(452, 456)],
+        )
         self.assertEqual(len(banks), 29)
         block = re.search(
             r"^BLOCKAGES (\d+) ;\n(.*?)^END BLOCKAGES$", self.staged, re.M | re.S
-        )
-        self.assertCountEqual(
-            re.findall(r"- LAYER [^;]+;", block[2]),
-            bank_keepouts(layout.top_cell(), {bank.cell.name for bank in banks}),
         )
         rects = re.findall(
             r"- LAYER (Metal\d+)\s+RECT \( (-?\d+) (-?\d+) \) \( (-?\d+) (-?\d+) \) ;",
@@ -156,16 +154,20 @@ class CompactCarrierGeometry(unittest.TestCase):
                 for layer, *coords in rects:
                     if layer == metal:
                         blocked.insert(db.Box(*(int(v) for v in coords)))
-                fill = db.Region()
-                for bank in banks:
+                clearance = db.Region()
+                for inst in banks + capacitors:
                     local = db.Region(
-                        bank.cell.begin_shapes_rec(layout.layer(gds_layer, 4))
+                        inst.cell.begin_shapes_rec(layout.layer(gds_layer, 4))
                     )
-                    fill += local.transformed(bank.trans)
+                    clearance += local.sized(2000).transformed(inst.trans)
                 # GDS uses nanometres, DEF uses half-nanometres.
-                expected = fill.sized(2000).transformed(db.ICplxTrans(2))
+                expected = clearance.transformed(db.ICplxTrans(2))
                 self.assertFalse(expected.is_empty())
                 self.assertTrue((expected ^ blocked).is_empty(), metal)
+        self.assertCountEqual(
+            re.findall(r"- LAYER [^;]+;", block[2]),
+            dummy_keepouts(layout.top_cell()),
+        )
 
     def test_preview_rejects_bridges_to_another_dut_or_open_decoder_net(self):
         layout = stream(self.powered)

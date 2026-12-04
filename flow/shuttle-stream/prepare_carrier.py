@@ -198,25 +198,18 @@ def terminals(pins):
     return " ".join(f"( {inst} {name} )" for inst, name in pins)
 
 
-def bank_keepouts(top, bank_names):
+def dummy_keepouts(top):
+    """Reserve 2 µm around the powered core's dummy metal in die coordinates."""
     layout = top.layout()
-    # Hard routing keepouts include 2 µm around the surviving bank dummy metal.
-    # The sourced LEFs contain each bank's functional obstructions and the four capacitor footprints.
     keepouts = []
-    for inst in top.each_inst():
-        if inst.cell.name not in bank_names:
-            continue
-        for n in LAYERS[::2]:
-            local = (
-                db.Region(inst.cell.begin_shapes_rec(layout.layer(n, 4)))
-                .sized(2000)
-                .merged()
+    for n in LAYERS[::2]:
+        fill = db.Region(top.begin_shapes_rec(layout.layer(n, 4)))
+        clearance = fill.sized(2000).merged()
+        for poly in clearance.decompose_trapezoids_to_region().each():
+            box = poly.bbox()
+            keepouts.append(
+                f"- LAYER {NAMES[n]}\n  RECT ( {2 * box.left} {2 * box.bottom} ) ( {2 * box.right} {2 * box.top} ) ;"
             )
-            for poly in local.decompose_trapezoids_to_region().each():
-                box = poly.bbox().transformed(inst.trans)
-                keepouts.append(
-                    f"- LAYER {NAMES[n]}\n  RECT ( {2 * box.left} {2 * box.bottom} ) ( {2 * box.right} {2 * box.top} ) ;"
-                )
     return keepouts
 
 
@@ -328,7 +321,7 @@ def prepare(baseline, grid, powered, output):
         ("NETS", signal),
     ):
         output_text = write_section(output_text, name, entries)
-    keepouts = bank_keepouts(top, bank_names)
+    keepouts = dummy_keepouts(top)
     output_text = output_text.replace(
         "END COMPONENTS",
         "END COMPONENTS\n"
