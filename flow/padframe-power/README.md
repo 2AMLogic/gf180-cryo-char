@@ -38,12 +38,10 @@ runs `connect.py` as it was at `9dc0788` (the last commit that writes the failin
 this tree's on them, and checks each result. It refuses to run when the two are the same file.
 `deck-replay.json` (`deck-replay/2`) records the broker-backed run with the checker at the commit it names:
 V2.3b 216 -> 0, M2.3 94 -> 0, M3.3 94 -> 0, M4.2a 2 -> 0, V4.2b 8 -> 0, V2.2b and V3.2b 0 -> 0, and
-every other rule 0 -> 0. The measured V4.2b baseline equals the 8 findings of the precheck record.
-M4.2a counts 2 here against 6 in the record: one edge pair at each of the record's two sites. The
-DEF holds only the stripe to the pad's right; the stripe on its left comes from the frame GDS, so
-the other four edge pairs are outside what a DEF-level replay can see (the record's
-`m4_2a_reconciliation` states the evidence and that this is an inference). This is DEF-level
-evidence only; the verdict is the fleet precheck (`layout/precheck/run.sh`,
-`--wait-for-capacity 600`), pending under #93.
+every other rule 0 -> 0. These counts compare the pre-fix and repaired DEF files. The historical
+filled-GDS precheck also recorded 8 V4.2b findings. For M4.2a, the DEF replay reproduces one of
+the three edge pairs at each of the two historical sites. The source of the other four edge pairs
+remains undetermined. The fleet precheck of the rebuilt, refilled GDS (`layout/precheck/run.sh`,
+`--wait-for-capacity 600`) is pending under #240 as part of #93.
 `verification/test_padframe_power.py` (`DeckRulePortTests`) pins the port on small violating and
 repaired shapes.

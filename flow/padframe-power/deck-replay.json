@@ -69,12 +69,12 @@
    "V4.4a": 0
   }
  },
- "v4_2b_baseline": "The measured baseline is 8 V4.2b findings, equal to the 8 in the official precheck record. V2.2b and V3.2b measure 0 before and after. V4.2b measures 0 after, so the slide and two-cut landings clear it at DEF level.",
+ "v4_2b_baseline": "The pre-fix and repaired trial.def files yield 8 and 0 V4.2b findings, respectively. V2.2b and V3.2b count 0 on both DEF files. The historical filled-GDS precheck also recorded 8 V4.2b findings. The fleet precheck of the rebuilt, refilled GDS is pending under #240.",
  "m4_2a_reconciliation": {
   "replay_count": 2,
   "record_count": 6,
   "replay_sites": "One edge pair per site, at DEF (3919440,794164) and (3919440,9442164), i.e. x=1959.72 um, y=397.1 and 4721.1 um. The record's two sites are at (1959.702, 397.760) and (1959.702, 4721.760) um: the same two sites.",
-  "explanation": "At each site the replayed DEF holds one Metal4 neighbour of the 0.90 um landing pad: a single stripe (x 3919440..3929440 DEF units) 35 nm to its right. The record attributes three edge pairs per site to a stripe pair around a one-micron gap. The second stripe, on the pad's left, is not in the DEF: it comes from the frame GDS, which the stream builder places and the DEF replay does not read. The four missing edge pairs (two per site) are therefore not reproducible at DEF level. This is an inference from the geometry; it is not confirmed by a stream-level run, because the pre-fix stream is not committed. The V4.2b check and the new precheck are the stream-level evidence.",
+  "explanation": "At each site the pre-fix DEF shows a single Metal4 stripe (x 3919440..3929440 DEF units) 35 nm to the right of the 0.90 um landing pad. The DEF replay reproduces one of the three edge pairs per site reported for the historical filled GDS. The source of the other four edge pairs remains undetermined.",
   "evidence": [
    "flow/shuttle-stream/findings-93-five-macro-precheck.json M4.2a attribution and edge_pair_centres_nm",
    "Metal4 polygons within 2 um of each replay marker, read from the pre-fix replay's trial.def: one stripe and one pad, merged"
