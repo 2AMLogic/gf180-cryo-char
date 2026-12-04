@@ -7,6 +7,7 @@
 import argparse
 import hashlib
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -23,6 +24,13 @@ FILL_URL = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe48
 # Exit status of fill_partitions.py when its fill cannot meet a density rule.
 FILL_BELOW_TARGET = 5
 FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
+# The published area streams use this sequence of west-to-east box indices
+# on both COMP dummy and Poly2 dummy. The fill generator takes these boxes
+# from a KLayout Region whose iteration order can differ between builds.
+AREA_FEOL_BOX_ORDER = (
+    28, 14, 25, 24, 26, 7, 22, 20, 27, 23, 19, 18, 17, 15, 11,
+    6, 13, 12, 10, 9, 16, 21, 5, 8, 4, 3, 2, 1, 0,
+)
 # Pitch of the repeated perimeter windows in µm. The window is 175 µm square, so
 # 175 µm abuts neighbours with no gap; spec/mim-perimeter-placement.md derives
 # it from the die-level density rule (layout/mim/die_density.py), and a wider
@@ -103,6 +111,17 @@ def assemble(code, units, output, window_pitch=WINDOW_PITCH_UM):
     layout.write(str(output), options())
 
 
+def order_area_fill_boxes(layout, fill_cell):
+    for layer in (22, 30):
+        shapes = fill_cell.shapes(layout.layer(layer, 4))
+        boxes = sorted((s.box, s.prop_id) for s in shapes.each(db.Shapes.SBoxes))
+        if len(boxes) == len(AREA_FEOL_BOX_ORDER):
+            boxes = [boxes[i] for i in AREA_FEOL_BOX_ORDER]
+        shapes.clear(db.Shapes.SBoxes)
+        for box, prop_id in boxes:
+            shapes.insert(box, prop_id)
+
+
 def apply_fill(code, raw, fill, output_dir, tmp):
     name = f"mim_{code}"
     filled = tmp / f"{name}.filled.gds"
@@ -125,7 +144,10 @@ def apply_fill(code, raw, fill, output_dir, tmp):
         # reach the die-level density thresholds. Only codes 454/455 carry that
         # carve-out (spec/structure-map.md); area codes 452/453 must pass fill.
         print(f"{name}: standalone density target unmet; stream left unfilled")
-        raw.replace(output_dir / f"{name}.gds")
+        with tempfile.TemporaryDirectory(dir=output_dir) as staging:
+            staged = Path(staging) / f"{name}.gds"
+            shutil.move(raw, staged)
+            staged.replace(output_dir / staged.name)
         return
     done.check_returncode()
     layout = db.Layout()
@@ -134,6 +156,8 @@ def apply_fill(code, raw, fill, output_dir, tmp):
     if fill_cell is None:
         raise ValueError(f"{name}: fill generator exited 0 without writing density_fill")
     fill_cell.name = f"{name}__density_fill"
+    if int(code) in (452, 453):
+        order_area_fill_boxes(layout, fill_cell)
     layout.write(str(output_dir / f"{name}.gds"), options())
 
 

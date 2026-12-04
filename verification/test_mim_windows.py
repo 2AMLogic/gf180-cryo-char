@@ -1,10 +1,12 @@
 """Check all physical plate positions and detect a displaced perimeter window."""
 from pathlib import Path
+import os
 import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import klayout.db as db
 
@@ -25,6 +27,56 @@ def _load_mim_module(name):
 
 
 class MimWindowTests(unittest.TestCase):
+    def test_area_streams_restore_published_fill_order(self):
+        build = _load_mim_module("build")
+        with tempfile.TemporaryDirectory() as scratch:
+            tmp = Path(scratch)
+            for code in (452, 453):
+                name = f"mim_{code}"
+                layout = db.Layout()
+                layout.read(str(MIM / f"{name}.gds"))
+                cell = layout.cell(f"{name}__density_fill")
+                cell.name = "density_fill"
+                published = {}
+                for layer in (22, 30):
+                    shapes = cell.shapes(layout.layer(layer, 4))
+                    boxes = [s.box for s in shapes.each(db.Shapes.SBoxes)]
+                    self.assertEqual(len(boxes), 29)
+                    published[layer] = boxes
+                    shapes.clear(db.Shapes.SBoxes)
+                    for box in reversed(boxes):
+                        shapes.insert(box)
+                layout.write(str(tmp / f"{name}.filled.gds"), build["options"]())
+
+                # Stand in for a successful fill that emitted the reversed order.
+                with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0)):
+                    build["apply_fill"](code, tmp / "raw.gds", tmp / "fill.py", tmp, tmp)
+                rebuilt = db.Layout()
+                rebuilt.read(str(tmp / f"{name}.gds"))
+                cell = rebuilt.cell(f"{name}__density_fill")
+                for layer, expected in published.items():
+                    shapes = cell.shapes(rebuilt.layer(layer, 4))
+                    self.assertEqual([s.box for s in shapes.each(db.Shapes.SBoxes)], expected)
+
+    def test_perimeter_fallback_across_filesystems(self):
+        shm = Path("/dev/shm")
+        if not shm.is_dir() or not os.access(shm, os.W_OK):
+            self.skipTest("requires a writable second filesystem")
+        build = _load_mim_module("build")
+        with tempfile.TemporaryDirectory() as scratch:
+            out = Path(scratch)
+            if shm.stat().st_dev == out.stat().st_dev:
+                self.skipTest("scratch and /dev/shm share a filesystem")
+            with tempfile.TemporaryDirectory(dir=shm) as source:
+                for code in (454, 455):
+                    raw = Path(source) / f"mim_{code}.gds"
+                    expected = (MIM / raw.name).read_bytes()
+                    raw.write_bytes(expected)
+                    below_target = subprocess.CompletedProcess([], build["FILL_BELOW_TARGET"])
+                    with patch("subprocess.run", return_value=below_target):
+                        build["apply_fill"](code, raw, out / "fill.py", out, Path(source))
+                    self.assertEqual((out / raw.name).read_bytes(), expected)
+
     def test_both_perimeter_specimens_match_documented_windows(self):
         for code, count in ((454, 3920), (455, 1620)):
             self.assertEqual(CHECK(code, MIM / f"mim_{code}.gds"), count)
