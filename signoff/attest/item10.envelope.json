@@ -185,7 +185,7 @@
         "role": "hygiene",
         "path": "spec/selection-readout.md",
         "passed": true,
-        "content_hash": "sha256:d2ec0730a54424a9dacf4f348fa8c6ab598c5a9b8e651ccc96f659cf6f8037a4"
+        "content_hash": "sha256:44b95650e3b9dcbdc4e472037c6487bc252ee2903d384e439ee16b562f94c5ee"
       },
       {
         "check": "present",
