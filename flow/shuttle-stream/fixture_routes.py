@@ -86,8 +86,15 @@ def save_routes(parent, router, out, routes, image, record=PARENT):
     source = router.read_text()
     if source != router_input(parent.read_text()):
         raise ValueError("The router input is not the one prepared from the parent")
-    count, keepouts = blockage_block(source)
+    count, _ = blockage_block(source)
     text = (out / "routed.def").read_text()
+    expected = section(source, "COMPONENTS")
+    actual = section(text, "COMPONENTS")
+    if actual.keys() != expected.keys():
+        raise ValueError("Router changed the component names")
+    for name, placement in expected.items():
+        if actual[name].split() != placement.split():
+            raise ValueError(f"Router changed the placement of {name}")
     if blockage_block(text)[0] != count:
         raise ValueError("The router dropped a blockage")
     findings = out / "detail.drc"
@@ -136,21 +143,22 @@ def blocked_overlap(before, after, definition):
     return count, overlap
 
 
-def build(args):
-    check_parent(args.source_def, args.source_gds, args.parent_record)
+def build(args, record=PARENT):
+    check_parent(args.source_def, args.source_gds, record)
     text = args.source_def.read_text()
     nets = section(text, "NETS")
     with gzip.open(args.routes, "rt") as f:
         new = install(nets, section(f.read(), "NETS"))
     args.output_def.write_text(write_section(text, "NETS", nets))
     layout = stream(args.source_gds)
+    outline = layout.top_cell().bbox()
     before = placements(layout, layout.top_cell(), args.source_def, args.lefs)
     source_metal = top_metal(layout)
     saved, added = add_carrier_routes(
         layout, args.source_def, args.output_def, args.lefs, args.tech, args.output_gds
     )
     after = placements(saved, saved.top_cell(), args.output_def, args.lefs)
-    if set(before) != set(after) or saved.top_cell().bbox() != layout.top_cell().bbox():
+    if set(before) != set(after) or saved.top_cell().bbox() != outline:
         raise ValueError("Carrier outline or placements changed")
     for name, inst in before.items():
         if after[name].trans != inst.trans or after[name].cell.name != inst.cell.name:
@@ -189,16 +197,14 @@ if __name__ == "__main__":
     apply = subs.add_parser("apply")
     for name in ("source_def", "source_gds", "lefs", "tech", "routes", "output_def", "output_gds", "report"):
         apply.add_argument(name, type=Path)
-    for command in (prepare, finish, apply):
-        command.add_argument("--parent-record", type=Path, default=PARENT)
     args = parser.parse_args()
     if args.command == "prepare":
-        check_parent(args.source_def, record=args.parent_record)
+        check_parent(args.source_def)
         args.subset_def.write_text(router_input(args.source_def.read_text()))
     elif args.command == "routes":
         result = save_routes(
             args.source_def, args.router_def, args.router_output, args.routes,
-            args.image, args.parent_record,
+            args.image,
         )
         args.record.write_text(json.dumps(result, indent=2) + "\n")
     else:
