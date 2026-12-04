@@ -22,8 +22,13 @@ deck run on the fleet (``layout/precheck/run.sh``).
 import argparse
 import json
 from pathlib import Path
+import sys
 
 import klayout.db as db
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.carrier import read_def_layout  # noqa: E402
 
 METALS = (2, 3, 4)
 VIA_LOWER_UPPER = {2: (2, 3), 3: (3, 4), 4: (4, 5)}
@@ -98,16 +103,7 @@ def collect(layout, cell):
 
 
 def read_def(path, lef_dir, technology):
-    tech = db.Technology()
-    tech.load(str(technology))
-    options = tech.load_layout_options
-    config = options.lefdef_config
-    config.dbu = 0.0005
-    config.lef_files = [str(f) for f in sorted(lef_dir.glob("*.lef"))]
-    options.lefdef_config = config
-    layout = db.Layout()
-    layout.read(str(path), options)
-    return layout
+    return read_def_layout(path, technology, lef_dir=lef_dir)
 
 
 def main():
