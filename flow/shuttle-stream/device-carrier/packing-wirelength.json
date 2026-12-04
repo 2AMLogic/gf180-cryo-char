@@ -1,0 +1,17 @@
+{
+  "regular_core_nets": 1363,
+  "pin_occurrences": 3472,
+  "current_hpwl_nm": 2379886575,
+  "candidates": [
+    {
+      "placement": "packed-footprints.csv",
+      "bounding_box_open_fraction": 0.029095552124908552,
+      "hpwl_nm": 1654966875
+    },
+    {
+      "placement": "packed-low-wirelength.csv",
+      "bounding_box_open_fraction": 0.029095552124908552,
+      "hpwl_nm": 1558785125
+    }
+  ]
+}
