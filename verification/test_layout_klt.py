@@ -78,6 +78,57 @@ class Run(unittest.TestCase):
             self.invoke(completed)
 
 
+class Extract(unittest.TestCase):
+    def argv(self, *args, **kwargs):
+        with mock.patch.object(klt, "run", return_value={"status": "extracted"}) as run:
+            report = klt.extract(*args, **kwargs)
+        self.assertEqual(report, {"status": "extracted"})
+        return run.call_args
+
+    def test_by_default_only_the_top_metal_is_pinned_and_the_pdk_comes_from_the_environment(self):
+        self.assertEqual(
+            self.argv("x.gds", "top", "x.spice"),
+            mock.call(
+                ["extract", "x.gds", "--deck", "gf180mcu", "--top", "top", "--pdk", "gf180mcuD",
+                 "--deck-option", "metal_top=11K", "-o", "x.spice"],
+                cwd=None, env=None,
+            ),
+        )
+
+    def test_a_pdk_pins_its_root_then_the_pins_and_parasitics_follow_the_deck_option(self):
+        self.assertEqual(
+            self.argv(
+                Path("/design/x.gds"), "top", Path("/scratch/x.spice"),
+                pdk=Path("/pdk/gf180mcuD"), pins=["a", "b"], parasitics=True,
+                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+            ),
+            mock.call(
+                ["extract", "/design/x.gds", "--deck", "gf180mcu", "--top", "top",
+                 "--pdk", "gf180mcuD", "--pdk-root", "/pdk", "--deck-option", "metal_top=11K",
+                 "--pins", "a,b", "--parasitics", "-o", "/scratch/x.spice"],
+                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+            ),
+        )
+
+    def test_no_metal_top_leaves_the_deck_option_out(self):
+        self.assertEqual(
+            self.argv("x.gds", "top", "x.spice", pdk="/pdk/gf180mcuD", metal_top=None).args[0],
+            ["extract", "x.gds", "--deck", "gf180mcu", "--top", "top", "--pdk", "gf180mcuD",
+             "--pdk-root", "/pdk", "-o", "x.spice"],
+        )
+
+    def test_a_relative_stream_and_netlist_are_passed_as_spelled(self):
+        """A report names its netlist verbatim, so the bank's relative one must stay relative."""
+        self.assertEqual(
+            self.argv(Path("here/x.gds"), "top", "bank.extracted.spice"),
+            mock.call(
+                ["extract", "here/x.gds", "--deck", "gf180mcu", "--top", "top", "--pdk", "gf180mcuD",
+                 "--deck-option", "metal_top=11K", "-o", "bank.extracted.spice"],
+                cwd=None, env=None,
+            ),
+        )
+
+
 class SocketCheck(unittest.TestCase):
     def invoke(self, report, *args, **kwargs):
         with mock.patch.object(klt, "run", return_value=report) as run:

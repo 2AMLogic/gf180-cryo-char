@@ -49,6 +49,24 @@ def run(args, *, request=None, codes=(0,), cwd=None, env=None):
         ) from error
 
 
+def extract(gds, top, output, *, pdk=None, pins=None, parasitics=False, metal_top="11K", cwd=None, env=None):
+    """``klt extract`` the stream ``gds`` into the SPICE netlist ``output``, both spelled as
+    given so a report records a relative name verbatim. Without ``pdk`` the PDK is resolved
+    from the environment as ``native_options`` does; ``metal_top=None`` leaves the deck's own
+    top metal, ``pins`` declares the extracted ports and ``parasitics`` adds the RC network."""
+    args = ["extract", str(gds), "--deck", "gf180mcu", "--top", top, "--pdk", "gf180mcuD"]
+    if pdk is not None:
+        args += ["--pdk-root", str(Path(pdk).parent)]
+    if metal_top is not None:
+        args += ["--deck-option", f"metal_top={metal_top}"]
+    if pins is not None:
+        args += ["--pins", ",".join(pins)]
+    if parasitics:
+        args.append("--parasitics")
+    args += ["-o", str(output)]
+    return run(args, cwd=cwd, env=env)
+
+
 def socket_check(gds, socket, top, *, cwd=None, env=None):
     """``klt socket-check`` the stream ``gds`` against the ``klt.socket/1`` descriptor ``socket``
     of top cell ``top``, in ``cwd`` under ``env``. Returns the report; a check that does not
