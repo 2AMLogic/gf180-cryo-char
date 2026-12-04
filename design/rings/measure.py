@@ -1,4 +1,4 @@
-"""Reproduce the extracted oscillator and receiver measurements with ngspice 46."""
+"""Reproduce the extracted oscillator and receiver measurements with ngspice 47."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -113,10 +113,10 @@ def main():
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
-    if "ngspice-46 " not in subprocess.check_output(
+    if "ngspice-47 " not in subprocess.check_output(
         [os.environ.get("NGSPICE", "ngspice"), "--version"], text=True
     ):
-        parser.error("the published measurements require ngspice 46")
+        parser.error("the published measurements require ngspice 47")
     points = [case for case in cases() if args.port is None or args.port == case[0]]
     with ThreadPoolExecutor(args.jobs) as pool:
         rows = list(pool.map(lambda case: simulate(case, args.pdk.resolve()), points))
