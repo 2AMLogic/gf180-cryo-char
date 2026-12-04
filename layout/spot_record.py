@@ -560,6 +560,12 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                     "sha256": bound.get("flow/request-par.json"),
                 },
             }
+    elif stage == "build":
+        job = spot.load_json(
+            shard / "files" / spot.STAGES[stage]["output"] / "build.json"
+        )
+        if job and "north_analog_patch_sha256" in job:
+            staged["pad_plan"] = "north-analog"
     return staged
 
 

@@ -140,9 +140,11 @@ case "${1:-}" in
 		shift
 		list=no
 		out=""
+		timeout_s=""
 		while [ $# -gt 0 ]; do
 			case "$1" in
 			--list-rule-categories) list=yes ;;
+			--timeout-s) timeout_s="$2"; shift ;;
 			-o) out="$2"; shift ;;
 			esac
 			shift
@@ -151,6 +153,7 @@ case "${1:-}" in
 			printf 'A.1\\nB.2\\n'
 			exit 0
 		fi
+		printf '%s' "$timeout_s" > "$out.timeout-s"
 		interrupt_writer
 		printf '%s' '{"status": "clean", "violation_count": 0, "rule_counts": {},
 			"engine": "klayout", "provenance": {}}' > "$out"
@@ -636,6 +639,63 @@ class PadPlanRecordTests(unittest.TestCase):
                 record = json.loads(next(records_dir.glob("*/record.json")).read_text())
                 self.assertEqual(record["checks"]["pad_plan_matches_pin"], expected)
 
+    def test_a_frame_build_submitted_from_another_checkout_keeps_its_pad_plan(self):
+        """No ``<group>.submit.json`` on this host (issue #263): the pad plan
+        is recovered from the ``build.json`` the shard brought back, so a
+        north-analog build keeps its label and is still held to the patch at
+        its submitted commit, and a template build records as before."""
+        patch = b"frame patch"
+        correct = hashlib.sha256(patch).hexdigest()
+        commit = "c" * 40
+        for case, observed, matches in (
+            ("the job installed the pinned patch", correct, True),
+            ("the job installed another patch", "f" * 64, False),
+            ("a template build", None, None),
+        ):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                shard = root / "group" / "s00"
+                out = shard / "files/build/out"
+                out.mkdir(parents=True)
+                (out / "chip_top.gds").write_bytes(b"sample")
+                summary = {"pass": True}
+                if observed is not None:
+                    summary["north_analog_patch_sha256"] = observed
+                (out / "build.json").write_text(json.dumps(summary))
+                (shard / "status.json").write_text('{"state":"done"}')
+                (shard / "run.json").write_text(json.dumps(
+                    {"commit": commit, "input_sha256": {"source_tarball": "a" * 64},
+                     "exit_code": 0, "outputs": {"found": ["build/out"]}}))
+                records_dir = root / "records"
+                args = spot.build_parser().parse_args(["build", "record", str(shard), "--no-artifact"])
+                with (mock.patch.object(spot, "RUNS_DIR", root),
+                      mock.patch.object(spot_record, "pins_at", return_value={}),
+                      mock.patch.dict(spot.STAGES["build"], records=records_dir),
+                      mock.patch.object(spot_record, "die_check", return_value={"die_matches_pin": True}),
+                      mock.patch.object(spot.subprocess, "check_output", return_value=patch) as content,
+                      mock.patch.object(spot, "say")):
+                    result = spot_record.cmd_record(args)
+                record = json.loads(next(records_dir.glob("*/record.json")).read_text())
+                recovered = json.loads((root / "group.submit.json").read_text())
+                if observed is None:
+                    content.assert_not_called()
+                    self.assertTrue(record["record_id"].endswith("-template"), record["record_id"])
+                    self.assertNotIn("pad_plan", recovered)
+                    self.assertNotIn("pad_plan", record)
+                    self.assertNotIn("pad_plan_matches_pin", record["checks"])
+                    self.assertEqual((record["status"], result), ("pass", 0))
+                    continue
+                content.assert_called_once_with(
+                    ["git", "cat-file", "blob", commit + ":layout/padframe/north-analog.patch"],
+                    cwd=spot.REPO_ROOT)
+                self.assertTrue(record["record_id"].endswith("-north-analog"), record["record_id"])
+                self.assertEqual(recovered["pad_plan"], "north-analog")
+                self.assertEqual((record["pad_plan"], record["pad_plan_patch_sha256"]),
+                                 ("north-analog", observed))
+                self.assertEqual(record["checks"]["pad_plan_matches_pin"], matches)
+                self.assertEqual((record["status"], result),
+                                 ("pass", 0) if matches else ("fail", 1))
+
 
 class DiecheckVerdictTests(unittest.TestCase):
     """A verdict that outlived its budget is a recorded timeout; a report
@@ -1115,6 +1175,7 @@ class JobScriptTests(unittest.TestCase):
         self.assertEqual(verdict["drc"]["status"], "clean")
         self.assertEqual(verdict["check"]["exit_code"], -2)
         self.assertEqual(verdict["options"]["budget"], {"lvs": 2, "drc": 0})
+        self.assertEqual((out / "drc.json.timeout-s").read_text(), "7200")
         for name in ("lvs.json", "chip_top.open.spice", "lvs-open.json", "lvs.check.json"):
             self.assertFalse((out / name).exists(), name)
         for name in ("drc.json", "pins.json", "chip_top.spice", "lvs.req.json"):
@@ -1134,6 +1195,7 @@ class JobScriptTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(verdict["pass"], verdict)
         self.assertEqual(verdict["options"]["budget"], {"lvs": 0, "drc": 0})
+        self.assertEqual((out / "drc.json.timeout-s").read_text(), "7200")
         self.assertEqual(
             [verdict[k]["status"] for k in ("lvs", "open_control", "drc", "check")],
             ["match", "mismatch", "clean", "match"],
@@ -1144,6 +1206,11 @@ class JobScriptTests(unittest.TestCase):
             "drc.json", "pins.json", "chip_top.spice", "chip_top.open.spice",
         ):
             self.assertTrue((out / name).is_file(), name)
+
+    def test_diecheck_passes_the_drc_budget_to_klayout(self):
+        result, _, out, _ = self.diecheck("--budget", "drc=4500")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((out / "drc.json.timeout-s").read_text(), "4500")
 
     def test_diecheck_refuses_a_different_installed_commit_before_lvs(self):
         routed = self.diecheck_stubs()
