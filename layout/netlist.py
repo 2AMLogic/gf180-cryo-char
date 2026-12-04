@@ -36,11 +36,13 @@ nets, and ``--unpair PIN`` gives a paired supply pin a net of its own.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import sys
 from pathlib import Path
+
+from layout.carrier import ORIENT, SUPPLY_PAIRS
+from layout.records import sha256_file as _digest
 
 TOP = "chip_top"
 # The gf180mcu deck's conductor label purposes: Metal1 .. Metal5 pin text.
@@ -53,27 +55,8 @@ LABEL_LAYERS = ((34, 10), (36, 10), (42, 10), (46, 10), (81, 10))
 # names sit on.
 TERMINAL_LAYER = (81, 10)
 TERMINAL_METAL = (81, 0)
-# The foundry shuttle ties the I/O rails to the core rails of the same
-# polarity (spec/die-plan.md: VDD and DVDD are both 3.3 V nominal, and the
-# I/O library connects those domains). connect.py draws the straps from this
-# same table; a test keeps the two equal.
-SUPPLY_PAIRS = {"DVDD": "VDD", "DVSS": "VSS"}
-# The Kelvin LEF exposes two accesses per physical capacitor plate
-# (spec/selection-readout.md). The GDS black box labels the plates themselves.
+# The Kelvin LEF exposes two accesses per physical capacitor plate.
 KELVIN_PLATES = {"F1": "top", "S1": "top", "F2": "bot", "S2": "bot"}
-# How the stream assembler read a KLayout transform as a DEF orientation when
-# it accepted the frame's pads against the routed floorplan (assemble.py's
-# ORIENT; a test keeps the two equal).
-ORIENT = {
-    "r0": "N",
-    "r90": "W",
-    "r180": "S",
-    "r270": "E",
-    "m0": "FS",
-    "m45": "FW",
-    "m90": "FN",
-    "m135": "FE",
-}
 SCHEMA_PINS = "gf180-cryo-char.layout.die-pins/1"
 
 _COMPONENT = re.compile(
@@ -84,11 +67,6 @@ _PIN = re.compile(r"\(\s*(\S+)\s+(\S+)\s*\)")
 
 class NetlistError(RuntimeError):
     """The generator cannot describe the die; nothing was written."""
-
-
-def _digest(path: Path) -> str:
-    with open(path, "rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def read_def(text: str) -> dict:

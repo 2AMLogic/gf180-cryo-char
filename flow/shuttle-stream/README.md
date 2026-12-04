@@ -65,6 +65,15 @@ The routed readout controller and all 29 switch banks share a core power mesh. O
 
 The mesh uses the compact capacitor placements and the 249.47 µm controller. Moving the vertical VDD stripes 0.1 µm east gives capacitor 455 at least 2 µm of clearance to its existing dummy metal. The VSS stripe positions are preserved. The builder opens windows in 15 banks' dummy fill around the new power connections and checks the 2 µm clearance on Metal2 through Metal5 after serialization. [Bank power routes](selection-power/connections.csv)
 
+Fourteen bank straps land on an existing same-rail Via4. The generator reuses those cuts and checks cut dimensions and minimum spacing on the serialized block. The foundry deck independently checked V2.1, V2.2a, V2.2b, V3.1, V3.2a, V3.2b, V4.1, V4.2a and V4.2b on GDS `4a573f2a5f04136fd550f20afd5805924d854ab3d562b2fc65f8871e6aebf89e`. All nine categories are present with zero findings, including array spacing. [Native report](selection-power/via-drc.lyrdb) · [Foundry rules](https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_07_15.html)
+
+```sh
+klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
+    -rd input=/tmp/powered.gds -rd report=/tmp/vias.lyrdb -rd variant=D \
+    -rd run_mode=tiling -rd threads=8 \
+    -rd decks=V2.1,V2.2a,V2.2b,V3.1,V3.2a,V3.2b,V4.1,V4.2a,V4.2b
+```
+
 Rebuild the physical block with KLayout Python 0.30.14 from the repository root.
 
 ```sh
@@ -93,7 +102,7 @@ The placement preview puts the 29 physical selection banks, four capacitor speci
 
 The original north and west pad-control rows overlapped the compact blocks. Ten tie groups moved together with their taps, followpin rails and via stacks. All 65 moved cells remain on the placement grid. The streamer compares all 34 macro hierarchies with their physical sources and rejects a static tie or tap overlapping a macro.
 
-The full-die metal connectivity check traced the nine analog pads to all 184 bank bus contacts, and the eight VDD and ten VSS bonds to all 87 bank supply contacts. It found eight separate capacitor plates at the 16 force and sense accesses. All 363 digital signal nets remain open in this placement preview. Spot group `cryo90-moved-ties-carrier-probe-20261204c` ran the check against the saved GDS. The earlier official five-macro precheck applies to the GDS in #251. [Full-die connectivity report](selection-carrier/physical-interfaces.json)
+The full-die metal connectivity check traced the nine analog pads to all 184 bank bus contacts, and the eight VDD and ten VSS bonds to all 87 bank supply contacts. It found eight separate capacitor plates at the 16 force and sense accesses. All 363 digital signal nets remain open in this placement preview. KLayout repeated this check on the GDS with the corrected supply vias from #254. Spot group `cryo90-moved-ties-carrier-probe-20261204c` checked the preceding layout. The earlier official five-macro precheck applies to the GDS in #251. [Full-die connectivity report](selection-carrier/physical-interfaces.json)
 
 Reading the saved GDS gives **4.84% open area** in the 2,886.8 × 1,240.2 µm bounding rectangle of the 29 banks and four capacitors. Including the separately placed controller gives a 2,886.8 × 2,760.0 µm rectangle with **56.46% open area**. Both measurements use the union of the physical macro footprints.
 

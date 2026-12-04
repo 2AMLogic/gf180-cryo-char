@@ -161,6 +161,10 @@ def build(selection, controller, mesh_path, out):
                 raise ValueError(f"{supply_pin(row)} misses its Metal5 mesh")
             for n, material in straps(row).items():
                 regions[n] += material
+        # A strap that reaches an existing Via4 needs only the lower landing.
+        # Omit coincident cuts so the mesh owns the original via exactly once.
+        existing_cuts = db.Region(master.shapes(mesh.layer(41, 0)))
+        regions[41] = regions[41].not_inside(existing_cuts)
         for n, material in regions.items():
             merged = material.merged()
             cell.shapes(layout.layer(n, 0)).insert(merged)
@@ -265,6 +269,23 @@ def check_power(path, fault=None):
     )
 
 
+def check_via_cuts(layout, top):
+    counts = {}
+    for name, layer in (("Via2", 38), ("Via3", 40), ("Via4", 41)):
+        cuts = db.Region(top.begin_shapes_rec(layout.layer(layer, 0))).merged()
+        bad_size = sum(
+            p.bbox().width() != CUT or p.bbox().height() != CUT or p.area() != CUT**2
+            for p in cuts.each()
+        )
+        bad_spacing = cuts.space_check(CUT).size()
+        if bad_size or bad_spacing:
+            raise ValueError(
+                f"{name}: {bad_size} malformed cuts and {bad_spacing} spacing edge pairs"
+            )
+        counts[name] = cuts.count()
+    return counts
+
+
 def verify(path):
     saved = stream(path)
     top = saved.top_cell()
@@ -280,6 +301,7 @@ def verify(path):
             raise ValueError(
                 f"Power metal on {n}/0 is within 2 µm of dummy fill at {hits.bbox()}"
             )
+    cuts_checked = check_via_cuts(saved, top)
     positive = check_power(path)
     if (
         positive["missing"]
@@ -298,7 +320,12 @@ def verify(path):
     bridged = check_power(path, "bridge")
     if bridged != dict(positive, rails_bridged=True):
         raise ValueError(f"Unexpected rail-bridge result: {bridged}")
-    return dict(as_built=positive, opened_bank_03_vdd=opened, bridged_mesh=bridged)
+    return dict(
+        cuts_checked=cuts_checked,
+        as_built=positive,
+        opened_bank_03_vdd=opened,
+        bridged_mesh=bridged,
+    )
 
 
 def main():

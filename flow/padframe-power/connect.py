@@ -18,6 +18,10 @@ import klayout.db as db
 
 import cut_plan
 
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.carrier import SUPPLY_PAIRS  # noqa: E402
+
 src, template, out = map(Path, sys.argv[1:])
 out.mkdir(exist_ok=True)
 metadata = (
@@ -106,7 +110,7 @@ for index, inst in enumerate(
         continue
     pin = master.split("__")[1].upper()
     # The shuttle connects the foundry DVDD/VDD pair and the DVSS/VSS pair.
-    net = {"DVDD": "VDD", "DVSS": "VSS"}[pin]
+    net = SUPPLY_PAIRS[pin]
     name = f"pad{index}"
     assert f"- {name} {master} + FIXED " in design, name
     lef = (src / (master + ".lef")).read_text()
