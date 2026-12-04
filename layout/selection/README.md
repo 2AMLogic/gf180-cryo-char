@@ -380,6 +380,8 @@ in the banks.
 
 ### Floorplan
 
+The carrier's Metal5 package labels assign the first two analog pads in reverse numerical order from west to east. F1 uses `analog_PAD[0]` at x = 668.5 µm and S1 uses `analog_PAD[1]` at x = 488.5 µm (pad origins). The router reads all nine positions and eight Metal2 fingers per pad from [the carrier readback](pad-access.json). Each labelled landing must cover its eight fingers for the first 0.5 µm inside the cell and clear every other analog pad. To repeat the readback on the five-macro GDS used by the wafer.space precheck, run `python -m layout.selection.pad_access chip_top.gds`. [Carrier precheck record](https://github.com/2AMLogic/gf180-cryo-char/pull/251)
+
 | Element | Placement (µm) |
 |---|---|
 | Trunk | 13 Metal3 tracks at 5 µm pitch, starting at y = 4679. The five GUARD tracks span x = 488 to 3483. Each force and sense track ends 0.5 µm beyond its outermost via centres. |

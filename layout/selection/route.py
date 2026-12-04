@@ -36,7 +36,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.records import sha256_file as sha  # noqa: E402
-from layout.selection import bus_interface, landing, probe, trial_grid  # noqa: E402
+from layout.selection import bus_interface, landing, pad_access, probe, trial_grid  # noqa: E402
 from layout.selection import switch_banks as banks_module  # noqa: E402
 
 KLT = Path(sys.executable).with_name("klt")
@@ -60,13 +60,12 @@ PIN_H = 800                                    # a bank pin pad, from its abstra
 # ---------------------------------------------------------------- die facts (nm)
 # spec/die-plan.md: the usable core rectangle of the built template.
 CORE = (442400, 442960, 3489920, 4676560)
-# The nine analog pads of the configured frame (flow/shuttle-stream/frame.artifacts.json):
-# asig_5p0 cells, 75 x 350 um with the south edge at y = 4746 um, 180 um apart, analog[8] after dvss[4].
-PAD_W, PAD_H, PAD_Y0 = 75000, 350000, 4746000
-PAD_X0 = [488500 + 180000 * k for k in range(8)] + [2108500]
-# gf180mcu_fd_io__asig_5p0.lef: the eight 2.54 um Metal2 fingers of ASIG5V that reach the core-side edge.
-FINGERS = [(15340, 17880), (21020, 23560), (26700, 29240), (32380, 34920),
-           (40080, 42620), (45760, 48300), (51440, 53980), (57120, 59660)]
+# Package-port identity and contact fingers measured on the prechecked carrier.
+PAD_ACCESS = json.loads(pad_access.RECORD.read_text())
+PAD_SITES = PAD_ACCESS["north_edge_origins_nm"]
+PAD_X0 = [PAD_SITES[f"analog_PAD[{i}]"][0] for i in range(len(PAD_SITES))]
+PAD_W, PAD_H, PAD_Y0 = 75000, 350000, PAD_SITES["analog_PAD[0]"][1]
+FINGERS = PAD_ACCESS["metal2_finger_spans_nm"]
 BAR = (15000, 60000, -5500, 500)              # the landing across the fingers, relative to (pad x0, PAD_Y0)
 TRUNK_Y0 = 4679000                             # track 0 centre; the bundle sits in the pad-to-core channel
 TRUNK_X0, TRUNK_X1 = 488000, 3483000
@@ -835,7 +834,7 @@ def main():
     parser.add_argument("--pdk", type=Path, required=True, help="pinned gf180mcuD directory")
     parser.add_argument("--mim-lef", type=Path, help="floor/mim.lef of the stream's input archive (rewrites the abstract)")
     parser.add_argument("--record", action="store_true", help="rewrite the committed record instead of comparing")
-    parser.add_argument("--build-only", action="store_true", help="write the stream, check nothing")
+    parser.add_argument("--build-only", action="store_true", help="write the deterministic stream after checking its pad landings")
     parser.add_argument("--skip-drc", action="store_true", help="development: skip both DRC decks")
     args = parser.parse_args()
     pdk_root = args.pdk.resolve()
@@ -861,8 +860,9 @@ def main():
         built = (layout, top, pen, tracks, risers, windows, routes)
     if streams[0] != streams[1]:
         raise ValueError("two builds of the same routing differ")
-    GDS.write_bytes(streams[0])
     layout, top, pen, tracks, risers, windows, routes = built
+    pad_access.check_landings(layout, top, interface, PAD_ACCESS)
+    GDS.write_bytes(streams[0])
     if args.build_only:
         print(f"built {TOP}: {risers} risers, {len(routes)} MIM routes, {sum(len(w) for w in windows.values())} fill windows; "
               f"rows {[r['y_nm'] for r in floor['rows']]}")
@@ -886,7 +886,7 @@ def main():
             "sources": {"interface_sha256": sha(bus_interface.JSON), "banks_gds_sha256": sha(BANK_GDS),
                         "banks_record_sha256": sha(BANK_RECORD), "mim_abstract_sha256": sha(MIM_ABSTRACT),
                         "open_pdks_commit": OPEN_PDKS, "klt": banks_module.klt_version(), "klayout": db.__version__,
-                        "pads": "flow/shuttle-stream/frame.artifacts.json: the configured nine-analog-pad frame"},
+                        "pad_access_sha256": sha(pad_access.RECORD)},
             "floorplan": {
                 "core_nm": list(CORE), "pad_cell_nm": [PAD_W, PAD_H], "pad_y0_nm": PAD_Y0,
                 "placed_device_area": placement_area(floor, abstract),

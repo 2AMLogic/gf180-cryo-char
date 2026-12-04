@@ -42,6 +42,7 @@ class RecordTest(unittest.TestCase):
         self.assertEqual(RECORD["sources"]["banks_gds_sha256"], sha(SELECTION / "switch_banks.gds"))
         self.assertEqual(RECORD["sources"]["banks_record_sha256"], sha(SELECTION / "switch-banks.json"))
         self.assertEqual(RECORD["sources"]["mim_abstract_sha256"], sha(SELECTION / "mim-abstract.json"))
+        self.assertEqual(RECORD["sources"]["pad_access_sha256"], sha(SELECTION / "pad-access.json"))
         self.assertEqual(RECORD["sources"]["open_pdks_commit"], INTERFACE["sources"]["open_pdks_commit"])
         self.assertEqual(RECORD["sources"]["klt"], "0.9.2")
 
@@ -78,7 +79,7 @@ class RecordTest(unittest.TestCase):
         for bus, pad in pad_of.items():
             self.assertEqual(pads[bus]["analog_pad"], pad)
         self.assertEqual([p["analog_pad"] for p in sorted(FLOOR["pads"], key=lambda p: p["x0_nm"])],
-                         sorted(pad_of.values()))
+                         [1, 0, 2, 3, 4, 5, 6, 7, 8])
         self.assertEqual(FLOOR["fingers_x_nm"][0], [15340, 17880])
         self.assertEqual(len(FLOOR["fingers_x_nm"]), INTERFACE["pad"]["core_access"]["fingers"])
 
@@ -234,6 +235,19 @@ class StreamTest(unittest.TestCase):
             cell = self.layout.cell(f"sw_bank_{name}")
             self.assertEqual(cell.bbox(), db.Box(0, 0, at["w"], at["h"]), name)
             self.assertEqual(sum(1 for i in cell.each_inst() if i.cell.name == "sw_tg"), len(BANKS[name]["switches"]))
+
+    def test_package_fingers_reject_an_exchanged_force_and_sense_landing(self):
+        route.pad_access.check_landings(self.layout, self.top, INTERFACE, route.PAD_ACCESS)
+        layout = db.Layout()
+        layout.read(str(route.GDS))
+        top = layout.cell(route.TOP)
+        for shape in top.shapes(layout.layer(36, 10)).each():
+            if shape.is_text() and shape.text.string in ("F1", "S1"):
+                label = shape.text
+                label.string = {"F1": "S1", "S1": "F1"}[label.string]
+                shape.text = label
+        with self.assertRaisesRegex(ValueError, r"F1.*analog_PAD"):
+            route.pad_access.check_landings(layout, top, INTERFACE, route.PAD_ACCESS)
 
     def test_shared_risers_reach_the_lowest_bank_with_one_via_per_track(self):
         metal = db.Region(self.top.shapes(self.layout.layer(*route.METAL4)))
