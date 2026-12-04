@@ -22,6 +22,7 @@ committed-stream checks in `verification/test_resistors.py` and
 `verification/test_meanders.py`.
 """
 
+from collections.abc import Mapping
 from pathlib import Path
 import re
 
@@ -107,16 +108,27 @@ def density(layout, top):
 
 def over_pins(path, boxes, keepout=None):
     """Dummy metal over `boxes` (and under `keepout`, when given) and the metal density of the
-    stream at `path`."""
+    stream at `path`. `boxes` is either a sequence of boxes, whose `pin_coverage_pct` is the
+    `[least, most]` share per layer, or a mapping of pad name to box, which needs `keepout` so
+    `window_under_dummy_um2` is always reported and whose `pin_coverage_pct` is each pad's own
+    share per layer."""
     layout = db.Layout()
     layout.read(str(path))
     top = layout.top_cell()
     dummy = dummy_regions(layout, top)
-    hits, shares = covered(boxes, dummy)
+    if isinstance(boxes, Mapping):
+        if keepout is None:
+            raise ValueError("over_pins: a mapping of named boxes needs the keepout")
+        pads = list(boxes.items())
+        hits, shares = covered([box for _, box in pads], dummy)
+        coverage = {layer: {name: round(v, 2) for (name, _), v in zip(pads, vals)}
+                    for layer, vals in shares.items()}
+    else:
+        hits, shares = covered(boxes, dummy)
+        coverage = {layer: [round(min(v), 2), round(max(v), 2)] for layer, v in shares.items()}
     view = {
         "pins_with_dummy": hits,
-        "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)]
-                             for layer, v in shares.items()},
+        "pin_coverage_pct": coverage,
         "density_percent": density(layout, top),
         "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
     }
