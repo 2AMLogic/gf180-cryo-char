@@ -1,0 +1,119 @@
+{
+  "sources": {
+    "selection": "61f3ec4c30359f2237ad2cf4b47d02e08ba185ea43e05b43ea7260dfa3bd5544",
+    "controller": "2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc",
+    "mesh": "ced5d223403dbae0e288601c2788237b3b1b513a04cdc791ab451e678a3a36a0"
+  },
+  "controller_lef_sha256": "d732df72173f26e7f6d3182520342acc3666e7467dc19a959075341c1fd4f2c5",
+  "connections_sha256": "2de0d54623dbdaa9ce9dc6d919e224b50180695cb4ab12b4a76741c474197e73",
+  "gds_sha256": "826b40572a06c366e86eefdb6b4b33938627e3f69cbb34f0d2ad1cdd6c20ec03",
+  "trimmed_dummy_nm2": {
+    "sw_bank_01": {
+      "36": 4225500,
+      "42": 12375000,
+      "46": 12375000
+    },
+    "sw_bank_05": {
+      "36": 12287500,
+      "42": 28800000
+    },
+    "sw_bank_06": {
+      "36": 36057000,
+      "42": 11475000,
+      "46": 11475000
+    },
+    "sw_bank_08": {
+      "36": 87900000,
+      "42": 31725000,
+      "46": 186048000
+    },
+    "sw_bank_09": {
+      "36": 28407000,
+      "42": 11475000,
+      "46": 12653000
+    },
+    "sw_bank_15": {
+      "36": 36000000,
+      "42": 22875000,
+      "46": 22875000
+    },
+    "sw_bank_17": {
+      "36": 39572000,
+      "42": 14600000,
+      "46": 14600000
+    },
+    "sw_bank_20": {
+      "36": 45900000,
+      "42": 11475000,
+      "46": 23103000
+    },
+    "sw_bank_22": {
+      "36": 4900000,
+      "42": 17775000
+    },
+    "sw_bank_23": {
+      "36": 918000,
+      "42": 225000,
+      "46": 225000
+    },
+    "sw_bank_24": {
+      "36": 6825000,
+      "42": 8775000
+    },
+    "sw_bank_25": {
+      "36": 45900000,
+      "42": 11475000,
+      "46": 186048000
+    },
+    "sw_bank_26": {
+      "36": 6825000,
+      "42": 8775000
+    },
+    "sw_bank_28": {
+      "36": 49900000
+    },
+    "sw_bank_62": {
+      "36": 1050000,
+      "42": 6612000,
+      "46": 6612000
+    }
+  },
+  "as_built": {
+    "controller_contacts": {
+      "VDD": 2,
+      "VSS": 3
+    },
+    "connected_supply_contacts": 87,
+    "missing": [],
+    "rails_bridged": false,
+    "signal_contacts": 2479,
+    "signal_faults": []
+  },
+  "opened_bank_03_vdd": {
+    "controller_contacts": {
+      "VDD": 2,
+      "VSS": 3
+    },
+    "connected_supply_contacts": 86,
+    "missing": [
+      [
+        "sw_bank_03",
+        "vdd"
+      ]
+    ],
+    "rails_bridged": false,
+    "signal_contacts": 2479,
+    "signal_faults": []
+  },
+  "bridged_mesh": {
+    "controller_contacts": {
+      "VDD": 2,
+      "VSS": 3
+    },
+    "connected_supply_contacts": 87,
+    "missing": [],
+    "rails_bridged": true,
+    "signal_contacts": 2479,
+    "signal_faults": []
+  }
+}

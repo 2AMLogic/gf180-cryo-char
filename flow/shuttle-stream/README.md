@@ -58,3 +58,31 @@ cmp /tmp/selection-populated.json flow/shuttle-stream/populated-selection.json
 The builder accounts for each physical capacitor's local origin. After writing the stream it checks the 29 bank hierarchies, four capacitor hierarchies, placements and parent wiring. On the eight device nets of bank 28 it traces the parent metal and vias from the labelled bank pin to the force and sense access areas. Each of the 16 accesses overlaps its labelled physical electrode over 3.2 µm². A regression opens the wire to the sense contact on capacitor 452 and requires readback to identify that contact.
 
 The next full-die route must use these compact placements when generating the power grid and routing the carrier signals. The previous carrier's Metal3 wiring intersects the selection routing at ten locations, and its upper-metal power grid crosses the relocated capacitor footprints. Controller-to-bank wiring, bank power, other device families and full-die signoff are tracked in [#90](https://github.com/2AMLogic/gf180-cryo-char/issues/90) and [#91](https://github.com/2AMLogic/gf180-cryo-char/issues/91).
+
+## Powering the compact selection block
+
+The routed readout controller and all 29 switch banks share a core power mesh. On a fresh read of the saved `powered_selection` stream, KLayout traces the two controller VDD stripes and three VSS stripes to all 87 bank supply contacts. All 2,479 other labelled bank contacts remain clear of the supply rails. Removing one Via2 disconnects only bank 3's VDD contact. Adding a Metal5 bridge joins the rails. [Physical readback](selection-power/record.json)
+
+The mesh uses the compact capacitor placements and the 249.47 µm controller. Moving the vertical VDD stripes 0.1 µm east gives capacitor 455 at least 2 µm of clearance to its existing dummy metal. The VSS stripe positions are preserved. The builder opens windows in 15 banks' dummy fill around the new power connections and checks the 2 µm clearance on Metal2 through Metal5 after serialization. [Bank power routes](selection-power/connections.csv)
+
+Rebuild the physical block with KLayout Python 0.30.14 from the repository root.
+
+```sh
+python flow/shuttle-stream/selection_power.py build \
+    flow/shuttle-stream/populated-selection.gds.gz flow/readout/cryo_char_ctrl.gds \
+    flow/shuttle-stream/selection-power/core-mesh.gds.gz /tmp/powered.gds /tmp/power.json
+cmp /tmp/power.json flow/shuttle-stream/selection-power/record.json
+```
+
+To regenerate the mesh and its routed DEF in OpenROAD, use the project route PDK's nominal technology LEF and the original Kelvin capacitor LEF. The physical-model replay above uses the checked-in mesh directly.
+
+```sh
+git show 1275dfcb3f0a96c07dca6ea689ccc814293e0424:layout/mim/mim_kelvin.lef > /tmp/kelvin.lef
+python flow/shuttle-stream/selection-power/replay_grid.py \
+    "$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef" \
+    /tmp/kelvin.lef /tmp/selection-grid
+python flow/shuttle-stream/selection_power.py mesh /tmp/selection-grid/core-shapes.txt /tmp/core-mesh.gds
+gzip -dc flow/shuttle-stream/selection-power/core-mesh.gds.gz | cmp - /tmp/core-mesh.gds
+```
+
+This block is ready for carrier routing. Full-die pad hookups, the detailed decoder signal routes, remaining specimens and density after final fill are part of the integrated chip's verification.
