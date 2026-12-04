@@ -143,7 +143,7 @@ class MeanderSocket(unittest.TestCase):
                 self.assertEqual((self.drawn("Metal2") & db.Region(box)).area(), box.area())
 
     def test_no_obstruction_covers_a_pin_or_its_approach(self):
-        self.assertEqual(len(self.pins), 36)
+        self.assertEqual(len(self.pins), 48)
         for name, ports in self.pins.items():
             ((_, port),) = ports
             box = port.bbox()

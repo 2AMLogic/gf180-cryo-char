@@ -473,7 +473,7 @@ passes on it: 2,207 top nets, 5,284 devices, 2,642 switches.
 | Buses | one extracted net per bus from its landing to every bank that carries the pin: F1/S1/F2/S2 30 positions each (29 banks and the landing), F3/S3 24, F4/S4 12, GUARD the landing alone |
 | MIM specimens | each of the eight nets carries bank 28's DUT pin and its approach label; the net traced from the DUT pad through the stream covers both pin rectangles of its specimen |
 | Controls | Cutting the shared F1 riser disconnects banks 05 and 24. Bridging F1 to S1 triggers 30 probe violations. |
-| Sense clearance | The nearest drawn metal lies **1277.380 µm** from the trial decoder and **817.940 µm** from the trial oscillator. Both minima occur at (1766.2, 3421.8) µm on the Metal5 contact of `F1_454`. The check traces S1–S4 from the pad landings and all eight MIM DUT nets from the pin rectangles. |
+| Sense clearance | The nearest drawn metal lies **1277.380 µm** from the trial decoder and **812.940 µm** from the trial oscillator. Both minima occur at (1766.2, 3421.8) µm on the Metal5 contact of `F1_454`. The check traces S1–S4 from the pad landings and all eight MIM DUT nets from the pin rectangles. |
 | Native DRC | 771 categories; the eight whole-top density rules alone (DCF.1b, M1.4–M5.4, MT.3, PL.8), which the die fill sets; a control pair of Metal2 lines 0.1 µm apart is reported as M2.2a |
 | Curated DRC | clean |
 

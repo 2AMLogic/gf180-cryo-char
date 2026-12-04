@@ -41,6 +41,7 @@
       "80/5",
       "81/0",
       "100/8",
+      "108/5",
       "110/5",
       "112/1",
       "115/5",
@@ -48,6 +49,7 @@
       "117/10",
       "125/5",
       "127/5",
+      "166/5",
       "167/5",
       "204/0",
       "210/0",
@@ -99,6 +101,7 @@
       "comp.tap_distance.psub.lv.1",
       "comp.tap_distance.psub.mv.1",
       "comp.width.1",
+      "comp.width.moscap.1",
       "comp.width.mv.1",
       "contact.ongrid.1",
       "contact.space.1",
@@ -505,6 +508,10 @@
       },
       {
         "id": "comp.width.1",
+        "reason": "no_applicable_geometry"
+      },
+      {
+        "id": "comp.width.moscap.1",
         "reason": "no_applicable_geometry"
       },
       {
@@ -920,16 +927,17 @@
     "nothing_checked": false,
     "nothing_checked_reasons": []
   },
+  "top": "vdaisy_v2",
   "provenance": {
-    "klt_version": "0.9.2",
-    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
-    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klt_version": "0.9.3.dev6503+gb78864e82bb0",
+    "klt_git_commit": "b78864e82bb0f44e320554c1fc0114e31745fc61",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@b78864e82bb0f44e320554c1fc0114e31745fc61",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": {
       "name": "gf180mcu",
-      "content_hash": "sha256:c3f2cce49000857a3a71cb65203aabf0eb27cd0ee6b1c60e29792355c455c4b1",
-      "released": true
+      "content_hash": "sha256:0d2277f9d57d1200e86a318fc6f591ace84d870a7e883c9cf019cc93237d84ef",
+      "released": false
     },
     "input": {
       "content_hash": "sha256:16d81ef577c0d4b1918ea9a7f37cf966e0d3f7db17c43322eacc694f8679cbe3",

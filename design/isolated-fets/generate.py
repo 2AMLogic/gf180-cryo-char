@@ -20,6 +20,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.drawing import Pen  # noqa: E402
 from layout.pcell import check_pins, copy_shapes, instantiate, load_cells  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
 
@@ -100,61 +101,30 @@ def snap(value):
     return int(round(value / 20.0)) * 20
 
 
-class Pen:
-    """Shapes drawn into one cell of one layout on the primitive's 10 nm grid."""
+def pad(pen, layer, x, y):
+    return pen.box(layer, x - PAD // 2, y - PAD // 2, x + PAD // 2, y + PAD // 2)
 
-    def __init__(self, layout, cell):
-        self.layout, self.cell = layout, cell
 
-    def box(self, layer, x0, y0, x1, y1):
-        box = db.Box(x0, y0, x1, y1)
-        self.cell.shapes(self.layout.layer(*layer)).insert(box)
-        return box
+def pin(pen, point, name, base=METAL2):
+    """A named pad on every metal from `base` to Metal3, labelled on Metal3."""
+    x, y = point
+    stack = [(METAL2, VIA2)]
+    if base == METAL1:
+        stack.insert(0, (METAL1, VIA1))
+    elif base != METAL2:
+        raise ValueError("A pin starts on Metal1 or Metal2")
+    for lower, via in stack:
+        pad(pen, lower, x, y)
+        pen.square(via, x, y, VIA)
+    pad(pen, METAL3, x, y)
+    pen.label(name, x, y, layer=LABEL3)
 
-    def square(self, layer, x, y, size):
-        half = size // 2
-        self.box(layer, x - half, y - half, x + half, y + half)
 
-    def wire(self, layer, start, end, width=WIRE):
-        (x0, y0), (x1, y1) = start, end
-        if (x0 != x1) and (y0 != y1):
-            raise ValueError("A route must be Manhattan")
-        half = width // 2
-        self.box(
-            layer,
-            min(x0, x1) - half,
-            min(y0, y1) - half,
-            max(x0, x1) + half,
-            max(y0, y1) + half,
-        )
-
-    def pad(self, layer, x, y):
-        return self.box(layer, x - PAD // 2, y - PAD // 2, x + PAD // 2, y + PAD // 2)
-
-    def label(self, layer, x, y, text):
-        self.cell.shapes(self.layout.layer(*layer)).insert(
-            db.Text(text, db.Trans(x, y))
-        )
-
-    def pin(self, point, name, base=METAL2):
-        """A named pad on every metal from `base` to Metal3, labelled on Metal3."""
-        x, y = point
-        stack = [(METAL2, VIA2)]
-        if base == METAL1:
-            stack.insert(0, (METAL1, VIA1))
-        elif base != METAL2:
-            raise ValueError("A pin starts on Metal1 or Metal2")
-        for lower, via in stack:
-            self.pad(lower, x, y)
-            self.square(via, x, y, VIA)
-        self.pad(METAL3, x, y)
-        self.label(LABEL3, x, y, name)
-
-    def power(self, point, name):
-        """A Metal2 pad named on Metal2, as the ring macros label their supplies."""
-        box = self.pad(METAL2, *point)
-        self.label(LABEL2, *point, name)
-        return box
+def power(pen, point, name):
+    """A Metal2 pad named on Metal2, as the ring macros label their supplies."""
+    box = pad(pen, METAL2, *point)
+    pen.label(name, *point, layer=LABEL2)
+    return box
 
 
 def primitive(row, pdk, scratch):
@@ -226,7 +196,7 @@ def straight(pen, pad, side, along, name, base, metal, offset=0):
     else:
         point = (along + PAD // 2 if side == "left" else along - PAD // 2, pad.y)
         pen.wire(metal, (pad.x + offset, pad.y), point, LANDING)
-    pen.pin(point, name, base)
+    pin(pen, point, name, base)
     return point
 
 
@@ -243,7 +213,7 @@ def drain(pen, pad, top, name, base, metal):
     pen.box(metal, x - 170, y - 170, x + 220, y + 170)
     pen.box(metal, x - 80, y - 110, x + 250, top - PAD // 2)
     point = (x + 430, top - PAD // 2)
-    pen.pin(point, name, base)
+    pin(pen, point, name, base)
     return point
 
 
@@ -276,7 +246,7 @@ def nmos(layout, row, source, cell):
     pen.square(METAL2, cx, cy, LANDING)
     pen.wire(METAL2, (cx, cy), (cx, bottom + PAD // 2), LANDING)
     vdd = (cx, bottom + PAD // 2)
-    pen.power(vdd, "vdd")
+    power(pen, vdd, "vdd")
     pads = terminals(source, cell)
     pins = {
         "s": straight(pen, pads["s"], "left", left, f"c{code}_s", METAL2, METAL2, -100),
@@ -292,7 +262,7 @@ def nmos(layout, row, source, cell):
     pen.square(METAL2, x, y, LANDING)
     pen.wire(METAL2, (x, y), (x, top - PAD // 2), LANDING)
     pins["vss"] = (x, top - PAD // 2)
-    pen.power(pins["vss"], "vss")
+    power(pen, pins["vss"], "vss")
     pins["vdd"] = vdd
     return target, pins, dict(lvpwell=well, dnwell=deep, guard=ring, pickup=(cx, cy))
 
@@ -363,7 +333,7 @@ def bank(layout, built):
         for centre in centres:
             pen.wire(METAL2, (reach[name][0], centre), (reach[name][1], centre), RAIL)
         for x, edge in points:
-            pen.wire(METAL2, (x, edge), (x, edge + step[name] * CHANNEL // 2))
+            pen.wire(METAL2, (x, edge), (x, edge + step[name] * CHANNEL // 2), WIRE)
         pen.wire(METAL2, (trunk[name], centres[0]), (trunk[name], centres[-1]), RAIL)
         rails[name] = dict(
             centres=centres,
@@ -389,7 +359,7 @@ def bank(layout, built):
         elbow = (end[0], start[1])
         pen.wire(METAL2, start, elbow, RAIL)
         pen.wire(METAL2, elbow, end, RAIL)
-        pads[name] = pen.power(end, name)
+        pads[name] = power(pen, end, name)
         rails[name]["pin"] = end
     return top, placed, rails, pads
 

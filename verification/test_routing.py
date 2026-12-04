@@ -481,6 +481,8 @@ class StreamTest(unittest.TestCase):
                 if lay in (route.METAL2, route.METAL3, route.METAL4, route.METAL5):
                     edges += [(net, lay, e) for p in region.merged().each() for e in p.each_edge()]
         self.assertGreater(len(edges), 100)
+        bank = json.loads((ROOT / "design" / "bank" / "verification.json").read_text())["placement"]["outline_um"]
+        self.assertEqual(list(route.OSCILLATOR), [round(v * 1000) for v in bank], "the oscillator region is the bank placement")
         for name, region in FLOOR["regions_nm"].items():
             entry = RECORD["clearance"][name]
             self.assertEqual(entry["region_nm"], region)
