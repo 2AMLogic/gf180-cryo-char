@@ -1,11 +1,14 @@
 {
   "schema_version": 3,
   "engine": "klayout-runset",
-  "layout": "deck-control.gds",
+  "layout": {
+    "path": null,
+    "scope": "external"
+  },
   "reference": "deck-control.spice",
   "top": "t",
   "reference_top": "t",
-  "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+  "deck_file": "/opt/pdks/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
   "deck_vars": {
     "metal_level": "5LM",
     "metal_top": "11K",
@@ -16,7 +19,7 @@
     "runset_timeout_s": 1800
   },
   "hints_applied": null,
-  "status": "mismatch",
+  "status": "match",
   "power_connectivity": {
     "status": "unchecked",
     "reason": "no subcircuit instance in the runset's extracted netlist declares a power/ground-named pin -- the extraction carries no instance-level power connectivity to check",
@@ -441,16 +444,15 @@
     },
     "reference": {
       "TM11K": 1
-    }
+    },
+    "reference_source": null
   },
   "mismatch_count": 2,
-  "error_count": 2,
+  "error_count": 0,
   "category_counts": {
     "pin.unmatched": 2
   },
-  "category_error_counts": {
-    "pin.unmatched": 2
-  },
+  "category_error_counts": {},
   "counts": {
     "nets": {
       "layout": 2,
@@ -536,16 +538,16 @@
   "environment": {
     "engine": "klayout-runset",
     "engine_version": "0.30.12",
-    "klayout_binary": "/usr/bin/klayout",
+    "klayout_binary": "klayout",
     "netgen_binary": null,
     "layout_sha256": "8547eaa45ecd48881899014ac5193f0f869badc0a17ef0f15f1ea105183436a0",
     "reference_sha256": "7f41f4e2ea946bd600e9336ece9d9ef9466a082592d1ebdf87dee18a573c6148",
     "extracted_netlist": null
   },
   "provenance": {
-    "klt_version": "0.9.2",
-    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
-    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klt_version": "0.9.3.dev6503+gb78864e82bb0",
+    "klt_git_commit": "b78864e82bb0f44e320554c1fc0114e31745fc61",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@b78864e82bb0f44e320554c1fc0114e31745fc61",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": {
@@ -558,7 +560,7 @@
       "role": "layout"
     },
     "runset": {
-      "deck_file": "/home/ubuntu/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+      "deck_file": "/opt/pdks/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
       "deck_vars": {
         "metal_level": "5LM",
         "metal_top": "11K",
@@ -568,14 +570,25 @@
       "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
       "klayout_application_version": "0.30.12",
       "exit_status": 0,
-      "engine_error_lines": []
+      "engine_error_lines": [],
+      "strict_top_port_mode": null,
+      "xref_log": [
+        {
+          "severity": "warning",
+          "message": "Matching nets $3 vs. A from an ambiguous group of nets"
+        },
+        {
+          "severity": "warning",
+          "message": "Matching nets $4 vs. B from an ambiguous group of nets"
+        }
+      ]
     }
   },
   "mismatches": [
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'A' of circuit 't' is not matched",
+      "severity": "warning",
+      "description": "pin 'A' of circuit 't' is present only on the reference side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "reference",
       "net": {
         "layout": null,
@@ -593,8 +606,8 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'B' of circuit 't' is not matched",
+      "severity": "warning",
+      "description": "pin 'B' of circuit 't' is present only on the reference side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "reference",
       "net": {
         "layout": null,
@@ -622,5 +635,6 @@
       "reference": "B",
       "pin": false
     }
-  ]
+  ],
+  "mismatches_omitted": false
 }
