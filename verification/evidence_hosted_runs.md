@@ -64,3 +64,26 @@ The gap is from the end of the earlier run to the start of the later one.
 
 No later head arrived while its predecessor was still active, and
 `gh run list --workflow=evidence.yml --status cancelled` returned no runs.
+
+## Concurrency groups
+
+The workflow declares one group expression for both triggers:
+
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+```
+
+| Event | `github.event_name` | Last group segment | `cancel-in-progress` |
+| --- | --- | --- | --- |
+| `pull_request` | `pull_request` | the pull request number | `true` |
+| `push` to `main` | `push` | `github.run_id` | `false` |
+
+Every head of one pull request evaluates to `Evidence-pull_request-<number>`,
+so a new head finds its predecessor in the same group and cancels it. Each
+push to `main` evaluates to `Evidence-push-<run_id>`, a group no other run can
+hold, and cancellation is off, so overlapping pushes run at the same time and
+none of them is cancelled or left pending. The Actions API does not return a
+run's concurrency group, so the live proof of the `push` row is three runs that
+are `in_progress` together; the table above shows only one run at a time.
