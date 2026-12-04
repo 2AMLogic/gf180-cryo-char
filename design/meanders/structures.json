@@ -1,20 +1,20 @@
 {
   "bank": {
-    "area_mm2": 0.0299376,
+    "area_mm2": 0.0326592,
     "fill": {
       "density_percent": {
         "COMP": 39.8354,
-        "Metal1": 70.2305,
-        "Metal2": 56.4039,
-        "Metal3": 59.716,
-        "Metal4": 64.5424,
-        "MetalTop": 75.0895,
+        "Metal1": 70.413,
+        "Metal2": 56.2199,
+        "Metal3": 59.9393,
+        "Metal4": 61.7452,
+        "MetalTop": 65.4236,
         "Poly2": 51.4403
       },
       "extent_nm": [
         0,
         0,
-        616000,
+        672000,
         48600
       ]
     },
@@ -26,7 +26,7 @@
     "outline_nm": [
       0,
       0,
-      616000,
+      672000,
       48600
     ],
     "pin_layer": "36/0",
@@ -35,22 +35,22 @@
       465,
       466,
       467,
+      468,
       471,
       472,
       473,
+      474,
       478,
       479,
-      480
+      480,
+      481
     ],
-    "reserved_codes": [
-      468,
-      474
-    ],
+    "reserved_codes": [],
     "slot_nm": [
       56000,
       48600
     ],
-    "slots": 11
+    "slots": 12
   },
   "cell_extent_nm": [
     -20000,
@@ -789,11 +789,40 @@
       "cell": "resmet_m5",
       "code": 468,
       "layer": 81,
-      "reason": "LVS bank-level: no single pinned deck can compare a bank that mixes rm4 with tm11k. The pinned native LVS deck isolates every top-metal resistor terminal (top_metal_con is a separate region object from metal5_con and connects only to via4), so this cell cannot be placed; the curated deck matches this cell alone but cannot read the rm4 cards the placed codes need. Reinstate when a pinned deck compares tm11k together with rm4.",
+      "pins": {
+        "F1": [
+          168420,
+          47000,
+          169420,
+          48000
+        ],
+        "F2": [
+          168420,
+          1000,
+          169420,
+          2000
+        ],
+        "S1": [
+          173320,
+          47000,
+          174320,
+          48000
+        ],
+        "S2": [
+          173320,
+          1000,
+          174320,
+          2000
+        ]
+      },
+      "placement": [
+        168000,
+        0
+      ],
       "slot": 3,
       "source": "M5",
       "specimen": "Restmet5",
-      "status": "cut"
+      "status": "built"
     },
     "469": {
       "code": 469,
@@ -928,11 +957,40 @@
       "cell": "resmet_m5",
       "code": 474,
       "layer": 81,
-      "reason": "LVS bank-level: no single pinned deck can compare a bank that mixes rm4 with tm11k. The pinned native LVS deck isolates every top-metal resistor terminal (top_metal_con is a separate region object from metal5_con and connects only to via4), so this cell cannot be placed; the curated deck matches this cell alone but cannot read the rm4 cards the placed codes need. Reinstate when a pinned deck compares tm11k together with rm4.",
+      "pins": {
+        "F1": [
+          392420,
+          47000,
+          393420,
+          48000
+        ],
+        "F2": [
+          392420,
+          1000,
+          393420,
+          2000
+        ],
+        "S1": [
+          397320,
+          47000,
+          398320,
+          48000
+        ],
+        "S2": [
+          397320,
+          1000,
+          398320,
+          2000
+        ]
+      },
+      "placement": [
+        392000,
+        0
+      ],
       "slot": 7,
       "source": "M5",
       "specimen": "Restmet11",
-      "status": "cut"
+      "status": "built"
     },
     "475": {
       "code": 475,
@@ -1089,10 +1147,40 @@
         46,
         81
       ],
-      "reason": "LVS not matched: the pinned native LVS deck isolates every top-metal resistor terminal (top_metal_con is a separate region object from metal5_con and connects only to via4); the curated deck cannot read rm4 cards, which vdaisy_v4 needs. Reinstate when a pinned deck compares tm11k together with rm4.",
+      "pins": {
+        "F1": [
+          616420,
+          47000,
+          617420,
+          48000
+        ],
+        "F2": [
+          616420,
+          1000,
+          617420,
+          2000
+        ],
+        "S1": [
+          621320,
+          47000,
+          622320,
+          48000
+        ],
+        "S2": [
+          621320,
+          1000,
+          622320,
+          2000
+        ]
+      },
+      "placement": [
+        616000,
+        0
+      ],
+      "slot": 11,
       "source": "M4-M5",
       "specimen": "VDAISY5",
-      "status": "cut"
+      "status": "built"
     }
   },
   "generator": "design/meanders/generate.py",

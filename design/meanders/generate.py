@@ -66,22 +66,6 @@ CHAINS = {
     "via3": ("vdaisy_v3", 42, 40, 46),
     "via4": ("vdaisy_v4", 46, 41, 81),
 }
-# Cells whose codes are cut from the bank. Their streams are still generated
-# and checked; their slots stay reserved so no other code moves.
-CUT = {
-    "resmet_m5": "LVS bank-level: no single pinned deck can compare a bank "
-    "that mixes rm4 with tm11k. The pinned native LVS deck isolates every "
-    "top-metal resistor terminal (top_metal_con is a separate region object "
-    "from metal5_con and connects only to via4), so this cell cannot be "
-    "placed; the curated deck matches this cell alone but cannot read the "
-    "rm4 cards the placed codes need. Reinstate when a pinned deck compares "
-    "tm11k together with rm4.",
-    "vdaisy_v4": "LVS not matched: the pinned native LVS deck isolates every "
-    "top-metal resistor terminal (top_metal_con is a separate region object "
-    "from metal5_con and connects only to via4); the curated deck cannot "
-    "read rm4 cards, which vdaisy_v4 needs. Reinstate when a pinned deck "
-    "compares tm11k together with rm4.",
-}
 # Drawn minima of the 5LM, 11K GF180D stack: width and space in nm.
 RULES = {34: (230, 230), 36: (280, 280), 42: (280, 280), 46: (280, 280), 81: (440, 460)}
 MARKERS = {34: (110, 11), 36: (110, 12), 42: (110, 13), 46: (110, 14), 81: (110, 15)}
@@ -178,9 +162,6 @@ def plan():
             }
         else:
             raise ValueError(f"Row {code} names an unknown target {kind!r}")
-        if built[code]["cell"] in CUT:
-            built[code]["status"] = "cut"
-            built[code]["reason"] = CUT[built[code]["cell"]]
     return built
 
 
@@ -442,8 +423,7 @@ def write(layout, path):
 
 def generate(out, *, trim=True):
     rows = plan()
-    order = [code for code, row in rows.items() if row["status"] in ("built", "cut")]
-    placed = [code for code in order if rows[code]["status"] == "built"]
+    placed = [code for code, row in rows.items() if row["status"] == "built"]
     keys = {
         **{v[0]: (k, "meander") for k, v in MEANDERS.items()},
         **{v[0]: (k, "chain") for k, v in CHAINS.items()},
@@ -478,15 +458,12 @@ def generate(out, *, trim=True):
     layout = db.Layout()
     layout.dbu = 0.001
     top = layout.create_cell(BANK)
-    slots = order.index(placed[-1]) + 1
-    size = (SLOT[0] * slots, SLOT[1])
+    size = (SLOT[0] * len(placed), SLOT[1])
     Pen(layout, top).box(BORDER, 0, 0, *size)
     placements = {}
-    for index, code in enumerate(order[:slots]):
+    for index, code in enumerate(placed):
         row = rows[code]
         row["slot"] = index
-        if row["status"] != "built":
-            continue
         row["placement"] = [index * SLOT[0], 0]
         cell, info, _ = build_cell(layout, row["cell"], *keys[row["cell"]])
         top.insert(db.CellInstArray(cell.cell_index(), db.Trans(index * SLOT[0], 0)))
@@ -551,9 +528,9 @@ def generate(out, *, trim=True):
             "outline_nm": [0, 0, *size],
             "area_mm2": size[0] * size[1] / 1e12,
             "slot_nm": list(SLOT),
-            "slots": slots,
+            "slots": len(placed),
             "placed_codes": placed,
-            "reserved_codes": [code for code in order[:slots] if code not in placed],
+            "reserved_codes": [],
             "origin": [0, 0],
             "pin_layer": "36/0",
             "pin_naming": "{bus}_{code:03d} after the analog selection bus interface of issue #90",
