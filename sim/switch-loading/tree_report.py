@@ -9,7 +9,8 @@ through these; the prose is README.md beside it.
 import csv
 import math
 
-AC_REFERENCE = "10 mV RMS at 10 kHz, all pads in phase; current from instrument into mux (-i(Vpad))."
+AC_REFERENCE = "10 mV RMS at 10 kHz on F1/S1, all other pads at AC ground; current from instrument into mux (-i(Vpad))."
+COMMON_MODE_REFERENCE = "10 mV RMS at 10 kHz, all pads in phase; current from instrument into mux (-i(Vpad))."
 PADS = ("F1", "S1", "F2", "S2", "F3", "S3", "F4", "S4")
 PROCESSES = ("typical", "ff", "ss", "fs", "sf")
 TEMPERATURES = (-40, 25, 125)
@@ -25,10 +26,16 @@ COLUMNS = ["selection", "process", "temperature_c", "instrument_v", "far_v", "sa
           [f"{q}_{p}" for p in PADS for q in ("dc", "re", "im")]
 
 
-def rows_of(report):
+COMMON_COLUMNS = [f"common_{q}_{p}" for p in PADS for q in ("re", "im")]
+
+
+def rows_of(report, *, common_mode_only=False):
     """One dict per unit: the condition, the sample and its seed, and every
     pad's signed DC, AC real and AC imaginary current in amperes. Any unit
     that did not pass, or any measurement without a value, is an error."""
+    steps = ("ac",) if common_mode_only else ("ac", "common")
+    expected = {f"op.i{p}" for p in PADS}
+    expected.update(f"{step}.{q}{p}" for step in steps for p in PADS for q in ("re", "im"))
     rows = []
     for c in report["corners"]:
         if c["status"] != "pass":
@@ -37,7 +44,7 @@ def rows_of(report):
         if "nonconvergence" in diagnostics and "dc_homotopy_recovery" not in diagnostics:
             raise ValueError(f"{c['corner_id']}: unresolved DC nonconvergence")
         values = {m["name"]: m["value"] for m in c["measurements"]}
-        if len(values) != 3 * len(PADS) or any(v is None for v in values.values()):
+        if values.keys() != expected or any(v is None for v in values.values()):
             raise ValueError(f"{c['corner_id']}: a measurement produced no value")
         mc = c.get("monte_carlo") or {}
         rows.append({"process": c["process"], "temperature_c": c["temperature_c"], "instrument_v": c["supply_v"]["VF1"],
@@ -45,6 +52,8 @@ def rows_of(report):
                      "mismatch": int(mc.get("mismatch_scale") == 1), "corner_id": c["corner_id"],
                      "sel_bank": c["params"]["sel_bank"], "sel_member": c["params"]["sel_member"],
                      **{f"{q}_{p}": values[f"op.i{p}"] if q == "dc" else values[f"ac.{q}{p}"] for p in PADS for q in ("dc", "re", "im")}})
+        if not common_mode_only:
+            rows[-1].update({f"common_{q}_{p}": values[f"common.{q}{p}"] for p in PADS for q in ("re", "im")})
     return rows
 
 
@@ -105,11 +114,11 @@ def labelled(sel, rows):
 
 
 def campaign_rows(sel, reports, reset=None):
-    corners = rows_of(reports["corners"])
+    corners = rows_of(reports["corners"], common_mode_only=reset is not None)
     if reset is not None:
         # The first fleet campaign ran member 0 during reset. Preserve that report
         # and replace just those 30 rows with the separately solved all-off grid.
-        replacement = rows_of(reset)
+        replacement = rows_of(reset, common_mode_only=True)
         old = [r for r in corners if r["sel_bank"] == RESET]
         def key(r):
             return r["process"], r["temperature_c"], r["instrument_v"], r["far_v"]
@@ -121,7 +130,7 @@ def campaign_rows(sel, reports, reset=None):
             raise ValueError("reset replay does not replace the original reset grid")
         by_corner = {key(r): r for r in replacement}
         corners = [by_corner[key(r)] if r["sel_bank"] == RESET else r for r in corners]
-    return labelled(sel, corners + rows_of(reports["montecarlo"]))
+    return labelled(sel, corners + rows_of(reports["montecarlo"], common_mode_only=reset is not None))
 
 
 def screen_summary(sel, report, population):
@@ -142,20 +151,21 @@ def screen_summary(sel, report, population):
             currents = {p[:2]: terminal(row, p) for p in pins}
             kind = entry["kind"]
             values = {p: (abs(t["dc"]) if kind == "dc" else magnitude(t)) * 1e12 for p, t in currents.items()}
-            pin = max(values, key=values.get)
+            pin = "F1" if kind == "ac" else max(values, key=values.get)
             result = {"kind": kind, "allocation_pa": entry["allocation_pa"], "terminal": pin,
                       "loading_pa": values[pin], "verdict": "within" if values[pin] <= entry["allocation_pa"] else "miss",
                       "terminals_pa": {p: {q: a * 1e12 for q, a in t.items()} for p, t in currents.items()}}
             if labels[label] == "diode":
-                pin = max(currents, key=lambda p: magnitude(currents[p]))
+                pin = "F1"
                 value = magnitude(currents[pin]) * 1e12
                 result["area_diode_cv"] = {"terminal": pin, "loading_pa": value, "allocation_pa": 2.2,
                                            "verdict": "within" if value <= 2.2 else "miss"}
         else:
             result = {"pads_pa": {p: {q: row[f"{q}_{p}"] * 1e12 for q in ("dc", "re", "im")} for p in PADS}}
+        result["common_mode_pads_pa"] = {p: {q: row[f"common_{q}_{p}"] * 1e12 for q in ("re", "im")} for p in PADS}
         results.setdefault(label, {})[bias] = result
     return {"process": MC_CORNER[0], "temperature_c": MC_CORNER[1], "units": len(rows),
-            "ac_reference": AC_REFERENCE, "by_selection": results}
+            "ac_reference": AC_REFERENCE, "common_mode_control": COMMON_MODE_REFERENCE, "by_selection": results}
 
 
 def summarize(rows, population):
@@ -169,10 +179,16 @@ def summarize(rows, population):
         groups.setdefault((row["sel_bank"], row["sel_member"]), []).append(row)
     grid = len(PROCESSES) * len(TEMPERATURES) * len(POLARITIES)
     classes = {}
-    for name, entry in sorted(population["classes"].items(), key=lambda kv: int(kv[1]["worst"]["code"])):
+    # Both area-diode allocations use the same selected device and die samples.
+    measurements = dict(population["classes"])
+    measurements["diode_cv"] = dict(measurements["diode"], measurement="Area diode C-V", kind="ac", allocation_pa=2.2)
+    driven = "common_re_F1" in rows[0]
+    for name, entry in sorted(measurements.items(), key=lambda kv: int(kv[1]["worst"]["code"])):
         code = entry["worst"]["code"]
         group = groups[(code >> BANK_SHIFT, code & 15)]
         pins = [p for p in entry["worst"]["pins"] if p.startswith("F")]
+        ac_pins = [p for p in pins if p.startswith("F1_")] if driven else pins
+        metric_pins = ac_pins if entry["kind"] == "ac" else pins
         det = [r for r in group if not r["mismatch"]]
         mc = [r for r in group if r["mismatch"]]
         if len(det) != grid or len(mc) != MC_N * len(POLARITIES) or len({r["seed"] for r in mc}) != MC_N * len(POLARITIES):
@@ -183,7 +199,7 @@ def summarize(rows, population):
 
         by_pol = {}
         for inst, far in POLARITIES:
-            value, pin, row = max(((figure(terminal(r, p)), p, r) for r in det if r["instrument_v"] == inst for p in pins), key=lambda t: t[0])
+            value, pin, row = max(((figure(terminal(r, p)), p, r) for r in det if r["instrument_v"] == inst for p in metric_pins), key=lambda t: t[0])
             current = terminal(row, pin)
             by_pol[f"{inst:g}/{far:g}"] = {"loading_pa": value * 1e12, "terminal": pin[:2],
                                            "dc_pa": current["dc"] * 1e12, "dc_direction": sign_of(current["dc"]),
@@ -196,7 +212,7 @@ def summarize(rows, population):
             terminals = [[terminal(r, pin) for pin in pins] for r in subset]
             dc_terms = [max(sample, key=lambda t: abs(t["dc"])) for sample in terminals]
             dcs = [abs(t["dc"]) for t in dc_terms]
-            acs = [max(map(magnitude, sample)) for sample in terminals]
+            acs = [max(magnitude(terminal(r, p)) for p in ac_pins) for r in subset]
             # Keep the recorded moments reproducible across Python's float sum implementations.
             mean = math.fsum(dcs) / len(dcs)
             dc_bound, k, n = p95_bound(dcs)
@@ -228,6 +244,8 @@ def summarize(rows, population):
             "per_pad_pa": {p: {"dc": row[f"dc_{p}"] * 1e12, "ac": pad_ac(row, p) * 1e12,
                                "re": row[f"re_{p}"] * 1e12, "im": row[f"im_{p}"] * 1e12} for p in PADS},
         }
+        if entry["kind"] == "ac" and not driven:
+            classes[name].update(ratio=None, verdict="common-mode control")
     others = {}
     for label, key in (("reset", (RESET, RESET)), ("calibration:510", (510 >> BANK_SHIFT, 510 & 15)), ("calibration:511", (511 >> BANK_SHIFT, 511 & 15))):
         group = [r for r in groups[key] if not r["mismatch"]]
@@ -250,18 +268,20 @@ def summarize(rows, population):
         # all-open state cannot load a pad more than the worst selected code does.
         if c["deterministic"]["worst"]["loading_pa"] <= reset[c["kind"]]:
             raise ValueError(f"{name}: the all-open reset loads a pad more than the selected code does")
-    return {"ac_reference": AC_REFERENCE,
+    return {"ac_reference": AC_REFERENCE if driven else COMMON_MODE_REFERENCE,
+            **({"common_mode_control": COMMON_MODE_REFERENCE} if driven else {}),
             "classes": classes, "others": others, "reset_below_every_class_pa": reset,
             "population": {k: v for k, v in population.items() if k != "classes"}}
 
 
 def csv_row(row):
-    return {k: ("" if row.get(k) is None else repr(row[k]) if isinstance(row[k], float) else str(row[k])) for k in COLUMNS}
+    columns = COLUMNS + COMMON_COLUMNS if "common_re_F1" in row else COLUMNS
+    return {k: ("" if row.get(k) is None else repr(row[k]) if isinstance(row[k], float) else str(row[k])) for k in columns}
 
 
 def write_csv(path, rows):
     with path.open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
+        writer = csv.DictWriter(f, fieldnames=list(csv_row(rows[0])), lineterminator="\n")
         writer.writeheader()
         writer.writerows(csv_row(r) for r in rows)
 

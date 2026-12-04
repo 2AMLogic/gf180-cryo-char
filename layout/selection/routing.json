@@ -2236,7 +2236,7 @@
   },
   "simulation": {
    "record": "sim/switch-loading/tree-loading.json",
-   "record_sha256": "946cc23e1f0907c9bc7d5f9eb03a91deea8f7ea2f2aea30fafe493ee7c57b2c2",
+   "record_sha256": "6719ac52dc18092a6b707d64413a3de145da5553783d29f553a350649b3363a8",
    "model": "transistor-only",
    "transistor_only_record": "sim/switch-loading/tree-loading.json",
    "units": {
@@ -2245,7 +2245,7 @@
    },
    "routed_comparison": {
     "record": "sim/switch-loading/routed/screen.json",
-    "record_sha256": "5deb745f67869f2b72d4c5694a5fbea73497369d28c3f737f939fcf0dabf9c26"
+    "record_sha256": "ad4a2e19c9e0db448740e1374311bb0aa7206d8c27d1a47f9ff8f225832145b3"
    },
    "ac_reference": "10 mV RMS at 10 kHz, all pads in phase; current from instrument into mux (-i(Vpad)).",
    "engine_version": "47",
@@ -2353,8 +2353,8 @@
      "terminal_off_branches": 70,
      "off_branches": 70,
      "loading_pa": 875.0316,
-     "ratio": 250.0,
-     "verdict": "miss",
+     "ratio": null,
+     "verdict": "common-mode control",
      "origin": "monte carlo p95 bound",
      "deterministic": {
       "0/3.3": {
@@ -2396,8 +2396,8 @@
      "terminal_off_branches": 76,
      "off_branches": 152,
      "loading_pa": 944.9068,
-     "ratio": 52.5,
-     "verdict": "miss",
+     "ratio": null,
+     "verdict": "common-mode control",
      "origin": "monte carlo p95 bound",
      "deterministic": {
       "0/3.3": {
@@ -2439,8 +2439,8 @@
      "terminal_off_branches": 76,
      "off_branches": 200,
      "loading_pa": 944.3876,
-     "ratio": 52.5,
-     "verdict": "miss",
+     "ratio": null,
+     "verdict": "common-mode control",
      "origin": "monte carlo p95 bound",
      "deterministic": {
       "0/3.3": {
@@ -2516,6 +2516,49 @@
       "3.3/0": 3639.91132503
      }
     },
+    "diode_cv": {
+     "measurement": "Area diode C-V",
+     "kind": "ac",
+     "allocation_pa": 2.2,
+     "code": 450,
+     "bank": "28",
+     "terminal_off_branches": 82,
+     "off_branches": 164,
+     "loading_pa": 1022.1003,
+     "ratio": null,
+     "verdict": "common-mode control",
+     "origin": "monte carlo p95 bound",
+     "deterministic": {
+      "0/3.3": {
+       "loading_pa": 988.3308069597476,
+       "terminal": "F2",
+       "dc_pa": 3468.061999304,
+       "dc_direction": "into the instrument",
+       "ac_current_pa": {
+        "re": 973.8655750953999,
+        "im": 168.47440645336
+       },
+       "process": "ff",
+       "temperature_c": 125
+      },
+      "3.3/0": {
+       "loading_pa": 180.7895250330631,
+       "terminal": "F1",
+       "dc_pa": -3528.13910429,
+       "dc_direction": "out of the instrument",
+       "ac_current_pa": {
+        "re": 78.04385349964,
+        "im": 163.07669757696
+       },
+       "process": "ff",
+       "temperature_c": 125
+      }
+     },
+     "monte_carlo_p95_bound_pa": {
+      "0/3.3": 1022.1002749668721,
+      "3.3/0": 181.7767180482643
+     }
+    },
     "mim": {
      "measurement": "MIM C-V",
      "kind": "ac",
@@ -2525,8 +2568,8 @@
      "terminal_off_branches": 82,
      "off_branches": 164,
      "loading_pa": 1020.5385,
-     "ratio": 248.9,
-     "verdict": "miss",
+     "ratio": null,
+     "verdict": "common-mode control",
      "origin": "monte carlo p95 bound",
      "deterministic": {
       "0/3.3": {

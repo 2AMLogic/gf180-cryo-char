@@ -823,6 +823,7 @@ def simulation():
             "transistor_only_record": str(TREE_LOADING.relative_to(ROOT)), "units": record["units"],
             "routed_comparison": {"record": str(screen.relative_to(ROOT)), "record_sha256": sha(screen)},
             "ac_reference": record["ac_reference"],
+            **({"common_mode_control": record["common_mode_control"]} if "common_mode_control" in record else {}),
             "engine_version": environment.get("engine_version"), "backend": (environment.get("backend") or {}).get("resolved"),
             "monte_carlo": {k: (environment.get("monte_carlo") or {}).get(k) for k in ("n", "seed", "vary", "mismatch_scale", "seed_scope")},
             "classes": classes, "others": record["others"],

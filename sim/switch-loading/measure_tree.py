@@ -226,11 +226,11 @@ def verify_inputs(committed, sources, extraction, text, bench_path):
 # ---------------------------------------------------------------- requests
 
 
-def request(kind, selections, *, routed=False):
+def request(kind, selections, *, routed=False, common_mode_only=False):
     """One `klt sim` request over the committed bench. `corners.params` zips
     `sel_bank` with `sel_member` (one point per selection), `corners.supply_v`
     moves the eight instruments against the far rail (both polarities), and
-    the two steps solve the operating point and the 10 kHz admittance of the
+    the analysis steps solve the operating point and the 10 kHz admittance of the
     same elaborated circuit, so one Monte Carlo sample's DC and AC see one
     die. The Monte Carlo varies mismatch only (`sw_stat_global` stays 0) with
     the PDK's own per-instance switch at its nominal sigma."""
@@ -255,6 +255,12 @@ def request(kind, selections, *, routed=False):
         "options": {"timeout_s": 20, "ngspice_init": ["set numdgt=12"],
                     "ngspice_options": {"abstol": 1e-17, "gmin": 1e-18, "reltol": 1e-6}},
     }
+    if not common_mode_only:
+        ac = req["analysis_steps"][1]
+        # Pair 1 is the gate, top plate or anode. Specify every other pad's
+        # AC ground explicitly. Each step retains the same DC bias and sample.
+        req["analysis_steps"].append(dict(ac, name="common"))
+        ac["alter"] = {f"V{p}.ac": AC_RMS if p in ("F1", "S1") else 0.0 for p in tr.PADS}
     if routed:
         # Star resistance legs carry currents set by tiny voltage differences.
         # The routed screen uses 10 ppm relative tolerance and the control's
@@ -457,14 +463,24 @@ def main():
         parser.error(f"no full campaign to reduce in {directory.name}")
     reset_replay = committed.get("reset_replay")
     corners = [(b, 0 if reset_replay and b == tr.RESET else m) for _, b, m, _, _ in sel]
-    requests = {"corners": request("corners", corners, routed=routed),
-                "montecarlo": request("montecarlo", [(b, m) for _, b, m, c, _ in sel if c not in ("reset", "calibration")], routed=routed)}
+    legacy = bool(reset_replay)  # The archived transistor campaign predates the pair-1 AC step.
+    requests = {"corners": request("corners", corners, routed=routed, common_mode_only=legacy),
+                "montecarlo": request("montecarlo", [(b, m) for _, b, m, c, _ in sel if c not in ("reset", "calibration")],
+                                      routed=routed, common_mode_only=legacy)}
     if routed:
         if args.record_screen or (check_inputs and not args.reduce):
             screen = request("corners", [(b, m) for _, b, m, _, _ in sel], routed=True)
             screen["corners"].update(process=[tr.MC_CORNER[0]], temperature_c=[tr.MC_CORNER[1]])
             screen_evidence(directory, text, screen, sel, population, built, pdk_root, record=args.record_screen)
             if args.record_screen or not committed:
+                # Publish the exact inputs the fleet worker can submit even
+                # while the routed campaign is still awaiting capacity.
+                for kind, req in requests.items():
+                    expected = json.dumps(req, indent=1) + "\n"
+                    if args.record_screen and not record_path.exists():
+                        paths[kind].write_text(expected)
+                    elif paths[kind].read_text() != expected:
+                        raise ValueError(f"{paths[kind].name} differs from the generated fleet request")
                 return 0
     sources = {"routing_gds_sha256": sha(SELECTION / "routing.gds"), "routing_record_sha256": sha(SELECTION / "routing.json"),
                "interface_sha256": sha(bus_interface.JSON), "switch_reference_sha256": sha(ROOT / "spec/switch-reference.spice"),
@@ -478,7 +494,7 @@ def main():
                 raise ValueError(f"tree-{kind}.request.json differs from the request rebuilt from the tree")
         if reset_replay:
             if (sha(RESET_REPORT) != reset_replay["report_sha256"] or sha(RESET_REQUEST) != reset_replay["request_sha256"]
-                    or json.loads(RESET_REQUEST.read_text()) != request("corners", [(tr.RESET, tr.RESET)])):
+                    or json.loads(RESET_REQUEST.read_text()) != request("corners", [(tr.RESET, tr.RESET)], common_mode_only=True)):
                 raise ValueError("all-off reset request or report changed")
     if args.dry_run or args.local:
         # The request names the bench beside it, so both go into one directory.

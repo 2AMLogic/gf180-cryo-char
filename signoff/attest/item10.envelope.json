@@ -101,7 +101,7 @@
         "role": "hygiene",
         "path": "sim/switch-loading/README.md",
         "passed": true,
-        "content_hash": "sha256:ae1e88f3fd8cb611b5390c14a432c1d306550c48fcf1970428e4fe4d45f492e4"
+        "content_hash": "sha256:f38916dfa2ba932f72803f8b279937c75f953fc3b0af806d203b44b7bc80f479"
       },
       {
         "check": "present",

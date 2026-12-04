@@ -506,8 +506,9 @@ FF and 125 °C, with both bias polarities for every class, reset and calibration
 | Via-chain R | 478 | 29 | 148 | 6.26 nA | 74 pA | ×85 | miss |
 | RO VRO current | 482 | 30 | 132 | 5.6 nA | 100 nA | ×0.06 | within |
 
-Only RO falls within its allocation under the population bound and the
-transistor-only campaign. The three Kelvin rows use DC force-plus-sense
+Only RO falls within its allocation under the population bound. The transistor-only
+AC results are common-mode controls. The routed C–V screen drives F1/S1 and AC-grounds
+the return, body and unused pairs. Code 450 has separate diode I–V and C–V results. The three Kelvin rows use DC force-plus-sense
 loading. Qualification still requires direct and muxed force-current readings
 at equal sensed DUT voltage with current reversal. The simulation record gives
 the terminal, bias, signed DC and complex AC for the worst deterministic

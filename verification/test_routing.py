@@ -243,6 +243,9 @@ class TreeSimulationTest(unittest.TestCase):
         self.assertEqual(set(sim["classes"]), set(record["classes"]))
         for name, entry in sim["classes"].items():
             expected = "within" if entry["loading_pa"] <= entry["allocation_pa"] else "miss"
+            if record["model"] == "transistor-only" and "reset_replay" in record and entry["kind"] == "ac":
+                expected = "common-mode control"
+                self.assertIsNone(entry["ratio"])
             self.assertEqual(entry["verdict"], expected, name)
             self.assertTrue(entry["deterministic"], name)
 

@@ -48,6 +48,62 @@ class TreeLoadingTest(unittest.TestCase):
             tree_report.write_csv(replay, self.rows)
             self.assertEqual(sha256_file(replay), sha256_file(DATA / replay.name))
 
+    def test_full_routed_campaign_replays_when_published(self):
+        directory = DATA / "routed"
+        files = [directory / name for name in ("tree-loading.json", "tree-samples.csv",
+                 "tree-corners.report.json.gz", "tree-montecarlo.report.json.gz")]
+        if not any(p.exists() for p in files):
+            self.assertEqual(self.simulation["model"], "transistor-only")
+            return
+        self.assertEqual(self.simulation["record"], str(files[0].relative_to(ROOT)))
+        record = json.loads(files[0].read_text())
+        reports = {}
+        for kind in ("corners", "montecarlo"):
+            with gzip.open(directory / f"tree-{kind}.report.json.gz", "rt") as stream:
+                reports[kind] = json.load(stream)
+            self.assertEqual(sha256_file(directory / f"tree-{kind}.request.json"),
+                             record["sources"]["requests_sha256"][kind])
+            self.assertEqual(reports[kind]["environment"]["netlist_sha256"], sha256_file(directory / "tree.spice"))
+        rows = tree_report.campaign_rows(tree_report.selections(self.population), reports)
+        self.assertEqual({k: len(rep["corners"]) for k, rep in reports.items()}, self.units)
+        for field, value in tree_report.summarize(rows, self.population).items():
+            self.assertEqual(record[field], value)
+        self.assertEqual(tree_report.read_csv(files[1]), [tree_report.csv_row(r) for r in rows])
+
+    def test_diode_iv_and_cv_choose_their_own_terminal_and_mismatch_bound(self):
+        # A large current on the grounded return must not become the driven
+        # terminal's C-V value. I-V still examines both signed DC terminals.
+        rows = []
+        for source in self.rows:
+            row = dict(source)
+            for pad in tree_report.PADS:
+                for q in ("re", "im"):
+                    row[f"common_{q}_{pad}"] = source[f"{q}_{pad}"]
+            if source["selection"] == "diode:450":
+                row.update(dc_F2=-1e-7, im_F2=1e-6)
+            rows.append(row)
+        result = tree_report.summarize(rows, self.population)["classes"]
+        for name, kind, limit, pin in (("diode", "dc", 0.005, "F2"), ("diode_cv", "ac", 2.2, "F1")):
+            metric = result[name]
+            self.assertEqual((metric["code"], metric["kind"], metric["allocation_pa"]), (450, kind, limit))
+            bounds = []
+            for inst, far in tree_report.POLARITIES:
+                bias = f"{inst:g}/{far:g}"
+                corner = metric["deterministic"]["by_polarity"][bias]
+                self.assertEqual(corner["terminal"], pin)
+                dc, mc = [], []
+                for row in rows:
+                    if row["selection"] != "diode:450" or row["instrument_v"] != inst:
+                        continue
+                    term = tree_report.terminal(row, pin)
+                    value = abs(term["dc"]) if kind == "dc" else math.hypot(term["re"], term["im"])
+                    (mc if row["mismatch"] else dc).append(value * 1e12)
+                bounds.extend((max(dc), sorted(mc)[125]))
+                self.assertEqual(corner["loading_pa"], max(dc))
+                self.assertEqual(metric["monte_carlo"]["by_polarity"][bias][kind + "_p95_bound_pa"], sorted(mc)[125])
+            self.assertEqual(metric["loading_pa"], round(max(bounds), 4))
+            self.assertEqual(metric["verdict"], "miss")
+
     def test_reset_and_calibration_have_independent_dc_and_ac_worst_corners(self):
         for label, ac_pa in (("reset", 347.87), ("calibration:510", 350.32), ("calibration:511", 350.32)):
             with self.subTest(selection=label):
@@ -173,6 +229,25 @@ class TreeLoadingTest(unittest.TestCase):
         self.assertEqual(self.simulation["routed_comparison"]["record_sha256"], sha256_file(directory / "screen.json"))
         self.assertEqual(report["environment"]["netlist_sha256"], screen["bench_sha256"])
         self.assertEqual(screen["units"], 28)
+        for name in ("screen", "tree-corners", "tree-montecarlo"):
+            request = json.loads((directory / f"{name}.request.json").read_text())
+            steps = {step["name"]: step for step in request["analysis_steps"]}
+            for pad in tree_report.PADS:
+                self.assertEqual(steps["ac"]["alter"][f"V{pad}.ac"], 0.01 if pad in ("F1", "S1") else 0.0)
+                self.assertEqual(steps["common"]["alter"][f"V{pad}.ac"], 0.01)
+        for bias, result in screen["by_selection"]["diode:450"].items():
+            iv = result["terminals_pa"][result["terminal"]]
+            self.assertEqual(result["allocation_pa"], 0.005)
+            self.assertAlmostEqual(result["loading_pa"], abs(iv["dc"]))
+            cv = result["area_diode_cv"]
+            self.assertEqual((cv["terminal"], cv["allocation_pa"]), ("F1", 2.2))
+            drive = result["terminals_pa"]["F1"]
+            self.assertAlmostEqual(cv["loading_pa"], math.hypot(drive["re"], drive["im"]))
+        mim = screen["by_selection"]["mim:452"]["0/3.3"]
+        self.assertAlmostEqual(mim["loading_pa"], 1366.67, delta=0.02)
+        self.assertAlmostEqual(math.hypot(*(mim["terminals_pa"]["F2"][q] for q in ("re", "im"))), 1.56, delta=0.02)
+        control = mim["common_mode_pads_pa"]
+        self.assertAlmostEqual(math.hypot(*(control["F1"][q] + control["S1"][q] for q in ("re", "im"))), 1364.10, delta=0.02)
         caps = [line.split() for line in (directory / "tree.spice").read_text().splitlines() if line.startswith("Cpex")]
         for bus, ground_ff in (("F2", 468.714939), ("S2", 469.386615)):
             grounds = [float(c[3]) for c in caps if c[1:3] == [bus, "vss"]]

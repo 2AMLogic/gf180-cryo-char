@@ -145,6 +145,105 @@
    "alter": {
     "VF1.ac": 0.01,
     "VS1.ac": 0.01,
+    "VF2.ac": 0.0,
+    "VS2.ac": 0.0,
+    "VF3.ac": 0.0,
+    "VS3.ac": 0.0,
+    "VF4.ac": 0.0,
+    "VS4.ac": 0.0
+   },
+   "measurements": [
+    {
+     "name": "reF1",
+     "expr": "-re(i(VF1))",
+     "unit": "A"
+    },
+    {
+     "name": "imF1",
+     "expr": "-im(i(VF1))",
+     "unit": "A"
+    },
+    {
+     "name": "reS1",
+     "expr": "-re(i(VS1))",
+     "unit": "A"
+    },
+    {
+     "name": "imS1",
+     "expr": "-im(i(VS1))",
+     "unit": "A"
+    },
+    {
+     "name": "reF2",
+     "expr": "-re(i(VF2))",
+     "unit": "A"
+    },
+    {
+     "name": "imF2",
+     "expr": "-im(i(VF2))",
+     "unit": "A"
+    },
+    {
+     "name": "reS2",
+     "expr": "-re(i(VS2))",
+     "unit": "A"
+    },
+    {
+     "name": "imS2",
+     "expr": "-im(i(VS2))",
+     "unit": "A"
+    },
+    {
+     "name": "reF3",
+     "expr": "-re(i(VF3))",
+     "unit": "A"
+    },
+    {
+     "name": "imF3",
+     "expr": "-im(i(VF3))",
+     "unit": "A"
+    },
+    {
+     "name": "reS3",
+     "expr": "-re(i(VS3))",
+     "unit": "A"
+    },
+    {
+     "name": "imS3",
+     "expr": "-im(i(VS3))",
+     "unit": "A"
+    },
+    {
+     "name": "reF4",
+     "expr": "-re(i(VF4))",
+     "unit": "A"
+    },
+    {
+     "name": "imF4",
+     "expr": "-im(i(VF4))",
+     "unit": "A"
+    },
+    {
+     "name": "reS4",
+     "expr": "-re(i(VS4))",
+     "unit": "A"
+    },
+    {
+     "name": "imS4",
+     "expr": "-im(i(VS4))",
+     "unit": "A"
+    }
+   ]
+  },
+  {
+   "name": "common",
+   "analysis": {
+    "kind": "ac",
+    "args": "lin 1 10k 10k"
+   },
+   "alter": {
+    "VF1.ac": 0.01,
+    "VS1.ac": 0.01,
     "VF2.ac": 0.01,
     "VS2.ac": 0.01,
     "VF3.ac": 0.01,
