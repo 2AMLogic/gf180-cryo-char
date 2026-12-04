@@ -14,7 +14,7 @@ The global fill uses the GF180 deck with the wafer.space template's Metal2 optio
 | Metal4 | 42.86% | 53.05% |
 | Metal5 | 40.96% | 47.53% |
 
-The native deck measured those ratios on the full shuttle outline. The 45-macro carrier is still a partial route. Further routing requires a fresh trim, fill and die-level verification. The six narrow drawn Metal5 mesh fragments have a separate repair in [PR 292](https://github.com/2AMLogic/gf180-cryo-char/pull/292).
+The native deck measured those ratios on the full shuttle outline. All seven meet their thresholds. The post-fill dummy COMP, poly2 and Metal1–5 checks returned zero markers across 39 reported categories. The 45-macro carrier is still a partial route. Further routing requires a fresh trim, fill and die-level verification. The six narrow drawn Metal5 mesh fragments have a separate repair in [PR 292](https://github.com/2AMLogic/gf180-cryo-char/pull/292).
 
 Run from the repository root using the KLayout Python 0.30.14 binding and KLayout CLI 0.30.12. Use the seven-mask GF180 fill script identified in the fill record.
 
