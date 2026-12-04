@@ -1,0 +1,20 @@
+{
+  "gds_sha256": "db449a6fab588bd153a6c7ac019b9e89ed1c7f2c6176db18e8d0fbcd566ffed1",
+  "placed_instances": 1489,
+  "power_bonds": {
+    "VDD": 8,
+    "VSS": 10
+  },
+  "bank_supply_contacts": 87,
+  "analog_pads": 9,
+  "bank_bus_contacts": 184,
+  "isolated_capacitor_plates": 8,
+  "capacitor_contacts": 16,
+  "placement_preview": true,
+  "signal_nets": 1624,
+  "signal_nets_physically_connected": 0,
+  "specimen_banks": 11,
+  "specimen_contacts": 1274,
+  "specimen_bias_contacts": 11,
+  "grounded_diode_selection_contacts": 2
+}

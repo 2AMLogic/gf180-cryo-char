@@ -49,6 +49,25 @@ class SpecimenCarrier(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid outer VDD ring"):
             grid_stripes(top, entries)
 
+    def test_physical_interface_record_matches_the_placed_stream(self):
+        root = FLOW / "device-carrier"
+        report = json.loads((root / "physical-interfaces.json").read_text())
+        record = json.loads((root / "placement.json").read_text())
+        self.assertEqual(report["gds_sha256"], record["gds_sha256"])
+        self.assertTrue(report["placement_preview"])
+        self.assertEqual(report["placed_instances"], 1489)
+        self.assertEqual(report["specimen_banks"], 11)
+        self.assertEqual(report["specimen_contacts"], 1274)
+        self.assertEqual(report["specimen_bias_contacts"], 11)
+        self.assertEqual(report["grounded_diode_selection_contacts"], 2)
+        self.assertEqual(report["signal_nets"], record["signal_nets"])
+        self.assertEqual(report["signal_nets_physically_connected"], 0)
+        self.assertEqual(report["power_bonds"], {"VDD": 8, "VSS": 10})
+        self.assertEqual(report["analog_pads"], 9)
+        self.assertEqual(report["bank_supply_contacts"], 87)
+        self.assertEqual(report["bank_bus_contacts"], 184)
+        self.assertEqual(report["isolated_capacitor_plates"], 8)
+
     def test_routing_views_preserve_all_eleven_source_masters_and_expose_their_contacts(
         self,
     ):
