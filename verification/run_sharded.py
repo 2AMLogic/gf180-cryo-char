@@ -2,27 +2,27 @@
 
 `unittest` has no `-j`, so the serial `discover -s verification -p 'test_*.py'` pays
 for all modules one after another. This runner gives each module a process running
-the identical discover invocation (same start directory, same import semantics),
+unittest discovery with the same start directory and one filename pattern,
 keeps `--jobs` of them alive at once, and exits non-zero if any module fails,
 errors on import, or reports no test count. The module list is the directory's
 `test_*.py` files, and the run is checked against it: a module that did not run,
 or ran twice, fails the run. `--jobs` defaults to the available CPUs; pass a smaller
-number on a shared host (`--jobs 2`). Each shard also prints unittest's own
-`--durations` table, merged here into one slowest-tests list.
+number on a shared host (`--jobs 2`). The slowest-tests list uses durations from each
+outer unittest result, independent of anything the tests print.
 """
 
 import argparse
+import json
 import os
-import re
 import subprocess
 import sys
+import tempfile
 import time
+import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 PATTERN = "test_*.py"
-RAN = re.compile(r"^Ran (\d+) tests? in ", re.MULTILINE)
-DURATION = re.compile(r"^(\d+\.\d+)s\s+(\S+ \(\S+\))\s*$", re.MULTILINE)
 LIVE = []
 
 
@@ -37,62 +37,72 @@ def modules(directory):
     return sorted(p.name for p in Path(directory).glob(PATTERN) if p.is_file())
 
 
-def shard_argv(directory, module, durations=None):
-    argv = [
-        sys.executable,
-        "-m",
-        "unittest",
-        "discover",
-        "-s",
-        str(directory),
-        "-p",
-        module,
-    ]
-    return argv if not durations else [*argv, f"--durations={durations}"]
+def discover_args(directory, module, durations):
+    argv = ["discover", "-s", str(directory), "-p", module]
+    return [*argv, f"--durations={durations}"] if durations else argv
 
 
-def ran_count(output):
-    """The `Ran N tests` count a shard reported, or None when it reported none."""
-    found = RAN.search(output)
-    return None if found is None else int(found[1])
+def run_worker(report, argv):
+    """Let unittest own discovery, console diagnostics, and the process exit code."""
 
+    class ReportingRunner(unittest.TextTestRunner):
+        def run(self, suite):
+            result = super().run(suite)
+            notes = []
+            if result.skipped:
+                notes.append(f"skipped={len(result.skipped)}")
+            if result.expectedFailures:
+                notes.append(f"expected failures={len(result.expectedFailures)}")
+            timings = (
+                sorted(
+                    ((elapsed, name) for name, elapsed in result.collectedDurations),
+                    reverse=True,
+                )[: self.durations]
+                if self.durations
+                else []
+            )
+            report.write_text(
+                json.dumps(
+                    {"count": result.testsRun, "notes": notes, "slowest": timings}
+                ),
+                encoding="utf-8",
+            )
+            return result
 
-def slowest(output):
-    """The `(seconds, test id)` rows of a shard's `--durations` table."""
-    return [(float(s), name) for s, name in DURATION.findall(output)]
+    # Launch discovery with the same import path and arguments as python -m unittest.
+    if not sys.flags.safe_path:
+        sys.path[0] = os.getcwd()
+    sys.argv = ["unittest", *argv]
+    unittest.main(module=None, testRunner=ReportingRunner)
 
 
 def run_shard(directory, module, durations):
     started = time.monotonic()
-    try:
-        child = subprocess.Popen(
-            shard_argv(directory, module, durations),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-        )
-    except OSError as error:
-        return {
-            "module": module,
-            "exit": None,
-            "count": None,
-            "seconds": 0.0,
-            "output": f"{error}\n",
-            "slowest": [],
-        }
-    LIVE.append(child)
-    try:
-        output = child.communicate()[0]
-    finally:
-        LIVE.remove(child)
-    return {
-        "module": module,
-        "exit": child.returncode,
-        "count": ran_count(output),
-        "seconds": time.monotonic() - started,
-        "output": output,
-        "slowest": slowest(output),
-    }
+    result = {"module": module, "exit": None, "count": None, "notes": [], "slowest": []}
+    with tempfile.TemporaryDirectory() as tmp:
+        report = Path(tmp) / "result.json"
+        argv = [
+            sys.executable,
+            __file__,
+            "--worker",
+            str(report),
+            *discover_args(directory, module, durations),
+        ]
+        try:
+            child = subprocess.Popen(
+                argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+            )
+            LIVE.append(child)
+            try:
+                result["output"] = child.communicate()[0]
+            finally:
+                LIVE.remove(child)
+            result["exit"] = child.returncode
+            result.update(json.loads(report.read_text(encoding="utf-8")))
+        except (OSError, ValueError) as error:
+            result["output"] = result.get("output", "") + f"\n{error}\n"
+    result["seconds"] = time.monotonic() - started
+    return result
 
 
 def stop():
@@ -150,10 +160,10 @@ def main(argv=None):
                 if result["count"] is not None
                 else "no test count"
             )
-            notes = re.search(r"^OK (\(.+\))$", result["output"], re.MULTILINE)
+            notes = ", ".join(result["notes"])
             print(
                 f"  {status:<4} {result['module']:<32} {count:>12}  {result['seconds']:7.2f}s"
-                + (f" {notes[1]}" if notes else ""),
+                + (f" ({notes})" if notes else ""),
                 flush=True,
             )
             results.append(result)
@@ -202,4 +212,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if sys.argv[1:2] == ["--worker"]:
+        run_worker(Path(sys.argv[2]), sys.argv[3:])
+    else:
+        sys.exit(main())

@@ -129,6 +129,39 @@ class ShardRunTests(unittest.TestCase):
     def marked(self):
         return sorted(path.name for path in self.marks.glob("*.ran"))
 
+    def test_nested_unittest_output_is_only_diagnostic(self):
+        (self.directory / "helper.py").write_text(
+            "import time, unittest\n"
+            "class Helper(unittest.TestCase):\n"
+            "    def test_one(self): time.sleep(0.01)\n"
+            "    @unittest.skip('inner skip')\n"
+            "    def test_two(self): pass\n"
+        )
+        (self.directory / "test_outer.py").write_text(
+            "import subprocess, sys, unittest\n"
+            "from pathlib import Path\n"
+            "class Outer(unittest.TestCase):\n"
+            "    def test_outer(self):\n"
+            "        subprocess.run([sys.executable, '-m', 'unittest', '--durations=20', 'helper'],\n"
+            "                       cwd=Path(__file__).parent, check=True)\n"
+            "        self.assertFalse(Path(__file__).with_suffix('.fail').exists())\n"
+        )
+        code, out = run(self.directory, self.marks, "--durations", "20")
+        self.assertEqual(code, 0, out)
+        self.assertIn("Ran 1 tests across 1 modules", out)
+        self.assertNotIn("skipped=", out)
+        self.assertIn("test_outer.Outer.test_outer", out)
+        self.assertNotIn("helper.Helper.test_one", out)
+
+        (self.directory / "test_outer.fail").touch()
+        code, out = run(self.directory, self.marks, "--durations", "20")
+        self.assertEqual(code, 1, out)
+        summary, diagnostics = out.split("test_outer.py (exit 1)")
+        self.assertIn("Ran 1 tests across 1 modules", summary)
+        self.assertNotIn("helper.Helper.test_one", summary)
+        self.assertIn("helper.Helper.test_one", diagnostics)
+        self.assertIn("OK (skipped=1)", diagnostics)
+
     def test_every_module_runs_once_in_its_own_process(self):
         names = [f"test_{letter}.py" for letter in "abcde"]
         for name in names:
@@ -188,46 +221,38 @@ class ShardRunTests(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("modules did not run concurrently", out)
 
+    def test_a_missing_outer_result_fails_even_with_a_printed_summary(self):
+        (self.directory / "test_exit.py").write_text(
+            "import os\nprint('Ran 13 tests in 0.5s\\n\\nOK', flush=True)\nos._exit(0)\n"
+        )
+        code, out = run(self.directory, self.marks)
+        self.assertEqual(code, 1, out)
+        self.assertIn("no test count", out)
+        self.assertIn("Ran 13 tests in 0.5s", out)
 
-class ParsingTests(unittest.TestCase):
-    def test_ran_count_reads_the_unittest_summary_line(self):
-        self.assertEqual(run_sharded.ran_count("..\nRan 13 tests in 0.5s\n\nOK\n"), 13)
-        self.assertEqual(
-            run_sharded.ran_count("E\nRan 1 test in 0.000s\n\nFAILED (errors=1)"), 1
+    def test_outer_skips_are_reported_and_durations_are_limited(self):
+        fake_module(
+            self.directory,
+            "test_probe.py",
+            body="    @unittest.skip('outer skip')\n    def test_skip(self): pass\n"
+            "    def test_slow(self): time.sleep(0.02)\n",
         )
-        self.assertIsNone(run_sharded.ran_count("OK"))
-
-    def test_slowest_reads_only_the_durations_table(self):
-        out = (
-            "Slowest test durations\n"
-            + "-" * 70
-            + "\n0.050s     test_a (test_probe.P.test_a)\n\n"
-            "(durations < 0.001s were hidden; use -v to show these durations)\n"
-            + "-" * 70
-            + "\nRan 2 tests in 0.050s\n\nOK\n"
-        )
-        self.assertEqual(
-            run_sharded.slowest(out), [(0.05, "test_a (test_probe.P.test_a)")]
-        )
+        code, out = run(self.directory, self.marks, "--durations", "1")
+        self.assertEqual(code, 0, out)
+        self.assertIn("Ran 3 tests across 1 modules", out)
+        self.assertIn("(skipped=1)", out)
+        rows = out.split("Slowest test durations\n")[1].splitlines()
+        self.assertEqual(len(rows), 1)
+        self.assertIn("test_probe.Mark.test_slow", rows[0])
 
     def test_a_shard_is_the_serial_discover_command_narrowed_to_one_module(self):
-        argv = run_sharded.shard_argv("verification", "test_a.py")
+        args = ["discover", "-s", "verification", "-p", "test_a.py"]
         self.assertEqual(
-            argv,
-            [
-                sys.executable,
-                "-m",
-                "unittest",
-                "discover",
-                "-s",
-                "verification",
-                "-p",
-                "test_a.py",
-            ],
+            run_sharded.discover_args("verification", "test_a.py", 0), args
         )
         self.assertEqual(
-            run_sharded.shard_argv("verification", "test_a.py", 20)[-1],
-            "--durations=20",
+            run_sharded.discover_args("verification", "test_a.py", 20),
+            [*args, "--durations=20"],
         )
 
 

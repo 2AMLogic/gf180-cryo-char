@@ -45,7 +45,7 @@
         "role": "hygiene",
         "path": "package.json",
         "passed": true,
-        "content_hash": "sha256:b565d861cdcc85335c29c259bb6c9c3380c5bfa159775f3c8eead8201e704f2a"
+        "content_hash": "sha256:35707e9b7820c414212625419ccce44bfd983b4c4a8c3c71445a3bde0bd19f4b"
       },
       {
         "check": "present",
@@ -213,7 +213,7 @@
         "role": "hygiene",
         "path": "verification/run_sharded.py",
         "passed": true,
-        "content_hash": "sha256:bef4a886dcec0b984c0d22adf433a37b80770e29764093b2296f2452e48facb8"
+        "content_hash": "sha256:9a8e7057507c30081fcd7cd0d6170ea2f8e2aeace5a82997daecd60c2d21e6be"
       },
       {
         "check": "present",
