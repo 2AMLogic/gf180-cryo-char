@@ -409,8 +409,8 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
         raise ValueError(f"{socket.name} differs from the generator's pins")
     socket_check(gds, socket, BANK, cwd=HERE, env=PDK_ENV)
     lef = scratch / f"{BANK}.lef"
-    lef_abstract(gds, socket, BANK, lef, symmetry="X Y", expected_pins=len(bank["pins"]),
-                 cwd=HERE, env=PDK_ENV)
+    abstract = lef_abstract(gds, socket, BANK, lef, symmetry="X Y", expected_pins=len(bank["pins"]),
+                            cwd=HERE, env=PDK_ENV)
     committed = HERE / f"{BANK}.lef"
     if RECORD:
         committed.write_bytes(lef.read_bytes())

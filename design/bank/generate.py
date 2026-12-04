@@ -459,7 +459,7 @@ def main():
             raise ValueError("The bank labels differ from the netlist terminals")
         socket(args.out, names, top.bbox(), points)
         lef_abstract(stream, args.out / f"{TOP}.socket.json", TOP, args.out / f"{TOP}.lef",
-                     cell_library=LIBRARIES["7t"], pdk=args.pdk.resolve(), obs_mode="coarse")
+                     cell_library=LIBRARIES["7t"], pdk=args.pdk.parent.resolve() / args.pdk.name, obs_mode="coarse")
     reference(args.out, names, members, rows)
     codes(args.out, rows, built, cut)
     print(f"Assembled {TOP}: {len(names)} pins, outline {top.bbox()}")

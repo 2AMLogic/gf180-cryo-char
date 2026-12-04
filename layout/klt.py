@@ -53,7 +53,7 @@ def socket_check(gds, socket, top, *, cwd=None, env=None):
     """``klt socket-check`` the stream ``gds`` against the ``klt.socket/1`` descriptor ``socket``
     of top cell ``top``, in ``cwd`` under ``env``. Returns the report; a check that does not
     pass raises ``ValueError`` with the failing checks."""
-    report = run(["socket-check", gds, "--socket", socket, "--top", top], cwd=cwd, env=env)
+    report = run(["socket-check", gds, "--socket", socket, "--top", top], cwd=cwd, env=env, codes=(0, 3))
     if report["status"] != "pass":
         raise ValueError(f"{top}: socket check {report['status']}: {report['checks']}")
     return report
@@ -80,7 +80,7 @@ def lef_abstract(
     if obs_mode is not None:
         args += ["--obs-mode", obs_mode]
     args += ["-o", out]
-    report = run(args, cwd=cwd, env=env)
+    report = run(args, cwd=cwd, env=env, codes=(0, 3))
     if expected_pins is not None and report["pin_count"] != expected_pins:
         raise ValueError(f"{top}: the LEF abstract covers {report['pin_count']} pins, expected {expected_pins}")
     if report["unroutable_pins"]:

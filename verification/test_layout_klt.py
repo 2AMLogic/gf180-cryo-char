@@ -95,7 +95,7 @@ class SocketCheck(unittest.TestCase):
             call,
             mock.call(
                 ["socket-check", Path("/design/x.gds"), "--socket", Path("/design/x.socket.json"), "--top", "x"],
-                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"}, codes=(0, 3),
             ),
         )
 
@@ -124,7 +124,7 @@ class LefAbstract(unittest.TestCase):
                 ["lef-abstract", Path("/design/x.gds"), "--socket", Path("/design/x.socket.json"),
                  "--macro-name", "x", "--cell-library", "gf180mcu_fd_sc_mcu7t5v0", "--pdk", "gf180mcuD",
                  "--top", "x", "-o", Path("/scratch/x.lef")],
-                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"}, codes=(0, 3),
             ),
         )
 
@@ -140,7 +140,7 @@ class LefAbstract(unittest.TestCase):
                 ["lef-abstract", "x.gds", "--socket", "x.socket.json", "--macro-name", "x_macro",
                  "--cell-library", "gf180mcu_osu_sc_gp12t3v3", "--pdk", "gf180mcuD", "--pdk-root", "/pdk",
                  "--top", "x", "--symmetry", "X Y", "--obs-mode", "coarse", "-o", "x.lef"],
-                cwd=None, env=None,
+                cwd=None, env=None, codes=(0, 3),
             ),
         )
 
@@ -161,6 +161,26 @@ class LefAbstract(unittest.TestCase):
         report = dict(self.PASS, self_check={"status": "fail", "overlap": ["vss", "vdd"]})
         with self.assertRaisesRegex(ValueError, r"x: LEF self-check fail: .*'overlap': \['vss', 'vdd'\]"):
             self.invoke(report, "x.gds", "x.socket.json", "x", "x.lef")
+
+
+class ExitThreeReachesTheGuards(unittest.TestCase):
+    """klt exits 3 with a JSON report when a check fails: the helpers must raise their
+    documented ValueError from it, not run's RuntimeError."""
+
+    def completed(self, report):
+        return subprocess.CompletedProcess([], 3, stdout=json.dumps(report), stderr="")
+
+    def test_a_failed_socket_check_raises_value_error(self):
+        report = {"status": "fail", "checks": ["pin renamed"]}
+        with mock.patch.object(klt.subprocess, "run", return_value=self.completed(report)):
+            with self.assertRaisesRegex(ValueError, r"x: socket check fail: \['pin renamed'\]"):
+                klt.socket_check("x.gds", "x.socket.json", "x")
+
+    def test_a_failed_lef_self_check_raises_value_error(self):
+        report = {"pin_count": 3, "unroutable_pins": [], "self_check": {"status": "fail"}}
+        with mock.patch.object(klt.subprocess, "run", return_value=self.completed(report)):
+            with self.assertRaisesRegex(ValueError, r"x: LEF self-check fail"):
+                klt.lef_abstract("x.gds", "x.socket.json", "x", "x.lef")
 
 
 class Shared(unittest.TestCase):

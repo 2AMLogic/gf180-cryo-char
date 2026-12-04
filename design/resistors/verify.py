@@ -219,8 +219,8 @@ def main():
         socket = HERE / "pres_bank.socket.json"
         socket_check(committed, socket, TOP, cwd=HERE)
         lef = scratch / "pres_bank.lef"
-        lef_abstract(committed, socket, TOP, lef, cell_library=LIBRARY, pdk=pdk, symmetry="X Y",
-                     expected_pins=len(TERMINALS) + 1, cwd=HERE)
+        abstract = lef_abstract(committed, socket, TOP, lef, cell_library=LIBRARY, pdk=pdk, symmetry="X Y",
+                                expected_pins=len(TERMINALS) + 1, cwd=HERE)
         if lef.read_bytes() != (HERE / "pres_bank.lef").read_bytes():
             raise ValueError("the committed abstract differs from a fresh one")
         # Removing one SAB deletes both replicas of that resistor from extraction.
