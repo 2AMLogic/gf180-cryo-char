@@ -562,6 +562,54 @@ class SpecimenCarrier(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "still seals 64 pins"):
                 build_views(exits=True)
 
+    def test_the_exits_trial_record_routes_the_64_nets_the_committed_view_seals(self):
+        record = json.loads((DEVICE / "isofet-exits-trial.json").read_text())
+        placement = json.loads((DEVICE / "placement.json").read_text())
+        trial = json.loads((DEVICE / "trial-routing.json").read_text())
+        self.assertEqual(record["placement_def_sha256"], placement["def_sha256"])
+        self.assertEqual(
+            (record["driver_sha256"], record["route_script_sha256"]),
+            (trial["driver_sha256"], trial["route_script_sha256"]),
+        )
+        self.assertNotEqual(record["router_image"], trial["router_image"])
+        self.assertEqual(
+            (record["blockages"], record["keepouts_removed"]),
+            (trial["blockages"] - 8, {"Metal3": 4, "Metal4": 4}),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            views = write_views(here / "devices.gds", here / "lef")
+            layout = stream(here / "devices.gds")
+            sealed = sealed_pins(
+                layout.cell("dut_isofet_bank"), views["dut_isofet_bank"]
+            )
+            self.assertEqual(
+                {k: len(v) for k, v in views["dut_isofet_bank"]["exterior_keepouts_nm"].items()},
+                {"Metal1": 4, "Metal2": 3, "Metal3": 4, "Metal4": 4, "Metal5": 4},
+            )
+            write_views(here / "exits.gds", here / "exit-lef", exits=True)
+            with (here / "exits.gds").open("rb") as f:
+                digest = hashlib.file_digest(f, "sha256").hexdigest()
+            self.assertEqual(digest, record["specimen_views_sha256"])
+        stage = record["stage"]
+        self.assertEqual(
+            (
+                stage["nets"],
+                stage["router_drc_findings"],
+                stage["left_open"],
+                stage["global_route_overflow_h_v_total"],
+            ),
+            (64, 0, [], [0, 0, 0]),
+        )
+        self.assertEqual(stage["routed"], sealed)
+        self.assertEqual(
+            {name: row["nets"] for name, row in record["stages_before"].items()},
+            {"pad-controls": 257, "oscillators-and-kelvin": 66, "passives": 103, "package": 16},
+        )
+        for name, row in record["stages_before"].items():
+            with self.subTest(stage=name):
+                self.assertEqual((row["router_drc_findings"], row["left_open"]), (0, []))
+
     def check_isolated_oscillator_view(self, layout, view):
         """The view holds the recorded isolated mask and keeps its original socket."""
         bank = json.loads((ISOLATED / "evidence.json").read_text())
