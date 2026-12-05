@@ -6,7 +6,7 @@ from pathlib import Path
 import klayout.db as db
 
 from assemble import stream
-from layout.selection import route
+from layout.gds import write_gds
 
 # Centre of the cut on the static_pad1016_A trunk and its 0.8 µm length, in nanometres.
 NET = "static_pad1016_A"
@@ -27,9 +27,7 @@ def open_route(source, output):
         raise ValueError("The cut does not cross exactly one pad-control route")
     shapes.clear()
     shapes.insert(metal - cut)
-    options = route.options()
-    options.select_cell(top.cell_index())
-    layout.write(str(output), options)
+    write_gds(layout, output, cell=top)
 
 
 if __name__ == "__main__":

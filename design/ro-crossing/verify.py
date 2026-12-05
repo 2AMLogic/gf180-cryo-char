@@ -16,6 +16,7 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 from layout.klt import extract, run, sha  # noqa: E402
 
 GDS = HERE / "efuse_ls.gds"
@@ -35,11 +36,7 @@ def upstream_views(checkout, scratch):
         )
     layout = db.Layout()
     layout.read(str(layout_path))
-    options = db.SaveLayoutOptions()
-    options.select_cell(layout.cell("efuse_ls").cell_index())
-    options.gds2_write_timestamps = False
-    stream = scratch / "cell.gds"
-    layout.write(str(stream), options)
+    stream = write_gds(layout, scratch / "cell.gds", cell=layout.cell("efuse_ls"))
     subckt = re.search(
         r"^\.subckt efuse_ls\b.*?^\.ends[^\n]*",
         source_path.read_text(),

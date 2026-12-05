@@ -11,6 +11,7 @@ import unittest
 
 import klayout.db as db
 
+from layout.gds import write_gds
 from layout.selection import route
 
 FLOW = route.ROOT / "flow/shuttle-stream"
@@ -76,7 +77,7 @@ class PopulatedSelection(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             edited = out / "opened.gds"
-            layout.write(str(edited), route.options())
+            write_gds(layout, edited)
             result = self.replay(edited, out)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("F1_452 misses the physical plate at S1", result.stderr)

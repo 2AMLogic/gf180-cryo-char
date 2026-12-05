@@ -16,6 +16,7 @@ from klayout import db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 from layout.klt import KLT, native_options, run, sha  # noqa: E402
 
 BANK = "moscap_bank"
@@ -221,9 +222,7 @@ def opened(gds, dest, cell, pick, name):
         raise ValueError(f"{name}: no via to open")
     for shape in vias:
         layout.cell(cell).shapes(layout.layer(35, 0)).erase(shape)
-    options = db.SaveLayoutOptions()
-    options.gds2_write_timestamps = False
-    layout.write(str(dest), options)
+    write_gds(layout, dest)
     return len(vias)
 
 
