@@ -841,6 +841,8 @@ The stage is routed with zero router findings and is not clean on the native dec
 
 MetalTop, density and the full 763-rule decks and LVS were not run on this stream, and die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91).
 
+The routed carrier is in the KLT artifact broker, its [GDS and DEF](device-carrier/isofet-routes.artifacts.json), so the repair and the decoder stage after it start from these bytes on any host.
+
 ### Reproduction
 
 Start from the opened carrier: either build it as above and run `isofet_exits.py abstracts /tmp/exit-lefs`, or fetch its GDS and DEF from the broker as in the section above. The route takes about two minutes in the pinned image, the stream under a minute, the metal and via decks about three minutes and each antenna deck over a minute on two threads, and the probe about 28 minutes. The native runs used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`.
@@ -879,4 +881,4 @@ cmp /tmp/isofet-routes-record.json "$d/device-carrier/isofet-routes-carrier.json
 
 `route` needs Docker and writes nothing into the stage directory but the routes archive, its record and the router's run folder. `record` reads that directory, not a fetched pair.
 
-`verification/test_isofet_routes.py` needs no stream: it reads a stand-in run back and requires the archive, the record's refusals and the committed archive and record against the opened carrier and the trial. With `ISOFET_ROUTES_PARENT` set to a directory holding the opened carrier as `exits.def` and `exits.gds`, `CARRIER_LEFS` to the exit LEFs and `CARRIER_TECH` to the technology file, it also prepares the router input on the real parent and requires the trial's digest; with `ISOFET_ROUTES_APPLY` set as well it streams the carrier in a process of its own and requires the recorded GDS and DEF digests. The input has to be prepared before a process reads the opened carrier's stream: after that read KLayout returns the merged metal of the fixed routes in another order, and the prepared blockages are the same but their bytes differ.
+`verification/test_isofet_routes.py` needs no stream: it reads a stand-in run back and requires the archive, the record's refusals and the committed archive, record and broker manifest against the opened carrier and the trial. With `ISOFET_ROUTES_PARENT` set to a directory holding the opened carrier as `exits.def` and `exits.gds`, `CARRIER_LEFS` to the exit LEFs and `CARRIER_TECH` to the technology file, it also prepares the router input on the real parent and requires the trial's digest; with `ISOFET_ROUTES_APPLY` set as well it streams the carrier in a process of its own and requires the recorded GDS and DEF digests. The input has to be prepared before a process reads the opened carrier's stream: after that read KLayout returns the merged metal of the fixed routes in another order, and the prepared blockages are the same but their bytes differ.

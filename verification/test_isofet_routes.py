@@ -21,6 +21,7 @@ from prepare_carrier import section, write_section  # noqa: E402
 FLOW = ROOT / "flow/shuttle-stream"
 DEVICE = FLOW / "device-carrier"
 RECORD = DEVICE / "isofet-routes-carrier.json"
+MANIFEST = DEVICE / "isofet-routes.artifacts.json"
 ARCHIVE = DEVICE / "isofet-routes.def.gz"
 OPENED = json.loads((DEVICE / "isofet-exits-carrier.json").read_text())
 ORDER = json.loads((DEVICE / "isofet-exits-order.json").read_text())
@@ -314,6 +315,24 @@ class CommittedRoutes(unittest.TestCase):
             {k: v for k, v in probe.items() if k not in changed},
             {k: v for k, v in opened.items() if k not in changed},
         )
+
+    def test_the_broker_holds_the_routed_carrier_the_record_names(self):
+        record = json.loads(RECORD.read_text())
+        manifest = json.loads(MANIFEST.read_text())
+        self.assertEqual(manifest["schema_version"], 1)
+        entries = {entry["name"]: entry for entry in manifest["entries"]}
+        self.assertEqual(sorted(entries), ["candidate.def", "candidate.gds"])
+        for name, key in (("candidate.gds", "gds_sha256"), ("candidate.def", "def_sha256")):
+            entry = entries[name]
+            self.assertEqual(entry["sha256"], record[key])
+            self.assertEqual(
+                (entry["kind"], entry["producer"]["tool"], entry["producer"]["version"]),
+                ("evidence", "KLayout", "0.30.14"),
+            )
+            self.assertTrue(entry["uri"].endswith(entry["sha256"]))
+            self.assertEqual(entry["producer"]["loom.repo"], "2AMLogic/gf180-cryo-char")
+            self.assertRegex(entry["producer"]["commit"], r"^[0-9a-f]{40}$")
+
 
 class Record(unittest.TestCase):
     def setUp(self):
