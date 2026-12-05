@@ -19,3 +19,5 @@ The [MOS and overlap capacitor bank](moscap/README.md) generates the sixteen bui
 The [area diodes](diodes/README.md) provide the four built specimens of map codes 445–451 and their placeable bank with socket and LEF abstract, drawn against the selection bus interface, with byte-replayable generation, native DRC, LVS against the map rows and the tie wiring of each diode class.
 
 The [metal meanders and via chains](meanders/README.md) provide the Kelvin BEOL resistance cells of codes 465–481 and their north-edge bank with socket and LEF abstract, with native DRC on both decks, runset LVS, fault controls, the per-code built/cut/dropped table and a dummy-free landing window at every pin.
+
+The [evidence index by NIST structure ID](evidence-index.md) maps every transistor code and every ring specimen to its recorded characterization evidence, names the transistor sweep archive in the artifact manifest, and states what each record does and does not hold.
