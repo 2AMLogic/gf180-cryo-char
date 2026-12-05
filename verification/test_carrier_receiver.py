@@ -307,7 +307,7 @@ class RegeneratedReceiver(unittest.TestCase):
         keepouts = (
             placement["inherited_dummy_keepouts"] + placement["specimen_dummy_keepouts"]
         )
-        self.assertEqual((route["blockages"], keepouts), (9082, 9082))
+        self.assertEqual((route["blockages"], keepouts), (6262, 6262))
         self.assertEqual((route["routed_nets"], route["router_drc_findings"]), (9, 0))
         self.assertEqual(route["routing_layers"], ["Metal1", "Metal2"])
         self.assertEqual(routing["signal_nets"], placement["signal_nets"] + 2)
@@ -332,7 +332,7 @@ class RegeneratedReceiver(unittest.TestCase):
     def test_fixed_receiver_wires_clear_every_blockage_of_the_committed_input(self):
         with gzip.open(CARRIER / "input.def.gz", "rt") as f:
             count, blocked = blockages(f.read())
-        self.assertEqual(count, 9082)
+        self.assertEqual(count, 6262)
         routes = (CARRIER / "receiver-routes.def").read_text()
         wires = route_wires(routes)
         for metal, drawn in wires.items():

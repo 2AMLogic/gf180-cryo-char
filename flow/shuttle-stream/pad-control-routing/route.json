@@ -1,8 +1,8 @@
 {
-  "parent_def_sha256": "2648dfe1cc85560a5ab93edbe1024468c33c65b7cf48202fbda307c59184c287",
-  "router_input_sha256": "a804d31ce388bc944b75743c281d3190cd8f740b1479bee64515461d1b31425a",
+  "parent_def_sha256": "f63885ef449234ee07d2f44d781fb8a61e220ac8dfb43e877a602d57b79d2f23",
+  "router_input_sha256": "23751b9771125f82024bcd38782abcf064f171864378efed56b1a0f325df78f0",
   "router_image": "sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774",
-  "blockages": 9082,
+  "blockages": 6262,
   "routed_nets": 250,
   "fixed_nets_kept": 9,
   "router_drc_findings": 0,

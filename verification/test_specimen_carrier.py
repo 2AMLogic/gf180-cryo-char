@@ -30,8 +30,11 @@ from specimen_banks import (
     CLEARANCE,
     LEADS,
     METALS,
+    WIRE_SPACE,
     build_views,
     check_placed,
+    clear_pins,
+    crowded_pins,
     fill_clearance,
     write_views,
 )
@@ -380,6 +383,61 @@ class SpecimenCarrier(unittest.TestCase):
                 digest = hashlib.file_digest(f, "sha256").hexdigest()
             record = json.loads((FLOW / "device-carrier/placement.json").read_text())
             self.assertEqual(digest, record["specimen_views_sha256"])
+            # Four banks had dummy closer to a pin window than 2 µm plus one
+            # wire spacing. Their views cut it back on the pin's layer.
+            self.assertEqual(
+                {n: v["dummy_removed_at_pins_nm2"] for n, v in views.items()
+                 if "dummy_removed_at_pins_nm2" in v},
+                {
+                    "dut_area_diode_bank": {"Metal2": 90400},
+                    "dut_isofet_bank": {"Metal3": 48893800},
+                    "dut_moscap_bank": {"Metal3": 10556800},
+                    "dut_pres_bank": {"Metal2": 160000},
+                },
+            )
+            layout = stream(gds)
+            for name, view in views.items():
+                if name == "dut_ro_bank":
+                    continue
+                cell = layout.cell(name)
+                windows = [(p["layer"], db.Box(*p["rect_nm"])) for p in view["pins"].values()]
+                with self.subTest(bank=name):
+                    self.assertEqual(crowded_pins(cell, windows), {})
+            # The moscap pin the router could not leave: its Metal3 window now
+            # keeps a wire spacing from the clearance beyond the outline.
+            pin = db.Box(*views["dut_moscap_bank"]["pins"]["F2_424"]["rect_nm"])
+            self.assertEqual(pin.right, views["dut_moscap_bank"]["width_nm"])
+            beyond = db.Region()
+            for box in views["dut_moscap_bank"]["exterior_keepouts_nm"]["Metal3"]:
+                beyond.insert(db.Box(*box))
+            self.assertTrue((beyond & db.Region(pin).sized(WIRE_SPACE[42])).is_empty())
+
+    def test_dummy_within_a_wire_spacing_of_the_pin_clearance_is_cut_back(self):
+        layout = db.Layout()
+        layout.dbu = 0.001
+        bank = layout.create_cell("bank")
+        fill = layout.create_cell("bank__density_fill")
+        bank.insert(db.CellInstArray(fill.cell_index(), db.Trans()))
+        dummy = fill.shapes(layout.layer(42, 4))
+        # One band exactly 2 µm under the first pin and one far below the second.
+        dummy.insert(db.Box(0, 0, 20000, 8000))
+        near, far = db.Box(19500, 10000, 20000, 10500), db.Box(500, 20000, 1000, 20500)
+        windows = [(42, near), (42, far)]
+        zones = crowded_pins(bank, windows)
+        self.assertEqual(list(zones), [42])
+        self.assertEqual([p.bbox() for p in zones[42].each()], [near])
+        removed = clear_pins(bank, zones)
+        reach = CLEARANCE + WIRE_SPACE[42]
+        # The notch spans the pin widened by the reach and is one spacing deep.
+        self.assertEqual(removed, {"Metal3": (500 + reach) * WIRE_SPACE[42]})
+        self.assertEqual(crowded_pins(bank, windows), {})
+        left = db.Region(bank.begin_shapes_rec(layout.layer(42, 4)))
+        self.assertTrue((left & db.Region(near).sized(reach)).is_empty())
+        self.assertEqual(left.area(), 20000 * 8000 - removed["Metal3"])
+        # Dummy drawn on the bank itself, outside its one fill cell, is refused.
+        bank.shapes(layout.layer(42, 4)).insert(db.Box(18000, 8000, 20000, 9000))
+        with self.assertRaisesRegex(ValueError, "one dummy-metal cell"):
+            clear_pins(bank, crowded_pins(bank, windows))
 
     def check_isolated_oscillator_view(self, layout, view):
         """The view holds the recorded isolated mask and keeps its original socket."""
@@ -526,6 +584,19 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertLessEqual({"DM2.3", "M2.2a", "V1.1", "DN.1", "LPW.1_MV"}, set(names))
         self.assertRegex(report, r"<items>\s*</items>")
         self.assertNotIn("<item>", report)
+
+    def test_native_reports_for_the_four_views_cut_at_their_pins_are_complete_and_empty(self):
+        # The same deck on each view whose dummy the pin rule cuts back.
+        for bank in ("moscap", "isofet", "area-diode", "pres"):
+            with self.subTest(bank=bank):
+                report = (DEVICE / f"{bank}-view-drc.lyrdb").read_text()
+                top = "dut_" + bank.replace("-", "_") + "_bank"
+                self.assertIn(f"<top-cell>{top}</top-cell>", report)
+                names = re.findall(r"<category>\s*<name>([^<]+)</name>", report)
+                self.assertEqual((len(names), len(set(names))), (763, 763))
+                self.assertLessEqual({"DM2.3", "DM3.3", "M3.2a", "MT.4"}, set(names))
+                self.assertRegex(report, r"<items>\s*</items>")
+                self.assertNotIn("<item>", report)
 
     def test_only_a_declared_grounded_contact_may_share_the_supply_rail(self):
         interface = {

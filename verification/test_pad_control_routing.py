@@ -120,7 +120,7 @@ class PadControlRoutes(unittest.TestCase):
         self.assertEqual(route["parent_def_sha256"], parent["def_sha256"])
         self.assertEqual(route["routes_sha256"], result["routes_sha256"])
         self.assertEqual(route["router_image"], record(CARRIER, "receiver-route.json")["router_image"])
-        self.assertEqual((route["blockages"], result["blockages"]), (9082, 9082))
+        self.assertEqual((route["blockages"], result["blockages"]), (6262, 6262))
         self.assertEqual(
             (route["routed_nets"], route["fixed_nets_kept"], route["router_drc_findings"]),
             (250, 9, 0),
@@ -171,7 +171,7 @@ class PadControlRoutes(unittest.TestCase):
     def test_new_wires_clear_every_blockage_of_the_committed_input(self):
         with gzip.open(CARRIER / "input.def.gz", "rt") as f:
             count, blocked = blockages(f.read())
-        self.assertEqual(count, 9082)
+        self.assertEqual(count, 6262)
         fresh = "\n".join(e for n, e in stage_routes().items() if " + ROUTED " in e)
         self.assertEqual(fresh.count(" + ROUTED "), 250)
         wires = route_wires(fresh)

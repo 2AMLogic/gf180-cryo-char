@@ -21,6 +21,12 @@ STACK = LAYERS[2:]
 VERTICAL = {"Metal2": 36, "Metal3": 42, "Metal4": 46}
 WIDTH = 500
 CUT = 260
+# The carrier's signal routes leave the bank pins on Metal2 and cross the bank
+# rows on Metal3. Each bank's own density fill on those two layers closes the
+# 4 µm channels between the rows once its 2 µm clearance is reserved, so the
+# powered block leaves both layers of every bank open and the die fill, run
+# after routing, closes their density.
+ROUTING_DUMMY = (36, 42)
 
 
 def square(x, y, size):
@@ -129,6 +135,26 @@ def trim_fill(layout, top, wires):
     return removed
 
 
+def clear_routing_dummy(layout, top):
+    """Remove every bank's Metal2 and Metal3 dummy fill; return the area removed."""
+    removed = {}
+    for inst in top.each_inst():
+        bank = inst.cell.name
+        if not bank.startswith("sw_bank_"):
+            continue
+        fill = layout.cell(bank + "__density_fill")
+        if fill is None:
+            raise ValueError(f"Missing bank fill for {bank}")
+        for number in ROUTING_DUMMY:
+            shapes = fill.shapes(layout.layer(number, 4))
+            area = int(db.Region(shapes).area())
+            if not area:
+                raise ValueError(f"{bank} has no dummy fill on {number}/4 to remove")
+            shapes.clear()
+            removed.setdefault(bank, {})[str(number)] = area
+    return removed
+
+
 def build(selection, controller, mesh_path, out):
     layout, ctrl, mesh = stream(selection), stream(controller), stream(mesh_path)
     top = layout.top_cell()
@@ -177,11 +203,12 @@ def build(selection, controller, mesh_path, out):
             wires[n] += merged
         top.insert(db.CellInstArray(cell.cell_index(), db.Trans()))
     removed = trim_fill(layout, top, wires)
+    cleared = clear_routing_dummy(layout, top)
     top.name = "powered_selection"
     options = route.options()
     options.select_cell(top.cell_index())
     layout.write(str(out), options)
-    return removed
+    return removed, cleared
 
 
 def check_power(path, fault=None):
@@ -305,6 +332,12 @@ def verify(path):
             raise ValueError(
                 f"Power metal on {n}/0 is within 2 µm of dummy fill at {hits.bbox()}"
             )
+    for inst in top.each_inst():
+        if inst.cell.name.startswith("sw_bank_"):
+            for n in ROUTING_DUMMY:
+                left = db.Region(inst.cell.begin_shapes_rec(saved.layer(n, 4)))
+                if not left.is_empty():
+                    raise ValueError(f"{inst.cell.name} keeps dummy fill on {n}/4")
     cuts_checked = check_via_cuts(saved, top)
     positive = check_power(path)
     if (
@@ -352,7 +385,7 @@ def main():
         return
     with tempfile.TemporaryDirectory(dir=args.output.parent) as temp:
         gds = Path(temp) / "powered.gds"
-        trimmed = build(args.selection, args.controller, args.mesh, gds)
+        trimmed, cleared = build(args.selection, args.controller, args.mesh, gds)
         report = {
             "sources": {
                 k: digest(getattr(args, k)) for k in ("selection", "controller", "mesh")
@@ -363,6 +396,7 @@ def main():
             "connections_sha256": digest(DATA / "connections.csv"),
             "gds_sha256": digest(gds),
             "trimmed_dummy_nm2": trimmed,
+            "cleared_routing_dummy_nm2": cleared,
             **verify(gds),
         }
         gds.replace(args.output)

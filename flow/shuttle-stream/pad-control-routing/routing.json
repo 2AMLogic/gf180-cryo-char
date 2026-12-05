@@ -1,8 +1,8 @@
 {
-  "parent_gds_sha256": "3526de643f03abb167f365a5cf21bdb4bdcbfb0f6d178eb93b9cddfab9d7fd17",
-  "parent_def_sha256": "2648dfe1cc85560a5ab93edbe1024468c33c65b7cf48202fbda307c59184c287",
-  "gds_sha256": "a9889a18f62b40abe449d5d9cc20f17d95a883ed1c6d3a9867645a6537611222",
-  "def_sha256": "85b3dcf5f37ef7ecc12d727d5ccbf7754bf0254fdc078f6324fc2a0b08e1b41a",
+  "parent_gds_sha256": "f8426f36544017404ac481d987ef83695a682e77a5a2cc0fa8e66acfc95d951b",
+  "parent_def_sha256": "f63885ef449234ee07d2f44d781fb8a61e220ac8dfb43e877a602d57b79d2f23",
+  "gds_sha256": "51c97516e0aa7447ee4ac4e81e611cc164e9fc10fea21a0d01c5151702687f6c",
+  "def_sha256": "4704600762c79163c9c97e8e3e36b00c01dc5abcc646de26fa412a146b678875",
   "routes_sha256": "c6afc55a77646aa6e2c42225543938fab306a53ddab12710e30b964e6163865e",
   "new_fixed_nets": 250,
   "total_fixed_nets": 259,
@@ -18,7 +18,7 @@
     "Via3": 0,
     "Via4": 0
   },
-  "blockages": 9082,
+  "blockages": 6262,
   "added_metal_inside_blockages": {
     "Metal1": 0,
     "Metal2": 0,
