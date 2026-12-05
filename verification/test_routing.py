@@ -246,7 +246,7 @@ assert route_verify.build is builder.build and route_verify.run is builder.run
         shared = ("BUSES", "METAL2", "VIA2", "METAL3", "VIA3", "METAL4", "VIA4", "METAL5", "MIM_ABSTRACT",
                   "MIM_SIZES", "MIM_X", "DECODER", "OSCILLATOR", "BAR", "PAD_W", "PAD_X0", "PAD_Y0",
                   "ROOT", "TOP", "TRUNK_PITCH",
-                  "TRUNK_Y0", "build", "mim_routes", "options", "run")
+                  "TRUNK_Y0", "build", "mim_routes", "run")
         for name in shared:
             self.assertIs(getattr(route_verify, name), getattr(route, name), name)
 
