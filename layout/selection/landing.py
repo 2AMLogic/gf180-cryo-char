@@ -182,14 +182,14 @@ def verify_committed(layout, cell, boxes, evidence, bounds, *, outline=None, exp
                          f"{[name(layer) for layer in DUMMY_METALS]}")
     pad_boxes = list(boxes.values()) if isinstance(boxes, Mapping) else list(boxes)
     keepout = window(pad_boxes, cell.bbox() if outline is None else outline, tracks(), layout.dbu)
-    hits, _ = covered(pad_boxes, dummy)
-    if hits:
-        raise ValueError(f"{prefix}dummy metal covers {hits} of {len(pad_boxes)} pins")
+    after = over_cell(layout, cell, boxes, keepout)
+    if after["pins_with_dummy"]:
+        raise ValueError(f"{prefix}dummy metal covers {after['pins_with_dummy']} of {len(pad_boxes)} pins")
     left = {layer: area for layer, region in dummy.items() if (area := (keepout & region).area())}
     if left:
         raise ValueError(f"{prefix}the landing window still holds dummy metal: {left}")
-    rebuilt = clearance_evidence(evidence["untrimmed"], over_cell(layout, cell, boxes, keepout), boxes,
-                                 keepout, tracks(), bounds, expected_hits=expected_hits, label=cell.name)
+    rebuilt = clearance_evidence(evidence["untrimmed"], after, boxes, keepout, tracks(), bounds,
+                                 expected_hits=expected_hits, label=cell.name)
     recorded = {key: value for key, value in evidence.items() if key != "density_bound_percent"}
     drift = {key: (recorded.get(key), rebuilt.get(key)) for key in sorted(set(recorded) | set(rebuilt))
              if key != "removed_um2" and recorded.get(key) != rebuilt.get(key)}
@@ -212,13 +212,12 @@ def verify_committed(layout, cell, boxes, evidence, bounds, *, outline=None, exp
         if max_fragment_ratio is not None and fragments >= max_fragment_ratio * area:
             raise ValueError(f"{prefix}the cut dropped {fragments} um2 of {layer} beyond the window, "
                              f"more than {max_fragment_ratio:.0%} of the {area} it removed")
-    after = evidence["trimmed"]["density_percent"]
-    was = before["density_percent"]
-    denser = {metal: (was[metal], pct) for metal, pct in after.items() if pct > was[metal]}
+    control, trimmed = before["density_percent"], after["density_percent"]
+    denser = {metal: (control[metal], pct) for metal, pct in trimmed.items() if pct > control[metal]}
     if denser:
         raise ValueError(f"{prefix}the cut left a metal denser than before: {denser}")
-    if after["Metal2"] != was["Metal2"]:
-        raise ValueError(f"{prefix}the cut changed Metal2: {was['Metal2']} -> {after['Metal2']}")
+    if trimmed["Metal2"] != control["Metal2"]:
+        raise ValueError(f"{prefix}the cut changed Metal2: {control['Metal2']} -> {trimmed['Metal2']}")
 
 
 def sturdy(pieces, dbu):

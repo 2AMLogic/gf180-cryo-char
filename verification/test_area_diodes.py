@@ -589,46 +589,20 @@ class LandingWindow(unittest.TestCase):
         return {row["name"]: row["bound"] for row in receipt["layers"]}
 
     def test_dummy_fill_leaves_every_pins_landing_window(self):
+        """Dummy metal over every declared pad, the window grown around it, and the recorded
+        before and after, replayed on each committed stream."""
         for stream in STREAMS:
             with self.subTest(stream=stream):
                 layout, top, pads = declared_pads(stream)
                 self.assertEqual(len(pads), PINS_PER_STREAM[stream])
-                boxes = [box for _, box in pads]
-                dummy = landing.dummy_regions(layout, top)
-                self.assertEqual(sorted(dummy), ["34/4", "42/4", "46/4", "81/4"])
-                hits, _ = landing.covered(boxes, dummy)
-                self.assertEqual(hits, 0)
-                keepout = landing.window(boxes, top.bbox(), landing.tracks())
-                self.assertFalse(any((keepout & region).area() for region in dummy.values()))
+                landing.verify_committed(layout, top, [box for _, box in pads],
+                                         self.evidence(stream)["landing"], self.bounds(stream))
 
     def test_the_bank_abstract_declares_the_pad_each_window_was_cut_around(self):
         first = {}
         for name, box in declared_pads("bank")[2]:
             first.setdefault(name, box)
         self.assertEqual(first, landing.lef_pins(DIODES / "area_diode_bank.lef"))
-
-    def test_the_record_carries_the_before_and_after(self):
-        for stream in STREAMS:
-            with self.subTest(stream=stream):
-                evidence = self.evidence(stream)["landing"]
-                pins = PINS_PER_STREAM[stream]
-                self.assertEqual(
-                    (evidence["pins"], evidence["layers"]),
-                    (pins, [list(layer) for layer in landing.DUMMY_METALS]),
-                )
-                self.assertEqual(evidence["clearance_nm"], landing.clearance(landing.tracks()))
-                self.assertEqual(
-                    (evidence["untrimmed"]["pins_with_dummy"], evidence["trimmed"]["pins_with_dummy"]),
-                    (pins, 0),
-                )
-                _, top, pads = declared_pads(stream)
-                keepout = landing.window([box for _, box in pads], top.bbox(), landing.tracks())
-                self.assertEqual(evidence["window_um2"], round(keepout.area() * 1e-6, 3))
-                density = landing.density(declared_pads(stream)[0], top)
-                self.assertEqual(evidence["trimmed"]["density_percent"], density)
-                for layer, bound in self.bounds(stream).items():
-                    if layer.startswith("Metal"):
-                        self.assertGreaterEqual(density[layer], bound, (stream, layer))
 
 
 if __name__ == "__main__":
