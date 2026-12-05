@@ -531,6 +531,31 @@ On December 4, the repaired full-slot five-macro GDS from PR #250 (`b7d9956a6028
 
 On December 5, the full-die check ran on that same repaired five-macro pair (`b7d9956a…` GDS, `06d5ea02…` DEF) under pinned `klt` commit `7ccd868` (Spot group `cryo91-diecheck-five-macro-repaired-20261205T0003Z`, `m7i.4xlarge`, 2,861 s wall, 0 retries, `--break ctrl.clk`, `--budget lvs=900,drc=4500`). Nominal LVS matched with zero errors (545 s, 1,449 instances, 74 terminals, supplies paired); opening `ctrl.clk` produced the expected mismatch (550 s, 3 topology errors, naming `OPEN_CTRL_CLK` vs `vsubs`); and `klt lvs --check` replayed both reports with `status: match`. Native `gf180mcu.drc` (`decks=all`, `open_pdks 792ef670`, KLayout 0.30.12, 1,646 s) cleared all 763 non-`CUP.3` categories — including density, antenna, metal and via checks (418 metal/via and 12 antenna findings down to 0) — leaving only the 696 `CUP.3` Metal5 bond-pad slot-spacing markers in the unmodified foundry `gf180mcu_fd_io` pad cells (which the official wafer.space precheck excludes via `decks=all,-antenna,-density,-cup`). Because no rule is waived here, the record is committed with `status: fail`, and `layout/die.json` and `README.md` Status remain unchanged pending an operator ruling on `CUP.3`. [December 5 die-check record](diecheck/records/20261205-005333-cabbf47-five-macro-repaired/record.md)
 
+On December 5, after the ruling, the die check ran on that same pair as four
+deck invocations. The first run (Spot group
+`cryo91-diecheck-five-macro-repaired-20261205T0540Z`, `m7i.4xlarge`, 3,185 s
+wall, 0 retries) matched, mismatched on the opened `ctrl.clk`, replayed both
+reports, found nothing in the three selections with 762 categories asserted
+and held the census at the pinned 696 items, 6,438 flat markers and digest;
+its summary at `62eaddb` still read klt's `clean_partial` as not clean, so
+its record is a `fail` as it ran
+([record](diecheck/records/20261205-063134-62eaddb-five-macro-repaired/record.md)).
+The run on the commit that fixed the summary is the signoff record
+([record](diecheck/records/20261205-073414-f5aba51-five-macro-repaired/record.md),
+`status: pass`): Spot group
+`cryo91-diecheck-five-macro-repaired-20261205T0631Z`, `m7i.4xlarge`, 3,673 s
+wall, 0 retries, `--break ctrl.clk`, `--budget
+lvs=900,drc=2400,density=800,antenna=900,cup=400`. The compare matched with
+zero errors (647 s; 1,449 instances, 74 terminals, supplies paired); opening
+`ctrl.clk` gave three topology errors naming `OPEN_CTRL_CLK` against
+`vsubs` (645 s); both replays returned `match`; the selections `drc`,
+`density` and `antenna` found nothing with 737, 1 and 24 categories asserted
+(1,845 s, 368 s and 38 s); and the CUP deck's 696 `CUP.3` markers passed the
+census unchanged against the foundry `gf180mcu_fd_io` GDS of the pinned PDK
+(all 932 cells of the pad hierarchy identical on the CUP layers and in their
+sub-cells). `layout/die.json` and the README Status stay as they are until
+#93 promotes this die.
+
 A die check that fails is recorded the same way, and the gate does not
 count it against the die: it keys on `die.json` and on the die's own
 sha256, so a `status: fail` die-check record for a GDS that is not the die
