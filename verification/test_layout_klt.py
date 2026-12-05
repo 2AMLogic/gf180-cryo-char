@@ -4,6 +4,7 @@ design/<name>/verify.py replays through (issue #137)."""
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,11 @@ import unittest
 from unittest import mock
 
 from layout import klt, records
+
+try:  # the selection generators import the binding; their check skips without it
+    import klayout.db as db
+except ImportError:
+    db = None
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -320,6 +326,29 @@ class Shared(unittest.TestCase):
             path = Path(scratch) / "evidence.gds"
             path.write_bytes(b"\x00\x06\x00\x02" * 100_000)
             self.assertEqual(klt.sha(path), hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+class SelectionCallers(unittest.TestCase):
+    """The selection generators replay through this module too (issue #189): neither keeps a
+    private `KLT`, `run` or native-deck option list, and each `run` is the shared invocation
+    bound to its own directory, as the copies were."""
+
+    def test_no_selection_module_keeps_a_private_klt_invocation(self):
+        for path in sorted((ROOT / "layout" / "selection").glob("*.py")):
+            copies = [line for line in path.read_text().splitlines()
+                      if re.match(r"KLT\s*=", line) or "subprocess.run([KLT" in line]
+            self.assertEqual(copies, [], path.name)
+
+    @unittest.skipIf(db is None, "the pinned klayout binding is not installed")
+    def test_each_generator_binds_the_shared_invocation_to_its_own_directory(self):
+        from layout.selection import route, switch_banks
+
+        for module in (route, switch_banks):
+            with self.subTest(module=module.__name__):
+                self.assertIs(getattr(module.run, "func", None), klt.run)
+                self.assertEqual(module.run.keywords, {"cwd": module.HERE})
+                self.assertFalse(hasattr(module, "NATIVE"))
+        self.assertIs(switch_banks.KLT, klt.KLT)
 
 
 class Envelope(unittest.TestCase):
