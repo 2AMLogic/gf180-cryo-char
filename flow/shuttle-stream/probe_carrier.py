@@ -14,6 +14,7 @@ from assemble import ORIENT, digest, lef_sizes, parse_components, stream
 from prepare_carrier import section
 from selection_power import LAYERS, RAILS, bank_labels
 from layout.selection import bus_interface, route
+from kelvin_probe import BANK, CODES, PORTS, every_site, four_terminal_sites, verify_bank
 
 
 # Kelvin resistor markers (110/11..15) sit over the metal that forms the resistor
@@ -252,6 +253,41 @@ def fixed_signals(fixed, signal_groups):
     return len(fixed_clusters)
 
 
+def ring_supplies(interface, signals, fixed, signal_groups):
+    """Require the metered supply and the local return to be two conductors.
+
+    Each joins one oscillator contact to its own force terminal of all eight
+    oscillator addresses. Returns nothing until both are routed."""
+    shift = interface["addressing"]["bank_shift"]
+    codes = sorted(
+        int(address)
+        for entry in interface["codes"].values()
+        if entry.get("class") == "ro"
+        for address in entry.get("pins", {})
+    )
+    wires = {"ring_vro": ("vro", "F1"), "ring_vss": ("vss", "F2")}
+    if not set(wires) & fixed:
+        return None
+    conductors = {}
+    for name, (contact, force) in wires.items():
+        expected = {(RING, contact)} | {
+            (f"sw_bank_{code >> shift:02d}", f"{force}_{code}") for code in codes
+        }
+        if len(codes) != 8 or set(signals.get(name, ())) != expected:
+            raise ValueError(f"Oscillator supply {name} misses a declared terminal")
+        groups = signal_groups[name]
+        if name not in fixed or len(groups) != 1:
+            raise ValueError(f"Open oscillator supply {name}")
+        conductors[name] = next(iter(groups))
+    if len(set(conductors.values())) != len(wires):
+        raise ValueError("The oscillator supply ring_vro is joined to its return ring_vss")
+    return {
+        "oscillator_addresses": codes,
+        "terminals": {name: len(signals[name]) for name in sorted(wires)},
+        "distinct_conductors": len(set(conductors.values())),
+    }
+
+
 def check_receiver_signal(name, nets, declared, bonds, other_receiver):
     if len(nets) != 1 or nets != declared:
         raise ValueError(f"Open or misconnected receiver signal {name}")
@@ -467,8 +503,7 @@ def probe(path, routed, lef_dir, preview=False):
             if not points:
                 raise ValueError(f"Missing physical pin {cell}.{pin}")
             groups.update(component(layer, inst.trans * pt) for layer, pt in points)
-        if receiver:
-            signal_groups[name] = groups.copy()
+        signal_groups[name] = groups.copy()
         if groups & package_components:
             raise ValueError(
                 f"Signal {name} reaches a package analog bus, capacitor or supply"
@@ -524,6 +559,17 @@ def probe(path, routed, lef_dir, preview=False):
         for name, groups in signal_groups.items():
             if name not in checked and groups & private:
                 raise ValueError(f"Receiver conductors unexpectedly reach {name}")
+    supplies = ring_supplies(interface, signals, fixed, signal_groups)
+    kelvin = {
+        name
+        for name in PORTS
+        if any(kind in entries.get(name, "") for kind in ("+ FIXED ", "+ ROUTED "))
+    }
+    if kelvin:
+        # The marker cut above separates the four terminals of each specimen.
+        # The bank's uncut metal must still join them into one resistor.
+        windows = verify_bank(layout, placed[BANK], lef_dir)
+        sites = every_site(four_terminal_sites(kelvin, signal_groups))
     if incomplete and not preview:
         raise ValueError(
             f"{len(incomplete)} digital nets open in carrier, starting with {incomplete[:5]}"
@@ -548,6 +594,18 @@ def probe(path, routed, lef_dir, preview=False):
             "static_controls": static,
             "isolated_routed_nets": sorted(checked),
             "powered_standard_cells": 1 + len(static),
+        }
+    if supplies:
+        report["oscillator_supply"] = supplies
+    if kelvin:
+        report["kelvin_meanders"] = {
+            "intrinsic_four_terminal_conductors": len(CODES),
+            "distinct_port_windows": windows.merged().count(),
+            "independently_routed_ports": len(kelvin),
+            "sites_with_four_separate_conductors": sites,
+            "unrouted_sites": sorted(
+                {code for name, code in PORTS.items() if name not in kelvin}
+            ),
         }
     if devices:
         report["oscillator_return"] = ring_return(path)

@@ -356,3 +356,79 @@ cmp /tmp/pad-interfaces.json "$p/interfaces.json"
 Use a fresh output directory for each routing attempt. OpenROAD reads a copy of the prepared DEF there. Once the design is fully routed and the DRC report is empty, `route.tcl` records SHA-256 checksums for that input, `routed.def` and `detail.drc` in `run.sha256`. Before archiving the NETS section, `routes` verifies all three checksums and compares the input with the one prepared from the committed receiver. It also checks the component placements, blockage count, original terminals and fixed geometry on the nine receiver nets.
 
 A 0.8 µm break in the Metal2 route of `static_pad1016_A` at (2,538.48 µm, 470.00 µm) makes the probe stop with `Open fixed carrier signal static_pad1016_A`. `open_pad_control.py /tmp/pad-control.gds /tmp/pad-control-open.gds` writes that copy.
+
+## Oscillator and Kelvin signal routing
+
+The next stage routes the oscillator bank's eighteen open signals and the Kelvin connections of the metal and via specimens. Its parent is the committed pad-control stage, GDS SHA-256 `51c97516…` and DEF `47046007…`, with 259 nets fixed, and `fixture_routes.py` refuses another parent for either build below. The eighteen oscillator signals are the eight enables, the eight clock returns, the metered supply `ring_vro` and the local return `ring_vss`. Each of the last two joins one bank contact to its own force terminal at all eight oscillator addresses.
+
+Two streams are recorded on that parent. The oscillator-only stream fixes the eighteen signals and has 277 connected regular nets. [Router input and result](oscillator-routing/route.json) · [Route geometry and hashes](oscillator-routing/routing.json) · [Mask connectivity](oscillator-routing/interfaces.json)
+
+The joint stream is the one the following stages build on, GDS `1b77edc6…` and DEF `129b7e75…`. It routes the same eighteen signals together with all 48 Kelvin connections of the twelve four-terminal specimens, because the oscillator supplies and the Kelvin sites 480 and 481 leave selector bank 30 through the same escapes. It has 325 connected regular nets of 1,638 and leaves 1,313 open. The detailed router ended with zero violations after two passes on the oscillator-only input and four on the joint one, its iterations 0 to 3, and a second run of each gave the same routed DEF. The 250 pad-control routes and the nine receiver routes are unchanged in both. Neither stream draws metal inside any of the DEF's 6,262 blockages. [Router input and result](meander-routing/route.json) · [Route geometry and hashes](meander-routing/routing.json) · [Mask connectivity](meander-routing/interfaces.json)
+
+### Kelvin site 481
+
+The record before this one connected eleven of the twelve specimens and left the four connections of address 481, the Via4 chain between Metal4 and Metal5, open. On that parent the keepouts of selector banks 26 and 30 closed every layer above the site's pins, and the detailed router ended with eight shorts when given only those four nets. [Recorded attempt](meander-routing/site-481.json)
+
+The operator ruled in [issue #267](https://github.com/2AMLogic/gf180-cryo-char/issues/267) that the site is connected by changing the placement. The placement stage above now leaves the two banks' Metal2 and Metal3 keepouts out, and `test_selector_escapes.py` measures the way out from the committed input. On the rebuilt pad-control stage the four nets route with the other 62 in the one run of this stage and need no exception. The attempt record is kept as it was written. A later record names it, the parent it was made on and the parent and route that replace it. [Superseding record](meander-routing/site-481-superseded.json)
+
+### Probe
+
+The probe traces the saved masks of both streams as in the stages before: the package bonds, 184 bank bus contacts, 87 bank supply contacts, 1,287 specimen terminals, twelve bias contacts, eight capacitor plates, the oscillator return with its well-removal control, and both RO_READ paths. Every fixed net is one conductor that reaches no terminal of another declared net. `ring_vro` and `ring_vss` each reach their nine terminals and are two conductors.
+
+The extraction cuts the metal under the Kelvin-resistor markers, so the four connections of a specimen are four conductors up to its body. The probe requires that for all twelve sites and refuses a stream that connects fewer. It then reads the specimen bank's uncut metal and requires twelve conductors that each join the four labelled contacts of one address, with all 48 router pin windows on labelled metal.
+
+`route_faults.py` writes six faulty copies of the joint stream and requires the probe to refuse each. Two of them open and bridge site 481. The selector-contact check refuses the bridges before the probe reaches its Kelvin-site and supply checks, which the unit tests exercise on their own. [Fault controls](meander-routing/fault-controls.json)
+
+| Fault | Probe refusal |
+|---|---|
+| 0.8 µm cut in the Metal2 trunk of `F1_465` at (543.20 µm, 3,350.00 µm) | `Open fixed carrier signal F1_465` |
+| Metal2 bridge from `F1_465` to `S1_465` at y = 3,300.00 µm, ahead of the specimen | `DUT contact sw_bank_29.F1_465 expects sw_bank_29.F1_465 on its component, found sw_bank_29.F1_465, sw_bank_29.S1_465` |
+| 0.8 µm cut in the Metal2 trunk of `F1_481` at (1,106.56 µm, 3,350.00 µm) | `Open fixed carrier signal F1_481` |
+| Metal2 bridge from `F1_481` to `S1_481` at y = 3,300.00 µm, ahead of the specimen | `DUT contact sw_bank_30.F1_481 expects sw_bank_30.F1_481 on its component, found sw_bank_30.F1_481, sw_bank_30.S1_481` |
+| Metal2 bridge from `ring_vro` to `ring_vss` at the oscillator bank's supply contacts, y = 4,659.20 µm | `DUT contact sw_bank_30.F1_482 expects` the eight `F1` contacts of `ring_vro` and finds the eight `F2` contacts of `ring_vss` with them |
+| 0.8 µm cut in the pad-control route `static_pad1016_A` | `Open fixed carrier signal static_pad1016_A` |
+
+### Superseded records
+
+The first oscillator-only record described GDS `76cdf42f…` on the pad-control GDS `af8df737…`. The first joint record described GDS `81917517…` with 325 connected nets on the receiver GDS `56d70846…` and routed the 250 pad controls again alongside the oscillator and Kelvin signals. Both were superseded because their parents placed the previous oscillator bank and carried 5,569 blockages instead of 9,082.
+
+The records after those described the oscillator-only GDS `b79c60b6…` and the joint GDS `5d869dd1…`, with 62 new nets and 321 connected, on the pad-control GDS `a9889a18…` and DEF `85b3dcf5…` with 9,082 blockages. They are superseded because the placement changed to open site 481 and every stage after it was rebuilt. The joint stream now routes 66 nets. The supply-bridge control moved with the routes: `ring_vro` and `ring_vss` no longer run side by side at y = 3,000 µm, so the bridge now joins them at the oscillator bank's two supply contacts. `route_attempt.py`, which wrote the site-481 attempt, is removed with the exception it served. It remains in the history of this repository at commit `ad69022`.
+
+### Reproduction
+
+Build the pad-control stream above first. The routes take about 30 seconds each in the OpenROAD image recorded above and ran on the workstation. Each probe takes about 20 minutes. `oscillator-routing/route.tcl` passes `-allow_congestion` to the global router, as it did on the earlier placement where the keepouts left a global cell at the selector pins no capacity. The global router printed no overflow warning on this parent. The detailed router decides, and `routes` refuses any finding. As in the pad-control stage, each route needs a fresh output directory, and `routes` checks the `run.sha256` that the script writes once the route is complete and clean.
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+image=sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774
+for stage in oscillators oscillators-and-kelvin; do
+    case "$stage" in
+        oscillators) p="$d/oscillator-routing" ;;
+        oscillators-and-kelvin) p="$d/meander-routing" ;;
+    esac
+    python "$d/fixture_routes.py" prepare /tmp/pad-control.def "/tmp/$stage-router.def" --stage "$stage"
+    run_dir=$(mktemp -d "/tmp/$stage-route.XXXXXXXX")
+    CARRIER_INPUT="/tmp/$stage-router.def" CARRIER_LEFS=/tmp/carrier-lefs CARRIER_OUTPUT="$run_dir" \
+        openroad -no_init -exit "$d/oscillator-routing/route.tcl"
+    python "$d/fixture_routes.py" routes /tmp/pad-control.def "/tmp/$stage-router.def" "$run_dir" \
+        "/tmp/$stage-routes.def.gz" "/tmp/$stage-route.json" --image "$image" --stage "$stage"
+    cmp "/tmp/$stage-routes.def.gz" "$p/routes.def.gz"
+    cmp "/tmp/$stage-route.json" "$p/route.json"
+    python "$d/fixture_routes.py" apply /tmp/pad-control.def /tmp/pad-control.gds /tmp/carrier-lefs \
+        "$tech" "$p/routes.def.gz" "/tmp/$stage.def" "/tmp/$stage.gds" "/tmp/$stage.json" --stage "$stage"
+    cmp "/tmp/$stage.json" "$p/routing.json"
+    python "$d/probe_carrier.py" "/tmp/$stage.gds" "/tmp/$stage.def" /tmp/carrier-lefs \
+        "/tmp/$stage-interfaces.json" --placement-preview
+    cmp "/tmp/$stage-interfaces.json" "$p/interfaces.json"
+done
+```
+
+The fault controls run six probes side by side on the joint stream.
+
+```sh
+python "$d/route_faults.py" record /tmp/oscillators-and-kelvin.gds /tmp/fault-controls.json \
+    --probe /tmp/oscillators-and-kelvin.def /tmp/carrier-lefs
+cmp /tmp/fault-controls.json "$d/meander-routing/fault-controls.json"
+```
