@@ -14,6 +14,7 @@ import io
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
@@ -891,6 +892,13 @@ class CheckPinsTests(unittest.TestCase):
         )
 
 
+PRECHECK_RUNS_ON_LINUX_ONLY = unittest.skipUnless(
+    sys.platform == "linux",
+    "layout/jobs/precheck.sh is a Spot-fleet job script, Linux-only by design "
+    "(nproc, /proc/meminfo, GNU find and cp); the fleet runs Linux",
+)
+
+
 class JobScriptTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -1024,6 +1032,7 @@ class JobScriptTests(unittest.TestCase):
         self.assertIn("does not pin open_pdks", result.stderr)
         self.assertNotIn("librelane-condensed", self.log.read_text())
 
+    @PRECHECK_RUNS_ON_LINUX_ONLY
     def test_precheck_records_the_options_and_the_verdict(self):
         result = self.run_job(
             "precheck.sh",
@@ -1068,6 +1077,7 @@ class JobScriptTests(unittest.TestCase):
         )
         self.assertTrue((out / "flow" / "final" / "checker.log").is_file())
 
+    @PRECHECK_RUNS_ON_LINUX_ONLY
     def test_precheck_default_workers_are_bounded_and_the_id_defaults(self):
         self.run_job("precheck.sh", "stub.gds", "precheck/out")
         options = self.out("precheck", "out", "precheck.json")["options"]
@@ -1076,12 +1086,14 @@ class JobScriptTests(unittest.TestCase):
         )
         self.assertTrue(1 <= int(options["workers"]) <= 8, options["workers"])
 
+    @PRECHECK_RUNS_ON_LINUX_ONLY
     def test_precheck_wall_seconds_cover_the_flow_itself(self):
         self.run_job("precheck.sh", "stub.gds", "precheck/out")
         wall = self.out("precheck", "out", "precheck.json")["wall_seconds"]
         self.assertEqual(set(wall), set(self.phase_names("precheck", "out")))
         self.assertTrue(all(seconds >= 0 for seconds in wall.values()), wall)
 
+    @PRECHECK_RUNS_ON_LINUX_ONLY
     def test_a_failing_precheck_is_a_failing_verdict_with_its_evidence(self):
         result = self.run_job(
             "precheck.sh", "stub.gds", "precheck/out", STUB_PRECHECK_RC="1"
