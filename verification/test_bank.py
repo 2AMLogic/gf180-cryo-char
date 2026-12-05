@@ -13,6 +13,7 @@ import klayout.db as db
 from layout import lef
 from layout.records import sha256_file as digest
 from layout.selection import landing
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 BANK = ROOT / "design/bank"
@@ -23,12 +24,9 @@ GROUPS = {"ro_bank_r1": {482, 483, 484, 487}, "ro_bank_r2": {994, 995, 996, 999}
 
 
 def map_rows():
-    rows = {}
-    for line in (ROOT / "spec/structure-map.md").read_text().splitlines():
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 7 and cells[0].isdigit() and 482 <= int(cells[0]) <= 493:
-            rows[int(cells[0])] = cells[6]
-    return rows
+    return {
+        code: row.target for code, row in structure_map.read_map(codes=range(482, 494)).items()
+    }
 
 
 GENERATOR_SPEC = importlib.util.spec_from_file_location("bank_generate", BANK / "generate.py")

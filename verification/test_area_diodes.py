@@ -9,6 +9,7 @@ import unittest
 from unittest import mock
 
 from layout.records import sha256_file as sha
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 DIODES = ROOT / "design/diodes"
@@ -37,14 +38,8 @@ def fill_totals(stream):
 
 
 def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        match = re.match(r"^\| (4[45]\d) \| AreaDiodes!([^|]+)\|", line)
-        if match:
-            rows[int(match.group(1))] = [
-                cell.strip() for cell in line.strip("|").split("|")
-            ]
-    return rows
+    rows = structure_map.read_map()
+    return {code: row for code, row in rows.items() if row.worksheet == "AreaDiodes"}
 
 
 def terminal_of(pin):
