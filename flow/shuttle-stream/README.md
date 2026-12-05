@@ -511,7 +511,7 @@ The 108 pad straps need no repair on this parent. The placement fits them when i
 | Strap of `pad1067/0` removed | `Opening pad1067/0 removed exactly one of the 108 continuous pad straps.` |
 | The stage's own DEF or GDS offered as parent | `Stale parent DEF: not the committed parent stage`, `Stale parent GDS: not the committed parent stage` |
 
-The decks cover the five thin metals and four vias only. MetalTop, the front end, density, antenna, the full 763-rule deck and LVS were not run on this stream, and die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91). The native reports name the local deck path, so the record keeps their counts and marker coordinates and not the report files.
+The decks cover the five thin metals and four vias only. This stage ran no MetalTop, front-end, density or antenna deck, nor the full 763-rule deck or LVS, on this stream. The stage after it ran the antenna deck on it and records 13 markers on one net, described [below](#antenna-repair-on-the-428-signal-carrier). Die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91). The native reports name the local deck path, so the record keeps their counts and marker coordinates and not the report files.
 
 ### Superseded records
 
@@ -543,3 +543,91 @@ for gds in /tmp/passives.gds "$out/candidate.gds"; do
         -rd run_mode=deep -rd threads=3 -rd decks=metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
 done
 ```
+
+## Antenna repair on the 428-signal carrier
+
+The stage after the package-power repair removes the one antenna finding of the routed carrier. Its parent is the committed package-power stream above, GDS SHA-256 `8aa79a57…` and DEF `a1f9c242…`, and `repair_carrier_antenna.py` refuses another. Its GDS is `890d389d…` and its DEF `4ef61115…`. [Measurements](device-carrier/antenna-repair.json) · [Fault controls](device-carrier/antenna-repair-fault-controls.json)
+
+### Cause
+
+The native GF180D antenna deck, 24 rules in deep mode, reports 13 markers of `ANT.16_i_ANT.4` on the parent, all on net `F1_424`: ten are the ten gate fingers of MOS-capacitor code 424 and three are the Metal3 that hangs on them. The deck measures 1.368 µm² of thin gate oxide, no diffusion, and 1,544.26 µm of Metal3 perimeter, 833.90 µm² of sidewall at 0.54 µm. The ratio is 609.58 against a limit of 400.
+
+Code 424 is ten 0.36 × 0.38 µm fingers of `nfet_03v3`, the only thin-oxide gate in the bank below 84 µm². Its route leaves the bank on a 10.5 µm Metal3 stub, rises 347 µm on Metal2 and runs 747 µm west on Metal3. It then crosses 58.8 µm on Metal5 before it reaches selector bank 26. The rule reads each metal with only the layers below it connected, so at Metal3 the gate carries that 747 µm run and the selector's diffusion is not yet on the net. The bank's own Metal3 is not the cause: with the long run detached, 46.62 µm of Metal3 perimeter remains on the gate.
+
+The other gate nets of the bank pass by a wide margin. The two other thin-oxide overlap codes, 425 and 426, have 114 and 84 µm² of gate and reach 2.0 µm² of selector diffusion at Metal3, for ratios of 14.9 and 19.8. The small overlap codes 436, 439 and 442 are 6 V devices, where diffusion counts fifteen times, and stay at or below 15.0. The carrier LEFs give no gate area on the bank's pins, so the router could not see any of this.
+
+### Repair
+
+The stage ends the Metal2 riser three tracks early, at y = 3,408.16 µm, and carries the route over the last 1.68 µm to the Metal3 run on Metal4, at x = 3,216.64 µm. The long Metal3 run then meets the gate only when Metal4 is drawn. The new Via2 and Via3 landings are joined by a 0.52 × 0.28 µm Metal3 pad, which holds the minimum area of M3.3. The stage changes one net inside a 0.8 × 2.5 µm window and refuses any other difference between the two DEF masks: it removes 0.4704 µm² of Metal2, moves one Via2 cut, and adds 0.1456 µm² of Metal3, two Via3 cuts and 0.5768 µm² of Metal4. No device, placement or bank view changes, and no diode is added to the measured node.
+
+| Check on the repaired stream | Result |
+|---|---|
+| Native antenna deck, 24 rules | no marker; 13 on the parent |
+| Native Metal1–Metal5 and Via1–Via4 decks, 52 rules | no marker |
+| Ratio of the code 424 gate at Metal3 | 18.40, from 609.58 |
+| Ratio of the same gate at Metal2, Metal4 and Metal5 | 26.61, 2.57 and 26.46 |
+| Detailed router's checker, 70 × 60 µm around the jumper | no finding, as on the parent |
+| Carrier probe | 428 of 1,638 regular nets connected; the record equals the parent's but for the GDS digest |
+| Nine faulty copies | each refused with the parent's refusal, word for word |
+
+The deck prints a ratio only for a net that fails. `antenna_ratios.py` repeats its ten metal perimeter rules with the same derived layers and the same connectivity at each metal, and gives the ratio of the code 424 gate after the repair. On the failing parent net it returns the deck's gate area, perimeter and ratio. The largest ratios it finds elsewhere on the repaired stream are 347.9 at Metal4, 339.4 at Metal2 and 311.3 at Metal3, all on thin oxide and all below 400; a later route change on those nets needs the deck run again.
+
+| Control | Observed |
+|---|---|
+| Parent stream, no jumper | `'ANT.16_i_ANT.4' : 13 violation(s)` |
+| Riser ended one track below the Metal3 run, so its landing sits on the track of another net | router checker: `Short srcs: net:F2_446 net:F1_424 … on Layer Metal3` |
+| The stage's own DEF or GDS offered as parent | `Stale parent DEF: not the committed parent stage`, `Stale parent GDS: not the committed parent stage` |
+| The jumper applied a second time | `The riser at 3216.64 µm already ends on a Metal4 jumper` |
+| A reader result for another stream offered to the record | `The antenna reader result describes another stream` |
+
+The decks run here cover antenna and the five thin metals and four vias. MetalTop, the front end, density, the full 763-rule deck and LVS were not run on this stream, and die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91). A native report carries no digest of the stream it read, so the record ties each report to its stream by the replay below and by requiring the reader and the report to agree; it keeps counts, marker coordinates and the deck's measured values, not the report files. The router's checker reads the DEF and the carrier LEFs, which hold no antenna data.
+
+### Reproduction
+
+Build the package-power stream above first. The stage takes about 15 seconds, the antenna deck about a minute and the metal and via decks about three minutes on three threads, each ratio survey about 40 seconds, the probe about 20 minutes and the nine fault controls about six minutes. The native runs used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`; the router's checker ran in the image that routed the passive banks.
+
+```sh
+export PYTHONPATH="$PWD:$PWD/flow/shuttle-stream"
+d=flow/shuttle-stream
+parent=/tmp/cryo-populated-power
+out=/tmp/cryo-carrier-antenna
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+deck="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+mkdir -p "$out/parent" "$out/router"
+python "$d/repair_carrier_antenna.py" build "$parent/candidate.def" "$parent/candidate.gds" \
+    /tmp/carrier-lefs "$tech" "$out" > "$out/build.json"
+native() {  # input, report, decks
+    klayout -b -r "$deck" -rd "input=$1" -rd "report=$2" -rd variant=D -rd run_mode=deep \
+        -rd threads=3 -rd "decks=$3"
+}
+native "$parent/candidate.gds" "$out/parent/antenna.lyrdb" antenna
+native "$out/candidate.gds" "$out/antenna.lyrdb" antenna
+native "$out/candidate.gds" "$out/metal-via.lyrdb" metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
+python "$d/read_antenna.py" "$out/parent/antenna.lyrdb" "$parent/candidate.gds" "$parent/candidate.def" \
+    /tmp/carrier-lefs "$tech" > "$out/antenna-parent.json"
+python "$d/read_antenna.py" "$out/antenna.lyrdb" "$out/candidate.gds" "$out/candidate.def" \
+    /tmp/carrier-lefs "$tech" > "$out/antenna.json"
+python "$d/antenna_ratios.py" "$parent/candidate.gds" --gates 2900 3050 3206.24 3401.24 > "$out/ratios-parent.json"
+python "$d/antenna_ratios.py" "$out/candidate.gds" --gates 2900 3050 3206.24 3401.24 > "$out/ratios.json"
+python "$d/probe_carrier.py" "$out/candidate.gds" "$out/candidate.def" /tmp/carrier-lefs \
+    "$out/interfaces.json" --placement-preview
+python "$d/route_faults.py" record-passives "$out/candidate.gds" "$out/fault-controls.json" \
+    --probe "$out/candidate.def" /tmp/carrier-lefs
+cmp "$out/fault-controls.json" "$d/device-carrier/antenna-repair-fault-controls.json"
+python "$d/repair_carrier_antenna.py" landing "$parent/candidate.def" "$out/router/short.def" 1120
+check() {  # name, DEF
+    docker run --rm -v /tmp/carrier-lefs:/lefs:ro -v "$PWD/$d/device-carrier:/flow:ro" \
+        -v "$(dirname "$2"):/in:ro" -v "$out/router:/out" -e CARRIER_LEFS=/lefs \
+        -e "CARRIER_INPUT=/in/$(basename "$2")" -e "CARRIER_OUTPUT=/out/$1.drc" \
+        -e "CARRIER_BOX=6360000 6760000 6500000 6880000" "$image" \
+        /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad -no_splash -exit /flow/antenna-check.tcl
+}
+check parent "$parent/candidate.def"
+check repaired "$out/candidate.def"
+check landing-two-tracks-higher "$out/router/short.def"
+python "$d/repair_carrier_antenna.py" record "$out" "$parent/candidate.gds" --klayout "KLayout 0.30.12" \
+    --pdk "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7" --image "$image" \
+    | cmp - "$d/device-carrier/antenna-repair.json"
+```
+
+`read_antenna.py` is the reader of the oscillator Kelvin checks, copied unchanged so that this stage can be replayed without them.
