@@ -5,7 +5,6 @@
 """Replay native DRC, dimensional LVS and disconnected row controls for MIM specimens."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -18,6 +17,7 @@ from build import CODES, HERE, UNFILLED_CODES, dimensions
 sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE.parent))
 from layout.gds import write_gds  # noqa: E402
+from layout.klt import KLT, native_options, run, sha  # noqa: E402
 from toolchain_pin import check_macro as check_toolchain
 
 # Rules the deck evaluates as one ratio over the extent of the checked layout.
@@ -26,22 +26,7 @@ from toolchain_pin import check_macro as check_toolchain
 DIE_LEVEL_RULES = frozenset(
     {"DCF.1b", "PL.8", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3"}
 )
-KLT = Path(sys.executable).with_name("klt")
 MODEL = "cap_mim_2f0_m4m5_noshield"
-
-
-def run(args, request=None, expected=0):
-    result = subprocess.run(
-        [KLT, *args, "--format", "json"],
-        input=json.dumps(request) if request else None,
-        text=True,
-        capture_output=True,
-    )
-    if result.returncode != expected:
-        raise ValueError(
-            f"KLT exited {result.returncode}: {result.stdout[-1000:]} {result.stderr[-450:]}"
-        )
-    return json.loads(result.stdout)
 
 
 def lvs_request(gds, name, ref):
@@ -96,7 +81,7 @@ def verify(code, native_args, categories, tmp):
     ]
     ref.write_text("\n".join([f".subckt {name} top bot", *cards, ".ends", ""]))
     request = lvs_request(gds, name, ref)
-    good = run(["lvs", "-"], request)
+    good = run(["lvs", "-"], request=request)
     pins = {
         (net["layout"].lower(), net["reference"].lower())
         for net in good["net_correspondence"]
@@ -130,7 +115,7 @@ def verify(code, native_args, categories, tmp):
     broken = tmp / (name + ".open.gds")
     write_gds(layout, broken)
     request["layout"]["file"] = str(broken)
-    opened = run(["lvs", "-"], request, expected=3)
+    opened = run(["lvs", "-"], request=request, codes=(3,))
     if opened["status"] != "mismatch" or opened["counts"]["nets"]["layout"] != 3:
         raise ValueError(f"Row open escaped the comparison on {name}")
 
@@ -152,7 +137,7 @@ def verify(code, native_args, categories, tmp):
             "--expect-rule-categories-file",
             expect_file,
         ],
-        expected=3 if allow_die_level else 0,
+        codes=(3,) if allow_die_level else (0,),
     )
     reported = set(native["rule_counts"])
     if (
@@ -167,7 +152,7 @@ def verify(code, native_args, categories, tmp):
         raise ValueError(f"Curated DRC is incomplete or has findings for {name}")
     # The geometry grader checks A/P, while SPICE uses the PDK capacitor model.
     return {
-        "sha256": hashlib.sha256(gds.read_bytes()).hexdigest(),
+        "sha256": sha(gds),
         "width_um": round(cell.dbbox().width(), 3),
         "height_um": round(cell.dbbox().height(), 3),
         "unit_side_um": side,
@@ -199,20 +184,7 @@ def main():
     args = parser.parse_args()
     pdk = args.pdk.absolute()
     check_toolchain(KLT, pdk)
-    native_args = [
-        "--engine",
-        "klayout",
-        "--pdk",
-        "gf180mcuD",
-        "--pdk-root",
-        pdk.parent,
-        "--deck-var",
-        "variant=D",
-        "--deck-var",
-        "decks=all",
-        "--deck-var",
-        "threads=1",
-    ]
+    native_args = native_options(pdk)
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         categories = tmp / "rules.txt"
