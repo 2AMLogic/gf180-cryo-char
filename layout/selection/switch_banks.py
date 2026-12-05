@@ -514,14 +514,8 @@ def curated_drc(gds, top):
 
 
 def lvs(gds, top, pins, reference_path, codes=(0,)):
-    request = {
-        "layout": {"file": str(gds), "deck": "gf180mcu", "top": top, "deck_options": {"metal_top": "11K"},
-                   "declared_pins": pins},
-        "reference": {"netlist": str(reference_path), "top": top, "form": "subckt-call", "deck": "gf180mcu"},
-        "options": {"flatten_layout": True, "flatten_reference": True, "combine_devices": False,
-                    "anchor_top_level_pins": True, "compare_parameters": {"nfet": ["L", "W"], "pfet": ["L", "W"]}},
-        "portable_paths": True,
-    }
+    request = klt.lvs_request(gds, top, reference_path, pins,
+                              compare={"nfet": ["L", "W"], "pfet": ["L", "W"]})
     return run(["lvs", "-"], request=request, codes=codes)
 
 

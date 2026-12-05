@@ -1,7 +1,11 @@
-"""layout/klt.py: the one klt invocation, native-deck options and evidence hash that every
-design/<name>/verify.py replays through (issue #137)."""
+"""layout/klt.py: the one klt invocation, native-deck options, curated LVS request and evidence
+hash that every design/<name>/verify.py replays through (issues #137, #199)."""
 
+import contextlib
+import gzip
 import hashlib
+import importlib.util
+import io
 import json
 from pathlib import Path
 import re
@@ -21,6 +25,11 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 MIM_VERIFIER = ROOT / "layout" / "mim" / "verify.py"
+THIS_FILE = str(Path(__file__).resolve().relative_to(ROOT))
+
+
+class Captured(Exception):
+    """Raised by a recorder once it has taken the request a verifier handed `run`."""
 
 
 class NativeOptions(unittest.TestCase):
@@ -213,6 +222,57 @@ class Extract(unittest.TestCase):
         )
 
 
+class LvsRequest(unittest.TestCase):
+    """The one curated-deck `klt lvs` request (issue #199): nine call sites hand this builder their
+    differences and get back the bytes each hand-copied."""
+
+    FET = {"nfet": ["L", "W"], "pfet": ["L", "W"]}
+    WITH_11K = '"layout": {"file": "x.gds", "deck": "gf180mcu", "top": "t", "deck_options": {"metal_top": "11K"}, '
+    PINS = '"declared_pins": ["a", "b"]'
+    REFERENCE = '"reference": {"netlist": "x.spice", "top": "t", "form": "subckt-call", "deck": "gf180mcu"'
+    COMPARED = '"anchor_top_level_pins": true, "compare_parameters": {"nfet": ["L", "W"], "pfet": ["L", "W"]}'
+
+    def dumps(self, *args, **kwargs):
+        return json.dumps(klt.lvs_request(*args, **kwargs))
+
+    def test_by_default_both_sides_are_flattened_anchored_and_compared_on_the_11k_stack(self):
+        self.assertEqual(
+            self.dumps("x.gds", "t", "x.spice", ["a", "b"], compare=self.FET),
+            "{" + self.WITH_11K + self.PINS + "}, " + self.REFERENCE + "}, "
+            '"options": {"flatten_layout": true, "flatten_reference": true, "combine_devices": false, '
+            + self.COMPARED + '}, "portable_paths": true}',
+        )
+
+    def test_a_device_map_and_renamed_pins_are_written_only_when_asked_for(self):
+        self.assertEqual(
+            self.dumps("x.gds", "t", "x.spice", ["a", "b"], compare=self.FET, device_map={"m": "nfet"},
+                       rename_pins=True),
+            "{" + self.WITH_11K + self.PINS + ', "rename_declared_pins": true}, ' + self.REFERENCE
+            + ', "device_map": {"m": "nfet"}}, "options": {"flatten_layout": true, '
+            '"flatten_reference": true, "combine_devices": false, ' + self.COMPARED
+            + '}, "portable_paths": true}',
+        )
+
+    def test_none_leaves_klt_its_own_top_metal_device_combining_and_paths(self):
+        self.assertEqual(
+            self.dumps("x.gds", "t", "x.spice", ["a", "b"], compare=self.FET, metal_top=None,
+                       combine_devices=None, portable_paths=None),
+            '{"layout": {"file": "x.gds", "deck": "gf180mcu", "top": "t", ' + self.PINS + "}, "
+            + self.REFERENCE + '}, "options": {"flatten_layout": true, "flatten_reference": true, '
+            + self.COMPARED + "}}",
+        )
+
+    def test_the_pins_and_parameters_are_the_callers_own_and_every_call_is_a_fresh_request(self):
+        """A verifier points its fault run at another stream by rewriting `layout.file`."""
+        pins, compare = ["a"], {"rm2": ["L", "W"]}
+        first = klt.lvs_request("x.gds", "t", "x.spice", pins, compare=compare)
+        self.assertIs(first["layout"]["declared_pins"], pins)
+        self.assertIs(first["options"]["compare_parameters"], compare)
+        first["layout"]["file"] = "open.gds"
+        again = klt.lvs_request("x.gds", "t", "x.spice", pins, compare=compare)
+        self.assertEqual(again["layout"]["file"], "x.gds")
+
+
 class SocketCheck(unittest.TestCase):
     def invoke(self, report, *args, **kwargs):
         with mock.patch.object(klt, "run", return_value=report) as run:
@@ -374,6 +434,215 @@ class MimVerifier(unittest.TestCase):
         for name in ("KLT", "run", "native_options", "sha"):
             with self.subTest(name=name):
                 self.assertIs(verify.get(name), getattr(klt, name))
+
+
+class SubcktCallSites(unittest.TestCase):
+    """Nine curated LVS requests (issue #199) are built by `klt.lvs_request`: no other module but
+    the one the source scan names spells one, and each call site still sends the request it
+    hand-copied. `BEFORE` is that request as `run` serialised it before the builder, the test's
+    directory spelled `@` and the repository `$ROOT`. The four sites in `REORDERED` wrote their
+    `layout` keys in another order, which klt does not read: there the JSON object is the same and
+    only the bytes moved. `design/ro-isolation/physical.py` keeps the tenth copy: its digest is an
+    input of the recorded ring-isolation measurement (`measurements.manifest.json` beside it), so
+    it changes only together with a superseding measurement record."""
+
+    SITES = {
+        "array-banks": ("design/array-banks/verify.py", ("design/array-banks",), "array_banks"),
+        "bank": ("design/bank/verify.py", (), "bank"),
+        "diodes": ("design/diodes/verify.py", ("design/diodes",), "diodes"),
+        "meanders": ("design/meanders/verify.py", ("design/meanders",), "meanders"),
+        "resistors": ("design/resistors/verify.py", ("design/resistors",), "resistors"),
+        "rings": ("design/rings/verify.py", ("design/rings",), "rings"),
+        "return-trial": ("design/ro-isolation/return-trial/bank/check.py", (), "return_trial"),
+        "mim": ("layout/mim/verify.py", ("layout/mim",), "mim"),
+        "switch-banks": ("layout/selection/switch_banks.py", (), "switch_banks"),
+    }
+    REORDERED = {"bank", "meanders", "mim", "return-trial"}
+    PINNED = "design/ro-isolation/physical.py"
+    NETLIST = ".subckt t a b\nR1 a b rm2 l=1u w=1u\n.ends\n"
+    BEFORE = {
+        "array-banks": '{"layout": {"file": "x.gds", "deck": "gf180mcu", "top": "array_x", "deck_options": '
+                       '{"metal_top": "11K"}, "declared_pins": ["a", "b", "c"]}, "reference": {"netlist": '
+                       '"@/ref.spice", "top": "array_x", "form": "subckt-call", "deck": "gf180mcu"}, "options": '
+                       '{"flatten_layout": true, "flatten_reference": true, "combine_devices": false, '
+                       '"anchor_top_level_pins": true, "compare_parameters": {"nfet": ["L", "W"], "pfet": ["L", '
+                       '"W"]}}, "portable_paths": true}',
+        "bank": '{"layout": {"file": "x.gds", "deck": "gf180mcu", "top": "ro_bank", "declared_pins": ["en", "rawout", '
+                '"vro", "vss"], "deck_options": {"metal_top": "11K"}}, "reference": {"netlist": "@/ref.spice", "top": '
+                '"ro_bank", "form": "subckt-call", "deck": "gf180mcu", "device_map": {"nfet_05v0": "nfet", '
+                '"pfet_05v0": "pfet"}}, "options": {"flatten_layout": true, "flatten_reference": true, '
+                '"combine_devices": false, "anchor_top_level_pins": true, "compare_parameters": {"nfet": ["L", "W"], '
+                '"pfet": ["L", "W"]}}, "portable_paths": true}',
+        "diodes": '{"layout": {"file": "x.gds", "deck": "gf180mcu", "top": "t", "deck_options": {"metal_top": "11K"}, '
+                  '"declared_pins": ["F1_445", "A1"], "rename_declared_pins": true}, "reference": {"netlist": '
+                  '"x.spice", "top": "t", "form": "subckt-call", "deck": "gf180mcu"}, "options": {"flatten_layout": '
+                  'true, "flatten_reference": true, "combine_devices": false, "anchor_top_level_pins": true, '
+                  '"compare_parameters": {"diode_nd2ps_06v0": ["A", "P"]}}, "portable_paths": true}',
+        "meanders": '{"layout": {"file": "x.gds", "top": "t", "deck": "gf180mcu", "deck_options": {"metal_top": '
+                    '"11K"}, "declared_pins": ["a", "b"]}, "reference": {"netlist": "@/ref.spice", "top": "t", "form": '
+                    '"subckt-call", "deck": "gf180mcu"}, "options": {"flatten_layout": true, "flatten_reference": '
+                    'true, "anchor_top_level_pins": true, "compare_parameters": {"rm2": ["L", "W"]}}}',
+        "mim": '{"layout": {"file": "$ROOT/layout/mim/mim_452.gds", "deck": "gf180mcu", "top": "mim_452", '
+               '"declared_pins": ["top", "bot"], "deck_options": {"metal_top": "11K"}}, "reference": {"netlist": '
+               '"@/mim_452.spice", "top": "mim_452", "form": "subckt-call", "deck": "gf180mcu"}, "options": '
+               '{"flatten_layout": true, "flatten_reference": true, "combine_devices": false, "anchor_top_level_pins": '
+               'true, "compare_parameters": {"cap_mim_2f0_m4m5_noshield": ["A", "P"]}}}',
+        "resistors": '{"layout": {"file": "x.gds", "deck": "gf180mcu", "top": "pres_bank", "declared_pins": '
+                     '["d456_0_F1", "d456_0_F2", "d457_0_F1", "d457_0_F2", "d458_0_F1", "d458_0_F2", "d459_0_F1", '
+                     '"d459_0_F2", "d460_0_F1", "d460_0_F2", "d461_0_F1", "d461_0_F2", "d462_0_F1", "d462_0_F2", '
+                     '"d463_0_F1", "d463_0_F2", "d456_1_F1", "d456_1_F2", "d457_1_F1", "d457_1_F2", "d458_1_F1", '
+                     '"d458_1_F2", "d459_1_F1", "d459_1_F2", "d460_1_F1", "d460_1_F2", "d461_1_F1", "d461_1_F2", '
+                     '"d462_1_F1", "d462_1_F2", "d463_1_F1", "d463_1_F2", "vss"], "rename_declared_pins": true}, '
+                     '"reference": {"netlist": "x.spice", "top": "pres_bank", "form": "subckt-call", "deck": '
+                     '"gf180mcu"}, "options": {"flatten_layout": true, "flatten_reference": true, "combine_devices": '
+                     'false, "anchor_top_level_pins": true, "compare_parameters": {"ppolyf_u": ["L", "W"], '
+                     '"ppolyf_u_1k": ["L", "W"]}}, "portable_paths": true}',
+        "return-trial": '{"layout": {"file": "@/ro_bank.gds", "top": "ro_bank", "deck": "gf180mcu", "deck_options": '
+                        '{"metal_top": "11K"}, "declared_pins": ["en_482", "ro_clk_482", "en_483", "ro_clk_483", '
+                        '"en_484", "ro_clk_484", "en_487", "ro_clk_487", "read", "read_b", "vss", "vro", "vprog", '
+                        '"en_994", "ro_clk_994", "en_995", "ro_clk_995", "en_996", "ro_clk_996", "en_999", '
+                        '"ro_clk_999", "vsub"]}, "reference": {"netlist": "@/reference.spice", "top": "ro_bank", '
+                        '"form": "subckt-call", "deck": "gf180mcu", "device_map": {"nfet_05v0": "nfet", "pfet_05v0": '
+                        '"pfet"}}, "options": {"flatten_layout": true, "flatten_reference": true, "combine_devices": '
+                        'false, "anchor_top_level_pins": true, "compare_parameters": {"nfet": ["L", "W"], "pfet": '
+                        '["L", "W"]}}}',
+        "rings": '{"layout": {"file": "x.gds", "deck": "gf180mcu", "top": "ro_7t", "deck_options": {"metal_top": '
+                 '"11K"}, "declared_pins": ["en", "out", "vro", "vss"]}, "reference": {"netlist": '
+                 '"$ROOT/design/rings/ro_7t.spice", "top": "ro_7t", "form": "subckt-call", "deck": "gf180mcu", '
+                 '"device_map": {"nfet_05v0": "nfet", "pfet_05v0": "pfet"}}, "options": {"flatten_layout": true, '
+                 '"flatten_reference": true, "combine_devices": false, "anchor_top_level_pins": true, '
+                 '"compare_parameters": {"nfet": ["L", "W"], "pfet": ["L", "W"]}}, "portable_paths": true}',
+        "switch-banks": '{"layout": {"file": "x.gds", "deck": "gf180mcu", "top": "t", "deck_options": {"metal_top": '
+                        '"11K"}, "declared_pins": ["a"]}, "reference": {"netlist": "x.spice", "top": "t", "form": '
+                        '"subckt-call", "deck": "gf180mcu"}, "options": {"flatten_layout": true, "flatten_reference": '
+                        'true, "combine_devices": false, "anchor_top_level_pins": true, "compare_parameters": {"nfet": '
+                        '["L", "W"], "pfet": ["L", "W"]}}, "portable_paths": true}',
+    }
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+
+    def reference(self, text):
+        path = self.tmp / "ref.spice"
+        path.write_text(text)
+        return path
+
+    def spelled(self, request):
+        return request.replace(str(ROOT), "$ROOT").replace(str(self.tmp), "@")
+
+    def sent(self, module, call):
+        """The first request `call` hands the module's `run`, which raises before klt runs."""
+        seen = []
+
+        def run(args, *, request=None, **kwargs):
+            seen.append(json.dumps(request))
+            raise Captured
+
+        with mock.patch.object(module, "run", run), self.assertRaises(Captured):
+            call()
+        return self.spelled(seen[0])
+
+    @contextlib.contextmanager
+    def loaded(self, path, on_path):
+        """The verifier loaded as its own test loads it. The modules it imports beside itself by
+        their bare names (`generate`, `verify`, ...) are dropped again afterwards, and any that
+        another test was holding are put back."""
+        bare = ("generate", "verify", "build", "toolchain_pin", "probe")
+        held = {name: sys.modules.pop(name) for name in bare if name in sys.modules}
+        for directory in on_path:
+            sys.path.insert(0, str(ROOT / directory))
+        try:
+            spec = importlib.util.spec_from_file_location("hand_copied_" + Path(path).stem, ROOT / path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            yield module
+        finally:
+            for directory in on_path:
+                sys.path.remove(str(ROOT / directory))
+            for name in bare:
+                sys.modules.pop(name, None)
+            sys.modules.update(held)
+
+    def array_banks(self, m):
+        return self.sent(m, lambda: m.lvs("array_x", Path("x.gds"), self.reference(".SUBCKT ARRAY_X a b c\n.ENDS\n")))
+
+    def bank(self, m):
+        return self.sent(m, lambda: m.lvs(Path("x.gds"), self.reference(f".subckt {m.TOP} en rawout vro vss\n.ends\n")))
+
+    def diodes(self, m):
+        return self.sent(m, lambda: m.lvs(Path("x.gds"), "t", Path("x.spice"), ["F1_445", "A1"], ["diode_nd2ps_06v0"]))
+
+    def meanders(self, m):
+        return self.sent(m, lambda: m.curated_lvs(Path("x.gds"), "t", self.reference(self.NETLIST), str(self.tmp / "lvs.json")))
+
+    def resistors(self, m):
+        return self.sent(m, lambda: m.lvs(Path("x.gds"), Path("x.spice")))
+
+    def rings(self, m):
+        return self.sent(m, lambda: m.lvs("7t", Path("x.gds")))
+
+    def mim(self, m):
+        return self.sent(m, lambda: m.verify(452, None, None, self.tmp))
+
+    def switch_banks(self, m):
+        return self.sent(m, lambda: m.lvs(Path("x.gds"), "t", ["a"], Path("x.spice")))
+
+    def return_trial(self, m):
+        """check.py reaches its request only past the substrate probes and the fill readback, so
+        each is answered from the committed evidence and klt from the recorded LVS result."""
+        expected = json.loads((m.HERE / "evidence.json").read_text())
+        (self.tmp / "ro_bank.gds").write_bytes(gzip.decompress((m.HERE / "ro_bank.gds.gz").read_bytes()))
+        clearance = expected["router_pin_clearance"]
+        over = {"pins_with_dummy": [], "window_under_dummy_um2": {}, "density_percent": clearance["density_percent"]}
+        seen = []
+
+        def probe(path, expect, fault_output, *, check_domains=False):
+            if expect == "isolated":
+                return {**expected["substrate"], "well_domains": expected["well_domains"]}
+            return expected["removed_wells"]
+
+        def run(command, *args, input=None, **kwargs):
+            seen.append(input)
+            return subprocess.CompletedProcess(command, 0, json.dumps(expected["lvs"]), "")
+
+        with (mock.patch.object(m, "probe", probe),
+              mock.patch.object(m, "body_connections", lambda *args: expected["body_connections"]),
+              mock.patch.object(m.landing, "over_pins", lambda *args, **kwargs: over),
+              mock.patch.object(subprocess, "run", run),
+              contextlib.redirect_stdout(io.StringIO())):
+            m.verify("klt", self.tmp)
+        return self.spelled(seen[0])
+
+    def request_of(self, site):
+        """The request the call site `site` hands `run`, spelled as `BEFORE`."""
+        path, on_path, drive = self.SITES[site]
+        if site == "switch-banks":
+            module = importlib.import_module("layout.selection.switch_banks")
+            self.assertIs(module.klt, klt)
+            return getattr(self, drive)(module)
+        with self.loaded(path, on_path) as module:
+            self.assertIs(getattr(module, "lvs_request", None), klt.lvs_request)
+            return getattr(self, drive)(module)
+
+    def test_the_builder_and_the_measurement_pinned_script_are_the_only_spellers(self):
+        tracked = subprocess.check_output(["git", "ls-files", "*.py"], cwd=ROOT, text=True).split()
+        spellers = [path for path in tracked if path != THIS_FILE
+                    and '"form": "subckt-call"' in (ROOT / path).read_text()]
+        self.assertEqual(sorted(spellers), sorted([self.PINNED, "layout/klt.py"]))
+
+    @unittest.skipIf(db is None, "the verifiers import klayout.db")
+    def test_each_call_site_binds_the_builder_and_sends_the_request_it_hand_copied(self):
+        self.assertEqual(sorted(self.BEFORE), sorted(self.SITES))
+        for site in sorted(self.SITES):
+            with self.subTest(site=site):
+                sent, before = self.request_of(site), self.BEFORE[site]
+                self.assertEqual(json.loads(sent), json.loads(before))
+                if site in self.REORDERED:
+                    self.assertEqual(json.dumps(json.loads(sent), sort_keys=True), json.dumps(json.loads(before), sort_keys=True))
+                else:
+                    self.assertEqual(sent, before)
 
 
 class Envelope(unittest.TestCase):

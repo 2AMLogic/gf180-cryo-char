@@ -17,7 +17,7 @@ from build import CODES, HERE, UNFILLED_CODES, dimensions
 sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE.parent))
 from layout.gds import write_gds  # noqa: E402
-from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.klt import KLT, lvs_request, native_options, run, sha  # noqa: E402
 from toolchain_pin import check_macro as check_toolchain
 
 # Rules the deck evaluates as one ratio over the extent of the checked layout.
@@ -27,31 +27,6 @@ DIE_LEVEL_RULES = frozenset(
     {"DCF.1b", "PL.8", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3"}
 )
 MODEL = "cap_mim_2f0_m4m5_noshield"
-
-
-def lvs_request(gds, name, ref):
-    return {
-        "layout": {
-            "file": str(gds),
-            "deck": "gf180mcu",
-            "top": name,
-            "declared_pins": ["top", "bot"],
-            "deck_options": {"metal_top": "11K"},
-        },
-        "reference": {
-            "netlist": str(ref),
-            "top": name,
-            "form": "subckt-call",
-            "deck": "gf180mcu",
-        },
-        "options": {
-            "flatten_layout": True,
-            "flatten_reference": True,
-            "combine_devices": False,
-            "anchor_top_level_pins": True,
-            "compare_parameters": {MODEL: ["A", "P"]},
-        },
-    }
 
 
 def native_drc_policy(code, layout):
@@ -80,7 +55,8 @@ def verify(code, native_args, categories, tmp):
         f"Xc{i} bot top {MODEL} c_length={side}u c_width={side}u" for i in range(count)
     ]
     ref.write_text("\n".join([f".subckt {name} top bot", *cards, ".ends", ""]))
-    request = lvs_request(gds, name, ref)
+    request = lvs_request(gds, name, ref, ["top", "bot"], portable_paths=None,
+                          compare={MODEL: ["A", "P"]})
     good = run(["lvs", "-"], request=request)
     pins = {
         (net["layout"].lower(), net["reference"].lower())
