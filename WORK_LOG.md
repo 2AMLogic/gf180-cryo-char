@@ -9,8 +9,23 @@ _None yet._
 
 ## Entries
 
+### 2026-12-05
+
+- **Issue #192** (closed): Consolidate ~10 duplicated structure-map table parsers in generators into one reader
+- **PR #316**: refactor(spec): use shared structure_map in check_isolated_bodies
+
 ### 2026-12-04
 
+- **Issue #237** (closed): Move the klt pin in layout/toolchain.json past klayout-tools#8460 so die-scale LVS can finish
+- **PR #308**: feat(diecheck): record five-macro die check under klt 7ccd868
+- **PR #196**: refactor(spec): consolidate the structure-map table parsers into one reader
+- **PR #314**: docs(verification): record the hosted Evidence runs and PR cancellation for #304
+- **PR #315**: test(flow): exercise the oscillator-bank placement comparison with a changed polygon
+- **PR #265**: Connect 250 static pad controls on the full CryoChar carrier
+- **PR #260**: Restore all Kelvin sites and route the oscillator measurement-mode input
+- **PR #256**: Place all eleven device banks inside the CryoChar shuttle carrier
+- **PR #311**: docs: bring the repo-layout tree in line with the repository
+- **PR #309**: chore: install Repo Skills v0.27.8
 - **Issue #213** (closed): Consolidate seven klt.socket/1 descriptor builders into layout/klt.py
 - **PR #215**: refactor(klt): consolidate seven klt.socket/1 envelope builders into layout/klt.py
 - **Issue #276** (closed): Replace hand-rolled hashlib.sha256(read_bytes()) at 13 sites with layout.records.sha256_file

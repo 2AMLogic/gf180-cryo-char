@@ -10,6 +10,7 @@ from unittest import mock
 
 import klayout.db as db
 
+from layout import lef
 from layout.records import sha256_file as digest
 from layout.selection import landing
 
@@ -222,21 +223,18 @@ class OscillatorBank(unittest.TestCase):
         left, bottom, right, top = (int(v) for v in re.findall(r"-?\d+", self.record["bbox_nm"]))
         self.assertEqual([outline[k] * 1000 for k in ("x0", "y0", "x1", "y1")],
                          [left, bottom, right, top])
-        lef = (BANK / "ro_bank.lef").read_text()
-        macro = re.search(r"MACRO ro_bank\n(.*?)\nEND ro_bank", lef, re.S).group(1)
-        size = re.search(r"SIZE ([\d.]+) BY ([\d.]+)", macro)
+        macro = lef.parse_macro(BANK / "ro_bank.lef", "ro_bank")
+        w, h = macro["size_nm"]
         extent = [round(outline["x1"] - outline["x0"], 4), round(outline["y1"] - outline["y0"], 4)]
-        self.assertEqual([float(size[1]), float(size[2])], extent)
+        self.assertEqual([w / 1000, h / 1000], extent)
         names = {pin["name"] for pin in self.socket["pins"]}
-        self.assertEqual(set(re.findall(r"^  PIN (\S+)", macro, re.M)), names)
+        self.assertEqual(set(macro["pins"]), names)
         for pin in self.socket["pins"]:
             self.assertEqual(pin["layer"], [36, 10])
-            block = re.search(rf"PIN {re.escape(pin['name'])}\n(.*?)END {re.escape(pin['name'])}",
-                              macro, re.S).group(1)
-            self.assertIn("LAYER Metal2", block)
-            x, y = pin["x"] - outline["x0"], pin["y"] - outline["y0"]
-            rects = [tuple(float(v) for v in r) for r in
-                     re.findall(r"RECT ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)", block)]
+            shapes = macro["pins"][pin["name"]]
+            self.assertIn(("Metal2", "RECT"), [(layer, kind) for layer, kind, _ in shapes])
+            x, y = round((pin["x"] - outline["x0"]) * 1000), round((pin["y"] - outline["y0"]) * 1000)
+            rects = [coords for layer, kind, coords in shapes if layer == "Metal2" and kind == "RECT"]
             self.assertTrue(any(a <= x <= c and b <= y <= d for a, b, c, d in rects), pin["name"])
         placement = self.record["placement"]
         self.assertEqual(VERIFY.placement(self.socket, BANK / "ro_bank.codes.json"), placement)
