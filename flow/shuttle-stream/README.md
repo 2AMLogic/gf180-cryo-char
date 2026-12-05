@@ -285,7 +285,7 @@ The decoder does not close on the committed placement in either order: routed fi
 d=flow/shuttle-stream
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
 python "$d/decoder_first.py" stage /tmp/trial/after-package.def isolated-fets \
-    /tmp/trial/before-decoder/isolated-fets-corridor /tmp/trial/before.def /tmp/carrier-lefs "$tech" --threads 2 --iterations 48 --corridor 1.0
+    /tmp/trial/before-decoder/isolated-fets-closed /tmp/trial/before.def /tmp/carrier-lefs "$tech" --threads 2 --iterations 48 --corridor 1.0
 python "$d/decoder_first.py" cut /tmp/trial/after-package.def /tmp/trial/after-package-cut.def /tmp/carrier-lefs
 python "$d/decoder_first.py" stage /tmp/trial/after-package-cut.def decoder /tmp/trial/decoder-mim-452-cut \
     /tmp/trial/after-decoder.def /tmp/carrier-lefs "$tech" --threads 2 --iterations 64
