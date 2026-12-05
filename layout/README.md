@@ -14,6 +14,7 @@ evidence back.
 | `diecheck/run.sh` | One GDS and its routed DEF -> die-level LVS and DRC, on Spot. |
 | `reroute/run.sh` | The readout macro's route and its verification, replayed, on Spot. |
 | `netlist.py` | The `chip_top` reference netlist, generated from the DEF and the GDS's pin labels (#91). |
+| `lef.py` | The one LEF macro parser every caller reads an abstract through (#219): each macro's size, origin, pin ports and obstructions in nanometres, on the standard library alone. |
 | `jobs/` | What the Spot instance runs. `nix-env.sh` is the bootstrap every job shares. |
 | `spot.py`, `spot_record.py`, `records.py` | The submit / collect / record driver and the record format. |
 | `build/records/`, `precheck/records/`, `diecheck/records/`, `reroute/records/` | Evidence records, append-only. |
