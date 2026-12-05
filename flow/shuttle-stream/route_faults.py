@@ -17,7 +17,7 @@ import tempfile
 import klayout.db as db
 
 from assemble import digest, stream
-from layout.selection import route
+from layout.gds import write_gds
 from open_pad_control import open_route
 
 METAL2 = (36, 0)
@@ -83,9 +83,7 @@ def apply_fault(source, output, name):
             raise ValueError(f"{name} does not join its two routes")
     shapes.clear()
     shapes.insert(changed)
-    options = route.options()
-    options.select_cell(top.cell_index())
-    layout.write(str(output), options)
+    write_gds(layout, output, cell=top)
 
 
 def refusal(name, source, definition, lefs, scratch):

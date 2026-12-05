@@ -7,6 +7,7 @@ import unittest
 import klayout.db as db
 
 from layout.selection import landing
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 CELL = ROOT / "design/isolated-fets"
@@ -31,15 +32,12 @@ DENSITY_BOUNDS = {
 def map_rows():
     """The isolated-transistor rows of the structure map, as the generator reads them."""
     out = {}
-    for line in (ROOT / "spec/structure-map.md").read_text().splitlines():
-        if "| ISOFETs!" not in line:
+    for row in structure_map.read_map().values():
+        if row.worksheet != "ISOFETs":
             continue
-        code, _, _, _, geometry, _, target = (
-            entry.strip() for entry in line.strip("|").split("|")
-        )
-        model, width, length = re.match(r"(\w+), ([\d.]+) × ([\d.]+)", target).groups()
-        source = re.match(r"W=([\d.]+) L=([\d.]+)", geometry).groups()
-        out[int(code)] = (
+        model, width, length = re.match(r"(\w+), ([\d.]+) × ([\d.]+)", row.target).groups()
+        source = re.match(r"W=([\d.]+) L=([\d.]+)", row.geometry).groups()
+        out[row.code] = (
             model,
             float(width),
             float(length),

@@ -13,6 +13,7 @@ import klayout.db as db
 from assemble import ORIENT, digest, lef_sizes, parse_components, stream
 from prepare_carrier import section
 from selection_power import LAYERS, RAILS, bank_labels
+from layout.gds import write_gds
 from layout.selection import bus_interface, route
 from kelvin_probe import BANK, CODES, PORTS, every_site, four_terminal_sites, verify_bank
 
@@ -158,7 +159,7 @@ def ring_pickups(layout, top, scratch):
             if shape.is_text():
                 labels.insert(shape, bank.trans)
     path = scratch / "ring-window.gds"
-    window.write(str(path), route.options())
+    write_gds(window, path)
     intact = bank_probe.probe(path, "isolated", None, check_domains=True)
     fault = bank_probe.probe(path, "bypassed", scratch / "ring-window-fault.gds")
     expected = json.loads((RING_RECORD / "bank/evidence.json").read_text())

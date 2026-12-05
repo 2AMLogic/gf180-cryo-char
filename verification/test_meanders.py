@@ -11,10 +11,10 @@ from unittest import mock
 import klayout.db as db
 
 from layout.selection import landing
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 FAMILY = ROOT / "design" / "meanders"
-MAP = ROOT / "spec" / "structure-map.md"
 LAYERS = {
     "Metal2": 36,
     "Metal3": 42,
@@ -64,14 +64,7 @@ SPACE = {
 
 
 def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        if not line.startswith("| "):
-            continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 7 and cells[0].isdigit() and 464 <= int(cells[0]) <= 481:
-            rows[int(cells[0])] = cells
-    return rows
+    return structure_map.read_map(codes=range(464, 482))
 
 
 class MeanderBank(unittest.TestCase):
