@@ -1,0 +1,91 @@
+{
+  "carrier_sha256": "2f01739c52a2ac60c1dbb4a104de8b13495754ae920aa47b4a276c3406eef020",
+  "reference_sha256": "f46b02b841ab289f72ddefcc80a31d78d896326b6863f8483d1b436792c0680c",
+  "receiver_spef_sha256": "12e0c48bb5108a1dfb307da09287e17cafa8aea7b8fd2c03e7074a64b8468130",
+  "ngspice": 46,
+  "temperature_c": 25,
+  "corner": "typical",
+  "logic_v": 3.3,
+  "fixture_v": 1.4,
+  "sense_ohm": 1000000000000.0,
+  "terminal_load_f": 5e-14,
+  "divider_registers_on_selected_tree": 12,
+  "cases": {
+    "482-released": {
+      "cycles": 7,
+      "frequency_hz": 5284350.0597327985,
+      "dut_bias_v": 1.2525141694895727,
+      "kelvin_bias_v": 1.252514145441334,
+      "force_high_a": 5.371205977460395e-06,
+      "force_return_a": 5.371402027845487e-06,
+      "bank_vprog_a": 4.20359633214581e-11,
+      "raw_swing_v": [
+        -0.034257581456089,
+        1.3399083575665
+      ],
+      "translated_swing_v": [
+        0.044229546507734,
+        0.044879566349817
+      ],
+      "divider_toggles": 0,
+      "clock_periods_with_one_toggle": 0
+    },
+    "482-high": {
+      "cycles": 7,
+      "frequency_hz": 5157963.596208068,
+      "dut_bias_v": 1.2388362798314845,
+      "kelvin_bias_v": 1.2387926516503012,
+      "force_high_a": 5.3144065500196475e-06,
+      "force_return_a": 7.172139619023985e-06,
+      "bank_vprog_a": 1.8679481696480127e-06,
+      "raw_swing_v": [
+        -0.036727189185071,
+        1.5673245296519
+      ],
+      "translated_swing_v": [
+        -0.073445474050715,
+        3.3080852961431
+      ],
+      "divider_toggles": 8,
+      "clock_periods_with_one_toggle": 7
+    },
+    "994-released": {
+      "cycles": 7,
+      "frequency_hz": 5284333.517400296,
+      "dut_bias_v": 1.2525145386149161,
+      "kelvin_bias_v": 1.2525145248324858,
+      "force_high_a": 5.371196516527048e-06,
+      "force_return_a": 5.371377119899275e-06,
+      "bank_vprog_a": 4.195357691737989e-11,
+      "raw_swing_v": [
+        -0.034265446511563,
+        1.3398964339309
+      ],
+      "translated_swing_v": [
+        0.044224399867105,
+        0.044880581838872
+      ],
+      "divider_toggles": 0,
+      "clock_periods_with_one_toggle": 0
+    },
+    "994-high": {
+      "cycles": 7,
+      "frequency_hz": 5176162.777450799,
+      "dut_bias_v": 1.2370029062674064,
+      "kelvin_bias_v": 1.236953170310389,
+      "force_high_a": 5.297347665191602e-06,
+      "force_return_a": 7.44147147946605e-06,
+      "bank_vprog_a": 2.1615481040096235e-06,
+      "raw_swing_v": [
+        -0.055189386149153,
+        1.5974721094224
+      ],
+      "translated_swing_v": [
+        -0.051808543633922,
+        3.3065584002567
+      ],
+      "divider_toggles": 8,
+      "clock_periods_with_one_toggle": 7
+    }
+  }
+}
