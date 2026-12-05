@@ -38,6 +38,9 @@ CLEARANCE = 2000  # nm between routed metal and dummy fill
 # These four contacts sit 18 µm inside the isolated mask, under its dummy metal.
 LEADS = ("vprog", "vro", "vss", "vsub")
 SPACE = 300  # nm from a lead to Metal2 of another net
+# The router keeps a wire one minimum spacing from a blockage. A pin window
+# closer than that to its layer's dummy clearance has no legal landing.
+WIRE_SPACE = {34: 230, 36: 280, 42: 280, 46: 280, 81: 460}
 ROLE = {"d": 1, "g": 2, "s": 3, "b": 4}
 PHYSICAL_LAYERS = (36, 42)
 DUT_PIN = re.compile(r"[FS][1-4]_(\d{3})")
@@ -121,6 +124,45 @@ def clear_leads(cell, leads):
         keepout.insert(lead)
     removed = landing.trim(layout, fill[0], keepout.sized(CLEARANCE), ((36, 4),))
     return removed["36/4"]
+
+
+def crowded_pins(cell, windows):
+    """Pin windows within 2 µm plus one wire spacing of on-layer dummy, by layer."""
+    layout = cell.layout()
+    zones = {}
+    for layer, rect in windows:
+        fill = db.Region(cell.begin_shapes_rec(layout.layer(layer, 4)))
+        zone = db.Region(rect).sized(CLEARANCE + WIRE_SPACE[layer])
+        if not (fill & zone).is_empty():
+            zones.setdefault(layer, db.Region()).insert(rect)
+    return zones
+
+
+def clear_pins(cell, zones):
+    """Cut the bank's dummy back to 2 µm plus one wire spacing from crowded pins."""
+    layout = cell.layout()
+    removed = {}
+    for layer, pins in sorted(zones.items()):
+        fill = [
+            inst
+            for inst in cell.each_inst()
+            if not inst.cell.shapes(layout.layer(layer, 4)).is_empty()
+        ]
+        if (
+            len(fill) != 1
+            or fill[0].size() != 1
+            or fill[0].cplx_trans != db.ICplxTrans()
+            or not db.Region(cell.shapes(layout.layer(layer, 4))).is_empty()
+        ):
+            raise ValueError(f"Expected one dummy-metal cell at the origin of {cell.name}")
+        shapes = fill[0].cell.shapes(layout.layer(layer, 4))
+        before = db.Region(shapes)
+        keepout = pins.sized(CLEARANCE + WIRE_SPACE[layer])
+        after = landing.sturdy(before - keepout, layout.dbu)
+        shapes.clear()
+        shapes.insert(after)
+        removed[METALS[layer]] = int((before - after).area())
+    return removed
 
 
 def contacts(path, cell, labels):
@@ -214,6 +256,7 @@ def build_views():
         shift = db.Trans(-origin.x, -origin.y)
         wrap.insert(db.CellInstArray(layout.cell(cell.name).cell_index(), shift))
         pin_data = {}
+        windows = []
         drawn = {
             n: db.Region(cell.begin_shapes_rec(src.layer(n, 0))).merged()
             for n in PHYSICAL_LAYERS
@@ -245,6 +288,7 @@ def build_views():
                 if not boxes:
                     raise ValueError(f"No 0.28 µm access at {name}.{pin} on {layer}/0")
                 rect = max(boxes, key=lambda b: b.area())
+            windows.append((layer, rect))
             q = shift * db.Point(x, y)
             bb = shift * rect
             wrap.shapes(layout.layer(layer, 10)).insert(db.Text(pin, q.x, q.y))
@@ -258,6 +302,18 @@ def build_views():
                 lead = shift * leads[pin]
                 wrap.shapes(layout.layer(layer, 0)).insert(lead)
                 pin_data[pin]["lead_nm"] = [lead.left, lead.bottom, lead.right, lead.top]
+        # The oscillator mask's windows are the ones recorded and checked with it.
+        zones = {} if relative == RING else crowded_pins(cell, windows)
+        cleared = {}
+        if zones:
+            # As for the oscillator leads: one cut on the placed copy and on
+            # the comparison source, serialized once.
+            cleared = clear_pins(layout.cell(cell.name), zones)
+            if not all(cleared.values()) or clear_pins(cell, zones) != cleared:
+                raise ValueError(f"Dummy metal at the pins of {name} was not cut as expected")
+            with tempfile.TemporaryDirectory() as scratch:
+                src.write(str(Path(scratch) / "cut.gds"), route.options())
+                src = stream(Path(scratch) / "cut.gds")
         chosen[name] = src
         record[name] = dict(
             source=path.relative_to(ROOT).as_posix(),
@@ -274,6 +330,8 @@ def build_views():
         )
         if leads:
             record[name]["dummy_metal2_removed_nm2"] = removed
+        if cleared:
+            record[name]["dummy_removed_at_pins_nm2"] = cleared
     return layout, chosen, record
 
 
@@ -393,6 +451,13 @@ def write_lef(cell, data, path):
         if not (dummy & openings[n]).is_empty():
             raise ValueError(
                 f"{name} has dummy fill within 2 µm of {lname} pin windows"
+            )
+        # Nor has one that a wire cannot leave with its spacing to the clearance.
+        if name != "dut_ro_bank" and not (
+            dummy.sized(WIRE_SPACE[n]) & openings[n]
+        ).is_empty():
+            raise ValueError(
+                f"{name} has dummy clearance within a wire spacing of {lname} pin windows"
             )
         obs = ((drawn - openings[n]) | dummy) & frame
         outside = []

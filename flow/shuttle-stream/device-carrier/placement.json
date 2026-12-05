@@ -253,11 +253,11 @@
     "VDD": 487,
     "VSS": 500
   },
-  "def_sha256": "953aec05472b3afe22e032a2a24ca3245a4fff353a71690da90e7f661c74c226",
-  "gds_sha256": "52483a2458a220ee77b1786b8d14d9baabe9e8ff082444e82dfe2d2912abe1b4",
-  "inherited_dummy_keepouts": 8730,
-  "parent_def_sha256": "5e737b5cba26c60e248c8f363b5cab4aa6c1096c048ba28fac8a5bfc81ea860a",
-  "parent_gds_sha256": "9dcfd509e766a3ba1ece07936394203755e500b51795f875089e68e483c2917d",
+  "def_sha256": "8ca66ed504a3a319034aebf771ac07db37e0f143eb8026d014eb78d45348d2d5",
+  "gds_sha256": "9574bb80e066f21eb5df53342a72279f366e9f3825f37e7e03ad0dd6f71ccb65",
+  "inherited_dummy_keepouts": 5910,
+  "parent_def_sha256": "ac9275824d9fa7ddf97455b5dcae2cf5595c82ba1292c26325419663719dd470",
+  "parent_gds_sha256": "5d226effe32fbdd81ccfe5d8e746d23abc5c8a3ab22abe1b2e63de336c3b1e2f",
   "placements_nm": {
     "dut_area_diode_bank": [
       2250000,
@@ -329,7 +329,7 @@
   "signal_nets": 1636,
   "specimen_dummy_keepouts": 352,
   "specimen_footprint_nm2": 531395286000,
-  "specimen_views_sha256": "04e6050b8070e1656f6aeac7280cfba6a983b61453c71702793358a0a19d7802",
+  "specimen_views_sha256": "d9ea0c4c66ef66b79d3e34f5c98f891442cfcbc3b1e0e7103993212c8ecff458",
   "unassigned_ring_mode_pins": [
     "read",
     "read_b"
