@@ -35,6 +35,9 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
+from layout import lef  # noqa: E402
+from layout.drawing import Pen  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import bus_interface, landing, pad_access, probe, trial_grid  # noqa: E402
 from layout.selection import switch_banks as banks_module  # noqa: E402
@@ -84,7 +87,7 @@ MIM_X = {"452": 1787000, "453": 1787000, "454": X_START, "455": 2096000}
 MIM_LANES = {"452": (1773000, 2088000), "453": (1770000, 2091000),
              "454": (486000, 1771000), "455": (2092000, 3392800)}
 DECODER = (1600000, 1900000, 1844420, 2144420)  # cryo_char_ctrl at the controller-integration trial placement
-OSCILLATOR = (1600000, 2200000, 1801320, 2603860)  # ro_bank at the placement design/bank/README.md records
+OSCILLATOR = (1600000, 2205000, 1801320, 2608860)  # ro_bank at the placement design/bank/verification.json records
 
 
 def run(args, *, request=None, codes=(0,)):
@@ -95,42 +98,11 @@ def run(args, *, request=None, codes=(0,)):
     return json.loads(proc.stdout)
 
 
-def options():
-    save = db.SaveLayoutOptions()
-    save.gds2_write_timestamps = False
-    return save
-
-
 # ---------------------------------------------------------------- MIM abstract
 
 
-def parse_lef(path):
-    """The MIM macros of a LEF: size and pin rectangles by layer."""
-    macros, current, pin, layer = {}, None, None, None
-    for line in Path(path).read_text().splitlines():
-        words = line.strip().split()
-        if not words:
-            continue
-        if words[0] == "MACRO":
-            current = {"size": None, "pins": {}}
-            macros[words[1]] = current
-        elif current is None:
-            continue
-        elif words[0] == "SIZE":
-            current["size"] = [int(round(float(v) * 1000)) for v in (words[1], words[3])]
-        elif words[0] == "PIN":
-            pin, current["pins"][words[1]] = words[1], []
-        elif words[0] == "END" and len(words) > 1 and pin is not None and words[1] == pin:
-            pin, layer = None, None
-        elif words[0] == "LAYER":
-            layer = words[1]
-        elif words[0] == "RECT" and pin is not None and layer is not None:
-            current["pins"][pin].append({"layer": layer, "rect": [int(round(float(v) * 1000)) for v in words[1:5]]})
-    return macros
-
-
 def mim_abstract(mim_lef):
-    macros = parse_lef(mim_lef)
+    macros = lef.parse_macros(Path(mim_lef))
     wanted = {f"mim_{code}_kelvin" for code in MIM_SIZES}
     if set(macros) != wanted:
         raise ValueError(f"{mim_lef}: expected the four MIM macros, found {sorted(macros)}")
@@ -139,12 +111,14 @@ def mim_abstract(mim_lef):
            "macros": {}}
     for name, m in sorted(macros.items()):
         code = re.match(r"mim_(\d+)_kelvin", name)[1]
-        if set(m["pins"]) != {"F1", "S1", "F2", "S2"} or any(len(r) != 1 for r in m["pins"].values()):
+        if set(m["pins"]) != {"F1", "S1", "F2", "S2"} or any(
+                len(shapes) != 1 or shapes[0][1] != "RECT" for shapes in m["pins"].values()):
             raise ValueError(f"{name}: pins {sorted(m['pins'])}")
-        if [m["size"][0], m["size"][1]] != list(MIM_SIZES[code]):
-            raise ValueError(f"{name}: size {m['size']} differs from the recorded {list(MIM_SIZES[code])}")
-        out["macros"][name] = {"code": int(code), "size_nm": m["size"],
-                               "pins": {pin: {"layer": r[0]["layer"], "rect_nm": r[0]["rect"]} for pin, r in m["pins"].items()}}
+        if m["size_nm"] is None or list(m["size_nm"]) != list(MIM_SIZES[code]):
+            raise ValueError(f"{name}: size {m['size_nm']} differs from the recorded {list(MIM_SIZES[code])}")
+        out["macros"][name] = {"code": int(code), "size_nm": list(m["size_nm"]),
+                               "pins": {pin: {"layer": s[0][0], "rect_nm": list(s[0][2])}
+                                        for pin, s in m["pins"].items()}}
     return out
 
 
@@ -253,28 +227,6 @@ def placement_area(floor, abstract):
 
 
 # ---------------------------------------------------------------- geometry
-
-
-class Pen:
-    """Draws into one cell and remembers every box by the net it belongs to."""
-
-    def __init__(self, layout, cell):
-        self.layout, self.cell, self.nets = layout, cell, {}
-
-    def _record(self, net, layer, box):
-        if net is not None:
-            self.nets.setdefault(net, {}).setdefault(layer, db.Region()).insert(box)
-
-    def box(self, layer, x0, y0, x1, y1, net=None):
-        box = db.Box(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
-        self.cell.shapes(self.layout.layer(*layer)).insert(box)
-        self._record(net, layer, box)
-
-    def square(self, layer, x, y, size, net=None):
-        self.box(layer, x - size // 2, y - size // 2, x + size // 2, y + size // 2, net)
-
-    def label(self, name, x, y):
-        self.cell.shapes(self.layout.layer(METAL2[0], LABEL)).insert(db.Text(name, db.Trans(x, y)))
 
 
 def windowed_banks(layout, floor, info):
@@ -558,7 +510,7 @@ def top_model(report, floor):
 def pinonly_sibling(floor, info, abstract, path):
     layout, top, pen, *_ = build(floor, info, abstract, pins_only=True)
     mim_routes(floor, info, abstract, pen)
-    layout.write(str(path), options())
+    write_gds(layout, path)
     return path, pen
 
 
@@ -687,7 +639,7 @@ def controls(sibling, floor, info, pdk_root, scratch, interface, bank_models):
         else:
             top.shapes(layout.layer(*layer)).insert(db.Box(*box))
         path = scratch / f"{fault}.gds"
-        layout.write(str(path), options())
+        write_gds(layout, path)
         report = extract_top(path, pdk_root, scratch)
         model = {"nets": top_model(report, floor)["nets"], "switches": [s for m in bank_models.values() for s in m["switches"]]}
         model["nets"] += [n for m in bank_models.values() for n in m["nets"]]
@@ -718,7 +670,7 @@ def native_drc(gds, top, pdk_root, scratch):
     fault.shapes(layout.layer(*METAL2)).insert(db.Box(2200000, 4600000, 2210000, 4600500))
     fault.shapes(layout.layer(*METAL2)).insert(db.Box(2200000, 4600600, 2210000, 4601100))
     path = scratch / "spacing_fault.gds"
-    layout.write(str(path), options())
+    write_gds(layout, path)
     control = run(["drc", str(path), "--deck", "gf180mcu", "--top", top, "--engine", "klayout", "--pdk", "gf180mcuD",
                    "--pdk-root", str(pdk_root.parent), "--deck-var", "variant=D", "--deck-var", "decks=all",
                    "--deck-var", "threads=1", "--timeout-s", "480"], codes=(0, 3))
@@ -855,7 +807,7 @@ def main():
         routes = mim_routes(floor, info, abstract, pen)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "routing.gds"
-            layout.write(str(path), options())
+            write_gds(layout, path)
             streams.append(path.read_bytes())
         built = (layout, top, pen, tracks, risers, windows, routes)
     if streams[0] != streams[1]:

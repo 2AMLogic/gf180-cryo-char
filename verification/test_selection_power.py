@@ -14,7 +14,7 @@ FLOW = Path(__file__).resolve().parents[1] / "flow"
 STREAM = FLOW / "shuttle-stream"
 DATA = STREAM / "selection-power"
 sys.path.insert(0, str(STREAM))
-from selection_power import check_via_cuts
+from selection_power import ROUTING_DUMMY, check_via_cuts, clear_routing_dummy
 
 
 class SelectionPower(unittest.TestCase):
@@ -30,6 +30,27 @@ class SelectionPower(unittest.TestCase):
                 top.shapes(layer).insert(db.Box(distance, 0, distance + 260, 260))
                 with self.assertRaisesRegex(ValueError, symptom):
                     check_via_cuts(layout, top)
+
+    def test_clearing_routing_dummy_leaves_the_other_metals_and_needs_fill_to_remove(self):
+        layout = db.Layout()
+        top = layout.create_cell("selection_top")
+        bank = layout.create_cell("sw_bank_00")
+        fill = layout.create_cell("sw_bank_00__density_fill")
+        bank.insert(db.CellInstArray(fill.cell_index(), db.Trans()))
+        top.insert(db.CellInstArray(bank.cell_index(), db.Trans(1000, 2000)))
+        for number, size in ((34, 100), (36, 200), (42, 300), (46, 400), (81, 500)):
+            fill.shapes(layout.layer(number, 4)).insert(db.Box(0, 0, size, size))
+        self.assertEqual(
+            clear_routing_dummy(layout, top), {"sw_bank_00": {"36": 40000, "42": 90000}}
+        )
+        left = {
+            n: db.Region(top.begin_shapes_rec(layout.layer(n, 4))).area()
+            for n in (34, 36, 42, 46, 81)
+        }
+        self.assertEqual(left, {34: 10000, 36: 0, 42: 0, 46: 160000, 81: 250000})
+        # A bank whose routing-layer fill is already gone is not the recorded input.
+        with self.assertRaisesRegex(ValueError, "no dummy fill on 36/4"):
+            clear_routing_dummy(layout, top)
 
     def test_saved_stream_reaches_both_supplies_and_rejects_open_and_bridge(self):
         expected = json.loads((DATA / "record.json").read_text())
@@ -49,11 +70,34 @@ class SelectionPower(unittest.TestCase):
                 check=True,
             )
             actual = json.loads((output / "record.json").read_text())
+            saved = db.Layout()
+            saved.read(str(output / "powered.gds"))
         self.assertEqual(expected, actual)
         self.assertEqual(
             actual["gds_sha256"],
-            "88eea0748ee37ee515bfeb6a7600a4c4b35e5bf55f59963057771cd96e3b4e15",
+            "1a74e0974271cea1f336900408c9f31985cc813af205fbda3c9bdf4c656b55fb",
         )
+        # Every bank gives up its Metal2 and Metal3 dummy fill and keeps the
+        # other three metals', so the carrier inherits no keepout on the two
+        # layers its signals leave the banks on.
+        cleared = actual["cleared_routing_dummy_nm2"]
+        self.assertEqual(len(cleared), 29)
+        self.assertEqual({tuple(sorted(areas)) for areas in cleared.values()}, {("36", "42")})
+        self.assertEqual(
+            {n: sum(areas[n] for areas in cleared.values()) for n in ("36", "42")},
+            {"36": 221952658000, "42": 148755453000},
+        )
+        top = saved.top_cell()
+        banks = [i for i in top.each_inst() if i.cell.name.startswith("sw_bank_")]
+        self.assertEqual(len(banks), 29)
+        for inst in banks:
+            fill = saved.cell(inst.cell.name + "__density_fill")
+            for number in ROUTING_DUMMY:
+                self.assertTrue(
+                    db.Region(inst.cell.begin_shapes_rec(saved.layer(number, 4))).is_empty()
+                )
+            for number in (34, 46, 81):
+                self.assertFalse(fill.shapes(saved.layer(number, 4)).is_empty())
         native = ET.parse(DATA / "via-drc.lyrdb")
         self.assertEqual(native.findtext("top-cell"), "powered_selection")
         self.assertEqual(

@@ -29,10 +29,10 @@ from generate import (  # noqa: E402
     pinned_fill,
     primitive,
     rows,
-    stream_options,
 )
 
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 from layout.klt import KLT, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
@@ -126,7 +126,7 @@ def solo_filled(code, cell_gds, isolated, fill_script, scratch):
     unfilled = scratch / f"{top_name}.unfilled.gds"
     filled = scratch / f"{top_name}.gds"
     report_path = scratch / f"{top_name}.fill.json"
-    layout.write(str(unfilled), stream_options())
+    write_gds(layout, unfilled, dbu=0.001)
     fill_report = fill_layout(unfilled, filled, top_name, fill_script, report_path)
     if not fill_report["all_pass"]:
         raise ValueError(
@@ -179,7 +179,7 @@ def control(pdk, scratch):
         layout, cell = primitive(row, pdk, scratch)
         cell.name = f"primitive_{model}"
         path = scratch / f"{cell.name}.gds"
-        layout.write(str(path), stream_options())
+        write_gds(layout, path, dbu=0.001)
         report = run(
             ["drc", str(path), "--deck", "gf180mcu", "--top", cell.name], codes=(3,),
             cwd=HERE
@@ -322,27 +322,6 @@ def pins(record, placed, rails):
     return out
 
 
-def over_pins(path, boxes, keepout):
-    """Dummy metal over each pad in `boxes` and under `keepout`, and the metal
-    density of the stream at `path`."""
-    layout = db.Layout()
-    layout.read(str(path))
-    top = layout.top_cell()
-    dummy = landing.dummy_regions(layout, top)
-    hits, shares = landing.covered(list(boxes.values()), dummy)
-    return {
-        "pins_with_dummy": hits,
-        "pin_coverage_pct": {
-            layer: {name: round(v, 2) for name, v in zip(boxes, vals)}
-            for layer, vals in shares.items()
-        },
-        "density_percent": landing.density(layout, top),
-        "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
-        "window_under_dummy_um2": {layer: round((keepout & region).area() / 1e6, 3)
-                                   for layer, region in dummy.items()},
-    }
-
-
 def landing_evidence(untrimmed, pads, track, limits):
     """The bus landing window at the bank's two declared Metal2 supply pads: each pad
     whole inside its window once clipped to the outline, dummy over every pad on the
@@ -355,7 +334,7 @@ def landing_evidence(untrimmed, pads, track, limits):
     keepout = landing.window(list(boxes.values()), layout.top_cell().bbox(), track, layout.dbu)
     if any((db.Region(box) - keepout).area() for box in boxes.values()):
         raise ValueError(f"{TOP}: the outline clip drops part of a supply pad from its window")
-    before, after = (over_pins(path, boxes, keepout) for path in (untrimmed, stream))
+    before, after = (landing.over_pins(path, boxes, keepout) for path in (untrimmed, stream))
     return landing.clearance_evidence(before, after, boxes, keepout, track, limits, label=TOP)
 
 

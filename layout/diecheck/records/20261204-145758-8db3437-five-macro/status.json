@@ -1,0 +1,21 @@
+{
+  "job_id": "cryo237-diecheck-five-macro-20261204T1306Z-s00",
+  "state": "done",
+  "detail": "",
+  "instance_id": "i-0e12f770450dbe0fd",
+  "instance_type": "m7i.4xlarge",
+  "availability_zone": "us-east-1c",
+  "region": "us-east-1",
+  "ami_id": "ami-08688417b66e0c74d",
+  "lifecycle": "spot",
+  "spot": true,
+  "concurrency": "8",
+  "physical_cores": "8",
+  "vcpus": "16",
+  "tool": "repo-script",
+  "exit_code": "0",
+  "cpu_busy_fraction": "0.2027",
+  "started_at": "2026-12-04T14:05:01Z",
+  "updated_at": "2026-12-04T14:57:14Z",
+  "elapsed_seconds": 3133
+}

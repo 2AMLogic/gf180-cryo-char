@@ -7,6 +7,7 @@ import unittest
 import klayout.db as db
 
 from layout.selection import landing
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 CELL = ROOT / "design/isolated-fets"
@@ -31,15 +32,12 @@ DENSITY_BOUNDS = {
 def map_rows():
     """The isolated-transistor rows of the structure map, as the generator reads them."""
     out = {}
-    for line in (ROOT / "spec/structure-map.md").read_text().splitlines():
-        if "| ISOFETs!" not in line:
+    for row in structure_map.read_map().values():
+        if row.worksheet != "ISOFETs":
             continue
-        code, _, _, _, geometry, _, target = (
-            entry.strip() for entry in line.strip("|").split("|")
-        )
-        model, width, length = re.match(r"(\w+), ([\d.]+) × ([\d.]+)", target).groups()
-        source = re.match(r"W=([\d.]+) L=([\d.]+)", geometry).groups()
-        out[int(code)] = (
+        model, width, length = re.match(r"(\w+), ([\d.]+) × ([\d.]+)", row.target).groups()
+        source = re.match(r"W=([\d.]+) L=([\d.]+)", row.geometry).groups()
+        out[row.code] = (
             model,
             float(width),
             float(length),
@@ -196,7 +194,8 @@ class IsolatedFets(unittest.TestCase):
     def test_dummy_fill_leaves_the_supply_pads_landing_window(self):
         """Issue #171's own measurement on isofet_bank: the two declared Metal2 supply
         pads against every dummy-metal layer, then the 2.5 um-grown window the track
-        contract reserves, with the untrimmed build as the control."""
+        contract reserves, with the untrimmed build as the control. The shared per-pad
+        `over_pins` view of the committed stream is the record's trimmed half (#181)."""
         tracks = landing.tracks()
         evidence = self.record["bank"]["landing"]
         pads = {name: db.Box(*at) for name, at in self.record["bank"]["pads_nm"].items()}
@@ -218,6 +217,9 @@ class IsolatedFets(unittest.TestCase):
             self.assertEqual((window & region).area(), 0, label)
         for box in pads.values():
             self.assertEqual((db.Region(box) - window).area(), 0)
+        self.assertEqual(
+            landing.over_pins(CELL / "isofet_bank.gds", pads, window), evidence["trimmed"]
+        )
 
         self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
         self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))

@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 33/33 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
   "source": "signoff/attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 33,
-    "passed_count": 33,
+    "check_count": 35,
+    "passed_count": 35,
     "checks": [
       {
         "check": "present",
         "role": "hygiene",
         "path": ".github/workflows/evidence.yml",
         "passed": true,
-        "content_hash": "sha256:eb6ad654e0114090e23b82e340720b1ab24e148dad1d5b4394594fd86fc1290e"
+        "content_hash": "sha256:56450962ded3093b9a170ea1e9b6c07f64b6fb1dcf670a3268aaf4ab504f6201"
       },
       {
         "check": "present",
@@ -38,14 +38,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:79aae88f664fe40a4b27029ba69db486614ff7277c9cdb3b0276f5dc6013730f"
+        "content_hash": "sha256:8f7796a425d9e067ac23fb6baffebe5196c3a00457aaa462ea286a82b6093baf"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "package.json",
         "passed": true,
-        "content_hash": "sha256:c42ac51c128a1ccebd15fd104f13cb3a8c550eb77b6f374bf2bfd7e51fe5baa0"
+        "content_hash": "sha256:35707e9b7820c414212625419ccce44bfd983b4c4a8c3c71445a3bde0bd19f4b"
       },
       {
         "check": "present",
@@ -157,7 +157,7 @@
         "role": "hygiene",
         "path": "spec/check_isolated_bodies.py",
         "passed": true,
-        "content_hash": "sha256:21dfd144a346ae5e05c2057e058ac49455a930370ba99a8c5c9703c50947196b"
+        "content_hash": "sha256:25df2216665b20d1a93dcdf13c92c1051a6a0f1196454a202b1624aac92b9e13"
       },
       {
         "check": "present",
@@ -199,7 +199,14 @@
         "role": "hygiene",
         "path": "spec/structure-map.md",
         "passed": true,
-        "content_hash": "sha256:97976a8a8edfe6d3f1a6be82582a5daae066827025c3364e7f87fcedf9069fd4"
+        "content_hash": "sha256:ef7af7e0a99286325e066370ffebd4ceea59ffb02a9580b2282ab9ab6ad7477e"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "spec/structure_map.py",
+        "passed": true,
+        "content_hash": "sha256:508c7276492382126c232edbc0acc90eff970e197b27433b4c52e8ee905b3389"
       },
       {
         "check": "present",
@@ -207,6 +214,13 @@
         "path": "spec/switch-reference.spice",
         "passed": true,
         "content_hash": "sha256:0e079aeec90ea03dc1fcd356c0b1da42a1fa74b1f5c24ed94cce2f1f34713b9f"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "verification/run_sharded.py",
+        "passed": true,
+        "content_hash": "sha256:9a8e7057507c30081fcd7cd0d6170ea2f8e2aeace5a82997daecd60c2d21e6be"
       },
       {
         "check": "present",
@@ -242,13 +256,8 @@
         "name": "harness-and-evidence",
         "argv": [
           "python3",
-          "-m",
-          "unittest",
-          "discover",
-          "-s",
-          "verification",
-          "-p",
-          "test_*.py"
+          "verification/run_sharded.py",
+          "--step-summary"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -266,7 +275,7 @@
         "path": "signoff/attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:3b2585c895f9c5a71bd4baee2fcd3db4e2fcb8e11e65e382b57740dcf12495c5"
+      "content_hash": "sha256:b44ad58595ded2138c1c703b46e39bdcc2ac6954f26cf703e660037b3f7dd458"
     }
   }
 }

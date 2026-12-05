@@ -9,6 +9,7 @@ import unittest
 from unittest import mock
 
 from layout.records import sha256_file as sha
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 DIODES = ROOT / "design/diodes"
@@ -37,14 +38,8 @@ def fill_totals(stream):
 
 
 def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        match = re.match(r"^\| (4[45]\d) \| AreaDiodes!([^|]+)\|", line)
-        if match:
-            rows[int(match.group(1))] = [
-                cell.strip() for cell in line.strip("|").split("|")
-            ]
-    return rows
+    rows = structure_map.read_map()
+    return {code: row for code, row in rows.items() if row.worksheet == "AreaDiodes"}
 
 
 def terminal_of(pin):
@@ -517,9 +512,38 @@ class MapRows(unittest.TestCase):
             ):
                 self.specimens(cut=cut, cut_row=445)
 
+    def test_an_unexpected_area_diode_row_outside_the_expected_codes_is_refused(self):
+        line = next(l for l in MAP.read_text().splitlines() if l.startswith("| 452 |"))
+        cells = line.split("|")
+        cells[2], cells[3] = " AreaDiodes!B9 ", " AreaDiode9 "
+        text = MAP.read_text().replace(line, "|".join(cells))
+        with tempfile.TemporaryDirectory() as tmp:
+            edited = Path(tmp) / "structure-map.md"
+            edited.write_text(text)
+            with (
+                mock.patch.object(self.generate, "MAP", edited),
+                self.assertRaisesRegex(ValueError, r"area-diode rows changed.*452"),
+            ):
+                self.generate.specimens()
+
     def test_cutting_every_code_is_refused(self):
         with self.assertRaisesRegex(ValueError, r"--cut removes every area diode"):
             self.specimens(cut=(445, 446, 450, 451))
+
+    def test_built_and_dropped_diodes_require_each_source_field(self):
+        text = MAP.read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            edited = Path(tmp) / "structure-map.md"
+            with mock.patch.object(self.generate, "MAP", edited):
+                for code in range(445, 452):
+                    row = next(line for line in text.splitlines() if line.startswith(f"| {code} |"))
+                    for column, field in enumerate(("device", "geometry", "terminals"), start=4):
+                        with self.subTest(code=code, field=field):
+                            cells = row.split("|")
+                            cells[column] = " "
+                            edited.write_text(text.replace(row, "|".join(cells)))
+                            with self.assertRaisesRegex(ValueError, f"Map row {code} has no source {field}"):
+                                self.generate.specimens()
 
 
 if HAS_KLAYOUT:

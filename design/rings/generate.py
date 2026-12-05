@@ -17,6 +17,9 @@ from urllib.request import urlopen
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
+from layout.records import sha256_file  # noqa: E402
 LIBRARIES = {
     "7t": "gf180mcu_fd_sc_mcu7t5v0",
     "9t": "gf180mcu_fd_sc_mcu9t5v0",
@@ -50,7 +53,7 @@ def inputs(pdk, family):
     for extension in ("gds", "lef", "spice"):
         name = f"{lib}/{extension}/{lib}.{extension}"
         path = pdk / "libs.ref" / name
-        if hashlib.sha256(path.read_bytes()).hexdigest() != pins[name]:
+        if sha256_file(path) != pins[name]:
             raise ValueError(f"{path} differs from the pinned open_pdks cell library")
         paths[extension] = path
     return paths
@@ -227,11 +230,9 @@ def generate(family, pdk, dest, fill_script, scratch):
         end = db.Point(x, core.top + 15000 if positive else core.bottom - 15000)
         route(36, [start, db.Point(x, y), end], 700)
         label(36, end, name)
-    options = db.SaveLayoutOptions()
-    options.gds2_write_timestamps = False
     unfilled = scratch / f"ro_{family}.gds"
     filled = scratch / f"filled-{family}.gds"
-    layout.write(str(unfilled), options)
+    write_gds(layout, unfilled)
     subprocess.run(
         [
             sys.executable,
@@ -250,7 +251,7 @@ def generate(family, pdk, dest, fill_script, scratch):
     final = db.Layout()
     final.read(str(filled))
     final.cell("density_fill").name = f"ro_{family}__density_fill"
-    final.write(str(dest / f"ro_{family}.gds"), options)
+    write_gds(final, dest / f"ro_{family}.gds")
     reference(family, paths["spice"].read_text(), dest / f"ro_{family}.spice")
 
 

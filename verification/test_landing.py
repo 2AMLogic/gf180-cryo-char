@@ -9,6 +9,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import MappingProxyType
 
 import klayout.db as db
 
@@ -215,6 +216,34 @@ class OverPinsTest(unittest.TestCase):
         self.assertEqual(set(view) - set(plain), {"window_under_dummy_um2"})
         for key in plain:
             self.assertEqual(view[key], plain[key], key)
+
+    def test_a_mapping_of_named_boxes_reports_each_pads_own_share(self):
+        """The per-pad form (issue #181): `boxes` keyed by pad name gives every pad its own
+        share per layer in place of the list's `[least, most]`, and the keepout it requires
+        adds the window view. The pads are inserted out of alphabetical order, so a share
+        attached to the wrong pad shows."""
+        path, pins = self.stream()
+        pads = {"right": pins[2], "left": pins[0], "middle": pins[1]}
+        keepout = db.Region(db.Box(1100, 0, 6100, 5000))
+        view = landing.over_pins(path, pads, keepout)
+        self.assertEqual(view["pin_coverage_pct"],
+                         {"42/4": {"left": 50.0, "middle": 0.0, "right": 0.0},
+                          "46/4": {"left": 0.0, "middle": 33.33, "right": 0.0},
+                          "81/4": {"left": 0.0, "middle": 0.0, "right": 0.0}})
+        self.assertEqual(view["window_under_dummy_um2"], {"42/4": 0.5, "46/4": 5.5, "81/4": 0.134})
+        listed = landing.over_pins(path, list(pins), keepout)
+        self.assertEqual(set(view), set(listed))
+        for key in listed:
+            if key != "pin_coverage_pct":
+                self.assertEqual(view[key], listed[key], key)
+
+    def test_a_mapping_of_named_boxes_needs_the_keepout(self):
+        """Any `Mapping` of named boxes, not only a dict: without the keepout the window view
+        would be missing, so the call is refused rather than reporting half the evidence."""
+        path, pins = self.stream()
+        for pads in ({"left": pins[0], "right": pins[1]}, MappingProxyType({"left": pins[0]})):
+            with self.subTest(mapping=type(pads).__name__), self.assertRaises(ValueError):
+                landing.over_pins(path, pads)
 
 
 class ClearanceEvidenceTest(unittest.TestCase):

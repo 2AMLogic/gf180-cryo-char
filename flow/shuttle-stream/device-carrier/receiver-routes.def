@@ -1,0 +1,101 @@
+NETS 9 ;
+    - ro_read ( pad802 Y ) ( ro_mode_inv I ) ( dut_ro_bank read ) + USE SIGNAL
+      + ROUTED Metal2 ( 2559100 751520 0 ) ( 2559200 * )
+      NEW Metal2 ( 3745280 3799040 ) ( 3746050 * )
+      NEW Metal2 ( 3746050 3799040 ) ( * 3800160 0 )
+      NEW Metal2 ( 2559200 751520 ) ( * 1116640 )
+      NEW Metal2 ( 3745280 1116640 ) ( * 3799040 )
+      NEW Metal2 ( 2528960 1109920 ) ( * 1116640 )
+      NEW Metal2 ( 2527280 1109920 ) ( 2528960 * )
+      NEW Metal2 ( 2527280 1109360 ) ( * 1109920 )
+      NEW Metal1 ( 2528960 1116640 ) ( 3745280 * )
+      NEW Metal1 ( 2559200 1116640 ) Via1_HV
+      NEW Metal1 ( 3745280 1116640 ) Via1_HV
+      NEW Metal1 ( 2528960 1116640 ) Via1_HV
+      NEW Metal1 ( 2527280 1109360 ) Via1_VV
+      NEW Metal1 ( 2559200 1116640 ) RECT ( -830 -230 0 230 )  ;
+    - ro_read_b ( ro_mode_inv ZN ) ( dut_ro_bank read_b ) + USE SIGNAL
+      + ROUTED Metal2 ( 3743040 3799040 ) ( * 3800160 )
+      NEW Metal2 ( 3743040 3800160 ) ( 3743650 * 0 )
+      NEW Metal1 ( 3619840 3799040 ) ( 3743040 * )
+      NEW Metal2 ( 2530080 1102080 ) ( * 1107680 )
+      NEW Metal2 ( 2528400 1107680 ) ( 2530080 * )
+      NEW Metal1 ( 2530080 1102080 ) ( 3619840 * )
+      NEW Metal2 ( 3619840 1102080 ) ( * 3799040 )
+      NEW Metal1 ( 3743040 3799040 ) Via1_HV
+      NEW Metal1 ( 3619840 3799040 ) Via1_HV
+      NEW Metal1 ( 2530080 1102080 ) Via1_HV
+      NEW Metal1 ( 2528400 1107680 ) Via1_VV
+      NEW Metal1 ( 3619840 1102080 ) Via1_HV ;
+    - static_pad802_A ( tie_pad802_A ZN ) ( pad802 A ) + USE SIGNAL
+      + ROUTED Metal2 ( 2555840 754880 ) ( 2556180 * )
+      NEW Metal2 ( 2556180 751520 0 ) ( * 754880 )
+      NEW Metal2 ( 2555840 754880 ) ( * 789600 )
+      NEW Metal2 ( 2555840 789600 ) ( 2556960 * )
+      NEW Metal2 ( 2556960 789600 ) ( * 1103200 )
+      NEW Metal2 ( 2523360 1103200 ) ( * 1107680 )
+      NEW Metal2 ( 2521680 1107680 ) ( 2523360 * )
+      NEW Metal1 ( 2523360 1103200 ) ( 2556960 * )
+      NEW Metal1 ( 2556960 1103200 ) Via1_HV
+      NEW Metal1 ( 2523360 1103200 ) Via1_HV
+      NEW Metal1 ( 2521680 1107680 ) Via1_VV ;
+    - static_pad802_CS ( tie_pad802_CS ZN ) ( pad802 CS ) + USE SIGNAL
+      + ROUTED Metal2 ( 2423680 751520 ) ( 2424100 * 0 )
+      NEW Metal2 ( 2423680 751520 ) ( * 789600 )
+      NEW Metal2 ( 2423680 789600 ) ( 2424800 * )
+      NEW Metal2 ( 2424800 789600 ) ( * 1102080 )
+      NEW Metal2 ( 2493120 1102080 ) ( * 1107680 )
+      NEW Metal2 ( 2493120 1107680 ) ( 2494800 * )
+      NEW Metal1 ( 2424800 1102080 ) ( 2493120 * )
+      NEW Metal1 ( 2424800 1102080 ) Via1_HV
+      NEW Metal1 ( 2493120 1102080 ) Via1_HV
+      NEW Metal1 ( 2494800 1107680 ) Via1_VV ;
+    - static_pad802_IE ( tie_pad802_IE Z ) ( pad802 IE ) + USE SIGNAL
+      + ROUTED Metal2 ( 2440150 751520 0 ) ( 2440480 * )
+      NEW Metal1 ( 2440480 1115520 ) ( 2497600 * )
+      NEW Metal2 ( 2497600 1111040 ) ( * 1115520 )
+      NEW Metal2 ( 2497600 1111040 ) ( 2499280 * )
+      NEW Metal2 ( 2440480 751520 ) ( * 1115520 )
+      NEW Metal1 ( 2440480 1115520 ) Via1_HV
+      NEW Metal1 ( 2497600 1115520 ) Via1_HV
+      NEW Metal1 ( 2499280 1111040 ) Via1_VV ;
+    - static_pad802_OE ( tie_pad802_OE ZN ) ( pad802 OE ) + USE SIGNAL
+      + ROUTED Metal2 ( 2557640 753760 ) ( 2558080 * )
+      NEW Metal2 ( 2557640 751520 0 ) ( * 753760 )
+      NEW Metal2 ( 2558080 753760 ) ( * 1100960 )
+      NEW Metal2 ( 2518880 1100960 ) ( * 1107680 )
+      NEW Metal2 ( 2517200 1107680 ) ( 2518880 * )
+      NEW Metal1 ( 2518880 1100960 ) ( 2558080 * )
+      NEW Metal1 ( 2558080 1100960 ) Via1_HV
+      NEW Metal1 ( 2518880 1100960 ) Via1_HV
+      NEW Metal1 ( 2517200 1107680 ) Via1_VV ;
+    - static_pad802_PD ( tie_pad802_PD Z ) ( pad802 PD ) + USE SIGNAL
+      + ROUTED Metal2 ( 2438040 753760 ) ( 2438240 * )
+      NEW Metal2 ( 2438040 751520 0 ) ( * 753760 )
+      NEW Metal1 ( 2438240 1116640 ) ( 2502080 * )
+      NEW Metal2 ( 2502080 1111040 ) ( * 1116640 )
+      NEW Metal2 ( 2502080 1111040 ) ( 2503760 * )
+      NEW Metal2 ( 2438240 753760 ) ( * 1116640 )
+      NEW Metal1 ( 2438240 1116640 ) Via1_HV
+      NEW Metal1 ( 2502080 1116640 ) Via1_HV
+      NEW Metal1 ( 2503760 1111040 ) Via1_VV ;
+    - static_pad802_PU ( tie_pad802_PU ZN ) ( pad802 PU ) + USE SIGNAL
+      + ROUTED Metal2 ( 2429280 751520 ) ( 2429310 * 0 )
+      NEW Metal2 ( 2429280 751520 ) ( * 789600 )
+      NEW Metal2 ( 2429280 789600 ) ( 2430400 * )
+      NEW Metal2 ( 2430400 789600 ) ( * 1103200 )
+      NEW Metal2 ( 2506560 1103200 ) ( * 1107680 )
+      NEW Metal2 ( 2506560 1107680 ) ( 2508240 * )
+      NEW Metal1 ( 2430400 1103200 ) ( 2506560 * )
+      NEW Metal1 ( 2430400 1103200 ) Via1_HV
+      NEW Metal1 ( 2506560 1103200 ) Via1_HV
+      NEW Metal1 ( 2508240 1107680 ) Via1_VV ;
+    - static_pad802_SL ( tie_pad802_SL ZN ) ( pad802 SL ) + USE SIGNAL
+      + ROUTED Metal2 ( 2554720 751520 0 ) ( * 1099840 )
+      NEW Metal2 ( 2514400 1099840 ) ( * 1107680 )
+      NEW Metal2 ( 2512720 1107680 ) ( 2514400 * )
+      NEW Metal1 ( 2514400 1099840 ) ( 2554720 * )
+      NEW Metal1 ( 2554720 1099840 ) Via1_HV
+      NEW Metal1 ( 2514400 1099840 ) Via1_HV
+      NEW Metal1 ( 2512720 1107680 ) Via1_VV ;
+END NETS

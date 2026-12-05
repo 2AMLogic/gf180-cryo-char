@@ -7,11 +7,14 @@ force/sense branch."""
 import json
 import os
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from layout.selection import bus_interface, probe
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 INTERFACE = bus_interface.load()
@@ -30,6 +33,12 @@ class ReplayTest(unittest.TestCase):
             bus_interface.main(["-o", str(target)])
             self.assertEqual(target.read_bytes(), bus_interface.JSON.read_bytes())
         self.assertEqual(bus_interface.main(["--check"]), 0)
+
+    def test_the_script_runs_by_path_without_pythonpath(self):
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        done = subprocess.run([sys.executable, str(Path(bus_interface.__file__)), "--check"],
+                              cwd=tempfile.gettempdir(), env=env, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
 
 
 class PadOrderTest(unittest.TestCase):
@@ -132,12 +141,7 @@ class NamingTest(unittest.TestCase):
 
 class CoverageTest(unittest.TestCase):
     def map_rows(self):
-        rows = {}
-        for line in (ROOT / "spec/structure-map.md").read_text().splitlines():
-            fields = [field.strip() for field in line.strip("|").split("|")]
-            if len(fields) == 7 and fields[0].isdigit():
-                rows[int(fields[0])] = fields
-        return rows
+        return structure_map.read_map()
 
     def test_every_map_code_is_covered_with_the_map_status(self):
         rows = self.map_rows()

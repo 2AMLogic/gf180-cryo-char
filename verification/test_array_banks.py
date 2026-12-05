@@ -11,10 +11,10 @@ import unittest
 from unittest import mock
 
 from layout import klt
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 BANKS = ROOT / "design" / "array-banks"
-MAP = ROOT / "spec" / "structure-map.md"
 CONTRACT = ROOT / "layout" / "selection" / "bus-interface.json"
 LABEL = [36, 10]
 FAMILIES = {
@@ -36,14 +36,8 @@ def centre(box):
 
 
 def map_targets():
-    targets = {}
-    for line in MAP.read_text().splitlines():
-        if not re.match(r"^\| \d+ \|", line):
-            continue
-        code, _, ident, _, _, _, target = (s.strip() for s in line.strip("|").split("|"))
-        if 1 <= int(code) <= 400:
-            targets[int(code)] = (ident, target)
-    return targets
+    rows = structure_map.read_map(codes=range(1, 401))
+    return {code: (row.module, row.target) for code, row in rows.items()}
 
 
 class ArrayBanks(unittest.TestCase):

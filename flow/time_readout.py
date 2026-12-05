@@ -1,19 +1,21 @@
 """Run both routed GF180D timing cases and bind each result to its physical inputs."""
 
-import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 MACRO = Path(__file__).resolve().parent / "readout"
+sys.path.insert(0, str(MACRO.parents[1]))
+from layout.records import sha256_file  # noqa: E402
 
 
 def input_hashes(request):
     config = json.loads(request.read_text())
     files = [request, request.parent / config["def"], request.parent / config["spef"]]
-    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in files}
+    return {path.name: sha256_file(path) for path in files}
 
 
 def record(request):

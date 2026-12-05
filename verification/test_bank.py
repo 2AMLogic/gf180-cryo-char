@@ -10,8 +10,10 @@ from unittest import mock
 
 import klayout.db as db
 
+from layout import lef
 from layout.records import sha256_file as digest
 from layout.selection import landing
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 BANK = ROOT / "design/bank"
@@ -22,17 +24,17 @@ GROUPS = {"ro_bank_r1": {482, 483, 484, 487}, "ro_bank_r2": {994, 995, 996, 999}
 
 
 def map_rows():
-    rows = {}
-    for line in (ROOT / "spec/structure-map.md").read_text().splitlines():
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 7 and cells[0].isdigit() and 482 <= int(cells[0]) <= 493:
-            rows[int(cells[0])] = cells[6]
-    return rows
+    return {
+        code: row.target for code, row in structure_map.read_map(codes=range(482, 494)).items()
+    }
 
 
 GENERATOR_SPEC = importlib.util.spec_from_file_location("bank_generate", BANK / "generate.py")
 GENERATOR = importlib.util.module_from_spec(GENERATOR_SPEC)
 GENERATOR_SPEC.loader.exec_module(GENERATOR)
+VERIFY_SPEC = importlib.util.spec_from_file_location("bank_verify", BANK / "verify.py")
+VERIFY = importlib.util.module_from_spec(VERIFY_SPEC)
+VERIFY_SPEC.loader.exec_module(VERIFY)
 
 
 class CutRecording(unittest.TestCase):
@@ -48,6 +50,17 @@ class CutRecording(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp)
             GENERATOR.codes(dest, map_rows(), sorted(BUILT.items()), {})
+            self.assertEqual((dest / "ro_bank.codes.json").read_bytes(),
+                             (BANK / "ro_bank.codes.json").read_bytes())
+
+    def test_the_generators_own_map_rows_reproduce_the_committed_table(self):
+        """Regression coverage, not a test that fails on the merge base: main() hands codes() the
+        generator's own map_rows(), and that path must write the committed table byte for byte, which
+        guards the intermediate Row-valued implementation."""
+        rows = GENERATOR.map_rows()
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            GENERATOR.codes(dest, rows, sorted(GENERATOR.specimens(rows)[0]), {})
             self.assertEqual((dest / "ro_bank.codes.json").read_bytes(),
                              (BANK / "ro_bank.codes.json").read_bytes())
 
@@ -208,27 +221,29 @@ class OscillatorBank(unittest.TestCase):
         left, bottom, right, top = (int(v) for v in re.findall(r"-?\d+", self.record["bbox_nm"]))
         self.assertEqual([outline[k] * 1000 for k in ("x0", "y0", "x1", "y1")],
                          [left, bottom, right, top])
-        lef = (BANK / "ro_bank.lef").read_text()
-        macro = re.search(r"MACRO ro_bank\n(.*?)\nEND ro_bank", lef, re.S).group(1)
-        size = re.search(r"SIZE ([\d.]+) BY ([\d.]+)", macro)
+        macro = lef.parse_macro(BANK / "ro_bank.lef", "ro_bank")
+        w, h = macro["size_nm"]
         extent = [round(outline["x1"] - outline["x0"], 4), round(outline["y1"] - outline["y0"], 4)]
-        self.assertEqual([float(size[1]), float(size[2])], extent)
+        self.assertEqual([w / 1000, h / 1000], extent)
         names = {pin["name"] for pin in self.socket["pins"]}
-        self.assertEqual(set(re.findall(r"^  PIN (\S+)", macro, re.M)), names)
+        self.assertEqual(set(macro["pins"]), names)
         for pin in self.socket["pins"]:
             self.assertEqual(pin["layer"], [36, 10])
-            block = re.search(rf"PIN {re.escape(pin['name'])}\n(.*?)END {re.escape(pin['name'])}",
-                              macro, re.S).group(1)
-            self.assertIn("LAYER Metal2", block)
-            x, y = pin["x"] - outline["x0"], pin["y"] - outline["y0"]
-            rects = [tuple(float(v) for v in r) for r in
-                     re.findall(r"RECT ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)", block)]
+            shapes = macro["pins"][pin["name"]]
+            self.assertIn(("Metal2", "RECT"), [(layer, kind) for layer, kind, _ in shapes])
+            x, y = round((pin["x"] - outline["x0"]) * 1000), round((pin["y"] - outline["y0"]) * 1000)
+            rects = [coords for layer, kind, coords in shapes if layer == "Metal2" and kind == "RECT"]
             self.assertTrue(any(a <= x <= c and b <= y <= d for a, b, c, d in rects), pin["name"])
         placement = self.record["placement"]
+        self.assertEqual(VERIFY.placement(self.socket, BANK / "ro_bank.codes.json"), placement)
+        trial = json.loads((ROOT / "flow/controller-integration/evidence.json").read_text())
+        ctrl = [v / VERIFY.TRIAL_DBU_UM for v in trial["macro_bboxes_dbu"]["cryo_char_ctrl"]]
         x0, y0, x1, y1 = placement["outline_um"]
         self.assertTrue((442.40 <= x0 and 442.96 <= y0 and x1 <= 3489.92 and y1 <= 4676.56),
                         placement)
-        self.assertGreaterEqual(y0, 2144.42)
+        self.assertEqual(x0, ctrl[0])
+        self.assertGreaterEqual(y0 - ctrl[3], 55)
+        self.assertAlmostEqual(placement["clearance_to_controller_um"], y0 - ctrl[3], places=2)
         self.assertLess(y1, placement["analog_band_y_min_um"])
         self.assertAlmostEqual(placement["area_mm2"],
                                round((x1 - x0) * (y1 - y0) / 1e6, 4), places=4)
