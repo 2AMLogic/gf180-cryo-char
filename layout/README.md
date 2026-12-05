@@ -1,5 +1,7 @@
 # layout
 
+The [MIM characterization specimens](mim/README.md) cover selection codes 452–455. Each specimen has a generated GDS, standalone physical checks and device-extracted capacitance measurements.
+
 GDS, the tape-out runners and the precheck evidence. Nothing here runs a heavy
 job on the host you type on: `build.sh`, `precheck/run.sh`, `diecheck/run.sh`
 and `reroute/run.sh` submit the work to the Spot batch fleet and bring the
