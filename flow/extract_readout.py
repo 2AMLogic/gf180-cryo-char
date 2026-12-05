@@ -1,20 +1,19 @@
 """Extract the routed GF180D macro's parasitics and bind the SPEF to its layout."""
 
-import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 MACRO = Path(__file__).resolve().parent / "readout"
 ROOT = MACRO.parents[1]
+sys.path.insert(0, str(ROOT))
+from layout.records import sha256_file  # noqa: E402
+
 TOP = "cryo_char_ctrl"
 EXTRACTOR = "ab8e93cca745e3bda20a826fd41864eecd5bd9dd"
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def slim(report, spef, def_file):
@@ -31,10 +30,10 @@ def slim(report, spef, def_file):
         "device_count": report["device_count"],
         "net_count": report["net_count"],
         "pin_count": report["pin_count"],
-        "spef": {"path": spef.relative_to(ROOT).as_posix(), "sha256": sha(spef)},
+        "spef": {"path": spef.relative_to(ROOT).as_posix(), "sha256": sha256_file(spef)},
         "distributed_rc": report["parasitics"]["distributed_rc"],
         "rc_model_revision": report["parasitics"]["model_revision"],
-        "def_sha256": sha(def_file),
+        "def_sha256": sha256_file(def_file),
     }
 
 

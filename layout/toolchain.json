@@ -148,11 +148,17 @@
     "both, as flow/controller-integration/README.md records.",
     "klt_required_commands does not grow: place-and-route, sta and erc are",
     "called from flow/ scripts with the job's own installs of the two pinned",
-    "revisions, not from the host klt this list checks."
+    "revisions, not from the host klt this list checks.",
+    "",
+    "--- #237 (2026-12-03): move the layout pin to 7ccd868, the merge of",
+    "klayout-tools#8460 after the full-die LVS exceeded its 7200 s cap.",
+    "Inline LVS now skips unused dead-metal analysis and walks abstract",
+    "pin labels faster. The die-check worker installs this revision for",
+    "both compares, their replays and the companion DRC."
   ],
-  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@046ba74652fc096bd97071fc3237f7159dd40183",
+  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@7ccd868794371c038f08a74a40a7c06de809e774",
   "klt_required_commands": ["drc", "stats", "cells", "diff", "artifact", "gen", "extract", "lvs", "socket-check", "lef-abstract"],
-  "klt_last_verified_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+  "klt_last_verified_commit": "7ccd868794371c038f08a74a40a7c06de809e774",
   "klayout_package_min": "0.30",
   "die": {
     "top": "chip_top",
