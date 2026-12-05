@@ -72,6 +72,12 @@ class SharedPen(unittest.TestCase):
         self.assertEqual(self.cell.shapes(self.layout.layer(*LABEL)).size(), 0)
         self.assertEqual(label_at(self.layout, self.cell, (42, 10)), ("vdd", 10, 20))
 
+    def test_label_accepts_a_bare_layer_number(self):
+        self.pen.label("probe", 10, 20, layer=42)
+        self.assertEqual(self.cell.shapes(self.layout.layer(*LABEL)).size(), 0)
+        self.assertEqual(label_at(self.layout, self.cell, (42, 0)), ("probe", 10, 20))
+        self.assertEqual(self.cell.shapes(self.layout.layer(42, 10)).size(), 0)
+
     def test_the_offset_shifts_every_box_and_label(self):
         pen = Pen(self.layout, self.cell, offset=(7000, 6000))
         pen.box(METAL2, 0, 0, 10, 10)

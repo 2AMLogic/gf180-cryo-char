@@ -48,7 +48,8 @@ class Pen:
         return self.wire(layer, (x, y0), (x, y1), width)
 
     def label(self, name, x, y, layer=LABEL):
+        info = layer if isinstance(layer, tuple) else (layer, 0)
         dx, dy = self.offset
-        self.cell.shapes(self.layout.layer(*layer)).insert(
+        self.cell.shapes(self.layout.layer(*info)).insert(
             db.Text(name, db.Trans(x + dx, y + dy))
         )

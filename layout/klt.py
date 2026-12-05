@@ -1,5 +1,6 @@
-"""The one klt invocation, native-deck option list and evidence hash that every
-``design/<name>/verify.py`` replays through (issue #137).
+"""The one klt invocation, native-deck option list, evidence hash and ``klt.socket/1``
+envelope that every ``design/<name>/verify.py`` and generator replays through (issues #137,
+#213).
 
 ``klt`` is the pinned ``klayout-tools`` CLI, resolved beside the running interpreter so a
 PEP 723 ``uv run --script`` finds the one its header pinned.
@@ -25,6 +26,24 @@ def native_options(pdk=None, decks="all"):
     return options + [
         "--deck-var", "variant=D", "--deck-var", f"decks={decks}", "--deck-var", "threads=1",
     ]
+
+
+def socket_descriptor(name, outline_nm, pins):
+    """The ``klt.socket/1`` envelope of a placeable macro. ``outline_nm`` is its
+    ``(x0, y0, x1, y1)`` and every pin's ``x``/``y`` its point, both in nm and written in µm.
+    A pin names its own ``layer`` and may carry further keys behind ``name``, ``layer``,
+    ``x``, ``y``; where the pins come from stays with the caller."""
+    return {
+        "schema": "klt.socket/1",
+        "name": name,
+        "outline": dict(zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in outline_nm), strict=True)),
+        "pins": [{**pin, "x": pin["x"] / 1000, "y": pin["y"] / 1000} for pin in pins],
+    }
+
+
+def write_socket(path, descriptor):
+    """Write ``descriptor`` as every generator does: two-space indent and one trailing newline."""
+    path.write_text(json.dumps(descriptor, indent=2) + "\n")
 
 
 def run(args, *, request=None, codes=(0,), cwd=None, env=None):
@@ -65,3 +84,94 @@ def extract(gds, top, output, *, pdk=None, pins=None, parasitics=False, metal_to
         args.append("--parasitics")
     args += ["-o", str(output)]
     return run(args, cwd=cwd, env=env)
+
+
+def socket_check(gds, socket, top, *, cwd=None, env=None):
+    """``klt socket-check`` the stream ``gds`` against the ``klt.socket/1`` descriptor ``socket``
+    of top cell ``top``, in ``cwd`` under ``env``. Returns the report; a check that does not
+    pass raises ``ValueError`` with the failing checks."""
+    report = run(["socket-check", gds, "--socket", socket, "--top", top], cwd=cwd, env=env, codes=(0, 3))
+    if report["status"] != "pass":
+        raise ValueError(f"{top}: socket check {report['status']}: {report['checks']}")
+    return report
+
+
+def lef_abstract(
+    gds, socket, top, out, *, macro_name=None, cell_library="gf180mcu_fd_sc_mcu7t5v0", pdk=None,
+    symmetry=None, obs_mode=None, expected_pins=None, cwd=None, env=None,
+):
+    """``klt lef-abstract`` the GF180D stream ``gds`` into the LEF macro ``out``, named
+    ``macro_name`` (``top`` by default) in ``cell_library``. Without ``pdk`` klt resolves the
+    PDK from the environment as ``native_options`` does; ``symmetry`` and ``obs_mode`` are
+    passed only when given. Returns the report once the self-check passes and every pin is
+    routable, and the abstract covers ``expected_pins`` pins when given; else ``ValueError``."""
+    args = [
+        "lef-abstract", gds, "--socket", socket, "--macro-name", top if macro_name is None else macro_name,
+        "--cell-library", cell_library, "--pdk", "gf180mcuD",
+    ]
+    if pdk is not None:
+        args += ["--pdk-root", str(pdk.parent)]
+    args += ["--top", top]
+    if symmetry is not None:
+        args += ["--symmetry", symmetry]
+    if obs_mode is not None:
+        args += ["--obs-mode", obs_mode]
+    args += ["-o", out]
+    report = run(args, cwd=cwd, env=env, codes=(0, 3))
+    if expected_pins is not None and report["pin_count"] != expected_pins:
+        raise ValueError(f"{top}: the LEF abstract covers {report['pin_count']} pins, expected {expected_pins}")
+    if report["unroutable_pins"]:
+        raise ValueError(f"{top}: unroutable LEF pins: {report['unroutable_pins']}")
+    if report["self_check"]["status"] != "pass":
+        raise ValueError(f"{top}: LEF self-check {report['self_check']['status']}: {report['self_check']}")
+    return report
+
+
+# Neither survives a replay and neither is evidence: the wall clock klt took, and the other
+# PDK roots it searched, which depend on where the host installed the PDK.
+VOLATILE_FIELDS = (("timing",), ("provenance", "pdk", "ambiguous_sources"))
+
+
+def _without(payload, path):
+    """A copy of a JSON object minus the value at ``path``, a tuple of nested keys."""
+    if len(path) == 1:
+        return {k: v for k, v in payload.items() if k != path[0]}
+    return {
+        k: _without(v, path[1:]) if k == path[0] and isinstance(v, dict) else v
+        for k, v in payload.items()
+    }
+
+
+def envelope(payload, pdk_root, *, volatile=VOLATILE_FIELDS):
+    """Render a klt envelope: the ``volatile`` paths dropped from a copy of ``payload``, the
+    PDK install root spelled ``$PDK_ROOT`` when supplied, two-space indent, trailing newline."""
+    for path in volatile:
+        payload = _without(payload, path)
+    text = json.dumps(payload, indent=2)
+    if pdk_root is not None:
+        text = text.replace(f"{pdk_root}/", "$PDK_ROOT/")
+    return text + "\n"
+
+
+def store_envelopes(envelopes, dest, *, record, pdk_root=None, volatile=VOLATILE_FIELDS,
+                    scratch=None):
+    """Under ``record`` write each rendered envelope (name -> text) into ``dest``; on a replay
+    compare it with the committed file there, normalised as ``envelope`` renders it, and raise
+    ``ValueError`` naming every envelope that is missing, unreadable or different. With
+    ``scratch`` every envelope is first staged there."""
+    stale = []
+    for name, text in envelopes.items():
+        if scratch is not None:
+            (scratch / name).write_text(text)
+        path = dest / name
+        if record:
+            path.write_text(text)
+            continue
+        try:
+            recorded = envelope(json.loads(path.read_text()), pdk_root, volatile=volatile)
+        except (OSError, ValueError, AttributeError):
+            recorded = None
+        if recorded != text:
+            stale.append(name)
+    if stale:
+        raise ValueError(f"Envelopes differ from the recorded results: {stale}")

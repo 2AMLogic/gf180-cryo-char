@@ -378,6 +378,11 @@ stream, placed as their LEF pin rectangles (`mim-abstract.json`, read from the
 stream's `floor/mim.lef`). It changes nothing in `spec/`, in the interface or
 in the banks.
 
+The proof is `route_verify.py`, the sibling `route.py` loads once the stream is
+written (so `--build-only` never needs it): the extractions, the probe and its
+fault controls, the sense-bus clearance, both DRC decks and the off-branch
+loading, reading the builder's geometry rather than a copy of it.
+
 ### Floorplan
 
 The carrier's Metal5 package labels assign the first two analog pads in reverse numerical order from west to east. F1 uses `analog_PAD[0]` at x = 668.5 µm and S1 uses `analog_PAD[1]` at x = 488.5 µm (pad origins). The router reads all nine positions and eight Metal2 fingers per pad from [the carrier readback](pad-access.json). Each labelled landing must cover its eight fingers for the first 0.5 µm inside the cell and clear every other analog pad. To repeat the readback on the five-macro GDS used by the wafer.space precheck, run `python -m layout.selection.pad_access chip_top.gds`. [Carrier precheck record](https://github.com/2AMLogic/gf180-cryo-char/pull/251)
@@ -472,7 +477,7 @@ passes on it: 2,207 top nets, 5,284 devices, 2,642 switches.
 | Buses | one extracted net per bus from its landing to every bank that carries the pin: F1/S1/F2/S2 30 positions each (29 banks and the landing), F3/S3 24, F4/S4 12, GUARD the landing alone |
 | MIM specimens | each of the eight nets carries bank 28's DUT pin and its approach label; the net traced from the DUT pad through the stream covers both pin rectangles of its specimen |
 | Controls | Cutting the shared F1 riser disconnects banks 05 and 24. Bridging F1 to S1 triggers 30 probe violations. |
-| Sense clearance | The nearest drawn metal lies **1277.380 µm** from the trial decoder and **817.940 µm** from the trial oscillator. Both minima occur at (1766.2, 3421.8) µm on the Metal5 contact of `F1_454`. The check traces S1–S4 from the pad landings and all eight MIM DUT nets from the pin rectangles. |
+| Sense clearance | The nearest drawn metal lies **1277.380 µm** from the trial decoder and **812.940 µm** from the trial oscillator. Both minima occur at (1766.2, 3421.8) µm on the Metal5 contact of `F1_454`. The check traces S1–S4 from the pad landings and all eight MIM DUT nets from the pin rectangles. |
 | Native DRC | 771 categories; the eight whole-top density rules alone (DCF.1b, M1.4–M5.4, MT.3, PL.8), which the die fill sets; a control pair of Metal2 lines 0.1 µm apart is reported as M2.2a |
 | Curated DRC | clean |
 

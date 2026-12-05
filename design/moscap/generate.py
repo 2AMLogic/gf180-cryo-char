@@ -27,10 +27,13 @@ from urllib.request import urlopen
 from klayout import db
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1]))
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import instantiate, load_cells  # noqa: E402
+from spec.structure_map import MAP, read_map  # noqa: E402
 
-MAP = HERE.parents[1] / "spec/structure-map.md"
 PDK_COMMIT = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 CODES = range(417, 445)
 BANK = "moscap_bank"
@@ -59,10 +62,6 @@ WIDE_GATE = 10.0
 CELL_GAP = 4.0
 COLUMN_GAP = 10.0
 MARGIN = 10.0
-ROW = re.compile(
-    r"^\| (?P<code>\d+) \| (?P<sheet>\S+) \| (?P<module>\S+) \| (?P<source>\S+) \| "
-    r"(?P<geometry>.*?) \| (?P<terminals>.*?) \| (?P<target>.*?) \|$"
-)
 TARGET = re.compile(
     r"^(?P<device>nfet_\w+|pfet_\w+), (?:(?P<five>five) parallel )?(?P<w>[\d.]+) × (?P<l>[\d.]+) "
     r"(?P<unit>plates|per finger)(?:, (?P<count>\d+) parallel)?(?:; nf=(?P<nf>\d+) per plate)?; (?P<notes>.+)$"
@@ -86,12 +85,13 @@ def rows():
     text = MAP.read_text()
     gated = "An independent source review must confirm this before generation" in text
     found = {}
-    for line in text.splitlines():
-        match = ROW.match(line)
-        if not match or int(match["code"]) not in CODES:
-            continue
-        row = match.groupdict()
-        row["code"] = int(row["code"])
+    for code, cells in read_map(MAP, codes=CODES).items():
+        for name, cell in (("workbook cell", cells.cell), ("module", cells.module),
+                           ("source device", cells.device)):
+            if not cell or len(cell.split()) != 1:
+                raise ValueError(f"Map row {code}: the {name} must be one nonempty token: {cell!r}")
+        row = dict(code=code, sheet=cells.cell, module=cells.module, source=cells.device,
+                   geometry=cells.geometry, terminals=cells.terminals, target=cells.target)
         target = TARGET.match(row["target"])
         if target:
             row.update(target.groupdict())
@@ -126,8 +126,6 @@ def rows():
             row["status"] = "dropped"
             row["reason"] = row["target"].split(" — ", 1)[1].rstrip(".")
         found[row["code"]] = row
-    if set(found) != set(CODES):
-        raise ValueError("The map does not carry every code 417-444")
     return [found[c] for c in CODES]
 
 
@@ -407,7 +405,7 @@ def references(built, out):
     return ports
 
 
-def socket(outline_um, pins, interface):
+def socket(outline, pins, interface):
     """The placeable macro's `klt.socket/1` contract: every bank landing under its
     selection-bus name from layout/selection/bus-interface.json. The stream keeps its
     `s<code>_<role>` labels and names the p-substrate once as `sub`; only the socket
@@ -421,13 +419,10 @@ def socket(outline_um, pins, interface):
             terminals = interface["classes"][interface["codes"][code]["class"]]["terminals"]
             bus = next(t["bus"] for t in terminals if t["role"].lower() == role)
             name = interface["naming"]["dut_pin"].format(bus=bus, address=int(code))
-        pins_out.append({"name": name, "layer": [METAL3[0], 10], "x": x / 1000, "y": y / 1000})
-    return {
-        "schema": "klt.socket/1",
-        "name": BANK,
-        "outline": dict(zip(("x0", "y0", "x1", "y1"), outline_um, strict=True)),
-        "pins": pins_out,
-    }
+        pins_out.append({"name": name, "layer": [METAL3[0], 10], "x": x, "y": y})
+    return socket_descriptor(
+        BANK, (outline.left, outline.bottom, outline.right, outline.top), pins_out
+    )
 
 
 def build_bank(layout, cells, built):
@@ -547,20 +542,16 @@ def main():
                 row["code"], {"status": row["status"], "reason": row["reason"]}
             )
         references(built, args.out)
-        options = db.SaveLayoutOptions()
-        options.gds2_write_timestamps = False
-        layout.write(str(args.out / "moscap_cells.gds"), options)
+        write_gds(layout, args.out / "moscap_cells.gds")
         # The cells keep their code-named pins for standalone LVS. Inside the bank the
         # p-substrate merges every NMOS body tap, so the bank names that node once.
         for top, art in cells.values():
             top.shapes(layout.layer(METAL3[0], 10)).clear()
         _, outline, landings, placements, pins = build_bank(layout, cells, built)
-        (args.out / f"{BANK}.socket.json").write_text(
-            json.dumps(socket(um(outline, layout.dbu), pins, bus_interface.load()), indent=2)
-            + "\n"
+        write_socket(
+            args.out / f"{BANK}.socket.json", socket(outline, pins, bus_interface.load())
         )
-        unfilled = Path(tmp) / "bank.gds"
-        layout.write(str(unfilled), options)
+        unfilled = write_gds(layout, Path(tmp) / "bank.gds")
         filled = Path(tmp) / "filled.gds"
         subprocess.run(
             [
@@ -580,7 +571,7 @@ def main():
         final = db.Layout()
         final.read(str(filled))
         final.cell("density_fill").name = f"{BANK}__density_fill"
-        final.write(str(args.out / "moscap_bank.gds"), options)
+        write_gds(final, args.out / "moscap_bank.gds")
         geometry = {
             "pdk_open_pdks_commit": PDK_COMMIT,
             "npfet_review_recorded": "An independent source review must confirm this before generation"

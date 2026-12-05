@@ -59,7 +59,7 @@ class LoadCells(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.pdk, cells = pdk_at(Path(tmp.name))
+        self.pdk, cells = pdk_at(Path(tmp.name).resolve())
         (cells / "fet.py").write_text('print("(22, 0)")\nnfet = "foundry"\n')
         (cells / "diode.py").write_text('print("(66, 0)")\ndiode_nd2ps = "foundry"\n')
         self.config = types.ModuleType("gdsfactory.config")
@@ -71,8 +71,9 @@ class LoadCells(unittest.TestCase):
         )
         patcher.start()
         self.addCleanup(patcher.stop)
-        library = str(self.pdk / PCELLS)
-        self.addCleanup(lambda: sys.path.remove(library) if library in sys.path else None)
+        path_patch = mock.patch.object(sys, "path", sys.path.copy())
+        path_patch.start()
+        self.addCleanup(path_patch.stop)
         for name in ("cells.fet", "cells.diode", "cells"):
             self.addCleanup(sys.modules.pop, name, None)
 
@@ -93,6 +94,22 @@ class LoadCells(unittest.TestCase):
             diode = pcell.load_cells(self.pdk, "diode")
         self.assertEqual(out.getvalue(), "(66, 0)\n")
         self.assertEqual(diode.diode_nd2ps, "foundry")
+
+    def test_switching_between_pinned_pdks_reports_both_roots(self):
+        other, cells = pdk_at(self.pdk.parent / "other")
+        (cells / "fet.py").write_text('nfet = "other"\n')
+        for pdk in (self.pdk, other):
+            pins = pdk / "pins.json"
+            pins.write_text(json.dumps({"fet.py": sha256_file(pdk / PCELLS / "cells/fet.py")}))
+            pcell.check_pins(pdk, pins)
+
+        fet = pcell.load_cells(self.pdk, "fet", quiet=True)
+        with self.assertRaises(ImportError) as error:
+            pcell.load_cells(other, "fet", quiet=True)
+        self.assertIn(str(self.pdk / PCELLS), str(error.exception))
+        self.assertIn(str(other / PCELLS), str(error.exception))
+        self.assertNotIn(str(other / PCELLS), sys.path)
+        self.assertIs(pcell.load_cells(self.pdk, "fet", quiet=True), fet)
 
 
 @unittest.skipUnless(HAS_KLAYOUT, "layout.pcell drives klayout.db PCells")

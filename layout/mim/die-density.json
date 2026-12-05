@@ -1,0 +1,222 @@
+{
+  "schema": "gf180-cryo-char.mim.die-density/1",
+  "deck": "gf180mcuD open_pdks 792ef67 rule_decks/density.rb: layer area / extent area",
+  "template_precheck_record": "20261126-151012-c937349-die",
+  "die_area_um2": 20139704,
+  "core_area_um2": 12901980.672,
+  "built_pitch_um": 175,
+  "assumption": "rules and budget assume zero macro coverage. measured_metal2 credits GDS metal with fully covered template area displaced and the rest of the die held fixed",
+  "die_density_budget": {
+    "binding_rule": "M2.4",
+    "layer": "Metal2",
+    "template_percent": 41.50139349770483,
+    "minimum_percent": 30,
+    "mim_footprint_um2": 1545080.4,
+    "worst_case_allowable_um2": 2316346.6,
+    "worst_case_mim_share_percent": 66.7,
+    "worst_case_remaining_um2": 771266.2,
+    "proportional_allowable_um2": 5581370.7,
+    "proportional_mim_share_percent": 27.68,
+    "proportional_remaining_um2": 4036290.3
+  },
+  "pitches": {
+    "175": {
+      "measured_metal2": {
+        "manifest": "20261201-210847-9a732e2-ac",
+        "area_um2_by_code": {
+          "452": 22253.0,
+          "453": 22253.0,
+          "454": 0.0,
+          "455": 0.0
+        },
+        "die_lower_bound_percent": 34.0506
+      },
+      "macro_footprint_um2": 1545080.4,
+      "perimeter_macros_footprint_um2": 1470512.4,
+      "perimeter_macros_percent_of_core": 11.3976,
+      "footprint_percent_of_die": 7.6718,
+      "rules": [
+        {
+          "rule": "DCF.1b",
+          "template_percent": 46.392294311400995,
+          "minimum_percent": 25,
+          "worst_case_percent": 38.7205,
+          "margin_points": 13.7205,
+          "proportional_percent": 42.8332,
+          "proportional_margin_points": 17.8332,
+          "pass": true
+        },
+        {
+          "rule": "PL.8",
+          "template_percent": 36.18148714201559,
+          "minimum_percent": 14,
+          "worst_case_percent": 28.5097,
+          "margin_points": 14.5097,
+          "proportional_percent": 33.4057,
+          "proportional_margin_points": 19.4057,
+          "pass": true
+        },
+        {
+          "rule": "M1.4",
+          "template_percent": 43.88004792428429,
+          "minimum_percent": 30,
+          "worst_case_percent": 36.2082,
+          "margin_points": 6.2082,
+          "proportional_percent": 40.5137,
+          "proportional_margin_points": 10.5137,
+          "pass": true
+        },
+        {
+          "rule": "M2.4",
+          "template_percent": 41.50139349770483,
+          "minimum_percent": 30,
+          "worst_case_percent": 33.8296,
+          "margin_points": 3.8296,
+          "proportional_percent": 38.3175,
+          "proportional_margin_points": 8.3175,
+          "pass": true
+        },
+        {
+          "rule": "M3.4",
+          "template_percent": 46.97741372797236,
+          "minimum_percent": 30,
+          "worst_case_percent": 39.3056,
+          "margin_points": 9.3056,
+          "proportional_percent": 43.3734,
+          "proportional_margin_points": 13.3734,
+          "pass": true
+        },
+        {
+          "rule": "M4.4",
+          "template_percent": 51.00584713493803,
+          "minimum_percent": 30,
+          "worst_case_percent": 43.334,
+          "margin_points": 13.334,
+          "proportional_percent": 47.0928,
+          "proportional_margin_points": 17.0928,
+          "pass": true
+        },
+        {
+          "rule": "M5.4",
+          "template_percent": 43.78825397170187,
+          "minimum_percent": 30,
+          "worst_case_percent": 36.1164,
+          "margin_points": 6.1164,
+          "proportional_percent": 40.4289,
+          "proportional_margin_points": 10.4289,
+          "pass": true
+        },
+        {
+          "rule": "MT.3",
+          "template_percent": 43.78825397170187,
+          "minimum_percent": 30,
+          "worst_case_percent": 36.1164,
+          "margin_points": 6.1164,
+          "proportional_percent": 40.4289,
+          "proportional_margin_points": 10.4289,
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    "260": {
+      "measured_metal2": {
+        "manifest": "20261127-043435-f6bf3eb-ac",
+        "area_um2_by_code": {
+          "452": 22253.0,
+          "453": 22253.0,
+          "454": 513240.0,
+          "455": 504233.0
+        },
+        "die_lower_bound_percent": 33.22
+      },
+      "macro_footprint_um2": 2729827.4,
+      "perimeter_macros_footprint_um2": 2655259.4,
+      "perimeter_macros_percent_of_core": 20.5802,
+      "footprint_percent_of_die": 13.5545,
+      "rules": [
+        {
+          "rule": "DCF.1b",
+          "template_percent": 46.392294311400995,
+          "minimum_percent": 25,
+          "worst_case_percent": 32.8378,
+          "margin_points": 7.8378,
+          "proportional_percent": 40.1041,
+          "proportional_margin_points": 15.1041,
+          "pass": true
+        },
+        {
+          "rule": "PL.8",
+          "template_percent": 36.18148714201559,
+          "minimum_percent": 14,
+          "worst_case_percent": 22.627,
+          "margin_points": 8.627,
+          "proportional_percent": 31.2773,
+          "proportional_margin_points": 17.2773,
+          "pass": true
+        },
+        {
+          "rule": "M1.4",
+          "template_percent": 43.88004792428429,
+          "minimum_percent": 30,
+          "worst_case_percent": 30.3256,
+          "margin_points": 0.3256,
+          "proportional_percent": 37.9323,
+          "proportional_margin_points": 7.9323,
+          "pass": true
+        },
+        {
+          "rule": "M2.4",
+          "template_percent": 41.50139349770483,
+          "minimum_percent": 30,
+          "worst_case_percent": 27.9469,
+          "margin_points": -2.0531,
+          "proportional_percent": 35.8761,
+          "proportional_margin_points": 5.8761,
+          "pass": false
+        },
+        {
+          "rule": "M3.4",
+          "template_percent": 46.97741372797236,
+          "minimum_percent": 30,
+          "worst_case_percent": 33.423,
+          "margin_points": 3.423,
+          "proportional_percent": 40.6099,
+          "proportional_margin_points": 10.6099,
+          "pass": true
+        },
+        {
+          "rule": "M4.4",
+          "template_percent": 51.00584713493803,
+          "minimum_percent": 30,
+          "worst_case_percent": 37.4514,
+          "margin_points": 7.4514,
+          "proportional_percent": 44.0923,
+          "proportional_margin_points": 14.0923,
+          "pass": true
+        },
+        {
+          "rule": "M5.4",
+          "template_percent": 43.78825397170187,
+          "minimum_percent": 30,
+          "worst_case_percent": 30.2338,
+          "margin_points": 0.2338,
+          "proportional_percent": 37.853,
+          "proportional_margin_points": 7.853,
+          "pass": true
+        },
+        {
+          "rule": "MT.3",
+          "template_percent": 43.78825397170187,
+          "minimum_percent": 30,
+          "worst_case_percent": 30.2338,
+          "margin_points": 0.2338,
+          "proportional_percent": 37.853,
+          "proportional_margin_points": 7.853,
+          "pass": true
+        }
+      ],
+      "all_pass": false
+    }
+  }
+}

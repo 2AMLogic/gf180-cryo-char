@@ -14,7 +14,6 @@ rail; each P-channel device keeps its own well and body pad. Each macro also shi
 
 import argparse
 from contextlib import chdir
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -25,10 +24,16 @@ import tempfile
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
-MAP = HERE.parents[1] / "spec" / "structure-map.md"
-CONTRACT = HERE.parents[1] / "layout" / "selection" / "bus-interface.json"
-sys.path.insert(0, str(HERE.parents[1]))
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import copy_shapes, instantiate, load_cells  # noqa: E402
+from layout.records import sha256_file  # noqa: E402
+from spec import structure_map  # noqa: E402
+
+MAP = structure_map.MAP
+CONTRACT = HERE.parents[1] / "layout" / "selection" / "bus-interface.json"
 ARRAY = range(1, 401)
 FAMILIES = {
     "nthin": ("nfet", "3.3V", "nfet_03v3"),
@@ -50,21 +55,11 @@ PAD, PITCH, MARGIN, STRIP = 600, 2500, 2200, 1500
 
 def read_map():
     rows = {}
-    for line in MAP.read_text().splitlines():
-        if not re.match(r"^\| \d+ \|", line):
-            continue
-        code, cell, ident, device, geometry, terminals, target = (
-            s.strip() for s in line.strip("|").split("|")
-        )
-        code = int(code)
-        if code not in ARRAY:
-            continue
-        if cell.split("!")[0] != "FETModules":
+    for code, row in structure_map.read_map(MAP, codes=ARRAY).items():
+        if row.worksheet != "FETModules":
             raise ValueError(f"code {code} is not an array row")
-        rows[code] = dict(code=code, ident=ident, module=ident.split("/")[0], device=device,
-                          geometry=geometry, terminals=terminals, target=target)
-    if set(rows) != set(ARRAY):
-        raise ValueError("The map does not carry selection codes 1-400")
+        rows[code] = dict(code=code, ident=row.module, module=row.module.split("/")[0], device=row.device,
+                          geometry=row.geometry, terminals=row.terminals, target=row.target)
     return rows
 
 
@@ -84,12 +79,6 @@ def classify(row):
     if row["target"].startswith("Dropped"):
         return "dropped", row["target"].split(" — ", 1)[1].rstrip(".")
     raise ValueError(f"code {row['code']}: unrecognized target {row['target']}")
-
-
-def options():
-    opts = db.SaveLayoutOptions()
-    opts.gds2_write_timestamps = False
-    return opts
 
 
 def build_cells(rows, pdk, scratch):
@@ -270,7 +259,7 @@ def build_bank(family, cells, dest):
     members = {n: v for n, v in cells.items() if v[2]["family"] == family}
     bank = Bank(family, members)
     bank.assemble()
-    bank.layout.write(str(dest / f"{bank.name}.gds"), options())
+    write_gds(bank.layout, dest / f"{bank.name}.gds")
     bank.reference(dest)
     socket(bank.name, (bank.outline.width(), bank.outline.height()),
            {k: (b.left, b.bottom, b.right, b.top) for k, b in bank.pins.items()}, dest)
@@ -295,12 +284,8 @@ def socket(name, outline, pins, dest):
             pin = contract["naming"]["dut_pin"].format(bus=buses[match[2]], address=address)
             if pin not in contract["codes"].get(str(address), {}).get("pins", {}).get(str(address), []):
                 raise ValueError(f"{label}: the bus contract lists no pin {pin}")
-        declared.append({"name": pin, "layer": list(PIN), "x": (left + right) / 2000, "y": (bottom + top) / 2000})
-    (dest / f"{name}.socket.json").write_text(json.dumps({
-        "schema": "klt.socket/1", "name": name,
-        "outline": dict(zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in (0, 0, *outline)), strict=True)),
-        "pins": declared,
-    }, indent=2) + "\n")
+        declared.append({"name": pin, "layer": list(PIN), "x": (left + right) / 2, "y": (bottom + top) / 2})
+    write_socket(dest / f"{name}.socket.json", socket_descriptor(name, (0, 0, *outline), declared))
 
 
 def interface(banks, dest):
@@ -310,7 +295,7 @@ def interface(banks, dest):
     for bank in banks:
         gds = dest / f"{bank.name}.gds"
         out["banks"][bank.family] = {
-            "gds": gds.name, "gds_sha256": hashlib.sha256(gds.read_bytes()).hexdigest(),
+            "gds": gds.name, "gds_sha256": sha256_file(gds),
             "reference": f"{bank.name}.spice", "top": bank.name,
             "outline_nm": [bank.outline.width(), bank.outline.height()],
             "area_um2": bank.outline.width() * bank.outline.height() / 1e6,

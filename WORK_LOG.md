@@ -9,6 +9,115 @@ _None yet._
 
 ## Entries
 
+### 2026-12-05
+
+- **PR #271**: Route and verify the 103 passive-bank carrier signals
+- **PR #318**: Render the populated selection block in the layout preview
+- **PR #268**: feat(layout): route oscillator and four-terminal Kelvin signals on the full die
+- **PR #329**: fix(layout): open the selector-bank escapes so Kelvin site 481 routes
+- **PR #320**: refactor: consolidate hand-rolled LEF parsers into layout.lef
+- **PR #328**: test(verification): resolve the PCell fixture root and skip precheck.sh off Linux
+- **PR #327**: docs(layout): link the December 3 precheck figure from the README
+- **PR #319**: feat(diecheck): record repaired five-macro die check under klt 7ccd868
+- **Issue #270** (closed): Route the 103 passive-bank signals on the full carrier
+- **Issue #267** (closed): Route the oscillator and twelve Kelvin interfaces on the 45-macro carrier
+- **Issue #219** (closed): Consolidate eight hand-rolled LEF macro and pin parsers into layout.lef
+- **Issue #325** (closed): Five tests fail on macOS on main while CI passes
+- **Issue #323** (closed): layout/precheck/figures/five-macro-aed69119.png is tracked but referenced nowhere
+- **Issue #192** (closed): Consolidate ~10 duplicated structure-map table parsers in generators into one reader
+- **PR #316**: refactor(spec): use shared structure_map in check_isolated_bodies
+
+### 2026-12-04
+
+- **Issue #237** (closed): Move the klt pin in layout/toolchain.json past klayout-tools#8460 so die-scale LVS can finish
+- **PR #308**: feat(diecheck): record five-macro die check under klt 7ccd868
+- **PR #196**: refactor(spec): consolidate the structure-map table parsers into one reader
+- **PR #314**: docs(verification): record the hosted Evidence runs and PR cancellation for #304
+- **PR #315**: test(flow): exercise the oscillator-bank placement comparison with a changed polygon
+- **PR #265**: Connect 250 static pad controls on the full CryoChar carrier
+- **PR #260**: Restore all Kelvin sites and route the oscillator measurement-mode input
+- **PR #256**: Place all eleven device banks inside the CryoChar shuttle carrier
+- **PR #311**: docs: bring the repo-layout tree in line with the repository
+- **PR #309**: chore: install Repo Skills v0.27.8
+- **Issue #213** (closed): Consolidate seven klt.socket/1 descriptor builders into layout/klt.py
+- **PR #215**: refactor(klt): consolidate seven klt.socket/1 envelope builders into layout/klt.py
+- **Issue #276** (closed): Replace hand-rolled hashlib.sha256(read_bytes()) at 13 sites with layout.records.sha256_file
+- **PR #285**: refactor: use layout.records.sha256_file at 8 unpinned digest sites
+- **Issue #227** (closed): Split shard recording and die-pointer management out of layout/spot.py
+- **PR #231**: refactor: extract shard recording into layout/spot_record.py
+- **Issue #198** (closed): Split Evidence's serial chain into parallel jobs, add PR concurrency, and skip housekeeping-only changes
+- **PR #303**: ci: skip Evidence setup on housekeeping-only PRs and cancel superseded runs
+- **PR #250**: fix(layout): clear the five-macro die’s two antenna nets with Metal4 jumpers
+- **Issue #277** (closed): Prevent load_cells from silently returning PCells from a different PDK root
+- **PR #281**: fix(layout): reject PCell imports from a different PDK root
+- **PR #298**: Load the same carrier geometry with relative and absolute LEF paths
+- **Issue #194** (closed): meanders verify.py: recorded reports carry the host PDK path, and streams are not byte-reproducible on macOS
+- **PR #200**: fix(meanders): spell the PDK's deck path stable in recorded reports and state the Linux-only reproduction
+- **Issue #197** (closed): Evidence run time grew from 40 s to 317 s in three days: find the slow tests and parallelise
+- **PR #278**: ci: shard Evidence tests by module and report the slowest tests
+- **Issue #272** (closed): Reconcile oscillator-bank placement clearance with the current trial controller
+- **PR #279**: fix(bank): move trial origin 5 um north to clear routed controller
+- **PR #255**: Place the powered 34-macro core in the shuttle frame and prepare the carrier route
+- **Issue #291** (closed): Align Pen.label with the documented bare-layer shorthand
+- **PR #294**: fix: accept bare layer numbers in Pen.label
+- **Issue #284** (closed): Correct the December 4 precheck summary to 737 KLayout DRC rule categories
+- **PR #287**: docs(layout): correct the December 4 KLayout DRC category count
+- **Issue #205** (closed): Consolidate four duplicated Pen/Drawer geometry-drawing classes into one shared layout module
+- **PR #207**: refactor: consolidate Pen/Drawer drawing classes into layout.drawing
+- **Issue #240** (closed): Match the rebuilt five-macro GDS to its pinned wafer.space DRC precheck
+- **PR #282**: feat(layout): record passing precheck for repaired five-macro GDS
+- **Issue #127** (closed): Reconcile spec/structure-map.md and bus-interface.json with the meander cut of codes 468, 474, 481
+- **PR #261**: Restore the three MetalTop Kelvin specimens with mixed-metal LVS
+- **Issue #195** (closed): CI runs the unit suite twice back to back: npm test, then item 10's attest runs the same command
+- **PR #273**: ci: run the unit suite once through the item 10 attestation
+- **Issue #209** (closed): Consolidate four duplicated GF180D PCell bootstrap, coercion-guard, and shape-copy blocks into layout.pcell
+- **PR #211**: refactor(pcell): consolidate four foundry PCell bootstrap, guard and copy blocks
+- **Issue #181** (closed): fold isolated-fets' per-pad over_pins variant into layout/selection/landing.py
+- **PR #204**: refactor: accept a pad-name mapping in landing.over_pins and drop isolated-fets' local helper
+- **Issue #208** (closed): Consolidate five klt extract calls and ro-crossing's subprocess.run bypass into layout/klt.py
+- **PR #210**: refactor(klt): add layout.klt.extract and route five verifiers through it
+- **Issue #263** (closed): Preserve the north-analog pad plan when recording a build from another checkout
+- **PR #266**: fix(layout): recover a build's pad plan from its collected shard
+- **Issue #242** (closed): fix(diecheck): pass --timeout-s to klt drc so --engine klayout does not abort at 300s default
+- **PR #245**: fix(layout): pass the die-check DRC budget to KLayout
+- **PR #254**: Connect all 87 selection-bank supply contacts to the readout controller power mesh
+- **PR #244**: fix(layout): run die checks with the verified layout klt commit
+- **Issue #123** (closed): Re-route the GF180D readout macro for the complementary switch controls and refresh the layout evidence
+- **PR #229**: chore(layout): commit the readout macro's --reroute replay record
+- **Issue #262** (closed): Restore direct file invocation of the netlist CLI after carrier refactor
+- **PR #264**: fix: resolve layout imports when running netlist.py by path
+- **PR #243**: feat: record 20261201b die-check shard and gate populated dies
+- **Issue #239** (closed): Die-check budgets: bound the sum against the cap, treat a forced kill (137) as a timeout, fix the stale header
+- **PR #241**: fix(layout): enforce die-check budgets and record forced timeouts
+- **PR #248**: feat(padframe-power): record broker-backed V*.2b deck replay and M4.2a reconciliation
+- **PR #43**: Build and verify the proposed nine-analog-pad shuttle frame
+- **Issue #246** (closed): Consolidate shuttle-carrier constants, LayoutDiff cell comparison, and LEF/DEF loader into layout.carrier
+- **PR #247**: refactor: consolidate carrier constants and helpers in layout.carrier
+- **PR #251**: Record passing wafer.space precheck for the five-macro full-slot die
+- **Issue #258** (closed): Correct the compact F1 route length and build-only checks in the selection README
+- **PR #253**: Connect the 29-bank selection block to four physical MIM capacitors
+- **PR #252**: Compact the 29-bank routed selection layout to 4.84% open area
+- **Issue #218** (closed): Deduplicate ro-isolation measure-1p8v.py bench deck and waveform reducer onto measure.py
+- **Issue #193** (closed): Re-measure the ring-capture, dual-rail and isolation benches against the re-routed clock trees
+- **PR #230**: Remeasure oscillator isolation and clock capture after the controller reroute
+
+### 2026-12-03
+
+- **Issue #82** (closed): Append the ratified disposition to the #2 exceeded-allocation record for RO VRO current
+- **Issue #80** (closed): design/ro-isolation/README.md:33 still calls decision 0002 'the proposed window decision'
+- **Issue #64** (closed): Track ratification of spec decision 0002 (VRO operating window) before the December 9 freeze
+- **PR #79**: docs(spec): ratify decision 0002 as V2A and strike the V2B row
+- **Issue #238** (closed): Decide the standalone density exceptions for MIM specimens 454 and 455 in PR #29
+- **Issue #212** (closed): README: show the layout, regenerated as it changes (commit and DRC state stated)
+- **PR #155**: fix(padframe-power): land the pad-finger straps and tie-bank stacks inside the precheck deck's rules
+- **PR #188**: feat(layout): bound each die-check verdict so a timeout becomes a record
+- **PR #232**: ci: publish a rolling preview of the routed analog selection path
+
+### 2026-12-02
+
+- **Issue #233** (closed): Recover the batch run for PR #230 on a worker with the submit profile
+- **PR #201**: feat(readout): replay the readout macro's route and verification on the Spot fleet for the 652-cell controller
+
 ### 2026-12-01
 
 - **Issue #161** (closed): meanders: confirm a full verify.py --record on klt 0.9.2 leaves all 13 runset reports byte-identical

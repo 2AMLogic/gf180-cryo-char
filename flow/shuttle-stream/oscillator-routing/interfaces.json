@@ -1,0 +1,97 @@
+{
+  "gds_sha256": "1c97da0d2a20a50862ec2e8ee02a32b34bdc3a54afe95cd7de1121a2ed5c1449",
+  "placed_instances": 1490,
+  "power_bonds": {
+    "VDD": 8,
+    "VSS": 10
+  },
+  "bank_supply_contacts": 87,
+  "analog_pads": 9,
+  "bank_bus_contacts": 184,
+  "isolated_capacitor_plates": 8,
+  "capacitor_contacts": 16,
+  "placement_preview": true,
+  "receiver_mode": {
+    "package_input": "bidir_PAD[2]",
+    "pad": "pad802",
+    "static_controls": {
+      "IE": 1,
+      "PD": 1,
+      "OE": 0,
+      "PU": 0,
+      "A": 0,
+      "CS": 0,
+      "SL": 0
+    },
+    "isolated_routed_nets": [
+      "ro_read",
+      "ro_read_b",
+      "static_pad802_A",
+      "static_pad802_CS",
+      "static_pad802_IE",
+      "static_pad802_OE",
+      "static_pad802_PD",
+      "static_pad802_PU",
+      "static_pad802_SL"
+    ],
+    "powered_standard_cells": 8
+  },
+  "oscillator_supply": {
+    "oscillator_addresses": [
+      482,
+      483,
+      484,
+      487,
+      994,
+      995,
+      996,
+      999
+    ],
+    "terminals": {
+      "ring_vro": 9,
+      "ring_vss": 9
+    },
+    "distinct_conductors": 2
+  },
+  "oscillator_return": {
+    "substrate_paths": {
+      "package_nets": [],
+      "grounded_specimen_contacts": []
+    },
+    "grounded_specimen_contacts_checked": 7,
+    "without_isolation_wells": {
+      "package_nets": [
+        "VSS"
+      ],
+      "grounded_specimen_contacts": [
+        "dut_area_diode_bank.VSS",
+        "dut_array_nnative.VSS",
+        "dut_array_nthick.VSS",
+        "dut_array_nthin.VSS",
+        "dut_isofet_bank.VSS",
+        "dut_moscap_bank.VSS",
+        "dut_pres_bank.VSS"
+      ]
+    },
+    "bank_pickups": {
+      "intact": {
+        "return_isolated": true,
+        "local_pickups": 1188,
+        "substrate_pickups": 4208,
+        "has_guard_pin": true
+      },
+      "without_isolation_wells": {
+        "return_isolated": false,
+        "local_pickups": 0,
+        "substrate_pickups": 5396,
+        "has_guard_pin": true
+      }
+    }
+  },
+  "signal_nets": 1638,
+  "signal_nets_physically_connected": 277,
+  "specimen_banks": 11,
+  "specimen_contacts": 1287,
+  "specimen_bias_contacts": 12,
+  "grounded_diode_selection_contacts": 2
+}
