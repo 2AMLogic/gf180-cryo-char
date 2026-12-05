@@ -18,12 +18,15 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import generate  # noqa: E402
+from layout.gds import write_gds  # noqa: E402
 from layout.klt import KLT, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 BANK = generate.BANK
 DENSITY_MIN_PCT = 30.0
 RUNSET = Path("libs.tech") / "klayout" / "tech" / "lvs" / "gf180mcu.lvs"
+DECKS = ("deck", "deck_file")
+DECK_ROOT = "$PDK_ROOT"
 DECK_VARS = {
     "metal_level": "5LM",
     "metal_top": "11K",
@@ -177,13 +180,6 @@ def subckt(text, name):
     return match.group() + "\n"
 
 
-def write(layout, path):
-    options = db.SaveLayoutOptions()
-    options.gds2_write_timestamps = False
-    layout.write(str(path), options)
-    return path
-
-
 def cut(shapes, box):
     remainder = db.Region(shapes) - db.Region(box)
     shapes.clear()
@@ -205,7 +201,7 @@ def open_turn(scratch, structures, code, turn):
     if len(matching) != 1:
         raise ValueError(f"Code {code} has {len(matching)} vias at turn {turn}")
     vias.erase(matching[0])
-    return write(layout, scratch / f"bank-open-{code}.gds")
+    return write_gds(layout, scratch / f"bank-open-{code}.gds")
 
 
 def fault_controls(scratch, reference, structures):
@@ -236,14 +232,14 @@ def fault_controls(scratch, reference, structures):
     gap = db.Box(middle - 100, y - 100, middle + 100, y + meander["width_nm"] + 100)
     cut(cell.shapes(layout.layer(42, 0)), gap)
     cut(cell.shapes(layout.layer(*generate.MARKERS[42])), gap)
-    opened_stream = write(layout, scratch / "bank-open-meander.gds")
+    opened_stream = write_gds(layout, scratch / "bank-open-meander.gds")
     # Short: a Metal2 strap joins the F2 and S2 pins of code 471.
     layout = db.Layout()
     layout.read(str(HERE / f"{BANK}.gds"))
     top = layout.top_cell()
     f2, s2 = (rows["471"]["pins"][t] for t in ("F2", "S2"))
     top.shapes(layout.layer(36, 0)).insert(db.Box(f2[2], 1400, s2[0], 1680))
-    short_stream = write(layout, scratch / "bank-short.gds")
+    short_stream = write_gds(layout, scratch / "bank-short.gds")
     faults = {
         "meander_open": ("lvs-bank-open-meander.json", opened_stream),
         "via_open": ("lvs-bank-open-via.json", open_turn(scratch, structures, 479, 40)),
@@ -276,7 +272,7 @@ def deck_control(scratch, pdk):
     d.label("B", 45940, 220)
     reference = scratch / "deck-control.spice"
     reference.write_text(".subckt t A B\nR1 A B tm11k l=28.56u w=0.44u\n.ends\n")
-    result = native_result(write(layout, scratch / "deck-control.gds"), "t", reference,
+    result = native_result(write_gds(layout, scratch / "deck-control.gds"), "t", reference,
                            str(scratch / "lvs-deck-control.json"), pdk)
     # This runset reports a graph match despite losing BOTH external pins.
     # Keep the exact symptom visible and never accept it for a specimen.
@@ -397,14 +393,44 @@ def spelled(path, scratch):
     return str(path.relative_to(HERE.parents[1]))
 
 
-def normalise(path, scratch):
-    """Stabilise runset input paths and omit the native DRC console log.
+def deck_spelled(value, pdk):
+    """A `deck` or `deck_file` leaf as the record spells it. klt names the curated deck
+    without a path and writes the PDK's own as the file it ran, under the PDK verify.py
+    was given: that file becomes `$PDK_ROOT/<variant>/<path under it>`, klt's token for
+    a file under the install root it is passed as `--pdk-root`. Any other path is
+    refused: it would name a deck this record cannot pin, by its host location."""
+    if not value.startswith("/"):
+        return value
+    root, file = pdk.resolve(), Path(value).resolve()
+    if not file.is_relative_to(root):
+        raise ValueError(f"{value}: a deck outside the PDK at {root}")
+    return f"{DECK_ROOT}/{root.name}/{file.relative_to(root)}"
+
+
+def respell(node, pdk):
+    """`node` with every `deck` / `deck_file` string leaf under it spelled stable, at any
+    depth: a DRC report names its deck at the top level and again under `native_deck`,
+    an LVS report at the top level and under `provenance.runset`."""
+    if isinstance(node, dict):
+        return {
+            key: deck_spelled(value, pdk)
+            if key in DECKS and isinstance(value, str)
+            else respell(value, pdk)
+            for key, value in node.items()
+        }
+    if isinstance(node, list):
+        return [respell(item, pdk) for item in node]
+    return node
+
+
+def normalise(path, scratch, pdk):
+    """Stabilise runset input and deck paths and omit the native DRC console log.
 
     Check KLT's serialisation before editing a report to preserve every other byte.
     """
     raw = path.read_bytes()
     report = json.loads(raw)
-    recorded = report.copy()
+    recorded = respell(report, pdk)
     for key in ("layout", "reference"):
         if isinstance(report.get(key), str):
             recorded[key] = spelled(report[key], scratch)
@@ -420,13 +446,13 @@ def normalise(path, scratch):
     return (json.dumps(recorded, indent=2) + "\n").encode()
 
 
-def publish(results, scratch, record):
+def publish(results, scratch, record, pdk):
     """Record the normalised KLT reports and verification summary, or compare the
     summary on replay."""
     report = HERE / "verification.json"
     if record:
         for path in sorted(scratch.glob("drc-*.json")) + sorted(scratch.glob("lvs-*.json")):
-            (HERE / path.name).write_bytes(normalise(path, scratch))
+            (HERE / path.name).write_bytes(normalise(path, scratch, pdk))
         report.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
     elif json.loads(report.read_text()) != results:
         raise ValueError("The physical evidence differs from the recorded results")
@@ -451,7 +477,12 @@ def main():
                 fresh != (builds[1] / produced.name).read_bytes()
                 or fresh != (HERE / produced.name).read_bytes()
             ):
-                raise ValueError(f"{produced.name} differs from a fresh regeneration")
+                raise ValueError(
+                    f"{produced.name} differs from a fresh regeneration or from the committed "
+                    "bytes. The committed streams are reproduced byte for byte on Linux only "
+                    "(see README, Replay). Earlier streams matched on Linux arm64 and amd64. "
+                    "On macOS arm64 their geometry matched but their GDS bytes differed."
+                )
         control = scratch / "control"
         control.mkdir()
         generate.generate(control, trim=False)
@@ -483,7 +514,7 @@ def main():
             "mixed_metal_lvs_metal_top": "11K",
             "lvs_deck_vars": DECK_VARS,
         }
-        publish(results, scratch, args.record)
+        publish(results, scratch, args.record, pdk)
     print(
         "Reproduced the streams byte for byte, clean DRC on both decks, the bank LVS match, "
         "the fault controls and every pin's landing window clear."

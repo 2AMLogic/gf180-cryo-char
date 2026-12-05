@@ -5,9 +5,12 @@
 """Check the proposed seven pad substitutions against the prechecked 1×1 GDS."""
 import argparse
 from collections import Counter
-import hashlib
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from layout.records import sha256_file  # noqa: E402
 
 
 PAD = "gf180mcu_fd_io__"
@@ -72,8 +75,7 @@ def main():
     p.add_argument("candidate", type=Path)
     args = p.parse_args()
     report = compare(inventory(args.reference), inventory(args.candidate))
-    report["gds_sha256"] = {key: hashlib.sha256(path.read_bytes()).hexdigest()
-                            for key, path in vars(args).items()}
+    report["gds_sha256"] = {key: sha256_file(path) for key, path in vars(args).items()}
     print(json.dumps(report, indent=2))
 
 

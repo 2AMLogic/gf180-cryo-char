@@ -30,7 +30,7 @@ for path, key in zip(sys.argv[2:], ("frame_sha256", "routed_sha256"), strict=Tru
             sys.exit(f"Input digest mismatch for {path}")
 PY
 "${py[@]}" "$here/assemble.py" "$frame" "$routed" "$inputs" "$out/chip_top.gds" "$out/integration.json"
-"${py[@]}" "$here/check_members.py" "$out/chip_top.gds" "$frame" "$inputs" "$out/hierarchy.json"
+"${py[@]}" "$here/check_members.py" "$out/chip_top.gds" "$frame" "$inputs" "$out/hierarchy.json" --routed "$routed"
 "${py[@]}" - "$out/integration.json" "$here/reference.json" <<'PY'
 import json
 from pathlib import Path

@@ -17,14 +17,16 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
 from layout.klt import lef_abstract  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
+from spec.structure_map import MAP, read_map  # noqa: E402
 
 ISOLATION = HERE.parent / "ro-isolation"
 CROSSING = HERE.parent / "ro-crossing"
-MAP = HERE.parent.parent / "spec" / "structure-map.md"
 
 LIBRARIES = {
     "7t": "gf180mcu_fd_sc_mcu7t5v0",
@@ -50,15 +52,11 @@ VIA_FOR = {M1: V1, M2: V2, M3: V3}
 SUPPLIES = ("vss", "vro", "vprog", "read", "read_b")
 
 
+CODES = range(482, 494)
+
+
 def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 7 and cells[0].isdigit() and 482 <= int(cells[0]) <= 493:
-            rows[int(cells[0])] = cells[6]
-    if sorted(rows) != list(range(482, 494)):
-        raise ValueError("The oscillator rows of the structure map changed")
-    return rows
+    return {code: row.target for code, row in read_map(MAP, codes=CODES).items()}
 
 
 def specimens(rows):
@@ -338,14 +336,10 @@ def socket(dest, names, bbox, points):
         use = "GROUND" if name == "vss" else "POWER" if name in ("vro", "vprog") else "SIGNAL"
         direction = ("INOUT" if use != "SIGNAL" else
                      "OUTPUT" if name.startswith("ro_clk") else "INPUT")
-        pins.append({"name": name, "layer": list(LABEL), "x": points[name].x / 1000,
-                     "y": points[name].y / 1000, "direction": direction, "use": use})
-    (dest / f"{TOP}.socket.json").write_text(json.dumps({
-        "schema": "klt.socket/1", "name": TOP,
-        "outline": {"x0": bbox.left / 1000, "y0": bbox.bottom / 1000,
-                    "x1": bbox.right / 1000, "y1": bbox.top / 1000},
-        "pins": pins,
-    }, indent=2) + "\n")
+        pins.append({"name": name, "layer": list(LABEL), "x": points[name].x, "y": points[name].y,
+                     "direction": direction, "use": use})
+    write_socket(dest / f"{TOP}.socket.json",
+                 socket_descriptor(TOP, (bbox.left, bbox.bottom, bbox.right, bbox.top), pins))
 
 
 def parse_cut(values, built):
@@ -428,10 +422,8 @@ def main():
             raise ValueError("The GF180 density-fill script differs from the pinned revision")
         fill_script = scratch / "fill_partitions.py"
         fill_script.write_bytes(code)
-        options = db.SaveLayoutOptions()
-        options.gds2_write_timestamps = False
         unfilled, filled = scratch / "unfilled.gds", scratch / "filled.gds"
-        layout.write(str(unfilled), options)
+        write_gds(layout, unfilled)
         subprocess.run(
             [sys.executable, str(fill_script), "--input", str(unfilled), "--output", str(filled),
              "--top", TOP, "--report", str(args.out / f"{TOP}.fill.json")],
@@ -445,8 +437,7 @@ def main():
             bus_landing.trim(layout, layout.cell(f"{TOP}__density_fill"),
                              bus_landing.window([box for _, box in pins], top.bbox(),
                                                 bus_landing.tracks(), layout.dbu))
-        stream = args.out / f"{TOP}.gds"
-        layout.write(str(stream), options)
+        stream = write_gds(layout, args.out / f"{TOP}.gds")
         points = {}
         for shape in top.shapes(layout.layer(*LABEL)).each():
             if shape.is_text():

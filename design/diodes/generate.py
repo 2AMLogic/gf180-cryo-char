@@ -20,11 +20,13 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import check_pins, copy_shapes, instantiate, load_cells  # noqa: E402
 from layout.selection import landing  # noqa: E402
+from spec.structure_map import MAP, read_map  # noqa: E402
 
-MAP = HERE.parents[1] / "spec" / "structure-map.md"
 PINS = HERE / "pdk-pins.json"
 # The foundry junction PCell runs on gdsfactory 7.27 in this interpreter; the
 # p-substrate ring comes from the gLayout runtime of glayout_units.py.
@@ -59,10 +61,9 @@ RAIL = 1000
 BANK_GAP = 10000
 BANK_RIGHT = 5000
 WORDS = {"five": 5}
-ROW = re.compile(
-    r"^\| (\d+) \| AreaDiodes!(B\d+) \| (AreaDiode\d+) \| ([^|]+) \| ([^|]+) \|"
-    r" ([^|]+) \| ([^|]+) \|$"
-)
+ROWS = range(445, 452)
+ROW = re.compile(r"AreaDiodes!B\d+")
+MODULE = re.compile(r"AreaDiode\d+")
 TARGET = re.compile(
     r"^(diode_(?:nd2ps|pd2nw)_06v0), (five) parallel ([\d.]+) × ([\d.]+) junctions,"
     r" area array$"
@@ -76,23 +77,28 @@ def specimens(cut=()):
     row stays built, so a row marked `Cut` is refused.
     """
     built, dropped = {}, {}
-    for line in MAP.read_text().splitlines():
-        match = ROW.match(line)
-        if not match:
-            continue
-        code, cell, name, _, _, terminals_, target = (g.strip() for g in match.groups())
-        code = int(code)
+    everything = read_map(MAP)
+    present = sorted(code for code, row in everything.items() if row.worksheet == "AreaDiodes")
+    if present != list(ROWS):
+        raise ValueError(f"The area-diode rows changed: {present}")
+    for code, row in ((code, everything[code]) for code in ROWS):
+        if not ROW.fullmatch(row.cell) or not MODULE.fullmatch(row.module):
+            raise ValueError(f"Map row {code} is not an area-diode row: {row.cell}")
+        for field in ("device", "geometry", "terminals"):
+            if not getattr(row, field):
+                raise ValueError(f"Map row {code} has no source {field}")
+        target = row.target
         geometry = TARGET.match(target)
         if geometry:
             device, count, width, length = geometry.groups()
             built[code] = dict(
-                workbook=cell,
-                specimen=name,
+                workbook=row.cell.split("!")[1],
+                specimen=row.module,
                 device=device,
                 parallel=WORDS[count],
                 width=float(width),
                 length=float(length),
-                terminals=terminals_,
+                terminals=row.terminals,
             )
         elif target.startswith("Dropped"):
             dropped[code] = target
@@ -439,21 +445,10 @@ def build_bank(layout, cells, specs, cut, size, exits):
 
 def socket(bounds, pins):
     """The placeable macro's contract for `klt socket-check` and `klt lef-abstract`."""
-    return {
-        "schema": "klt.socket/1",
-        "name": BANK,
-        "outline": dict(
-            zip(
-                ("x0", "y0", "x1", "y1"),
-                (v / 1000 for v in (0, 0, *bounds)),
-                strict=True,
-            )
-        ),
-        "pins": [
-            {"name": name, "layer": [METAL2[0], 10], "x": x / 1000, "y": y / 1000}
-            for name, (x, y) in pins.items()
-        ],
-    }
+    return socket_descriptor(
+        BANK, (0, 0, *bounds),
+        ({"name": name, "layer": [METAL2[0], 10], "x": x, "y": y} for name, (x, y) in pins.items()),
+    )
 
 
 def fill(stream, top, dest, report, script, scratch, pads, trim=True):
@@ -485,13 +480,7 @@ def fill(stream, top, dest, report, script, scratch, pads, trim=True):
             landing.window(list(pads.values()), layout.cell(top).bbox(),
                            landing.tracks(), layout.dbu),
         )
-    layout.write(str(dest), options())
-
-
-def options():
-    chosen = db.SaveLayoutOptions()
-    chosen.gds2_write_timestamps = False
-    return chosen
+    write_gds(layout, dest)
 
 
 def generate(pdk, out, cut, fill_script, cells_too=True, trim=True):
@@ -550,15 +539,13 @@ def generate(pdk, out, cut, fill_script, cells_too=True, trim=True):
         stream(scratch, out, BANK, layout, fill_script, bank_pads, trim)
         (out / f"{BANK}.spice").write_text("\n".join(bank_ref) + "\n")
         if not cut:
-            (out / f"{BANK}.socket.json").write_text(
-                json.dumps(socket(bounds, pins), indent=2) + "\n"
-            )
+            write_socket(out / f"{BANK}.socket.json", socket(bounds, pins))
     return summary
 
 
 def stream(scratch, out, name, layout, script, pads, trim=True):
     raw = scratch / f"{name}-raw.gds"
-    layout.write(str(raw), options())
+    write_gds(layout, raw)
     fill(
         raw,
         name,

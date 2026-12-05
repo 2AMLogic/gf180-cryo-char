@@ -1,0 +1,14 @@
+2026-12-05T00:05:04Z 1796429104 install nix 2.28.4
+2026-12-05T00:05:16Z 1796429116 fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+2026-12-05T00:06:26Z 1796429186 check the PDK revision
+2026-12-05T00:06:26Z 1796429186 record the toolchain
+2026-12-05T00:06:28Z 1796429188 install the pinned klt (git+https://github.com/2AMLogic/klayout-tools@7ccd868794371c038f08a74a40a7c06de809e774)
+2026-12-05T00:07:00Z 1796429220 installed klt git commit 7ccd868794371c038f08a74a40a7c06de809e774
+2026-12-05T00:07:00Z 1796429220 netlist: pins
+2026-12-05T00:07:01Z 1796429221 netlist: reference
+2026-12-05T00:07:01Z 1796429221 klt lvs (budget 900s)
+2026-12-05T00:16:06Z 1796429766 netlist: open control ctrl.clk
+2026-12-05T00:16:06Z 1796429766 klt lvs: open control (budget 900s)
+2026-12-05T00:25:16Z 1796430316 klt drc: /var/tmp/eda-job-cryo91-diecheck-five-macro-repaired-20261205T0003Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=all), in the flake's dev shell for its klayout
+2026-12-05T00:52:42Z 1796431962 klt lvs --check on both reports
+2026-12-05T00:52:44Z 1796431964 summary: lvs exit 0, open control exit 3, drc exit 3, check exits 0/0

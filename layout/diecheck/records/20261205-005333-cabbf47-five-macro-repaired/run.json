@@ -1,0 +1,24 @@
+{
+ "kind": "repo-script",
+ "repo": "2AMLogic/gf180-cryo-char",
+ "commit": "cabbf473938200de0b08aeee1b7f5a26ca04251c",
+ "script": "layout/jobs/diecheck.sh",
+ "shard": "s00",
+ "exit_code": 0,
+ "requirements_exit_code": 0,
+ "started_at": "2026-12-05T00:05:03Z",
+ "wall_seconds": 2861,
+ "instance_type": "m7i.4xlarge",
+ "image_id": "ami-08688417b66e0c74d",
+ "retry_count": 0,
+ "input_sha256": {
+  "source_tarball": "0879851560547251164d690661bd5ddfe70b19504f48a62f4300fe895206ab13",
+  "runner": "6649ba4d3bec681d36e9a98304171ef99f1f097772dbac54bb91949b50ca5565"
+ },
+ "outputs": {
+  "found": [
+   "diecheck/out"
+  ],
+  "missing": []
+ }
+}

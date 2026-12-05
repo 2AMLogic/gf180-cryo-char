@@ -35,9 +35,11 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
 from layout.klt import lef_abstract, socket_check  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
+from layout import klt  # noqa: E402
 from layout.selection import bus_interface, landing, probe  # noqa: E402
 
 KLT = Path(sys.executable).with_name("klt")
@@ -107,12 +109,6 @@ def run(args, *, request=None, codes=(0,)):
     if proc.returncode not in codes:
         raise RuntimeError(f"{args[:3]}: rc={proc.returncode}\n{proc.stdout[-2500:]}\n{proc.stderr[-2500:]}")
     return json.loads(proc.stdout)
-
-
-def options():
-    save = db.SaveLayoutOptions()
-    save.gds2_write_timestamps = False
-    return save
 
 
 def pinned_fill(path):
@@ -228,9 +224,7 @@ def devices(pdk_root, scratch):
         src = db.Layout()
         src.read(str(leaf))
         one = scratch / f"{flavor}-1nm.gds"
-        save = options()
-        save.dbu = 0.001
-        src.write(str(one), save)
+        write_gds(src, one, dbu=0.001)
         files[flavor] = one
     return files
 
@@ -442,10 +436,7 @@ def fill_banks(layout, scratch, fill_script, banks, reports):
         cell = layout.cell(f"sw_bank_{number:02d}")
         unfilled, filled, report_path = (scratch / f"{name}{number:02d}.{ext}" for name, ext in
                                          (("unfilled", "gds"), ("filled", "gds"), ("fill", "json")))
-        save = options()
-        save.clear_cells()
-        save.select_cell(cell.cell_index())
-        layout.write(str(unfilled), save)
+        write_gds(layout, unfilled, cell=cell)
         proc = subprocess.run([sys.executable, str(fill_script), "--input", str(unfilled), "--output", str(filled),
                                "--top", cell.name, "--report", str(report_path)], capture_output=True, text=True)
         report = json.loads(report_path.read_text()) if report_path.exists() else {}
@@ -621,12 +612,11 @@ def write_socket(number, frame, pins):
     unique = {}
     for net, x, y in pins:
         unique.setdefault(net, (x, y))
-    socket = {"schema": "klt.socket/1", "name": name,
-              "outline": {"x0": 0.0, "y0": 0.0, "x1": frame["width"] / 1000, "y1": frame["height"] / 1000},
-              "pins": [{"name": net, "layer": [METAL2[0], LABEL], "x": x / 1000, "y": y / 1000}
-                       for net, (x, y) in unique.items()]}
     path = BANKS / f"{name}.socket.json"
-    path.write_text(json.dumps(socket, indent=2) + "\n")
+    klt.write_socket(path, klt.socket_descriptor(
+        name, (0, 0, frame["width"], frame["height"]),
+        ({"name": net, "layer": [METAL2[0], LABEL], "x": x, "y": y} for net, (x, y) in unique.items()),
+    ))
     return path, len(unique)
 
 
@@ -655,7 +645,7 @@ def controls(gds, banks, frames, reference_path, pdk_root, scratch, interface, s
         for layer, box in shapes:
             cell.shapes(copy.layer(*layer)).insert(box)
         path = scratch / f"{fault}.gds"
-        copy.write(str(path), options())
+        write_gds(copy, path)
         report = extract(path, name, bank_pins(info), scratch / f"{fault}.spice", pdk_root)
         violations = probe.run(model_of(report, strict=False), narrowed)
         status = lvs(path, name, bank_pins(info), reference_path, codes=(0, 3))["status"]
@@ -694,7 +684,7 @@ def main():
             frames = build(layout, devices(pdk_root, scratch), banks, only)
             landings.append(fill_banks(layout, scratch, fill_script, banks, reports if i == 0 else {}))
             path = scratch / f"stream{i}.gds"
-            layout.write(str(path), options())
+            write_gds(layout, path)
             streams.append(path.read_bytes())
         if streams[0] != streams[1] or landings[0] != landings[1]:
             raise ValueError("two builds of the same banks differ")

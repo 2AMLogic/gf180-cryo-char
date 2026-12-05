@@ -1,5 +1,6 @@
-"""The one klt invocation, native-deck option list and evidence hash that every
-``design/<name>/verify.py`` replays through (issue #137).
+"""The one klt invocation, native-deck option list, evidence hash and ``klt.socket/1``
+envelope that every ``design/<name>/verify.py`` and generator replays through (issues #137,
+#213).
 
 ``klt`` is the pinned ``klayout-tools`` CLI, resolved beside the running interpreter so a
 PEP 723 ``uv run --script`` finds the one its header pinned.
@@ -25,6 +26,24 @@ def native_options(pdk=None, decks="all"):
     return options + [
         "--deck-var", "variant=D", "--deck-var", f"decks={decks}", "--deck-var", "threads=1",
     ]
+
+
+def socket_descriptor(name, outline_nm, pins):
+    """The ``klt.socket/1`` envelope of a placeable macro. ``outline_nm`` is its
+    ``(x0, y0, x1, y1)`` and every pin's ``x``/``y`` its point, both in nm and written in µm.
+    A pin names its own ``layer`` and may carry further keys behind ``name``, ``layer``,
+    ``x``, ``y``; where the pins come from stays with the caller."""
+    return {
+        "schema": "klt.socket/1",
+        "name": name,
+        "outline": dict(zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in outline_nm), strict=True)),
+        "pins": [{**pin, "x": pin["x"] / 1000, "y": pin["y"] / 1000} for pin in pins],
+    }
+
+
+def write_socket(path, descriptor):
+    """Write ``descriptor`` as every generator does: two-space indent and one trailing newline."""
+    path.write_text(json.dumps(descriptor, indent=2) + "\n")
 
 
 def run(args, *, request=None, codes=(0,), cwd=None, env=None):

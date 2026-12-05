@@ -5,7 +5,8 @@
   "scripts": {
     "check:ci": "klt signoff --attest 1 --inventory signoff/attest/item1-digital.json --check signoff/attest/item1-digital.envelope.json && klt signoff --attest 9 --inventory signoff/attest/item9-analog.json --check signoff/attest/item9-analog.envelope.json && klt signoff --attest 9 --inventory signoff/attest/item9-digital.json --check signoff/attest/item9-digital.envelope.json && klt signoff --attest 10 --inventory signoff/attest/item10.json --check signoff/attest/item10.envelope.json && klt signoff --manifest signoff/block-manifest.json --check signoff/block-manifest.signoff.json",
     "check:all": "npm run check:ci",
-    "test": "python3 -m unittest discover -s verification -p 'test_*.py'",
+    "test": "python3 -m unittest discover -s verification -p 'test_*.py' --durations=20",
+    "test:sharded": "python3 verification/run_sharded.py",
     "lint": "echo \"lint not configured: wire this script to your repo's real command (edit package.json)\" && exit 1"
   }
 }

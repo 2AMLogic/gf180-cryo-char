@@ -37,9 +37,11 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
 from layout.selection import landing  # noqa: E402
-MAP = ROOT / "spec" / "structure-map.md"
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
+from spec.structure_map import MAP, read_map  # noqa: E402
 BANK = "meander_via_bank"
 CODES = range(464, 482)
 TERMINALS = ("F1", "S1", "F2", "S2")
@@ -112,28 +114,15 @@ def marked(d, metal, x1, y1, x2, y2):
     d.box(MARKERS[metal], x1, y1, x2, y2)
 
 
-def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        if not line.startswith("| "):
-            continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 7 and cells[0].isdigit() and int(cells[0]) in CODES:
-            rows[int(cells[0])] = cells
-    if set(rows) != set(CODES):
-        raise ValueError("The structure map does not carry rows 464-481")
-    return rows
-
-
 def plan():
     """Map every row to a cell or to its drop reason, in selection-code order."""
     built = {}
-    for code, row in sorted(map_rows().items()):
-        target = row[6]
+    for code, row in sorted(read_map(MAP, codes=CODES).items()):
+        target = row.target
         if target.startswith("Dropped"):
             built[code] = {
                 "code": code,
-                "specimen": row[2],
+                "specimen": row.module,
                 "status": "dropped",
                 "reason": target,
             }
@@ -143,21 +132,21 @@ def plan():
             name, layer = MEANDERS[kind]
             built[code] = {
                 "code": code,
-                "specimen": row[2],
+                "specimen": row.module,
                 "status": "built",
                 "cell": name,
                 "layer": layer,
-                "source": row[3],
+                "source": row.device,
             }
         elif kind in CHAINS:
             name, lower, cut, upper = CHAINS[kind]
             built[code] = {
                 "code": code,
-                "specimen": row[2],
+                "specimen": row.module,
                 "status": "built",
                 "cell": name,
                 "layer": cut,
-                "source": row[3],
+                "source": row.device,
                 "layers": [lower, upper],
             }
         else:
@@ -415,12 +404,6 @@ def density_fill(layout, top, extent):
     }
 
 
-def write(layout, path):
-    options = db.SaveLayoutOptions()
-    options.gds2_write_timestamps = False
-    layout.write(str(path), options)
-
-
 def generate(out, *, trim=True):
     rows = plan()
     placed = [code for code, row in rows.items() if row["status"] == "built"]
@@ -451,7 +434,7 @@ def generate(out, *, trim=True):
                     layout.dbu,
                 ),
             )
-        write(layout, out / f"{name}.gds")
+        write_gds(layout, out / f"{name}.gds")
         info["fill"] = receipts[name]
         infos[name] = info
         cells[name] = lines
@@ -494,7 +477,7 @@ def generate(out, *, trim=True):
                 layout.dbu,
             ),
         )
-    write(layout, out / f"{BANK}.gds")
+    write_gds(layout, out / f"{BANK}.gds")
     pins = [f"{t}_{code}" for code in placed for t in TERMINALS]
     text = [
         "* GF180D metal meanders and via chains with Kelvin terminals.",
@@ -510,9 +493,7 @@ def generate(out, *, trim=True):
     text += [".ends", ""]
     (out / f"{BANK}.spice").write_text("\n".join(text))
     (out / f"{BANK}.lef").write_text(lef(layout, top, placed, placements, size))
-    (out / f"{BANK}.socket.json").write_text(
-        json.dumps(socket(placed, placements, size), indent=2) + "\n"
-    )
+    write_socket(out / f"{BANK}.socket.json", socket(placed, placements, size))
     metadata = {
         "schema_version": 1,
         "generator": "design/meanders/generate.py",
@@ -551,24 +532,13 @@ def socket(placed, placements, size):
     Kelvin terminal of every placed code, named after the selection bus
     interface and placed at the centre of its Metal2 square on the label
     layer the stream carries the name on."""
-    return {
-        "schema": "klt.socket/1",
-        "name": BANK,
-        "outline": dict(
-            zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in (0, 0, *size)), strict=True)
-        ),
-        "pins": [
-            {
-                "name": f"{terminal}_{code}",
-                "layer": list(LABEL),
-                "x": (a + c) / 2000,
-                "y": (b + d) / 2000,
-            }
-            for code in placed
-            for terminal in TERMINALS
-            for a, b, c, d in (placements[code][terminal],)
-        ],
-    }
+    return socket_descriptor(
+        BANK, (0, 0, *size),
+        ({"name": f"{terminal}_{code}", "layer": list(LABEL), "x": (a + c) / 2, "y": (b + d) / 2}
+         for code in placed
+         for terminal in TERMINALS
+         for a, b, c, d in (placements[code][terminal],)),
+    )
 
 
 def rect(box):
