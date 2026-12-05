@@ -6,7 +6,7 @@ from pathlib import Path
 import klayout.db as db
 
 from assemble import stream
-from layout.selection import route
+from layout.gds import write_gds
 
 # Centre of the cut on the ro_read_b trunk and its 0.8 µm length, in nanometres.
 CENTRE = (1809920, 1350400)
@@ -25,9 +25,7 @@ def open_trunk(source, output):
         raise ValueError("The cut does not cross exactly one receiver trunk")
     shapes.clear()
     shapes.insert(metal - cut)
-    options = route.options()
-    options.select_cell(top.cell_index())
-    layout.write(str(output), options)
+    write_gds(layout, output, cell=top)
 
 
 if __name__ == "__main__":

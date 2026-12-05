@@ -18,6 +18,7 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 from layout.selection import landing  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from spec.structure_map import MAP, read_map  # noqa: E402
@@ -223,12 +224,6 @@ def reference(table, dest):
     dest.write_text("\n".join(lines) + "\n")
 
 
-def options():
-    save = db.SaveLayoutOptions()
-    save.gds2_write_timestamps = False
-    return save
-
-
 def generate(dest, fill_script, scratch, codes=CODES, trim=True):
     """Write the filled bank; a code subset gives a solo macro for cell checks
     and `trim=False` the untrimmed control for the landing check."""
@@ -239,7 +234,7 @@ def generate(dest, fill_script, scratch, codes=CODES, trim=True):
         resistor(layout, code, table[code])
     _, interface = bank(layout, table, codes)
     unfilled, filled = scratch / "unfilled.gds", scratch / "filled.gds"
-    layout.write(str(unfilled), options())
+    write_gds(layout, unfilled)
     subprocess.run(
         [sys.executable, str(fill_script), "--input", str(unfilled), "--output", str(filled),
          "--top", TOP, "--report", str(dest / "pres_bank.fill.json")],
@@ -253,7 +248,7 @@ def generate(dest, fill_script, scratch, codes=CODES, trim=True):
         landing.trim(layout, fill, landing.window(
             [db.Box(x0, y0, x1, y1) for _, x0, y0, x1, y1 in interface["pin_boxes_nm"]],
             db.Box(*interface["outline_nm"]), landing.tracks(), layout.dbu))
-    layout.write(str(dest / "pres_bank.gds"), options())
+    write_gds(layout, dest / "pres_bank.gds")
     if codes == CODES:
         reference(table, dest / "pres_bank.spice")
         write_socket(dest / "pres_bank.socket.json", socket(interface))

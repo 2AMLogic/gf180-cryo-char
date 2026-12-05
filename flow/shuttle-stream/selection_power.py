@@ -9,6 +9,7 @@ import tempfile
 import klayout.db as db
 
 from assemble import Masters, digest, stream
+from layout.gds import write_gds
 from layout import lef
 from layout.selection import landing, route
 
@@ -104,7 +105,7 @@ def export_mesh(shapes, destination):
             if regions[rail, n].is_empty():
                 raise ValueError(f"Missing {rail} on {n}/0")
             cell.shapes(mesh.layer(n, 0)).insert(regions[rail, n].merged())
-    mesh.write(str(destination), route.options())
+    write_gds(mesh, destination)
 
 
 def trim_fill(layout, top, wires):
@@ -205,9 +206,7 @@ def build(selection, controller, mesh_path, out):
     removed = trim_fill(layout, top, wires)
     cleared = clear_routing_dummy(layout, top)
     top.name = "powered_selection"
-    options = route.options()
-    options.select_cell(top.cell_index())
-    layout.write(str(out), options)
+    write_gds(layout, out, cell=top)
     return removed, cleared
 
 

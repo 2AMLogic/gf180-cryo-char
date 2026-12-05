@@ -19,7 +19,7 @@ evidence back.
 | `cup_census.py` | The die check's CUP census: the CUP deck's markers against the pad hierarchy and the pin (#91). |
 | `lef.py` | The one LEF macro parser every caller reads an abstract through (#219): each macro's size, origin, pin ports and obstructions in nanometres, on the standard library alone. |
 | `jobs/` | What the Spot instance runs. `nix-env.sh` is the bootstrap every job shares. |
-| `spot.py`, `spot_record.py`, `records.py` | The submit / collect / record driver and the record format. |
+| `spot.py`, `spot_record.py`, `records.py` | The submit / collect / record driver and the record format; a new record replaces the cloud identifiers its shard brings back with placeholders (see Records). |
 | `build/records/`, `precheck/records/`, `diecheck/records/`, `reroute/records/` | Evidence records, append-only. |
 | `die.json` | The die `main` holds: its GDS by sha256 and the records behind it. |
 | `artifacts.json` | Every GDS this repo has stored, by sha256. |
@@ -455,6 +455,23 @@ evidence files it names, each by sha256. Three rules:
 
 `*.log` is ignored repo-wide; the `.gitignore` lets the logs beside a record
 through, as `sim/` does for its corner logs.
+
+**New records carry placeholders, not cloud identifiers** (#321, option (a),
+decided 2026-12-05). A record written after that date names the account
+number `AWS_ACCOUNT_<n>`, an EC2 instance id `EC2_INSTANCE_<n>` and an AMI id
+`EC2_IMAGE_<n>`, numbered by first appearance: the shard's own `run.json`,
+`status.json` and `harness.log`, then the stage's evidence as `STAGES` lists
+it, then the record's fields. One value is one placeholder in `record.json`,
+`record.md` and every copied file, and the manifest hashes the redacted bytes.
+An instance or AMI id is known by its shape. The account number is learned
+where a file names it as one (the account field of an ARN, an S3 bucket name,
+or after the word `account`) and then replaced wherever it stands as a whole
+number; no other twelve-digit number is touched and no run of 32 or more
+hexadecimal characters is altered, so a cell name's timestamp suffix and
+every digest stay as they are. Records committed before that date keep the
+original values: a record is append-only evidence, and the decision was to
+redact new records, not to rewrite existing ones. The repository does not say
+which value a placeholder stood for.
 
 ## The GDS
 

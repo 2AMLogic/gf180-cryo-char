@@ -12,8 +12,9 @@ import unittest
 
 import klayout.db as db
 
+from layout.gds import write_gds
 from layout import netlist
-from layout.selection import bus_interface, route
+from layout.selection import bus_interface
 
 ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
@@ -494,7 +495,7 @@ class SpecimenCarrier(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             here = Path(tmp)
             gds = here / "devices.gds"
-            layout.write(str(gds), route.options())
+            write_gds(layout, gds)
             saved = stream(gds)
             view, source = record["dut_ro_bank"], sources["dut_ro_bank"]
             check_placed(saved, "dut_ro_bank", source, view)
@@ -515,7 +516,7 @@ class SpecimenCarrier(unittest.TestCase):
                     break
             self.assertEqual(moved, 1)
             changed = here / "changed.gds"
-            source.write(str(changed), route.options())
+            write_gds(source, changed)
             with self.assertRaisesRegex(ValueError, "Different physical masks"):
                 check_placed(saved, "dut_ro_bank", stream(changed), view)
 

@@ -5,6 +5,9 @@ Sibling to ``layout/spot.py`` (staging, submission and collection): this module
 verifies collected Spot shards, writes append-only evidence records via
 ``layout.records``, recovers submit records for groups submitted from another
 checkout, and updates ``layout/die.json`` on ``--as-die`` / ``--is-die``.
+
+A record carries numbered placeholders, not the cloud identifiers its shard
+brings back (issue #321): see :class:`Redaction`.
 """
 
 from __future__ import annotations
@@ -24,6 +27,94 @@ from layout.jobs.summary import DRC_STAGES, drc_report, read_interrupted_report
 ARTIFACTS = spot.LAYOUT_DIR / "artifacts.json"
 DIE = spot.LAYOUT_DIR / "die.json"
 SHARD_EVIDENCE = ("run.json", "status.json", "harness.log")
+
+_ID = r"[0-9a-f]{8,17}"
+_BUCKET_NAME = r"[A-Za-z0-9._-]{0,61}?(?<!\d)"
+_IDENTIFIER = re.compile(rf"(?P<instance>\bi-{_ID}\b)|(?P<image>\bami-{_ID}\b)")
+_ACCOUNT_CONTEXT = re.compile(
+    rf"""(?x)
+        arn:aws[a-z-]*:[a-z0-9-]*:[a-z0-9-]*:(?P<arn>\d{{12}})(?=:)
+      | (?:s3://|arn:[a-z-]*:s3:::|(?i:bucket)\W{{1,6}}){_BUCKET_NAME}(?P<bucket>\d{{12}})(?!\d)
+      | (?i:account(?:[_-]?id)?)\W{{0,6}}(?P<keyed>\d{{12}})(?!\d)
+    """
+)
+_DIGEST = re.compile(r"([0-9A-Fa-f]{32,})")
+_PLACEHOLDER = {"instance": "EC2_INSTANCE", "image": "EC2_IMAGE"}
+
+
+class Redaction:
+    """Replaces the cloud identifiers in a record with numbered placeholders.
+
+    One instance numbers one record: each distinct value takes the next number
+    of its kind the first time it is replaced, so one instance id is one
+    placeholder in ``record.json`` and in every copied file. An instance or an
+    AMI id is recognised by its shape. The account number is learned first,
+    with :meth:`learn`, and only where a text names it as one: the account
+    field of an ARN, an S3 bucket name, or after the word ``account``. Once
+    learned it is replaced wherever it stands as a whole number, and no other
+    twelve-digit number is: a cell name's timestamp suffix or a bare count is
+    evidence and stays. A run of 32 or more hexadecimal characters is never
+    altered, whatever it holds. Which value a placeholder stood for is
+    written nowhere in the repository (issue #321, option (a)).
+    """
+
+    def __init__(self) -> None:
+        self._numbers: dict[str, dict[str, int]] = {}
+        self._accounts: set[str] = set()
+
+    def learn(self, value) -> None:
+        """Note every account number that ``value`` names as one."""
+        if isinstance(value, str):
+            for match in _ACCOUNT_CONTEXT.finditer(value):
+                self._accounts.add(match.group(match.lastgroup))
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                self.learn(key)
+                self.learn(item)
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                self.learn(item)
+
+    def text(self, text: str) -> str:
+        text = _IDENTIFIER.sub(self._replace, text)
+        if not self._accounts:
+            return text
+        known = "|".join(sorted(self._accounts))
+        account = re.compile(rf"(?<!\d)(?:{known})(?!\d)")
+        parts = _DIGEST.split(text)
+        return "".join(
+            part if index % 2 else account.sub(self._account, part)
+            for index, part in enumerate(parts)
+        )
+
+    def value(self, value):
+        """``value`` with every string in it redacted, its structure kept."""
+        if isinstance(value, str):
+            return self.text(value)
+        if isinstance(value, dict):
+            return {self.value(key): self.value(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return type(value)(self.value(item) for item in value)
+        return value
+
+    def _numbered(self, kind: str, value: str) -> str:
+        numbers = self._numbers.setdefault(kind, {})
+        return f"{kind}_{numbers.setdefault(value, len(numbers) + 1)}"
+
+    def _account(self, match: re.Match) -> str:
+        return self._numbered("AWS_ACCOUNT", match.group(0))
+
+    def _replace(self, match: re.Match) -> str:
+        return self._numbered(_PLACEHOLDER[match.lastgroup], match.group(0))
+
+
+def _text(path: Path) -> str | None:
+    """A file's bytes as text, or ``None`` when the file is not text."""
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    return None if "\x00" in text else text
 
 
 def shard_result(shard: Path) -> dict:
@@ -50,7 +141,13 @@ def shard_result(shard: Path) -> dict:
     }
 
 
-def copy_evidence(bundle: Path, sources: dict) -> None:
+def copy_evidence(
+    bundle: Path, sources: dict, redaction: Redaction | None = None
+) -> None:
+    """Copy each source into ``bundle``, in ``sources`` order. With
+    ``redaction``, the cloud identifiers come out of every text file copied:
+    the account number is learned from all of them before any is rewritten."""
+    copied: list[Path] = []
     for name, path in sources.items():
         if path is None or not path.exists():
             continue
@@ -58,8 +155,21 @@ def copy_evidence(bundle: Path, sources: dict) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         if path.is_dir():
             shutil.copytree(path, target)
+            copied += sorted(p for p in target.rglob("*") if p.is_file())
         else:
             shutil.copy2(path, target)
+            copied.append(target)
+    if redaction is None:
+        return
+    for path in copied:
+        redaction.learn(_text(path))
+    for path in copied:
+        text = _text(path)
+        if text is None:
+            continue
+        redacted = redaction.text(text)
+        if redacted != text:
+            path.write_bytes(redacted.encode("utf-8"))
 
 
 def klt(*args: str) -> dict:
@@ -641,6 +751,7 @@ def cmd_record(args: argparse.Namespace) -> int:
     staged = staged_group(group, stage, shard)
     result = shard_result(shard)
     out = shard / "files" / spec["output"]
+    redaction = Redaction()
 
     def fill(bundle: Path) -> dict:
         record = {
@@ -655,10 +766,12 @@ def cmd_record(args: argparse.Namespace) -> int:
         }
         copy_evidence(
             bundle,
-            {name: out / name for name in spec["evidence"]}
-            | {name: shard / name for name in SHARD_EVIDENCE},
+            {name: shard / name for name in SHARD_EVIDENCE}
+            | {name: out / name for name in spec["evidence"]},
+            redaction,
         )
-        return record
+        redaction.learn(record)
+        return redaction.value(record)
 
     label = (
         (args.label or staged.get("pad_plan", "template"))

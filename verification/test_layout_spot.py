@@ -13,6 +13,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -741,6 +742,309 @@ class PadPlanRecordTests(unittest.TestCase):
                 self.assertEqual(record["checks"]["pad_plan_matches_pin"], matches)
                 self.assertEqual((record["status"], result),
                                  ("pass", 0) if matches else ("fail", 1))
+
+
+class RedactionTests(unittest.TestCase):
+    """``spot_record.Redaction`` replaces the cloud identifiers a shard brings
+    back with numbered placeholders (#321, option (a)): the account number, EC2
+    instance ids and AMI ids. An id is known by its shape; the account number
+    is learned only where a text names it as one, and nothing else is touched:
+    a cell name's timestamp suffix, a bare count or the digits inside a digest
+    are evidence, however many digits they hold."""
+
+    ACCOUNT = "123456789012"
+    OTHER_ACCOUNT = "998877665544"
+    STAMP = "210612345678"
+    INSTANCE = "i-0123456789abcdef0"
+    IMAGE = "ami-0123456789abcdef0"
+
+    def test_an_account_is_learned_where_a_text_names_it_as_one(self):
+        for text in (
+            f"arn:aws:iam::{self.ACCOUNT}:role/x",
+            f"arn:aws-us-gov:s3:::k-{self.ACCOUNT}",
+            f"bucket=2am-batch-jobs-{self.ACCOUNT} prefix=jobs",
+            f'{{"Bucket": "k-{self.ACCOUNT}"}}',
+            f"uploaded s3://klt-jobs-{self.ACCOUNT}/jobs/a/b",
+            f'"account_id": "{self.ACCOUNT}"',
+            f"AWS_ACCOUNT_ID={self.ACCOUNT}",
+            f"<Account>{self.ACCOUNT}</Account>",
+        ):
+            with self.subTest(text=text):
+                redaction = spot_record.Redaction()
+                redaction.learn(text)
+                self.assertEqual(redaction.text(text), text.replace(self.ACCOUNT, "AWS_ACCOUNT_1"))
+
+    def test_identifiers_take_placeholders_numbered_by_first_appearance(self):
+        redaction = spot_record.Redaction()
+        text = (
+            f"instance=i-01234567 ami={self.IMAGE} bucket=b-{self.ACCOUNT}\n"
+            f"instance={self.INSTANCE} {self.INSTANCE} arn:aws:iam::{self.ACCOUNT}:role/x\n"
+            f"deadline-{self.ACCOUNT}-{self.OTHER_ACCOUNT}-end s3://k-{self.OTHER_ACCOUNT}/a/b"
+        )
+        redaction.learn(text)
+        self.assertEqual(
+            redaction.text(text),
+            "instance=EC2_INSTANCE_1 ami=EC2_IMAGE_1 bucket=b-AWS_ACCOUNT_1\n"
+            "instance=EC2_INSTANCE_2 EC2_INSTANCE_2 arn:aws:iam::AWS_ACCOUNT_1:role/x\n"
+            "deadline-AWS_ACCOUNT_1-AWS_ACCOUNT_2-end s3://k-AWS_ACCOUNT_2/a/b",
+        )
+
+    def test_a_learned_account_is_replaced_wherever_it_stands_as_a_whole_number(self):
+        redaction = spot_record.Redaction()
+        redaction.learn(f"bucket=2am-batch-jobs-{self.ACCOUNT} arn:aws:iam::{self.OTHER_ACCOUNT}:role/x")
+        self.assertEqual(
+            redaction.text(
+                f"role-{self.ACCOUNT}-runner size={self.ACCOUNT} {self.ACCOUNT} k{self.ACCOUNT}\n"
+                f"last {self.ACCOUNT}1 and x{self.ACCOUNT}1 are not whole numbers\n"
+                f"stamp=20261129120000 ran 1796445061123 ms"
+            ),
+            "role-AWS_ACCOUNT_1-runner size=AWS_ACCOUNT_1 AWS_ACCOUNT_1 kAWS_ACCOUNT_1\n"
+            f"last {self.ACCOUNT}1 and x{self.ACCOUNT}1 are not whole numbers\n"
+            "stamp=20261129120000 ran 1796445061123 ms",
+        )
+
+    def test_no_account_is_learned_from_a_number_nothing_names_as_one(self):
+        for text in (
+            f"account_balance={self.ACCOUNT} size={self.ACCOUNT} role-{self.ACCOUNT}-runner",
+            f'{{"note": "k-{self.ACCOUNT}"}}',
+            f"arn:aws:iam:::role/x store cafe-{self.ACCOUNT}",
+            f"bucket=k-{self.ACCOUNT}456",
+        ):
+            with self.subTest(text=text):
+                redaction = spot_record.Redaction()
+                redaction.learn(text)
+                self.assertEqual(redaction.text(text), text)
+
+    def test_no_run_of_32_hexadecimal_characters_is_ever_altered(self):
+        redaction = spot_record.Redaction()
+        redaction.learn(f"bucket=2am-batch-jobs-{self.ACCOUNT}")
+        for text in (
+            "4860b0ca" + self.ACCOUNT + "a25288ec9fed27368c4b5de6cdd18cdbf09a7067b7c7",
+            self.ACCOUNT + "b" * 20,
+            "c" * 20 + self.ACCOUNT,
+            (self.ACCOUNT + "D" * 20).upper(),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(redaction.text(text), text)
+        self.assertEqual(redaction.text(f"k{self.ACCOUNT}"), "kAWS_ACCOUNT_1")
+
+    def test_no_other_twelve_digit_number_is_taken_for_the_account(self):
+        digest = "4860b0ca" + self.ACCOUNT + "a25288ec9fed27368c4b"
+        redaction = spot_record.Redaction()
+        redaction.learn(f"arn:aws:iam::{self.OTHER_ACCOUNT}:role/x")
+        for text in (
+            f"installed north analog pad plan {digest}",
+            f"size={self.ACCOUNT}",
+            f"1.{self.ACCOUNT}",
+            f'RoleArn arn:aws:iam:::role/x Reading "nmos_6p0_CDNS_{self.ACCOUNT}".',
+            "/nix/store/kan4b2s450daf0674v3f1gvskws44dky-user-environment",
+            "request 123e4567-e89b-12d3-a456-426614174000",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(redaction.text(text), text)
+
+    def test_an_id_is_a_whole_lowercase_hex_run_of_eight_to_seventeen(self):
+        self.assertEqual(
+            spot_record.Redaction().text("i-01234567 ami-01234567"), "EC2_INSTANCE_1 EC2_IMAGE_1"
+        )
+        for text in (
+            f"x{self.INSTANCE}",
+            f"mi-{self.INSTANCE[2:]}",
+            f"i-{self.INSTANCE[2:]}0123",
+            "i-ABCDEF0123456789",
+            f"ami-{self.IMAGE[4:]}abcd",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(spot_record.Redaction().text(text), text)
+
+    def test_redacting_a_redacted_text_changes_nothing(self):
+        redaction = spot_record.Redaction()
+        text = f"bucket=b-{self.ACCOUNT} instance={self.INSTANCE}"
+        redaction.learn(text)
+        once = redaction.text(text)
+        self.assertEqual(once, "bucket=b-AWS_ACCOUNT_1 instance=EC2_INSTANCE_1")
+        redaction.learn(once)
+        self.assertEqual(redaction.text(once), once)
+
+    def test_every_string_in_a_structure_is_learned_and_replaced_and_nothing_else_is(self):
+        value = {
+            "image_id": self.IMAGE,
+            "nested": [self.INSTANCE, 7, None, {"deep": f"bucket=jobs-{self.ACCOUNT}"}],
+            "sha256": "4860b0ca" + self.ACCOUNT + "a25288ec9fed27368c4b",
+        }
+        redaction = spot_record.Redaction()
+        redaction.learn(value)
+        self.assertEqual(
+            redaction.value(value),
+            {
+                "image_id": "EC2_IMAGE_1",
+                "nested": ["EC2_INSTANCE_1", 7, None, {"deep": "bucket=jobs-AWS_ACCOUNT_1"}],
+                "sha256": "4860b0ca" + self.ACCOUNT + "a25288ec9fed27368c4b",
+            },
+        )
+        self.assertEqual(value["image_id"], self.IMAGE)
+
+
+class RecordRedactionTests(unittest.TestCase):
+    """``record`` on a shard that came back naming its account, instance and
+    image: none of them reaches the bundle, in ``record.json``, ``record.md``
+    or the copied evidence, wherever in it the account number stands; the
+    manifest hashes the redacted bytes; and the shard's own files, every other
+    twelve-digit number and every digest stay as they are."""
+
+    ACCOUNT = "123456789012"
+    STAMP = "210612345678"
+    INSTANCE = "i-0123456789abcdef0"
+    RELAUNCH = "i-0fedcba987654321"
+    IMAGE = "ami-0123456789abcdef0"
+    OTHER_IMAGE = "ami-00000000000000000"
+    DIGEST = "4860b0ca" + STAMP + "a25288ec9fed27368c4b5de6cdd18cdbf09a7067b7c7"
+    HARNESS = (
+        "[harness 2026-11-29T02:53:26Z] instance={instance} type=m7i.4xlarge ami={image} lifecycle=spot\n"
+        "[harness 2026-11-29T02:53:26Z] job=cryo4-build-1-s00 bucket=2am-batch-jobs-{account} prefix=jobs\n"
+        "[harness 2026-11-29T02:53:26Z] relaunched after a reclaim: instance={relaunch}\n"
+        "[layout-job 2026-11-29T00:00:02Z] installed north analog pad plan {digest}\n"
+        "[layout-job 2026-11-29T00:00:02Z] assumed arn:aws:iam::{account}:role/eda-runner\n"
+    )
+    REDACTED_HARNESS = (
+        "[harness 2026-11-29T02:53:26Z] instance=EC2_INSTANCE_2 type=m7i.4xlarge ami=EC2_IMAGE_1 lifecycle=spot\n"
+        "[harness 2026-11-29T02:53:26Z] job=cryo4-build-1-s00 bucket=2am-batch-jobs-AWS_ACCOUNT_1 prefix=jobs\n"
+        "[harness 2026-11-29T02:53:26Z] relaunched after a reclaim: instance=EC2_INSTANCE_1\n"
+        "[layout-job 2026-11-29T00:00:02Z] installed north analog pad plan 4860b0ca210612345678a25288ec9fed27368c4b5de6cdd18cdbf09a7067b7c7\n"
+        "[layout-job 2026-11-29T00:00:02Z] assumed arn:aws:iam::AWS_ACCOUNT_1:role/eda-runner\n"
+    )
+    CONSOLE = (
+        f'Reading "nmos_6p0_CDNS_{STAMP}".\r\n'
+        f'Reading "pmos_6p0_CDNS_{STAMP}".\r\n'
+    )
+    PLACEHOLDERS = frozenset({"AWS_ACCOUNT_1", "EC2_IMAGE_1", "EC2_IMAGE_2", "EC2_INSTANCE_1", "EC2_INSTANCE_2"})
+    FILES = ("build.json", "console.log", "harness.log", "metrics.json", "record.json", "record.md",
+             "run.json", "status.json")
+
+    def _shard(self, root: Path) -> Path:
+        shard = root / "group" / "s00"
+        out = shard / "files/build/out"
+        out.mkdir(parents=True)
+        (out / "chip_top.gds").write_bytes(b"sample")
+        (out / "build.json").write_text(json.dumps({"pass": True, "image": {"base_ami": self.OTHER_IMAGE}}))
+        (out / "console.log").write_bytes(self.CONSOLE.encode())
+        (out / "metrics.json").write_bytes(f'{{"bytes": {self.STAMP}}}\r\n'.encode())
+        (shard / "run.json").write_text(json.dumps(
+            {"exit_code": 0, "outputs": {"found": ["build/out"]},
+             "image_id": self.IMAGE, "instance_type": "m7i.4xlarge",
+             "role": f"cryo4-{self.ACCOUNT}-runner"}))
+        (shard / "status.json").write_text(json.dumps(
+            {"state": "done", "instance_id": self.RELAUNCH, "ami_id": self.IMAGE,
+             "job_id": "cryo4-build-1-s00"}))
+        (shard / "harness.log").write_text(self.HARNESS.format(
+            instance=self.INSTANCE, image=self.IMAGE, account=self.ACCOUNT,
+            relaunch=self.RELAUNCH, digest=self.DIGEST))
+        (root / "group.submit.json").write_text(json.dumps(
+            {"stage": "build", "group": "group", "commit": self.DIGEST[:40],
+             "pins": {}, "tarball_sha256": "a" * 64}))
+        return shard
+
+    def _record(self, root: Path, shard: Path) -> tuple[int, Path, dict]:
+        records_dir = root / "records"
+        args = spot.build_parser().parse_args(["build", "record", str(shard), "--no-artifact"])
+        with (mock.patch.object(spot, "RUNS_DIR", root),
+              mock.patch.dict(spot.STAGES["build"], records=records_dir),
+              mock.patch.object(spot_record, "die_check", return_value={"die_matches_pin": True}),
+              mock.patch.object(spot, "say")):
+            result = spot_record.cmd_record(args)
+        path, = records_dir.glob("*/record.json")
+        return result, path.parent, json.loads(path.read_text())
+
+    def test_no_identifier_reaches_the_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            result, bundle, record = self._record(root, self._shard(root))
+            self.assertEqual((record["status"], result), ("pass", 0))
+            files = sorted(p for p in bundle.rglob("*") if p.is_file())
+            self.assertEqual([p.name for p in files], list(self.FILES))
+            for path in files:
+                text = path.read_text()
+                for identifier in (self.INSTANCE, self.RELAUNCH, self.IMAGE, self.OTHER_IMAGE):
+                    self.assertNotIn(identifier, text, f"{identifier} is in {path.name}")
+                for standing in (f"batch-jobs-{self.ACCOUNT}", f"::{self.ACCOUNT}:",
+                                 f"cryo4-{self.ACCOUNT}-runner"):
+                    self.assertNotIn(standing, text, f"the account is in {path.name}")
+                self.assertEqual(spot_record.Redaction().text(text), text, f"left to redact in {path.name}")
+            self.assertEqual(record["job"]["image_id"], "EC2_IMAGE_1")
+            self.assertIn("**image_id**: EC2_IMAGE_1", (bundle / "record.md").read_text())
+            self.assertEqual(
+                json.loads((bundle / "run.json").read_text()),
+                {"exit_code": 0, "outputs": {"found": ["build/out"]},
+                 "image_id": "EC2_IMAGE_1", "instance_type": "m7i.4xlarge",
+                 "role": "cryo4-AWS_ACCOUNT_1-runner"})
+            self.assertEqual(
+                json.loads((bundle / "status.json").read_text()),
+                {"state": "done", "instance_id": "EC2_INSTANCE_1", "ami_id": "EC2_IMAGE_1",
+                 "job_id": "cryo4-build-1-s00"})
+            self.assertEqual((bundle / "harness.log").read_text(), self.REDACTED_HARNESS)
+            self.assertEqual(
+                json.loads((bundle / "build.json").read_text())["image"]["base_ami"], "EC2_IMAGE_2")
+
+    def test_the_manifest_hashes_the_redacted_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, bundle, record = self._record(Path(tmp), self._shard(Path(tmp)))
+            self.assertEqual(spot.records.check_intact(bundle), [])
+            manifest = {entry["path"]: entry for entry in record["evidence"]}
+            self.assertEqual(sorted(manifest), [n for n in self.FILES if not n.startswith("record.")])
+            for name, entry in manifest.items():
+                data = (bundle / name).read_bytes()
+                self.assertEqual((entry["sha256"], entry["bytes"]),
+                                 (hashlib.sha256(data).hexdigest(), len(data)), name)
+    def test_one_placeholder_per_value_across_the_whole_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, bundle, _ = self._record(Path(tmp), self._shard(Path(tmp)))
+            placeholders = set()
+            for path in sorted(bundle.iterdir()):
+                placeholders.update(re.findall(r"(?:AWS_ACCOUNT|EC2_INSTANCE|EC2_IMAGE)_\d+", path.read_text()))
+            self.assertEqual(placeholders, self.PLACEHOLDERS)
+
+    def test_the_shard_its_other_numbers_and_its_digests_stay_as_they_are(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard = self._shard(root)
+            before = {p: p.read_bytes() for p in shard.rglob("*") if p.is_file()}
+            _, bundle, record = self._record(root, shard)
+            self.assertEqual({p: p.read_bytes() for p in shard.rglob("*") if p.is_file()}, before)
+            for name in ("console.log", "metrics.json"):
+                self.assertEqual((bundle / name).read_bytes(), before[shard / "files/build/out" / name], name)
+            self.assertIn(self.DIGEST, (bundle / "harness.log").read_text())
+            self.assertEqual(
+                (record["repo_commit"], record["job"]["instance_type"], record["source_tarball_sha256"]),
+                (self.DIGEST[:40], "m7i.4xlarge", "a" * 64))
+
+    def test_copy_evidence_rewrites_text_and_leaves_what_is_not_text_alone(self):
+        binary = b"\xff\xfe\x00" + self.INSTANCE.encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "src" / "harness.log").write_bytes(
+                f"instance={self.INSTANCE} bucket=2am-batch-jobs-{self.ACCOUNT}\n".encode())
+            (root / "src" / "image.bin").write_bytes(binary)
+            (root / "src" / "plain.txt").write_bytes(b"nothing to replace\r\n")
+            (root / "src" / "flow").mkdir()
+            (root / "src" / "flow" / "image.json").write_text(
+                json.dumps({"id": self.IMAGE, "role": f"cryo4-{self.ACCOUNT}-runner"}))
+            bundle = root / "bundle"
+            bundle.mkdir()
+            spot_record.copy_evidence(
+                bundle, {name: root / "src" / name for name in ("harness.log", "image.bin", "plain.txt", "flow")},
+                spot_record.Redaction())
+            self.assertEqual(
+                (bundle / "harness.log").read_bytes(),
+                b"instance=EC2_INSTANCE_1 bucket=2am-batch-jobs-AWS_ACCOUNT_1\n")
+            self.assertEqual((bundle / "image.bin").read_bytes(), binary)
+            self.assertEqual((bundle / "plain.txt").read_bytes(), b"nothing to replace\r\n")
+            self.assertEqual(
+                (bundle / "flow" / "image.json").read_text(),
+                '{"id": "EC2_IMAGE_1", "role": "cryo4-AWS_ACCOUNT_1-runner"}')
+            self.assertEqual(
+                (root / "src" / "flow" / "image.json").read_text(),
+                json.dumps({"id": self.IMAGE, "role": f"cryo4-{self.ACCOUNT}-runner"}))
 
 
 class DiecheckVerdictTests(unittest.TestCase):

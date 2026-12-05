@@ -1249,6 +1249,7 @@ class ShardRecordTests(unittest.TestCase):
         options: tuple = (),
         submit_record: bool = True,
         stub: dict = {},
+        redact: bool = True,
     ) -> types.SimpleNamespace:
         spec = spot.STAGES[stage]
         runs = self.home / "runs"
@@ -1363,6 +1364,11 @@ class ShardRecordTests(unittest.TestCase):
             mock.patch.object(spot, "say", side_effect=said.append),
             mock.patch.object(spot_record.subprocess, "run", self._run),
             contextlib.redirect_stderr(err),
+            (
+                mock.patch.object(spot_record.Redaction, "text", lambda _, text: text)
+                if not redact
+                else contextlib.nullcontext()
+            ),
         ):
             rc = spot.main(argv)
         bundles = sorted(p for p in records_dir.glob("*") if p.is_dir())
@@ -1380,6 +1386,11 @@ class ShardRecordTests(unittest.TestCase):
         )
 
     def _assert_golden(self, got: types.SimpleNamespace, name: str) -> None:
+        """Byte for byte against a fixture, which the caller records with
+        ``redact=False``: the fixtures were written before #321 and name the
+        shard's AMI, so they prove that a writer whose redaction changes
+        nothing still writes the record they pinned. What the redaction
+        changes is ``test_the_record_replaces_the_golden_shard_image``."""
         (bundle,) = got.bundles
         for ext in ("json", "md"):
             with self.subTest(file=ext):
@@ -1395,7 +1406,7 @@ class ShardRecordTests(unittest.TestCase):
         return [line for line in markdown.splitlines() if line.startswith("## ")]
 
     def test_a_passing_build_record_is_the_golden_one(self):
-        got = self.record("build")
+        got = self.record("build", redact=False)
         self.assertEqual(got.rc, 0)
         self._assert_golden(got, "build-pass")
         self.assertEqual(
@@ -1405,16 +1416,29 @@ class ShardRecordTests(unittest.TestCase):
         self.assertEqual(Path(got.klt_calls[0][3]).read_bytes(), GDS_BYTES)
 
     def test_a_passing_precheck_record_is_the_golden_one(self):
-        got = self.record("precheck")
+        got = self.record("precheck", redact=False)
         self.assertEqual(got.rc, 0)
         self._assert_golden(got, "precheck-pass")
         self.assertEqual(got.klt_calls, [])
+
+    def test_the_record_replaces_the_golden_shard_image(self):
+        """The golden shard, recorded as the writer runs since #321: the AMI
+        its ``run.json`` names is ``EC2_IMAGE_1`` in the record and in the
+        bundle's copy, and the manifest hashes the copy as written."""
+        got = self.record("build")
+        (bundle,) = got.bundles
+        self.assertEqual(got.record["job"]["image_id"], "EC2_IMAGE_1")
+        run = (bundle / "run.json").read_text()
+        self.assertNotIn(RUN_DONE["image_id"], run)
+        self.assertIn('"image_id": "EC2_IMAGE_1"', run)
+        self.assertNotIn(RUN_DONE["image_id"], (bundle / "record.md").read_text())
+        self.assertEqual(records.check_intact(bundle), [])
 
     def _recovered(self) -> dict:
         return json.loads((self.home / "runs" / "g.submit.json").read_text())
 
     def test_a_passing_diecheck_record_is_the_golden_one(self):
-        got = self.record("diecheck")
+        got = self.record("diecheck", redact=False)
         self.assertEqual(got.rc, 0)
         self._assert_golden(got, "diecheck-pass")
         self.assertEqual(got.record["schema"], records.SCHEMA_DIECHECK)
@@ -1436,7 +1460,7 @@ class ShardRecordTests(unittest.TestCase):
         """``diecheck-fail`` is what the writer produces for a deck that found
         violations: the committed shape of a die check that is recorded, not
         pointed at (issue #159), and the gate test's stand-in for one."""
-        got = self.record("diecheck", job=FAILING_DIECHECK_JOB)
+        got = self.record("diecheck", job=FAILING_DIECHECK_JOB, redact=False)
         self.assertEqual(got.rc, 1)
         self.assertEqual(got.record["status"], "fail")
         drc = got.record["drc"]

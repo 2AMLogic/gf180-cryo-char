@@ -1,0 +1,1215 @@
+{
+  "schema": "gf180-cryo-char.flow/carrier-antenna-repair/1",
+  "parent_def_sha256": "a1f9c2429b3c012a5475cd93d2882d6e775935cb90b20448f01da1bbdf93707c",
+  "parent_gds_sha256": "8aa79a57aaeaac53094c136d51980453653a32497b6fe41b7ce16fd37b9001a5",
+  "def_sha256": "4ef611159231426b614641293c962533206a6f92e2947ca806565f7d19ac0750",
+  "gds_sha256": "890d389d92cca115a129e1aab600c0980dcd986f213e981993678c804ff81858",
+  "net": "F1_424",
+  "added_mask_area_nm2": {
+    "Metal1": 0,
+    "Metal2": 0,
+    "Metal3": 145600,
+    "Metal4": 576800,
+    "Metal5": 0,
+    "Via1": 0,
+    "Via2": 67600,
+    "Via3": 135200,
+    "Via4": 0
+  },
+  "removed_mask_area_nm2": {
+    "Metal1": 0,
+    "Metal2": 470400,
+    "Metal3": 0,
+    "Metal4": 0,
+    "Metal5": 0,
+    "Via1": 0,
+    "Via2": 67600,
+    "Via3": 0,
+    "Via4": 0
+  },
+  "jumper": {
+    "riser_def_units": [
+      6433280,
+      6819680
+    ],
+    "drop_def_units": 3360,
+    "def_units": "0.5 nm",
+    "window_nm": [
+      3216240,
+      3407760,
+      3217040,
+      3410240
+    ]
+  },
+  "native_drc": {
+    "version": "KLayout 0.30.12",
+    "pdk": "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "variant": "D",
+    "mode": "deep",
+    "antenna": {
+      "parent": {
+        "gds_sha256": "8aa79a57aaeaac53094c136d51980453653a32497b6fe41b7ce16fd37b9001a5",
+        "def_sha256": "a1f9c2429b3c012a5475cd93d2882d6e775935cb90b20448f01da1bbdf93707c",
+        "categories": 24,
+        "status": "fail",
+        "markers": {
+          "ANT.16_i_ANT.4": 13
+        },
+        "locations": [
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [
+              "F1_424"
+            ],
+            "bbox_um": [
+              2394.93,
+              3409.7,
+              2395.45,
+              3409.98
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [
+              "F1_424"
+            ],
+            "bbox_um": [
+              2469.41,
+              3409.7,
+              3216.83,
+              3410.54
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [],
+            "bbox_um": [
+              3162.07,
+              3061.84,
+              3162.45,
+              3062.2
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [],
+            "bbox_um": [
+              3165.32,
+              3061.84,
+              3165.7,
+              3062.2
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [],
+            "bbox_um": [
+              3168.57,
+              3061.84,
+              3168.95,
+              3062.2
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [],
+            "bbox_um": [
+              3171.815,
+              3061.84,
+              3172.195,
+              3062.2
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [],
+            "bbox_um": [
+              3175.065,
+              3061.84,
+              3175.445,
+              3062.2
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [],
+            "bbox_um": [
+              3178.315,
+              3061.84,
+              3178.695,
+              3062.2
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [],
+            "bbox_um": [
+              3181.565,
+              3061.84,
+              3181.945,
+              3062.2
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [],
+            "bbox_um": [
+              3184.81,
+              3061.84,
+              3185.19,
+              3062.2
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [],
+            "bbox_um": [
+              3188.06,
+              3061.84,
+              3188.44,
+              3062.2
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [],
+            "bbox_um": [
+              3191.31,
+              3061.84,
+              3191.69,
+              3062.2
+            ]
+          },
+          {
+            "rule": "ANT.16_i_ANT.4",
+            "layer": "Metal3",
+            "nets": [
+              "F1_424"
+            ],
+            "bbox_um": [
+              3194.92,
+              3062.43,
+              3216.83,
+              3062.93
+            ]
+          }
+        ],
+        "measured": {
+          "ANT.16_i_ANT.4": [
+            {
+              "diodes_area": 0.0,
+              "ant_perimeter": 833.9004,
+              "gate_area": 1.368,
+              "ratio": 609.576315789
+            }
+          ]
+        }
+      },
+      "repaired": {
+        "gds_sha256": "890d389d92cca115a129e1aab600c0980dcd986f213e981993678c804ff81858",
+        "def_sha256": "4ef611159231426b614641293c962533206a6f92e2947ca806565f7d19ac0750",
+        "categories": 24,
+        "status": "pass",
+        "markers": {},
+        "locations": []
+      }
+    },
+    "metal_and_via": {
+      "decks": [
+        "metal1",
+        "metal2",
+        "metal3",
+        "metal4",
+        "metal5",
+        "via1",
+        "via2",
+        "via3",
+        "via4"
+      ],
+      "repaired": {
+        "gds_sha256": "890d389d92cca115a129e1aab600c0980dcd986f213e981993678c804ff81858",
+        "categories": 52,
+        "markers": {}
+      }
+    }
+  },
+  "ratio_survey": {
+    "limit": 400,
+    "moscap_bank_box_um": [
+      2900.0,
+      3050.0,
+      3206.24,
+      3401.24
+    ],
+    "gates_in_moscap_bank": {
+      "parent": {
+        "ANT.16_i_ANT.3": [
+          {
+            "ratio": 26.613,
+            "gate_area_um2": 1.368,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 67.42,
+            "a_net_shape_at_um": [
+              3162.06,
+              3061.84
+            ]
+          },
+          {
+            "ratio": 0.147,
+            "gate_area_um2": 84.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 22.9,
+            "a_net_shape_at_um": [
+              3161.15,
+              3106.65
+            ]
+          },
+          {
+            "ratio": 0.117,
+            "gate_area_um2": 114.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 24.8,
+            "a_net_shape_at_um": [
+              3161.2,
+              3069.48
+            ]
+          },
+          {
+            "ratio": 0.03,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 445.45,
+            "a_net_shape_at_um": [
+              2910.05,
+              3060.95
+            ]
+          }
+        ],
+        "ANT.16_ii_ANT.3": [
+          {
+            "ratio": 9.176,
+            "gate_area_um2": 3.906,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 66.37,
+            "a_net_shape_at_um": [
+              3162.57,
+              3225.75
+            ]
+          },
+          {
+            "ratio": 7.874,
+            "gate_area_um2": 4.536,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 66.14,
+            "a_net_shape_at_um": [
+              3161.58,
+              3143.82
+            ]
+          },
+          {
+            "ratio": 2.005,
+            "gate_area_um2": 17.44,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 64.74,
+            "a_net_shape_at_um": [
+              3163.27,
+              3309.63
+            ]
+          },
+          {
+            "ratio": 0.085,
+            "gate_area_um2": 189.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 29.87,
+            "a_net_shape_at_um": [
+              3162.56,
+              3271.42
+            ]
+          },
+          {
+            "ratio": 0.075,
+            "gate_area_um2": 234.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 32.64,
+            "a_net_shape_at_um": [
+              3161.58,
+              3188.58
+            ]
+          },
+          {
+            "ratio": 0.069,
+            "gate_area_um2": 279.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 35.57,
+            "a_net_shape_at_um": [
+              3162.56,
+              3233.8
+            ]
+          },
+          {
+            "ratio": 0.064,
+            "gate_area_um2": 324.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 38.34,
+            "a_net_shape_at_um": [
+              3161.58,
+              3151.41
+            ]
+          },
+          {
+            "ratio": 0.051,
+            "gate_area_um2": 564.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 53.24,
+            "a_net_shape_at_um": [
+              3163.27,
+              3358.53
+            ]
+          },
+          {
+            "ratio": 0.049,
+            "gate_area_um2": 654.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 58.94,
+            "a_net_shape_at_um": [
+              3163.27,
+              3319.48
+            ]
+          },
+          {
+            "ratio": 0.032,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 473.33,
+            "a_net_shape_at_um": [
+              2910.1,
+              3202.7
+            ]
+          },
+          {
+            "ratio": 0.031,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 457.73,
+            "a_net_shape_at_um": [
+              2910.05,
+              3154.49
+            ]
+          },
+          {
+            "ratio": 0.03,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 449.69,
+            "a_net_shape_at_um": [
+              2910.05,
+              3107.32
+            ]
+          }
+        ],
+        "ANT.16_i_ANT.4": [
+          {
+            "ratio": 609.576,
+            "gate_area_um2": 1.368,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 1544.26,
+            "a_net_shape_at_um": [
+              2394.93,
+              3061.84
+            ]
+          },
+          {
+            "ratio": 19.791,
+            "gate_area_um2": 84.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 3225.12,
+            "a_net_shape_at_um": [
+              1719.0,
+              3106.65
+            ]
+          },
+          {
+            "ratio": 14.888,
+            "gate_area_um2": 114.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 3253.3,
+            "a_net_shape_at_um": [
+              1704.0,
+              3069.48
+            ]
+          },
+          {
+            "ratio": 0.182,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 2696.54,
+            "a_net_shape_at_um": [
+              1629.0,
+              3060.95
+            ]
+          }
+        ],
+        "ANT.16_ii_ANT.4": [
+          {
+            "ratio": 14.978,
+            "gate_area_um2": 4.536,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 957.9,
+            "a_net_shape_at_um": [
+              3161.58,
+              3143.82
+            ]
+          },
+          {
+            "ratio": 13.509,
+            "gate_area_um2": 3.906,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 848.22,
+            "a_net_shape_at_um": [
+              3162.57,
+              3225.75
+            ]
+          },
+          {
+            "ratio": 8.651,
+            "gate_area_um2": 17.44,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 760.02,
+            "a_net_shape_at_um": [
+              3163.27,
+              3309.63
+            ]
+          },
+          {
+            "ratio": 2.036,
+            "gate_area_um2": 189.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 825.82,
+            "a_net_shape_at_um": [
+              3162.56,
+              3271.42
+            ]
+          },
+          {
+            "ratio": 1.841,
+            "gate_area_um2": 234.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 900.04,
+            "a_net_shape_at_um": [
+              3161.58,
+              3188.58
+            ]
+          },
+          {
+            "ratio": 1.478,
+            "gate_area_um2": 279.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 845.78,
+            "a_net_shape_at_um": [
+              3162.56,
+              3233.8
+            ]
+          },
+          {
+            "ratio": 1.402,
+            "gate_area_um2": 324.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 919.32,
+            "a_net_shape_at_um": [
+              3161.58,
+              3151.41
+            ]
+          },
+          {
+            "ratio": 0.654,
+            "gate_area_um2": 564.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 719.62,
+            "a_net_shape_at_um": [
+              3163.27,
+              3358.53
+            ]
+          },
+          {
+            "ratio": 0.585,
+            "gate_area_um2": 654.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 740.8,
+            "a_net_shape_at_um": [
+              3163.27,
+              3319.48
+            ]
+          },
+          {
+            "ratio": 0.179,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 2662.2,
+            "a_net_shape_at_um": [
+              1644.0,
+              3107.32
+            ]
+          },
+          {
+            "ratio": 0.175,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 2605.9,
+            "a_net_shape_at_um": [
+              1674.0,
+              3202.7
+            ]
+          },
+          {
+            "ratio": 0.059,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 879.58,
+            "a_net_shape_at_um": [
+              2472.77,
+              3154.49
+            ]
+          }
+        ],
+        "ANT.16_i_ANT.5": [
+          {
+            "ratio": 0.726,
+            "gate_area_um2": 1.368,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 1.84,
+            "a_net_shape_at_um": [
+              2394.98,
+              3061.84
+            ]
+          }
+        ],
+        "ANT.16_ii_ANT.5": [
+          {
+            "ratio": 0.002,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 36.38,
+            "a_net_shape_at_um": [
+              1659.0,
+              3154.49
+            ]
+          }
+        ],
+        "ANT.16_i_ANT.6": [
+          {
+            "ratio": 26.46,
+            "gate_area_um2": 1.368,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 119.36,
+            "a_net_shape_at_um": [
+              1689.0,
+              3061.84
+            ]
+          }
+        ],
+        "ANT.16_ii_ANT.6": []
+      },
+      "repaired": {
+        "ANT.16_i_ANT.3": [
+          {
+            "ratio": 26.613,
+            "gate_area_um2": 1.368,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 67.42,
+            "a_net_shape_at_um": [
+              3162.06,
+              3061.84
+            ]
+          },
+          {
+            "ratio": 0.147,
+            "gate_area_um2": 84.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 22.9,
+            "a_net_shape_at_um": [
+              3161.15,
+              3106.65
+            ]
+          },
+          {
+            "ratio": 0.117,
+            "gate_area_um2": 114.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 24.8,
+            "a_net_shape_at_um": [
+              3161.2,
+              3069.48
+            ]
+          },
+          {
+            "ratio": 0.03,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 445.45,
+            "a_net_shape_at_um": [
+              2910.05,
+              3060.95
+            ]
+          }
+        ],
+        "ANT.16_ii_ANT.3": [
+          {
+            "ratio": 9.176,
+            "gate_area_um2": 3.906,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 66.37,
+            "a_net_shape_at_um": [
+              3162.57,
+              3225.75
+            ]
+          },
+          {
+            "ratio": 7.874,
+            "gate_area_um2": 4.536,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 66.14,
+            "a_net_shape_at_um": [
+              3161.58,
+              3143.82
+            ]
+          },
+          {
+            "ratio": 2.005,
+            "gate_area_um2": 17.44,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 64.74,
+            "a_net_shape_at_um": [
+              3163.27,
+              3309.63
+            ]
+          },
+          {
+            "ratio": 0.085,
+            "gate_area_um2": 189.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 29.87,
+            "a_net_shape_at_um": [
+              3162.56,
+              3271.42
+            ]
+          },
+          {
+            "ratio": 0.075,
+            "gate_area_um2": 234.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 32.64,
+            "a_net_shape_at_um": [
+              3161.58,
+              3188.58
+            ]
+          },
+          {
+            "ratio": 0.069,
+            "gate_area_um2": 279.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 35.57,
+            "a_net_shape_at_um": [
+              3162.56,
+              3233.8
+            ]
+          },
+          {
+            "ratio": 0.064,
+            "gate_area_um2": 324.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 38.34,
+            "a_net_shape_at_um": [
+              3161.58,
+              3151.41
+            ]
+          },
+          {
+            "ratio": 0.051,
+            "gate_area_um2": 564.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 53.24,
+            "a_net_shape_at_um": [
+              3163.27,
+              3358.53
+            ]
+          },
+          {
+            "ratio": 0.049,
+            "gate_area_um2": 654.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 58.94,
+            "a_net_shape_at_um": [
+              3163.27,
+              3319.48
+            ]
+          },
+          {
+            "ratio": 0.032,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 473.33,
+            "a_net_shape_at_um": [
+              2910.1,
+              3202.7
+            ]
+          },
+          {
+            "ratio": 0.031,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 457.73,
+            "a_net_shape_at_um": [
+              2910.05,
+              3154.49
+            ]
+          },
+          {
+            "ratio": 0.03,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 449.69,
+            "a_net_shape_at_um": [
+              2910.05,
+              3107.32
+            ]
+          }
+        ],
+        "ANT.16_i_ANT.4": [
+          {
+            "ratio": 19.791,
+            "gate_area_um2": 84.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 3225.12,
+            "a_net_shape_at_um": [
+              1719.0,
+              3106.65
+            ]
+          },
+          {
+            "ratio": 18.403,
+            "gate_area_um2": 1.368,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 46.62,
+            "a_net_shape_at_um": [
+              3162.07,
+              3061.84
+            ]
+          },
+          {
+            "ratio": 14.888,
+            "gate_area_um2": 114.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 3253.3,
+            "a_net_shape_at_um": [
+              1704.0,
+              3069.48
+            ]
+          },
+          {
+            "ratio": 0.182,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 2696.54,
+            "a_net_shape_at_um": [
+              1629.0,
+              3060.95
+            ]
+          }
+        ],
+        "ANT.16_ii_ANT.4": [
+          {
+            "ratio": 14.978,
+            "gate_area_um2": 4.536,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 957.9,
+            "a_net_shape_at_um": [
+              3161.58,
+              3143.82
+            ]
+          },
+          {
+            "ratio": 13.509,
+            "gate_area_um2": 3.906,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 848.22,
+            "a_net_shape_at_um": [
+              3162.57,
+              3225.75
+            ]
+          },
+          {
+            "ratio": 8.651,
+            "gate_area_um2": 17.44,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 760.02,
+            "a_net_shape_at_um": [
+              3163.27,
+              3309.63
+            ]
+          },
+          {
+            "ratio": 2.036,
+            "gate_area_um2": 189.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 825.82,
+            "a_net_shape_at_um": [
+              3162.56,
+              3271.42
+            ]
+          },
+          {
+            "ratio": 1.841,
+            "gate_area_um2": 234.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 900.04,
+            "a_net_shape_at_um": [
+              3161.58,
+              3188.58
+            ]
+          },
+          {
+            "ratio": 1.478,
+            "gate_area_um2": 279.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 845.78,
+            "a_net_shape_at_um": [
+              3162.56,
+              3233.8
+            ]
+          },
+          {
+            "ratio": 1.402,
+            "gate_area_um2": 324.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 919.32,
+            "a_net_shape_at_um": [
+              3161.58,
+              3151.41
+            ]
+          },
+          {
+            "ratio": 0.654,
+            "gate_area_um2": 564.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 719.62,
+            "a_net_shape_at_um": [
+              3163.27,
+              3358.53
+            ]
+          },
+          {
+            "ratio": 0.585,
+            "gate_area_um2": 654.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 740.8,
+            "a_net_shape_at_um": [
+              3163.27,
+              3319.48
+            ]
+          },
+          {
+            "ratio": 0.179,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 2662.2,
+            "a_net_shape_at_um": [
+              1644.0,
+              3107.32
+            ]
+          },
+          {
+            "ratio": 0.175,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 2605.9,
+            "a_net_shape_at_um": [
+              1674.0,
+              3202.7
+            ]
+          },
+          {
+            "ratio": 0.059,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 879.58,
+            "a_net_shape_at_um": [
+              2472.77,
+              3154.49
+            ]
+          }
+        ],
+        "ANT.16_i_ANT.5": [
+          {
+            "ratio": 2.574,
+            "gate_area_um2": 1.368,
+            "diode_area_um2": 0.0,
+            "metal_perimeter_um": 6.52,
+            "a_net_shape_at_um": [
+              2394.98,
+              3061.84
+            ]
+          }
+        ],
+        "ANT.16_ii_ANT.5": [
+          {
+            "ratio": 0.002,
+            "gate_area_um2": 8000.0,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 36.38,
+            "a_net_shape_at_um": [
+              1659.0,
+              3154.49
+            ]
+          }
+        ],
+        "ANT.16_i_ANT.6": [
+          {
+            "ratio": 26.46,
+            "gate_area_um2": 1.368,
+            "diode_area_um2": 2.0,
+            "metal_perimeter_um": 119.36,
+            "a_net_shape_at_um": [
+              1689.0,
+              3061.84
+            ]
+          }
+        ],
+        "ANT.16_ii_ANT.6": []
+      }
+    },
+    "largest_on_repaired_stream": {
+      "ANT.16_i_ANT.2": {
+        "ratio": 47.02,
+        "gate_area_um2": 0.1176,
+        "diode_area_um2": 0.0,
+        "metal_perimeter_um": 10.24,
+        "a_net_shape_at_um": [
+          1440.7,
+          3349.4
+        ]
+      },
+      "ANT.16_ii_ANT.2": {
+        "ratio": 19.793,
+        "gate_area_um2": 0.275,
+        "diode_area_um2": 0.0,
+        "metal_perimeter_um": 10.08,
+        "a_net_shape_at_um": [
+          1440.955,
+          3380.69
+        ]
+      },
+      "ANT.16_i_ANT.3": {
+        "ratio": 339.429,
+        "gate_area_um2": 0.1008,
+        "diode_area_um2": 0.0,
+        "metal_perimeter_um": 63.36,
+        "a_net_shape_at_um": [
+          1790.77,
+          3210.0
+        ]
+      },
+      "ANT.16_ii_ANT.3": {
+        "ratio": 144.897,
+        "gate_area_um2": 0.275,
+        "diode_area_um2": 0.0,
+        "metal_perimeter_um": 73.79,
+        "a_net_shape_at_um": [
+          2092.115,
+          3151.14
+        ]
+      },
+      "ANT.16_i_ANT.4": {
+        "ratio": 311.327,
+        "gate_area_um2": 0.1176,
+        "diode_area_um2": 0.0,
+        "metal_perimeter_um": 67.8,
+        "a_net_shape_at_um": [
+          2049.57,
+          1968.43
+        ]
+      },
+      "ANT.16_ii_ANT.4": {
+        "ratio": 288.146,
+        "gate_area_um2": 1.057,
+        "diode_area_um2": 0.0,
+        "metal_perimeter_um": 564.02,
+        "a_net_shape_at_um": [
+          1773.89,
+          1893.78
+        ]
+      },
+      "ANT.16_i_ANT.5": {
+        "ratio": 347.878,
+        "gate_area_um2": 0.1176,
+        "diode_area_um2": 0.0,
+        "metal_perimeter_um": 75.76,
+        "a_net_shape_at_um": [
+          2049.46,
+          2148.98
+        ]
+      },
+      "ANT.16_ii_ANT.5": {
+        "ratio": 27.819,
+        "gate_area_um2": 1.504,
+        "diode_area_um2": 0.0,
+        "metal_perimeter_um": 77.48,
+        "a_net_shape_at_um": [
+          1725.56,
+          1914.37
+        ]
+      },
+      "ANT.16_i_ANT.6": {
+        "ratio": 86.101,
+        "gate_area_um2": 0.9408,
+        "diode_area_um2": 0.8976,
+        "metal_perimeter_um": 197.96,
+        "a_net_shape_at_um": [
+          1264.02,
+          553.06
+        ]
+      },
+      "ANT.16_ii_ANT.6": {
+        "ratio": 29.514,
+        "gate_area_um2": 0.898,
+        "diode_area_um2": 0.8932,
+        "metal_perimeter_um": 354.56,
+        "a_net_shape_at_um": [
+          1615.18,
+          1920.28
+        ]
+      }
+    }
+  },
+  "router_check": {
+    "image": "sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774",
+    "box_def_units": [
+      6360000,
+      6760000,
+      6500000,
+      6880000
+    ],
+    "findings": {
+      "parent": [],
+      "repaired": [],
+      "landing-two-tracks-higher": [
+        "Short srcs: net:F2_446 net:F1_424 bbox = (3216.4500, 3409.1400) - (3216.9700, 3409.4200) on Layer Metal3"
+      ]
+    }
+  },
+  "physical_interfaces": {
+    "gds_sha256": "890d389d92cca115a129e1aab600c0980dcd986f213e981993678c804ff81858",
+    "placed_instances": 1490,
+    "power_bonds": {
+      "VDD": 8,
+      "VSS": 10
+    },
+    "bank_supply_contacts": 87,
+    "analog_pads": 9,
+    "bank_bus_contacts": 184,
+    "isolated_capacitor_plates": 8,
+    "capacitor_contacts": 16,
+    "placement_preview": true,
+    "receiver_mode": {
+      "package_input": "bidir_PAD[2]",
+      "pad": "pad802",
+      "static_controls": {
+        "IE": 1,
+        "PD": 1,
+        "OE": 0,
+        "PU": 0,
+        "A": 0,
+        "CS": 0,
+        "SL": 0
+      },
+      "isolated_routed_nets": [
+        "ro_read",
+        "ro_read_b",
+        "static_pad802_A",
+        "static_pad802_CS",
+        "static_pad802_IE",
+        "static_pad802_OE",
+        "static_pad802_PD",
+        "static_pad802_PU",
+        "static_pad802_SL"
+      ],
+      "powered_standard_cells": 8
+    },
+    "oscillator_supply": {
+      "oscillator_addresses": [
+        482,
+        483,
+        484,
+        487,
+        994,
+        995,
+        996,
+        999
+      ],
+      "terminals": {
+        "ring_vro": 9,
+        "ring_vss": 9
+      },
+      "distinct_conductors": 2
+    },
+    "kelvin_meanders": {
+      "intrinsic_four_terminal_conductors": 12,
+      "distinct_port_windows": 48,
+      "independently_routed_ports": 48,
+      "sites_with_four_separate_conductors": 12,
+      "unrouted_sites": []
+    },
+    "oscillator_return": {
+      "substrate_paths": {
+        "package_nets": [],
+        "grounded_specimen_contacts": []
+      },
+      "grounded_specimen_contacts_checked": 7,
+      "without_isolation_wells": {
+        "package_nets": [
+          "VSS"
+        ],
+        "grounded_specimen_contacts": [
+          "dut_area_diode_bank.VSS",
+          "dut_array_nnative.VSS",
+          "dut_array_nthick.VSS",
+          "dut_array_nthin.VSS",
+          "dut_isofet_bank.VSS",
+          "dut_moscap_bank.VSS",
+          "dut_pres_bank.VSS"
+        ]
+      },
+      "bank_pickups": {
+        "intact": {
+          "return_isolated": true,
+          "local_pickups": 1188,
+          "substrate_pickups": 4208,
+          "has_guard_pin": true
+        },
+        "without_isolation_wells": {
+          "return_isolated": false,
+          "local_pickups": 0,
+          "substrate_pickups": 5396,
+          "has_guard_pin": true
+        }
+      }
+    },
+    "signal_nets": 1638,
+    "signal_nets_physically_connected": 428,
+    "specimen_banks": 11,
+    "specimen_contacts": 1287,
+    "specimen_bias_contacts": 12,
+    "grounded_diode_selection_contacts": 2
+  }
+}

@@ -26,6 +26,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import copy_shapes, instantiate, load_cells  # noqa: E402
 from layout.records import sha256_file  # noqa: E402
@@ -78,12 +79,6 @@ def classify(row):
     if row["target"].startswith("Dropped"):
         return "dropped", row["target"].split(" — ", 1)[1].rstrip(".")
     raise ValueError(f"code {row['code']}: unrecognized target {row['target']}")
-
-
-def options():
-    opts = db.SaveLayoutOptions()
-    opts.gds2_write_timestamps = False
-    return opts
 
 
 def build_cells(rows, pdk, scratch):
@@ -264,7 +259,7 @@ def build_bank(family, cells, dest):
     members = {n: v for n, v in cells.items() if v[2]["family"] == family}
     bank = Bank(family, members)
     bank.assemble()
-    bank.layout.write(str(dest / f"{bank.name}.gds"), options())
+    write_gds(bank.layout, dest / f"{bank.name}.gds")
     bank.reference(dest)
     socket(bank.name, (bank.outline.width(), bank.outline.height()),
            {k: (b.left, b.bottom, b.right, b.top) for k, b in bank.pins.items()}, dest)

@@ -378,6 +378,11 @@ stream, placed as their LEF pin rectangles (`mim-abstract.json`, read from the
 stream's `floor/mim.lef`). It changes nothing in `spec/`, in the interface or
 in the banks.
 
+The proof is `route_verify.py`, the sibling `route.py` loads once the stream is
+written (so `--build-only` never needs it): the extractions, the probe and its
+fault controls, the sense-bus clearance, both DRC decks and the off-branch
+loading, reading the builder's geometry rather than a copy of it.
+
 ### Floorplan
 
 The carrier's Metal5 package labels assign the first two analog pads in reverse numerical order from west to east. F1 uses `analog_PAD[0]` at x = 668.5 µm and S1 uses `analog_PAD[1]` at x = 488.5 µm (pad origins). The router reads all nine positions and eight Metal2 fingers per pad from [the carrier readback](pad-access.json). Each labelled landing must cover its eight fingers for the first 0.5 µm inside the cell and clear every other analog pad. To repeat the readback on the five-macro GDS used by the wafer.space precheck, run `python -m layout.selection.pad_access chip_top.gds`. [Carrier precheck record](https://github.com/2AMLogic/gf180-cryo-char/pull/251)

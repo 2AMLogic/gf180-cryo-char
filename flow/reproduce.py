@@ -16,6 +16,7 @@ import klayout.db as db
 FLOW = Path(__file__).resolve().parent
 ROOT = FLOW.parent
 sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 
 MACRO = FLOW / "readout"
@@ -99,10 +100,7 @@ def shuttle_stream(source, dest):
     original.read(str(source))
     if original.top_cell().name != TOP or original.dbu != 0.0005:
         raise ValueError("Unexpected source top or layout grid")
-    options = db.SaveLayoutOptions()
-    options.dbu = 0.001
-    options.gds2_write_timestamps = False
-    original.write(str(dest), options)
+    write_gds(original, dest, dbu=0.001)
     shipped = db.Layout()
     shipped.read(str(dest))
     if shipped.top_cell().name != TOP or shipped.dbu != 0.001:
