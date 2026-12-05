@@ -95,8 +95,8 @@ sys.exit(int(os.environ.get("STUB_PRECHECK_RC", "0")))
 
 # The pinned klt, stubbed: `lvs` writes a report (the open control's mismatches
 # on the opened net, exit 3) after STUB_LVS_SLEEP seconds when it is set, so a
-# budget can cut it short; `lvs --check` replays; `drc` lists categories or
-# writes a clean report.
+# budget can cut it short; `lvs --check` replays; `drc` lists the selection's
+# categories or writes a report (clean, or the CUP deck's census markers).
 KLT = """#!/usr/bin/env bash
 set -euo pipefail
 interrupt_writer() {
@@ -142,30 +142,43 @@ case "${1:-}" in
 		list=no
 		out=""
 		timeout_s=""
+		decks=""
 		while [ $# -gt 0 ]; do
 			case "$1" in
 			--list-rule-categories) list=yes ;;
 			--timeout-s) timeout_s="$2"; shift ;;
+			--deck-var) case "$2" in decks=*) decks="${2#decks=}" ;; esac; shift ;;
 			-o) out="$2"; shift ;;
 			esac
 			shift
 		done
 		if [ "$list" = yes ]; then
-			printf 'A.1\\nB.2\\n'
+			case "$decks" in
+			cup) printf 'CUP.2\\nCUP.3\\n' ;;
+			*) printf 'A.1\\nB.2\\n' ;;
+			esac
 			exit 0
 		fi
 		printf '%s' "$timeout_s" > "$out.timeout-s"
 		interrupt_writer
-		printf '%s' '{"status": "clean", "violation_count": 0, "rule_counts": {},
-			"engine": "klayout", "provenance": {}}' > "$out"
+		case "$decks" in
+		cup)
+			printf '%s' '{"status": "violations", "violation_count": 0, "rule_counts": {},
+				"violations": [], "dbu_um": 0.001, "engine": "klayout", "provenance": {}}' > "$out"
+			exit 3 ;;
+		*)
+			printf '%s' '{"status": "clean", "violation_count": 0, "rule_counts": {},
+				"engine": "klayout", "provenance": {}}' > "$out" ;;
+		esac
 		;;
 	*) echo "stub klt: unexpected arguments $*" >&2; exit 99 ;;
 esac
 """
 
-# The pinned venv's python, stubbed: layout.netlist writes stub documents
-# (the generator has its own tests under the real pinned klt); anything else is
-# the real interpreter, which is what the summary helper needs.
+# The pinned venv's python, stubbed: layout.netlist writes stub documents and
+# layout.cup_census a passing stub verdict (each has its own tests under the
+# real pinned klt); anything else is the real interpreter, which is what the
+# summary helper needs.
 KLT_PY = """#!/usr/bin/env bash
 set -euo pipefail
 if [ "${1:-}" = "-m" ] && [ "${2:-}" = "layout.netlist" ]; then
@@ -183,6 +196,20 @@ if [ "${1:-}" = "-m" ] && [ "${2:-}" = "layout.netlist" ]; then
 	emit) printf 'Xctrl VDD VSS clk stub_master\\n' > "$out" ;;
 	request) printf '{"schema_version": 3}\\n' > "$out" ;;
 	*) echo "stub layout.netlist: $cmd" >&2; exit 99 ;;
+	esac
+	exit 0
+fi
+if [ "${1:-}" = "-m" ] && [ "${2:-}" = "layout.cup_census" ]; then
+	shift 2
+	out=""
+	while [ $# -gt 0 ]; do
+		case "$1" in --out) out="$2"; shift ;; esac
+		shift
+	done
+	case "${STUB_CENSUS_RC:-0}" in
+	0) printf '%s\\n' '{"schema": "gf180-cryo-char.layout.cup-census/1", "pass": true, "failures": [],
+		"report": {"items": 0, "rule_counts": {}}}' > "$out" ;;
+	*) echo "stub census: could not read the die" >&2 ;;
 	esac
 	exit 0
 fi
@@ -1148,6 +1175,10 @@ class JobScriptTests(unittest.TestCase):
         )
         deck.parent.mkdir(parents=True)
         deck.write_text("# stub deck\n")
+        pad = PINS["wafer_space"]["template"]["pad"]
+        library = deck.parents[4] / "libs.ref" / pad / "gds" / f"{pad}.gds"
+        library.parent.mkdir(parents=True)
+        library.write_bytes(b"stub pad library\n")
         return routed
 
     def diecheck(self, *options, **env):
