@@ -11,8 +11,8 @@ import subprocess
 import tempfile
 
 from assemble import digest
-from integrate_ring_return import BANK
-from measure_receiver_mode import HERE, measure, receiver_cards
+from check_ring_return import BANK
+from measure_receiver_mode import HERE, receiver_cards, ring_clock, routed_ring
 from measure_ring_kelvin import CODES, bank_pin, extract_bank_and_selectors, instance, selector_pin
 
 LOGIC = 3.3
@@ -28,14 +28,14 @@ def run_case(case, *, work, pdk, executable, cards):
     code, mode = case
     directory = work / f"{code}-{mode}"
     directory.mkdir()
-    library = measure.routed_ring.LIBRARY
+    library = routed_ring.LIBRARY
     bank = (work / (BANK + ".spi")).read_text()
     # The feedback node connects the enable-controlled PFET to the NAND output.
     raw, = re.findall(rf"(?m)^X\S+ (n\d+) en_{code} vro vro pfet_\w+", bank)
     deck = ["CryoChar Kelvin-selected oscillator and divider",
             f'.include "{pdk}/libs.tech/ngspice/design.ngspice"',
             f'.lib "{pdk}/libs.tech/ngspice/sm141064.ngspice" typical',
-            f'.include "{pdk / measure.ring_clock.cell_path(library)}"',
+            f'.include "{pdk / ring_clock.cell_path(library)}"',
             ".param sw_stat_global=0", ".temp 25", ".options method=gear num_threads=1",
             "Vlogic vc 0 PWL(0 0 200n 3.3)", "Vdomain vc vprog_bank 0",
             "Vsel selection 0 PWL(0 0 1u 0 1.05u 3.3)",
@@ -50,7 +50,7 @@ def run_case(case, *, work, pdk, executable, cards):
         deck.extend(instance(work, f"sw_bank_{selector}",
                              partial(selector_pin, selector, code, sequenced=True)))
     for port, address in enumerate(CODES):
-        cap_ff, tree = measure.routed_ring.tree(port, f"ro_clk_{address}")
+        cap_ff, tree = routed_ring.tree(port, f"ro_clk_{address}")
         deck.append(f"Cclk{address} ro_clk_{address} 0 {cap_ff}f")
         if code == address:
             deck.extend([*tree, f"Xfeedback q d vc vc 0 0 {library}__inv_1"])
@@ -81,7 +81,7 @@ def reduce_wave(rows, mode):
         high = (mode == "high") != (col == 11)
         if any((r[col] < 0.9 * LOGIC if high else r[col] > 0.1 * LOGIC) for r in tail):
             raise ValueError("Package or complementary receiver levels disagree with mode")
-    crossings = measure.ring_clock.crossings
+    crossings = ring_clock.crossings
     # Refer the internal NAND output to the instantaneous differential DUT supply.
     edges = crossings([(r[0], r[8] - (r[5] + r[6]) / 2) for r in tail], 1, 0, True)
     if len(edges) < 4:
@@ -101,7 +101,7 @@ def reduce_wave(rows, mode):
     first, last = edges[0], edges[-1]
 
     def mean(column):
-        return measure.ring_clock.mean_current_ua(rows, column, first, last) * 1e-6
+        return ring_clock.mean_current_ua(rows, column, first, last) * 1e-6
 
     return {"cycles": len(edges) - 1, "frequency_hz": (len(edges) - 1) / (last - first),
             "dut_bias_v": mean(5) - mean(6), "kelvin_bias_v": mean(3) - mean(4),
