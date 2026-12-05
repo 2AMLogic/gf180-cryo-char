@@ -25,8 +25,13 @@ FAULTS = {
     "open-kelvin": ("cut", (542920, 3349600, 543480, 3350400), 1),
     # F1_465 to S1_465, 21 µm north of the bank and ahead of the specimen.
     "bridge-kelvin": ("bridge", (539280, 3299860, 543200, 3300140), 2),
-    # The metered supply ring_vro to its return ring_vss, where they run 0.56 µm apart.
-    "bridge-supplies": ("bridge", (2088240, 2999860, 2088800, 3000140), 2),
+    # The same two faults on site 481, the last specimen to be connected:
+    # 0.8 µm out of the F1_481 trunk, and F1_481 to S1_481 ahead of the specimen.
+    "open-kelvin-481": ("cut", (1106280, 3349600, 1106840, 3350400), 1),
+    "bridge-kelvin-481": ("bridge", (1106560, 3299860, 1111600, 3300140), 2),
+    # The metered supply ring_vro to its return ring_vss, where their routes end
+    # 0.54 µm apart at the oscillator bank's two supply contacts.
+    "bridge-supplies": ("bridge", (3066860, 4659060, 3067680, 4659340), 2),
 }
 # The open that open_pad_control.py cuts into a route fixed by the stage before.
 PAD_CONTROL = "open-pad-control"

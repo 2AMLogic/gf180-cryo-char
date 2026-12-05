@@ -13,21 +13,21 @@ import klayout.db as db
 FLOW = Path(__file__).resolve().parents[1] / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
 from assemble import digest
-from fixture_routes import STAGES, UNROUTED, check_parent, install, router_input, selected
-from kelvin_probe import BANK, CODES, PORTS, four_terminal_sites, verify_bank
+from fixture_routes import STAGES, check_parent, install, router_input, selected
+from kelvin_probe import BANK, CODES, PORTS, every_site, four_terminal_sites, verify_bank
 from place_specimens import blockages
 from prepare_carrier import section
 from probe_carrier import RING, ring_supplies
-from route_attempt import attempt_input, findings
 from route_faults import FAULTS
 
 CARRIER = FLOW / "device-carrier"
 PADS = FLOW / "pad-control-routing"
 JOINT = "oscillators-and-kelvin"
 # Stage: (record folder, routed nets, fixed nets on its stream).
-RECORDS = {"oscillators": ("oscillator-routing", 18, 277), JOINT: ("meander-routing", 62, 321)}
+RECORDS = {"oscillators": ("oscillator-routing", 18, 277), JOINT: ("meander-routing", 66, 325)}
 # Streams and parents recorded before the base was rebuilt with the
-# isolated-return oscillator bank and the parent's 9,082 blockages.
+# isolated-return oscillator bank and 9,082 blockages, and then the streams
+# recorded on that base before the placement opened the escapes of site 481.
 SUPERSEDED = {
     "56d708461ff4df83b9b1a3e2b39113f1cedde92243889e74976d857e2aeb6e4e",
     "60fb2d7e288aa49ef2ea7d761c489d76a6491fa1d4aab1a08a216c45b110c12f",
@@ -37,7 +37,14 @@ SUPERSEDED = {
     "04728155c3eadc81784c0184f9e24e7da7c5e3a0c5e619f53970bd2d66c9f0fd",
     "819175173b1855354c804f8b4f9f87b6437aee45895ec6d06af1ef8676b46434",
     "cc8c4e1669ccdd0f9d0e40f82e1dd3fea68fd3cb70c692d5f8be76cbcac48e65",
+    "a9889a18f62b40abe449d5d9cc20f17d95a883ed1c6d3a9867645a6537611222",
+    "85b3dcf5f37ef7ecc12d727d5ccbf7754bf0254fdc078f6324fc2a0b08e1b41a",
+    "b79c60b6da0d37024d7905e661f2c4152a87d117adc0a5eb9db6f75441dc0d3d",
+    "086d8403ddf005c31aee04d23d9865772024ac63de2b7678197e3e6c0f1db918",
+    "5d869dd1463d9c6ecb61569602df3cca67b68797e9e707e6cd94aaf1ed1de25d",
+    "84ffa7120db057e1f6726db6cabbac38c6b07724c5b13d791f4ef778328308ea",
 }
+SITE_481 = {f"{pin}_481" for pin in ("F1", "S1", "F2", "S2")}
 SEGMENT = re.compile(
     r"(?:ROUTED|NEW) (Metal\d) \( (\d+) (\d+)(?: \d+)? \) \( (\S+) (\S+)(?: \d+)? \)"
 )
@@ -89,7 +96,6 @@ class OscillatorAndKelvinRoutes(unittest.TestCase):
                 added = install(nets, stage_routes(folder), stage)
                 self.assertEqual(len(added), routed)
                 self.assertTrue(all(old[n] == v for n, v in nets.items() if n not in added))
-                self.assertFalse(set(added) & UNROUTED.get(stage, set()))
                 result = record(folder, "routing.json")
                 route = record(folder, "route.json")
                 report = record(folder, "interfaces.json")
@@ -103,7 +109,7 @@ class OscillatorAndKelvinRoutes(unittest.TestCase):
                     (route["routed_nets"], route["fixed_nets_kept"], route["router_drc_findings"]),
                     (routed, 259, 0),
                 )
-                self.assertEqual((route["blockages"], result["blockages"]), (9082, 9082))
+                self.assertEqual((route["blockages"], result["blockages"]), (6262, 6262))
                 self.assertEqual(set(result["added_metal_inside_blockages"].values()), {0})
                 self.assertEqual(
                     (result["new_fixed_nets"], result["total_fixed_nets"]), (routed, total)
@@ -147,9 +153,9 @@ class OscillatorAndKelvinRoutes(unittest.TestCase):
             {
                 "intrinsic_four_terminal_conductors": 12,
                 "distinct_port_windows": 48,
-                "independently_routed_ports": 44,
-                "sites_with_four_separate_conductors": 11,
-                "unrouted_sites": [481],
+                "independently_routed_ports": 48,
+                "sites_with_four_separate_conductors": 12,
+                "unrouted_sites": [],
             },
         )
         self.assertNotIn("kelvin_meanders", record("oscillator-routing", "interfaces.json"))
@@ -165,14 +171,18 @@ class OscillatorAndKelvinRoutes(unittest.TestCase):
             | {f"{bus}[{i}]" for bus in ("ring_enable", "ro_clk") for i in range(8)},
         )
         joint = selected(nets, JOINT).keys() - fixed
-        self.assertEqual(joint - ring, set(PORTS) - UNROUTED[JOINT])
-        self.assertEqual(UNROUTED[JOINT], {n for n, code in PORTS.items() if code == 481})
-        self.assertEqual(len(section(router_input_text(nets, JOINT), "NETS")), 321)
-        # A route on a net the stage leaves open is not installed.
+        self.assertEqual(joint - ring, set(PORTS))
+        self.assertEqual(len(joint), 66)
+        self.assertEqual(len(section(router_input_text(nets, JOINT), "NETS")), 325)
+        # An archive that leaves one connection of a site out is not installed.
         routes = stage_routes("meander-routing")
-        name = "F1_481"
-        routes[name] = nets[name] + "\n      + ROUTED Metal2 ( 0 0 ) ( 100 * )"
+        del routes["F1_481"]
         with self.assertRaisesRegex(ValueError, "differs from the selected"):
+            install(pad_control_nets(), routes, JOINT)
+        # Neither is one that carries the net without a route.
+        routes = stage_routes("meander-routing")
+        routes["S2_481"] = nets["S2_481"]
+        with self.assertRaisesRegex(ValueError, "No route on S2_481"):
             install(pad_control_nets(), routes, JOINT)
         with self.assertRaisesRegex(ValueError, "differs from the selected"):
             install(pad_control_nets(), stage_routes("oscillator-routing"), JOINT)
@@ -209,6 +219,8 @@ class OscillatorAndKelvinRoutes(unittest.TestCase):
                  "af8df737069c77060be80b39279116daf7ab4b78ae6bd70bb8ea9f3149d0f2e4"),
                 ("60fb2d7e288aa49ef2ea7d761c489d76a6491fa1d4aab1a08a216c45b110c12f",
                  "56d708461ff4df83b9b1a3e2b39113f1cedde92243889e74976d857e2aeb6e4e"),
+                ("85b3dcf5f37ef7ecc12d727d5ccbf7754bf0254fdc078f6324fc2a0b08e1b41a",
+                 "a9889a18f62b40abe449d5d9cc20f17d95a883ed1c6d3a9867645a6537611222"),
             ):
                 self.assertIn(old_def, SUPERSEDED)
                 pinned.write_text(json.dumps({"def_sha256": old_def, "gds_sha256": old_gds}))
@@ -218,7 +230,7 @@ class OscillatorAndKelvinRoutes(unittest.TestCase):
     def test_new_wires_clear_every_blockage_of_the_committed_input(self):
         with gzip.open(CARRIER / "input.def.gz", "rt") as f:
             count, blocked = blockages(f.read())
-        self.assertEqual(count, 9082)
+        self.assertEqual(count, 6262)
         widths = {"Metal1": 460, "Metal2": 560, "Metal3": 560, "Metal4": 560, "Metal5": 880}
         for folder, routed, _ in RECORDS.values():
             fresh = "\n".join(
@@ -235,86 +247,57 @@ class OscillatorAndKelvinRoutes(unittest.TestCase):
                 with self.subTest(folder=folder, metal=metal):
                     self.assertTrue((drawn & blocked[metal]).is_empty())
 
-    def test_site_481_stays_open_on_a_recorded_router_finding(self):
+    def test_site_481_is_routed_and_its_open_record_is_superseded(self):
+        # The recorded attempt stays as it was written, on the parent it names.
         attempt = record("meander-routing", "site-481.json")
+        later = record("meander-routing", "site-481-superseded.json")
         parent = record("pad-control-routing", "routing.json")
-        self.assertEqual(attempt["parent_def_sha256"], parent["def_sha256"])
-        self.assertEqual(set(attempt["nets"]), UNROUTED[JOINT])
-        self.assertEqual((attempt["blockages"], attempt["fixed_nets_kept"]), (9082, 259))
-        self.assertEqual(attempt["router_drc_findings"], len(attempt["findings"]))
-        self.assertGreater(attempt["router_drc_findings"], 0)
-        for finding in attempt["findings"]:
-            self.assertEqual(finding["type"], "Short")
-            self.assertTrue(set(finding["nets"]) & UNROUTED[JOINT])
-            self.assertLessEqual(set(finding["nets"]) - UNROUTED[JOINT], {"VSS"})
-        # The stream leaves exactly those four nets open at the bank.
-        nets = pad_control_nets()
-        install(nets, stage_routes("meander-routing"), JOINT)
-        open_ports = {n for n in PORTS if "+ FIXED " not in nets[n]}
-        self.assertEqual(open_ports, UNROUTED[JOINT])
-        text = (
-            "NETS 3 ;\n    - ro_read ( a Z ) ( b A ) + USE SIGNAL\n"
-            "      + FIXED Metal2 ( 0 0 ) ( 100 * ) ;\n"
-            "    - F1_481 ( s F1_481 ) ( d F1_481 ) + USE SIGNAL ;\n"
-            "    - F1_480 ( s F1_480 ) ( d F1_480 ) + USE SIGNAL ;\nEND NETS\n"
-        )
-        with self.assertRaisesRegex(ValueError, "missing from the parent"):
-            attempt_input(text, JOINT)
-        report = (
-            "violation type: Short\n\tsrcs: net:VSS net:S2_481\n"
-            "\tbbox = (1659.7200, 4554.7600) - (1664.7200, 4555.0400) on Layer Metal4\n"
+        route = record("meander-routing", "route.json")
+        self.assertEqual(set(attempt["nets"]), SITE_481)
+        self.assertEqual((attempt["blockages"], attempt["router_drc_findings"]), (9082, 8))
+        self.assertIn(attempt["parent_def_sha256"], SUPERSEDED)
+        self.assertNotEqual(attempt["parent_def_sha256"], parent["def_sha256"])
+        self.assertEqual(later["supersedes"], "site-481.json")
+        self.assertEqual(
+            later["superseded"],
+            {key: attempt[key] for key in ("parent_def_sha256", "blockages", "router_drc_findings")},
         )
         self.assertEqual(
-            findings(report),
-            [{"type": "Short", "nets": ["S2_481", "VSS"], "obstructions": 0,
-              "layer": "Metal4", "box_um": [1659.72, 4554.76, 1664.72, 4555.04]}],
+            later["current"],
+            {
+                "parent_def_sha256": parent["def_sha256"],
+                "blockages": route["blockages"],
+                "router_drc_findings": route["router_drc_findings"],
+                "routes_sha256": route["routes_sha256"],
+            },
         )
-        self.assertEqual(findings(""), [])
-        with self.assertRaisesRegex(ValueError, "Unreadable"):
-            findings("violation type: Short\n\tsrcs: net:S2_481\n")
-
-    def test_keepouts_and_the_vss_strap_close_every_metal_at_site_481(self):
-        with gzip.open(CARRIER / "input.def.gz", "rt") as f:
-            _, blocked = blockages(f.read())
-        # In micrometres: the top edge of selector bank 30, where its pins end,
-        # and the east edge of the VSS Metal4 strap named in the router finding.
-        top, strap, north = 4555.0, 1664.72, 4615.0
-        strap_finding = [
-            f for f in record("meander-routing", "site-481.json")["findings"] if "VSS" in f["nets"]
-        ]
-        self.assertEqual([f["layer"] for f in strap_finding], ["Metal4"])
-        self.assertEqual(strap_finding[0]["box_um"][2], strap)
-        # A wire centre keeps 0.28 µm spacing and half its 0.28 µm width from the strap.
-        beside_strap = round(strap + 0.28 + 0.14, 2)
-
-        def reach(metal, x, west):
-            """Box a minimum-width wire centre can reach from a pin, north of the bank."""
-            window = db.Box(*(round(v * 2000) for v in (west, top, 1700.0, north)))
-            free = (db.Region(window) - blocked[metal].sized(280)).merged()
-            start = db.Point(round(x * 2000), round((top + 0.5) * 2000))
-            (found,) = [p.bbox() for p in free.each() if p.inside(start)]
-            return [v / 2000 for v in (found.left, found.bottom, found.right, found.top)]
-
-        for metal in ("Metal1", "Metal2", "Metal3", "Metal4", "Metal5"):
-            with self.subTest(metal=metal):
-                left, _, right, upper = reach(metal, 1669.2, beside_strap)
-                # The pocket ends 2 µm above the pins and within 2.5 µm of them.
-                self.assertLess(upper, top + 2.0)
-                self.assertLess(right, 1672.0)
-                if metal == "Metal4":
-                    self.assertEqual(left, beside_strap)
-                else:
-                    self.assertGreater(left, 1667.0)
-        # The same measurement finds the way out that site 480 was routed through.
-        self.assertEqual(reach("Metal3", 1654.2, 1640.0)[3], north)
-        self.assertLess(reach("Metal2", 1654.2, 1640.0)[3], top + 2.0)
+        self.assertEqual(later["current"]["router_drc_findings"], 0)
+        self.assertEqual(set(later["nets"]), SITE_481)
+        self.assertIn("#267", later["reason"])
+        # The committed archive routes the four nets and the stream fixes all 48.
+        routes = stage_routes("meander-routing")
+        for name in sorted(SITE_481):
+            with self.subTest(net=name):
+                self.assertIn(" + ROUTED ", routes[name])
+                self.assertTrue(SEGMENT.search(routes[name]))
+        nets = pad_control_nets()
+        self.assertFalse(any("+ FIXED " in nets[name] for name in PORTS))
+        install(nets, routes, JOINT)
+        self.assertEqual({n for n in PORTS if "+ FIXED " not in nets[n]}, set())
+        kelvin = record("meander-routing", "interfaces.json")["kelvin_meanders"]
+        self.assertEqual(kelvin["unrouted_sites"], [])
 
     def test_fault_controls_sit_on_the_committed_routes(self):
         routes = stage_routes("meander-routing")
-        wire = {name: metal2_wires(routes[name]) for name in ("F1_465", "S1_465", "ring_vro", "ring_vss")}
+        wire = {
+            name: metal2_wires(routes[name])
+            for name in ("F1_465", "S1_465", "F1_481", "S1_481", "ring_vro", "ring_vss")
+        }
         for fault, nets in (
             ("open-kelvin", ("F1_465",)),
             ("bridge-kelvin", ("F1_465", "S1_465")),
+            ("open-kelvin-481", ("F1_481",)),
+            ("bridge-kelvin-481", ("F1_481", "S1_481")),
             ("bridge-supplies", ("ring_vro", "ring_vss")),
         ):
             with self.subTest(fault=fault):
@@ -336,6 +319,8 @@ class OscillatorAndKelvinRoutes(unittest.TestCase):
         self.assertRegex(
             refused["bridge-supplies"], r"sw_bank_30\.F1_482 expects .* found .*sw_bank_30\.F2_482"
         )
+        self.assertEqual(refused["open-kelvin-481"], "Open fixed carrier signal F1_481")
+        self.assertRegex(refused["bridge-kelvin-481"], r"sw_bank_30\.F1_481 expects .* found .*S1_481")
         self.assertEqual(refused["open-pad-control"], "Open fixed carrier signal static_pad1016_A")
 
 
@@ -351,6 +336,10 @@ class KelvinSites(unittest.TestCase):
         eleven = {n for n, code in PORTS.items() if code != 481}
         self.assertEqual(four_terminal_sites(eleven, components), 11)
         self.assertEqual(four_terminal_sites(set(), components), 0)
+        # The probe takes the count only when it is all twelve.
+        self.assertEqual(every_site(four_terminal_sites(set(PORTS), components)), 12)
+        with self.assertRaisesRegex(ValueError, "Only 11 of 12 Kelvin specimens"):
+            every_site(four_terminal_sites(eleven, components))
         # A force wire joined to its sense wire ahead of the specimen.
         bridged = components | {"S1_465": components["F1_465"]}
         with self.assertRaisesRegex(ValueError, "S1_465 is joined to F1_465"):

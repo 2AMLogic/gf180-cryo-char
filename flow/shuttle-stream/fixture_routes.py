@@ -8,8 +8,7 @@ streams them. Every command refuses a parent other than the committed record of
 the stage before it: the receiver stage for the 250 pad controls, and the
 pad-control stage for the oscillator signals, alone or together with the Kelvin
 signals. Those two groups share escapes at one selector bank, so the die takes
-them from one route. The four connections of Kelvin site 481 stay open: the
-router finds no path out of their selector pins that clears the blockages."""
+them from one route."""
 
 import argparse
 import gzip
@@ -39,10 +38,6 @@ STAGES = {
     "oscillators": (PAD_CONTROLS, ("dut_ro_bank",)),
     "oscillators-and-kelvin": (PAD_CONTROLS, ("dut_ro_bank", "dut_meander_via_bank")),
 }
-# Selector bank 30 leaves no exit from the four pins of address 481 once the
-# inherited keepouts and the VSS strap beside them are in the DEF. The record
-# of the attempt is meander-routing/site-481.json.
-UNROUTED = {"oscillators-and-kelvin": {f"{pin}_481" for pin in ("F1", "S1", "F2", "S2")}}
 # The DEF counts half-nanometres and the stream counts nanometres.
 DEF_UNITS = db.ICplxTrans(2.0)
 
@@ -66,8 +61,6 @@ def selected(nets, stage="pad-controls"):
     banks = STAGES[stage][1]
 
     def routed_here(name, entry):
-        if name in UNROUTED.get(stage, ()):
-            return False
         if not banks:
             return name.startswith("static_")
         return any(cell in banks for cell, _ in PIN.findall(entry.split(" + USE ")[0]))

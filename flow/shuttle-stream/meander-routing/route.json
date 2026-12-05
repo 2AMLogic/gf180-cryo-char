@@ -1,9 +1,9 @@
 {
-  "parent_def_sha256": "85b3dcf5f37ef7ecc12d727d5ccbf7754bf0254fdc078f6324fc2a0b08e1b41a",
-  "router_input_sha256": "88ac1ab501f5fae6eeacb5566556f058d7ca5a64bd5c1879a8dacf90895f41a8",
+  "parent_def_sha256": "4704600762c79163c9c97e8e3e36b00c01dc5abcc646de26fa412a146b678875",
+  "router_input_sha256": "4e021429dcb8787869e64821e8e5ff220dcecaa784ef02d7f40e8fbaef9b324a",
   "router_image": "sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774",
-  "blockages": 9082,
-  "routed_nets": 62,
+  "blockages": 6262,
+  "routed_nets": 66,
   "fixed_nets_kept": 259,
   "router_drc_findings": 0,
   "routing_layers": [
@@ -19,5 +19,5 @@
     "Via3_HV",
     "Via4_VH"
   ],
-  "routes_sha256": "f5ccdc0a10f8e737f044e63a5cbbd4f47ce1f47c0188c4b121cf8ef73565ab76"
+  "routes_sha256": "4c94f8d077fe28b0860fbb9026bc828a4128cd85c19e9480d1445e2144aa643c"
 }

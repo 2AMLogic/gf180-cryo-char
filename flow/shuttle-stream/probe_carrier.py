@@ -14,7 +14,7 @@ from assemble import ORIENT, digest, lef_sizes, parse_components, stream
 from prepare_carrier import section
 from selection_power import LAYERS, RAILS, bank_labels
 from layout.selection import bus_interface, route
-from kelvin_probe import BANK, CODES, PORTS, four_terminal_sites, verify_bank
+from kelvin_probe import BANK, CODES, PORTS, every_site, four_terminal_sites, verify_bank
 
 
 # Kelvin resistor markers (110/11..15) sit over the metal that forms the resistor
@@ -569,7 +569,7 @@ def probe(path, routed, lef_dir, preview=False):
         # The marker cut above separates the four terminals of each specimen.
         # The bank's uncut metal must still join them into one resistor.
         windows = verify_bank(layout, placed[BANK], lef_dir)
-        sites = four_terminal_sites(kelvin, signal_groups)
+        sites = every_site(four_terminal_sites(kelvin, signal_groups))
     if incomplete and not preview:
         raise ValueError(
             f"{len(incomplete)} digital nets open in carrier, starting with {incomplete[:5]}"

@@ -79,3 +79,10 @@ def four_terminal_sites(routed, components):
                 )
         sites += 1
     return sites
+
+
+def every_site(sites):
+    """Refuse a stream that connects only some of the twelve specimens."""
+    if sites != len(CODES):
+        raise ValueError(f"Only {sites} of {len(CODES)} Kelvin specimens are connected")
+    return sites

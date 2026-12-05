@@ -1,20 +1,28 @@
 {
-  "source_gds_sha256": "5d869dd1463d9c6ecb61569602df3cca67b68797e9e707e6cd94aaf1ed1de25d",
+  "source_gds_sha256": "1b77edc62e0f2ab8f2163b899fb231f72c412cf16696dd7a290266909e65e352",
   "faults": {
     "bridge-kelvin": {
-      "gds_sha256": "e3d7ca39f1e12b11548623049a8f3cc78c98bc6630800aea7c5a51be1dde1ec6",
+      "gds_sha256": "a8c9a7090c2fe0a7596967853203b9cdc56233aa2d38d7c821898c61ec375bc6",
       "probe_refusal": "DUT contact sw_bank_29.F1_465 expects sw_bank_29.F1_465 on its component, found sw_bank_29.F1_465, sw_bank_29.S1_465"
     },
+    "bridge-kelvin-481": {
+      "gds_sha256": "871507e69a22f809e8d60267424a930a631b435cf79a82f6053cccd36d6df295",
+      "probe_refusal": "DUT contact sw_bank_30.F1_481 expects sw_bank_30.F1_481 on its component, found sw_bank_30.F1_481, sw_bank_30.S1_481"
+    },
     "bridge-supplies": {
-      "gds_sha256": "3a5ea924d82181808d4a26778fa2988b72c207a959de3df4f7979594438144c0",
+      "gds_sha256": "16cc08d46dec3851d83bb6576add33e0bc2ce1bad74b4e92b448911e0da3cf24",
       "probe_refusal": "DUT contact sw_bank_30.F1_482 expects sw_bank_30.F1_482, sw_bank_30.F1_483, sw_bank_30.F1_484, sw_bank_30.F1_487, sw_bank_62.F1_994, sw_bank_62.F1_995, sw_bank_62.F1_996, sw_bank_62.F1_999 on its component, found sw_bank_30.F1_482, sw_bank_30.F1_483, sw_bank_30.F1_484, sw_bank_30.F1_487, sw_bank_30.F2_482, sw_bank_30.F2_483, sw_bank_30.F2_484, sw_bank_30.F2_487, sw_bank_62.F1_994, sw_bank_62.F1_995, sw_bank_62.F1_996, sw_bank_62.F1_999, sw_bank_62.F2_994, sw_bank_62.F2_995, sw_bank_62.F2_996, sw_bank_62.F2_999"
     },
     "open-kelvin": {
-      "gds_sha256": "bff1c46fec02820df3462de9b30e05582945be52b103a13bb1ba0b424e3d0592",
+      "gds_sha256": "73b803185616530c66bf912c08edbe5261931da09b24be105b5835d5b555f1a4",
       "probe_refusal": "Open fixed carrier signal F1_465"
     },
+    "open-kelvin-481": {
+      "gds_sha256": "4a2064838c1c9fe14eed6c3e963ce9790f7fb06dbe365e9e66aa29ec3b24ac27",
+      "probe_refusal": "Open fixed carrier signal F1_481"
+    },
     "open-pad-control": {
-      "gds_sha256": "79ba7882705acbdc2f65a9d9cbda6d24811388fdf6849fe2f878f640c0e46d43",
+      "gds_sha256": "978a0818aeaaedde4fb9ef09f87de9492a99c70767fe34285dea5c20047e96c1",
       "probe_refusal": "Open fixed carrier signal static_pad1016_A"
     }
   }
