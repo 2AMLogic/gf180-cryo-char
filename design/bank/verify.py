@@ -11,7 +11,6 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
@@ -22,7 +21,8 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
-from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout import lef  # noqa: E402
+from layout.klt import KLT, extract, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 
@@ -43,7 +43,7 @@ CATEGORIES = 763
 CORE_UM = ((442.40, 442.96), (3489.92, 4676.56))
 TRIAL_DBU_UM = 2000
 ANALOG_Y_UM = 3000.0
-PLACEMENT_UM = (1600.0, 2200.0)
+PLACEMENT_UM = (1600.0, 2205.0)
 FAULT_CUTS = {"ro_bank_r1": (7130, 373960)}
 CUT_REASONS = {487: "freeze cut control, port=3", 999: "freeze cut control, port=7"}
 
@@ -157,14 +157,7 @@ def physical(pdk, categories, scratch, inherited):
     if (opened["status"] != "mismatch"
             or opened["counts"]["nets"]["layout"] != expected["nets"] + 1):
         raise ValueError("The severed receiver escaped LVS")
-    ext = run(
-        [
-            "extract", str(gds), "--deck", "gf180mcu", "--top", TOP, "--pdk", "gf180mcuD",
-            "--pdk-root", str(pdk.parent), "--deck-option", "metal_top=11K",
-            "--pins", ",".join(pins), "--parasitics", "-o", str(scratch / "bank.pex.spice"),
-        ],
-        cwd=HERE
-    )
+    ext = extract(gds, TOP, scratch / "bank.pex.spice", pdk=pdk, pins=pins, parasitics=True, cwd=HERE)
     bodies = Counter((d["class"], d["nets"]["b"]) for d in ext["devices"])
     if bodies != {("nfet", "vss"): 1208, ("pfet", "vro"): 1176, ("pfet", "vprog"): 16}:
         raise ValueError(f"{TOP}: unexpected transistor bodies: {bodies}")
@@ -281,27 +274,23 @@ def placement(socket, codes):
 
 
 def lef_view(socket):
-    lef = (HERE / f"{TOP}.lef").read_text()
-    macro = re.search(r"MACRO ro_bank\n(.*?)\nEND ro_bank", lef, re.S).group(1)
-    size = re.search(r"SIZE ([\d.]+) BY ([\d.]+)", macro)
+    macro = lef.parse_macro(HERE / f"{TOP}.lef", TOP)
     outline = socket["outline"]
     extent = [outline["x1"] - outline["x0"], outline["y1"] - outline["y0"]]
-    if [float(size[1]), float(size[2])] != extent:
+    if macro["size_nm"] is None or [v / 1000 for v in macro["size_nm"]] != extent:
         raise ValueError("The LEF size differs from the socket outline")
+    w, h = macro["size_nm"]
     ports = 0
     for pin in socket["pins"]:
-        block = re.search(rf"PIN {re.escape(pin['name'])}\n(.*?)END {re.escape(pin['name'])}",
-                          macro, re.S)
-        if not block:
+        shapes = macro["pins"].get(pin["name"])
+        if shapes is None:
             raise ValueError(f"The LEF lacks pin {pin['name']}")
-        rects = [tuple(float(v) for v in r) for r in
-                 re.findall(r"RECT ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)", block.group(1))]
-        x, y = pin["x"] - outline["x0"], pin["y"] - outline["y0"]
-        inside = any(a <= x <= c and b <= y <= d for a, b, c, d in rects)
-        if "LAYER Metal2" not in block.group(1) or not inside:
+        x, y = round((pin["x"] - outline["x0"]) * 1000), round((pin["y"] - outline["y0"]) * 1000)
+        rects = [coords for layer, kind, coords in shapes if layer == "Metal2" and kind == "RECT"]
+        if not any(a <= x <= c and b <= y <= d for a, b, c, d in rects):
             raise ValueError(f"LEF port of {pin['name']} misses its label")
         ports += 1
-    return {"size_um": [float(size[1]), float(size[2])], "ports_on_metal2": ports}
+    return {"size_um": [w / 1000, h / 1000], "ports_on_metal2": ports}
 
 
 def main():

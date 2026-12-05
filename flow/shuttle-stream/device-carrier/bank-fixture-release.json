@@ -1,0 +1,80 @@
+{
+  "logic_v": 3.3,
+  "vro_v": 1.8,
+  "enabled_rings": 0,
+  "external_load_pf": 100,
+  "leakage_into_pin_na": 100,
+  "fixture_drive_ohm": 10,
+  "step_ns": 20,
+  "internal_low_max_v": 0.33,
+  "internal_high_min_v": 2.97,
+  "bank_gds_sha256": "87600d0f01b1a5d967e80f646d3e3603740c70f1446db3bd63e6e28fa9e4abca",
+  "receiver_reference_sha256": "f46b02b841ab289f72ddefcc80a31d78d896326b6863f8483d1b436792c0680c",
+  "spef_sha256": "bba5a9ad516aba9b2fd295717f2475b0364ff6d8d3b253f1b673b97be699af9c",
+  "bank_pex_sha256": "7fcec792a3e9c6cd2342773ecb99be7367365b02bbb9f1158968dafd31e433a9",
+  "transistor_gates": [
+    "read",
+    "read__t0",
+    "read__t1",
+    "read__t2",
+    "read__t3",
+    "read__t4",
+    "read__t6",
+    "read__t7",
+    "read_b",
+    "read_b__t0",
+    "read_b__t1",
+    "read_b__t2",
+    "read_b__t3",
+    "read_b__t4",
+    "read_b__t6",
+    "read_b__t7"
+  ],
+  "cases": [
+    {
+      "corner": "typical",
+      "temperature_c": -40,
+      "all_gates_valid_after_release_us": 14.6708926
+    },
+    {
+      "corner": "typical",
+      "temperature_c": 25,
+      "all_gates_valid_after_release_us": 15.0709092
+    },
+    {
+      "corner": "typical",
+      "temperature_c": 125,
+      "all_gates_valid_after_release_us": 15.8110015
+    },
+    {
+      "corner": "ss",
+      "temperature_c": -40,
+      "all_gates_valid_after_release_us": 13.911065200000001
+    },
+    {
+      "corner": "ss",
+      "temperature_c": 25,
+      "all_gates_valid_after_release_us": 14.310892300000003
+    },
+    {
+      "corner": "ss",
+      "temperature_c": 125,
+      "all_gates_valid_after_release_us": 15.0508074
+    },
+    {
+      "corner": "ff",
+      "temperature_c": -40,
+      "all_gates_valid_after_release_us": 15.5503372
+    },
+    {
+      "corner": "ff",
+      "temperature_c": 25,
+      "all_gates_valid_after_release_us": 15.9510583
+    },
+    {
+      "corner": "ff",
+      "temperature_c": 125,
+      "all_gates_valid_after_release_us": 16.710634000000002
+    }
+  ]
+}

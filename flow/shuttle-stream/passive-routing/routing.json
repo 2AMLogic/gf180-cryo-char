@@ -1,21 +1,30 @@
 {
-  "parent_gds_sha256": "819175173b1855354c804f8b4f9f87b6437aee45895ec6d06af1ef8676b46434",
-  "parent_def_sha256": "cc8c4e1669ccdd0f9d0e40f82e1dd3fea68fd3cb70c692d5f8be76cbcac48e65",
-  "gds_sha256": "353bcb3c89fff31dc5dd75125494b42adae0d1fb4cc0177942c29d18ae479b56",
-  "def_sha256": "e7d0894c53f78bdbc4fee560b3780817ca075f9f9838169d0a5975a18b0c6f1c",
-  "routes_sha256": "1d4598ae550cddb287a0440d1dfa7078f06af5bcf610b3e3a67021eae6f53b58",
+  "parent_gds_sha256": "1b77edc62e0f2ab8f2163b899fb231f72c412cf16696dd7a290266909e65e352",
+  "parent_def_sha256": "129b7e75464253d34616ea1d005899bfd11a19fee81ed9f79047eb87cc0ad45e",
+  "gds_sha256": "28d294b6dfd33221b9e476f2912a41368a1b198f65eba028ce7c9e0c256cf269",
+  "def_sha256": "75826d0fbc52d9e02cdc71055c06d9421d3efc1b87263211d33635ebba01b942",
+  "routes_sha256": "111ad6ad3d43918d37e4ff79ec6160b60ae6f4f96ff3a3ed324059f3689e3d60",
   "new_fixed_nets": 103,
   "total_fixed_nets": 428,
   "total_signal_nets": 1638,
   "added_mask_area_nm2": {
-    "Metal1": 11405529025,
-    "Metal2": 22625426800,
-    "Metal3": 18365466000,
-    "Metal4": 15527405600,
-    "Metal5": 7935268000,
-    "Via1": 34070400,
-    "Via2": 41844400,
-    "Via3": 33664800,
-    "Via4": 12438400
+    "Metal1": 2470514400,
+    "Metal2": 24271369200,
+    "Metal3": 25883874800,
+    "Metal4": 14542416000,
+    "Metal5": 12766274400,
+    "Via1": 20685600,
+    "Via2": 49010000,
+    "Via3": 44345600,
+    "Via4": 18252000
+  },
+  "blockages": 6262,
+  "added_metal_inside_blockages": {
+    "Metal1": 0,
+    "Metal2": 0,
+    "Metal3": 0,
+    "Metal4": 0,
+    "Metal5": 0,
+    "MetalTop": 0
   }
 }

@@ -1,0 +1,178 @@
+{
+  "source_bank_sha256": "e79ebbda010fb8c945b82f03e800c4e9d8c5d226e9d8fa293e417ebc8866bcb5",
+  "bank_gds_sha256": "87600d0f01b1a5d967e80f646d3e3603740c70f1446db3bd63e6e28fa9e4abca",
+  "bank_pex_sha256": "b0255f3f22724a6d16f13e11e0c961b6f4ec44e549ede654183e9dc9e4722698",
+  "reference_sha256": "f46b02b841ab289f72ddefcc80a31d78d896326b6863f8483d1b436792c0680c",
+  "spef_sha256": "bba5a9ad516aba9b2fd295717f2475b0364ff6d8d3b253f1b673b97be699af9c",
+  "family": "7T",
+  "selected_code": 482,
+  "idle_rings": 7,
+  "process": "typical",
+  "temperature_c": 25,
+  "logic_v": 3.3,
+  "vro_v": 1.8,
+  "enable_high_v": 3.3,
+  "step_ns": 0.05,
+  "duration_ns": 500,
+  "ngspice": 47,
+  "states": {
+    "released": {
+      "rising_edges": 6,
+      "period_min_ns": 75.77525518823009,
+      "period_max_ns": 75.77736644926911,
+      "frequency_mhz": 13.196729639448705,
+      "average_vro_current_ua": 23.39922453752141,
+      "output_low_v": -0.046594130039,
+      "output_high_v": 1.8588952584,
+      "capture_windows": 4,
+      "windows_with_one_toggle": 0,
+      "divider_transitions": 0,
+      "control_extrema_v": {
+        "package": [
+          1.4620501951e-05,
+          1.4621261076e-05
+        ],
+        "read": [
+          -0.00042348566633,
+          0.0010229627266
+        ],
+        "read_b": [
+          3.2995868753,
+          3.3011786579
+        ]
+      },
+      "translated_low_v": -0.00011097660783,
+      "translated_high_v": 7.8765650118e-05,
+      "rx_min": -0.0003811563161,
+      "rx_max": 0.00021543380199
+    },
+    "stopped": {
+      "divider_transitions": 0,
+      "average_vro_current_ua": 0.0022335427081878224,
+      "raw_min_v": 1.799999941,
+      "raw_max_v": 1.799999941
+    },
+    "bare": {
+      "rising_edges": 6,
+      "period_min_ns": 75.77498829748156,
+      "period_max_ns": 75.77763155796299,
+      "frequency_mhz": 13.196728420588062,
+      "average_vro_current_ua": 23.383628067414055,
+      "output_low_v": -0.048654586173,
+      "output_high_v": 1.8611763419,
+      "capture_windows": 4,
+      "windows_with_one_toggle": 0,
+      "divider_transitions": 0,
+      "control_extrema_v": {
+        "package": [
+          1.4620502037e-05,
+          1.4621260898e-05
+        ],
+        "read": [
+          -0.00030464725284,
+          0.0010227629718
+        ],
+        "read_b": [
+          3.2995718983,
+          3.3011786605
+        ]
+      },
+      "translated_low_v": -0.00011097396144,
+      "translated_high_v": 8.3861070148e-05,
+      "rx_min": -0.00038112603707,
+      "rx_max": 0.0002154298612
+    },
+    "high": {
+      "rising_edges": 6,
+      "period_min_ns": 75.77421482439799,
+      "period_max_ns": 75.77753497445164,
+      "frequency_mhz": 13.196815107235246,
+      "average_vro_current_ua": 24.519039015284978,
+      "output_low_v": -0.021449981731,
+      "output_high_v": 1.8266354227,
+      "capture_windows": 4,
+      "windows_with_one_toggle": 4,
+      "divider_transitions": 4,
+      "control_extrema_v": {
+        "package": [
+          3.3,
+          3.3
+        ],
+        "read": [
+          3.2982492029,
+          3.3010984553
+        ],
+        "read_b": [
+          -0.002144798734,
+          0.0014329671505
+        ]
+      },
+      "translated_low_v": -0.083994153612,
+      "translated_high_v": 3.3125752375,
+      "rx_min": -0.016841443612,
+      "rx_max": 1.8146006459
+    },
+    "feedback_stalled": {
+      "divider_transitions": 0,
+      "average_vro_current_ua": 0.7785775003475994,
+      "raw_min_v": 1.7999999402,
+      "raw_max_v": 1.7999999403
+    }
+  },
+  "released_minus_stopped_ua": 23.396990994813223,
+  "released_minus_paired_ua": 0.015596470107354321,
+  "current_spectrum": {
+    "reference_hz": 13196815.107235245,
+    "start_ns": 250,
+    "samples_per_cycle": 1024,
+    "harmonics": [
+      1,
+      2
+    ],
+    "feedback_fault_v": 0.9,
+    "peak_ua_by_cycle": {
+      "released": [
+        [
+          0.005644365630124879,
+          0.45033041110370636
+        ],
+        [
+          0.011539084143377246,
+          0.44944974745337807
+        ],
+        [
+          0.007237181944278496,
+          0.4495437238238443
+        ]
+      ],
+      "stopped": [
+        [
+          1.3550706586483777e-08,
+          5.886629841923332e-09
+        ],
+        [
+          5.430059575324444e-08,
+          2.5638861388218597e-08
+        ],
+        [
+          3.7730144164744494e-08,
+          4.628351708409808e-09
+        ]
+      ],
+      "feedback_stalled": [
+        [
+          8.537830069605593e-06,
+          5.4685161651098215e-06
+        ],
+        [
+          1.348559783453695e-05,
+          9.532191078973993e-06
+        ],
+        [
+          1.1416669627696888e-05,
+          3.799107005584754e-06
+        ]
+      ]
+    }
+  }
+}

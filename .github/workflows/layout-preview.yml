@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - layout/selection/routing.gds
+      - flow/shuttle-stream/populated-selection.gds.gz
       - .github/workflows/layout-preview.yml
 
 permissions:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: 2AMLogic/klayout-tools@52bef147ba29f56b859e99a2aa66b15a0eb76c5f
         with:
-          layout: layout/selection/routing.gds
+          layout: flow/shuttle-stream/populated-selection.gds.gz
           verbs: drc,render
           deck: gf180mcu
           fail-on-findings: "false"

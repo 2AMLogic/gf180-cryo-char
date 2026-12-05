@@ -1,0 +1,331 @@
+{
+  "native_drc": {
+    "version": "KLayout 0.30.12",
+    "pdk": "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "variant": "D",
+    "mode": "deep",
+    "decks": [
+      "antenna"
+    ]
+  },
+  "package_power_stream": {
+    "gds_sha256": "8aa79a57aaeaac53094c136d51980453653a32497b6fe41b7ce16fd37b9001a5",
+    "def_sha256": "a1f9c2429b3c012a5475cd93d2882d6e775935cb90b20448f01da1bbdf93707c",
+    "categories": 24,
+    "status": "fail",
+    "markers": {
+      "ANT.16_i_ANT.4": 13
+    },
+    "locations": [
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [
+          "F1_424"
+        ],
+        "bbox_um": [
+          2394.93,
+          3409.7,
+          2395.45,
+          3409.98
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [
+          "F1_424"
+        ],
+        "bbox_um": [
+          2469.41,
+          3409.7,
+          3216.83,
+          3410.54
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3162.07,
+          3061.84,
+          3162.45,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3165.32,
+          3061.84,
+          3165.7,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3168.57,
+          3061.84,
+          3168.95,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3171.815,
+          3061.84,
+          3172.195,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3175.065,
+          3061.84,
+          3175.445,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3178.315,
+          3061.84,
+          3178.695,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3181.565,
+          3061.84,
+          3181.945,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3184.81,
+          3061.84,
+          3185.19,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3188.06,
+          3061.84,
+          3188.44,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3191.31,
+          3061.84,
+          3191.69,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [
+          "F1_424"
+        ],
+        "bbox_um": [
+          3194.92,
+          3062.43,
+          3216.83,
+          3062.93
+        ]
+      }
+    ]
+  },
+  "passive_bank_stream": {
+    "gds_sha256": "28d294b6dfd33221b9e476f2912a41368a1b198f65eba028ce7c9e0c256cf269",
+    "def_sha256": "75826d0fbc52d9e02cdc71055c06d9421d3efc1b87263211d33635ebba01b942",
+    "categories": 24,
+    "status": "fail",
+    "markers": {
+      "ANT.16_i_ANT.4": 13
+    },
+    "locations": [
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [
+          "F1_424"
+        ],
+        "bbox_um": [
+          2394.93,
+          3409.7,
+          2395.45,
+          3409.98
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [
+          "F1_424"
+        ],
+        "bbox_um": [
+          2469.41,
+          3409.7,
+          3216.83,
+          3410.54
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3162.07,
+          3061.84,
+          3162.45,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3165.32,
+          3061.84,
+          3165.7,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3168.57,
+          3061.84,
+          3168.95,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3171.815,
+          3061.84,
+          3172.195,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3175.065,
+          3061.84,
+          3175.445,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3178.315,
+          3061.84,
+          3178.695,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3181.565,
+          3061.84,
+          3181.945,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3184.81,
+          3061.84,
+          3185.19,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3188.06,
+          3061.84,
+          3188.44,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [],
+        "bbox_um": [
+          3191.31,
+          3061.84,
+          3191.69,
+          3062.2
+        ]
+      },
+      {
+        "rule": "ANT.16_i_ANT.4",
+        "layer": "Metal3",
+        "nets": [
+          "F1_424"
+        ],
+        "bbox_um": [
+          3194.92,
+          3062.43,
+          3216.83,
+          3062.93
+        ]
+      }
+    ]
+  }
+}
