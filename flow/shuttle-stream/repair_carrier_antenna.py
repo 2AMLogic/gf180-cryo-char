@@ -22,7 +22,7 @@ import klayout.db as db
 from assemble import STACK, digest, on_stream_grid, route_masks, stream
 from fixture_routes import check_parent
 from layout.carrier import lef_files_in
-from layout.selection import route
+from layout.gds import write_gds
 from prepare_carrier import section, write_section
 
 HERE = Path(__file__).parent
@@ -92,14 +92,12 @@ def changed(layer, old, new, inside=None):
     return area
 
 
-def stream_repair(parent_def, parent_gds, lefs, tech, out):
-    routed = out / "candidate.def"
-    routed.write_text(repaired(parent_def.read_text()))
-    layout = stream(parent_gds)
+def install(layout, before, after, gds):
+    """Replace the parent's route masks on the changed layers, save the stream and read it back.
+
+    `before` and `after` are the DEF masks per layer in DEF units. Returns the mask
+    area added to and removed from each layer."""
     top = layout.top_cell()
-    libs = lef_files_in(lefs.resolve())
-    before = route_masks(parent_def, tech.resolve(), lefs=libs)
-    after = route_masks(routed, tech.resolve(), lefs=libs)
     if set(before) != set(after):
         raise ValueError("Repaired DEF changed the foundry layer stack")
     added, removed = {}, {}
@@ -112,15 +110,27 @@ def stream_repair(parent_def, parent_gds, lefs, tech, out):
         if layer in CHANGE:
             shapes.clear()
             shapes.insert(new.merged() if layer == "Metal4" else new)
-    opts = route.options()
-    opts.select_cell(top.cell_index())
-    gds = out / "candidate.gds"
-    layout.write(str(gds), opts)
+    write_gds(layout, gds, cell=top)
     saved = stream(gds)
     for layer in sorted(after):
         actual = db.Region(saved.top_cell().shapes(saved.layer(STACK[layer], 0)))
         if not (actual ^ on_stream_grid(layer, after[layer])).is_empty():
             raise ValueError(f"Repaired DEF and saved GDS disagree on {layer}")
+    return added, removed
+
+
+def stream_repair(parent_def, parent_gds, lefs, tech, out):
+    routed = out / "candidate.def"
+    routed.write_text(repaired(parent_def.read_text()))
+    # Read the parent stream before the DEF masks. Read after them, the merged
+    # Metal4 comes out as the same 11,793 polygons in another order and the
+    # stream has another digest (observed: 5c1945d4… for 890d389d…).
+    layout = stream(parent_gds)
+    libs = lef_files_in(lefs.resolve())
+    before = route_masks(parent_def, tech.resolve(), lefs=libs)
+    after = route_masks(routed, tech.resolve(), lefs=libs)
+    gds = out / "candidate.gds"
+    added, removed = install(layout, before, after, gds)
     return {"parent_def_sha256": digest(parent_def), "parent_gds_sha256": digest(parent_gds),
             "def_sha256": digest(routed), "gds_sha256": digest(gds), "net": NET,
             "added_mask_area_nm2": added, "removed_mask_area_nm2": removed}

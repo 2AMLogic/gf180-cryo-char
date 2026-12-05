@@ -1,6 +1,7 @@
 """Check the Metal4 jumper on F1_424 and that its antenna record describes the repaired stream."""
 
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -121,6 +122,82 @@ class JumperTests(unittest.TestCase):
                 repair.build(root / "parent.def", root / "parent.gds", root, root / "tech.lyt", root / "out",
                              record=record)
             self.assertFalse((root / "out").exists())
+
+
+def carrier(root, jumper=False):
+    """A one-cell stand-in for the carrier: the top of the riser, before or with the jumper.
+
+    Returns the stream and its route masks in DEF units of 0.5 nm."""
+    import klayout.db as db
+    x, top, low = repair.RISER[0] // 2, repair.RISER[1] // 2, (repair.RISER[1] - repair.DROP) // 2
+
+    def cut(y):
+        return db.Box(x - 130, y - 130, x + 130, y + 130)
+
+    drawn = {layer: db.Region() for layer in ("Metal1", "Via1", "Metal2", "Via2", "Metal3", "Via3",
+                                             "Metal4", "Via4", "Metal5")}
+    drawn["Metal1"].insert(db.Box(0, 0, 5000, 230))
+    drawn["Metal3"].insert(db.Box(x - 5000, top - 140, x + 190, top + 140))
+    drawn["Metal2"].insert(db.Box(x - 140, low - 5000, x + 140, low))
+    if jumper:
+        drawn["Via2"].insert(cut(low))
+        drawn["Metal3"].insert(db.Box(x - 190, low - 140, x + 330, low + 140))
+        drawn["Via3"].insert(cut(low))
+        drawn["Via3"].insert(cut(top))
+        drawn["Metal4"].insert(db.Box(x - 140, low - 190, x + 140, top + 190))
+    else:
+        drawn["Metal2"].insert(db.Box(x - 140, low, x + 140, top))
+        drawn["Via2"].insert(cut(top))
+    layout = db.Layout()
+    layout.dbu = 0.001
+    cell = layout.create_cell("chip_top")
+    for layer, region in drawn.items():
+        cell.shapes(layout.layer(repair.STACK[layer], 0)).insert(region)
+    path = root / ("jumper.gds" if jumper else "parent.gds")
+    layout.write(str(path))
+    return path, {layer: region.transformed(db.ICplxTrans(2.0)) for layer, region in drawn.items()}
+
+
+class StreamTests(unittest.TestCase):
+    def test_writes_the_jumper_into_the_stream_and_reads_it_back(self):
+        import klayout.db as db
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent, before = carrier(root)
+            _, after = carrier(root, jumper=True)
+            added, removed = repair.install(repair.stream(parent), before, after, root / "out.gds")
+            self.assertEqual({layer: (added[layer], removed[layer]) for layer in added
+                              if added[layer] or removed[layer]}, repair.CHANGE)
+            saved = repair.stream(root / "out.gds")
+            for layer, mask in after.items():
+                shapes = saved.top_cell().shapes(saved.layer(repair.STACK[layer], 0))
+                self.assertTrue((db.Region(shapes) ^ mask.transformed(db.ICplxTrans(0.5))).is_empty(), layer)
+            # The same inputs give the same bytes: the writer keeps no timestamp.
+            repair.install(repair.stream(parent), before, after, root / "again.gds")
+            self.assertEqual(repair.digest(root / "out.gds"), repair.digest(root / "again.gds"))
+
+    def test_refuses_a_stream_which_is_not_the_parent_of_the_masks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _, before = carrier(root)
+            repaired, after = carrier(root, jumper=True)
+            with self.assertRaisesRegex(ValueError, "Parent DEF and GDS disagree on Metal2"):
+                repair.install(repair.stream(repaired), before, after, root / "out.gds")
+            self.assertFalse((root / "out.gds").exists())
+            with self.assertRaisesRegex(ValueError, "Repaired DEF changed the foundry layer stack"):
+                repair.install(repair.stream(repaired), before, {**after, "Via5": after["Via4"]}, root / "out.gds")
+
+    @unittest.skipUnless(os.environ.get("CARRIER_ANTENNA_PARENT"),
+                         "set CARRIER_ANTENNA_PARENT, CARRIER_LEFS and PDK_ROOT to rebuild the recorded stream")
+    def test_build_reproduces_the_recorded_stream(self):
+        parent = Path(os.environ["CARRIER_ANTENNA_PARENT"])
+        tech = Path(os.environ["PDK_ROOT"]) / "gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+        record = json.loads((CARRIER / "antenna-repair.json").read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            built = repair.build(parent / "candidate.def", parent / "candidate.gds",
+                                 Path(os.environ["CARRIER_LEFS"]), tech, Path(directory) / "out")
+            self.assertEqual(repair.digest(Path(directory) / "out/candidate.gds"), record["gds_sha256"])
+        self.assertEqual(built, {key: record[key] for key in built})
 
 
 class ReportTests(unittest.TestCase):
