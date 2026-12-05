@@ -17,7 +17,7 @@ from generate import (
     pinned_fill, rows,
 )
 from layout.gds import write_gds
-from layout.klt import KLT, extract, native_options, run, sha
+from layout.klt import KLT, extract, lef_abstract, native_options, run, sha, socket_check
 from layout.selection import landing
 
 LABELS = '[{"name":"m1l","layer":[34,10],"conductor":"m1"},{"name":"m2l","layer":[36,10],"conductor":"m2"}]'
@@ -216,16 +216,11 @@ def main():
         generate(control, fill, scratch, trim=False)
         bounds = {r["name"]: r["bound"] for r in json.loads((HERE / "pres_bank.fill.json").read_text())["layers"]
                   if r["name"] in landing.METALS}
-        socket = run(["socket-check", committed, "--socket", HERE / "pres_bank.socket.json", "--top", TOP], cwd=HERE)
-        if socket["status"] != "pass":
-            raise ValueError(f"socket check {socket['status']}: {socket['checks']}")
+        socket = HERE / "pres_bank.socket.json"
+        socket_check(committed, socket, TOP, cwd=HERE)
         lef = scratch / "pres_bank.lef"
-        abstract = run(["lef-abstract", committed, "--socket", HERE / "pres_bank.socket.json", "--macro-name", TOP,
-                        "--cell-library", LIBRARY, "--pdk", "gf180mcuD", "--pdk-root", pdk.parent, "--top", TOP,
-                        "--symmetry", "X Y", "-o", lef], cwd=HERE)
-        if abstract["pin_count"] != len(TERMINALS) + 1 or abstract["unroutable_pins"] \
-                or abstract["self_check"]["status"] != "pass":
-            raise ValueError(f"abstract covers {abstract['pin_count']} pins: {abstract['self_check']}")
+        abstract = lef_abstract(committed, socket, TOP, lef, cell_library=LIBRARY, pdk=pdk, symmetry="X Y",
+                                expected_pins=len(TERMINALS) + 1, cwd=HERE)
         if lef.read_bytes() != (HERE / "pres_bank.lef").read_bytes():
             raise ValueError("the committed abstract differs from a fresh one")
         # Removing one SAB deletes both replicas of that resistor from extraction.

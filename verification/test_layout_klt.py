@@ -205,6 +205,111 @@ class Extract(unittest.TestCase):
         )
 
 
+class SocketCheck(unittest.TestCase):
+    def invoke(self, report, *args, **kwargs):
+        with mock.patch.object(klt, "run", return_value=report) as run:
+            result = klt.socket_check(*args, **kwargs)
+        return result, run.call_args
+
+    def test_the_arguments_design_directory_and_environment_are_the_callers(self):
+        report = {"status": "pass", "checks": [{"check": "pins", "status": "pass"}]}
+        result, call = self.invoke(
+            report, Path("/design/x.gds"), Path("/design/x.socket.json"), "x",
+            cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+        )
+        self.assertIs(result, report)
+        self.assertEqual(
+            call,
+            mock.call(
+                ["socket-check", Path("/design/x.gds"), "--socket", Path("/design/x.socket.json"), "--top", "x"],
+                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"}, codes=(0, 3),
+            ),
+        )
+
+    def test_a_check_that_does_not_pass_raises_with_its_checks(self):
+        with self.assertRaisesRegex(ValueError, r"x: socket check fail: \['pad off-centre'\]"):
+            self.invoke({"status": "fail", "checks": ["pad off-centre"]}, "x.gds", "x.socket.json", "x")
+
+
+class LefAbstract(unittest.TestCase):
+    PASS = {"pin_count": 3, "unroutable_pins": [], "self_check": {"status": "pass"}}
+
+    def invoke(self, report, *args, **kwargs):
+        with mock.patch.object(klt, "run", return_value=report) as run:
+            result = klt.lef_abstract(*args, **kwargs)
+        return result, run.call_args
+
+    def test_without_a_pdk_or_options_only_the_pinned_flags_are_passed(self):
+        result, call = self.invoke(
+            self.PASS, Path("/design/x.gds"), Path("/design/x.socket.json"), "x", Path("/scratch/x.lef"),
+            cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+        )
+        self.assertIs(result, self.PASS)
+        self.assertEqual(
+            call,
+            mock.call(
+                ["lef-abstract", Path("/design/x.gds"), "--socket", Path("/design/x.socket.json"),
+                 "--macro-name", "x", "--cell-library", "gf180mcu_fd_sc_mcu7t5v0", "--pdk", "gf180mcuD",
+                 "--top", "x", "-o", Path("/scratch/x.lef")],
+                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"}, codes=(0, 3),
+            ),
+        )
+
+    def test_a_pdk_pins_its_root_and_the_optional_flags_follow_the_caller(self):
+        _, call = self.invoke(
+            self.PASS, "x.gds", "x.socket.json", "x", "x.lef", macro_name="x_macro",
+            cell_library="gf180mcu_osu_sc_gp12t3v3", pdk=Path("/pdk/gf180mcuD"), symmetry="X Y",
+            obs_mode="coarse",
+        )
+        self.assertEqual(
+            call,
+            mock.call(
+                ["lef-abstract", "x.gds", "--socket", "x.socket.json", "--macro-name", "x_macro",
+                 "--cell-library", "gf180mcu_osu_sc_gp12t3v3", "--pdk", "gf180mcuD", "--pdk-root", "/pdk",
+                 "--top", "x", "--symmetry", "X Y", "--obs-mode", "coarse", "-o", "x.lef"],
+                cwd=None, env=None, codes=(0, 3),
+            ),
+        )
+
+    def test_the_expected_pin_count_passes_when_covered(self):
+        result, _ = self.invoke(self.PASS, "x.gds", "x.socket.json", "x", "x.lef", expected_pins=3)
+        self.assertIs(result, self.PASS)
+
+    def test_an_abstract_covering_another_pin_count_raises(self):
+        with self.assertRaisesRegex(ValueError, r"x: the LEF abstract covers 3 pins, expected 4"):
+            self.invoke(self.PASS, "x.gds", "x.socket.json", "x", "x.lef", expected_pins=4)
+
+    def test_an_unroutable_pin_raises(self):
+        report = dict(self.PASS, unroutable_pins=["vss"])
+        with self.assertRaisesRegex(ValueError, r"x: unroutable LEF pins: \['vss'\]"):
+            self.invoke(report, "x.gds", "x.socket.json", "x", "x.lef")
+
+    def test_a_failed_self_check_raises(self):
+        report = dict(self.PASS, self_check={"status": "fail", "overlap": ["vss", "vdd"]})
+        with self.assertRaisesRegex(ValueError, r"x: LEF self-check fail: .*'overlap': \['vss', 'vdd'\]"):
+            self.invoke(report, "x.gds", "x.socket.json", "x", "x.lef")
+
+
+class ExitThreeReachesTheGuards(unittest.TestCase):
+    """klt exits 3 with a JSON report when a check fails: the helpers must raise their
+    documented ValueError from it, not run's RuntimeError."""
+
+    def completed(self, report):
+        return subprocess.CompletedProcess([], 3, stdout=json.dumps(report), stderr="")
+
+    def test_a_failed_socket_check_raises_value_error(self):
+        report = {"status": "fail", "checks": ["pin renamed"]}
+        with mock.patch.object(klt.subprocess, "run", return_value=self.completed(report)):
+            with self.assertRaisesRegex(ValueError, r"x: socket check fail: \['pin renamed'\]"):
+                klt.socket_check("x.gds", "x.socket.json", "x")
+
+    def test_a_failed_lef_self_check_raises_value_error(self):
+        report = {"pin_count": 3, "unroutable_pins": [], "self_check": {"status": "fail"}}
+        with mock.patch.object(klt.subprocess, "run", return_value=self.completed(report)):
+            with self.assertRaisesRegex(ValueError, r"x: LEF self-check fail"):
+                klt.lef_abstract("x.gds", "x.socket.json", "x", "x.lef")
+
+
 class Shared(unittest.TestCase):
     def test_klt_is_the_interpreter_s_sibling(self):
         self.assertEqual(klt.KLT, Path(sys.executable).with_name("klt"))

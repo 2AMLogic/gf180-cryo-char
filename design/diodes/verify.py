@@ -28,7 +28,9 @@ from generate import (
 )  # noqa: E402
 
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.klt import KLT, envelope, extract, native_options, run, sha, store_envelopes  # noqa: E402
+from layout.klt import (  # noqa: E402
+    KLT, envelope, extract, lef_abstract, native_options, run, sha, socket_check, store_envelopes,
+)
 from layout.selection import landing  # noqa: E402
 
 # KLT resolves the pinned PDK from this environment, so every report it
@@ -384,40 +386,10 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
         pin: ([36, 10], x / 1000, y / 1000) for pin, (_, x, y) in bank["pins"].items()
     }:
         raise ValueError(f"{socket.name} differs from the generator's pins")
-    checked = run(["socket-check", gds, "--socket", socket, "--top", BANK], cwd=HERE, env=PDK_ENV)
-    if checked["status"] != "pass":
-        raise ValueError(f"socket check {checked['status']}: {checked['checks']}")
+    socket_check(gds, socket, BANK, cwd=HERE, env=PDK_ENV)
     lef = scratch / f"{BANK}.lef"
-    abstract = run(
-        [
-            "lef-abstract",
-            gds,
-            "--socket",
-            socket,
-            "--macro-name",
-            BANK,
-            "--cell-library",
-            "gf180mcu_fd_sc_mcu7t5v0",
-            "--pdk",
-            "gf180mcuD",
-            "--top",
-            BANK,
-            "--symmetry",
-            "X Y",
-            "-o",
-            lef,
-        ],
-        cwd=HERE,
-        env=PDK_ENV
-    )
-    if (
-        abstract["pin_count"] != len(bank["pins"])
-        or abstract["unroutable_pins"]
-        or abstract["self_check"]["status"] != "pass"
-    ):
-        raise ValueError(
-            f"the LEF abstract covers {abstract['pin_count']} pins: {abstract['self_check']}"
-        )
+    abstract = lef_abstract(gds, socket, BANK, lef, symmetry="X Y", expected_pins=len(bank["pins"]),
+                            cwd=HERE, env=PDK_ENV)
     committed = HERE / f"{BANK}.lef"
     if RECORD:
         committed.write_bytes(lef.read_bytes())
