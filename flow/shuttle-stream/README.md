@@ -284,16 +284,16 @@ The decoder does not close on the committed placement in either order: routed fi
 ```sh
 d=flow/shuttle-stream
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
-python "$d/decoder_first.py" stage /tmp/trial/after-package.def isolated-fets /tmp/trial/before.def \
-    /tmp/carrier-lefs "$tech" --threads 2 --iterations 48 --corridor 1.0
+python "$d/decoder_first.py" stage /tmp/trial/after-package.def isolated-fets \
+    /tmp/trial/before-decoder/isolated-fets-corridor /tmp/trial/before.def /tmp/carrier-lefs "$tech" --threads 2 --iterations 48 --corridor 1.0
 python "$d/decoder_first.py" cut /tmp/trial/after-package.def /tmp/trial/after-package-cut.def /tmp/carrier-lefs
-python "$d/decoder_first.py" stage /tmp/trial/after-package-cut.def decoder /tmp/trial/decoder-cut \
+python "$d/decoder_first.py" stage /tmp/trial/after-package-cut.def decoder /tmp/trial/decoder-mim-452-cut \
     /tmp/trial/after-decoder.def /tmp/carrier-lefs "$tech" --threads 2 --iterations 64
 python "$d/decoder_first.py" record /tmp/trial/exits-placement.def /tmp/trial /tmp/carrier-lefs "$tech" \
     "$d/device-carrier/decoder-first-trial.json"
 ```
 
-`/tmp/carrier-lefs` is the staged LEF folder with `dut_isofet_bank.lef` from `specimen_banks.py --exits`. Under `/tmp/trial`, `record` reads a folder per stage named as this record's keys: the four stages before, `decoder` and `decoder-mim-452-cut`, and the isolated-FET runs of each chain as `isolated-fets-<keepout>` folders beside the decoder they follow, or in `before-decoder` when they follow none.
+`/tmp/carrier-lefs` is the staged LEF folder with `dut_isofet_bank.lef` from `specimen_banks.py --exits`. Under `/tmp/trial`, `record` reads a folder per stage named as this record's keys: the four stages before, `decoder` and `decoder-mim-452-cut`, and the isolated-FET runs of each chain as `isolated-fets-<keepout>` folders under the decoder folder they follow, or under `before-decoder` when they follow none.
 
 ### Footprint packing experiment (superseded)
 
