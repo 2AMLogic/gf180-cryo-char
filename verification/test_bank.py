@@ -223,7 +223,7 @@ class OscillatorBank(unittest.TestCase):
         left, bottom, right, top = (int(v) for v in re.findall(r"-?\d+", self.record["bbox_nm"]))
         self.assertEqual([outline[k] * 1000 for k in ("x0", "y0", "x1", "y1")],
                          [left, bottom, right, top])
-        macro = lef.parse_macro(BANK / "ro_bank.lef")
+        macro = lef.parse_macro(BANK / "ro_bank.lef", "ro_bank")
         w, h = macro["size_nm"]
         extent = [round(outline["x1"] - outline["x0"], 4), round(outline["y1"] - outline["y0"], 4)]
         self.assertEqual([w / 1000, h / 1000], extent)
@@ -234,7 +234,7 @@ class OscillatorBank(unittest.TestCase):
             shapes = macro["pins"][pin["name"]]
             self.assertIn(("Metal2", "RECT"), [(layer, kind) for layer, kind, _ in shapes])
             x, y = round((pin["x"] - outline["x0"]) * 1000), round((pin["y"] - outline["y0"]) * 1000)
-            rects = [coords for _, kind, coords in shapes if kind == "RECT"]
+            rects = [coords for layer, kind, coords in shapes if layer == "Metal2" and kind == "RECT"]
             self.assertTrue(any(a <= x <= c and b <= y <= d for a, b, c, d in rects), pin["name"])
         placement = self.record["placement"]
         self.assertEqual(VERIFY.placement(self.socket, BANK / "ro_bank.codes.json"), placement)

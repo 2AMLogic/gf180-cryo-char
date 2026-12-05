@@ -23,6 +23,7 @@ committed-stream checks in `verification/test_resistors.py` and
 """
 
 from collections.abc import Mapping
+from pathlib import Path
 
 import klayout.db as db
 
@@ -64,7 +65,7 @@ def window(pin_boxes, outline, track, dbu=0.001):
 def lef_pins(path):
     """Every LEF PIN's first RECT, in database units of 1 nm, keyed by pin name."""
     pins = {}
-    for name, ports in lef.parse_macro(path)["pins"].items():
+    for name, ports in lef.parse_macro(Path(path))["pins"].items():
         rects = [coords for _, kind, coords in ports if kind == "RECT"]
         if not rects:
             raise ValueError(f"{path}: the LEF pin {name} has no RECT")

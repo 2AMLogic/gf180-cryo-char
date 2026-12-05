@@ -58,14 +58,14 @@ def parse_macros(source: Path | str) -> dict[str, dict]:
     text = Path(source).read_text() if isinstance(source, Path) else source
     macros = {}
     macro = name = pin = layer = None
-    obs, declared = False, set()
+    obs, port, declared = False, False, set()
     for number, words in _statements(text):
         head, rest = words[0], words[1:]
         try:
             if macro is None:
                 if head == "MACRO":
-                    if not rest:
-                        raise ValueError("a MACRO without a name")
+                    if len(rest) != 1:
+                        raise ValueError("a MACRO without exactly one name")
                     if rest[0] in macros:
                         raise ValueError(f"the repeated MACRO {rest[0]}")
                     name = rest[0]
@@ -76,10 +76,13 @@ def parse_macros(source: Path | str) -> dict[str, dict]:
                 raise ValueError(f"a MACRO inside MACRO {name}")
             if head == "END":
                 if not rest:
-                    if pin is None and not obs:
+                    if not (port or obs):
                         raise ValueError("an END that closes neither a PORT nor an OBS")
-                    obs, layer = False, None
+                    obs = port = False
+                    layer = None
                 elif pin is not None:
+                    if port:
+                        raise ValueError(f"a PORT of PIN {pin} that is not closed by a bare END")
                     if rest != [pin]:
                         raise ValueError(f"an END that does not close PIN {pin}")
                     pin, layer = None, None
@@ -90,8 +93,8 @@ def parse_macros(source: Path | str) -> dict[str, dict]:
                 else:
                     raise ValueError(f"an END that does not close MACRO {name}")
             elif head == "PIN":
-                if not rest or pin is not None or obs:
-                    raise ValueError("a PIN inside a PIN or an OBS, or without a name")
+                if len(rest) != 1 or pin is not None or obs:
+                    raise ValueError("a PIN inside a PIN or an OBS, or without exactly one name")
                 if rest[0] in macro["pins"]:
                     raise ValueError(f"the repeated PIN {rest[0]}")
                 pin, layer = rest[0], None
@@ -101,11 +104,11 @@ def parse_macros(source: Path | str) -> dict[str, dict]:
                     raise ValueError("an OBS inside a PIN or an OBS")
                 obs, layer = True, None
             elif head == "PORT":
-                if rest or pin is None:
-                    raise ValueError("a PORT outside a PIN")
-                layer = None
+                if rest or pin is None or port:
+                    raise ValueError("a PORT outside a PIN or inside a PORT")
+                port, layer = True, None
             elif head == "LAYER":
-                if len(rest) != 2 or rest[1] != ";" or (pin is None and not obs):
+                if len(rest) != 2 or rest[1] != ";" or not (port or obs):
                     raise ValueError(
                         "a LAYER outside a PORT or an OBS, or without its ;"
                     )

@@ -107,7 +107,7 @@ def options():
 
 
 def mim_abstract(mim_lef):
-    macros = lef.parse_macros(mim_lef)
+    macros = lef.parse_macros(Path(mim_lef))
     wanted = {f"mim_{code}_kelvin" for code in MIM_SIZES}
     if set(macros) != wanted:
         raise ValueError(f"{mim_lef}: expected the four MIM macros, found {sorted(macros)}")

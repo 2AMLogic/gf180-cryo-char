@@ -269,7 +269,31 @@ class Refused(unittest.TestCase):
             MACRO.replace("MACRO m\n", "MACRO m\n  MACRO n\n"),
             r"line 2: a MACRO inside MACRO m",
         )
-        self.refuse("MACRO\n", r"line 1: a MACRO without a name: MACRO")
+        self.refuse("MACRO\n", r"line 1: a MACRO without exactly one name: MACRO")
+
+    def test_a_port_is_tracked_like_an_obs(self):
+        self.refuse(
+            MACRO.replace("    PORT\n", "    PORT\n      PORT\n"),
+            r"line 5: a PORT outside a PIN or inside a PORT",
+        )
+        self.refuse(
+            "MACRO m\n  PIN A\n    LAYER Metal1 ;\n      RECT 0 0 1 1 ;\n  END A\nEND m\n",
+            r"line 3: a LAYER outside a PORT or an OBS",
+        )
+        self.refuse(
+            "MACRO m\n  PIN A\n    END\n  END A\nEND m\n",
+            r"line 3: an END that closes neither a PORT nor an OBS",
+        )
+        self.refuse(
+            "MACRO m\n  PIN A\n    PORT\n      LAYER Metal1 ;\n"
+            "      RECT 0 0 1 1 ;\n  END A\nEND m\n",
+            r"line 6: a PORT of PIN A that is not closed by a bare END",
+        )
+        self.refuse("MACRO m extra\nEND m\n", r"line 1: a MACRO without exactly one name")
+        self.refuse(
+            "MACRO m\n  PIN A extra\n  END A\nEND m\n",
+            r"line 2: a PIN inside a PIN or an OBS, or without exactly one name",
+        )
 
     def test_an_end_closes_the_port_the_pin_or_the_obs_it_is_in(self):
         self.refuse(
@@ -278,7 +302,7 @@ class Refused(unittest.TestCase):
         )
         self.refuse(
             MACRO.replace("  END A\n", "  END\n"),
-            r"line 9: an END that does not close PIN A",
+            r"line 8: an END that closes neither a PORT nor an OBS",
         )
         self.refuse(
             MACRO.replace("END m\n", "  END\nEND m\n"),
@@ -309,7 +333,7 @@ class Refused(unittest.TestCase):
         )
         self.refuse(
             MACRO.replace("END m\n", "  PIN\nEND m\n"),
-            r"line 9: a PIN inside a PIN or an OBS, or without a name",
+            r"line 9: a PIN inside a PIN or an OBS, or without exactly one name",
         )
         self.refuse(
             MACRO.replace("  END A\n", "  OBS\n  END\n  END A\n"),
