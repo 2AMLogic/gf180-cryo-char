@@ -1,0 +1,21 @@
+{
+  "job_id": "cryo93-fill-20261205T090400Z-s00",
+  "state": "done",
+  "detail": "",
+  "instance_id": "EC2_INSTANCE_1",
+  "instance_type": "m7i.4xlarge",
+  "availability_zone": "us-east-1b",
+  "region": "us-east-1",
+  "ami_id": "EC2_IMAGE_1",
+  "lifecycle": "spot",
+  "spot": true,
+  "concurrency": "8",
+  "physical_cores": "8",
+  "vcpus": "16",
+  "tool": "repo-script",
+  "exit_code": "0",
+  "cpu_busy_fraction": "0.0940",
+  "started_at": "2026-12-05T09:05:07Z",
+  "updated_at": "2026-12-05T09:06:54Z",
+  "elapsed_seconds": 107
+}
