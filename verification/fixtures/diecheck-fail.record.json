@@ -7,6 +7,7 @@
   },
   "created_utc": "2026-11-26T09:30:00+00:00",
   "drc": {
+    "categories": 762,
     "cup_census": {
       "failures": [],
       "flat": {
@@ -106,10 +107,14 @@
     },
     "stages": [
       {
+        "asserted": true,
         "budget_s": 0,
+        "categories": 737,
+        "clean": false,
         "decks": "all,-antenna,-density,-cup",
         "engine": "klayout",
         "exit_code": 3,
+        "omitted_decks": 15,
         "provenance": {
           "deck": "gf180mcu.drc",
           "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -125,15 +130,20 @@
           "V2.3b": 216,
           "V4.2b": 8
         },
+        "selected_decks": 162,
         "stage": "drc",
         "status": "violations",
         "violation_count": 418
       },
       {
+        "asserted": true,
         "budget_s": 0,
+        "categories": 1,
+        "clean": true,
         "decks": "density",
         "engine": "klayout",
         "exit_code": 0,
+        "omitted_decks": 176,
         "provenance": {
           "deck": "gf180mcu.drc",
           "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -143,15 +153,20 @@
         },
         "report": "drc-density.json",
         "rule_counts": {},
+        "selected_decks": 1,
         "stage": "density",
-        "status": "clean",
+        "status": "clean_partial",
         "violation_count": 0
       },
       {
+        "asserted": true,
         "budget_s": 0,
+        "categories": 24,
+        "clean": true,
         "decks": "antenna",
         "engine": "klayout",
         "exit_code": 0,
+        "omitted_decks": 164,
         "provenance": {
           "deck": "gf180mcu.drc",
           "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -161,15 +176,20 @@
         },
         "report": "drc-antenna.json",
         "rule_counts": {},
+        "selected_decks": 13,
         "stage": "antenna",
-        "status": "clean",
+        "status": "clean_partial",
         "violation_count": 0
       },
       {
+        "asserted": true,
         "budget_s": 0,
+        "categories": 2,
+        "clean": false,
         "decks": "cup",
         "engine": "klayout",
         "exit_code": 3,
+        "omitted_decks": 176,
         "provenance": {
           "deck": "gf180mcu.drc",
           "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -181,6 +201,7 @@
         "rule_counts": {
           "CUP.3": 696
         },
+        "selected_decks": 1,
         "stage": "cup",
         "status": "violations",
         "violation_count": 696
@@ -206,14 +227,14 @@
       "sha256": "2f59ef163f8a3ae2356bba31bfd21c2f57720cdc1d7acddaf1a87ad03ca4d4e7"
     },
     {
-      "bytes": 7501,
+      "bytes": 8079,
       "path": "diecheck.json",
-      "sha256": "c1abbb9165cf26b7a57f68d9e91aa1261d0e0986f8fceea103a302ccd66c11c4"
+      "sha256": "106a2d3a90c34d626b49adcc202a7f4fa51d2c8c33415345c939ff906091cb31"
     },
     {
-      "bytes": 48,
+      "bytes": 56,
       "path": "drc-antenna.json",
-      "sha256": "a3d9708651074544cb9204b671e2ec4618201bf77fbcdab77c90eb9abaca3e6e"
+      "sha256": "b5ceae4604f4fa950bc4a265f273f32c0aca2747ff855a7d5f6166458d3ba6a7"
     },
     {
       "bytes": 126897,
@@ -221,9 +242,9 @@
       "sha256": "ff9f96a31d9cb30cdbb028060c3f314c14f14d029548873d1c571a8af8ec88c7"
     },
     {
-      "bytes": 48,
+      "bytes": 56,
       "path": "drc-density.json",
-      "sha256": "a3d9708651074544cb9204b671e2ec4618201bf77fbcdab77c90eb9abaca3e6e"
+      "sha256": "b5ceae4604f4fa950bc4a265f273f32c0aca2747ff855a7d5f6166458d3ba6a7"
     },
     {
       "bytes": 55,

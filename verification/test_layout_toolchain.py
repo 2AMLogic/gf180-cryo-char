@@ -369,11 +369,12 @@ class CommittedLayoutTests(unittest.TestCase):
         self.assertTrue(opened, "the negative control did not mismatch on the opened pin")
         self._assert_census_held(layout, record, named)
         for stage in record["drc"].get("stages", ())[:3]:
-            self.assertEqual(
-                (stage["status"], stage["violation_count"]),
-                ("clean", 0),
-                f"die-check record {named}: deck selection {stage['stage']} is not clean",
+            self.assertTrue(
+                stage.get("clean") is True and stage.get("asserted") is True,
+                f"die-check record {named}: deck selection {stage['stage']} is not a clean, "
+                "asserted selection",
             )
+            self.assertEqual(stage["violation_count"], 0)
 
     def _assert_census_held(self, layout: Path, record: dict, named: str) -> None:
         """The CUP census of a passing die check (operator ruling, 2026-12-05):
@@ -417,7 +418,8 @@ class CommittedLayoutTests(unittest.TestCase):
                 ("a census that did not hold", lambda r: r["drc"]["cup_census"].update({"pass": False, "failures": ["1 marker lies outside"]}), "the CUP census did not hold: 1 marker lies outside"),
                 ("a census under a digest that moved", lambda r: r["drc"]["cup_census"]["pin"].update(flat_sha256="f" * 64), "ran under a CUP census pin that has since moved"),
                 ("other deck selections", lambda r: r["drc"]["decks"].update(drc="all"), "ran other deck selections than the pin file holds"),
-                ("a selection that is not clean", lambda r: r["drc"].update(stages=[{"stage": "density", "status": "violations", "violation_count": 1}]), "deck selection density is not clean"),
+                ("a selection that is not clean", lambda r: r["drc"].update(stages=[{"stage": "density", "status": "violations", "violation_count": 1}]), "deck selection density is not a clean, asserted selection"),
+                ("a selection whose categories were not asserted", lambda r: r["drc"].update(stages=[{"stage": "density", "clean": True, "asserted": False, "violation_count": 0}]), "deck selection density is not a clean, asserted selection"),
             ):
                 with self.subTest(what=what):
                     original = json.loads(record.read_text())
@@ -1048,8 +1050,18 @@ CENSUS = {
 }
 
 
-def deck_stage(stage, *, status="clean", exit_code=0, rule_counts=None, count=0):
-    """One ``klt drc`` invocation as ``diecheck.json`` records it."""
+# The registry's 177 decks: each selection asserts its own categories and
+# lists the decks it leaves out.
+SELECTIONS = {
+    "drc": (737, 162, 15), "density": (1, 1, 176), "antenna": (24, 13, 164), "cup": (2, 1, 176),
+}
+
+
+def deck_stage(stage, *, status="clean_partial", exit_code=0, rule_counts=None, count=0):
+    """One ``klt drc`` invocation as ``diecheck.json`` records it: klt calls
+    a selection that found nothing ``clean_partial``, and the summary's
+    ``clean`` says whether the die check counts it."""
+    categories, selected, omitted = SELECTIONS[stage]
     return {
         "stage": stage,
         "decks": DECKS[stage],
@@ -1060,6 +1072,11 @@ def deck_stage(stage, *, status="clean", exit_code=0, rule_counts=None, count=0)
         "engine": "klayout",
         "violation_count": count,
         "rule_counts": rule_counts or {},
+        "clean": status in ("clean", "clean_partial") and count == 0,
+        "asserted": True,
+        "categories": categories,
+        "selected_decks": selected,
+        "omitted_decks": omitted,
         "provenance": NATIVE_DECK,
     }
 
@@ -1082,7 +1099,7 @@ def drc_block(stages=None, census=None):
     stages = stages or [deck_stage(stage) for stage in ("drc", "density", "antenna")]
     stages += [deck_stage("cup", status="violations", exit_code=3, rule_counts={"CUP.3": 696}, count=696)]
     timed = [stage for stage in stages[:3] if stage["status"] == "timeout"]
-    unclean = [stage for stage in stages[:3] if stage["status"] != "clean"]
+    unclean = [stage for stage in stages[:3] if not stage["clean"]]
     rules = {}
     for stage in stages[:3]:
         for rule, count in stage["rule_counts"].items():
@@ -1093,6 +1110,7 @@ def drc_block(stages=None, census=None):
         "engine": "klayout",
         "violation_count": None if timed else sum(stage["violation_count"] for stage in stages[:3]),
         "rule_counts": None if timed else dict(sorted(rules.items())),
+        "categories": None if timed else sum(stage["categories"] for stage in stages[:3]),
         "provenance": None if stages[0]["status"] == "timeout" else stages[0]["provenance"],
         "decks": DECKS,
         "stages": stages,

@@ -265,6 +265,10 @@ def _read_report(out: Path, name: str, rc: int, budget_s: int):
 DRC_STAGES = ("drc", "density", "antenna", "cup")
 RC_NAMES = ("lvs", "open", "drc", "density", "antenna", "cup", "check", "check_open")
 BUDGET_NAMES = ("lvs", "drc", "density", "antenna", "cup")
+# What klt calls a deck selection that found nothing: ``clean`` over the whole
+# registry, and ``clean_partial`` whenever the selection leaves decks out, as
+# every selection but ``all`` does.
+CLEAN_STATUSES = ("clean", "clean_partial")
 
 
 def drc_report(stage: str) -> str:
@@ -272,15 +276,37 @@ def drc_report(stage: str) -> str:
     return "drc.json" if stage == "drc" else f"drc-{stage}.json"
 
 
+def selection_clean(report: dict) -> bool:
+    """Whether one deck selection passed: it found nothing, its rule
+    categories were asserted over a selection klt fully measured, and
+    nothing was skipped but the decks the selection itself leaves out."""
+    if report.get("status") not in CLEAN_STATUSES or report.get("violation_count") != 0:
+        return False
+    assertion = report.get("coverage_assertion") or {}
+    selection = (report.get("native_deck") or {}).get("deck_selection") or {}
+    if assertion.get("satisfied") is not True or selection.get("not_reached") != []:
+        return False
+    omitted = selection.get("omitted")
+    if omitted is None:
+        return False
+    skipped = (report.get("coverage") or {}).get("skipped") or []
+    return len(skipped) == len(omitted) and all(
+        item.get("reason") == "not_selected" for item in skipped
+    )
+
+
 def deck_stages(out: Path, rc: dict, budgets: dict, decks: dict) -> list[dict]:
-    """Each deck invocation's verdict, read back from its own report."""
+    """Each deck invocation's verdict, read back from its own report. A
+    stage is ``clean`` by :func:`selection_clean`; ``status`` stays what klt
+    called it, so a selection's ``clean_partial`` is on the record."""
     stages = []
     for stage in DRC_STAGES:
         report = _read_report(out, drc_report(stage), rc[stage], budgets[stage])
         entry = {"stage": stage, "decks": decks[stage], "report": drc_report(stage)}
         if report is None:
-            entry.update(status="timeout", exit_code=rc[stage], budget_s=budgets[stage])
+            entry.update(status="timeout", exit_code=rc[stage], budget_s=budgets[stage], clean=False)
         else:
+            selection = (report.get("native_deck") or {}).get("deck_selection") or {}
             entry.update(
                 status=report.get("status"),
                 exit_code=rc[stage],
@@ -288,6 +314,11 @@ def deck_stages(out: Path, rc: dict, budgets: dict, decks: dict) -> list[dict]:
                 engine=report.get("engine"),
                 violation_count=report.get("violation_count"),
                 rule_counts=report.get("rule_counts"),
+                clean=selection_clean(report),
+                asserted=(report.get("coverage_assertion") or {}).get("satisfied"),
+                categories=len((report.get("coverage") or {}).get("rule_categories") or []),
+                selected_decks=len(selection.get("selected") or []),
+                omitted_decks=None if selection.get("omitted") is None else len(selection["omitted"]),
                 provenance=prov(report),
             )
         stages.append(entry)
@@ -323,13 +354,15 @@ def drc_verdict(stages: list[dict], decks: dict, census: dict) -> dict:
     own verdict beside it and the census under it.
 
     ``status`` is ``clean`` only when each of the three selections is clean
-    with its coverage asserted; a selection that timed out makes the whole
+    by :func:`selection_clean`; a selection that timed out makes the whole
     verdict a timeout, since a deck that did not finish cannot be called
-    clean. The CUP deck's markers are the census's and are not counted.
+    clean. The three selections together are the precheck's whole deck set,
+    so their verdict is the die check's and is not itself partial. The CUP
+    deck's markers are the census's and are not counted.
     """
     verdicts = stages[: len(DRC_STAGES) - 1]
     timed = [s for s in verdicts if s["status"] == "timeout"]
-    unclean = [s for s in verdicts if s["status"] != "clean"]
+    unclean = [s for s in verdicts if not s["clean"]]
     rule_counts: dict = {}
     for stage in verdicts:
         for rule, count in (stage.get("rule_counts") or {}).items():
@@ -341,6 +374,7 @@ def drc_verdict(stages: list[dict], decks: dict, census: dict) -> dict:
         "engine": first.get("engine"),
         "violation_count": None if timed else sum(s["violation_count"] or 0 for s in verdicts),
         "rule_counts": None if timed else dict(sorted(rule_counts.items())),
+        "categories": None if timed else sum(s["categories"] for s in verdicts),
         "provenance": None if first["status"] == "timeout" else first["provenance"],
         "decks": decks,
         "stages": stages,

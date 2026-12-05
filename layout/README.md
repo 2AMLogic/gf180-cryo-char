@@ -175,7 +175,15 @@ layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
   job lists that selection's rule categories by running the deck on an empty
   layout (`drc*.categories.txt`), and the run must declare exactly that set:
   a native deck is `coverage_unknown` until its categories are asserted, and
-  that is not clean.
+  that is not clean. klt calls a selection that found nothing
+  `clean_partial`, because the selection leaves decks out (15 for the first,
+  176 and 164 for the other two of the registry's 177). The die check counts
+  a selection as `clean` when it found nothing, its categories were asserted
+  over a selection klt fully measured (every selected deck started), and
+  nothing was skipped but the decks the selection itself leaves out. The
+  three together are the precheck's whole deck set, so their combined
+  verdict, 762 categories, is the die check's `clean`; each stage keeps the
+  status klt gave it.
 - The fourth is `drc-cup.json` (`cup`), the deck the precheck switches off.
   It never counts for the verdict; `cup-census.json` reads it (below).
 - The record's `pass` needs the compare, the control, the three selections

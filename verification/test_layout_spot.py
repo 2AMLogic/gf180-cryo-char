@@ -169,11 +169,22 @@ case "${1:-}" in
 		case "$decks" in
 		cup)
 			printf '%s' '{"status": "violations", "violation_count": 0, "rule_counts": {},
-				"violations": [], "dbu_um": 0.001, "engine": "klayout", "provenance": {}}' > "$out"
+				"violations": [], "dbu_um": 0.001, "engine": "klayout", "provenance": {},
+				"coverage_assertion": {"satisfied": true},
+				"native_deck": {"deck_selection": {"selected": ["cup"], "started": ["cup"],
+					"omitted": ["a", "b"], "not_reached": []}},
+				"coverage": {"rule_categories": ["CUP.2", "CUP.3"], "skipped": [
+					{"id": "native_deck:a", "reason": "not_selected"},
+					{"id": "native_deck:b", "reason": "not_selected"}]}}' > "$out"
 			exit 3 ;;
 		*)
-			printf '%s' '{"status": "clean", "violation_count": 0, "rule_counts": {},
-				"engine": "klayout", "provenance": {}}' > "$out" ;;
+			printf '%s' '{"status": "clean_partial", "violation_count": 0, "rule_counts": {},
+				"engine": "klayout", "provenance": {},
+				"coverage_assertion": {"satisfied": true},
+				"native_deck": {"deck_selection": {"selected": ["a"], "started": ["a"],
+					"omitted": ["b"], "not_reached": []}},
+				"coverage": {"rule_categories": ["A.1", "B.2"], "skipped": [
+					{"id": "native_deck:b", "reason": "not_selected"}]}}' > "$out" ;;
 		esac
 		;;
 	*) echo "stub klt: unexpected arguments $*" >&2; exit 99 ;;
@@ -739,8 +750,15 @@ class DiecheckVerdictTests(unittest.TestCase):
 
     LVS = {"status": "match", "mismatch_count": 0, "error_count": 0,
            "category_error_counts": {}, "counts": {}, "provenance": {}}
-    DRC = {"status": "clean", "violation_count": 0, "rule_counts": {}, "provenance": {}}
-    CUP = {"status": "violations", "violation_count": 0, "rule_counts": {}, "violations": []}
+    # What klt writes for a selection that found nothing: clean_partial, its
+    # categories asserted, the decks it leaves out listed and nothing else skipped.
+    DRC = {
+        "status": "clean_partial", "violation_count": 0, "rule_counts": {}, "provenance": {},
+        "engine": "klayout", "coverage_assertion": {"satisfied": True},
+        "native_deck": {"deck_selection": {"selected": ["a"], "started": ["a"], "omitted": ["b"], "not_reached": []}},
+        "coverage": {"rule_categories": ["A.1", "B.2"], "skipped": [{"id": 'native_deck:b', "reason": "not_selected"}]},
+    }
+    CUP = {**DRC, "status": "violations", "violations": []}
     CENSUS = {"pass": True, "failures": [], "pin": PINS["diecheck"]["cup_census"],
               "report": {"items": 0, "rule_counts": {}}}
     OPEN = {"status": "mismatch", "mismatch_count": 1, "category_error_counts": {},
@@ -823,15 +841,43 @@ class DiecheckVerdictTests(unittest.TestCase):
         self.assertTrue(verdicts["pass"], verdicts)
         self.assertEqual(verdicts["drc"]["status"], "clean")
         self.assertEqual(
-            [(stage["stage"], stage["decks"], stage["status"], stage["exit_code"]) for stage in verdicts["drc"]["stages"]],
-            [("drc", "all,-antenna,-density,-cup", "clean", 0), ("density", "density", "clean", 0),
-             ("antenna", "antenna", "clean", 0), ("cup", "cup", "violations", 3)],
+            [(stage["stage"], stage["decks"], stage["status"], stage["clean"], stage["exit_code"]) for stage in verdicts["drc"]["stages"]],
+            [("drc", "all,-antenna,-density,-cup", "clean_partial", True, 0), ("density", "density", "clean_partial", True, 0),
+             ("antenna", "antenna", "clean_partial", True, 0), ("cup", "cup", "violations", False, 3)],
+        )
+        self.assertEqual((verdicts["drc"]["status"], verdicts["drc"]["categories"]), ("clean", 6))
+        self.assertEqual(
+            [{k: stage[k] for k in ("asserted", "categories", "selected_decks", "omitted_decks")} for stage in verdicts["drc"]["stages"]],
+            [{"asserted": True, "categories": 2, "selected_decks": 1, "omitted_decks": 1}] * 4,
         )
         self.assertEqual(verdicts["options"]["drc"]["decks"], PINS["diecheck"]["decks"])
         self.assertTrue(verdicts["drc"]["cup_census"]["pass"])
         self.assertEqual(
             self.fields({"state": "done", "ok": True})["status"], "pass"
         )
+
+    def test_a_selection_whose_categories_were_not_asserted_is_not_clean(self):
+        """klt exits 0 with clean_partial for a narrowed selection; the die
+        check counts it only when the categories were asserted over a fully
+        measured selection and nothing else was skipped."""
+        self.compare()
+        self.decks()
+        for what, break_report in (
+            ("no assertion", lambda r: r.pop("coverage_assertion")),
+            ("an unsatisfied assertion", lambda r: r["coverage_assertion"].update(satisfied=False)),
+            ("a deck that never started", lambda r: r["native_deck"]["deck_selection"].update(not_reached=["a"])),
+            ("an unmeasured selection", lambda r: r["native_deck"]["deck_selection"].update(omitted=None)),
+            ("a rule skipped for another reason", lambda r: r["coverage"]["skipped"].append({"id": "x", "reason": "absent_input_layer"})),
+            ("a deck omitted that the report does not list", lambda r: r["coverage"].update(skipped=[])),
+        ):
+            with self.subTest(what=what):
+                report = json.loads(json.dumps(self.DRC))
+                break_report(report)
+                self.write("drc-density.json", report)
+                verdicts = self.verdicts()
+                self.assertFalse(verdicts["pass"], what)
+                self.assertFalse(verdicts["drc"]["stages"][1]["clean"], what)
+                self.assertEqual((verdicts["drc"]["status"], verdicts["drc"]["violation_count"]), ("clean_partial", 0))
 
     def test_a_selection_that_timed_out_cannot_be_clean(self):
         """The verdict is the precheck's three selections: a deck that did not
@@ -845,19 +891,20 @@ class DiecheckVerdictTests(unittest.TestCase):
         self.assertIsNone(verdicts["drc"]["violation_count"])
         self.assertEqual(verdicts["drc"]["stages"][1], {
             "stage": "density", "decks": "density", "report": "drc-density.json",
-            "status": "timeout", "exit_code": 124, "budget_s": 0,
+            "status": "timeout", "exit_code": 124, "budget_s": 0, "clean": False,
         })
 
     def test_a_violation_in_any_selection_fails_the_verdict(self):
         self.compare()
         self.decks()
-        self.write("drc-antenna.json", {"status": "violations", "violation_count": 12,
-                                        "rule_counts": {"ANT.16_ii_ANT.4": 12}, "provenance": {}})
+        self.write("drc-antenna.json", {**self.DRC, "status": "violations", "violation_count": 12,
+                                        "rule_counts": {"ANT.16_ii_ANT.4": 12}})
         verdicts = self.verdicts(rc_antenna=3)
         self.assertFalse(verdicts["pass"])
         self.assertEqual((verdicts["drc"]["status"], verdicts["drc"]["exit_code"]), ("violations", 3))
         self.assertEqual((verdicts["drc"]["violation_count"], verdicts["drc"]["rule_counts"]), (12, {"ANT.16_ii_ANT.4": 12}))
         self.assertEqual(verdicts["drc"]["stages"][-1]["violation_count"], 0)
+        self.assertEqual(verdicts["drc"]["status"], "violations")
 
     def test_a_census_that_did_not_hold_fails_the_check(self):
         self.compare()
@@ -1390,12 +1437,13 @@ class JobScriptTests(unittest.TestCase):
             [p for p in phases if p.startswith("klt drc (")], [self.deck_phase(s) for s in stages]
         )
         self.assertEqual(
-            [(s["stage"], s["decks"], s["report"], s["status"], s["exit_code"]) for s in verdict["drc"]["stages"]],
-            [("drc", "all,-antenna,-density,-cup", "drc.json", "clean", 0),
-             ("density", "density", "drc-density.json", "clean", 0),
-             ("antenna", "antenna", "drc-antenna.json", "clean", 0),
-             ("cup", "cup", "drc-cup.json", "violations", 3)],
+            [(s["stage"], s["decks"], s["report"], s["status"], s["clean"], s["exit_code"]) for s in verdict["drc"]["stages"]],
+            [("drc", "all,-antenna,-density,-cup", "drc.json", "clean_partial", True, 0),
+             ("density", "density", "drc-density.json", "clean_partial", True, 0),
+             ("antenna", "antenna", "drc-antenna.json", "clean_partial", True, 0),
+             ("cup", "cup", "drc-cup.json", "violations", False, 3)],
         )
+        self.assertEqual((verdict["drc"]["status"], verdict["drc"]["categories"]), ("clean", 6))
         self.assertEqual((out / "drc.categories.txt").read_text(), "A.1\nB.2\n")
         self.assertEqual((out / "drc-density.categories.txt").read_text(), "A.1\nB.2\n")
         self.assertEqual((out / "drc-antenna.categories.txt").read_text(), "A.1\nB.2\n")
