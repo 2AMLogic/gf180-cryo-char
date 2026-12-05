@@ -326,7 +326,8 @@ def _fill_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> d
     The job's own digests have to name the GDS that comes back and the one it
     was given (``--unfilled``, which is also the GDS that was staged), and the
     readback has to find the unfilled stream again under the seven fill cells.
-    The readback report is the record's evidence.
+    With ``--stored`` the die is a stream stored earlier that the job's output
+    reproduces in geometry. The readback reports are the record's evidence.
     """
     gds = out / "chip_top.gds"
     tools = spot.load_json(out / "tools.json", {}) or {}
@@ -352,6 +353,29 @@ def _fill_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> d
     readback = fill_readback(unfilled, gds, bundle / "readback.json")
     if readback.get("sha256") != {"unfilled": digests[unfilled], "filled": digests[gds]}:
         raise spot.DriverError("the fill readback describes other bytes than the shard's")
+    checks = die_check(gds, staged["pins"])
+    job_gds = None
+    if getattr(args, "stored", None):
+        # A fresh fill reproduces a stream's geometry, never its bytes: the
+        # GDS timestamps and record order differ from run to run.
+        stored = Path(args.stored).resolve()
+        stored_checks = die_check(stored, staged["pins"])
+        if stored_checks["geometry_digest"] != checks["geometry_digest"]:
+            raise spot.DriverError(
+                "the stored stream is not the geometry the job filled: "
+                f"{stored_checks['geometry_digest']} is not {checks['geometry_digest']}"
+            )
+        stored_readback = fill_readback(unfilled, stored, bundle / "readback-stored.json")
+        if stored_readback.get("sha256") != {
+            "unfilled": digests[unfilled],
+            "filled": records.sha256_file(stored),
+        } or stored_readback.get("fill") != readback.get("fill"):
+            raise spot.DriverError(
+                "the stored stream's fill readback differs from the job output's"
+            )
+        job_gds = {"sha256": digests[gds], "bytes": gds.stat().st_size}
+        checks = stored_checks
+        gds = stored
     fields = {
         "target": "gf180mcuD-dummy-fill",
         "input": staged.get("input"),
@@ -361,12 +385,15 @@ def _fill_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> d
         },
         "gds": {
             "name": "chip_top.gds",
-            "sha256": digests[gds],
+            "sha256": records.sha256_file(gds),
             "bytes": gds.stat().st_size,
         },
-        "checks": die_check(gds, staged["pins"]),
+        "checks": checks,
     }
     fields["checks"]["fill_readback"] = True
+    if job_gds:
+        fields["job_gds"] = job_gds
+        fields["checks"]["job_output_is_the_stored_geometry"] = True
     passed = fields["checks"]["die_matches_pin"]
     fields["status"] = "pass" if passed else "fail"
     if passed and not args.no_artifact:

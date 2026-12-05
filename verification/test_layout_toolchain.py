@@ -1245,6 +1245,7 @@ class ShardRecordTests(unittest.TestCase):
 
     def setUp(self):
         self.cells = {"top_cell_count": 1}
+        self.digests: dict = {}
         self.klt_calls: list[tuple] = []
         self.fresh_home()
 
@@ -1258,7 +1259,10 @@ class ShardRecordTests(unittest.TestCase):
         if args[0] == "cells":
             return self.cells
         if args[0] == "stats":
-            return KLT_STATS
+            return {
+                **KLT_STATS,
+                "geometry_digest": self.digests.get(args[-1], KLT_STATS["geometry_digest"]),
+            }
         if args[:2] == ("artifact", "put"):
             gds = Path(args[-1])
             return {
@@ -1285,7 +1289,8 @@ class ShardRecordTests(unittest.TestCase):
 
     def _readback(self, report: dict | None):
         """A stand-in for the collector's fill readback: it writes the report
-        the record keeps, or refuses the way the real one does (``None``)."""
+        the record keeps, naming the bytes it was given (``report['_sha256']``
+        overrides a digest), or refuses the way the real one does (``None``)."""
 
         def run(unfilled, filled, path):
             if report is None:
@@ -1293,8 +1298,17 @@ class ShardRecordTests(unittest.TestCase):
                     "the fill readback refused the collected GDS (exit 1): stub: "
                     "Mask, property or placement outside fill cells changed"
                 )
-            self._json(path, report)
-            return report
+            seen = {
+                **report,
+                "sha256": {
+                    "unfilled": hashlib.sha256(Path(unfilled).read_bytes()).hexdigest(),
+                    "filled": hashlib.sha256(Path(filled).read_bytes()).hexdigest(),
+                    **report.get("_sha256", {}),
+                },
+            }
+            seen.pop("_sha256", None)
+            self._json(path, seen)
+            return seen
 
         return run
 
@@ -1457,6 +1471,11 @@ class ShardRecordTests(unittest.TestCase):
         ]
         said: list[str] = []
         err = io.StringIO()
+        if readback is DEFAULT:
+            reader = self._readback(FILL_READBACK)
+        else:
+            # a dict (``None``: refusing) is the report; a callable is the readback
+            reader = readback if callable(readback) else self._readback(readback)
         with (
             mock.patch.dict(spot.STAGES, {stage: {**spec, "records": records_dir}}),
             mock.patch.object(spot, "RUNS_DIR", runs),
@@ -1465,7 +1484,7 @@ class ShardRecordTests(unittest.TestCase):
                 DIE=die_path,
                 ARTIFACTS=self.home / "layout" / "artifacts.json",
                 klt=self._klt,
-                fill_readback=self._readback(FILL_READBACK if readback is DEFAULT else readback),
+                fill_readback=reader,
                 pins_at=lambda commit: SHARD_PINS,
             ),
             mock.patch.object(spot, "now", return_value=when),
@@ -1648,7 +1667,7 @@ class ShardRecordTests(unittest.TestCase):
             ("refused", None, "the fill readback refused the collected GDS"),
             (
                 "described other bytes",
-                {**FILL_READBACK, "sha256": {"unfilled": GDS_SHA, "filled": "f" * 64}},
+                {**FILL_READBACK, "_sha256": {"filled": "f" * 64}},
                 "describes other bytes than the shard's",
             ),
         ):
@@ -1705,6 +1724,89 @@ class ShardRecordTests(unittest.TestCase):
         )
         self.assertEqual(got.record["input"], self._recovered()["input"])
         self.assertTrue(got.record["record_id"].endswith("-die"))
+
+    def test_a_stored_stream_the_job_reproduced_in_geometry_is_the_die_and_the_output_stays_beside_it(
+        self,
+    ):
+        """A fresh fill reproduces a stream's geometry, never its bytes. The
+        die is the stored stream the precheck and the die check named, which
+        the job's output has to match in geometry digest and in fill readback;
+        the job's own output is kept beside it in the record."""
+        stored = self.home / "stored.gds"
+        stored.write_bytes(b"stored stream: the same geometry, other bytes\n")
+        unfilled = str(self._unfilled())
+        got = self.record(
+            "fill", options=("--unfilled", unfilled, "--stored", str(stored), "--as-die")
+        )
+        self.assertEqual(got.rc, 0)
+        record = got.record
+        self.assertEqual(record["gds"]["sha256"], hashlib.sha256(stored.read_bytes()).hexdigest())
+        self.assertEqual(record["gds"]["bytes"], stored.stat().st_size)
+        self.assertEqual(record["job_gds"], {"sha256": FILLED_SHA, "bytes": len(FILLED_BYTES)})
+        self.assertTrue(record["checks"]["job_output_is_the_stored_geometry"])
+        self.assertTrue(record["checks"]["fill_readback"])
+        self.assertEqual((record["artifact"]["sha256"], record["artifact"]["size"]), (
+            record["gds"]["sha256"], record["gds"]["bytes"],
+        ))
+        self.assertEqual(
+            [c[:2] for c in got.klt_calls],
+            [
+                ("cells", "--format"), ("stats", "--format"),
+                ("cells", "--format"), ("stats", "--format"),
+                ("artifact", "put"),
+            ],
+        )
+        self.assertEqual(Path(got.klt_calls[1][-1]).read_bytes(), FILLED_BYTES)
+        self.assertEqual(Path(got.klt_calls[3][-1]).read_bytes(), stored.read_bytes())
+        (bundle,) = got.bundles
+        paths = {entry["path"] for entry in record["evidence"]}
+        self.assertLessEqual({"readback.json", "readback-stored.json"}, paths)
+        self.assertEqual(
+            json.loads((bundle / "readback-stored.json").read_text())["sha256"]["filled"],
+            record["gds"]["sha256"],
+        )
+        self.assertEqual(got.die["gds"], record["gds"])
+        self.assertEqual(got.die["build_record"], record["record_id"])
+
+    def test_a_stored_stream_of_another_geometry_is_refused(self):
+        stored = self.home / "stored.gds"
+        stored.write_bytes(b"stored stream: another geometry\n")
+        self.digests[str(stored)] = "sha256:" + "e" * 64
+        got = self.record(
+            "fill",
+            options=("--unfilled", str(self._unfilled()), "--stored", str(stored), "--as-die"),
+        )
+        self.assertEqual((got.rc, got.bundles, got.said), (1, [], []))
+        self.assertIn("the stored stream is not the geometry the job filled", got.err)
+        self.assertFalse((self.home / "layout" / "die.json").exists())
+        self.assertFalse(list((self.home / "layout").glob("build/records/*")))
+
+    def test_a_stored_stream_whose_fill_readback_differs_is_refused(self):
+        stored = self.home / "stored.gds"
+        stored.write_bytes(b"stored stream: the same geometry, other bytes\n")
+        plain = self._readback(FILL_READBACK)
+
+        def differing(unfilled, filled, path):
+            seen = plain(unfilled, filled, path)
+            if Path(filled) == stored:
+                seen = {
+                    **seen,
+                    "fill": {
+                        **seen["fill"],
+                        "METAL5_FILL": {"gds_layer": "81/4", "polygons": 1},
+                    },
+                }
+                self._json(path, seen)
+            return seen
+
+        got = self.record(
+            "fill",
+            readback=differing,
+            options=("--unfilled", str(self._unfilled()), "--stored", str(stored), "--as-die"),
+        )
+        self.assertEqual((got.rc, got.bundles, got.said), (1, [], []))
+        self.assertIn("the stored stream's fill readback differs from the job output's", got.err)
+        self.assertFalse((self.home / "layout" / "die.json").exists())
 
     def _committed(self, stage: str, status: str = "pass", name: str = "") -> str:
         """A record of ``stage`` as a commit leaves it under ``layout/``."""

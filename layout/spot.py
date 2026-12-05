@@ -664,6 +664,12 @@ def build_parser() -> argparse.ArgumentParser:
                 required=True,
                 help="the GDS the job filled, for the fill readback",
             )
+            record_p.add_argument(
+                "--stored",
+                default="",
+                help="a stored stream the job reproduced in geometry (its precheck "
+                "and die check name its bytes): it becomes the record's GDS",
+            )
         elif stage in IS_DIE_STAGES:
             record_p.add_argument("--is-die", action="store_true")
             is_die_p = stage_sub.add_parser(
