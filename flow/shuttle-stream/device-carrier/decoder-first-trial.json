@@ -1,0 +1,2736 @@
+{
+ "placement_def_sha256": "8ca66ed504a3a319034aebf771ac07db37e0f143eb8026d014eb78d45348d2d5",
+ "exits": [
+  42,
+  46
+ ],
+ "exits_placement_def_sha256": "b6f0af7a01a5101d27669ffb4bb953a5e60a08e186724685eed220bbd4cefbe4",
+ "keepouts_removed": {
+  "Metal3": 4,
+  "Metal4": 4
+ },
+ "specimen_views_sha256": "aeaafd3bbe4cf725d24d604de1467bc4e03129a8527cacf002845e5d39e3eed2",
+ "lef_sha256": {
+  "dut_isofet_bank.lef": "854b0dfe9e113e9086df8633e10e5bac22bd77584208e82f9319c4a1fa923798",
+  "mim.lef": "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0"
+ },
+ "blockages": 6254,
+ "corridor_um": [
+  1767.0,
+  3419.8,
+  2096.0,
+  4459.8
+ ],
+ "keepout_um": [
+  490.0,
+  3419.8,
+  3376.8,
+  4459.8
+ ],
+ "mim_452_cut_um": {
+  "decoder": null,
+  "decoder-mim-452-cut": {
+   "Metal2": [
+    [
+     1785.0,
+     3665.8,
+     2075.8,
+     3707.8
+    ],
+    [
+     1785.0,
+     3665.8,
+     2075.8,
+     3705.8
+    ]
+   ],
+   "Metal3": [
+    [
+     1787.8,
+     3664.8,
+     2075.8,
+     3707.8
+    ],
+    [
+     1787.8,
+     3664.8,
+     2075.8,
+     3705.8
+    ]
+   ]
+  }
+ },
+ "router_image": "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b",
+ "openroad": "26Q3-1510-g6cb3f2b704",
+ "driver_sha256": "a03571aa3fec182b79e75b5b80631b8841f24ac9958f3dd24bbbb6777d7be6f8",
+ "route_script_sha256": "d03c85d323a1a8914a3e9098864ab0c5db4d6341c46cae79fc7d7c4be297c8af",
+ "order_driver_sha256": "e7862faf616e35f6919478391b73d6709b6c6414f019393099763f5d579f5d18",
+ "order_script_sha256": "aea71c16f1fe8bb8d84edcdee2c3d0a190cd6165f143d1de686fb4f099193144",
+ "stage_order": [
+  "pad-controls",
+  "oscillators-and-kelvin",
+  "passives",
+  "package",
+  "decoder",
+  "isolated-fets"
+ ],
+ "stages_before": {
+  "pad-controls": {
+   "stage": "pad-controls",
+   "nets": 257,
+   "fixed_nets_before": 0,
+   "router_input_sha256": "c3db48f2112294d603a032e5379c90de933bc03505f81d5453be77098a6938fa",
+   "global_route_overflow_h_v_total": [
+    0,
+    0,
+    0
+   ],
+   "detailed_routed": true,
+   "detailed_route_iterations": 3,
+   "router_drc_findings": 0,
+   "findings_by_type_and_layer": {},
+   "routed": [
+    "static_pad1016_A",
+    "static_pad1016_CS",
+    "static_pad1016_IE",
+    "static_pad1016_OE",
+    "static_pad1016_PD",
+    "static_pad1016_PU",
+    "static_pad1016_SL",
+    "static_pad1017_A",
+    "static_pad1017_CS",
+    "static_pad1017_IE",
+    "static_pad1017_OE",
+    "static_pad1017_PD",
+    "static_pad1017_PU",
+    "static_pad1017_SL",
+    "static_pad1018_A",
+    "static_pad1018_CS",
+    "static_pad1018_IE",
+    "static_pad1018_OE",
+    "static_pad1018_PD",
+    "static_pad1018_PU",
+    "static_pad1018_SL",
+    "static_pad1019_A",
+    "static_pad1019_CS",
+    "static_pad1019_IE",
+    "static_pad1019_OE",
+    "static_pad1019_PD",
+    "static_pad1019_PU",
+    "static_pad1019_SL",
+    "static_pad1065_A",
+    "static_pad1065_CS",
+    "static_pad1065_IE",
+    "static_pad1065_OE",
+    "static_pad1065_PD",
+    "static_pad1065_PU",
+    "static_pad1065_SL",
+    "static_pad1066_A",
+    "static_pad1066_CS",
+    "static_pad1066_IE",
+    "static_pad1066_OE",
+    "static_pad1066_PD",
+    "static_pad1066_PU",
+    "static_pad1066_SL",
+    "static_pad1084_A",
+    "static_pad1084_CS",
+    "static_pad1084_IE",
+    "static_pad1084_OE",
+    "static_pad1084_PD",
+    "static_pad1084_PU",
+    "static_pad1084_SL",
+    "static_pad1085_A",
+    "static_pad1085_CS",
+    "static_pad1085_IE",
+    "static_pad1085_OE",
+    "static_pad1085_PD",
+    "static_pad1085_PU",
+    "static_pad1085_SL",
+    "static_pad155_A",
+    "static_pad155_CS",
+    "static_pad155_IE",
+    "static_pad155_OE",
+    "static_pad155_PD",
+    "static_pad155_PU",
+    "static_pad155_SL",
+    "static_pad156_A",
+    "static_pad156_CS",
+    "static_pad156_IE",
+    "static_pad156_OE",
+    "static_pad156_PD",
+    "static_pad156_PU",
+    "static_pad156_SL",
+    "static_pad157_A",
+    "static_pad157_CS",
+    "static_pad157_IE",
+    "static_pad157_OE",
+    "static_pad157_PD",
+    "static_pad157_PU",
+    "static_pad157_SL",
+    "static_pad160_A",
+    "static_pad160_CS",
+    "static_pad160_IE",
+    "static_pad160_OE",
+    "static_pad160_PD",
+    "static_pad160_PU",
+    "static_pad160_SL",
+    "static_pad196_A",
+    "static_pad196_CS",
+    "static_pad196_IE",
+    "static_pad196_OE",
+    "static_pad196_PD",
+    "static_pad196_PU",
+    "static_pad196_SL",
+    "static_pad197_A",
+    "static_pad197_CS",
+    "static_pad197_IE",
+    "static_pad197_OE",
+    "static_pad197_PD",
+    "static_pad197_PU",
+    "static_pad197_SL",
+    "static_pad198_A",
+    "static_pad198_CS",
+    "static_pad198_IE",
+    "static_pad198_OE",
+    "static_pad198_PD",
+    "static_pad198_PU",
+    "static_pad198_SL",
+    "static_pad278_A",
+    "static_pad278_CS",
+    "static_pad278_IE",
+    "static_pad278_OE",
+    "static_pad278_PD",
+    "static_pad278_PU",
+    "static_pad278_SL",
+    "static_pad279_A",
+    "static_pad279_CS",
+    "static_pad279_IE",
+    "static_pad279_OE",
+    "static_pad279_PD",
+    "static_pad279_PU",
+    "static_pad279_SL",
+    "static_pad280_A",
+    "static_pad280_CS",
+    "static_pad280_IE",
+    "static_pad280_OE",
+    "static_pad280_PD",
+    "static_pad280_PU",
+    "static_pad280_SL",
+    "static_pad388_PD",
+    "static_pad388_PU",
+    "static_pad454_PD",
+    "static_pad454_PU",
+    "static_pad520_PD",
+    "static_pad520_PU",
+    "static_pad521_PD",
+    "static_pad521_PU",
+    "static_pad522_PD",
+    "static_pad522_PU",
+    "static_pad572_PD",
+    "static_pad572_PU",
+    "static_pad593_PD",
+    "static_pad593_PU",
+    "static_pad594_PD",
+    "static_pad594_PU",
+    "static_pad595_PD",
+    "static_pad595_PU",
+    "static_pad667_PD",
+    "static_pad667_PU",
+    "static_pad668_PD",
+    "static_pad668_PU",
+    "static_pad669_PD",
+    "static_pad669_PU",
+    "static_pad672_PD",
+    "static_pad672_PU",
+    "static_pad6_A",
+    "static_pad6_CS",
+    "static_pad6_IE",
+    "static_pad6_OE",
+    "static_pad6_PD",
+    "static_pad6_PU",
+    "static_pad6_SL",
+    "static_pad775_CS",
+    "static_pad775_IE",
+    "static_pad775_OE",
+    "static_pad775_PD",
+    "static_pad775_PU",
+    "static_pad775_SL",
+    "static_pad780_PD",
+    "static_pad780_PU",
+    "static_pad79_A",
+    "static_pad79_CS",
+    "static_pad79_IE",
+    "static_pad79_OE",
+    "static_pad79_PD",
+    "static_pad79_PU",
+    "static_pad79_SL",
+    "static_pad801_A",
+    "static_pad801_CS",
+    "static_pad801_IE",
+    "static_pad801_OE",
+    "static_pad801_PD",
+    "static_pad801_PU",
+    "static_pad801_SL",
+    "static_pad802_A",
+    "static_pad802_CS",
+    "static_pad802_IE",
+    "static_pad802_OE",
+    "static_pad802_PD",
+    "static_pad802_PU",
+    "static_pad802_SL",
+    "static_pad803_CS",
+    "static_pad803_IE",
+    "static_pad803_OE",
+    "static_pad803_PD",
+    "static_pad803_PU",
+    "static_pad803_SL",
+    "static_pad80_A",
+    "static_pad80_CS",
+    "static_pad80_IE",
+    "static_pad80_OE",
+    "static_pad80_PD",
+    "static_pad80_PU",
+    "static_pad80_SL",
+    "static_pad828_A",
+    "static_pad828_CS",
+    "static_pad828_IE",
+    "static_pad828_OE",
+    "static_pad828_PD",
+    "static_pad828_PU",
+    "static_pad828_SL",
+    "static_pad829_A",
+    "static_pad829_CS",
+    "static_pad829_IE",
+    "static_pad829_OE",
+    "static_pad829_PD",
+    "static_pad829_PU",
+    "static_pad829_SL",
+    "static_pad897_A",
+    "static_pad897_CS",
+    "static_pad897_IE",
+    "static_pad897_OE",
+    "static_pad897_PD",
+    "static_pad897_PU",
+    "static_pad897_SL",
+    "static_pad907_A",
+    "static_pad907_CS",
+    "static_pad907_IE",
+    "static_pad907_OE",
+    "static_pad907_PD",
+    "static_pad907_PU",
+    "static_pad907_SL",
+    "static_pad908_A",
+    "static_pad908_CS",
+    "static_pad908_IE",
+    "static_pad908_OE",
+    "static_pad908_PD",
+    "static_pad908_PU",
+    "static_pad908_SL",
+    "static_pad954_A",
+    "static_pad954_CS",
+    "static_pad954_IE",
+    "static_pad954_OE",
+    "static_pad954_PD",
+    "static_pad954_PU",
+    "static_pad954_SL",
+    "static_pad986_A",
+    "static_pad986_CS",
+    "static_pad986_IE",
+    "static_pad986_OE",
+    "static_pad986_PD",
+    "static_pad986_PU",
+    "static_pad986_SL",
+    "static_pad988_A",
+    "static_pad988_CS",
+    "static_pad988_IE",
+    "static_pad988_OE",
+    "static_pad988_PD",
+    "static_pad988_PU",
+    "static_pad988_SL"
+   ],
+   "left_open": [],
+   "first_findings": [],
+   "runtime_s": 31,
+   "threads": 2,
+   "iteration_limit": 64,
+   "corridor_adjustment": null,
+   "through_corridor": []
+  },
+  "oscillators-and-kelvin": {
+   "stage": "oscillators-and-kelvin",
+   "nets": 66,
+   "fixed_nets_before": 257,
+   "router_input_sha256": "5219de927eda25635f29456870f17b88549ccff75dbfb34d9d0970ee527e1abf",
+   "global_route_overflow_h_v_total": [
+    0,
+    0,
+    0
+   ],
+   "detailed_routed": true,
+   "detailed_route_iterations": 3,
+   "router_drc_findings": 0,
+   "findings_by_type_and_layer": {},
+   "routed": [
+    "F1_465",
+    "F1_466",
+    "F1_467",
+    "F1_468",
+    "F1_471",
+    "F1_472",
+    "F1_473",
+    "F1_474",
+    "F1_478",
+    "F1_479",
+    "F1_480",
+    "F1_481",
+    "F2_465",
+    "F2_466",
+    "F2_467",
+    "F2_468",
+    "F2_471",
+    "F2_472",
+    "F2_473",
+    "F2_474",
+    "F2_478",
+    "F2_479",
+    "F2_480",
+    "F2_481",
+    "S1_465",
+    "S1_466",
+    "S1_467",
+    "S1_468",
+    "S1_471",
+    "S1_472",
+    "S1_473",
+    "S1_474",
+    "S1_478",
+    "S1_479",
+    "S1_480",
+    "S1_481",
+    "S2_465",
+    "S2_466",
+    "S2_467",
+    "S2_468",
+    "S2_471",
+    "S2_472",
+    "S2_473",
+    "S2_474",
+    "S2_478",
+    "S2_479",
+    "S2_480",
+    "S2_481",
+    "ring_enable[0]",
+    "ring_enable[1]",
+    "ring_enable[2]",
+    "ring_enable[3]",
+    "ring_enable[4]",
+    "ring_enable[5]",
+    "ring_enable[6]",
+    "ring_enable[7]",
+    "ring_vro",
+    "ring_vss",
+    "ro_clk[0]",
+    "ro_clk[1]",
+    "ro_clk[2]",
+    "ro_clk[3]",
+    "ro_clk[4]",
+    "ro_clk[5]",
+    "ro_clk[6]",
+    "ro_clk[7]"
+   ],
+   "left_open": [],
+   "first_findings": [],
+   "runtime_s": 33,
+   "threads": 2,
+   "iteration_limit": 64,
+   "corridor_adjustment": null,
+   "through_corridor": [
+    "F1_480",
+    "F1_481",
+    "F2_480",
+    "F2_481",
+    "S1_480",
+    "S1_481",
+    "S2_480",
+    "S2_481",
+    "ring_vro",
+    "ring_vss"
+   ]
+  },
+  "passives": {
+   "stage": "passives",
+   "nets": 103,
+   "fixed_nets_before": 323,
+   "router_input_sha256": "32ef6426c57f671e078a0b849bf2c61154cba038536f9f143afd2a763415bd86",
+   "global_route_overflow_h_v_total": [
+    0,
+    0,
+    0
+   ],
+   "detailed_routed": true,
+   "detailed_route_iterations": 5,
+   "router_drc_findings": 0,
+   "findings_by_type_and_layer": {},
+   "routed": [
+    "F1_417",
+    "F1_421",
+    "F1_422",
+    "F1_423",
+    "F1_424",
+    "F1_425",
+    "F1_426",
+    "F1_436",
+    "F1_437",
+    "F1_438",
+    "F1_439",
+    "F1_440",
+    "F1_441",
+    "F1_442",
+    "F1_443",
+    "F1_444",
+    "F1_446",
+    "F1_451",
+    "F1_456",
+    "F1_457",
+    "F1_458",
+    "F1_459",
+    "F1_460",
+    "F1_461",
+    "F1_462",
+    "F1_463",
+    "F1_968",
+    "F1_969",
+    "F1_970",
+    "F1_971",
+    "F1_972",
+    "F1_973",
+    "F1_974",
+    "F1_975",
+    "F2_422",
+    "F2_424",
+    "F2_425",
+    "F2_426",
+    "F2_436",
+    "F2_437",
+    "F2_438",
+    "F2_439",
+    "F2_440",
+    "F2_441",
+    "F2_442",
+    "F2_443",
+    "F2_444",
+    "F2_445",
+    "F2_446",
+    "F2_450",
+    "F2_451",
+    "F2_456",
+    "F2_457",
+    "F2_458",
+    "F2_459",
+    "F2_460",
+    "F2_461",
+    "F2_462",
+    "F2_463",
+    "F2_968",
+    "F2_969",
+    "F2_970",
+    "F2_971",
+    "F2_972",
+    "F2_973",
+    "F2_974",
+    "F2_975",
+    "F3_422",
+    "F3_439",
+    "F3_440",
+    "F3_441",
+    "S1_456",
+    "S1_457",
+    "S1_458",
+    "S1_459",
+    "S1_460",
+    "S1_461",
+    "S1_462",
+    "S1_463",
+    "S1_968",
+    "S1_969",
+    "S1_970",
+    "S1_971",
+    "S1_972",
+    "S1_973",
+    "S1_974",
+    "S1_975",
+    "S2_456",
+    "S2_457",
+    "S2_458",
+    "S2_459",
+    "S2_460",
+    "S2_461",
+    "S2_462",
+    "S2_463",
+    "S2_968",
+    "S2_969",
+    "S2_970",
+    "S2_971",
+    "S2_972",
+    "S2_973",
+    "S2_974",
+    "S2_975"
+   ],
+   "left_open": [],
+   "first_findings": [],
+   "runtime_s": 60,
+   "threads": 2,
+   "iteration_limit": 64,
+   "corridor_adjustment": null,
+   "through_corridor": [
+    "F1_417",
+    "F1_421",
+    "F1_422",
+    "F1_423",
+    "F1_424",
+    "F1_425",
+    "F1_426",
+    "F1_451",
+    "F1_968",
+    "F1_969",
+    "F1_970",
+    "F1_971",
+    "F1_972",
+    "F1_973",
+    "F2_422",
+    "F2_424",
+    "F2_425",
+    "F2_426",
+    "F2_450",
+    "F2_451",
+    "F2_968",
+    "F2_969",
+    "F2_970",
+    "F3_422",
+    "S1_968",
+    "S1_969",
+    "S1_970",
+    "S1_971",
+    "S1_972",
+    "S1_973",
+    "S1_974",
+    "S2_968",
+    "S2_969",
+    "S2_972"
+   ]
+  },
+  "package": {
+   "stage": "package",
+   "nets": 16,
+   "fixed_nets_before": 426,
+   "router_input_sha256": "7fab294577543d59ae663c3336ba88b37988e4eee9008d06421f7ae0cf729e74",
+   "global_route_overflow_h_v_total": [
+    0,
+    0,
+    0
+   ],
+   "detailed_routed": true,
+   "detailed_route_iterations": 1,
+   "router_drc_findings": 0,
+   "findings_by_type_and_layer": {},
+   "routed": [
+    "addr[0]",
+    "addr[1]",
+    "addr[2]",
+    "addr[3]",
+    "addr[4]",
+    "addr[5]",
+    "addr[6]",
+    "addr[7]",
+    "addr[8]",
+    "addr[9]",
+    "clk",
+    "meas_en",
+    "ready",
+    "ro_en",
+    "ro_out",
+    "rst_n"
+   ],
+   "left_open": [],
+   "first_findings": [],
+   "runtime_s": 34,
+   "threads": 2,
+   "iteration_limit": 64,
+   "corridor_adjustment": null,
+   "through_corridor": []
+  }
+ },
+ "decoders": {
+  "decoder": {
+   "stage": "decoder",
+   "nets": 90,
+   "fixed_nets_before": 442,
+   "router_input_sha256": "cdb94ba1a0e96d4bc51b9aca53e3374e468ec865bac7a5a05a4cf98f8dcffc95",
+   "global_route_overflow_h_v_total": [
+    13,
+    6,
+    1242
+   ],
+   "detailed_routed": true,
+   "detailed_route_iterations": 60,
+   "router_drc_findings": 9,
+   "findings_by_type_and_layer": {
+    "Short Metal2": 8,
+    "Short Metal3": 1
+   },
+   "routed": [
+    "bank_enable[0]",
+    "bank_enable[15]",
+    "bank_enable[16]",
+    "bank_enable[17]",
+    "bank_enable[18]",
+    "bank_enable[19]",
+    "bank_enable[1]",
+    "bank_enable[20]",
+    "bank_enable[21]",
+    "bank_enable[22]",
+    "bank_enable[23]",
+    "bank_enable[24]",
+    "bank_enable[25]",
+    "bank_enable[26]",
+    "bank_enable[27]",
+    "bank_enable[28]",
+    "bank_enable[29]",
+    "bank_enable[2]",
+    "bank_enable[30]",
+    "bank_enable[31]",
+    "bank_enable[3]",
+    "bank_enable[4]",
+    "bank_enable[5]",
+    "bank_enable[60]",
+    "bank_enable[62]",
+    "bank_enable[6]",
+    "bank_enable[7]",
+    "bank_enable[8]",
+    "bank_enable[9]",
+    "bank_enable_b[0]",
+    "bank_enable_b[15]",
+    "bank_enable_b[16]",
+    "bank_enable_b[17]",
+    "bank_enable_b[18]",
+    "bank_enable_b[19]",
+    "bank_enable_b[1]",
+    "bank_enable_b[20]",
+    "bank_enable_b[21]",
+    "bank_enable_b[22]",
+    "bank_enable_b[23]",
+    "bank_enable_b[24]",
+    "bank_enable_b[25]",
+    "bank_enable_b[26]",
+    "bank_enable_b[27]",
+    "bank_enable_b[28]",
+    "bank_enable_b[29]",
+    "bank_enable_b[2]",
+    "bank_enable_b[30]",
+    "bank_enable_b[31]",
+    "bank_enable_b[3]",
+    "bank_enable_b[4]",
+    "bank_enable_b[5]",
+    "bank_enable_b[60]",
+    "bank_enable_b[62]",
+    "bank_enable_b[6]",
+    "bank_enable_b[7]",
+    "bank_enable_b[8]",
+    "member_enable[0]",
+    "member_enable[10]",
+    "member_enable[11]",
+    "member_enable[12]",
+    "member_enable[13]",
+    "member_enable[14]",
+    "member_enable[15]",
+    "member_enable[1]",
+    "member_enable[2]",
+    "member_enable[3]",
+    "member_enable[4]",
+    "member_enable[5]",
+    "member_enable[6]",
+    "member_enable[7]",
+    "member_enable[9]",
+    "member_enable_b[0]",
+    "member_enable_b[10]",
+    "member_enable_b[11]",
+    "member_enable_b[12]",
+    "member_enable_b[13]",
+    "member_enable_b[14]",
+    "member_enable_b[15]",
+    "member_enable_b[1]",
+    "member_enable_b[2]",
+    "member_enable_b[3]",
+    "member_enable_b[4]",
+    "member_enable_b[5]",
+    "member_enable_b[6]",
+    "member_enable_b[7]",
+    "member_enable_b[8]"
+   ],
+   "left_open": [
+    "bank_enable_b[9]",
+    "member_enable[8]",
+    "member_enable_b[9]"
+   ],
+   "first_findings": [
+    {
+     "type": "Short",
+     "nets": [
+      "member_enable[8]"
+     ],
+     "obstructions": 8,
+     "layer": "Metal2",
+     "box_um": [
+      1926.26,
+      3573.8,
+      1926.54,
+      3614.8
+     ]
+    },
+    {
+     "type": "Short",
+     "nets": [
+      "member_enable[8]"
+     ],
+     "obstructions": 0,
+     "layer": "Metal2",
+     "box_um": [
+      1926.26,
+      3575.8,
+      1926.54,
+      3705.8
+     ]
+    },
+    {
+     "type": "Short",
+     "nets": [
+      "member_enable[8]"
+     ],
+     "obstructions": 6,
+     "layer": "Metal2",
+     "box_um": [
+      1926.26,
+      3614.8,
+      1926.54,
+      3616.8
+     ]
+    },
+    {
+     "type": "Short",
+     "nets": [
+      "member_enable[8]"
+     ],
+     "obstructions": 14,
+     "layer": "Metal2",
+     "box_um": [
+      1926.26,
+      3665.8,
+      1926.54,
+      3707.8
+     ]
+    },
+    {
+     "type": "Short",
+     "nets": [
+      "member_enable_b[9]"
+     ],
+     "obstructions": 8,
+     "layer": "Metal2",
+     "box_um": [
+      1977.78,
+      3573.8,
+      1978.06,
+      3614.8
+     ]
+    },
+    {
+     "type": "Short",
+     "nets": [
+      "member_enable_b[9]"
+     ],
+     "obstructions": 0,
+     "layer": "Metal2",
+     "box_um": [
+      1977.78,
+      3575.8,
+      1978.06,
+      3705.8
+     ]
+    },
+    {
+     "type": "Short",
+     "nets": [
+      "member_enable_b[9]"
+     ],
+     "obstructions": 6,
+     "layer": "Metal2",
+     "box_um": [
+      1977.78,
+      3614.8,
+      1978.06,
+      3616.8
+     ]
+    },
+    {
+     "type": "Short",
+     "nets": [
+      "member_enable_b[9]"
+     ],
+     "obstructions": 14,
+     "layer": "Metal2",
+     "box_um": [
+      1977.78,
+      3665.8,
+      1978.06,
+      3707.8
+     ]
+    },
+    {
+     "type": "Short",
+     "nets": [
+      "F2_454",
+      "bank_enable_b[9]"
+     ],
+     "obstructions": 0,
+     "layer": "Metal3",
+     "box_um": [
+      485.75,
+      3625.3,
+      486.25,
+      3625.58
+     ]
+    }
+   ],
+   "runtime_s": 690,
+   "threads": 2,
+   "iteration_limit": 64,
+   "corridor_adjustment": null,
+   "through_corridor": [
+    "bank_enable[16]",
+    "bank_enable[19]",
+    "bank_enable[1]",
+    "bank_enable[21]",
+    "bank_enable[26]",
+    "bank_enable[2]",
+    "bank_enable[30]",
+    "bank_enable[3]",
+    "bank_enable[4]",
+    "bank_enable[7]",
+    "bank_enable_b[16]",
+    "bank_enable_b[19]",
+    "bank_enable_b[1]",
+    "bank_enable_b[21]",
+    "bank_enable_b[2]",
+    "bank_enable_b[30]",
+    "bank_enable_b[3]",
+    "bank_enable_b[4]",
+    "bank_enable_b[7]",
+    "member_enable[0]",
+    "member_enable[10]",
+    "member_enable[11]",
+    "member_enable[12]",
+    "member_enable[13]",
+    "member_enable[14]",
+    "member_enable[15]",
+    "member_enable[1]",
+    "member_enable[2]",
+    "member_enable[3]",
+    "member_enable[4]",
+    "member_enable[5]",
+    "member_enable[6]",
+    "member_enable[7]",
+    "member_enable[9]",
+    "member_enable_b[0]",
+    "member_enable_b[10]",
+    "member_enable_b[11]",
+    "member_enable_b[12]",
+    "member_enable_b[13]",
+    "member_enable_b[14]",
+    "member_enable_b[15]",
+    "member_enable_b[1]",
+    "member_enable_b[2]",
+    "member_enable_b[3]",
+    "member_enable_b[4]",
+    "member_enable_b[5]",
+    "member_enable_b[6]",
+    "member_enable_b[7]",
+    "member_enable_b[8]"
+   ]
+  },
+  "decoder-mim-452-cut": {
+   "stage": "decoder",
+   "nets": 90,
+   "fixed_nets_before": 442,
+   "router_input_sha256": "45ccc981741d42d18e09fa8638a375c77435cee95e97d8be40f788f17a5baf7c",
+   "global_route_overflow_h_v_total": [
+    13,
+    5,
+    1129
+   ],
+   "detailed_routed": true,
+   "detailed_route_iterations": 25,
+   "router_drc_findings": 0,
+   "findings_by_type_and_layer": {},
+   "routed": [
+    "bank_enable[0]",
+    "bank_enable[15]",
+    "bank_enable[16]",
+    "bank_enable[17]",
+    "bank_enable[18]",
+    "bank_enable[19]",
+    "bank_enable[1]",
+    "bank_enable[20]",
+    "bank_enable[21]",
+    "bank_enable[22]",
+    "bank_enable[23]",
+    "bank_enable[24]",
+    "bank_enable[25]",
+    "bank_enable[26]",
+    "bank_enable[27]",
+    "bank_enable[28]",
+    "bank_enable[29]",
+    "bank_enable[2]",
+    "bank_enable[30]",
+    "bank_enable[31]",
+    "bank_enable[3]",
+    "bank_enable[4]",
+    "bank_enable[5]",
+    "bank_enable[60]",
+    "bank_enable[62]",
+    "bank_enable[6]",
+    "bank_enable[7]",
+    "bank_enable[8]",
+    "bank_enable[9]",
+    "bank_enable_b[0]",
+    "bank_enable_b[15]",
+    "bank_enable_b[16]",
+    "bank_enable_b[17]",
+    "bank_enable_b[18]",
+    "bank_enable_b[19]",
+    "bank_enable_b[1]",
+    "bank_enable_b[20]",
+    "bank_enable_b[21]",
+    "bank_enable_b[22]",
+    "bank_enable_b[23]",
+    "bank_enable_b[24]",
+    "bank_enable_b[25]",
+    "bank_enable_b[26]",
+    "bank_enable_b[27]",
+    "bank_enable_b[28]",
+    "bank_enable_b[29]",
+    "bank_enable_b[2]",
+    "bank_enable_b[30]",
+    "bank_enable_b[31]",
+    "bank_enable_b[3]",
+    "bank_enable_b[4]",
+    "bank_enable_b[5]",
+    "bank_enable_b[60]",
+    "bank_enable_b[62]",
+    "bank_enable_b[6]",
+    "bank_enable_b[7]",
+    "bank_enable_b[8]",
+    "bank_enable_b[9]",
+    "member_enable[0]",
+    "member_enable[10]",
+    "member_enable[11]",
+    "member_enable[12]",
+    "member_enable[13]",
+    "member_enable[14]",
+    "member_enable[15]",
+    "member_enable[1]",
+    "member_enable[2]",
+    "member_enable[3]",
+    "member_enable[4]",
+    "member_enable[5]",
+    "member_enable[6]",
+    "member_enable[7]",
+    "member_enable[8]",
+    "member_enable[9]",
+    "member_enable_b[0]",
+    "member_enable_b[10]",
+    "member_enable_b[11]",
+    "member_enable_b[12]",
+    "member_enable_b[13]",
+    "member_enable_b[14]",
+    "member_enable_b[15]",
+    "member_enable_b[1]",
+    "member_enable_b[2]",
+    "member_enable_b[3]",
+    "member_enable_b[4]",
+    "member_enable_b[5]",
+    "member_enable_b[6]",
+    "member_enable_b[7]",
+    "member_enable_b[8]",
+    "member_enable_b[9]"
+   ],
+   "left_open": [],
+   "first_findings": [],
+   "runtime_s": 325,
+   "threads": 2,
+   "iteration_limit": 64,
+   "corridor_adjustment": null,
+   "through_corridor": [
+    "bank_enable[16]",
+    "bank_enable[19]",
+    "bank_enable[21]",
+    "bank_enable[2]",
+    "bank_enable[30]",
+    "bank_enable[3]",
+    "bank_enable[4]",
+    "bank_enable[7]",
+    "bank_enable_b[16]",
+    "bank_enable_b[19]",
+    "bank_enable_b[1]",
+    "bank_enable_b[21]",
+    "bank_enable_b[26]",
+    "bank_enable_b[2]",
+    "bank_enable_b[30]",
+    "bank_enable_b[3]",
+    "bank_enable_b[4]",
+    "bank_enable_b[6]",
+    "bank_enable_b[7]",
+    "member_enable[0]",
+    "member_enable[10]",
+    "member_enable[11]",
+    "member_enable[12]",
+    "member_enable[13]",
+    "member_enable[14]",
+    "member_enable[15]",
+    "member_enable[1]",
+    "member_enable[2]",
+    "member_enable[3]",
+    "member_enable[4]",
+    "member_enable[5]",
+    "member_enable[6]",
+    "member_enable[7]",
+    "member_enable[8]",
+    "member_enable[9]",
+    "member_enable_b[0]",
+    "member_enable_b[10]",
+    "member_enable_b[11]",
+    "member_enable_b[12]",
+    "member_enable_b[13]",
+    "member_enable_b[14]",
+    "member_enable_b[15]",
+    "member_enable_b[1]",
+    "member_enable_b[2]",
+    "member_enable_b[3]",
+    "member_enable_b[4]",
+    "member_enable_b[5]",
+    "member_enable_b[6]",
+    "member_enable_b[7]",
+    "member_enable_b[8]",
+    "member_enable_b[9]"
+   ]
+  }
+ },
+ "isolated_fets": {
+  "before-decoder": {
+   "closed": {
+    "stage": "isolated-fets",
+    "nets": 64,
+    "fixed_nets_before": 442,
+    "router_input_sha256": "d55d016622938cb198312dfa85e5b9d35996e0065552d889ad269190bc9a0f96",
+    "global_route_overflow_h_v_total": [
+     0,
+     0,
+     0
+    ],
+    "detailed_routed": true,
+    "detailed_route_iterations": 18,
+    "router_drc_findings": 0,
+    "findings_by_type_and_layer": {},
+    "routed": [
+     "F1_401",
+     "F1_402",
+     "F1_403",
+     "F1_404",
+     "F1_405",
+     "F1_406",
+     "F1_407",
+     "F1_408",
+     "F1_409",
+     "F1_410",
+     "F1_411",
+     "F1_412",
+     "F1_413",
+     "F1_414",
+     "F1_415",
+     "F1_416",
+     "F2_401",
+     "F2_402",
+     "F2_403",
+     "F2_404",
+     "F2_405",
+     "F2_406",
+     "F2_407",
+     "F2_408",
+     "F2_409",
+     "F2_410",
+     "F2_411",
+     "F2_412",
+     "F2_413",
+     "F2_414",
+     "F2_415",
+     "F2_416",
+     "F3_401",
+     "F3_402",
+     "F3_403",
+     "F3_404",
+     "F3_405",
+     "F3_406",
+     "F3_407",
+     "F3_408",
+     "F3_409",
+     "F3_410",
+     "F3_411",
+     "F3_412",
+     "F3_413",
+     "F3_414",
+     "F3_415",
+     "F3_416",
+     "F4_401",
+     "F4_402",
+     "F4_403",
+     "F4_404",
+     "F4_405",
+     "F4_406",
+     "F4_407",
+     "F4_408",
+     "F4_409",
+     "F4_410",
+     "F4_411",
+     "F4_412",
+     "F4_413",
+     "F4_414",
+     "F4_415",
+     "F4_416"
+    ],
+    "left_open": [],
+    "first_findings": [],
+    "runtime_s": 493,
+    "threads": 2,
+    "iteration_limit": 48,
+    "corridor_adjustment": 1.0,
+    "through_corridor": [],
+    "keepout_um": [
+     490.0,
+     3419.8,
+     3376.8,
+     4459.8
+    ]
+   },
+   "corridor": {
+    "stage": "isolated-fets",
+    "nets": 64,
+    "fixed_nets_before": 442,
+    "router_input_sha256": "d55d016622938cb198312dfa85e5b9d35996e0065552d889ad269190bc9a0f96",
+    "global_route_overflow_h_v_total": [
+     0,
+     0,
+     0
+    ],
+    "detailed_routed": true,
+    "detailed_route_iterations": 16,
+    "router_drc_findings": 0,
+    "findings_by_type_and_layer": {},
+    "routed": [
+     "F1_401",
+     "F1_402",
+     "F1_403",
+     "F1_404",
+     "F1_405",
+     "F1_406",
+     "F1_407",
+     "F1_408",
+     "F1_409",
+     "F1_410",
+     "F1_411",
+     "F1_412",
+     "F1_413",
+     "F1_414",
+     "F1_415",
+     "F1_416",
+     "F2_401",
+     "F2_402",
+     "F2_403",
+     "F2_404",
+     "F2_405",
+     "F2_406",
+     "F2_407",
+     "F2_408",
+     "F2_409",
+     "F2_410",
+     "F2_411",
+     "F2_412",
+     "F2_413",
+     "F2_414",
+     "F2_415",
+     "F2_416",
+     "F3_401",
+     "F3_402",
+     "F3_403",
+     "F3_404",
+     "F3_405",
+     "F3_406",
+     "F3_407",
+     "F3_408",
+     "F3_409",
+     "F3_410",
+     "F3_411",
+     "F3_412",
+     "F3_413",
+     "F3_414",
+     "F3_415",
+     "F3_416",
+     "F4_401",
+     "F4_402",
+     "F4_403",
+     "F4_404",
+     "F4_405",
+     "F4_406",
+     "F4_407",
+     "F4_408",
+     "F4_409",
+     "F4_410",
+     "F4_411",
+     "F4_412",
+     "F4_413",
+     "F4_414",
+     "F4_415",
+     "F4_416"
+    ],
+    "left_open": [],
+    "first_findings": [],
+    "runtime_s": 444,
+    "threads": 2,
+    "iteration_limit": 48,
+    "corridor_adjustment": 1.0,
+    "through_corridor": [
+     "F1_416",
+     "F2_411",
+     "F3_408",
+     "F3_415",
+     "F3_416",
+     "F4_405",
+     "F4_412",
+     "F4_416"
+    ],
+    "keepout_um": [
+     1767.0,
+     3419.8,
+     2096.0,
+     4459.8
+    ]
+   }
+  },
+  "after-decoder": {
+   "corridor": {
+    "stage": "isolated-fets",
+    "nets": 64,
+    "fixed_nets_before": 529,
+    "router_input_sha256": "431ed27e1507b5784e3782d1a2a8a2ca0193020e4d51fe2e246740250c8fea6d",
+    "global_route_overflow_h_v_total": [
+     0,
+     0,
+     0
+    ],
+    "detailed_routed": true,
+    "detailed_route_iterations": 48,
+    "router_drc_findings": 12,
+    "findings_by_type_and_layer": {
+     "Metal Spacing Metal3": 2,
+     "Short Metal3": 2,
+     "Short Metal4": 8
+    },
+    "routed": [
+     "F1_401",
+     "F1_402",
+     "F1_403",
+     "F1_404",
+     "F1_405",
+     "F1_406",
+     "F1_407",
+     "F1_408",
+     "F1_409",
+     "F1_410",
+     "F1_411",
+     "F1_412",
+     "F1_413",
+     "F1_414",
+     "F1_415",
+     "F1_416",
+     "F2_401",
+     "F2_402",
+     "F2_403",
+     "F2_404",
+     "F2_405",
+     "F2_406",
+     "F2_407",
+     "F2_408",
+     "F2_409",
+     "F2_410",
+     "F2_411",
+     "F2_412",
+     "F2_414",
+     "F2_415",
+     "F2_416",
+     "F3_402",
+     "F3_403",
+     "F3_404",
+     "F3_405",
+     "F3_406",
+     "F3_407",
+     "F3_408",
+     "F3_409",
+     "F3_410",
+     "F3_411",
+     "F3_412",
+     "F3_413",
+     "F3_414",
+     "F3_415",
+     "F3_416",
+     "F4_401",
+     "F4_402",
+     "F4_404",
+     "F4_406",
+     "F4_407",
+     "F4_408",
+     "F4_409",
+     "F4_410",
+     "F4_411",
+     "F4_412",
+     "F4_413",
+     "F4_414",
+     "F4_415"
+    ],
+    "left_open": [
+     "F2_413",
+     "F3_401",
+     "F4_403",
+     "F4_405",
+     "F4_416"
+    ],
+    "first_findings": [
+     {
+      "type": "Short",
+      "nets": [
+       "F2_454",
+       "F4_403"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       485.75,
+       4072.18,
+       486.25,
+       4072.46
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_455",
+       "F4_416"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       2091.75,
+       3732.82,
+       2092.25,
+       3733.1
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_401",
+       "F4_403"
+      ],
+      "obstructions": 0,
+      "layer": "Metal4",
+      "box_um": [
+       646.66,
+       3417.16,
+       646.94,
+       3417.44
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_401",
+       "F4_403"
+      ],
+      "obstructions": 0,
+      "layer": "Metal4",
+      "box_um": [
+       646.66,
+       3417.16,
+       648.06,
+       3417.44
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F4_405"
+      ],
+      "obstructions": 8,
+      "layer": "Metal4",
+      "box_um": [
+       647.22,
+       3407.46,
+       647.5,
+       3407.74
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F4_405",
+       "S1_458"
+      ],
+      "obstructions": 0,
+      "layer": "Metal4",
+      "box_um": [
+       647.22,
+       3407.46,
+       647.5,
+       3407.74
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_413"
+      ],
+      "obstructions": 6,
+      "layer": "Metal4",
+      "box_um": [
+       647.78,
+       3409.96,
+       648.06,
+       3409.98
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_413"
+      ],
+      "obstructions": 6,
+      "layer": "Metal4",
+      "box_um": [
+       647.78,
+       3409.96,
+       648.06,
+       3410.03
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F1_463",
+       "F2_413"
+      ],
+      "obstructions": 0,
+      "layer": "Metal4",
+      "box_um": [
+       647.78,
+       3409.96,
+       648.06,
+       3410.03
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_401",
+       "F4_403"
+      ],
+      "obstructions": 0,
+      "layer": "Metal4",
+      "box_um": [
+       647.78,
+       3417.16,
+       648.06,
+       3417.44
+      ]
+     },
+     {
+      "type": "Metal Spacing",
+      "nets": [
+       "F4_416"
+      ],
+      "obstructions": 4,
+      "layer": "Metal3",
+      "box_um": [
+       2092.86,
+       3695.86,
+       2093.09,
+       3696.14
+      ]
+     },
+     {
+      "type": "Metal Spacing",
+      "nets": [
+       "F4_416",
+       "member_enable_b[12]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       2092.86,
+       3695.86,
+       2093.09,
+       3696.14
+      ]
+     }
+    ],
+    "runtime_s": 1151,
+    "threads": 2,
+    "iteration_limit": 48,
+    "corridor_adjustment": 1.0,
+    "through_corridor": [
+     "F2_412",
+     "F3_416",
+     "F4_406",
+     "F4_412"
+    ],
+    "keepout_um": [
+     1767.0,
+     3419.8,
+     2096.0,
+     4459.8
+    ]
+   }
+  },
+  "after-decoder-mim-452-cut": {
+   "closed": {
+    "stage": "isolated-fets",
+    "nets": 64,
+    "fixed_nets_before": 532,
+    "router_input_sha256": "5b7b7cdc4653232e6ac53a095d2625e0b6fea3b7eeb6ce7876e14579be826c44",
+    "global_route_overflow_h_v_total": [
+     0,
+     0,
+     0
+    ],
+    "detailed_routed": true,
+    "detailed_route_iterations": 59,
+    "router_drc_findings": 32,
+    "findings_by_type_and_layer": {
+     "Metal Spacing Metal2": 4,
+     "Metal Spacing Metal3": 4,
+     "Metal Spacing Metal4": 2,
+     "Metal Spacing Metal5": 2,
+     "Short Metal1": 2,
+     "Short Metal3": 16,
+     "Short Metal5": 2
+    },
+    "routed": [
+     "F1_401",
+     "F1_402",
+     "F1_403",
+     "F1_404",
+     "F1_405",
+     "F1_406",
+     "F1_407",
+     "F1_408",
+     "F1_409",
+     "F1_410",
+     "F1_411",
+     "F1_412",
+     "F1_413",
+     "F1_414",
+     "F1_415",
+     "F1_416",
+     "F2_404",
+     "F2_405",
+     "F2_406",
+     "F2_407",
+     "F2_408",
+     "F2_410",
+     "F2_411",
+     "F2_412",
+     "F2_413",
+     "F2_414",
+     "F2_415",
+     "F2_416",
+     "F3_404",
+     "F3_405",
+     "F3_406",
+     "F3_407",
+     "F3_408",
+     "F3_409",
+     "F3_410",
+     "F3_411",
+     "F3_412",
+     "F3_413",
+     "F3_414",
+     "F3_415",
+     "F4_401",
+     "F4_402",
+     "F4_404",
+     "F4_405",
+     "F4_406",
+     "F4_407",
+     "F4_408",
+     "F4_409",
+     "F4_410",
+     "F4_411",
+     "F4_412",
+     "F4_413",
+     "F4_414",
+     "F4_415",
+     "F4_416"
+    ],
+    "left_open": [
+     "F2_401",
+     "F2_402",
+     "F2_403",
+     "F2_409",
+     "F3_401",
+     "F3_402",
+     "F3_403",
+     "F3_416",
+     "F4_403"
+    ],
+    "first_findings": [
+     {
+      "type": "Short",
+      "nets": [
+       "F3_403"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       789.81,
+       3357.085,
+       790.19,
+       3357.315
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F4_403"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       789.81,
+       3380.045,
+       790.19,
+       3380.275
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_402"
+      ],
+      "obstructions": 3,
+      "layer": "Metal3",
+      "box_um": [
+       468.02,
+       3434.9,
+       468.3,
+       3435.18
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_402",
+       "bank_enable_b[9]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       468.02,
+       3434.9,
+       468.3,
+       3435.18
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_402"
+      ],
+      "obstructions": 4,
+      "layer": "Metal3",
+      "box_um": [
+       468.58,
+       3455.06,
+       468.86,
+       3455.34
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_402",
+       "bank_enable_b[9]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       468.58,
+       3455.06,
+       468.86,
+       3455.34
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_403"
+      ],
+      "obstructions": 4,
+      "layer": "Metal3",
+      "box_um": [
+       480.9,
+       3434.34,
+       481.18,
+       3434.62
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_403",
+       "S1_461"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       480.9,
+       3434.34,
+       481.18,
+       3434.62
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_402"
+      ],
+      "obstructions": 4,
+      "layer": "Metal3",
+      "box_um": [
+       480.9,
+       3441.62,
+       481.18,
+       3441.9
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_402",
+       "S1_461"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       480.9,
+       3441.62,
+       481.18,
+       3441.9
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_402"
+      ],
+      "obstructions": 3,
+      "layer": "Metal3",
+      "box_um": [
+       482.02,
+       3460.66,
+       482.3,
+       3460.94
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_402",
+       "bank_enable_b[9]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       482.02,
+       3460.66,
+       482.3,
+       3460.94
+      ]
+     }
+    ],
+    "runtime_s": 2413,
+    "threads": 2,
+    "iteration_limit": 64,
+    "corridor_adjustment": 1.0,
+    "through_corridor": [],
+    "keepout_um": [
+     490.0,
+     3419.8,
+     3376.8,
+     4459.8
+    ]
+   },
+   "corridor": {
+    "stage": "isolated-fets",
+    "nets": 64,
+    "fixed_nets_before": 532,
+    "router_input_sha256": "5b7b7cdc4653232e6ac53a095d2625e0b6fea3b7eeb6ce7876e14579be826c44",
+    "global_route_overflow_h_v_total": [
+     0,
+     0,
+     0
+    ],
+    "detailed_routed": true,
+    "detailed_route_iterations": 48,
+    "router_drc_findings": 19,
+    "findings_by_type_and_layer": {
+     "Metal Spacing Metal5": 2,
+     "Short Metal1": 2,
+     "Short Metal2": 4,
+     "Short Metal3": 9,
+     "Short Metal5": 2
+    },
+    "routed": [
+     "F1_403",
+     "F1_404",
+     "F1_405",
+     "F1_406",
+     "F1_407",
+     "F1_408",
+     "F1_410",
+     "F1_412",
+     "F1_413",
+     "F1_414",
+     "F1_415",
+     "F1_416",
+     "F2_402",
+     "F2_404",
+     "F2_405",
+     "F2_406",
+     "F2_407",
+     "F2_408",
+     "F2_409",
+     "F2_410",
+     "F2_411",
+     "F2_412",
+     "F2_413",
+     "F2_414",
+     "F2_415",
+     "F2_416",
+     "F3_401",
+     "F3_402",
+     "F3_404",
+     "F3_405",
+     "F3_406",
+     "F3_407",
+     "F3_408",
+     "F3_409",
+     "F3_410",
+     "F3_412",
+     "F3_413",
+     "F3_414",
+     "F3_415",
+     "F3_416",
+     "F4_401",
+     "F4_402",
+     "F4_403",
+     "F4_404",
+     "F4_405",
+     "F4_406",
+     "F4_407",
+     "F4_408",
+     "F4_409",
+     "F4_410",
+     "F4_411",
+     "F4_412",
+     "F4_413",
+     "F4_414",
+     "F4_415"
+    ],
+    "left_open": [
+     "F1_401",
+     "F1_402",
+     "F1_409",
+     "F1_411",
+     "F2_401",
+     "F2_403",
+     "F3_403",
+     "F3_411",
+     "F4_416"
+    ],
+    "first_findings": [
+     {
+      "type": "Short",
+      "nets": [
+       "F1_411"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       789.81,
+       3366.045,
+       790.19,
+       3366.275
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F1_409"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       789.81,
+       3376.685,
+       790.19,
+       3376.915
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_401"
+      ],
+      "obstructions": 4,
+      "layer": "Metal2",
+      "box_um": [
+       489.3,
+       3417.8,
+       489.58,
+       3417.87
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F1_401",
+       "F1_402"
+      ],
+      "obstructions": 0,
+      "layer": "Metal2",
+      "box_um": [
+       808.5,
+       3416.98,
+       808.78,
+       3417.26
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F1_401",
+       "F1_402"
+      ],
+      "obstructions": 0,
+      "layer": "Metal2",
+      "box_um": [
+       808.5,
+       3416.98,
+       809.9,
+       3417.26
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F1_401",
+       "F1_402"
+      ],
+      "obstructions": 0,
+      "layer": "Metal2",
+      "box_um": [
+       809.62,
+       3416.98,
+       809.9,
+       3417.26
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_401"
+      ],
+      "obstructions": 4,
+      "layer": "Metal3",
+      "box_um": [
+       480.9,
+       3425.94,
+       481.18,
+       3426.22
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_401",
+       "S1_461"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       480.9,
+       3425.94,
+       481.18,
+       3426.22
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_403"
+      ],
+      "obstructions": 3,
+      "layer": "Metal3",
+      "box_um": [
+       482.02,
+       3458.98,
+       482.3,
+       3459.26
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_403",
+       "bank_enable_b[9]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       482.02,
+       3458.98,
+       482.3,
+       3459.26
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_401",
+       "F2_454"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       485.75,
+       3457.86,
+       486.25,
+       3458.14
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_454",
+       "F3_403"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       485.75,
+       3960.74,
+       486.25,
+       3961.02
+      ]
+     }
+    ],
+    "runtime_s": 901,
+    "threads": 2,
+    "iteration_limit": 48,
+    "corridor_adjustment": 1.0,
+    "through_corridor": [
+     "F1_416",
+     "F2_412",
+     "F2_416",
+     "F3_416",
+     "F4_409"
+    ],
+    "keepout_um": [
+     1767.0,
+     3419.8,
+     2096.0,
+     4459.8
+    ]
+   },
+   "corridor-96": {
+    "stage": "isolated-fets",
+    "nets": 64,
+    "fixed_nets_before": 532,
+    "router_input_sha256": "5b7b7cdc4653232e6ac53a095d2625e0b6fea3b7eeb6ce7876e14579be826c44",
+    "global_route_overflow_h_v_total": [
+     0,
+     0,
+     0
+    ],
+    "detailed_routed": true,
+    "detailed_route_iterations": 64,
+    "router_drc_findings": 15,
+    "findings_by_type_and_layer": {
+     "Metal Spacing Metal5": 2,
+     "Short Metal1": 2,
+     "Short Metal2": 2,
+     "Short Metal3": 7,
+     "Short Metal5": 2
+    },
+    "routed": [
+     "F1_401",
+     "F1_402",
+     "F1_403",
+     "F1_404",
+     "F1_405",
+     "F1_406",
+     "F1_407",
+     "F1_408",
+     "F1_410",
+     "F1_412",
+     "F1_413",
+     "F1_414",
+     "F1_415",
+     "F1_416",
+     "F2_402",
+     "F2_404",
+     "F2_405",
+     "F2_406",
+     "F2_407",
+     "F2_408",
+     "F2_409",
+     "F2_410",
+     "F2_411",
+     "F2_412",
+     "F2_413",
+     "F2_414",
+     "F2_415",
+     "F2_416",
+     "F3_401",
+     "F3_402",
+     "F3_404",
+     "F3_405",
+     "F3_406",
+     "F3_407",
+     "F3_408",
+     "F3_409",
+     "F3_410",
+     "F3_412",
+     "F3_413",
+     "F3_414",
+     "F3_415",
+     "F3_416",
+     "F4_401",
+     "F4_402",
+     "F4_403",
+     "F4_404",
+     "F4_405",
+     "F4_406",
+     "F4_407",
+     "F4_408",
+     "F4_409",
+     "F4_410",
+     "F4_411",
+     "F4_412",
+     "F4_413",
+     "F4_414",
+     "F4_415"
+    ],
+    "left_open": [
+     "F1_409",
+     "F1_411",
+     "F2_401",
+     "F2_403",
+     "F3_403",
+     "F3_411",
+     "F4_416"
+    ],
+    "first_findings": [
+     {
+      "type": "Short",
+      "nets": [
+       "F1_411"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       789.81,
+       3386.205,
+       790.19,
+       3386.435
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F1_409"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       789.81,
+       3387.885,
+       790.19,
+       3388.115
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_401"
+      ],
+      "obstructions": 5,
+      "layer": "Metal2",
+      "box_um": [
+       806.26,
+       3404.1,
+       806.54,
+       3404.38
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_401",
+       "bank_enable[22]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal2",
+      "box_um": [
+       806.26,
+       3404.1,
+       806.54,
+       3404.38
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_401"
+      ],
+      "obstructions": 4,
+      "layer": "Metal3",
+      "box_um": [
+       480.9,
+       3436.02,
+       481.18,
+       3436.3
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_401",
+       "S1_461"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       480.9,
+       3436.02,
+       481.18,
+       3436.3
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_403"
+      ],
+      "obstructions": 3,
+      "layer": "Metal3",
+      "box_um": [
+       482.02,
+       3462.9,
+       482.3,
+       3463.18
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_403",
+       "bank_enable_b[9]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       482.02,
+       3462.9,
+       482.3,
+       3463.18
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_401",
+       "F2_454"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       485.75,
+       3436.02,
+       486.25,
+       3436.3
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_454",
+       "F3_403"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       485.75,
+       3954.02,
+       486.25,
+       3954.3
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_455",
+       "F4_416"
+      ],
+      "obstructions": 0,
+      "layer": "Metal3",
+      "box_um": [
+       2091.75,
+       3687.46,
+       2092.25,
+       3687.74
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_411"
+      ],
+      "obstructions": 3,
+      "layer": "Metal5",
+      "box_um": [
+       466.26,
+       3477.38,
+       466.7,
+       3477.82
+      ]
+     }
+    ],
+    "runtime_s": 2010,
+    "threads": 2,
+    "iteration_limit": 96,
+    "corridor_adjustment": 1.0,
+    "through_corridor": [
+     "F1_416",
+     "F2_412",
+     "F2_416",
+     "F3_416",
+     "F4_409"
+    ],
+    "keepout_um": [
+     1767.0,
+     3419.8,
+     2096.0,
+     4459.8
+    ]
+   },
+   "open": {
+    "stage": "isolated-fets",
+    "nets": 64,
+    "fixed_nets_before": 532,
+    "router_input_sha256": "5b7b7cdc4653232e6ac53a095d2625e0b6fea3b7eeb6ce7876e14579be826c44",
+    "global_route_overflow_h_v_total": [
+     0,
+     0,
+     0
+    ],
+    "detailed_routed": true,
+    "detailed_route_iterations": 48,
+    "router_drc_findings": 273,
+    "findings_by_type_and_layer": {
+     "Cut Short Via3": 1,
+     "Metal Spacing Metal1": 1,
+     "Metal Spacing Metal2": 7,
+     "Metal Spacing Metal3": 27,
+     "Metal Spacing Metal4": 1,
+     "Metal Spacing Metal5": 2,
+     "Short Metal1": 97,
+     "Short Metal2": 14,
+     "Short Metal3": 118,
+     "Short Metal4": 3,
+     "Short Metal5": 2
+    },
+    "routed": [
+     "F1_402",
+     "F1_403",
+     "F1_404",
+     "F1_405",
+     "F1_406",
+     "F1_407",
+     "F1_408",
+     "F1_409",
+     "F1_410",
+     "F1_413",
+     "F1_414",
+     "F2_401",
+     "F2_402",
+     "F2_404",
+     "F2_405",
+     "F2_407",
+     "F2_410",
+     "F2_411",
+     "F2_413",
+     "F3_401",
+     "F3_404",
+     "F3_405",
+     "F3_409",
+     "F3_410",
+     "F3_411",
+     "F3_413",
+     "F3_414",
+     "F4_401",
+     "F4_404",
+     "F4_405",
+     "F4_406",
+     "F4_407",
+     "F4_409",
+     "F4_413",
+     "F4_414"
+    ],
+    "left_open": [
+     "F1_401",
+     "F1_411",
+     "F1_412",
+     "F1_415",
+     "F1_416",
+     "F2_403",
+     "F2_406",
+     "F2_408",
+     "F2_409",
+     "F2_412",
+     "F2_414",
+     "F2_415",
+     "F2_416",
+     "F3_402",
+     "F3_403",
+     "F3_406",
+     "F3_407",
+     "F3_408",
+     "F3_412",
+     "F3_415",
+     "F3_416",
+     "F4_402",
+     "F4_403",
+     "F4_408",
+     "F4_410",
+     "F4_411",
+     "F4_412",
+     "F4_415",
+     "F4_416"
+    ],
+    "first_findings": [
+     {
+      "type": "Short",
+      "nets": [
+       "F4_402"
+      ],
+      "obstructions": 3,
+      "layer": "Metal1",
+      "box_um": [
+       480.925,
+       3902.525,
+       481.155,
+       3902.755
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F4_402",
+       "bank_enable[26]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       480.925,
+       3902.525,
+       481.155,
+       3902.755
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_406"
+      ],
+      "obstructions": 3,
+      "layer": "Metal1",
+      "box_um": [
+       480.925,
+       3947.885,
+       481.155,
+       3948.115
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_406",
+       "bank_enable[26]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       480.925,
+       3947.885,
+       481.155,
+       3948.115
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_406"
+      ],
+      "obstructions": 3,
+      "layer": "Metal1",
+      "box_um": [
+       483.725,
+       3779.885,
+       483.955,
+       3780.115
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_406",
+       "member_enable_b[6]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       483.725,
+       3779.885,
+       483.955,
+       3780.115
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_406"
+      ],
+      "obstructions": 3,
+      "layer": "Metal1",
+      "box_um": [
+       483.725,
+       3823.565,
+       483.955,
+       3823.795
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_406",
+       "member_enable_b[6]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       483.725,
+       3823.565,
+       483.955,
+       3823.795
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_402"
+      ],
+      "obstructions": 3,
+      "layer": "Metal1",
+      "box_um": [
+       483.725,
+       3830.285,
+       483.955,
+       3830.515
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F3_402",
+       "member_enable_b[6]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       483.725,
+       3830.285,
+       483.955,
+       3830.515
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_406"
+      ],
+      "obstructions": 3,
+      "layer": "Metal1",
+      "box_um": [
+       484.285,
+       3779.885,
+       484.515,
+       3780.115
+      ]
+     },
+     {
+      "type": "Short",
+      "nets": [
+       "F2_406",
+       "member_enable_b[15]"
+      ],
+      "obstructions": 0,
+      "layer": "Metal1",
+      "box_um": [
+       484.285,
+       3779.885,
+       484.515,
+       3780.115
+      ]
+     }
+    ],
+    "runtime_s": 573,
+    "threads": 2,
+    "iteration_limit": 48,
+    "corridor_adjustment": null,
+    "through_corridor": [
+     "F2_410",
+     "F2_411",
+     "F3_410",
+     "F3_411"
+    ]
+   }
+  }
+ }
+}
