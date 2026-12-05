@@ -4,6 +4,7 @@
     "python": "3.12.13",
     "klayout": "0.30.14",
     "zlib": "1.2.12",
+    "platform": "darwin-arm64",
     "fill_script": "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py",
     "fill_script_sha256": "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17",
     "pdk": "gf180mcuD"

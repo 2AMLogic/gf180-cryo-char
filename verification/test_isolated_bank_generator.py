@@ -64,6 +64,9 @@ class Record(unittest.TestCase):
             sorted(Path(name).name for name in listed), sorted([*record["scripts"], "routed.def"])
         )
 
+    def test_the_recording_platform_is_named(self):
+        self.assertRegex(json.loads(GENERATOR.RECORD.read_text())["tools"]["platform"], r"^[a-z0-9]+-[a-z0-9_]+$")
+
     def test_the_compressed_stream_is_rebuilt_from_the_mask(self):
         blob = GENERATOR.MASK.read_bytes()
         if GENERATOR.zlib.ZLIB_RUNTIME_VERSION != json.loads(GENERATOR.RECORD.read_text())["tools"]["zlib"]:
@@ -173,15 +176,35 @@ class Built(unittest.TestCase):
         return out, done
 
 
+def assert_mask(case, out, record, strict=None):
+    """What a finished build must hold of the mask, on any host.
+
+    The stream always decompresses to the generated mask. The generated mask is
+    the committed one byte for byte where the fill order is the recorded one,
+    and the same layout elsewhere. The compressed bytes are the committed file
+    where zlib is the recorded one."""
+    built = (out / "ro_bank.gds").read_bytes()
+    case.assertEqual(gzip.decompress((out / "ro_bank.gds.gz").read_bytes()), built)
+    if GENERATOR.exact_order(record, strict):
+        case.assertEqual(hashlib.sha256(built).hexdigest(), MASK)
+    else:
+        case.assertTrue(GENERATOR.same_layout(out / "ro_bank.gds", GENERATOR.MASK))
+    if GENERATOR.exact_order(record, strict) and GENERATOR.exact_stream(record):
+        case.assertEqual((out / "ro_bank.gds.gz").read_bytes(), GENERATOR.MASK.read_bytes())
+
+
 class Replay(Built):
     def test_the_flow_reproduces_every_recorded_output_and_the_committed_mask(self):
         out, done = self.generate("replay")
         self.assertEqual(done.returncode, 0, done.stdout)
-        self.assertIn(f"ro_bank.gds {MASK}", done.stdout)
-        self.assertEqual(hashlib.sha256((out / "ro_bank.gds").read_bytes()).hexdigest(), MASK)
-        self.assertEqual((out / "ro_bank.gds.gz").read_bytes(), GENERATOR.MASK.read_bytes())
         record = json.loads(GENERATOR.RECORD.read_text())
-        self.assertEqual(json.loads((out / "digests.json").read_text()), record["outputs"])
+        assert_mask(self, out, record)
+        skipped = GENERATOR.unchecked(record)
+        digests = json.loads((out / "digests.json").read_text())
+        self.assertEqual(
+            {k: v for k, v in digests.items() if k not in skipped},
+            {k: v for k, v in record["outputs"].items() if k not in skipped},
+        )
         # The 22 windows the trim used are the ones the carrier reads from the bank record.
         evidence = json.loads((BANK / "evidence.json").read_text())
         self.assertEqual(
@@ -201,14 +224,20 @@ class Replay(Built):
         lines = done.stdout.splitlines()
         self.assertIn("The bank build differs from its record:", lines)
         problems = lines[lines.index("The bank build differs from its record:") + 1:]
-        names = [line.split(":")[0] for line in problems]
-        self.assertEqual(names, [
-            "output fill.json", "output filled.gds", "output first.gds", "output fourth.gds",
-            "output ro_bank.gds", "output ro_bank.gds.gz", "output route/routed.def",
-            "output route/wired.gds", "output third.gds",
-            "ro_bank.gds.gz",
-        ])
-        self.assertTrue(problems[4].startswith("output ro_bank.gds: recorded 87600d0f01b1a5d9, found "))
+        record = json.loads(GENERATOR.RECORD.read_text())
+        later = ["fill.json", "filled.gds", "first.gds", "fourth.gds", "ro_bank.gds",
+                 "ro_bank.gds.gz", "route/routed.def", "route/wired.gds", "third.gds"]
+        skipped = GENERATOR.unchecked(record)
+        expected = [f"output {name}" for name in later if name not in skipped]
+        if not GENERATOR.exact_order(record):
+            # The digests of filled outputs are not compared here; the mask's layout is.
+            expected.append("ro_bank.gds layout")
+        self.assertEqual([line.split(":")[0] for line in problems], expected)
+        if "ro_bank.gds" not in skipped:
+            self.assertTrue(
+                problems[expected.index("output ro_bank.gds")]
+                .startswith("output ro_bank.gds: recorded 87600d0f01b1a5d9, found ")
+            )
 
 
 def router_missing():
@@ -234,7 +263,7 @@ class FreshRoute(Built):
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertEqual((out / "route/routed.def").read_bytes(), (GENERATOR.BUILD / "routed.def").read_bytes())
         self.assertIn("DETAILED_ROUTED 1", (out / "route/route.log").read_text())
-        self.assertEqual((out / "ro_bank.gds.gz").read_bytes(), GENERATOR.MASK.read_bytes())
+        assert_mask(self, out, json.loads(GENERATOR.RECORD.read_text()))
 
 
 if __name__ == "__main__":

@@ -8,8 +8,10 @@ them, names their files and records what they wrote.
 
     python generate.py --pdk "$PDK_ROOT/gf180mcuD" --out /tmp/ro-bank --check
 
-`--check` compares every output with `build-record.json`, the final mask with
-`evidence.json` and the compressed stream with the committed `ro_bank.gds.gz`.
+`--check` compares every output with `build-record.json` and the final mask with
+`evidence.json`. On the recording platform and zlib the compressed stream must equal
+the committed `ro_bank.gds.gz`; elsewhere the filled outputs are held to the committed
+layout instead of to digests (`--strict` refuses that), and the stream to its mask.
 `--route fresh` runs OpenROAD in the recorded image (Docker) instead of reading
 the recorded `build/routed.def`, and is held to the same record. `--route` also
 takes the path of another routed DEF.
@@ -17,10 +19,12 @@ takes the path of another routed DEF.
 """
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 import shutil
 import struct
 import subprocess
@@ -240,15 +244,67 @@ def check_committed(record=None):
     return problems
 
 
-def check_built(record, flow):
-    """Compare a finished build with the record and the committed mask."""
-    problems = differences(record["outputs"], flow.outputs, "output")
+def host():
+    """The platform name `build-record.json` records under `tools.platform`."""
+    return f"{sys.platform}-{platform.machine().lower()}"
+
+
+# The pinned fill script walks KLayout's `Region.inside()` output unsorted, so
+# the order of the dummy shapes in a filled stream follows the host's C++
+# library. Every output below holds filled shapes and so has digests that are
+# exact only on the recording platform; the layout is the same everywhere.
+FILL_ORDER = frozenset({
+    "islands/7t-filled.gds", "islands/ro_7t_island.gds", "islands/9t-filled.gds",
+    "islands/ro_9t_island.gds", "filled.gds", "first.gds", "third.gds", "fourth.gds",
+    "ro_bank.gds", "ro_bank.gds.gz",
+})
+
+
+def exact_order(record, strict=None):
+    """True when the filled outputs must match the record byte for byte."""
+    return record["tools"].get("platform") == host() if strict is None else strict
+
+
+def exact_stream(record):
+    """True when this zlib deflates the mask to the recorded bytes."""
+    return zlib.ZLIB_RUNTIME_VERSION == record["tools"]["zlib"]
+
+
+def unchecked(record, strict=None):
+    """Outputs whose digests this host cannot be held to."""
+    names = set() if exact_order(record, strict) else set(FILL_ORDER)
+    if not exact_stream(record):
+        names.add("ro_bank.gds.gz")
+    return names
+
+
+def same_layout(built, committed):
+    """True when two streams hold identical cells, instances and shapes."""
+    import klayout.db as db
+
+    first, second = db.Layout(), db.Layout()
+    first.read(str(built))
+    second.read(str(committed))
+    return db.LayoutDiff().compare(first, second, 0)
+
+
+def check_built(record, flow, strict=None):
+    """Compare a finished build with the record and the committed mask.
+
+    On the recording platform every digest is exact. Elsewhere the outputs
+    that hold filled shapes are not compared by digest; the generated mask must
+    instead hold the layout of the committed one. A zlib other than the
+    recorded one leaves the compressed stream unchecked, but it must still
+    decompress to the generated mask."""
+    skip = unchecked(record, strict)
+    problems = differences({k: v for k, v in record["outputs"].items() if k not in skip},
+                           {k: v for k, v in flow.outputs.items() if k not in skip}, "output")
     problems += differences(record["inputs"], inputs(flow.pdk), "input")
-    if (flow.out / "ro_bank.gds.gz").read_bytes() != MASK.read_bytes():
-        same = flow.outputs["ro_bank.gds"] == record["outputs"]["ro_bank.gds"]
-        problems.append("ro_bank.gds.gz: the generated stream differs from the committed file" + (
-            f" although the mask matches (zlib {zlib.ZLIB_RUNTIME_VERSION}; recorded with zlib "
-            f"{record['tools']['zlib']})" if same else ""))
+    built = (flow.out / "ro_bank.gds").read_bytes()
+    if gzip.decompress((flow.out / "ro_bank.gds.gz").read_bytes()) != built:
+        problems.append("ro_bank.gds.gz: does not decompress to the generated ro_bank.gds")
+    if not exact_order(record, strict) and not same_layout(flow.out / "ro_bank.gds", MASK):
+        problems.append("ro_bank.gds layout: differs from the committed ro_bank.gds.gz")
     return problems
 
 
@@ -261,6 +317,8 @@ def main():
                         help="`recorded` (build/routed.def), `fresh` (run OpenROAD) or a routed DEF")
     parser.add_argument("--image", default=ROUTER_IMAGE, help="OpenROAD image for --route fresh")
     parser.add_argument("--check", action="store_true", help="fail unless the build matches the record")
+    parser.add_argument("--strict", action="store_true",
+                        help="with --check, require byte-identical filled outputs on any host")
     parser.add_argument("--record", action="store_true", help="rewrite build-record.json")
     args = parser.parse_args()
     import klayout.db as db
@@ -279,7 +337,7 @@ def main():
         record = {
             "mask": "design/ro-isolation/return-trial/bank/ro_bank.gds.gz",
             "tools": {"python": ".".join(map(str, sys.version_info[:3])), "klayout": db.__version__,
-                      "zlib": zlib.ZLIB_RUNTIME_VERSION, "fill_script": FILL_SOURCE,
+                      "zlib": zlib.ZLIB_RUNTIME_VERSION, "platform": host(), "fill_script": FILL_SOURCE,
                       "fill_script_sha256": FILL_SHA256, "pdk": "gf180mcuD"},
             "inputs": inputs(flow.pdk),
             "library_at_record": library(),
@@ -292,9 +350,13 @@ def main():
     print(f"ro_bank.gds {flow.outputs['ro_bank.gds']}")
     if args.check:
         record = json.loads(RECORD.read_text())
-        problems = check_committed(record) + check_built(record, flow)
+        problems = check_committed(record) + check_built(record, flow, True if args.strict else None)
         if problems:
             raise SystemExit("\n".join(["The bank build differs from its record:", *problems]))
+        if unchecked(record, True if args.strict else None):
+            print(f"{host()} is not the recording platform {record['tools'].get('platform')} "
+                  f"or zlib {zlib.ZLIB_RUNTIME_VERSION} is not {record['tools']['zlib']}: "
+                  "filled-output and compressed-stream digests were not compared; the layout was")
         print(f"matches build-record.json and the committed ro_bank.gds.gz ({args.route} route)")
 
 
