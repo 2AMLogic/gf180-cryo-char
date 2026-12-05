@@ -22,11 +22,12 @@ committed-stream checks in `verification/test_resistors.py` and
 `verification/test_meanders.py`.
 """
 
+from collections.abc import Mapping
 from pathlib import Path
-import re
 
 import klayout.db as db
 
+from layout import lef
 from layout.selection import bus_interface
 
 DUMMY_METALS = ((34, 4), (42, 4), (46, 4), (81, 4))
@@ -35,8 +36,6 @@ METALTOP_MIN_WIDTH_UM = 0.44
 METALTOP_MIN_AREA_UM2 = 0.5625
 METALS = {"Metal1": ((34, 0), (34, 4)), "Metal2": ((36, 0), (36, 4)), "Metal3": ((42, 0), (42, 4)),
           "Metal4": ((46, 0), (46, 4)), "Metal5": ((81, 0), (81, 4))}
-LEF_PIN = re.compile(r"^  PIN (\S+)\s*$")
-LEF_RECT = re.compile(r"^\s+RECT ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ;")
 
 
 def tracks():
@@ -65,14 +64,12 @@ def window(pin_boxes, outline, track, dbu=0.001):
 
 def lef_pins(path):
     """Every LEF PIN's first RECT, in database units of 1 nm, keyed by pin name."""
-    pins, current = {}, None
-    for line in Path(path).read_text().splitlines():
-        head = LEF_PIN.match(line)
-        if head:
-            current = head.group(1)
-        rect = LEF_RECT.match(line)
-        if rect and current and current not in pins:
-            pins[current] = db.Box(*(round(float(v) * 1000) for v in rect.groups()))
+    pins = {}
+    for name, ports in lef.parse_macro(Path(path))["pins"].items():
+        rects = [coords for _, kind, coords in ports if kind == "RECT"]
+        if not rects:
+            raise ValueError(f"{path}: the LEF pin {name} has no RECT")
+        pins[name] = db.Box(*rects[0])
     return pins
 
 
@@ -107,16 +104,27 @@ def density(layout, top):
 
 def over_pins(path, boxes, keepout=None):
     """Dummy metal over `boxes` (and under `keepout`, when given) and the metal density of the
-    stream at `path`."""
+    stream at `path`. `boxes` is either a sequence of boxes, whose `pin_coverage_pct` is the
+    `[least, most]` share per layer, or a mapping of pad name to box, which needs `keepout` so
+    `window_under_dummy_um2` is always reported and whose `pin_coverage_pct` is each pad's own
+    share per layer."""
     layout = db.Layout()
     layout.read(str(path))
     top = layout.top_cell()
     dummy = dummy_regions(layout, top)
-    hits, shares = covered(boxes, dummy)
+    if isinstance(boxes, Mapping):
+        if keepout is None:
+            raise ValueError("over_pins: a mapping of named boxes needs the keepout")
+        pads = list(boxes.items())
+        hits, shares = covered([box for _, box in pads], dummy)
+        coverage = {layer: {name: round(v, 2) for (name, _), v in zip(pads, vals)}
+                    for layer, vals in shares.items()}
+    else:
+        hits, shares = covered(boxes, dummy)
+        coverage = {layer: [round(min(v), 2), round(max(v), 2)] for layer, v in shares.items()}
     view = {
         "pins_with_dummy": hits,
-        "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)]
-                             for layer, v in shares.items()},
+        "pin_coverage_pct": coverage,
         "density_percent": density(layout, top),
         "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
     }

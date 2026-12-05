@@ -13,10 +13,16 @@ from measure_receiver_mode import receiver_cards
 HERE = Path(__file__).resolve().parent
 
 
-def measure(corner, temperature, pdk, cards, engine):
+PAD_ANALYSIS = """dc VSET 0 3.3 0.01
+wrdata dc.dat v(pkg) v(read) v(readb)
+tran 20n 151u
+wrdata release.dat v(pkg) v(read) v(readb)"""
+
+
+def pad_deck(corner, temperature, pdk, cards, analysis=PAD_ANALYSIS):
     models = pdk / "libs.tech/ngspice"
     cells = pdk / "libs.ref/gf180mcu_fd_sc_mcu7t5v0/spice/gf180mcu_fd_sc_mcu7t5v0.spice"
-    deck = f"""GF180 RO_READ pad transfer and release
+    return f"""GF180 RO_READ pad transfer and release
 .include "{models}/design.ngspice"
 .lib "{models}/sm141064.ngspice" {corner}
 .include "{cells}"
@@ -33,14 +39,15 @@ Ileak 0 pkg 100n
 .control
 set wr_vecnames
 set wr_singlescale
-dc VSET 0 3.3 0.01
-wrdata dc.dat v(pkg) v(read) v(readb)
-tran 20n 151u
-wrdata release.dat v(pkg) v(read) v(readb)
+{analysis}
 quit
 .endc
 .end
 """
+
+
+def measure(corner, temperature, pdk, cards, engine):
+    deck = pad_deck(corner, temperature, pdk, cards)
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
         (work / "pad.cir").write_text(deck)

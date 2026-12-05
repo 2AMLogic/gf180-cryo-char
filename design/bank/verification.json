@@ -237,19 +237,19 @@
   "placement": {
     "origin_um": [
       1600.0,
-      2200.0
+      2205.0
     ],
     "outline_um": [
       1600.0,
-      2200.0,
+      2205.0,
       1801.32,
-      2603.86
+      2608.86
     ],
     "area_mm2": 0.0813,
     "inside_core": true,
-    "clearance_to_controller_um": 55.58,
+    "clearance_to_controller_um": 55.53,
     "analog_band_y_min_um": 3000.0,
-    "clearance_to_analog_band_um": 396.14,
+    "clearance_to_analog_band_um": 391.14,
     "trial_north_edge_specimen_y_min_um": 3100.0,
     "port_mapping": {
       "482": 0,

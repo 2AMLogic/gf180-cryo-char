@@ -17,12 +17,14 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.drawing import Pen  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
+from spec.structure_map import MAP, read_map  # noqa: E402
 
 ISOLATION = HERE.parent / "ro-isolation"
 CROSSING = HERE.parent / "ro-crossing"
-MAP = HERE.parent.parent / "spec" / "structure-map.md"
 
 KLT = Path(sys.executable).with_name("klt")
 LIBRARIES = {
@@ -49,15 +51,11 @@ VIA_FOR = {M1: V1, M2: V2, M3: V3}
 SUPPLIES = ("vss", "vro", "vprog", "read", "read_b")
 
 
+CODES = range(482, 494)
+
+
 def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 7 and cells[0].isdigit() and 482 <= int(cells[0]) <= 493:
-            rows[int(cells[0])] = cells[6]
-    if sorted(rows) != list(range(482, 494)):
-        raise ValueError("The oscillator rows of the structure map changed")
-    return rows
+    return {code: row.target for code, row in read_map(MAP, codes=CODES).items()}
 
 
 def specimens(rows):
@@ -146,13 +144,12 @@ def box(cell, layout, layer, a, b, width):
     if a.x != b.x and a.y != b.y:
         raise ValueError("Route must be Manhattan")
     half = width // 2
-    cell.shapes(layout.layer(*layer)).insert(
-        db.Box(
-            min(a.x, b.x) - (half if a.x == b.x else 0),
-            min(a.y, b.y) - (half if a.y == b.y else 0),
-            max(a.x, b.x) + (half if a.x == b.x else 0),
-            max(a.y, b.y) + (half if a.y == b.y else 0),
-        )
+    Pen(layout, cell).box(
+        layer,
+        min(a.x, b.x) - (half if a.x == b.x else 0),
+        min(a.y, b.y) - (half if a.y == b.y else 0),
+        max(a.x, b.x) + (half if a.x == b.x else 0),
+        max(a.y, b.y) + (half if a.y == b.y else 0),
     )
 
 
@@ -162,10 +159,6 @@ def landing(cell, layout, point, metals):
         box(cell, layout, VIA_FOR[a], point, point, VIA)
     for metal in metals:
         box(cell, layout, metal, point, point, WIDTH)
-
-
-def text(cell, layout, point, name):
-    cell.shapes(layout.layer(*LABEL)).insert(db.Text(name, db.Trans(point)))
 
 
 def signal_x(index):
@@ -304,7 +297,7 @@ def assemble(layout, cores, shifter, built, cut):
     names = []
     for group_pads, offset in zip(pads, offsets):
         for net, point in group_pads.items():
-            text(top, layout, db.Point(point.x + offset, point.y), net)
+            Pen(layout, top).label(net, point.x + offset, point.y)
             if net not in names:
                 names.append(net)
     for net, y in zip(SUPPLIES, range(STRAP_Y0, STRAP_Y0 + 1000 * len(SUPPLIES), 1000)):
@@ -342,14 +335,10 @@ def socket(dest, names, bbox, points):
         use = "GROUND" if name == "vss" else "POWER" if name in ("vro", "vprog") else "SIGNAL"
         direction = ("INOUT" if use != "SIGNAL" else
                      "OUTPUT" if name.startswith("ro_clk") else "INPUT")
-        pins.append({"name": name, "layer": list(LABEL), "x": points[name].x / 1000,
-                     "y": points[name].y / 1000, "direction": direction, "use": use})
-    (dest / f"{TOP}.socket.json").write_text(json.dumps({
-        "schema": "klt.socket/1", "name": TOP,
-        "outline": {"x0": bbox.left / 1000, "y0": bbox.bottom / 1000,
-                    "x1": bbox.right / 1000, "y1": bbox.top / 1000},
-        "pins": pins,
-    }, indent=2) + "\n")
+        pins.append({"name": name, "layer": list(LABEL), "x": points[name].x, "y": points[name].y,
+                     "direction": direction, "use": use})
+    write_socket(dest / f"{TOP}.socket.json",
+                 socket_descriptor(TOP, (bbox.left, bbox.bottom, bbox.right, bbox.top), pins))
 
 
 def parse_cut(values, built):

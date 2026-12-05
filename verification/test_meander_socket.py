@@ -14,6 +14,8 @@ from pathlib import Path
 
 import klayout.db as db
 
+from layout import lef
+
 ROOT = Path(__file__).resolve().parents[1]
 FAMILY = ROOT / "design" / "meanders"
 CONTRACT = ROOT / "layout" / "selection" / "bus-interface.json"
@@ -23,35 +25,20 @@ PIN, LABEL = (36, 0), (36, 10)
 LEF_LAYERS = {"Metal1": 34, "Metal2": 36, "Metal3": 42, "Metal4": 46, "Metal5": 81}
 
 
-def nanometres(words):
-    """LEF microns on a 1000-unit database, as integer nm."""
-    return [round(float(v) * 1000) for v in words]
-
-
-def parse_lef(text):
+def regions(macro):
     """PIN ports per name as (LEF layer, region) and OBS regions per LEF layer, in nm."""
-    pins, obs, pin, layer = {}, {}, None, None
-    for words in (line.split() for line in text.splitlines()):
-        if not words:
-            continue
-        if words[0] == "PIN":
-            pin = words[1]
-            pins[pin] = []
-        elif words[0] == "LAYER":
-            layer = words[1]
-        elif words[0] in ("RECT", "POLYGON"):
-            if words[0] == "RECT":
-                region = db.Region(db.Box(*nanometres(words[1:5])))
-            else:
-                v = nanometres(words[1:-1])
-                points = [db.Point(v[i], v[i + 1]) for i in range(0, len(v), 2)]
-                region = db.Region(db.Polygon(points))
-            if pin is None:
-                obs[layer] = obs.get(layer, db.Region()) + region
-            else:
-                pins[pin].append((layer, region))
-        elif pin and words[:2] == ["END", pin]:
-            pin = None
+
+    def region(kind, coords):
+        if kind == "RECT":
+            return db.Region(db.Box(*coords))
+        return db.Region(db.Polygon([db.Point(x, y) for x, y in coords]))
+
+    pins = {name: [(layer, region(kind, coords)) for layer, kind, coords in ports]
+            for name, ports in macro["pins"].items()}
+    obs = {}
+    for layer, shapes in macro["obs"].items():
+        for kind, coords in shapes:
+            obs[layer] = obs.get(layer, db.Region()) + region(kind, coords)
     return pins, obs
 
 
@@ -61,7 +48,7 @@ class MeanderSocket(unittest.TestCase):
         cls.structures = json.loads((FAMILY / "structures.json").read_text())
         cls.contract = json.loads(CONTRACT.read_text())
         cls.socket = json.loads((FAMILY / f"{BANK}.socket.json").read_text())
-        cls.pins, cls.obs = parse_lef((FAMILY / f"{BANK}.lef").read_text())
+        cls.pins, cls.obs = regions(lef.parse_macro(FAMILY / f"{BANK}.lef"))
         cls.layout = db.Layout()
         cls.layout.read(str(FAMILY / f"{BANK}.gds"))
         cls.top = cls.layout.top_cell()
@@ -130,10 +117,10 @@ class MeanderSocket(unittest.TestCase):
                 self.assertEqual((drawn & db.Region(box)).area(), box.area())
 
     def test_lef_pins_are_the_drawn_pin_squares(self):
-        lef = (FAMILY / f"{BANK}.lef").read_text()
-        self.assertIn("ORIGIN 0 0 ;", lef)
+        text = (FAMILY / f"{BANK}.lef").read_text()
+        self.assertIn("ORIGIN 0 0 ;", text)
         self.assertIn(
-            f"SIZE {self.outline.width() / 1000:.3f} BY {self.outline.height() / 1000:.3f} ;", lef
+            f"SIZE {self.outline.width() / 1000:.3f} BY {self.outline.height() / 1000:.3f} ;", text
         )
         self.assertEqual(sorted(self.pins), sorted(p["name"] for p in self.socket["pins"]))
         for name, ports in self.pins.items():

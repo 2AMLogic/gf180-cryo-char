@@ -8,8 +8,9 @@ import re
 
 import klayout.db as db
 
-from carrier_ties import MOVES, move_cells, supply_wires
 from assemble import digest, parse_components, stream
+from carrier_straps import pad_straps, stripe_edges
+from carrier_ties import MOVES, move_cells, supply_wires
 from layout.selection import route
 from selection_power import LAYERS, RAILS, STACK, bank_labels
 
@@ -198,6 +199,21 @@ def terminals(pins):
     return " ".join(f"( {inst} {name} )" for inst, name in pins)
 
 
+def dummy_keepouts(top):
+    """Reserve 2 µm around the powered core's dummy metal in die coordinates."""
+    layout = top.layout()
+    keepouts = []
+    for n in LAYERS[::2]:
+        fill = db.Region(top.begin_shapes_rec(layout.layer(n, 4)))
+        clearance = fill.sized(2000).merged()
+        for poly in clearance.decompose_trapezoids_to_region().each():
+            box = poly.bbox()
+            keepouts.append(
+                f"- LAYER {NAMES[n]}\n  RECT ( {2 * box.left} {2 * box.bottom} ) ( {2 * box.right} {2 * box.top} ) ;"
+            )
+    return keepouts
+
+
 def prepare(baseline, grid, powered, output):
     layout = stream(powered)
     top = layout.top_cell()
@@ -254,6 +270,7 @@ def prepare(baseline, grid, powered, output):
         vias[name] = entry
     power = section(original, "SPECIALNETS")
     new_mesh = section(grid_def, "SPECIALNETS")
+    stripes = stripe_edges(new_mesh)
     for rail in RAILS:
         head, old = wires(power[rail])
         grid_head, new = wires(new_mesh[rail])
@@ -261,14 +278,13 @@ def prepare(baseline, grid, powered, output):
             raise ValueError(
                 f"Unexpected supply declaration in the core grid for {rail}"
             )
-        # The pad straps, static tie supplies and taps remain the carrier's.
+        # Adapt the carrier's pad and static tie supplies to the compact mesh.
         original_pad_routes = [s for s in old if not core_mesh_wire(s)]
         mesh_metal4 = db.Region(
             layout.cell("core_mesh_" + rail).shapes(layout.layer(46, 0))
         )
-        new.extend(
-            supply_wires(original_pad_routes, rail, baseline_members, mesh_metal4)
-        )
+        repaired = pad_straps(original_pad_routes, rail, stripes)
+        new.extend(supply_wires(repaired, rail, baseline_members, mesh_metal4))
         head = head.replace(
             " + USE ",
             " " + terminals((b, rail.lower()) for b in sorted(bank_names)) + " + USE ",
@@ -306,23 +322,7 @@ def prepare(baseline, grid, powered, output):
         ("NETS", signal),
     ):
         output_text = write_section(output_text, name, entries)
-    # Hard routing keepouts include 2 µm around the surviving bank dummy metal.
-    # The sourced LEFs contain each bank's functional obstructions and the four capacitor footprints.
-    keepouts = []
-    for inst in top.each_inst():
-        if inst.cell.name not in bank_names:
-            continue
-        for n in (36, 42, 46, 81):
-            local = (
-                db.Region(inst.cell.begin_shapes_rec(layout.layer(n, 4)))
-                .sized(2000)
-                .merged()
-            )
-            for poly in local.decompose_trapezoids_to_region().each():
-                box = poly.bbox().transformed(inst.trans)
-                keepouts.append(
-                    f"- LAYER {NAMES[n]}\n  RECT ( {2 * box.left} {2 * box.bottom} ) ( {2 * box.right} {2 * box.top} ) ;"
-                )
+    keepouts = dummy_keepouts(top)
     output_text = output_text.replace(
         "END COMPONENTS",
         "END COMPONENTS\n"

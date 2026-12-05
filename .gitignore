@@ -112,3 +112,9 @@ layout/diecheck/out/
 # layout/: raw job logs beside a record are committed evidence (append-only),
 # so they escape the *.log rule the same way sim/ corners do.
 !layout/*/records/**/*.log
+
+# Repo Skills machine-local install metadata (absolute source path + timestamp)
+.claude/skills/repo/.install-local.json
+
+# Repo Skills Codex-side machine-local install metadata (never committed)
+.agents/skills/repo/.install-local.json
