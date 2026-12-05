@@ -359,6 +359,11 @@ GAPS = {
         ["built eeeeeeeeeeee"],
         True,
     ),
+    "build record of another schema": (
+        lambda d: d.rewrite("build", schema="gf180-cryo-char.layout.build-record/3"),
+        ["schema 'gf180-cryo-char.layout.build-record/3'"],
+        False,
+    ),
     "precheck record gone": (
         lambda d: _drop(d, "precheck"),
         ["which is not committed"],
@@ -579,30 +584,36 @@ def _main(*argv: str) -> tuple[int, str]:
 
 class StandingDieTests(unittest.TestCase):
     def test_the_standing_die_is_held_to_what_ci_holds_it_and_no_more(self):
-        facts = release.assess(LAYOUT, allow_empty_template=True)
-        self.assertEqual(facts["die"]["sha256"], records.TEMPLATE_DIE_SHA256)
-        self.assertTrue(facts["die"]["empty_template"])
+        """The die ``main`` holds is the repaired five-macro die since #93:
+        its build, precheck and die-check records pass, so the release and
+        CI's gate both clear it."""
+        facts = release.assess(LAYOUT)
+        self.assertEqual(facts["die"]["sha256"], STANDING["gds"]["sha256"])
+        self.assertFalse(facts["die"]["empty_template"])
         self.assertEqual(
             facts["records"],
             {
                 "build": STANDING["build_record"],
                 "precheck": STANDING["precheck_record"],
+                "diecheck": STANDING["diecheck_record"],
             },
         )
         self.assertEqual(facts["artifact"], STANDING["artifact"])
-        self.assertEqual(_refused(LAYOUT), [_template(records.TEMPLATE_DIE_SHA256)])
-        self.assertEqual(_ci_gate(LAYOUT), "skip")
+        self.assertEqual(_refused(LAYOUT), [])
+        self.assertEqual(_ci_gate(LAYOUT), "accept")
 
     def test_the_exempt_template_is_the_template_build_record_gds(self):
         built = json.loads(
             (
-                LAYOUT / "build" / "records" / STANDING["build_record"] / "record.json"
+                LAYOUT / "build" / "records" / "20261126-130323-f191663-template"
+                / "record.json"
             ).read_text()
         )
         self.assertEqual(records.TEMPLATE_DIE_SHA256, built["gds"]["sha256"])
         self.assertEqual(
             test_layout_toolchain.TEMPLATE_DIE_SHA256, records.TEMPLATE_DIE_SHA256
         )
+        self.assertNotEqual(STANDING["gds"]["sha256"], records.TEMPLATE_DIE_SHA256)
 
     def test_the_signoff_die_check_record_clears_the_die_it_checked(self):
         """The passing die check on record (the repaired five-macro die) is
@@ -716,6 +727,19 @@ class AssessTests(unittest.TestCase):
             },
         )
         self.assertEqual(facts["build"]["checks"], {"die_matches_pin": True})
+
+    def test_a_filled_stream_s_build_record_is_the_die_s_build_record(self):
+        """Issue #93: a die the template build never produced carries a fill
+        record (build-record/2) as its build record, and the release reads it
+        as one."""
+        die = self.die()
+        die.rewrite("build", schema=records.SCHEMA_FILL_BUILD)
+        self.assertEqual(_refused(die.layout), [])
+        self.assertEqual(release.assess(die.layout)["records"], die.ids)
+        self.assertEqual(
+            release.RECORD_SCHEMA_OPTIONS["build"],
+            (records.SCHEMA_BUILD, records.SCHEMA_FILL_BUILD),
+        )
 
     def test_every_gap_is_refused_and_named(self):
         for name, (break_it, expected, _) in GAPS.items():
@@ -1042,11 +1066,12 @@ class DeliveryTests(unittest.TestCase):
         )
         self.assertEqual(done.returncode, 0, done.stderr + done.stdout)
         self.assertIn("verified 7 files", done.stdout)
-        refused = subprocess.run(
+        checked = subprocess.run(
             [*wrapper, "check"], cwd=away, capture_output=True, text=True
         )
-        self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
-        self.assertIn("empty wafer.space template", refused.stdout)
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        self.assertIn(STANDING["gds"]["sha256"], checked.stdout)
+        self.assertIn("releasable", checked.stdout)
 
     def test_stage_refuses_bytes_that_are_not_the_die(self):
         for name, payload in (
@@ -1354,7 +1379,7 @@ class DeliveryTests(unittest.TestCase):
             release.verify(self.die.layout, directory, at=at)
         return caught.exception.problems
 
-    def test_usage_errors_exit_two_and_a_check_on_main_refuses_the_template(self):
+    def test_usage_errors_exit_two_and_a_check_on_main_clears_the_standing_die(self):
         with (
             contextlib.redirect_stdout(io.StringIO()) as sink,
             contextlib.redirect_stderr(io.StringIO()),
@@ -1364,12 +1389,9 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, 2)
         self.assertEqual(sink.getvalue(), "")
         code, said = _main("--layout", str(LAYOUT), "check")
-        self.assertEqual(code, 1)
-        self.assertIn("refused:", said)
-        self.assertIn("empty wafer.space template", said)
-        code, said = _main("--layout", str(LAYOUT), "check", release.ALLOW)
         self.assertEqual(code, 0, said)
-        self.assertIn("the empty wafer.space template", said)
+        self.assertIn(STANDING["gds"]["sha256"], said)
+        self.assertIn("releasable", said)
 
 
 if __name__ == "__main__":

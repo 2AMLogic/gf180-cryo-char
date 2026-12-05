@@ -98,6 +98,23 @@ sys.exit(int(os.environ.get("STUB_PRECHECK_RC", "0")))
 # on the opened net, exit 3) after STUB_LVS_SLEEP seconds when it is set, so a
 # budget can cut it short; `lvs --check` replays; `drc` lists the selection's
 # categories or writes a report (clean, or the CUP deck's census markers).
+KLAYOUT_FILL = """#!/usr/bin/env bash
+# klayout -b -r invoke-fill.rb -rd deck=D -rd input=I -rd output=O, or -v. The
+# stub logs its argv and "fills" by writing the input's digest to O.
+set -euo pipefail
+[ "${1:-}" != -v ] || { echo "klayout stub 0.30.12"; exit 0; }
+echo "klayout $*" >>"$STUB_LOG"
+while [ $# -gt 0 ]; do
+	case "$1" in
+	-rd)
+		case "$2" in input=*) input="${2#input=}" ;; output=*) output="${2#output=}" ;; esac
+		shift
+		;;
+	esac
+	shift
+done
+[ -n "${STUB_FILL_SILENT:-}" ] || printf 'filled %s\\n' "$(sha256sum "$input" | cut -d' ' -f1)" >"$output"
+"""
 KLT = """#!/usr/bin/env bash
 set -euo pipefail
 interrupt_writer() {
@@ -515,6 +532,86 @@ class DiecheckSubmitTests(unittest.TestCase):
                 ])
             self.assertEqual(rc, 1)
             self.assertIn("error: --budget wants lvs=SECONDS", err.getvalue())
+
+
+class FillSubmitTests(unittest.TestCase):
+    """``fill submit``: the unfilled stream travels under ``layout/fill/in/``,
+    pinned by sha256, with the job's GDS OUTDIR arguments (issue #93)."""
+
+    def submit(self, label="five-macro-repaired"):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            gds = work / "chip_top.gds"
+            gds.write_bytes(b"stub gds bytes\n")
+            argv_out = work / "submitter-argv.json"
+            submitter = work / "repo-script-submit.py"
+            submitter.write_text(
+                "import json, os, sys\n"
+                'json.dump(sys.argv[1:], open(os.environ["STUB_ARGV_OUT"], "w"))\n'
+            )
+            shipped = {}
+
+            def fake_tarball(commit, vendors, extra, dest, paths=("layout",)):
+                self.assertEqual(set(extra), {"layout/fill/in/five-macro-repaired.gds"})
+                shipped.update(extra)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"tarball\n")
+                return "a" * 64
+
+            replacements = {
+                "REPO_ROOT": work,
+                "WORK_DIR": work,
+                "RUNS_DIR": work / "runs",
+                "SUBMITTER": submitter,
+                "check_pins": lambda: toolchain_pin.load(),
+                "head_and_clean": lambda paths=spot.CLEAN_PATHS: "c" * 40,
+                "upstream": lambda key, pins: (work / "upstream", "d" * 40),
+                "stage_tarball": fake_tarball,
+                "say": lambda message: None,
+            }
+            with (
+                mock.patch.dict(os.environ, {"STUB_ARGV_OUT": str(argv_out)}),
+                ExitStack() as stack,
+                redirect_stderr(io.StringIO()),
+            ):
+                for name, value in replacements.items():
+                    stack.enter_context(mock.patch.object(spot, name, value))
+                code = spot.main(["fill", "submit", "--gds", str(gds), "--label", label, "--group", "g"])
+            staged = (
+                json.loads((work / "runs" / "g.submit.json").read_text())
+                if (work / "runs" / "g.submit.json").is_file()
+                else None
+            )
+            argv = json.loads(argv_out.read_text()) if argv_out.is_file() else None
+            return code, argv, staged, shipped
+
+    def test_the_job_gets_the_gds_then_its_declared_output_directory(self):
+        code, argv, staged, shipped = self.submit()
+        self.assertEqual(code, 0)
+        self.assertEqual(list(shipped), ["layout/fill/in/five-macro-repaired.gds"])
+        self.assertEqual(argv[argv.index("--script") + 1], "layout/jobs/fill.sh")
+        self.assertEqual(argv[argv.index("--output") + 1], "fill/out")
+        self.assertEqual(argv[argv.index("--issue") + 1], "93")
+        self.assertEqual(
+            [a for a in argv if a.startswith("--shard=")],
+            ["--shard=layout/fill/in/five-macro-repaired.gds fill/out"],
+        )
+        self.assertEqual(argv[argv.index("--wait-for-capacity") + 1], "600")
+        self.assertEqual(
+            staged["input"],
+            {
+                "label": "five-macro-repaired",
+                "name": "five-macro-repaired.gds",
+                "sha256": hashlib.sha256(b"stub gds bytes\n").hexdigest(),
+                "bytes": len(b"stub gds bytes\n"),
+            },
+        )
+
+    def test_a_label_no_record_could_carry_stops_before_staging(self):
+        for label in ("Five_Macro", "../five", "x" * 41):
+            with self.subTest(label=label):
+                code, argv, staged, shipped = self.submit(label)
+                self.assertEqual((code, argv, staged, shipped), (1, None, None, {}))
 
 
 class RerouteSubmitTests(unittest.TestCase):
@@ -1620,6 +1717,85 @@ class JobScriptTests(unittest.TestCase):
                 probe.setUp()
             finally:
                 probe.doCleanups()
+
+    def fill(self, *env, config="KLAYOUT_FILLER_OPTIONS:\n  Metal2_ignore_active: true\n", **run_env):
+        """A template holding the filler option and the stub deck, and a
+        klayout that writes the output the job asks for."""
+        klayout = self.root / "stub-bin" / "klayout"
+        klayout.write_text(KLAYOUT_FILL)
+        template = self.root / "layout" / "vendor" / "template"
+        (template / "librelane").mkdir(parents=True)
+        (template / "librelane" / "config.yaml").write_text(config)
+        scripts = (
+            template / "gf180mcu" / PINS["wafer_space"]["pdk"]["name"]
+            / "libs.tech" / "klayout" / "tech" / "scripts"
+        )
+        scripts.mkdir(parents=True)
+        for name in ("fill_all.rb", "fill_comp.rb", "fill_poly2.rb", "fill_metal.rb"):
+            (scripts / name).write_text(f"# stub {name}\n")
+        self.scripts = scripts
+        return self.run_job("fill.sh", "stub.gds", "fill/out", *env, **run_env)
+
+    def test_the_fill_runs_the_pinned_deck_in_the_dev_shell_and_names_both_streams(
+        self,
+    ):
+        """The job fills the GDS it was given with the pinned deck in the
+        flake's dev shell, and names the stream it was given and the one it
+        wrote by sha256."""
+        result = self.fill()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        out = self.root / "fill" / "out"
+        given = self.stub_gds.read_bytes()
+        filled = f"filled {hashlib.sha256(given).hexdigest()}\n"
+        self.assertEqual((out / "chip_top.gds").read_text(), filled)
+        self.assertEqual(
+            (out / "output.sha256").read_text().split(),
+            [hashlib.sha256(filled.encode()).hexdigest(), str(out / "chip_top.gds")],
+        )
+        self.assertEqual(
+            (out / "input.sha256").read_text().split(),
+            [hashlib.sha256(given).hexdigest(), str(self.stub_gds.resolve())],
+        )
+        self.assertEqual(
+            (out / "fill-scripts.sha256").read_text().split()[::2],
+            [
+                hashlib.sha256(f"# stub {name}\n".encode()).hexdigest()
+                for name in ("fill_all.rb", "fill_comp.rb", "fill_poly2.rb", "fill_metal.rb")
+            ],
+        )
+        tools = json.loads((out / "tools.json").read_text())
+        self.assertEqual(tools["klayout"], "klayout stub 0.30.12")
+        self.assertIn(
+            f"klayout -b -r {self.root}/layout/jobs/invoke-fill.rb "
+            f"-rd deck={self.scripts}/fill_all.rb -rd input={self.stub_gds.resolve()} "
+            f"-rd output={out}/chip_top.gds",
+            self.log.read_text(),
+        )
+        phases = [
+            line.split(" ", 2)[2] for line in (out / "phases.txt").read_text().splitlines()
+        ]
+        self.assertEqual(phases[0], f"install nix {PINS['nix']['version']}")
+        self.assertEqual(
+            phases[-1],
+            "done: chip_top.gds " + hashlib.sha256(filled.encode()).hexdigest(),
+        )
+
+    def test_a_fill_that_writes_no_stream_is_a_failed_shard(self):
+        result = self.fill(STUB_FILL_SILENT="1")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FATAL: the fill finished without producing", result.stderr)
+        self.assertFalse((self.root / "fill" / "out" / "output.sha256").exists())
+
+    def test_the_fill_needs_the_template_s_own_metal2_setting(self):
+        result = self.fill(
+            config="KLAYOUT_FILLER_OPTIONS:\n  Metal2_ignore_active: false\n"
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(
+            "KLAYOUT_FILLER_OPTIONS no longer sets Metal2_ignore_active: true",
+            result.stderr,
+        )
+        self.assertNotIn("klayout -b", self.log.read_text() if self.log.is_file() else "")
 
     def diecheck_stubs(self):
         """A routed DEF, a venv that already holds the stub klt, and the deck

@@ -40,7 +40,7 @@ uv run --no-project --python 3.12 --with klayout==0.30.14 python flow/shuttle-st
 
 The router places a Metal4 jog near the controller on each of the two affected routes. The unfilled stream readback matches all 1,449 DEF placements and the 25 source hierarchies. The original 1,140 I/O placements, 257 ties, 47 taps and five macros account for every component.
 
-The fill used KLayout 0.30.12, open_pdks `792ef67037d74c8c51811eab3ce23cf793491296` and the baseline archive's `invoke-fill.rb` with eight threads and `Metal2_ignore_active=true`. To repeat the fill, set `pdk` to that release's `gf180mcuD` directory and `unfilled` to the rebuilt stream. Retrieve the saved GDS and DEF from `repaired.artifacts.json` to compare the refill byte for byte and run the antenna check on the saved candidate.
+The fill used KLayout 0.30.12, open_pdks `792ef67037d74c8c51811eab3ce23cf793491296` and the baseline archive's `invoke-fill.rb` with eight threads and `Metal2_ignore_active=true`. To repeat the fill, set `pdk` to that release's `gf180mcuD` directory and `unfilled` to the rebuilt stream. Retrieve the saved GDS and DEF from `repaired.artifacts.json` to compare the refill by `geometry_digest` and run the antenna check on the saved candidate. The digest has to be the same in both; the bytes need not be. A re-run reproduces the stream's geometry and not its bytes, because a GDS carries its write time and the fill threads write their polygons in an order that changes from run to run: the replay on the Spot fleet on December 5 ([build record](../../layout/build/records/20261205-092228-18dca38-five-macro-repaired/record.md)) gave `3ef34468…` for this stream, with this candidate's geometry digest and polygon counts.
 
 ```sh
 klayout -b -r "$baseline/invoke-fill.rb" -rd deck="$pdk/libs.tech/klayout/tech/scripts/fill_all.rb" \
@@ -50,7 +50,8 @@ klt artifact get flow/shuttle-stream/repaired.artifacts.json#five-macro-repaired
 klt artifact get flow/shuttle-stream/repaired.artifacts.json#five-macro-repaired.def -o repaired.def
 uv run --no-project --python 3.12 --with klayout==0.30.14 python flow/shuttle-stream/check_fill.py \
   "$unfilled" refilled.gds readback.json --reference flow/shuttle-stream/fill-reference.json
-cmp refilled.gds repaired.gds
+klt stats --format json --geometry-digest refilled.gds > refilled.stats.json
+klt stats --format json --geometry-digest repaired.gds > repaired.stats.json
 klayout -b -r "$pdk/libs.tech/klayout/tech/drc/gf180mcu.drc" -rd input=repaired.gds \
   -rd report=antenna.klayout.lyrdb -rd topcell=chip_top -rd variant=gf180mcuD \
   -rd decks=antenna -rd workers=2 -rd threads=1
@@ -58,7 +59,7 @@ klayout -b -r "$pdk/libs.tech/klayout/tech/drc/gf180mcu.drc" -rd input=repaired.
 
 The filled candidate is 169,841,162 bytes, SHA-256 `b7d9956a6028427a4d05a774179bfd4df812e250bf9fabf51ecbcfc21eeae125`. Its seven dummy layers passed the fill readback and its standalone pinned antenna deck reported zero violations. The selected metal and via checks also returned zero markers across 18 rules, including all five that failed in the original record. All 91,036 named connectivity probes resolved on the filled GDS. The artifact `five-macro-repaired-reports.tar.gz` contains the input identities, both antenna reports, the selected DRC report, OpenROAD log, placement and fill readbacks, and connectivity results.
 
-The repaired GDS (`b7d9956a…`, 169,841,162 bytes) passed the official wafer.space precheck on December 4. All five violation counts were zero. The December 3 run passed on the earlier `aed69119…` GDS (170,913,636 bytes). Promotion still requires a passing die-level DRC/LVS record under #91 for the repaired GDS. `layout/die.json` currently selects the empty template. [December 4 precheck record](../../layout/precheck/records/20261204-101055-8eace96-five-macro-integration/record.md) · [December 3 precheck record](../../layout/precheck/records/20261204-054224-9da807a-five-macro-integration/record.md)
+The repaired GDS (`b7d9956a…`, 169,841,162 bytes) passed the official wafer.space precheck on December 4. All five violation counts were zero. The December 3 run passed on the earlier `aed69119…` GDS (170,913,636 bytes). It passed its die-level DRC and LVS on December 5 under #91 (record `20261205-073811-f5aba51-five-macro-repaired`), and `layout/die.json` has named it since December 5 (#93). Its build record is this fill replayed on the Spot fleet, [layout/build/records/20261205-092228-18dca38-five-macro-repaired](../../layout/build/records/20261205-092228-18dca38-five-macro-repaired/record.md): the replay reproduces the stream's geometry digest and polygon counts, and not its bytes, because a GDS carries its write time and the order its fill threads wrote in. [December 4 precheck record](../../layout/precheck/records/20261204-101055-8eace96-five-macro-integration/record.md) · [December 3 precheck record](../../layout/precheck/records/20261204-054224-9da807a-five-macro-integration/record.md)
 
 ## Compact selection block with physical capacitors
 
@@ -238,6 +239,18 @@ done
 ```
 
 Continue with `isolated-fets --iterations 12`, `decoder`, and the five `array-*` stages in the table's order with `--iterations 16`, all with `--threads 16`. `trial_route.py record` then rebuilds each router input from the stage before it, refuses one that differs, and writes the record. `/tmp/receiver.def` is the receiver stage's DEF from the section below.
+
+### Isolated-FET exits
+
+The isolated-FET stage of the trial fails before a route is drawn: the bank's view publishes no way out for its 64 terminals. `sealed_pins` in `specimen_banks.py` measures it on the LEF's terms. A wire centre keeps half its width and one spacing from every obstruction on its layer and a stacked via 0.48 µm, and the wire is out once its centre lies one dummy clearance beyond the outline. On the committed views the function returns the 64 nets the trial left open, `F1_401` to `F4_416`, and no pin of the MOS-capacitor, precision-resistor and area-diode banks, whose stage closed with no finding. The LEF obstructs 87.05 % of the bank's Metal3, where every terminal sits, 99.98 % of its Metal4 and of its Metal5, and the Metal2 landing under each terminal on Metal2, so a terminal's wire can neither turn, rise nor leave.
+
+`specimen_banks.py --exits` builds the views with the bank's Metal3 and Metal4 dummy removed inside its outline (`EXITS`): 7,402.39 µm² and 9,968.28 µm², in place of the 48.89 µm² cut back at the pins. The LEF then publishes no obstruction on either layer, neither layer keeps a clearance beyond the outline, `sealed_pins` returns no pin, and a view that still seals one is refused. The other ten views and LEFs are those of the committed build.
+
+The native GF180D deck on this view, variant D in deep mode, declares 765 categories and reports two markers, `M3.4` and `M4.4`: Metal3 covers 0.21 % of the bank and Metal4 0.00 %, where both rules ask for 30 %. On the committed view the same deck declares 763 and reports none. The two layers are handed to the routes, and the density of both is for the routes and the die fill to close.
+
+The committed placement, trial and streams are still built without the exits, and `test_specimen_carrier.py` keeps them bound to the committed views. They change together when the chain is rebuilt with `--exits`: the views and the placement GDS take new digests, the placement DEF loses the bank's eight Metal3 and Metal4 keepouts beyond its outline, and every stage after the placement re-records on them.
+
+The stage was measured with the exits on 2026-12-05 on a cloud worker, with OpenROAD `26Q3-1510-g6cb3f2b704` from `openroad/orfs@sha256:bb7f3169…` on two threads. [Record](device-carrier/isofet-exits-trial.json) The router input is the committed placement DEF with those eight keepouts removed, as the rebuilt placement carries it, and the views built with `--exits`. No receiver stage precedes it there: its seven static pad nets were routed with the pad controls and its two nets are absent, so 442 nets are fixed where the trial fixes 444. The four stages before closed again with no finding: 257, 66, 103 and 16 nets in 43, 65, 119 and 66 s. The global router reports no overflow, where the recorded trial reports 553, and the detailed router ends with no finding after 16 iterations with all 64 nets routed, in 1,225 s. The 64 nets total 193 mm of global route, 3.0 mm each: 34 leave the specimen row west of `spec_454`, reaching x = 451.4 µm, and 30 through the channel east of it, and all 64 rise north of the selector banks to their contacts at y = 4,660 µm. This is a measurement of the exits and not the trial: `trial-routing.json` keeps the stage at 64 open until the trial is rerun on the rebuilt placement. With the eight keepouts still in the DEF, the same stage ends at its cap of 32 iterations with 63 findings within 4 µm of the bank's west edge and 19 nets open.
 
 ### Footprint packing experiment (superseded)
 

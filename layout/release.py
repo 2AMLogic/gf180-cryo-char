@@ -60,6 +60,14 @@ RECORD_SCHEMAS = {
     "precheck": records.SCHEMA_PRECHECK,
     "diecheck": records.SCHEMA_DIECHECK,
 }
+# The schemas a committed record of a stage may carry. A die's build record is
+# the template build's, or a filled stream's (issue #93): a die the template
+# build never produced.
+RECORD_SCHEMA_OPTIONS = {
+    "build": (records.SCHEMA_BUILD, records.SCHEMA_FILL_BUILD),
+    "precheck": (records.SCHEMA_PRECHECK,),
+    "diecheck": (records.SCHEMA_DIECHECK,),
+}
 RESERVED_TAGS = ("layout-latest",)
 TAG_RE = re.compile(r"(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]{0,79}\Z")
 REV_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/^~:@{}-]*\Z")
@@ -200,9 +208,10 @@ def _record(layout: Path, stage: str, named, problems: list[str]):
     problems.extend(
         f"{what} is not intact: {why}" for why in records.check_intact(bundle)
     )
-    if record.get("schema") != RECORD_SCHEMAS[stage]:
+    if record.get("schema") not in RECORD_SCHEMA_OPTIONS[stage]:
         problems.append(
-            f"{what} has schema {record.get('schema')!r}, not {RECORD_SCHEMAS[stage]}"
+            f"{what} has schema {record.get('schema')!r}, not one of "
+            f"{RECORD_SCHEMA_OPTIONS[stage]}"
         )
     return bundle, record
 

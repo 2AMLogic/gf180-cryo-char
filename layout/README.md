@@ -3,10 +3,10 @@
 The [MIM characterization specimens](mim/README.md) cover selection codes 452–455. Each specimen has a generated GDS, standalone physical checks and device-extracted capacitance measurements.
 
 GDS, the tape-out runners and the precheck evidence. Nothing here runs a heavy
-job on the host you type on: `build.sh`, `precheck/run.sh`, `diecheck/run.sh`
-and `reroute/run.sh` submit the work to the Spot batch fleet and bring the
-evidence back. `release.sh` assembles and checks the delivery of the die, and
-touches neither the fleet nor the forge.
+job on the host you type on: `build.sh`, `precheck/run.sh`, `diecheck/run.sh`,
+`reroute/run.sh` and `fill.sh` submit the work to the Spot batch fleet and
+bring the evidence back. `release.sh` assembles and checks the delivery of
+the die, and touches neither the fleet nor the forge.
 
 | Path | What it is |
 |---|---|
@@ -17,6 +17,7 @@ touches neither the fleet nor the forge.
 | `diecheck/run.sh` | One GDS and its routed DEF -> die-level LVS and DRC, on Spot. |
 | `reroute/run.sh` | The readout macro's route and its verification, replayed, on Spot. |
 | `release.sh` | The tape-out delivery of the die `die.json` names (decision 0001, T5): `check` whether it may be released, `stage` it for a tag, `verify` a staged or published copy against the tagged commit. |
+| `fill.sh` | One unfilled stream -> the pinned GF180D dummy fill of it, on Spot; its record is a build record (#93). |
 | `netlist.py` | The `chip_top` reference netlist, generated from the DEF and the GDS's pin labels (#91). |
 | `cup_census.py` | The die check's CUP census: the CUP deck's markers against the pad hierarchy and the pin (#91). |
 | `lef.py` | The one LEF macro parser every caller reads an abstract through (#219): each macro's size, origin, pin ports and obstructions in nanometres, on the standard library alone. |
@@ -42,7 +43,11 @@ layout/build.sh record layout/_work/runs/GROUP/s00 --as-die
 and `record ... --is-die`. So does `diecheck/run.sh`, with
 `submit --gds FILE --def FILE --label NAME [--break INST.PIN] [--budget ...]`
 (below), and so does `reroute/run.sh`, with `submit [--group ID]` and
-`record SHARD_DIR` (below).
+`record SHARD_DIR` (below). So does `fill.sh`, with
+`submit --gds FILE --label NAME` and
+`record SHARD_DIR --unfilled FILE [--stored FILE] [--as-die]` (below). The
+precheck and the die check also take `is-die RECORD_ID`, which points
+`layout/die.json` at a record committed earlier.
 
 - `check` validates `toolchain.json` and looks every pinned `klt` command up in
   `klt --help`. A missing command is exit 1, naming the command and the
@@ -51,8 +56,9 @@ and `record ... --is-die`. So does `diecheck/run.sh`, with
   runs the committed tree. It archives `layout/` at HEAD, adds the upstream
   repos at their pinned commits under `layout/vendor/` (`git archive` of the
   commit, so git verifies it and the job clones nothing), and for a precheck
-  the GDS under test, and for a die check the GDS and the DEF it was routed
-  from. `--dry-run` stages the tarball and touches no AWS.
+  the GDS under test, for a die check the GDS and the DEF it was routed
+  from, and for a fill the GDS it fills. `--dry-run` stages the tarball and
+  touches no AWS.
 - `collect` pulls the shard's outputs into `layout/_work/runs/GROUP/s00/`. The
   group id is the job id's prefix in the fleet's job store
   (`$BATCH_JOBS_PREFIX/<group>-sNN`), so a job submitted from another
@@ -323,6 +329,62 @@ deliberately differs, not something a run does by itself: the stock ring's
 markers are what the pin holds, and any other marker set fails until an
 operator rules on it.
 
+## Fill: the dummy fill of a streamed die (issue #93)
+
+The template build fills inside LibreLane. A die streamed from the routed
+DEF and the configured frame (`flow/shuttle-stream/`) is filled on its own,
+and that fill is its build: the step that produces the bytes the precheck
+and the die check then judge. `layout/fill.sh` runs it on the Spot fleet,
+like the other runners:
+
+```
+layout/fill.sh check
+layout/fill.sh submit --gds FILE --label NAME [--group ID] [--timeout SECONDS]
+layout/fill.sh collect GROUP [--wait SECONDS]
+layout/fill.sh record SHARD_DIR --unfilled FILE [--stored FILE] [--as-die]
+```
+
+- `--gds` is the unfilled stream. It is staged under
+  `layout/fill/in/<label>.gds` and pinned in the submit record by sha256.
+- The job (`layout/jobs/fill.sh`) bootstraps the pinned toolchain as every
+  job does, then runs the pinned open_pdks `fill_all.rb` through the locked
+  KLayout of the template's flake, with the template's own
+  `KLAYOUT_FILLER_OPTIONS` (`Metal2_ignore_active: true`) and eight worker
+  threads. It brings back the filled `chip_top.gds`, the sha256 of both
+  streams and the digests of the deck scripts it ran. The fill of the
+  five-macro die took 11 s, in a job of 90 s of wall on `m7i.4xlarge` Spot.
+- `record` writes a build record under `layout/build/records/` (schema
+  `build-record/2`) after the job's own digests name the stream it was given
+  (`--unfilled`, which must also be the staged one) and the one it wrote, and
+  the stream's fill readback passes (`flow/shuttle-stream/check_fill.py`, on
+  the collector): the filled GDS is the unfilled one plus the seven GF180D
+  fill cells and nothing else. The readback report is the record's evidence
+  and its polygon counts the record's metrics. The template build's die
+  checks apply (`klt cells`, `klt stats --geometry-digest`), and a pass
+  stores the GDS in `layout/artifacts.json`.
+- A fresh fill reproduces a stream's geometry, never its bytes. A GDS carries
+  the time it was written, and the fill threads write their polygons in an
+  order that changes from run to run. So a stream that was prechecked and
+  die-checked before this stage existed cannot be filled back into its own
+  sha256. `--stored FILE` names such a stream: the record takes it as the
+  die's GDS once it passes the same fill readback against the same unfilled
+  stream and carries the job output's geometry digest, and it keeps the job's
+  own output beside it as `job_gds`. Without `--stored` the job's output is
+  the die, and its precheck and die check run after it, as for the template
+  build.
+- `--as-die` points `layout/die.json` at the record's GDS, as the template
+  build's `--as-die` does, and drops the pointer's precheck and die-check
+  records. For a `--stored` die those were committed earlier, so name them
+  again:
+
+```
+layout/precheck/run.sh is-die RECORD_ID
+layout/diecheck/run.sh is-die RECORD_ID
+```
+
+  Each refuses a record that is missing, not intact, not `pass`, or for
+  another GDS than the one `die.json` names.
+
 ## Re-route: the readout macro and its verification (issue #123)
 
 The routed `cryo_char_ctrl` under `flow/readout/` is evidence, and it is
@@ -528,10 +590,10 @@ held under the pin file's deck selections and census pin, and a replayed
 report. The gate turns on once
 `die.json` names a die-check record or a committed record names the die's
 own sha256, and from then on there is no way back to a skipped gate, since
-records are append-only. Until then it skips and says so: `main`'s die is
-the empty template, whose example core has no netlist source in this repo.
-The first integration that moves `die.json` to a populated die lands its
-record in the same PR.
+records are append-only. Before the first populated die it skipped and said
+so: `main`'s die was the empty template, whose example core has no netlist
+source in this repo. The first integration that moved `die.json` to a
+populated die landed its record in the same PR.
 
 A populated die that fails its precheck is recorded, not pointed at: its
 record is committed with `status: fail` and the findings in its `metrics`
@@ -572,8 +634,8 @@ zero errors (647 s; 1,449 instances, 74 terminals, supplies paired); opening
 (1,845 s, 368 s and 38 s); and the CUP deck's 696 `CUP.3` markers passed the
 census unchanged against the foundry `gf180mcu_fd_io` GDS of the pinned PDK
 (all 932 cells of the pad hierarchy identical on the CUP layers and in their
-sub-cells). `layout/die.json` and the README Status stay as they are until
-#93 promotes this die.
+sub-cells). `layout/die.json` and the README Status stayed as they were
+until #93 promoted this die, below.
 
 A die check that fails is recorded the same way, and the gate does not
 count it against the die: it keys on `die.json` and on the die's own
@@ -599,6 +661,28 @@ bump too, whatever the precheck record says. The literals are deliberate: a
 pin moving has to show up as a reviewed change in the test, not only in
 `toolchain.json`.
 
+On December 5 the repaired five-macro die was promoted (#93). Its build
+record is the fill of the replayed stream `4ed40ed0…`, run on the Spot fleet
+as group `cryo93-fill-20261205T090400Z` (`m7i.4xlarge`, 90 s of wall, KLayout
+0.30.12, the pinned open_pdks fill deck)
+([record](build/records/20261205-092228-18dca38-five-macro-repaired/record.md),
+`status: pass`). The job's output, `3ef34468…` (169,841,162 bytes), is not
+the prechecked stream's bytes: it carries the same geometry digest
+(`sha256:7ba9cde2b6f6790ce2c3a0f841a9add00c07e30d74e55eadbf3567940b1891a0`)
+and the same seven fill-cell polygon counts, and differs in the GDS
+timestamps and the order the fill polygons are written in. The record names
+the stored stream `b7d9956a…` (169,841,162 bytes) as the die and keeps the
+job's output beside it. `layout/die.json` names that GDS, the build record,
+the December 4 precheck record
+(`20261204-101055-8eace96-five-macro-integration`) and the December 5
+die-check record (`20261205-073811-f5aba51-five-macro-repaired`);
+`layout/artifacts.json` stores it under the build record's name, beside the
+template and the nine-pad frame. `npm test` also requires the die to be one
+GDS wherever it is named: `die.json`, the build record, its artifact entry,
+the precheck record and the die-check record agree on the sha256 and the byte
+count. No structure was cut for this die: the controller and the four MIM
+specimens all cleared DRC and matched LVS on December 5, before the December
+9 freeze.
 ## The tape-out delivery
 
 Decision 0001's T5 row delivers "precheck-clean GDS, SHA-256 and log by
@@ -620,9 +704,11 @@ layout/release.sh verify --at REV DIR
   name a passing die check whose three deck selections are clean and asserted
   and whose CUP census held under the deck selections and census pin
   `toolchain.json` holds now. It refuses the empty template unless
-  `--allow-empty-template` is given: releasing `main`'s placeholder would
-  publish wafer.space's example core as the characterization die. While
-  `die.json` names the template, `check` exits 1 and says so.
+  `--allow-empty-template` is given: releasing the template would publish
+  wafer.space's example core as the characterization die, as `die.json`
+  named until the five-macro die was promoted on December 5. The die's build
+  record is the template build's or a filled stream's
+  ([Fill](#fill-the-dummy-fill-of-a-streamed-die-issue-93)).
 - `stage` writes the delivery for `HEAD` into a new or empty directory: the
   GDS (from `--gds`, or `klt artifact get` on the entry `die.json` names),
   `chip_top.gds.sha256` in `sha256sum -c` form, one tarball per record
@@ -666,4 +752,4 @@ The first complete nine-analog-pad diagnostic shell (`chip_top.gds`, 175,351,346
 - **Physical comparison (template vs. configured nine-analog-pad frame)**: [`layout/padframe/records/20261129-fea37fc-north-analog/README.md`](padframe/records/20261129-fea37fc-north-analog/README.md) — verifies all 74 bond openings (`comparison.json`), a 1 nm single-pad displacement fault control (`displaced.json`), and a complete template-to-frame hierarchy check of all 1,140 I/O and filler placements and all 11 cell masters (`io-masters.json`, reference `6a97d4cbd25f4feccf44ed9ac0887d6254208b83050c3e8934672e35d3e8a8a8` vs. configured `eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`).
 - **Official wafer.space precheck**: [`layout/precheck/records/20261130-212834-e210793-north-analog/`](precheck/records/20261130-212834-e210793-north-analog/record.md) (`record.json` SHA-256 `d83e5dbad6abdc23ae22bd5b8d1ff935b527ffa993875a259c4ec9034a2ad01a`, input `north-analog.gds` SHA-256 `eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`, status `pass`, zero KLayout DRC, Magic DRC, antenna, density, and zero-area polygon errors).
 
-`layout/die.json` remains pointed at the prechecked template while the nine-pad interface awaits formal ratification and populated-die integration.
+`layout/die.json` stayed on the prechecked template until the populated-die integration of December 5 (see Keeping `main` precheck-clean).
