@@ -704,9 +704,11 @@ layout/release.sh verify --at REV DIR
   name a passing die check whose three deck selections are clean and asserted
   and whose CUP census held under the deck selections and census pin
   `toolchain.json` holds now. It refuses the empty template unless
-  `--allow-empty-template` is given: releasing `main`'s placeholder would
-  publish wafer.space's example core as the characterization die. While
-  `die.json` names the template, `check` exits 1 and says so.
+  `--allow-empty-template` is given: releasing the template would publish
+  wafer.space's example core as the characterization die, as `die.json`
+  named until the five-macro die was promoted on December 5. The die's build
+  record is the template build's or a filled stream's
+  ([Fill](#fill-the-dummy-fill-of-a-streamed-die-issue-93)).
 - `stage` writes the delivery for `HEAD` into a new or empty directory: the
   GDS (from `--gds`, or `klt artifact get` on the entry `die.json` names),
   `chip_top.gds.sha256` in `sha256sum -c` form, one tarball per record
