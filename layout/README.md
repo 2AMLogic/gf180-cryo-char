@@ -255,9 +255,10 @@ reserves `2 × (900 + 60) + 2400 + 800 + 900 + 400 + 4 × 60 = 6660 s`. That
 leaves 540 s of the 7200 s cap for the bootstrap (116 s in the December 5
 record), the four category listings, the replays, the census and the
 summary. The `drc` allocation allows for the critical path of the 162-deck
-selection, which with eight parallel deck workers is its slowest deck: the
-single `decks=all` run took 1,646 s on the same die. `density` and `antenna`
-allow for the precheck's own stages of the same names (6:07 and 8:41 there).
+selection, which with eight parallel deck workers is its slowest deck. On
+the repaired five-macro die the four invocations took 1,504 s, 359 s, 38 s
+and 18 s (the precheck's own density and antenna stages took 6:07 and 8:41
+there), and each compare about 570 s.
 
 ### The CUP census
 
