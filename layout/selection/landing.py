@@ -185,14 +185,14 @@ def verify_committed(layout, cell, boxes, evidence, bounds, *, outline=None, exp
     hits, _ = covered(pad_boxes, dummy)
     if hits:
         raise ValueError(f"{prefix}dummy metal covers {hits} of {len(pad_boxes)} pins")
-    left = {layer: (keepout & region).area() for layer, region in dummy.items()}
-    if any(left.values()):
+    left = {layer: area for layer, region in dummy.items() if (area := (keepout & region).area())}
+    if left:
         raise ValueError(f"{prefix}the landing window still holds dummy metal: {left}")
     rebuilt = clearance_evidence(evidence["untrimmed"], over_cell(layout, cell, boxes, keepout), boxes,
                                  keepout, tracks(), bounds, expected_hits=expected_hits, label=cell.name)
     recorded = {key: value for key, value in evidence.items() if key != "density_bound_percent"}
-    drift = {key: (recorded.get(key), value) for key in sorted(set(recorded) | set(rebuilt))
-             if key != "removed_um2" and recorded.get(key) != value}
+    drift = {key: (recorded.get(key), rebuilt.get(key)) for key in sorted(set(recorded) | set(rebuilt))
+             if key != "removed_um2" and recorded.get(key) != rebuilt.get(key)}
     if drift:
         raise ValueError(f"{prefix}the landing record differs from the stream: {drift}")
     removed = evidence["removed_um2"]
