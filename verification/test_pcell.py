@@ -59,7 +59,7 @@ class LoadCells(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.pdk, cells = pdk_at(Path(tmp.name))
+        self.pdk, cells = pdk_at(Path(tmp.name).resolve())
         (cells / "fet.py").write_text('print("(22, 0)")\nnfet = "foundry"\n')
         (cells / "diode.py").write_text('print("(66, 0)")\ndiode_nd2ps = "foundry"\n')
         self.config = types.ModuleType("gdsfactory.config")
