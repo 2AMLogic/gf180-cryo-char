@@ -18,6 +18,7 @@ import re
 import klayout.db as db
 
 from layout.gds import write_gds
+from layout.klt import native_options
 from layout.selection import bus_interface, probe
 from layout.selection import switch_banks as banks_module
 from layout.selection.route import (BAR, BUSES, DECODER, METAL2, METAL3, METAL4, METAL5, MIM_ABSTRACT, MIM_SIZES,
@@ -288,9 +289,8 @@ DENSITY = {"DCF.1b", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3", "PL.8"}
 
 
 def native_drc(gds, top, pdk_root, scratch):
-    report = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top, "--engine", "klayout", "--pdk", "gf180mcuD",
-                  "--pdk-root", str(pdk_root.parent), "--deck-var", "variant=D", "--deck-var", "decks=all",
-                  "--deck-var", "threads=1", "--timeout-s", "480"], codes=(0, 3))
+    report = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top, *native_options(pdk_root),
+                  "--timeout-s", "480"], codes=(0, 3))
     counts = {rule: n for rule, n in report["rule_counts"].items() if n}
     if set(counts) - DENSITY:
         raise ValueError(f"{top}: native DRC {report['status']} {counts}")
@@ -302,9 +302,8 @@ def native_drc(gds, top, pdk_root, scratch):
     fault.shapes(layout.layer(*METAL2)).insert(db.Box(2200000, 4600600, 2210000, 4601100))
     path = scratch / "spacing_fault.gds"
     write_gds(layout, path)
-    control = run(["drc", str(path), "--deck", "gf180mcu", "--top", top, "--engine", "klayout", "--pdk", "gf180mcuD",
-                   "--pdk-root", str(pdk_root.parent), "--deck-var", "variant=D", "--deck-var", "decks=all",
-                   "--deck-var", "threads=1", "--timeout-s", "480"], codes=(0, 3))
+    control = run(["drc", str(path), "--deck", "gf180mcu", "--top", top, *native_options(pdk_root),
+                   "--timeout-s", "480"], codes=(0, 3))
     spacing = {rule: n for rule, n in control["rule_counts"].items() if n and rule.startswith("M2.")}
     if not spacing or any(rule in control["rule_counts"] and control["rule_counts"][rule] != counts.get(rule, 0)
                           for rule in counts):
