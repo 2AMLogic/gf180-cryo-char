@@ -533,28 +533,41 @@ class OnTheOpenedCarrier(unittest.TestCase):
 
 
 class AntennaAttributionTest(unittest.TestCase):
-    """`read_antenna.py` names the wire under a metal marker and never one over a gate marker."""
+    """`read_antenna.py --contained` names the wire inside a metal marker and none merely over a gate marker."""
 
-    def test_a_wire_over_a_gate_is_not_on_the_failing_net(self):
+    def setUp(self):
         try:
             from klayout import db
 
             import read_antenna
         except ImportError:
             self.skipTest("needs klayout.db")
-        dbu = 0.001
-        wires = [
-            ("F2_414", db.Region(db.DBox(0, 0, 1, 1).to_itype(dbu))),
-            ("F4_414", db.Region(db.DBox(-3, 0.2, 4, 0.8).to_itype(dbu))),
-        ]
-        gate = db.DPolygon(db.DBox(0.2, 0.2, 0.8, 0.8))
-        metal = db.DPolygon(db.DBox(0, 0, 1, 1))
-        self.assertEqual(read_antenna.marker_nets(gate, 0.36, wires, dbu), (True, []))
-        gate_net, nets = read_antenna.marker_nets(metal, 0.36, wires, dbu)
-        self.assertFalse(gate_net)
-        self.assertEqual(nets, ["F2_414", "F4_414"])
-        _, only = read_antenna.marker_nets(metal, 0.36, wires[:1], dbu)
-        self.assertEqual(only, ["F2_414"])
+        self.db, self.reader, self.dbu = db, read_antenna, 0.001
+
+    def region(self, *box):
+        return self.db.Region(self.db.DBox(*box).to_itype(self.dbu))
+
+    def nets(self, marker, wires, contained=True):
+        return self.reader.marker_nets(self.db.DPolygon(self.db.DBox(*marker)), wires, self.dbu, contained)
+
+    def test_a_wire_over_a_multi_finger_gate_is_not_on_the_failing_net(self):
+        # One finger of a gate whose summed area is larger than the marker: no area test can tell it.
+        finger = (0.2, 0.2, 0.58, 0.56)
+        wires = [("F2_414", self.region(-3, 0.3, 4, 0.5)), ("F3_414", self.region(0.3, 0.3, 0.4, 0.4))]
+        self.assertEqual(self.nets(finger, wires), ["F3_414"])
+        self.assertEqual(self.nets(finger, wires[:1]), [])
+        self.assertEqual(self.nets(finger, wires[:1], contained=False), ["F2_414"])
+
+    def test_a_small_metal_marker_is_named_whatever_its_area(self):
+        metal = (0, 0, 0.38, 0.36)
+        wires = [("F1_424", self.region(0, 0, 0.38, 0.36)), ("F4_414", self.region(-3, 0.1, 4, 0.3))]
+        self.assertEqual(self.nets(metal, wires), ["F1_424"])
+
+    def test_the_default_keeps_any_overlap_for_the_recorded_stages(self):
+        metal = (0, 0, 1, 1)
+        wires = [("F2_414", self.region(0, 0, 1, 1)), ("F4_414", self.region(-3, 0.2, 4, 0.8))]
+        self.assertEqual(self.nets(metal, wires, contained=False), ["F2_414", "F4_414"])
+        self.assertEqual(self.nets(metal, wires), ["F2_414"])
 
 
 if __name__ == "__main__":

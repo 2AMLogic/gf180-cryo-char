@@ -13,21 +13,21 @@ from layout.carrier import lef_files_in
 METAL = {"ANT.2": "Metal1", "ANT.3": "Metal2", "ANT.4": "Metal3", "ANT.5": "Metal4",
          "ANT.6": "Metal5"}
 
-GATE_TOLERANCE = 1e-3
 
+def marker_nets(polygon, wires, dbu, contained=False):
+    """The nets whose wire lies under a marker.
 
-def marker_nets(polygon, gate_area, wires, dbu):
-    """Whether a marker is the gate's own, and the nets whose wire lies under it.
-
-    The deck marks the gate next to the metal that carries the charge. A gate marker
-    is no metal: an unrelated wire passing over the gate is not on the failing net."""
-    if abs(polygon.area() - gate_area) <= GATE_TOLERANCE * gate_area:
-        return True, []
+    By default any overlap counts. With `contained` a net counts only when one of
+    its wire shapes lies wholly inside the marker: a metal marker is the merged
+    metal, which holds every wire shape of its nets, while a gate marker is no
+    metal and an unrelated wire passing over the gate runs outside it."""
     mask = db.Region(polygon.to_itype(dbu))
-    return False, sorted({name for name, wire in wires if not (wire & mask).is_empty()})
+    if contained:
+        return sorted({name for name, wire in wires if not wire.is_empty() and (wire - mask).is_empty()})
+    return sorted({name for name, wire in wires if not (wire & mask).is_empty()})
 
 
-def read(report, gds, routed, lefs, tech):
+def read(report, gds, routed, lefs, tech, contained=False):
     rdb = ET.parse(report)
     rules = sorted(c.findtext("name") for c in rdb.findall("categories/category")
                    if c.findtext("name").startswith("ANT."))
@@ -44,14 +44,12 @@ def read(report, gds, routed, lefs, tech):
         rule = item.findtext("category").strip("'")
         (polygon,) = [v.text.removeprefix("polygon: ") for v in item.findall("values/value")
                       if v.text.startswith("polygon: ")]
-        gate_area = float(next(v.text.split(":", 1)[1] for v in item.findall("values/value")
-                               if v.text.startswith("[#GATE_AREA]")))
-        layer = METAL.get(rule.rsplit("_", 1)[-1])
         dpolygon = db.DPolygon.from_s(polygon)
         mask = db.Region(dpolygon.to_itype(route.dbu))
-        gate, nets = marker_nets(dpolygon, gate_area, wires.get(layer, ()), route.dbu)
+        layer = METAL.get(rule.rsplit("_", 1)[-1])
+        nets = marker_nets(dpolygon, wires.get(layer, ()), route.dbu, contained)
         box = mask.bbox()
-        markers.append({"rule": rule, "layer": layer, "gate": gate, "nets": nets,
+        markers.append({"rule": rule, "layer": layer, "nets": nets,
                         "bbox_um": [round(side * route.dbu, 3) for side in
                                     (box.left, box.bottom, box.right, box.top)]})
     counts = {}
@@ -66,4 +64,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("report", "gds", "routed", "lefs", "tech"):
         parser.add_argument(field, type=Path)
+    parser.add_argument("--contained", action="store_true",
+                        help="name a net only when a wire of it lies wholly inside the marker")
     print(json.dumps(read(**vars(parser.parse_args())), indent=2))

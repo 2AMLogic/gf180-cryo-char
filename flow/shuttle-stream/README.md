@@ -758,7 +758,7 @@ python "$d/repair_carrier_antenna.py" record "$out" "$parent/candidate.gds" --kl
     | cmp - "$d/device-carrier/antenna-repair.json"
 ```
 
-`read_antenna.py` is the reader of the oscillator Kelvin checks, copied unchanged so that this stage can be replayed without them.
+`read_antenna.py` is the reader of the oscillator Kelvin checks, copied unchanged so that this stage can be replayed without them. Its output without `--contained` is the one this stage's record embeds, byte for byte.
 
 `verification/test_carrier_antenna.py` writes and reads back a one-cell stand-in for the jumper on every run. With `CARRIER_ANTENNA_PARENT` set to the package-power output directory, `CARRIER_LEFS` to the carrier LEFs and `PDK_ROOT` set, it also runs `build` on the real parent and requires the recorded GDS and DEF digests. The stage reads the parent stream before the DEF masks: read in the other order, the merged Metal4 is the same 11,793 polygons in another sequence and the GDS digest is `5c1945d4…`, with identical geometry on every layer.
 
@@ -871,7 +871,7 @@ native() {  # input, report, decks
 native "$out/candidate.gds" "$out/metal-via.lyrdb" metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
 native "$out/candidate.gds" "$out/antenna.lyrdb" antenna
 native "$parent/exits.gds" "$out/parent-antenna.lyrdb" antenna
-python "$d/read_antenna.py" "$out/antenna.lyrdb" "$out/candidate.gds" "$out/candidate.def" \
+python "$d/read_antenna.py" --contained "$out/antenna.lyrdb" "$out/candidate.gds" "$out/candidate.def" \
     /tmp/exit-lefs "$tech" > "$out/antenna-read.json"
 python "$d/isofet_routes.py" record "$out" "$out/interfaces.json" "$out/metal-via.lyrdb" "$out/antenna.lyrdb" \
     "$out/antenna-read.json" "$parent/exits.gds" "$out/parent-antenna.lyrdb" /tmp/isofet-routes-record.json \
