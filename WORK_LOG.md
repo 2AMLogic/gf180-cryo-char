@@ -11,6 +11,17 @@ _None yet._
 
 ### 2026-12-05
 
+- **PR #364**: feat(flow): open the isolated-FET bank on the installed carrier
+- **PR #363**: feat(flow): trial both stage orders on two pairs of exit layers
+- **PR #362**: refactor(selection): replay route_verify's native DRC options through klt.native_options
+- **PR #360**: refactor(klt): route four flow/ record scripts through layout.klt
+- **PR #358**: feat(flow): trial the decoder and the isolated FETs with the MIM corridor closed
+- **PR #357**: refactor(klt): build the curated LVS requests through one builder
+- **PR #356**: test(flow): keep both isolated-FET exit layers on a measured route
+- **PR #147**: fix(selection): make Dropped the only map-row disposition and refuse Cut in the target column
+- **Issue #361** (closed): refactor: route_verify.native_drc inlines klt.native_options twice
+- **Issue #359** (closed): Route four flow/ klt record scripts through layout/klt.py run()
+- **Issue #142** (closed): A Cut-prefixed structure-map row is labelled dropped by the contract and refused by the meander generator
 - **PR #354**: refactor(klt): route the MIM verifier's klt calls through layout.klt
 - **PR #353**: docs(readme): state the promoted die's stage and measured area
 - **PR #351**: feat(flow): open Metal3 and Metal4 through the isolated-FET bank so its 64 terminals can route

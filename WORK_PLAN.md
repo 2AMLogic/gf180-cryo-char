@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-05T11:24:09Z (snapshot; compare against live labels)_
+_Generated: 2026-12-05T19:31:37Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -19,19 +19,20 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-_None._
+- **#93**: Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna *(held)*
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
-- **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16
+- **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(held)*
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads
 - **#93**: Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna *(held)*
 - **#118**: Nothing tracks the four npfet_01v8 codes (418, 427-429) once #85 closes: decide build-or-cut at the 2026-12-09 freeze *(held)*
 - **#190**: Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate
 - **#191**: Build MOSCAP codes 418, 427-429: un-cut bus_interface, rebuild 20-cell moscap_bank, and reconcile selection banks/routing *(held)*
 - **#269**: Isolate the oscillator Kelvin return from the shared substrate *(held)*
+- **#274**: Record the December 9 design freeze so post-freeze work can start *(held)*
 - **#307**: Route the full metal RC loading sweep for PR #223 to a Spot-enabled worker *(held)*
 - **#312**: Add a generator for the isolated-return oscillator bank before tape-out *(held)*
 - **#330**: Route the isolated FETs and transistor arrays by 2026-12-08 or cut them
@@ -52,9 +53,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#142**: A Cut-prefixed structure-map row is labelled dropped by the contract and refused by the meander generator
 - **#190**: Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate
-- **#199**: Consolidate eight copies of the curated klt lvs request dict into one layout/klt.py builder
 - **#330**: Route the isolated FETs and transistor arrays by 2026-12-08 or cut them
 
 ## PRs Awaiting Review
@@ -71,7 +70,6 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#147**: fix(selection): make Dropped the only map-row disposition and refuse Cut in the target column — closes #142
 - **#259**: Assign south bidir[2] to oscillator receiver mode with a default pull-down *(held: champion ratification hold)*
 - **#275**: docs(spec): confirm the p-channel MOSCAP source mapping — closes #190 *(held: champion ratification hold)*
 
@@ -79,13 +77,12 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 
 Issues carrying `loom:curated`.
 
-- **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(curated)*
+- **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(curated)* *(held)*
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads *(curated)*
 - **#93**: Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna *(curated)* *(held)*
-- **#142**: A Cut-prefixed structure-map row is labelled dropped by the contract and refused by the meander generator *(curated)*
 - **#173**: Consolidate FILL_SHA256 / FILL_SOURCE / pinned_fill across the generators *(curated)* *(held)*
 - **#190**: Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate *(curated)*
-- **#199**: Consolidate eight copies of the curated klt lvs request dict into one layout/klt.py builder *(curated)*
+- **#199**: Consolidate eight copies of the curated klt lvs request dict into one layout/klt.py builder *(curated)* *(held)*
 - **#221**: Consolidate duplicated ngspice runner, reading parser, and CSV replay boilerplate across sim/switch-loading and sim/pad-loading *(curated)* *(held)*
 - **#269**: Isolate the oscillator Kelvin return from the shared substrate *(curated)* *(held)*
 - **#304**: Verify hosted Evidence behavior for housekeeping PRs, cancellation, and overlapping main pushes *(curated)* *(held)*
@@ -110,14 +107,14 @@ _None._
 | Bucket | Count |
 |------|-------|
 | Operator merge-risk holds | 2 |
-| Very important | 0 |
-| Important | 10 |
+| Very important | 1 |
+| Important | 11 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 4 |
-| Held, no other bucket | 13 |
+| In Progress (`loom:building`) | 2 |
+| Held, no other bucket | 11 |
 | PRs awaiting review | 5 |
-| Approved PRs awaiting merge | 3 |
-| Curated | 12 |
+| Approved PRs awaiting merge | 2 |
+| Curated | 11 |
 | Architect / Hermit proposals | 6 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
