@@ -1,18 +1,5 @@
 {
-  "substrate": {
-    "intact": {
-      "return_isolated": true,
-      "local_pickups": 1188,
-      "substrate_pickups": 4208,
-      "has_guard_pin": true
-    },
-    "removed_wells": {
-      "return_isolated": false,
-      "local_pickups": 0,
-      "substrate_pickups": 5396,
-      "has_guard_pin": true
-    }
-  },
+  "gds_sha256": "8aa79a57aaeaac53094c136d51980453653a32497b6fe41b7ce16fd37b9001a5",
   "selector_lvs": {
     "30": {
       "nets": {
@@ -65,5 +52,23 @@
     "member_disabled": 8,
     "bank_disabled": 8,
     "stimulus": "ideal complementary selector controls"
+  },
+  "refused_controls": {
+    "switch_list": {
+      "member gate from F1_B30 to F1_482 removed": "Expected two transmission gates between F1 and ring_vro at 482",
+      "gate added from F1_482 to F2_482, switched by men02": "Shorted oscillator supply at 482",
+      "every men02 gate of bank 30 switched by ben instead": "Disabled oscillator 482 reaches a measurement bus",
+      "sense branch S1_B30 joined to force branch F1_B30": "Opening 482 F1 also compromised its Kelvin partner"
+    },
+    "strapped_master": {
+      "master": "sw_bank_30",
+      "metal2_bar_nm": [
+        120790,
+        58390,
+        122010,
+        58810
+      ],
+      "lvs": "LVS mismatch {'nets': {'layout': 39, 'reference': 40, 'matched': 34}, 'devices': {'layout': 56, 'reference': 56, 'matched': 54}, 'pins': {'layout': 35, 'reference': 36, 'matched': 36}}"
+    }
   }
 }

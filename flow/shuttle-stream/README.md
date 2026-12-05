@@ -543,3 +543,7 @@ for gds in /tmp/passives.gds "$out/candidate.gds"; do
         -rd run_mode=deep -rd threads=3 -rd decks=metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
 done
 ```
+
+## Oscillator Kelvin checks on the package-power stream
+
+Three checks read the package-power stream and write no stream: the selected Kelvin paths through the two extracted selector masters of the oscillator addresses, an 18-run nominal start-up bench, and the native antenna deck. The first two pass with recorded refusals of their faults. The antenna deck fails with 13 `ANT.16_i_ANT.4` markers on net `F1_424`, which are already on the passive-bank stream. The parent of the next stage is still the package-power stream. [Records, controls and replay](isolated-ring/README.md)
