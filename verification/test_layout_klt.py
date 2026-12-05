@@ -427,13 +427,40 @@ class Shared(unittest.TestCase):
 class SelectionCallers(unittest.TestCase):
     """The selection generators replay through this module too (issue #189): neither keeps a
     private `KLT`, `run` or native-deck option list, and each `run` is the shared invocation
-    bound to its own directory, as the copies were."""
+    bound to its own directory, as the copies were. The routing verifier hands both its native
+    DRC calls the shared option list (issue #361), so it cannot run another deck than the rest
+    of the selection checks."""
 
     def test_no_selection_module_keeps_a_private_klt_invocation(self):
         for path in sorted((ROOT / "layout" / "selection").glob("*.py")):
             copies = [line for line in path.read_text().splitlines()
-                      if re.match(r"KLT\s*=", line) or "subprocess.run([KLT" in line]
+                      if re.match(r"KLT\s*=", line) or "subprocess.run([KLT" in line
+                      or '"--deck-var"' in line]
             self.assertEqual(copies, [], path.name)
+
+    @unittest.skipIf(db is None, "the pinned klayout binding is not installed")
+    def test_the_routing_verifier_hands_both_native_drc_calls_the_shared_deck_options(self):
+        """The foundry run and the Metal2 negative control of `route_verify.native_drc` pass
+        `klt.native_options(pdk_root)` between the deck, the top and the timeout: the vector the
+        two inline lists spelled, so the `--pdk-root` it carries cannot drift from the deck
+        options either."""
+        from layout.selection import route_verify
+
+        deck = {"coverage": {"rule_categories": []}, "provenance": {"deck": {"content_hash": "h"}}}
+        foundry, control = dict(deck, rule_counts={}), dict(deck, rule_counts={"M2.1": 1})
+        pdk_root = Path("/pdk/gf180mcuD")
+        with tempfile.TemporaryDirectory() as scratch:
+            scratch = Path(scratch)
+            gds = scratch / "x.gds"
+            layout = db.Layout()
+            layout.create_cell("x")
+            layout.write(str(gds))
+            with mock.patch.object(route_verify, "run", side_effect=[foundry, control]) as run:
+                route_verify.native_drc(gds, "x", pdk_root, scratch)
+        self.assertEqual(run.call_args_list, [
+            mock.call(["drc", str(stream), "--deck", "gf180mcu", "--top", "x", *klt.native_options(pdk_root),
+                       "--timeout-s", "480"], codes=(0, 3))
+            for stream in (gds, scratch / "spacing_fault.gds")])
 
     @unittest.skipIf(db is None, "the pinned klayout binding is not installed")
     def test_each_generator_binds_the_shared_invocation_to_its_own_directory(self):
