@@ -1,0 +1,41 @@
+{
+  "source_gds_sha256": "890d389d92cca115a129e1aab600c0980dcd986f213e981993678c804ff81858",
+  "faults": {
+    "bridge-kelvin": {
+      "gds_sha256": "8fb9dd1b4a7ca03ea4d1f1c0fc8f0b91c147ab2b5c318b6bf28d78eb657490da",
+      "probe_refusal": "DUT contact sw_bank_29.F1_465 expects sw_bank_29.F1_465 on its component, found sw_bank_29.F1_465, sw_bank_29.S1_465"
+    },
+    "bridge-kelvin-481": {
+      "gds_sha256": "3c0332d5be6eb78ff10ef64e6f705e5412613a625588598dba2364573a5573bf",
+      "probe_refusal": "DUT contact sw_bank_30.F1_481 expects sw_bank_30.F1_481 on its component, found sw_bank_30.F1_481, sw_bank_30.S1_481"
+    },
+    "bridge-passive-to-fixed": {
+      "gds_sha256": "fbbde0903f3b8986f0e43ae924c479e08e00afc4ab6b3bcd28efe7a2988aa1f5",
+      "probe_refusal": "DUT contact sw_bank_28.S1_459 expects sw_bank_28.S1_459 on its component, found sw_bank_28.S1_459, sw_bank_29.F1_465"
+    },
+    "bridge-passives": {
+      "gds_sha256": "d46f0d2af4b52e593cf25f0567f5c7a016a25c31badcec534fabd43ebb0f08e6",
+      "probe_refusal": "DUT contact sw_bank_28.S2_462 expects sw_bank_28.S2_462 on its component, found sw_bank_28.S1_463, sw_bank_28.S2_462"
+    },
+    "bridge-supplies": {
+      "gds_sha256": "212eb1cd84b0633bc6e752422e7c682c0ed7f04759e4c6b025c0e317752c9e22",
+      "probe_refusal": "DUT contact sw_bank_30.F1_482 expects sw_bank_30.F1_482, sw_bank_30.F1_483, sw_bank_30.F1_484, sw_bank_30.F1_487, sw_bank_62.F1_994, sw_bank_62.F1_995, sw_bank_62.F1_996, sw_bank_62.F1_999 on its component, found sw_bank_30.F1_482, sw_bank_30.F1_483, sw_bank_30.F1_484, sw_bank_30.F1_487, sw_bank_30.F2_482, sw_bank_30.F2_483, sw_bank_30.F2_484, sw_bank_30.F2_487, sw_bank_62.F1_994, sw_bank_62.F1_995, sw_bank_62.F1_996, sw_bank_62.F1_999, sw_bank_62.F2_994, sw_bank_62.F2_995, sw_bank_62.F2_996, sw_bank_62.F2_999"
+    },
+    "open-kelvin": {
+      "gds_sha256": "223c1996cb837f3f6d35e04440cf8b61385e07236445f9d59e806df6272596c1",
+      "probe_refusal": "Open fixed carrier signal F1_465"
+    },
+    "open-kelvin-481": {
+      "gds_sha256": "79df1d85bacb1870778aa66e8722e09842623d2db56b94664ca98bf1520e9079",
+      "probe_refusal": "Open fixed carrier signal F1_481"
+    },
+    "open-passive": {
+      "gds_sha256": "1e03ef9404790cc92c2261ae763228d924aec6620d32eae87694f5d8aa0c439c",
+      "probe_refusal": "Open fixed carrier signal F1_425"
+    },
+    "open-pad-control": {
+      "gds_sha256": "a5326fc4dcf5fbeaf77e666bebbaaa26487ff325e05c8e0fb61306b721659067",
+      "probe_refusal": "Open fixed carrier signal static_pad1016_A"
+    }
+  }
+}

@@ -18,8 +18,8 @@ import klayout.db as db
 from assemble import STACK, digest, on_stream_grid, parse_components, route_masks, stream
 from fixture_routes import check_parent
 from layout.carrier import lef_files_in
+from layout.gds import write_gds
 from layout.pad_straps import PAD_REACH, via_name
-from layout.selection import route
 from prepare_carrier import rectangle, section, write_section
 
 HERE = Path(__file__).parent
@@ -149,10 +149,8 @@ def stream_repair(parent_def, parent_gds, lefs, tech, out):
         mask = on_stream_grid(layer, after[layer])
         shapes.clear()
         shapes.insert(mask.merged() if layer == "Metal4" else mask)
-    opts = route.options()
-    opts.select_cell(top.cell_index())
     gds = out / "candidate.gds"
-    layout.write(str(gds), opts)
+    write_gds(layout, gds, cell=top)
     saved = stream(gds)
     for layer in sorted(after):
         number = STACK[layer]
