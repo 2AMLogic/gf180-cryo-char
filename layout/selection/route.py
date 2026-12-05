@@ -26,9 +26,9 @@ Prose and the floorplan: README.md beside it.
 """
 
 import argparse
+import functools
 import json
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -41,11 +41,11 @@ sys.path.insert(0, str(ROOT))
 from layout.gds import write_gds  # noqa: E402
 from layout import lef  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
+from layout.klt import run  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.selection import bus_interface, landing, pad_access, probe, trial_grid  # noqa: E402
 from layout.selection import switch_banks as banks_module  # noqa: E402
 
-KLT = Path(sys.executable).with_name("klt")
 BANK_GDS = HERE / "switch_banks.gds"
 BANK_RECORD = HERE / "switch-banks.json"
 MIM_ABSTRACT = HERE / "mim-abstract.json"
@@ -53,7 +53,6 @@ GDS = HERE / "routing.gds"
 RECORD = HERE / "routing.json"
 TOP = "selection_top"
 OPEN_PDKS = banks_module.OPEN_PDKS
-NATIVE = banks_module.NATIVE
 BUSES = banks_module.GLOBAL_BUSES
 
 METAL2, VIA2, METAL3, VIA3, METAL4, VIA4, METAL5 = (36, 0), (38, 0), (42, 0), (40, 0), (46, 0), (41, 0), (81, 0)   # the deck's numbers: via3 is 40/0, via4 41/0
@@ -93,12 +92,7 @@ DECODER = (1600000, 1900000, 1844420, 2144420)  # cryo_char_ctrl at the controll
 OSCILLATOR = (1600000, 2205000, 1801320, 2608860)  # ro_bank at the placement design/bank/verification.json records
 
 
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run([KLT, *args, "--format", "json"], cwd=HERE, capture_output=True, text=True,
-                          input=json.dumps(request) if request else None)
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args[:3]}: rc={proc.returncode}\n{proc.stdout[-2500:]}\n{proc.stderr[-2500:]}")
-    return json.loads(proc.stdout)
+run = functools.partial(run, cwd=HERE)
 
 
 # ---------------------------------------------------------------- MIM abstract

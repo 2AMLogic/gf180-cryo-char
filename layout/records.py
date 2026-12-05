@@ -33,6 +33,11 @@ INCOMPLETE_MARKER = "INCOMPLETE"
 RECORD_JSON = "record.json"
 RECORD_MD = "record.md"
 STATUSES = ("pass", "fail", "error")
+# The known empty wafer.space template die (build 20261126-130323-f191663-template),
+# whose example counter core has no netlist source in this repository.
+TEMPLATE_DIE_SHA256 = (
+    "6a97d4cbd25f4feccf44ed9ac0887d6254208b83050c3e8934672e35d3e8a8a8"
+)
 
 LABEL_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,39}\Z")
 _RESERVED = {RECORD_JSON, RECORD_MD, INCOMPLETE_MARKER}

@@ -11,14 +11,12 @@ import argparse
 import json
 from pathlib import Path
 import re
-import tempfile
 
 import klayout.db as db
 
-from assemble import STACK, digest, on_stream_grid, parse_components, route_masks, stream
-from fixture_routes import check_parent
+import carrier_repair
+from assemble import STACK as STACK, digest, parse_components, route_masks, stream
 from layout.carrier import lef_files_in
-from layout.gds import write_gds
 from layout.pad_straps import PAD_REACH, via_name
 from prepare_carrier import rectangle, section, write_section
 
@@ -31,6 +29,7 @@ ARRAY = "via4_5_10000_10000_4_4_1240_1240"
 # Two pairs of 4x4 Via4 arrays on VSS, 2.48 µm apart in y, leave 0.24 µm between
 # their Metal4 pads. Centre of each pair, in nanometres.
 PAIRS = ((1360980, 3313110), (1360980, 3388110))
+OUTPUTS = ("candidate.def", "candidate.gds", "pads.json")
 
 
 def landing(lines, sites):
@@ -124,39 +123,30 @@ def repaired(definition, components, pairs=PAIRS):
     return write_section(definition, "SPECIALNETS", special), pads
 
 
+def changed(layer, old, new):
+    """Mask area the repair adds to and removes from one layer. Refuses any other change."""
+    gain, loss = new - old, old - new
+    area = gain.area(), loss.area()
+    if not loss.is_empty() or bool(area[0]) != (layer == "Metal4"):
+        raise ValueError(f"The repair removed metal or changed a layer other than Metal4: {layer}")
+    return area
+
+
+def rewritten(layer):
+    """The saved stream takes every route layer from the repaired DEF."""
+    return True
+
+
 def stream_repair(parent_def, parent_gds, lefs, tech, out):
     text, pads = repaired(parent_def.read_text(), parse_components(parent_def))
     routed = out / "candidate.def"
     routed.write_text(text)
     layout = stream(parent_gds)
-    top = layout.top_cell()
     libs = lef_files_in(lefs.resolve())
     before = route_masks(parent_def, tech.resolve(), lefs=libs)
     after = route_masks(routed, tech.resolve(), lefs=libs)
-    if set(before) != set(after):
-        raise ValueError("Repaired DEF changed the foundry layer stack")
-    added = {}
-    for layer in sorted(after):
-        old, new = on_stream_grid(layer, before[layer]), on_stream_grid(layer, after[layer])
-        added[layer] = (new - old).area()
-        if not (old - new).is_empty() or bool(added[layer]) != (layer == "Metal4"):
-            raise ValueError(f"The repair removed metal or changed a layer other than Metal4: {layer}")
-    for layer in sorted(after):
-        number = STACK[layer]
-        shapes = top.shapes(layout.layer(number, 0))
-        if not (db.Region(shapes) ^ on_stream_grid(layer, before[layer])).is_empty():
-            raise ValueError(f"Parent DEF and GDS disagree on {layer}")
-        mask = on_stream_grid(layer, after[layer])
-        shapes.clear()
-        shapes.insert(mask.merged() if layer == "Metal4" else mask)
     gds = out / "candidate.gds"
-    write_gds(layout, gds, cell=top)
-    saved = stream(gds)
-    for layer in sorted(after):
-        number = STACK[layer]
-        actual = db.Region(saved.top_cell().shapes(saved.layer(number, 0)))
-        if not (actual ^ on_stream_grid(layer, after[layer])).is_empty():
-            raise ValueError(f"Repaired DEF and saved GDS disagree on {layer}")
+    added, _ = carrier_repair.install(layout, before, after, gds, changed, rewritten)
     (out / "pads.json").write_text(json.dumps(pads, sort_keys=True, indent=2) + "\n")
     return {"parent_def_sha256": digest(parent_def), "parent_gds_sha256": digest(parent_gds),
             "def_sha256": digest(routed), "gds_sha256": digest(gds),
@@ -164,16 +154,7 @@ def stream_repair(parent_def, parent_gds, lefs, tech, out):
 
 
 def build(parent_def, parent_gds, lefs, tech, out, record=PARENT):
-    check_parent(parent_def, parent_gds, record)
-    out.mkdir(parents=True, exist_ok=True)
-    if parent_def.resolve() == (out / "candidate.def").resolve() or parent_gds.resolve() == (out / "candidate.gds").resolve():
-        raise ValueError("Choose an output directory separate from the parent carrier")
-    with tempfile.TemporaryDirectory(dir=out) as directory:
-        work = Path(directory)
-        hashes = stream_repair(parent_def, parent_gds, lefs, tech, work)
-        for name in ("candidate.def", "candidate.gds", "pads.json"):
-            (work / name).replace(out / name)
-    return hashes
+    return carrier_repair.build(parent_def, parent_gds, lefs, tech, out, stream_repair, OUTPUTS, record)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,8 @@ The [MIM characterization specimens](mim/README.md) cover selection codes 452–
 GDS, the tape-out runners and the precheck evidence. Nothing here runs a heavy
 job on the host you type on: `build.sh`, `precheck/run.sh`, `diecheck/run.sh`,
 `reroute/run.sh` and `fill.sh` submit the work to the Spot batch fleet and
-bring the evidence back.
+bring the evidence back. `release.sh` assembles and checks the delivery of
+the die, and touches neither the fleet nor the forge.
 
 | Path | What it is |
 |---|---|
@@ -15,6 +16,7 @@ bring the evidence back.
 | `precheck/run.sh` | One GDS -> the wafer.space precheck, on Spot. |
 | `diecheck/run.sh` | One GDS and its routed DEF -> die-level LVS and DRC, on Spot. |
 | `reroute/run.sh` | The readout macro's route and its verification, replayed, on Spot. |
+| `release.sh` | The tape-out delivery of the die `die.json` names (decision 0001, T5): `check` whether it may be released, `stage` it for a tag, `verify` a staged or published copy against the tagged commit. |
 | `fill.sh` | One unfilled stream -> the pinned GF180D dummy fill of it, on Spot; its record is a build record (#93). |
 | `netlist.py` | The `chip_top` reference netlist, generated from the DEF and the GDS's pin labels (#91). |
 | `cup_census.py` | The die check's CUP census: the CUP deck's markers against the pad hierarchy and the pin (#91). |
@@ -681,6 +683,56 @@ the precheck record and the die-check record agree on the sha256 and the byte
 count. No structure was cut for this die: the controller and the four MIM
 specimens all cleared DRC and matched LVS on December 5, before the December
 9 freeze.
+## The tape-out delivery
+
+Decision 0001's T5 row delivers "precheck-clean GDS, SHA-256 and log by
+December 16 to the slot holder" and is verified against "the final tagged
+commit". `release.sh` does both from what `die.json` names, and publishes
+nothing itself:
+
+```
+layout/release.sh check
+layout/release.sh stage --tag TAG -o DIR [--gds FILE] [--allow-empty-template]
+layout/release.sh verify --at REV DIR
+```
+
+- `check` says whether the die `die.json` names may be released. It holds the
+  die to what `npm test` holds it, and to what a publication adds: the build
+  and precheck records must be intact, of their record schema, and name the
+  die's own sha256 and size; the artifact entry must hold those bytes; a
+  passing precheck must report zero error counts; and a populated die must
+  name a passing die check whose three deck selections are clean and asserted
+  and whose CUP census held under the deck selections and census pin
+  `toolchain.json` holds now. It refuses the empty template unless
+  `--allow-empty-template` is given: releasing `main`'s placeholder would
+  publish wafer.space's example core as the characterization die. While
+  `die.json` names the template, `check` exits 1 and says so.
+- `stage` writes the delivery for `HEAD` into a new or empty directory: the
+  GDS (from `--gds`, or `klt artifact get` on the entry `die.json` names),
+  `chip_top.gds.sha256` in `sha256sum -c` form, one tarball per record
+  `die.json` names holding the committed bundle as it stands, and
+  `release.json` and `release.md`. It refuses uncommitted `layout/` changes, a
+  tag that exists or is `layout-latest` (the rolling preview's), and bytes
+  that do not hash to the die. Everything but the GDS is derived from the
+  commit and the tag alone, so two stagings of one commit are identical, and
+  `stage` ends by running `verify` on what it wrote. It prints the
+  `gh release create` that publishes the directory, and the `gh release
+  download` and `verify` that read it back. `--draft` on the first is
+  prudent, but a draft has no git tag until it is published, so verify a
+  draft with `--at <commit>`.
+- `verify` takes a staged or downloaded directory and the commit, tag or
+  branch it was staged for, re-derives every file from that commit, and
+  refuses any file that differs, is missing or is extra. A record tarball is
+  compared by its members, so it may be recompressed. If the tag exists, it
+  must point at that commit. Run it from a checkout of that commit once
+  `release.py` has changed since: the tool re-derives the delivery, so a
+  later one refuses what an earlier one wrote.
+
+The tarballs are the tagged commit's bytes, unmodified: a record written
+after #321's decision already carries placeholders, and one written before
+keeps its values, as [Records](#records) says. `release.json` and
+`release.md` are new text. They carry each record's verdicts, options, pins
+and tool versions, never its job or image, and a test holds them to that.
 
 ## Nine-pad characterization frame
 

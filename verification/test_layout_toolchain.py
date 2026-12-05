@@ -24,9 +24,7 @@ PRECHECK_COMMIT = ("wafer_space", "precheck", "commit")
 OPEN_PDKS_COMMIT = ("wafer_space", "pdk", "open_pdks_commit")
 # The known empty wafer.space template die (build 20261126-130323-f191663-template),
 # whose example counter core has no netlist source in this repository.
-TEMPLATE_DIE_SHA256 = (
-    "6a97d4cbd25f4feccf44ed9ac0887d6254208b83050c3e8934672e35d3e8a8a8"
-)
+TEMPLATE_DIE_SHA256 = records.TEMPLATE_DIE_SHA256
 
 KLT_HELP = """usage: klt [-h] [--version] <command> ...
 
