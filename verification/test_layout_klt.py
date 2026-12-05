@@ -8,9 +8,11 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import re
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -27,6 +29,21 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 MIM_VERIFIER = ROOT / "layout" / "mim" / "verify.py"
 THIS_FILE = str(Path(__file__).resolve().relative_to(ROOT))
+
+FAKE_KLT = """#!/usr/bin/env python3
+# klt <args> --format json: the stub logs its argv and working directory, prints
+# the report $STUB_KLT_REPORT names as written and exits $STUB_KLT_EXIT.
+import json
+import os
+import sys
+
+with open(os.environ["STUB_KLT_LOG"], "a") as log:
+    log.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd()}) + "\\n")
+if os.environ.get("STUB_KLT_REPORT"):
+    with open(os.environ["STUB_KLT_REPORT"]) as report:
+        sys.stdout.write(report.read())
+sys.exit(int(os.environ.get("STUB_KLT_EXIT", "0")))
+"""
 
 
 class Captured(Exception):
@@ -96,6 +113,22 @@ class Run(unittest.TestCase):
             RuntimeError, r"\['drc', 'x\.gds'\]: exit 0 printed no JSON report: klt died"
         ):
             self.invoke(completed)
+
+    def test_the_executable_is_the_pinned_sibling_unless_the_caller_names_one(self):
+        _, call = self.invoke(
+            subprocess.CompletedProcess([], 0, stdout="{}", stderr=""),
+            klt="/pins/signoff/bin/klt",
+        )
+        self.assertEqual(
+            call.args[0], ["/pins/signoff/bin/klt", "drc", "x.gds", "--format", "json"]
+        )
+
+    def test_the_exit_code_is_returned_beside_the_report_when_asked_for(self):
+        returned, _ = self.invoke(
+            subprocess.CompletedProcess([], 3, stdout='{"status": "mismatch"}', stderr=""),
+            codes=(0, 3), exit=True,
+        )
+        self.assertEqual(returned, (3, {"status": "mismatch"}))
 
 
 class SocketDescriptor(unittest.TestCase):
@@ -462,6 +495,225 @@ class MimVerifier(unittest.TestCase):
         for name in ("KLT", "run", "native_options", "sha"):
             with self.subTest(name=name):
                 self.assertIs(verify.get(name), getattr(klt, name))
+
+
+class FlowCallers(unittest.TestCase):
+    """The four flow/ record scripts replay through this module too (issue #359): none keeps its
+    own `subprocess` call, each hands `run` the command line it assembled beside the executable
+    the `KLT` environment names (the override `layout/jobs/reroute.sh` relies on, so it is passed
+    on, never dropped) and the directory it ran in, and the report klt printed for a committed
+    record comes back as that record's bytes. `BEFORE` is each argv as the script spelled it
+    before the change, `$MACRO` the recorded macro directory and `$REQUEST` the test's copy of a
+    timing request. `flow/reproduce.py` streams klt's stdout into route.json and keeps its call."""
+
+    READOUT = ROOT / "flow" / "readout"
+    SCRIPTS = ("check_lvs.py", "check_supply.py", "extract_readout.py", "time_readout.py")
+    BEFORE = {
+        "lvs": ["lvs", "$MACRO/lvs.json"],
+        "erc": [
+            "erc", "flow/readout/cryo_char_ctrl.gds", "flow/readout/erc.json", "--top",
+            "cryo_char_ctrl", "--deck", "gf180mcu", "--findings-only", "--compact",
+        ],
+        "extract": [
+            "extract", "flow/readout/cryo_char_ctrl.gds", "--pdk", "gf180mcuD", "--deck",
+            "gf180mcu", "--top", "cryo_char_ctrl", "--deck-option", "metal_top=11K",
+            "--parasitics", "--def-net-names", "--def-net-connections",
+            "flow/readout/cryo_char_ctrl.def", "--def-pins", "flow/readout/cryo_char_ctrl.def",
+            "--spef", "flow/readout/cryo_char_ctrl.spef", "--no-netlist",
+        ],
+        "timing": ["sta", "$REQUEST", "--pdk", "gf180mcuD"],
+        "timing-stress": ["sta", "$REQUEST", "--pdk", "gf180mcuD"],
+    }
+    RECORDS = {
+        "lvs": "lvs.report.json", "erc": "erc.report.json", "extract": "extraction.json",
+        "timing": "timing.report.json", "timing-stress": "timing-stress.report.json",
+    }
+    # klt exited 4 for the supply check: the antenna half a findings-only run skips.
+    EXITS = {"erc": 4}
+    # Codes each script refuses although klt prints its report: none outside (0, 3) but the
+    # supply check's 4.
+    REFUSED = {"lvs": (2, 4), "erc": (2,), "extract": (2, 4), "timing": (2, 4), "timing-stress": (2, 4)}
+    COPIED = ("cryo_char_ctrl.def", "cryo_char_ctrl.spef", "timing.json", "timing-stress.json")
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.macro = self.tmp / "flow" / "readout"
+        self.macro.mkdir(parents=True)
+        for name in self.COPIED:
+            shutil.copyfile(self.READOUT / name, self.macro / name)
+        # What klt printed for each committed record: the record as published, less what the
+        # script bound to it afterwards, or the full extraction report it slimmed.
+        record = self.read("extraction.json")
+        full = {
+            name: record[name]
+            for name in ("top", "status", "provenance", "device_count", "net_count", "pin_count")
+        }
+        full["parasitics"] = {
+            "distributed_rc": record["distributed_rc"],
+            "model_revision": record["rc_model_revision"],
+        }
+        self.printed = {
+            "lvs": self.read("lvs.report.json"), "erc": self.read("erc.report.json"), "extract": full,
+            "timing": self.read("timing.report.json"),
+            "timing-stress": self.read("timing-stress.report.json"),
+        }
+        del self.printed["lvs"]["lvs_input_sha256"]
+        for name in ("timing", "timing-stress"):
+            del self.printed[name]["timing_input_sha256"]
+
+    def read(self, name):
+        return json.loads((self.READOUT / name).read_text())
+
+    @contextlib.contextmanager
+    def stub(self, name, exit=None, **changes):
+        """The stub as the executable `KLT` names, printing what klt printed for `name`'s record
+        with `changes` over it and exiting `exit`, the code klt exited unless given. The calls it
+        then took, each its argv and working directory, are left in ``self.taken``."""
+        path = self.tmp / "bin" / "klt"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(FAKE_KLT)
+        path.chmod(0o755)
+        answer = self.tmp / f"{name}.json"
+        answer.write_text(json.dumps({**self.printed[name], **changes}))
+        log = self.tmp / "taken.log"
+        log.unlink(missing_ok=True)
+        env = {
+            "KLT": str(path), "STUB_KLT_LOG": str(log), "STUB_KLT_REPORT": str(answer),
+            "STUB_KLT_EXIT": str(self.EXITS.get(name, 0) if exit is None else exit),
+        }
+        with mock.patch.dict(os.environ, env):
+            yield
+
+    def taken(self):
+        """The calls the stub has taken: each its argv and working directory."""
+        log = self.tmp / "taken.log"
+        return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+
+    def record(self, name, missing_tie=None):
+        """What the script records for `name`'s run, bound to its inputs as its ``main`` binds it."""
+        if name == "lvs":
+            from flow import check_lvs
+
+            self.assertIs(check_lvs.klt, klt)
+            report = check_lvs.compare(check_lvs.REQUEST)
+            report["lvs_input_sha256"] = check_lvs.inputs()
+            check_lvs.verify(report)
+            return report
+        if name == "erc":
+            from flow import check_supply
+
+            self.assertIs(check_supply.klt, klt)
+            return check_supply.run(
+                self.READOUT / "cryo_char_ctrl.gds", self.READOUT / "erc.json", missing_tie
+            )
+        if name == "extract":
+            from flow import extract_readout
+
+            self.assertIs(extract_readout.klt, klt)
+            # The script writes its record beside the SPEF and DEF it binds, so a copy of
+            # the macro directory stands in for the committed one.
+            with mock.patch.object(extract_readout, "MACRO", self.macro), mock.patch.object(
+                extract_readout, "ROOT", self.tmp
+            ):
+                extract_readout.record()
+            return json.loads((self.macro / "extraction.json").read_text())
+        from flow import time_readout
+
+        self.assertIs(time_readout.klt, klt)
+        request = self.macro / f"{name}.json"
+        time_readout.record(request)
+        return json.loads(request.with_suffix(".report.json").read_text())
+
+    def spelled(self, name):
+        """``BEFORE[name]`` with its placeholders replaced by this run's directories."""
+        places = {"$MACRO": str(self.READOUT), "$REQUEST": str(self.macro / f"{name}.json")}
+        spelled = []
+        for arg in self.BEFORE[name]:
+            for place, directory in places.items():
+                arg = arg.replace(place, directory)
+            spelled.append(arg)
+        return spelled
+
+    def directory(self, name):
+        """Where the script runs klt: the repository root for the supply check, which records
+        its inputs relative to it, the macro's root for the extraction, else this process's
+        working directory, inherited."""
+        return str(ROOT) if name == "erc" else str(self.tmp) if name == "extract" else os.getcwd()
+
+    def test_no_flow_record_script_keeps_a_private_klt_invocation(self):
+        for name in self.SCRIPTS:
+            copies = [
+                line for line in (ROOT / "flow" / name).read_text().splitlines()
+                if "subprocess.run(" in line or "capture_output" in line
+            ]
+            self.assertEqual(copies, [], name)
+
+    @unittest.skipIf(db is None, "check_lvs.py and check_supply.py import klayout.db")
+    def test_the_lvs_and_supply_checks_hand_run_the_command_lines_they_assembled(self):
+        self.assert_command_lines("lvs", "erc")
+
+    def test_extraction_and_timing_hand_run_the_command_lines_they_assembled(self):
+        self.assert_command_lines("extract", "timing", "timing-stress")
+
+    def assert_command_lines(self, *names):
+        """One call a run, through the executable ``KLT`` names (the stub ran at all): the argv
+        each script hand-assembled, ``--format json`` appended, in the directory it ran klt in."""
+        for name in names:
+            with self.subTest(name), self.stub(name):
+                self.record(name)
+                self.assertEqual(
+                    self.taken(),
+                    [{"argv": [*self.spelled(name), "--format", "json"], "cwd": self.directory(name)}],
+                )
+
+    @unittest.skipIf(db is None, "check_lvs.py and check_supply.py import klayout.db")
+    def test_the_lvs_and_supply_records_come_back_as_their_committed_bytes(self):
+        self.assert_committed_bytes("lvs", "erc")
+
+    def test_the_extraction_and_timing_records_come_back_as_their_committed_bytes(self):
+        self.assert_committed_bytes("extract", "timing", "timing-stress")
+
+    def assert_committed_bytes(self, *names):
+        """The stub prints what klt printed for a committed record, and the script's record path
+        through ``run`` publishes the same bytes: no report key is added, moved or lost."""
+        for name in names:
+            with self.subTest(name), self.stub(name):
+                recorded = self.record(name)
+                self.assertEqual(
+                    json.dumps(recorded, indent=2, allow_nan=False) + "\n",
+                    (self.READOUT / self.RECORDS[name]).read_text(),
+                )
+
+    @unittest.skipIf(db is None, "check_lvs.py and check_supply.py import klayout.db")
+    def test_the_lvs_and_supply_checks_refuse_the_exit_codes_they_always_did(self):
+        self.assert_refused("lvs", "erc")
+
+    def test_extraction_and_timing_refuse_the_exit_codes_they_always_did(self):
+        self.assert_refused("extract", "timing", "timing-stress")
+
+    def assert_refused(self, *names):
+        """An exit code outside the ones a script accepts raises before its report is read,
+        however complete the report klt printed is."""
+        for name in names:
+            for code in self.REFUSED[name]:
+                with self.subTest(name, code=code), self.stub(name, exit=code), self.assertRaises(RuntimeError):
+                    self.record(name)
+
+    @unittest.skipIf(db is None, "check_supply.py imports klayout.db")
+    def test_the_supply_check_reads_the_exit_code_beside_its_report(self):
+        """Exit 4 is accepted as the skipped antenna half alone: the same exit under another
+        status is refused, and a finding's exit 3 carries the open-contact control."""
+        with self.stub("erc", status="clean"), self.assertRaisesRegex(
+            ValueError, "Unexpected ERC process status"
+        ):
+            self.record("erc")
+        finding = {"rule": "erc.missing_tie", "layer": "psub_vss", "net": "VSS"}
+        with self.stub(
+            "erc", exit=3, status="violations", erc_status="violations", erc_findings=[finding]
+        ):
+            self.assertEqual(self.record("erc", ("psub_vss", "VSS"))["erc_status"], "violations")
 
 
 class SubcktCallSites(unittest.TestCase):

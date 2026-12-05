@@ -4,12 +4,15 @@ import argparse
 import json
 import os
 from pathlib import Path
-import subprocess
+import sys
 import tempfile
 
 import klayout.db as db
 
 MACRO = Path(__file__).resolve().parent / "readout"
+sys.path.insert(0, str(MACRO.parents[1]))
+from layout import klt  # noqa: E402
+
 TOP = "cryo_char_ctrl"
 REPORT = MACRO / "erc.report.json"
 
@@ -24,9 +27,10 @@ def run(stream, spec, missing_tie=None):
         path = Path(path).resolve()
         return os.path.relpath(path, root) if path.is_relative_to(root) else str(path)
 
-    result = subprocess.run(
+    # KLT 0.9.2 also reports the antenna verdict. A findings-only run can
+    # return 4 when antenna ratios were skipped even though it evaluated ERC.
+    code, report = klt.run(
         [
-            os.environ.get("KLT", "klt"),
             "erc",
             named(stream),
             named(spec),
@@ -36,19 +40,13 @@ def run(stream, spec, missing_tie=None):
             "gf180mcu",
             "--findings-only",
             "--compact",
-            "--format",
-            "json",
         ],
-        capture_output=True,
-        text=True,
+        klt=os.environ.get("KLT", "klt"),
+        codes=(0, 3, 4),
         cwd=root,
+        exit=True,
     )
-    # KLT 0.9.2 also reports the antenna verdict. A findings-only run can
-    # return 4 when antenna ratios were skipped even though it evaluated ERC.
-    if result.returncode not in (0, 3, 4):
-        raise RuntimeError(result.stderr or result.stdout)
-    report = json.loads(result.stdout)
-    if result.returncode == 4 and report["status"] != "not_checked":
+    if code == 4 and report["status"] != "not_checked":
         raise ValueError("Unexpected ERC process status")
     if report["provenance"]["klt_version"] != "0.9.2":
         raise ValueError("Use KLT 0.9.2 for the digital supply check")
