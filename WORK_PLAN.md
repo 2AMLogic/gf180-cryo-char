@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-04T16:45:12Z (snapshot; compare against live labels)_
+_Generated: 2026-12-04T21:30:47Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -37,12 +37,13 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#191**: Build MOSCAP codes 418, 427-429: un-cut bus_interface, rebuild 20-cell moscap_bank, and reconcile selection banks/routing *(held)*
 - **#269**: Isolate the oscillator Kelvin return from the shared substrate
 - **#307**: Route the full metal RC loading sweep for PR #223 to a Spot-enabled worker *(held)*
+- **#312**: Add a generator for the isolated-return oscillator bank before tape-out
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#304**: Verify hosted Evidence behavior for housekeeping PRs, cancellation, and overlapping main pushes
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -63,13 +64,13 @@ Issues currently being built (`loom:building`).
 - **#234**: Split verification, extraction, DRC, and loading analysis out of layout/selection/route.py
 - **#237**: Move the klt pin in layout/toolchain.json past klayout-tools#8460 so die-scale LVS can finish
 - **#269**: Isolate the oscillator Kelvin return from the shared substrate
-- **#304**: Verify hosted Evidence behavior for housekeeping PRs, cancellation, and overlapping main pushes
+- **#312**: Add a generator for the isolated-return oscillator bank before tape-out
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#268**: feat(layout): route oscillator and four-terminal Kelvin signals on the full die
+- **#260**: Restore all Kelvin sites and route the oscillator measurement-mode input
 - **#286**: Integrate the isolated oscillator Kelvin return into the full carrier
 - **#292**: Remove six isolated Metal5 slivers from the populated die power grid
 - **#293**: Clear 1,185 dummy-metal findings and close global density on the full carrier
@@ -89,13 +90,11 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 - **#224**: refactor: share KLT envelope rendering and replay storage in layout/klt.py — closes #222
 - **#236**: refactor: extract the selection routing's post-build checks into layout/selection/route_verify.py — closes #234
 - **#259**: Assign south bidir[2] to oscillator receiver mode with a default pull-down *(held: champion ratification hold)*
-- **#265**: Connect 250 static pad controls on the full CryoChar carrier
 - **#271**: Route and verify the 103 passive-bank carrier signals
 - **#275**: docs(spec): confirm the p-channel MOSCAP source mapping — closes #190 *(held: champion merge-risk hold)*
 - **#283**: Close the 428-signal carrier’s native metal and via checks
 - **#290**: fix(layout): detect oscillator supply shorts through shared wells
 - **#308**: feat(diecheck): record five-macro die check under klt 7ccd868 — closes #237
-- **#309**: chore: install Repo Skills v0.27.8
 
 ## Proposed
 
@@ -113,6 +112,7 @@ Issues carrying `loom:curated`.
 - **#237**: Move the klt pin in layout/toolchain.json past klayout-tools#8460 so die-scale LVS can finish *(curated)*
 - **#269**: Isolate the oscillator Kelvin return from the shared substrate *(curated)*
 - **#304**: Verify hosted Evidence behavior for housekeeping PRs, cancellation, and overlapping main pushes *(curated)*
+- **#312**: Add a generator for the isolated-return oscillator bank before tape-out *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -137,13 +137,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 4 |
 | Very important | 1 |
-| Important | 10 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Important | 11 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
 | In Progress (`loom:building`) | 9 |
-| Held, no other bucket | 14 |
+| Held, no other bucket | 13 |
 | PRs awaiting review | 7 |
-| Approved PRs awaiting merge | 15 |
-| Curated | 12 |
+| Approved PRs awaiting merge | 13 |
+| Curated | 13 |
 | Architect / Hermit proposals | 10 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
