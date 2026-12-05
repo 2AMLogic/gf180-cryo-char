@@ -21,6 +21,9 @@ import re
 from pathlib import Path
 
 SCHEMA_BUILD = "gf180-cryo-char.layout.build-record/1"
+# /2 (issue #93): a filled stream, a die the template build never produced.
+# The job fills one GDS; the record is gated by the stream's own fill readback.
+SCHEMA_FILL_BUILD = "gf180-cryo-char.layout.build-record/2"
 SCHEMA_PRECHECK = "gf180-cryo-char.layout.precheck-record/1"
 # /2 (issue #91): the DRC verdict covers the precheck's three deck
 # selections, one invocation each, and carries the CUP census under it.

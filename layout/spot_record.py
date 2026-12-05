@@ -1,10 +1,11 @@
 """Shard recording, ``klt`` wrappers and ``layout/die.json`` pointer updates
-for ``layout.spot`` (issues #4, #91, #92, #123).
+for ``layout.spot`` (issues #4, #91, #92, #93, #123).
 
 Sibling to ``layout/spot.py`` (staging, submission and collection): this module
 verifies collected Spot shards, writes append-only evidence records via
 ``layout.records``, recovers submit records for groups submitted from another
-checkout, and updates ``layout/die.json`` on ``--as-die`` / ``--is-die``.
+checkout, and updates ``layout/die.json`` on ``--as-die`` / ``--is-die`` and
+by ``is-die``.
 
 A record carries numbered placeholders, not the cloud identifiers its shard
 brings back (issue #321): see :class:`Redaction`.
@@ -287,6 +288,121 @@ def _precheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     return fields
 
 
+READBACK = spot.REPO_ROOT / "flow" / "shuttle-stream" / "check_fill.py"
+
+
+def fill_readback(unfilled: Path, filled: Path, report: Path) -> dict:
+    """The stream's own readback of a fill, ``flow/shuttle-stream/check_fill.py``:
+    ``filled`` is ``unfilled`` plus the seven GF180D fill cells and nothing
+    else. It runs here, on the collector, as ``die_check`` does. The report it
+    wrote, or a DriverError naming why it refused."""
+    command = [
+        "uv",
+        "run",
+        "--no-project",
+        "--python",
+        "3.12",
+        "--with",
+        "klayout==0.30.14",
+        "python",
+        str(READBACK),
+        str(unfilled),
+        str(filled),
+        str(report),
+    ]
+    result = subprocess.run(command, cwd=spot.REPO_ROOT, capture_output=True, text=True)
+    if result.returncode != 0 or not report.is_file():
+        raise spot.DriverError(
+            "the fill readback refused the collected GDS (exit "
+            f"{result.returncode}): {result.stderr.strip()[-800:]}"
+        )
+    return spot.load_json(report)
+
+
+def _fill_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> dict:
+    """The fill record beyond the shared header, ``status`` included: the
+    filled GDS as a die, gated by the stream's readback of the fill.
+
+    The job's own digests have to name the GDS that comes back and the one it
+    was given (``--unfilled``, which is also the GDS that was staged), and the
+    readback has to find the unfilled stream again under the seven fill cells.
+    With ``--stored`` the die is a stream stored earlier that the job's output
+    reproduces in geometry. The readback reports are the record's evidence.
+    """
+    gds = out / "chip_top.gds"
+    tools = spot.load_json(out / "tools.json", {}) or {}
+    if not (result["ok"] and gds.is_file()):
+        return {
+            "status": "fail" if result["state"] == "done" else "error",
+            "input": staged.get("input"),
+            "tools": tools,
+        }
+    unfilled = Path(args.unfilled).resolve()
+    digests = {path: records.sha256_file(path) for path in (unfilled, gds)}
+    for name, path, what in (
+        ("input.sha256", unfilled, "was given (--unfilled)"),
+        ("output.sha256", gds, "wrote"),
+    ):
+        said = out / name
+        if not said.is_file() or said.read_text().split()[0] != digests[path]:
+            raise spot.DriverError(
+                f"the job's {name} does not name the GDS it {what}: {path}"
+            )
+    if staged.get("input") and staged["input"]["sha256"] != digests[unfilled]:
+        raise spot.DriverError("the job filled another GDS than the one staged")
+    readback = fill_readback(unfilled, gds, bundle / "readback.json")
+    if readback.get("sha256") != {"unfilled": digests[unfilled], "filled": digests[gds]}:
+        raise spot.DriverError("the fill readback describes other bytes than the shard's")
+    checks = die_check(gds, staged["pins"])
+    job_gds = None
+    if getattr(args, "stored", None):
+        # A fresh fill reproduces a stream's geometry, never its bytes: the
+        # GDS timestamps and record order differ from run to run.
+        stored = Path(args.stored).resolve()
+        stored_checks = die_check(stored, staged["pins"])
+        if stored_checks["geometry_digest"] != checks["geometry_digest"]:
+            raise spot.DriverError(
+                "the stored stream is not the geometry the job filled: "
+                f"{stored_checks['geometry_digest']} is not {checks['geometry_digest']}"
+            )
+        stored_readback = fill_readback(unfilled, stored, bundle / "readback-stored.json")
+        if stored_readback.get("sha256") != {
+            "unfilled": digests[unfilled],
+            "filled": records.sha256_file(stored),
+        } or stored_readback.get("fill") != readback.get("fill"):
+            raise spot.DriverError(
+                "the stored stream's fill readback differs from the job output's"
+            )
+        job_gds = {"sha256": digests[gds], "bytes": gds.stat().st_size}
+        checks = stored_checks
+        gds = stored
+    fields = {
+        "target": "gf180mcuD-dummy-fill",
+        "input": staged.get("input"),
+        "tools": tools,
+        "metrics": {
+            "fill_polygons": {name: cell["polygons"] for name, cell in readback["fill"].items()}
+        },
+        "gds": {
+            "name": "chip_top.gds",
+            "sha256": records.sha256_file(gds),
+            "bytes": gds.stat().st_size,
+        },
+        "checks": checks,
+    }
+    fields["checks"]["fill_readback"] = True
+    if job_gds:
+        fields["job_gds"] = job_gds
+        fields["checks"]["job_output_is_the_stored_geometry"] = True
+    passed = fields["checks"]["die_matches_pin"]
+    fields["status"] = "pass" if passed else "fail"
+    if passed and not args.no_artifact:
+        fields["artifact"] = artifact_put(
+            gds, f"build/{bundle.name}/chip_top.gds", tools.get("klayout", "klayout")
+        )
+    return fields
+
+
 TIMEOUT_RC = 124
 SKIPPED_RC = -2
 # Every report a die-check summary describes, with the verdict it must agree
@@ -505,6 +621,7 @@ _FIELDS = {
     "precheck": _precheck_fields,
     "diecheck": _diecheck_fields,
     "reroute": _reroute_fields,
+    "fill": _fill_fields,
 }
 
 
@@ -591,7 +708,35 @@ _POINT_DIE = {
     "build": _die_from_build,
     "precheck": _die_prechecked_by,
     "diecheck": _die_diechecked_by,
+    "fill": _die_from_build,
 }
+
+RECORD_ID_RE = re.compile(r"\d{8}-\d{6}-[0-9a-f]{7}-[a-z0-9][a-z0-9-]*\Z")
+
+
+def cmd_is_die(args: argparse.Namespace) -> int:
+    """``<stage> is-die RECORD_ID``: ``die.json`` names a record committed
+    earlier, as ``record --is-die`` pointed at it when it was written (issue
+    #93: a die promoted after its precheck and its die check were recorded).
+    The record is read back and checked intact first."""
+    if not RECORD_ID_RE.fullmatch(args.record_id):
+        raise spot.DriverError(f"{args.record_id!r} is not a record id")
+    spec = spot.STAGES[args.stage]
+    bundle = spec["records"] / args.record_id
+    if not (bundle / records.RECORD_JSON).is_file():
+        raise spot.DriverError(
+            f"no {args.stage} record {args.record_id} under {spec['records']}"
+        )
+    if problems := records.check_intact(bundle):
+        raise spot.DriverError(f"{bundle} is not intact: " + "; ".join(problems))
+    record = records.load_record(bundle)
+    if record["status"] != "pass":
+        raise spot.DriverError(
+            f"is-die needs a passing {args.stage} record, and {args.record_id} is "
+            f"status {record['status']}: a failing record is evidence, not the die"
+        )
+    _POINT_DIE[args.stage](record)
+    return 0
 
 
 def pins_at(commit: str) -> dict:
@@ -691,6 +836,15 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
             partial = _partial_diecheck_input(out_dir)
             if partial:
                 staged["input"] = partial
+    elif stage == "fill":
+        said = shard / "files" / spot.STAGES[stage]["output"] / "input.sha256"
+        fields = said.read_text().split() if said.is_file() else []
+        if len(fields) >= 2:
+            staged["input"] = {
+                "label": Path(fields[1]).stem,
+                "name": Path(fields[1]).name,
+                "sha256": fields[0],
+            }
     elif stage == "reroute":
         job = spot.load_json(
             shard / "files" / spot.STAGES[stage]["output"] / "reroute.json"
@@ -773,11 +927,12 @@ def cmd_record(args: argparse.Namespace) -> int:
         redaction.learn(record)
         return redaction.value(record)
 
-    label = (
-        (args.label or staged.get("pad_plan", "template"))
-        if stage == "build"
-        else staged.get("input", {}).get("label", spec.get("label", "precheck"))
-    )
+    if stage == "build":
+        label = getattr(args, "label", "") or staged.get("pad_plan", "template")
+    else:
+        label = getattr(args, "label", "") or staged.get("input", {}).get(
+            "label", spec.get("label", "precheck")
+        )
     rid = records.record_id(spot.now(), staged["commit"][:7], label)
     bundle = records.reserve(spec["records"], rid)
     try:

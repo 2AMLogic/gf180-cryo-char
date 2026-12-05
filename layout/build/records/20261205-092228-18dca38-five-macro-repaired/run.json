@@ -1,0 +1,24 @@
+{
+ "kind": "repo-script",
+ "repo": "2AMLogic/gf180-cryo-char",
+ "commit": "18dca38feb9c6ce92a5308859f1c2ffe4b8ab638",
+ "script": "layout/jobs/fill.sh",
+ "shard": "s00",
+ "exit_code": 0,
+ "requirements_exit_code": 0,
+ "started_at": "2026-12-05T09:05:22Z",
+ "wall_seconds": 90,
+ "instance_type": "m7i.4xlarge",
+ "image_id": "EC2_IMAGE_1",
+ "retry_count": 0,
+ "input_sha256": {
+  "source_tarball": "64c4c1c7897a4720a939c3090abe10c0bbdc6b84af4d1ac62aaa782d35ea0e82",
+  "runner": "6649ba4d3bec681d36e9a98304171ef99f1f097772dbac54bb91949b50ca5565"
+ },
+ "outputs": {
+  "found": [
+   "fill/out"
+  ],
+  "missing": []
+ }
+}
