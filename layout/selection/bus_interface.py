@@ -172,7 +172,7 @@ def build():
     codes = {str(code): {"status": "reserved", "note": note} for code, note in RESERVED.items()}
     for code, fields in sorted(rows.items()):
         name = classify(fields[1].split("!")[0], fields[-1])
-        if fields[-1].startswith(("Dropped", "Cut")):
+        if fields[-1].startswith("Dropped"):
             codes[str(code)] = {"status": "dropped", "class": name, "reason": fields[-1]}
         elif code in CUT:
             codes[str(code)] = {"status": "cut", "class": name, "reason": CUT[code]}

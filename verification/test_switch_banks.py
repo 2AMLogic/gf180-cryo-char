@@ -166,7 +166,8 @@ class CoverageTest(unittest.TestCase):
                 if code in rows:
                     self.assertEqual(member["nist"], f"{rows[code][1]} / {rows[code][2]}", member["address"])
                     self.assertEqual(member["map_status"], rows[code][-1])
-                    self.assertFalse(member["map_status"].startswith(("Dropped", "Cut")))
+                    self.assertFalse(member["map_status"].startswith("Dropped"))
+                    self.assertNotIn(code, bus_interface.CUT)
                 else:
                     self.assertIn(code, (510, 511))
                     self.assertIn("calibration", member["nist"])
