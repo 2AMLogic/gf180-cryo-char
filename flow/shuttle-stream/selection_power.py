@@ -9,6 +9,7 @@ import tempfile
 import klayout.db as db
 
 from assemble import Masters, digest, stream
+from layout import lef
 from layout.selection import landing, route
 
 
@@ -218,15 +219,13 @@ def check_power(path, fault=None):
     ctrl = next(inst for inst in top.each_inst() if inst.cell.name == "cryo_char_ctrl")
     rail_ids = {}
     ctrl_ports = {}
-    lef = route.parse_lef(route.ROOT / "flow/readout/cryo_char_ctrl.lef")[
-        ctrl.cell.name
-    ]["pins"]
+    abstract = lef.parse_macro(route.ROOT / "flow/readout/cryo_char_ctrl.lef", ctrl.cell.name)["pins"]
     expected = db.Region()
     for rail in RAILS:
-        for pin in lef[rail]:
-            if pin["layer"] != "Metal5":
+        for layer, kind, coords in abstract[rail]:
+            if layer != "Metal5" or kind != "RECT":
                 raise ValueError(f"Unexpected controller supply layer on {rail}")
-            expected.insert(db.Box(*pin["rect"]))
+            expected.insert(db.Box(*coords))
     markers = db.Region(ctrl.cell.shapes(layout.layer(81, 10)))
     if not (expected ^ markers).is_empty():
         raise ValueError("Controller Metal5 port markers differ from the LEF")
@@ -242,7 +241,7 @@ def check_power(path, fault=None):
             .center()
         )
         rail_ids[rail] = component(81, seed)
-        ports = [db.Box(*p["rect"]).transformed(ctrl.trans).center() for p in lef[rail]]
+        ports = [db.Box(*coords).transformed(ctrl.trans).center() for _, _, coords in abstract[rail]]
         ctrl_ports[rail] = len(ports)
         if (
             not ports

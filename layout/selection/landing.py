@@ -23,11 +23,10 @@ committed-stream checks in `verification/test_resistors.py` and
 """
 
 from collections.abc import Mapping
-from pathlib import Path
-import re
 
 import klayout.db as db
 
+from layout import lef
 from layout.selection import bus_interface
 
 DUMMY_METALS = ((34, 4), (42, 4), (46, 4), (81, 4))
@@ -36,8 +35,6 @@ METALTOP_MIN_WIDTH_UM = 0.44
 METALTOP_MIN_AREA_UM2 = 0.5625
 METALS = {"Metal1": ((34, 0), (34, 4)), "Metal2": ((36, 0), (36, 4)), "Metal3": ((42, 0), (42, 4)),
           "Metal4": ((46, 0), (46, 4)), "Metal5": ((81, 0), (81, 4))}
-LEF_PIN = re.compile(r"^  PIN (\S+)\s*$")
-LEF_RECT = re.compile(r"^\s+RECT ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ;")
 
 
 def tracks():
@@ -66,14 +63,12 @@ def window(pin_boxes, outline, track, dbu=0.001):
 
 def lef_pins(path):
     """Every LEF PIN's first RECT, in database units of 1 nm, keyed by pin name."""
-    pins, current = {}, None
-    for line in Path(path).read_text().splitlines():
-        head = LEF_PIN.match(line)
-        if head:
-            current = head.group(1)
-        rect = LEF_RECT.match(line)
-        if rect and current and current not in pins:
-            pins[current] = db.Box(*(round(float(v) * 1000) for v in rect.groups()))
+    pins = {}
+    for name, ports in lef.parse_macro(path)["pins"].items():
+        rects = [coords for _, kind, coords in ports if kind == "RECT"]
+        if not rects:
+            raise ValueError(f"{path}: the LEF pin {name} has no RECT")
+        pins[name] = db.Box(*rects[0])
     return pins
 
 

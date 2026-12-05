@@ -20,6 +20,7 @@ import cut_plan
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout import lef  # noqa: E402
 from layout.carrier import SUPPLY_PAIRS  # noqa: E402
 from layout.pad_straps import PAD_REACH, ring_landing, via_name  # noqa: E402
 
@@ -88,11 +89,10 @@ for index, inst in enumerate(
     net = SUPPLY_PAIRS[pin]
     name = f"pad{index}"
     assert f"- {name} {master} + FIXED " in design, name
-    lef = (src / (master + ".lef")).read_text()
-    block = lef.split("  PIN " + pin + "\n", 1)[1].split("  END " + pin + "\n", 1)[0]
     rectangles = [
-        tuple(map(float, rect.split()))
-        for rect in re.findall(r"LAYER Metal2 ;\n        RECT ([.\d ]+) ;", block)
+        tuple(v / 1000 for v in coords)
+        for layer, kind, coords in lef.parse_macro(src / f"{master}.lef", master)["pins"][pin]
+        if layer == "Metal2" and kind == "RECT"
     ]
     fingers = [
         (x1, y1, x2, y2)
