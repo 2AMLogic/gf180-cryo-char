@@ -556,9 +556,9 @@ reports, found nothing in the three selections with 762 categories asserted
 and held the census at the pinned 696 items, 6,438 flat markers and digest;
 its summary at `62eaddb` still read klt's `clean_partial` as not clean, so
 its record is a `fail` as it ran
-([record](diecheck/records/20261205-063134-62eaddb-five-macro-repaired/record.md)).
+([record](diecheck/records/20261205-073810-62eaddb-five-macro-repaired/record.md)).
 The run on the commit that fixed the summary is the signoff record
-([record](diecheck/records/20261205-073414-f5aba51-five-macro-repaired/record.md),
+([record](diecheck/records/20261205-073811-f5aba51-five-macro-repaired/record.md),
 `status: pass`): Spot group
 `cryo91-diecheck-five-macro-repaired-20261205T0631Z`, `m7i.4xlarge`, 3,673 s
 wall, 0 retries, `--break ctrl.clk`, `--budget

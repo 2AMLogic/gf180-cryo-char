@@ -202,7 +202,7 @@
   },
   "host": "ip-172-31-7-175",
   "image": {
-    "base_ami": "ami-08b275ac6cc5dbefb",
+    "base_ami": "EC2_IMAGE_2",
     "built_at": "2026-11-11T19:14:18Z",
     "issue": "2am-3632",
     "pin_digest": "82dfbbbf638f934eb74099e1faff5eeca4de66352daf4cf2f89229e9f18d829f",

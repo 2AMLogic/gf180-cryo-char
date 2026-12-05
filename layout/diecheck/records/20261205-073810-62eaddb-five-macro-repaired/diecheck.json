@@ -5,7 +5,6 @@
     "open_exit_code": 0,
     "status": "match"
   },
-  "created_utc": "2026-12-05T06:31:34+00:00",
   "drc": {
     "cup_census": {
       "failures": [],
@@ -180,135 +179,9 @@
     "status": "clean_partial",
     "violation_count": 0
   },
-  "evidence": [
-    {
-      "bytes": 83362,
-      "path": "chip_top.open.spice",
-      "sha256": "1a4b78601406be3dea29fcd8440240d6328a7735e9929b4ccfa782a2d870c86f"
-    },
-    {
-      "bytes": 83351,
-      "path": "chip_top.spice",
-      "sha256": "bff511608cb899e706ad7b722d4df7554d95e225a98e9b77c16ff2393c39cc19"
-    },
-    {
-      "bytes": 884605,
-      "path": "console.log",
-      "sha256": "b6fa895ae486d1e8f9ff05bb8b4825cb759127bed40f502a0d9431a61be81be5"
-    },
-    {
-      "bytes": 1542,
-      "path": "cup-census.json",
-      "sha256": "a30a41970c19be5b092ce727f5c49f9e42f377a0155a747ed4794634fe9245fa"
-    },
-    {
-      "bytes": 16425,
-      "path": "diecheck.json",
-      "sha256": "797bdec52d11f952f6b128f888729694a43dbb75894093a0083f8c227e5e9fac"
-    },
-    {
-      "bytes": 401,
-      "path": "drc-antenna.categories.txt",
-      "sha256": "3ee7ec105239e0e759cf2eee45612cb67df64502253ac4cc7cd7b5c5f522c402"
-    },
-    {
-      "bytes": 46306,
-      "path": "drc-antenna.json",
-      "sha256": "3ae2518adf8503555282c237389da858e9ac560a5d1d0ed2c7ca6a57e4be2982"
-    },
-    {
-      "bytes": 12,
-      "path": "drc-cup.categories.txt",
-      "sha256": "2401b8c3bb0278af9640e4a755bbd0e1403fe38c476b8616535084c8d66f9f64"
-    },
-    {
-      "bytes": 375328,
-      "path": "drc-cup.json",
-      "sha256": "5c827c1da73deb05d16b4d44facbe18e22f8cd1005941dd853f518d1e550431e"
-    },
-    {
-      "bytes": 7,
-      "path": "drc-density.categories.txt",
-      "sha256": "abdb994c6ffc1dbb0ce634d8d95d298ada0596006a5ff1f3195716208c33defb"
-    },
-    {
-      "bytes": 41659,
-      "path": "drc-density.json",
-      "sha256": "054b346481a885f2a38800e9f9a3d191b9855ca4aaf7b19a1507e3c372bd20c1"
-    },
-    {
-      "bytes": 6922,
-      "path": "drc.categories.txt",
-      "sha256": "a80dad6d997c92895584a65a4af04c8864a828780844ecc4df22ce2ec41c03e2"
-    },
-    {
-      "bytes": 121303,
-      "path": "drc.json",
-      "sha256": "22dfb0df591bba4e8fbceff230268f87086b84e4db7f565cfab83943cb0bb314"
-    },
-    {
-      "bytes": 4296,
-      "path": "harness.log",
-      "sha256": "d13a79db40f3f187f840eb2f18af9a251dc208d5ebee68a589571a8e319c9112"
-    },
-    {
-      "bytes": 894,
-      "path": "lvs-open.check.json",
-      "sha256": "e67c108326e2849582edd7f456008554ee0b47a1af60c6a234d41b14345a8980"
-    },
-    {
-      "bytes": 109879,
-      "path": "lvs-open.json",
-      "sha256": "8bb17e46a499a2f29072547206c52e0a8277c2cbd111db7fa2d4bc0363755787"
-    },
-    {
-      "bytes": 1060,
-      "path": "lvs-open.req.json",
-      "sha256": "dc7c7a62358a780b4e70de8f64482f72cc66a1c867dd51bfc6dde09bc1000268"
-    },
-    {
-      "bytes": 889,
-      "path": "lvs.check.json",
-      "sha256": "8be4c32326abaf422189df24f7c0e9be50b82f08a216579b92437b72da20e8cb"
-    },
-    {
-      "bytes": 108675,
-      "path": "lvs.json",
-      "sha256": "89ab41fb24ee398b1b094b8fbe3b9b61ec26afe92b7ce2d59ec807e8633d8945"
-    },
-    {
-      "bytes": 1055,
-      "path": "lvs.req.json",
-      "sha256": "d0fa45dc3e7f211d9994239f44966927bad8c07febeaf42d4a78e26ce8a4f228"
-    },
-    {
-      "bytes": 2136,
-      "path": "phases.txt",
-      "sha256": "5a00ecf2cd3e3d3d9ccdcfdaa9023132ef3fd5519732c3bb9384235cfbe56169"
-    },
-    {
-      "bytes": 212813,
-      "path": "pins.json",
-      "sha256": "c522f78dabb1aef503cf8f48b55784588c8fbe2df34b20da63842594e629e887"
-    },
-    {
-      "bytes": 632,
-      "path": "run.json",
-      "sha256": "aa056b6a2fba7f3df41bbca3b37506321fb1c3f47283e712e534b8e232cca311"
-    },
-    {
-      "bytes": 569,
-      "path": "status.json",
-      "sha256": "5c3bd163e521411813d94eb77f505bf8e00ec43d78edf51b42604dbb7beea912"
-    },
-    {
-      "bytes": 739,
-      "path": "tools.json",
-      "sha256": "bac59f9462caf1cf38d5290b235ff28496be76d2afefebe601c3369f1a7902f3"
-    }
-  ],
+  "host": "ip-172-31-2-117",
   "image": {
-    "base_ami": "ami-08b275ac6cc5dbefb",
+    "base_ami": "EC2_IMAGE_2",
     "built_at": "2026-11-11T19:14:18Z",
     "issue": "2am-3632",
     "pin_digest": "82dfbbbf638f934eb74099e1faff5eeca4de66352daf4cf2f89229e9f18d829f",
@@ -369,25 +242,6 @@
       "name": "five-macro-repaired.gds",
       "sha256": "b7d9956a6028427a4d05a774179bfd4df812e250bf9fabf51ecbcfc21eeae125"
     }
-  },
-  "job": {
-    "exit_code": 0,
-    "failure_reason": null,
-    "group": "cryo91-diecheck-five-macro-repaired-20261205T0540Z",
-    "image_id": "ami-08688417b66e0c74d",
-    "instance_type": "m7i.4xlarge",
-    "ok": true,
-    "outputs": {
-      "found": [
-        "diecheck/out"
-      ],
-      "missing": []
-    },
-    "retry_count": 0,
-    "shard": "s00",
-    "started_at": "2026-12-05T05:30:40Z",
-    "state": "done",
-    "wall_seconds": 3185
   },
   "lvs": {
     "abstracted_cells": [
@@ -609,6 +463,7 @@
       }
     }
   },
+  "pass": false,
   "pins": {
     "abstract_cells": [
       "cryo_char_ctrl",
@@ -649,11 +504,21 @@
       "sealring"
     ]
   },
-  "record_id": "20261205-063134-62eaddb-five-macro-repaired",
-  "repo_commit": "62eaddbe1ac2153769bd90397e98c4755b3f1b4f",
-  "schema": "gf180-cryo-char.layout.diecheck-record/2",
-  "source_tarball_sha256": "c906795ab2fbc8e2809bb2d22d566883877827eabe1384896541ba36c3cd2c6f",
-  "status": "fail",
+  "tools": {
+    "klayout": "KLayout 0.30.12",
+    "librelane": "3.1.0.dev3",
+    "magic": "8.3.677",
+    "nix": "nix (Nix) 2.28.4",
+    "openroad": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "paths": {
+      "klayout": "/nix/store/pbq1kkpw4pyzsm582vz7jk2ayypzd2c0-devshell-dir/bin/klayout",
+      "magic": "/nix/store/pbq1kkpw4pyzsm582vz7jk2ayypzd2c0-devshell-dir/bin/magic",
+      "openroad": "/nix/store/pbq1kkpw4pyzsm582vz7jk2ayypzd2c0-devshell-dir/bin/openroad",
+      "yosys": "/nix/store/pbq1kkpw4pyzsm582vz7jk2ayypzd2c0-devshell-dir/bin/yosys"
+    },
+    "python": "Python 3.13.13",
+    "yosys": "Yosys 0.69 (git sha1 9f75ca1f9834a39a863915b5dae0c7b1e33533bc, Release, Clang /nix/store/874j5xydsj6nr6i1zdrjvhln5gmxvvrr-clang-wrapper-21.1.8/bin/clang++ 21.1.8)"
+  },
   "wall_seconds": {
     "CUP census: the CUP deck's markers against the pad hierarchy and the pin": 2,
     "check the PDK revision": 0,

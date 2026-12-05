@@ -1,6 +1,6 @@
 [harness 2026-12-05T05:30:25Z] watchdog armed: unconditional poweroff in 90m
-[harness 2026-12-05T05:30:25Z] instance=i-00a85deb070d8d3b1 type=m7i.4xlarge az=us-east-1a ami=ami-08688417b66e0c74d lifecycle=spot
-[harness 2026-12-05T05:30:25Z] job=cryo91-diecheck-five-macro-repaired-20261205T0540Z-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-05T05:30:25Z] instance=EC2_INSTANCE_1 type=m7i.4xlarge az=us-east-1a ami=EC2_IMAGE_1 lifecycle=spot
+[harness 2026-12-05T05:30:25Z] job=cryo91-diecheck-five-macro-repaired-20261205T0540Z-s00 bucket=2am-batch-jobs-AWS_ACCOUNT_1 prefix=jobs
 [harness 2026-12-05T05:30:25Z] watchdog armed: unconditional poweroff in 126m
 [harness 2026-12-05T05:30:25Z] aws CLI already on the image
 [harness 2026-12-05T05:30:25Z] cpu: vcpus=16 physical_cores=8
