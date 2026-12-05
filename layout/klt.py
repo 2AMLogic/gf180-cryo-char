@@ -46,12 +46,15 @@ def write_socket(path, descriptor):
     path.write_text(json.dumps(descriptor, indent=2) + "\n")
 
 
-def run(args, *, request=None, codes=(0,), cwd=None, env=None):
+def run(args, *, request=None, codes=(0,), cwd=None, env=None, klt=KLT, exit=False):
     """``klt <args> --format json`` with ``request`` on stdin, in ``cwd`` under ``env`` (both
-    inherited from this process when unset). ``codes`` are the exit codes that carry a report;
-    any other exit code, or stdout that is not JSON, raises ``RuntimeError``."""
+    inherited from this process when unset) and through ``klt``, the pinned executable beside
+    this interpreter unless the caller names another. ``codes`` are the exit codes that carry a
+    report; any other exit code, or stdout that is not JSON, raises ``RuntimeError``. With
+    ``exit`` the code klt ended with is returned beside the report, for a caller that accepts
+    several and reads one."""
     proc = subprocess.run(
-        [KLT, *args, "--format", "json"],
+        [klt, *args, "--format", "json"],
         cwd=cwd,
         env=env,
         input=json.dumps(request) if request else None,
@@ -61,11 +64,12 @@ def run(args, *, request=None, codes=(0,), cwd=None, env=None):
     if proc.returncode not in codes:
         raise RuntimeError(f"{args}: {proc.stdout[-900:]} {proc.stderr[-900:]}")
     try:
-        return json.loads(proc.stdout)
+        report = json.loads(proc.stdout)
     except json.JSONDecodeError as error:
         raise RuntimeError(
             f"{args}: exit {proc.returncode} printed no JSON report: {proc.stderr[-600:]}"
         ) from error
+    return (proc.returncode, report) if exit else report
 
 
 def extract(gds, top, output, *, pdk=None, pins=None, parasitics=False, metal_top="11K", cwd=None, env=None):

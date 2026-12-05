@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 import re
-import subprocess
 import sys
 import tempfile
 
@@ -13,6 +12,7 @@ import klayout.db as db
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from flow import reproduce  # noqa: E402
+from layout import klt  # noqa: E402
 from layout.records import sha256_file  # noqa: E402
 
 MACRO = Path(__file__).resolve().parent / "readout"
@@ -34,14 +34,9 @@ def inputs():
 
 
 def compare(request):
-    result = subprocess.run(
-        [os.environ.get("KLT", "klt"), "lvs", str(request), "--format", "json"],
-        capture_output=True,
-        text=True,
+    report = klt.run(
+        ["lvs", str(request)], klt=os.environ.get("KLT", "klt"), codes=(0, 3)
     )
-    if result.returncode not in (0, 3):
-        raise RuntimeError(result.stderr or result.stdout)
-    report = json.loads(result.stdout)
     if report.get("provenance", {}).get("klt_version") != "0.9.2":
         raise ValueError("Expected a KLT 0.9.2 LVS report")
     return report
