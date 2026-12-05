@@ -113,8 +113,8 @@ def protect_fixed(text, lefs, tech):
     return text.replace("END BLOCKAGES", "\n".join([*boxes, "END BLOCKAGES"]))
 
 
-def install(nets, routes, stage="pad-controls"):
-    expected = selected(nets, stage)
+def install(nets, routes, stage="pad-controls", expected=None):
+    expected = selected(nets, stage) if expected is None else expected
     if set(routes) != set(expected):
         raise ValueError("Router output differs from the selected fixture nets")
     fixed = []
@@ -233,12 +233,12 @@ def blocked_overlap(before, after, definition):
     return count, overlap
 
 
-def build(args, record=None):
+def build(args, record=None, expected=None):
     check_parent(args.source_def, args.source_gds, parent_record(args.stage, record))
     text = args.source_def.read_text()
     nets = section(text, "NETS")
     with gzip.open(args.routes, "rt") as f:
-        new = install(nets, section(f.read(), "NETS"), args.stage)
+        new = install(nets, section(f.read(), "NETS"), args.stage, expected)
     args.output_def.write_text(write_section(text, "NETS", nets))
     layout = stream(args.source_gds)
     outline = layout.top_cell().bbox()

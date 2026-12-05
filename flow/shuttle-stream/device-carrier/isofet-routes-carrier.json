@@ -1,0 +1,318 @@
+{
+  "schema": "gf180-cryo-char.flow/carrier-isofet-routes/1",
+  "parent_gds_sha256": "813b2c12d5887e5572eaac419095d6221649f4eac12d86cf30f9e0c83fa7232b",
+  "parent_def_sha256": "f02ac327d208e488c8bedc047e869213ef8ac471ac5f5563d70d17eb0b25cfcc",
+  "gds_sha256": "e55f2c459607e4dbfb22076f4d34ec438ae96fdeb11aeb56d017658d8782e5c3",
+  "def_sha256": "cf2932b06a78abf408ddc5007475fd268dab1a4a3b2c9912adc3a851436e93cc",
+  "routes_sha256": "b2115296acac551f74da3452854a1168a74696b6b213a1cbd14235277fb818d9",
+  "new_fixed_nets": 64,
+  "total_fixed_nets": 492,
+  "total_signal_nets": 1638,
+  "added_mask_area_nm2": {
+    "Metal1": 4943961600,
+    "Metal2": 19679444000,
+    "Metal3": 23245502000,
+    "Metal4": 5697644400,
+    "Metal5": 10815226400,
+    "Via1": 36504000,
+    "Via2": 81525600,
+    "Via3": 23254400,
+    "Via4": 19604000
+  },
+  "blockages": 6255,
+  "added_metal_inside_blockages": {
+    "Metal1": 0,
+    "Metal2": 0,
+    "Metal3": 0,
+    "Metal4": 0,
+    "Metal5": 0,
+    "MetalTop": 0
+  },
+  "route": {
+    "parent_def_sha256": "f02ac327d208e488c8bedc047e869213ef8ac471ac5f5563d70d17eb0b25cfcc",
+    "router_input_sha256": "87dcb39c9b56cf1e686732d9de24dd23ec4a6a293b4cae0cac705c04e9fbbd39",
+    "router_image": "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b",
+    "route_script_sha256": "6e387a6c96d49ef1431b5fed77b41e9b95e166274ad9b05e56eaad6274a64738",
+    "threads": 2,
+    "blockages": 22759,
+    "routed_nets": 64,
+    "fixed_nets_kept": 428,
+    "router_drc_findings": 0,
+    "openroad": "26Q3-1510-g6cb3f2b704",
+    "detailed_route_iterations": 5,
+    "keepout_um": [
+      490.0,
+      3419.8,
+      3376.8,
+      4459.8
+    ],
+    "corridor_adjustment": 1.0,
+    "through_corridor": [],
+    "routing_layers": [
+      "Metal1",
+      "Metal2",
+      "Metal3",
+      "Metal4",
+      "Metal5"
+    ],
+    "vias": [
+      "Via1_HV",
+      "Via2_VH",
+      "Via3_HV",
+      "Via4_VH"
+    ],
+    "routes_sha256": "b2115296acac551f74da3452854a1168a74696b6b213a1cbd14235277fb818d9",
+    "driver_sha256": "6bd2adbb82e26159079345fefad77d44f83637790820e6343e0880467813ea70"
+  },
+  "native_drc": {
+    "version": "KLayout 0.30.12",
+    "pdk": "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "variant": "D",
+    "mode": "deep",
+    "decks": [
+      "metal1",
+      "metal2",
+      "metal3",
+      "metal4",
+      "metal5",
+      "via1",
+      "via2",
+      "via3",
+      "via4",
+      "antenna"
+    ],
+    "metal_and_via": {
+      "gds_sha256": "e55f2c459607e4dbfb22076f4d34ec438ae96fdeb11aeb56d017658d8782e5c3",
+      "categories": 52,
+      "markers": {}
+    },
+    "antenna": {
+      "parent": {
+        "gds_sha256": "813b2c12d5887e5572eaac419095d6221649f4eac12d86cf30f9e0c83fa7232b",
+        "categories": 24,
+        "markers": {}
+      },
+      "routed": {
+        "gds_sha256": "e55f2c459607e4dbfb22076f4d34ec438ae96fdeb11aeb56d017658d8782e5c3",
+        "categories": 24,
+        "markers": {
+          "ANT.16_i_ANT.4": 45,
+          "ANT.16_ii_ANT.4": 31,
+          "ANT.16_i_ANT.6": 6
+        },
+        "measured": {
+          "ANT.16_i_ANT.4": [
+            {
+              "ant_perimeter": 1123.3458,
+              "diodes_area": 0.0,
+              "gate_area": 0.4746,
+              "ratio": 2366.93173198
+            },
+            {
+              "ant_perimeter": 1460.6892,
+              "diodes_area": 0.0,
+              "gate_area": 0.4746,
+              "ratio": 3077.72692794
+            },
+            {
+              "ant_perimeter": 154.4724,
+              "diodes_area": 0.0,
+              "gate_area": 0.1176,
+              "ratio": 1313.54081633
+            },
+            {
+              "ant_perimeter": 2214.216,
+              "diodes_area": 2.0,
+              "gate_area": 0.1176,
+              "ratio": 537.744317078
+            },
+            {
+              "ant_perimeter": 771.2928,
+              "diodes_area": 0.0,
+              "gate_area": 1.13,
+              "ratio": 682.56
+            },
+            {
+              "ant_perimeter": 854.8092,
+              "diodes_area": 0.0,
+              "gate_area": 0.28,
+              "ratio": 3052.89
+            }
+          ],
+          "ANT.16_ii_ANT.4": [
+            {
+              "ant_perimeter": 1133.892,
+              "diodes_area": 0.0,
+              "gate_area": 0.35,
+              "ratio": 3239.69142857
+            },
+            {
+              "ant_perimeter": 625.6548,
+              "diodes_area": 0.0,
+              "gate_area": 0.64,
+              "ratio": 977.585625
+            },
+            {
+              "ant_perimeter": 639.4302,
+              "diodes_area": 0.0,
+              "gate_area": 0.565,
+              "ratio": 1131.73486726
+            },
+            {
+              "ant_perimeter": 654.75,
+              "diodes_area": 0.0,
+              "gate_area": 1.28,
+              "ratio": 511.5234375
+            },
+            {
+              "ant_perimeter": 662.8446,
+              "diodes_area": 0.0,
+              "gate_area": 1.13,
+              "ratio": 586.588141593
+            },
+            {
+              "ant_perimeter": 682.317,
+              "diodes_area": 0.0,
+              "gate_area": 0.275,
+              "ratio": 2481.15272727
+            }
+          ],
+          "ANT.16_i_ANT.6": [
+            {
+              "ant_perimeter": 1877.344,
+              "diodes_area": 2.0,
+              "gate_area": 0.1176,
+              "ratio": 455.931610647
+            }
+          ]
+        },
+        "nets": {
+          "ANT.16_i_ANT.4": [
+            "F2_401",
+            "F2_403",
+            "F2_404",
+            "F2_405",
+            "F2_406",
+            "F2_407"
+          ],
+          "ANT.16_ii_ANT.4": [
+            "F2_409",
+            "F2_410",
+            "F2_411",
+            "F2_413",
+            "F2_414",
+            "F2_415",
+            "F4_414"
+          ],
+          "ANT.16_i_ANT.6": [
+            "F2_403"
+          ]
+        }
+      }
+    }
+  },
+  "physical_interfaces": {
+    "gds_sha256": "e55f2c459607e4dbfb22076f4d34ec438ae96fdeb11aeb56d017658d8782e5c3",
+    "placed_instances": 1490,
+    "power_bonds": {
+      "VDD": 8,
+      "VSS": 10
+    },
+    "bank_supply_contacts": 87,
+    "analog_pads": 9,
+    "bank_bus_contacts": 184,
+    "isolated_capacitor_plates": 8,
+    "capacitor_contacts": 16,
+    "placement_preview": true,
+    "receiver_mode": {
+      "package_input": "bidir_PAD[2]",
+      "pad": "pad802",
+      "static_controls": {
+        "IE": 1,
+        "PD": 1,
+        "OE": 0,
+        "PU": 0,
+        "A": 0,
+        "CS": 0,
+        "SL": 0
+      },
+      "isolated_routed_nets": [
+        "ro_read",
+        "ro_read_b",
+        "static_pad802_A",
+        "static_pad802_CS",
+        "static_pad802_IE",
+        "static_pad802_OE",
+        "static_pad802_PD",
+        "static_pad802_PU",
+        "static_pad802_SL"
+      ],
+      "powered_standard_cells": 8
+    },
+    "oscillator_supply": {
+      "oscillator_addresses": [
+        482,
+        483,
+        484,
+        487,
+        994,
+        995,
+        996,
+        999
+      ],
+      "terminals": {
+        "ring_vro": 9,
+        "ring_vss": 9
+      },
+      "distinct_conductors": 2
+    },
+    "kelvin_meanders": {
+      "intrinsic_four_terminal_conductors": 12,
+      "distinct_port_windows": 48,
+      "independently_routed_ports": 48,
+      "sites_with_four_separate_conductors": 12,
+      "unrouted_sites": []
+    },
+    "oscillator_return": {
+      "substrate_paths": {
+        "package_nets": [],
+        "grounded_specimen_contacts": []
+      },
+      "grounded_specimen_contacts_checked": 7,
+      "without_isolation_wells": {
+        "package_nets": [
+          "VSS"
+        ],
+        "grounded_specimen_contacts": [
+          "dut_area_diode_bank.VSS",
+          "dut_array_nnative.VSS",
+          "dut_array_nthick.VSS",
+          "dut_array_nthin.VSS",
+          "dut_isofet_bank.VSS",
+          "dut_moscap_bank.VSS",
+          "dut_pres_bank.VSS"
+        ]
+      },
+      "bank_pickups": {
+        "intact": {
+          "return_isolated": true,
+          "local_pickups": 1188,
+          "substrate_pickups": 4208,
+          "has_guard_pin": true
+        },
+        "without_isolation_wells": {
+          "return_isolated": false,
+          "local_pickups": 0,
+          "substrate_pickups": 5396,
+          "has_guard_pin": true
+        }
+      }
+    },
+    "signal_nets": 1638,
+    "signal_nets_physically_connected": 492,
+    "specimen_banks": 11,
+    "specimen_contacts": 1287,
+    "specimen_bias_contacts": 12,
+    "grounded_diode_selection_contacts": 2
+  }
+}
