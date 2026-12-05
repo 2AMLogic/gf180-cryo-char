@@ -5,10 +5,14 @@
 """Export origin-aligned MIM streams and the four-wire routing abstract."""
 
 import argparse
+import sys
 from pathlib import Path
 
 import klayout.db as db
-from build import CODES, HERE, options
+from build import CODES, HERE
+
+sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 
 
 def pin_windows(width, height):
@@ -36,7 +40,7 @@ def export(code, output):
     bounds = child.bbox()
     macro = layout.create_cell(f"{stem}_kelvin")
     macro.insert(db.CellInstArray(child.cell_index(), db.Trans(-bounds.left, -bounds.bottom)))
-    layout.write(str(output / f"{macro.name}.gds"), options())
+    write_gds(layout, output / f"{macro.name}.gds")
 
     outline = macro.bbox()
     width, height = outline.width(), outline.height()

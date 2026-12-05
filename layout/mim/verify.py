@@ -13,9 +13,11 @@ import sys
 import tempfile
 
 import klayout.db as db
-from build import CODES, HERE, UNFILLED_CODES, dimensions, options
+from build import CODES, HERE, UNFILLED_CODES, dimensions
 
+sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE.parent))
+from layout.gds import write_gds  # noqa: E402
 from toolchain_pin import check_macro as check_toolchain
 
 # Rules the deck evaluates as one ratio over the extent of the checked layout.
@@ -126,7 +128,7 @@ def verify(code, native_args, categories, tmp):
     metal.clear()
     metal.insert(remaining)
     broken = tmp / (name + ".open.gds")
-    layout.write(str(broken), options())
+    write_gds(layout, broken)
     request["layout"]["file"] = str(broken)
     opened = run(["lvs", "-"], request, expected=3)
     if opened["status"] != "mismatch" or opened["counts"]["nets"]["layout"] != 3:
