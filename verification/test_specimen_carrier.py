@@ -28,6 +28,7 @@ from place_specimens import (
     pins_to_route,
     specimen_keepouts,
 )
+from place_specimens import exits_placement as with_exits
 from probe_carrier import (
     dut_owners,
     extract,
@@ -639,19 +640,10 @@ class SpecimenCarrier(unittest.TestCase):
 
     def exits_placement(self, committed, views, opened):
         """The committed placement DEF as a rebuild with these `--exits` views carries it."""
-        keep = {
-            metal: rects
-            for metal, rects in views["exterior_keepouts_nm"].items()
-            if metal in opened["dummy_dropped_for_exits_nm2"]
-        }
         x, y = json.loads((DEVICE / "placement.json").read_text())["placements_nm"][
             "dut_isofet_bank"
         ][:2]
-        masters = {"dut_isofet_bank": {"exterior_keepouts_nm": keep}}
-        rows = specimen_keepouts(masters, {"dut_isofet_bank": db.Box(x, y, x, y)})
-        return drop_keepouts(committed, rows), {
-            metal: len(r) for metal, r in keep.items()
-        }
+        return with_exits(committed, "dut_isofet_bank", views, opened, (x, y))
 
     def test_metal4_alone_routes_fewer_isolated_fets_than_both_exit_layers(self):
         record = json.loads((DEVICE / "isofet-exits-layers.json").read_text())

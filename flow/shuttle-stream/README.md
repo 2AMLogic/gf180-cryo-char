@@ -256,6 +256,45 @@ Metal4 alone also opens the bank under `sealed_pins`, as Metal3 alone does, so t
 
 Neither chain closes the stage, where the record above closed it. Each ends with a Metal3 short to `F2_454`, the fixed 0.5 µm Metal3 stripe along the west side of `spec_454` at x = 486 µm, from y = 3,425.8 to y = 4,450 µm. The other two findings of Metal4 alone set `F3_411` against Metal5 obstructions between x = 488 and x = 489 µm. With both layers the other nets cross the stripe's line below its south end on Metal1, Metal3 and Metal5, above its north end on Metal1, Metal3, Metal4 and Metal5, and within its span on Metal1 and Metal5. The exits are necessary and not sufficient, and the rebuild has to measure the stage again on the placement it produces. `drop_keepouts` in `place_specimens.py` rebuilds each router input from the committed placement and views, and `test_specimen_carrier.py` compares both with the record's digests.
 
+### Decoder before the isolated FETs, with the MIM corridor closed
+
+The trial above takes the isolated FETs before the decoder, and on the exits 30 of their 64 nets leave the specimen row through the corridor between the two large MIM specimens: the rectangle from the east edge of `spec_454` to the west edge of `spec_455`, x = 1,767.0 to 2,096.0 µm, from y = 3,419.8 to 4,459.8 µm. The decoder's escapes to the selector banks above `spec_452` and `spec_453` pass through the same rectangle, and 51 of the 90 nets of the closed decoder enter it. Its two open nets end on Metal2 runs at x = 1,913.4 and 1,977.2 µm that cross `spec_452` and the clearance of its north-edge dummy: the dummy reaches the specimen's outline, and the Metal2 and Metal3 keepouts around it end at y = 3,707.8 µm, 1.2 µm below `sw_bank_02`.
+
+`decoder_first.py` measures the two settings of the operator's route of 2026-12-05 without changing the committed trial's driver or router script, which its records bind by digest. It routes the four stages before from the committed placement with the exits through the committed driver's own `router_input` and `collect`, then the decoder, then the isolated FETs. For a stage given `--corridor`, `device-carrier/decoder-first.tcl` runs the committed `trial-route.tcl` behind a `global_route` that first gives up that share of the routing capacity of a keepout on Metal1 to Metal5 (`set_global_routing_region_adjustment`). The keepout is the corridor with the two specimens that bound it, x = 490.0 to 3,376.8 µm, so that the global router has no cell to spare at the corridor's edges. `decoder_first.py cut` writes the router input a rebuild in `selection_power.py` carries if it cuts the dummy of `spec_452` back 2 µm: the Metal2 keepout from y = 3,665.8 to 3,707.8 µm and the Metal3 keepout from 3,664.8 to 3,707.8 µm, each spanning the specimen's width, end at 3,705.8 µm, and nothing else changes.
+
+Measured on 2026-12-05 with OpenROAD `26Q3-1510-g6cb3f2b704` from `openroad/orfs@sha256:bb7f3169…` on two threads, from the committed placement DEF with the exits (`b6f0af7a…`, 6,254 blockages) and the exit views (`aeaafd3b…`). The four stages before are the exit-layer record's own: 257, 66, 103 and 16 nets with no finding in 3, 3, 5 and 1 iterations, on the same router inputs. [Record](device-carrier/decoder-first-trial.json)
+
+| Decoder | Isolated FETs | Keepout | Nets open | Router findings | Iterations | Routed nets with wire in the corridor |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| none | before it | none (exit-layer record) | 1 | 1 | 46 | — |
+| none | before it | corridor | 0 | 0 | 16 | 8 |
+| none | before it | corridor and both specimens | 0 | 0 | 18 | 0 |
+| as placed | none | none | 3 | 9 | 60 | 49 |
+| `spec_452` cut | none | none | 0 | 0 | 25 | 51 |
+| as placed | after it | corridor | 5 | 12 | 48 | 4 |
+| `spec_452` cut | after it | none | 29 | 273 | 48 | 4 |
+| `spec_452` cut | after it | corridor | 9 | 19 | 48 | 5 |
+| `spec_452` cut | after it | corridor, cap 96 | 7 | 15 | 64 | 5 |
+| `spec_452` cut | after it | corridor and both specimens | 9 | 32 | 59 | 0 |
+
+The decoder does not close on the committed placement in either order: routed first it leaves `bank_enable_b[9]`, `member_enable[8]` and `member_enable_b[9]` open with nine findings at 60 iterations, where the committed order leaves two open. With the two keepouts of `spec_452` cut it closes, 90 of 90 with no finding in 25 iterations, as the operator found. A share below 1 raised the keepout's resources on this build (0.9 gave Metal1 12,850,266 against 2,438,957), so every run uses 1. Over the corridor alone the keepout leaves its edge to the global router, and 4 to 8 isolated-FET nets still run its western channel at x = 1,767 to 1,790 µm; with both specimens in the keepout none does, all 64 go west of `spec_454`, and the stage closes before the decoder in 18 iterations on the router input `d55d0166…` where the committed order left `F1_401` open with a Metal3 short. After either decoder the isolated FETs did not close on this chain: with the keepout over both specimens they end at 59 iterations with 9 open and 32 findings, with the corridor alone at 48 with 9 open and 19 findings, and with a cap of 96 the router stopped at 64 with 7 open and 15 findings. The operator's route ran on four threads and reports a revised placement; neither is tried here.
+
+`mim_452_cut` is the change the placement revision owes the decoder: a rebuilt chain carries it when the two keepouts of `spec_452` in its placement DEF are the ones `cut` writes, which `test_decoder_first.py` holds this record to. The committed driver, router script, placement, trial and streams are unchanged.
+
+```sh
+d=flow/shuttle-stream
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+python "$d/decoder_first.py" stage /tmp/trial/after-package.def isolated-fets /tmp/trial/before.def \
+    /tmp/carrier-lefs "$tech" --threads 2 --iterations 48 --corridor 1.0
+python "$d/decoder_first.py" cut /tmp/trial/after-package.def /tmp/trial/after-package-cut.def /tmp/carrier-lefs
+python "$d/decoder_first.py" stage /tmp/trial/after-package-cut.def decoder /tmp/trial/decoder-cut \
+    /tmp/trial/after-decoder.def /tmp/carrier-lefs "$tech" --threads 2 --iterations 64
+python "$d/decoder_first.py" record /tmp/trial/exits-placement.def /tmp/trial /tmp/carrier-lefs "$tech" \
+    "$d/device-carrier/decoder-first-trial.json"
+```
+
+`/tmp/carrier-lefs` is the staged LEF folder with `dut_isofet_bank.lef` from `specimen_banks.py --exits`. Under `/tmp/trial`, `record` reads a folder per stage named as this record's keys: the four stages before, `decoder` and `decoder-mim-452-cut`, and the isolated-FET runs of each chain as `isolated-fets-<keepout>` folders beside the decoder they follow, or in `before-decoder` when they follow none.
+
 ### Footprint packing experiment (superseded)
 
 These packing measurements were made on the receiver die at `d2ca553` (GDS SHA-256 `56d70846…`), where the oscillator bank outline was 201.32 × 403.86 µm and the 45 macros left 50.41% of the bounding rectangle open. The isolated-return bank now placed has a 310.06 × 421.56 µm drawn outline, so `check_packing.py` rejects both coordinate files on the current die with `Incorrect or duplicated placed footprint dut_ro_bank`. The other 44 footprints are unchanged. The search that produced the packings is not in this repository and was not repeated. The record below stays as measured and does not describe the current placement.
