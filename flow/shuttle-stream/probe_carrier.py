@@ -288,6 +288,16 @@ def ring_supplies(interface, signals, fixed, signal_groups):
     }
 
 
+def check_receiver_signal(name, nets, declared, bonds, other_receiver):
+    if len(nets) != 1 or nets != declared:
+        raise ValueError(f"Open or misconnected receiver signal {name}")
+    for bond, clusters in bonds.items():
+        if not nets.isdisjoint(clusters):
+            raise ValueError(f"Receiver signal {name} is shorted to package bond {bond}")
+    if nets & other_receiver:
+        raise ValueError(f"Receiver signal {name} touches another receiver net")
+
+
 def dut_owners(interface, bank_components, signals, grounded=()):
     """Check which selector contacts may share metal on a declared signal.
 
@@ -544,12 +554,7 @@ def probe(path, routed, lef_dir, preview=False):
         private = {receiver_bond(bonds, clusters("pad802", "PAD"), plates)}
         for name, terms in checked.items():
             nets = set().union(*(clusters(cell, pin) for cell, pin in terms))
-            if len(nets) != 1 or nets != signal_groups.get(name):
-                raise ValueError(f"Open or misconnected receiver signal {name}")
-            if nets & private:
-                raise ValueError(
-                    f"Receiver signal {name} touches another receiver net or PAD"
-                )
+            check_receiver_signal(name, nets, signal_groups.get(name), bonds, private)
             private.update(nets)
         for name, groups in signal_groups.items():
             if name not in checked and groups & private:

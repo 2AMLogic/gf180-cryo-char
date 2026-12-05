@@ -24,8 +24,8 @@ from layout.drawing import Pen  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import check_pins, copy_shapes, instantiate, load_cells  # noqa: E402
 from layout.selection import landing  # noqa: E402
+from spec.structure_map import MAP, read_map  # noqa: E402
 
-MAP = HERE.parents[1] / "spec" / "structure-map.md"
 PINS = HERE / "pdk-pins.json"
 # The foundry junction PCell runs on gdsfactory 7.27 in this interpreter; the
 # p-substrate ring comes from the gLayout runtime of glayout_units.py.
@@ -60,10 +60,9 @@ RAIL = 1000
 BANK_GAP = 10000
 BANK_RIGHT = 5000
 WORDS = {"five": 5}
-ROW = re.compile(
-    r"^\| (\d+) \| AreaDiodes!(B\d+) \| (AreaDiode\d+) \| ([^|]+) \| ([^|]+) \|"
-    r" ([^|]+) \| ([^|]+) \|$"
-)
+ROWS = range(445, 452)
+ROW = re.compile(r"AreaDiodes!B\d+")
+MODULE = re.compile(r"AreaDiode\d+")
 TARGET = re.compile(
     r"^(diode_(?:nd2ps|pd2nw)_06v0), (five) parallel ([\d.]+) × ([\d.]+) junctions,"
     r" area array$"
@@ -77,23 +76,28 @@ def specimens(cut=()):
     row stays built, so a row marked `Cut` is refused.
     """
     built, dropped = {}, {}
-    for line in MAP.read_text().splitlines():
-        match = ROW.match(line)
-        if not match:
-            continue
-        code, cell, name, _, _, terminals_, target = (g.strip() for g in match.groups())
-        code = int(code)
+    everything = read_map(MAP)
+    present = sorted(code for code, row in everything.items() if row.worksheet == "AreaDiodes")
+    if present != list(ROWS):
+        raise ValueError(f"The area-diode rows changed: {present}")
+    for code, row in ((code, everything[code]) for code in ROWS):
+        if not ROW.fullmatch(row.cell) or not MODULE.fullmatch(row.module):
+            raise ValueError(f"Map row {code} is not an area-diode row: {row.cell}")
+        for field in ("device", "geometry", "terminals"):
+            if not getattr(row, field):
+                raise ValueError(f"Map row {code} has no source {field}")
+        target = row.target
         geometry = TARGET.match(target)
         if geometry:
             device, count, width, length = geometry.groups()
             built[code] = dict(
-                workbook=cell,
-                specimen=name,
+                workbook=row.cell.split("!")[1],
+                specimen=row.module,
                 device=device,
                 parallel=WORDS[count],
                 width=float(width),
                 length=float(length),
-                terminals=terminals_,
+                terminals=row.terminals,
             )
         elif target.startswith("Dropped"):
             dropped[code] = target

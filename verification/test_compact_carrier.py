@@ -49,9 +49,13 @@ class CompactCarrier(unittest.TestCase):
         placement = json.loads((DATA / "placement.json").read_text())
         drc = json.loads((DATA / "pad-strap-drc.json").read_text())
         self.assertEqual(placement["def_sha256"], drc["before"]["def_sha256"])
-        self.assertEqual(record["carrier_input_def_sha256"], drc["after"]["def_sha256"])
-        self.assertEqual(set(drc["after"]["counts"]), set(drc["before"]["counts"]))
-        self.assertEqual(set(drc["after"]["counts"].values()), {0})
+        # The strap repair is recorded on the routing input it was made on. The
+        # current input replays the same deck and names the one it supersedes.
+        self.assertEqual(drc["current"]["supersedes"], drc["after"]["def_sha256"])
+        self.assertEqual(record["carrier_input_def_sha256"], drc["current"]["def_sha256"])
+        for state in ("after", "current"):
+            self.assertEqual(set(drc[state]["counts"]), set(drc["before"]["counts"]))
+            self.assertEqual(set(drc[state]["counts"].values()), {0})
         d = netlist.read_def(staged)
         self.assertEqual(len(d["components"]), 1478)
         for name in ["F1", "S1", "F2", "S2", "F3", "S3", "F4", "S4", "GUARD"]:

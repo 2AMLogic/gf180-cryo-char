@@ -13,6 +13,7 @@ router finds no path out of their selector pins that clears the blockages."""
 
 import argparse
 import gzip
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -112,11 +113,13 @@ def router_input(text, stage="pad-controls"):
 def save_routes(parent, router, out, routes, image, record=None, stage="pad-controls"):
     """Save the routed nets and record what the router was given and reported."""
     check_parent(parent, record=parent_record(stage, record))
-    source = router.read_text()
+    prepared = router.read_bytes()
+    source = prepared.decode()
     if source != router_input(parent.read_text(), stage):
         raise ValueError("The router input is not the one prepared from the parent")
     count, _ = blockage_block(source)
-    text = (out / "routed.def").read_text()
+    routed = (out / "routed.def").read_bytes()
+    text = routed.decode()
     expected = section(source, "COMPONENTS")
     actual = section(text, "COMPONENTS")
     if actual.keys() != expected.keys():
@@ -127,10 +130,23 @@ def save_routes(parent, router, out, routes, image, record=None, stage="pad-cont
     if blockage_block(text)[0] != count:
         raise ValueError("The router dropped a blockage")
     findings = out / "detail.drc"
-    if not findings.is_file() or findings.stat().st_size:
+    if not findings.is_file() or (drc := findings.read_bytes()):
         raise ValueError("The detailed router left design-rule findings")
     block = re.search(r"^NETS \d+ ;\n.*?^END NETS\n", text, re.M | re.S)[0]
     new = install(section(source, "NETS"), section(block, "NETS"), stage)
+    # Verify the same bytes we parsed against the successful route.tcl run.
+    checksums = out / "run.sha256"
+    input_hash = sha256(prepared).hexdigest()
+    expected_sums = (
+        f"{input_hash}  input.def\n"
+        f"{sha256(routed).hexdigest()}  routed.def\n"
+        f"{sha256(drc).hexdigest()}  detail.drc\n"
+    )
+    if not checksums.is_file() or checksums.read_text() != expected_sums:
+        raise ValueError(
+            "The prepared DEF, routed DEF and DRC report must match run.sha256 "
+            "from a completed OpenROAD run"
+        )
     # No name or time in the header, so the same routes give the same archive.
     with open(routes, "wb") as raw, gzip.GzipFile("", "wb", 9, raw, 0) as f:
         f.write(block.encode())
@@ -141,7 +157,7 @@ def save_routes(parent, router, out, routes, image, record=None, stage="pad-cont
     )
     return {
         "parent_def_sha256": digest(parent),
-        "router_input_sha256": digest(router),
+        "router_input_sha256": input_hash,
         "router_image": image,
         "blockages": count,
         "routed_nets": len(new),

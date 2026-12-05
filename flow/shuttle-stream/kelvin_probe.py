@@ -4,7 +4,7 @@ from collections import defaultdict
 
 import klayout.db as db
 
-from layout.selection.route import parse_lef
+from layout import lef
 from selection_power import LAYERS
 
 
@@ -31,16 +31,16 @@ def verify_bank(layout, bank, lef_dir):
         for sh in bank.cell.shapes(layout.layer(36, 10)).each()
         if sh.is_text()
     }
-    contacts = parse_lef(lef_dir / (BANK + ".lef"))[BANK]["pins"]
+    contacts = lef.parse_macros(lef_dir / (BANK + ".lef"))[BANK]["pins"]
     if set(contacts) != set(labels) or set(labels) != set(PORTS):
         raise ValueError("Expected four independent access names on each of twelve meanders")
     ports = db.Region()
     groups = defaultdict(set)
     for name, pt in labels.items():
         pin = contacts[name]
-        if len(pin) != 1 or pin[0]["layer"] != "Metal2":
+        if len(pin) != 1 or pin[0][:2] != ("Metal2", "RECT"):
             raise ValueError(f"Expected one Metal2 access on {name}")
-        box = db.Box(*pin[0]["rect"])
+        box = db.Box(*pin[0][2])
         if not box.contains(pt) or not (db.Region(box) - regions[36]).is_empty():
             raise ValueError(f"Kelvin port {name} misses its original labelled metal")
         ports.insert(box.transformed(bank.trans))

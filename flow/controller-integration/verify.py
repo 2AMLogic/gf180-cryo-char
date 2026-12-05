@@ -18,6 +18,7 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout import lef  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from flow import reproduce  # noqa: E402
 
@@ -67,18 +68,16 @@ def ports(path, layout):
     top = layout.top_cell()
     if top is None or top.name != "cryo_char_ctrl" or layout.dbu != 0.001:
         raise ValueError("Unexpected controller GDS")
-    lef = path.read_text()
-    size = re.search(r"^  SIZE ([.\d]+) BY ([.\d]+) ;$", lef, re.M)
-    if not size or top.bbox() != db.Box(0, 0, *(round(float(s) * 1000) for s in size.groups())):
+    macro = lef.parse_macro(path, top.name)
+    if macro["size_nm"] is None or top.bbox() != db.Box(0, 0, *macro["size_nm"]):
         raise ValueError("LEF outline differs from the routed GDS")
     pins = {}
-    for name, body in re.findall(r"^  PIN (\S+)\n(.*?)^  END \1$", lef, re.M | re.S):
-        layer = re.findall(r"LAYER (\w+) ;", body)
-        rects = [db.Box(*(round(float(v) * 1000) for v in line.split()))
-                 for line in re.findall(r"RECT\s+([.\d -]+) ;", body)]
-        if name in pins or len(layer) != 1 or not rects:
+    for name, ports in macro["pins"].items():
+        layers = {layer for layer, _, _ in ports}
+        rects = [db.Box(*coords) for _, kind, coords in ports if kind == "RECT"]
+        if len(layers) != 1 or not rects:
             raise ValueError(f"Unexpected LEF port {name}")
-        pins[name] = layer[0], rects
+        pins[name] = layers.pop(), rects
     labels = {}
     for layer, number in (("Metal2", 36), ("Metal5", 81)):
         idx = layout.layer(number, 10)

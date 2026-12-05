@@ -11,6 +11,7 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout import lef  # noqa: E402
 from layout.carrier import (  # noqa: E402
     FRAME_LAYERS,
     MARKS,
@@ -86,17 +87,8 @@ def lef_sizes(paths):
     """Map every LEF MACRO to the box its SIZE reserves about its origin, in stream nanometres."""
     sizes = {}
     for path in paths:
-        for name, body in re.findall(
-            r"\bMACRO\s+(\S+)\s(.*?)\bEND\s+\1\b", path.read_text(), re.S
-        ):
-            w, h = re.search(r"\bSIZE ([0-9.]+) BY ([0-9.]+) ;", body).groups()
-            origin = re.search(r"\bORIGIN (-?[0-9.]+) (-?[0-9.]+) ;", body)
-            x, y = (
-                (round(float(v) * 1000) for v in origin.groups()) if origin else (0, 0)
-            )
-            sizes[name] = db.Box(
-                -x, -y, round(float(w) * 1000) - x, round(float(h) * 1000) - y
-            )
+        for name, macro in lef.parse_macros(path).items():
+            sizes[name] = db.Box(*lef.macro_box_nm(macro))
     return sizes
 
 
@@ -210,6 +202,7 @@ def main():
     frame = stream(args.frame)
     original = frame.top_cell()
     parts = parse_components(args.routed)
+    abstracts = lef_sizes(lef_files(args.routed.parent))
     layout = db.Layout()
     layout.dbu = frame.dbu
     top = layout.create_cell("chip_top")
@@ -229,9 +222,7 @@ def main():
             marks[m] += 1
         elif m.startswith("gf180mcu_fd_io__"):
             if m not in bounds:
-                lef = (args.routed.parent / (m + ".lef")).read_text()
-                w, h = re.search(r"\bSIZE ([0-9.]+) BY ([0-9.]+) ;", lef).groups()
-                bounds[m] = db.Box(0, 0, round(float(w) * 1000), round(float(h) * 1000))
+                bounds[m] = abstracts[m]
             box = bounds[m].transformed(inst.trans)
             pads[
                 m, box.left * 2, box.bottom * 2, ORIENT[inst.trans.to_s().split()[0]]
@@ -251,7 +242,6 @@ def main():
         f"spec_{i}": stream(args.inputs / f"mim/layout/mim/mim_{i}.gds")
         for i in range(452, 456)
     }
-    abstracts = lef_sizes(lef_files(args.routed.parent))
     placed = Counter()
     for inst, (m, x, y, orientation) in parts.items():
         if inst.startswith("pad"):

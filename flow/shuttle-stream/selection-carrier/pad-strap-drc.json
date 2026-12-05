@@ -59,5 +59,36 @@
       "V4.3b": 0,
       "V4.4a": 0
     }
+  },
+  "current": {
+    "def_sha256": "ac9275824d9fa7ddf97455b5dcae2cf5595c82ba1292c26325419663719dd470",
+    "supersedes": "5e737b5cba26c60e248c8f363b5cab4aa6c1096c048ba28fac8a5bfc81ea860a",
+    "reason": "The powered block leaves Metal2 and Metal3 of every selection bank free of dummy fill, which removes 2,820 of the 8,730 dummy-metal keepouts from the routing input. Placement, supplies and pad straps are unchanged.",
+    "counts": {
+      "M2.1": 0,
+      "M2.2a": 0,
+      "M2.3": 0,
+      "M3.1": 0,
+      "M3.2a": 0,
+      "M3.3": 0,
+      "M4.1": 0,
+      "M4.2a": 0,
+      "M4.3": 0,
+      "V2.1": 0,
+      "V2.2a": 0,
+      "V2.2b": 0,
+      "V2.3b": 0,
+      "V2.4a": 0,
+      "V3.1": 0,
+      "V3.2a": 0,
+      "V3.2b": 0,
+      "V3.3b": 0,
+      "V3.4a": 0,
+      "V4.1": 0,
+      "V4.2a": 0,
+      "V4.2b": 0,
+      "V4.3b": 0,
+      "V4.4a": 0
+    }
   }
 }

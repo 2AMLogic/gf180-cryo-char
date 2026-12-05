@@ -13,7 +13,7 @@ import unittest
 import klayout.db as db
 
 from layout import netlist
-from layout.selection import bus_interface
+from layout.selection import bus_interface, route
 
 ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
@@ -26,7 +26,18 @@ from probe_carrier import (
     remove_ring_isolation,
     ring_return_paths,
 )
-from specimen_banks import METALS, fill_clearance, write_views
+from specimen_banks import (
+    CLEARANCE,
+    LEADS,
+    METALS,
+    WIRE_SPACE,
+    build_views,
+    check_placed,
+    clear_pins,
+    crowded_pins,
+    fill_clearance,
+    write_views,
+)
 from specimen_supply import grid_stripes
 from receiver_mode import fix_receiver_routes
 from prepare_carrier import section
@@ -126,10 +137,7 @@ class SpecimenCarrier(unittest.TestCase):
                 point["windows_with_one_toggle"],
                 point["capture_windows"] if fixture == "high" else 0,
             )
-        bare = (
-            states["bare"]["average_vro_current_ua"]
-            - states["bare"]["shifter_ring_supply_ua"]
-        )
+        bare = states["bare"]["average_vro_current_ua"]
         self.assertAlmostEqual(
             record["released_minus_bare_ua"],
             states["released"]["average_vro_current_ua"] - bare,
@@ -144,6 +152,11 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertEqual(record["spef_sha256"], nominal["spef_sha256"])
         bank = ROOT / "design/bank/ro_bank.spice"
         self.assertEqual(record["source_bank_sha256"], hashlib.sha256(bank.read_bytes()).hexdigest())
+        mask = hashlib.sha256(read_gz(ISOLATED / "ro_bank.gds.gz")).hexdigest()
+        for entry in (record, nominal):
+            self.assertEqual(entry["bank_gds_sha256"], mask)
+            self.assertRegex(entry["bank_pex_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(record["bank_pex_sha256"], nominal["bank_pex_sha256"])
         self.assertEqual((record["selected_code"], record["idle_rings"]), (482, 7))
         self.assertEqual(record["enable_high_v"], record["logic_v"])
         points = record["states"]
@@ -151,6 +164,10 @@ class SpecimenCarrier(unittest.TestCase):
         witness_record = json.loads((carrier / "bank-current-spectrum.json").read_text())
         self.assertEqual(points, {k: witness_record["states"][k] for k in points})
         self.assertEqual(record["reference_sha256"], witness_record["reference_sha256"])
+        for key in ("bank_gds_sha256", "bank_pex_sha256"):
+            self.assertEqual(record[key], witness_record[key])
+        for state in ("high", "released", "bare"):
+            self.assertEqual(points[state], nominal["states"][state])
         points = witness_record["states"]
         self.assertEqual(set(points), {"released", "bare", "high", "stopped", "feedback_stalled"})
         for state in ("released", "bare", "high"):
@@ -166,12 +183,6 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertAlmostEqual(record["released_minus_paired_ua"], current["released"] - current["bare"])
         self.assertGreater(record["released_minus_stopped_ua"], 20)
         self.assertLess(abs(record["released_minus_paired_ua"]), 0.100)
-        # Both totals include the powered shifters. Their ring-side draw
-        # differs by less than a picoampere between the two runs.
-        shifters = [points[s]["shifter_ring_supply_ua"] for s in ("released", "bare")]
-        self.assertTrue(all(0 < value < 1e-4 for value in shifters))
-        self.assertLess(abs(shifters[0] - shifters[1]), 1e-6)
-
         self.assertGreater(current["feedback_stalled"], current["stopped"])
         spectrum = witness_record["current_spectrum"]
         self.assertAlmostEqual(spectrum["reference_hz"], points["high"]["frequency_mhz"] * 1e6)
@@ -372,6 +383,61 @@ class SpecimenCarrier(unittest.TestCase):
                 digest = hashlib.file_digest(f, "sha256").hexdigest()
             record = json.loads((FLOW / "device-carrier/placement.json").read_text())
             self.assertEqual(digest, record["specimen_views_sha256"])
+            # Four banks had dummy closer to a pin window than 2 µm plus one
+            # wire spacing. Their views cut it back on the pin's layer.
+            self.assertEqual(
+                {n: v["dummy_removed_at_pins_nm2"] for n, v in views.items()
+                 if "dummy_removed_at_pins_nm2" in v},
+                {
+                    "dut_area_diode_bank": {"Metal2": 90400},
+                    "dut_isofet_bank": {"Metal3": 48893800},
+                    "dut_moscap_bank": {"Metal3": 10556800},
+                    "dut_pres_bank": {"Metal2": 160000},
+                },
+            )
+            layout = stream(gds)
+            for name, view in views.items():
+                if name == "dut_ro_bank":
+                    continue
+                cell = layout.cell(name)
+                windows = [(p["layer"], db.Box(*p["rect_nm"])) for p in view["pins"].values()]
+                with self.subTest(bank=name):
+                    self.assertEqual(crowded_pins(cell, windows), {})
+            # The moscap pin the router could not leave: its Metal3 window now
+            # keeps a wire spacing from the clearance beyond the outline.
+            pin = db.Box(*views["dut_moscap_bank"]["pins"]["F2_424"]["rect_nm"])
+            self.assertEqual(pin.right, views["dut_moscap_bank"]["width_nm"])
+            beyond = db.Region()
+            for box in views["dut_moscap_bank"]["exterior_keepouts_nm"]["Metal3"]:
+                beyond.insert(db.Box(*box))
+            self.assertTrue((beyond & db.Region(pin).sized(WIRE_SPACE[42])).is_empty())
+
+    def test_dummy_within_a_wire_spacing_of_the_pin_clearance_is_cut_back(self):
+        layout = db.Layout()
+        layout.dbu = 0.001
+        bank = layout.create_cell("bank")
+        fill = layout.create_cell("bank__density_fill")
+        bank.insert(db.CellInstArray(fill.cell_index(), db.Trans()))
+        dummy = fill.shapes(layout.layer(42, 4))
+        # One band exactly 2 µm under the first pin and one far below the second.
+        dummy.insert(db.Box(0, 0, 20000, 8000))
+        near, far = db.Box(19500, 10000, 20000, 10500), db.Box(500, 20000, 1000, 20500)
+        windows = [(42, near), (42, far)]
+        zones = crowded_pins(bank, windows)
+        self.assertEqual(list(zones), [42])
+        self.assertEqual([p.bbox() for p in zones[42].each()], [near])
+        removed = clear_pins(bank, zones)
+        reach = CLEARANCE + WIRE_SPACE[42]
+        # The notch spans the pin widened by the reach and is one spacing deep.
+        self.assertEqual(removed, {"Metal3": (500 + reach) * WIRE_SPACE[42]})
+        self.assertEqual(crowded_pins(bank, windows), {})
+        left = db.Region(bank.begin_shapes_rec(layout.layer(42, 4)))
+        self.assertTrue((left & db.Region(near).sized(reach)).is_empty())
+        self.assertEqual(left.area(), 20000 * 8000 - removed["Metal3"])
+        # Dummy drawn on the bank itself, outside its one fill cell, is refused.
+        bank.shapes(layout.layer(42, 4)).insert(db.Box(18000, 8000, 20000, 9000))
+        with self.assertRaisesRegex(ValueError, "one dummy-metal cell"):
+            clear_pins(bank, crowded_pins(bank, windows))
 
     def check_isolated_oscillator_view(self, layout, view):
         """The view holds the recorded isolated mask and keeps its original socket."""
@@ -400,7 +466,8 @@ class SpecimenCarrier(unittest.TestCase):
             leads.insert(lead)
         fill = db.Region(cell.begin_shapes_rec(layout.layer(36, 4)))
         self.assertTrue((fill & leads.sized(2000)).is_empty())
-        self.assertGreater(view["dummy_metal2_removed_nm2"], 0)
+        # The recorded cut of the bank's own Metal2 dummy: 128.22 µm².
+        self.assertEqual(view["dummy_metal2_removed_nm2"], 128220000)
 
         def nets(names):
             graph, metal = extract(layout, cell, substrate=True)
@@ -418,6 +485,40 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertGreater(remove_ring_isolation(layout, top), 0)
         guard, local = nets(("vsub", "vss"))
         self.assertEqual(guard, local)
+
+    def test_placement_comparison_rejects_a_changed_polygon_outside_the_lead_keepouts(
+        self,
+    ):
+        """The readback compares the placed bank with its source, shape for shape."""
+        layout, sources, record = build_views()
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            gds = here / "devices.gds"
+            layout.write(str(gds), route.options())
+            saved = stream(gds)
+            view, source = record["dut_ro_bank"], sources["dut_ro_bank"]
+            check_placed(saved, "dut_ro_bank", source, view)
+            leads = db.Region()
+            for pin in LEADS:
+                leads.insert(db.Box(*view["pins"][pin]["lead_nm"]))
+            keepout = leads.sized(CLEARANCE)
+            # Move one drawn Metal3 polygon that the lead cut leaves untouched.
+            cell = source.top_cell()
+            moved = 0
+            for shape in cell.shapes(source.layer(42, 0)).each():
+                if (
+                    not shape.is_text()
+                    and (db.Region(shape.bbox()) & keepout).is_empty()
+                ):
+                    shape.transform(db.Trans(10, 0))
+                    moved += 1
+                    break
+            self.assertEqual(moved, 1)
+            changed = here / "changed.gds"
+            source.write(str(changed), route.options())
+            with self.assertRaisesRegex(ValueError, "Different physical masks"):
+                check_placed(saved, "dut_ro_bank", stream(changed), view)
+
 
     def test_carrier_contains_all_specimen_banks_and_the_declared_selection_connections(
         self,
@@ -483,6 +584,19 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertLessEqual({"DM2.3", "M2.2a", "V1.1", "DN.1", "LPW.1_MV"}, set(names))
         self.assertRegex(report, r"<items>\s*</items>")
         self.assertNotIn("<item>", report)
+
+    def test_native_reports_for_the_four_views_cut_at_their_pins_are_complete_and_empty(self):
+        # The same deck on each view whose dummy the pin rule cuts back.
+        for bank in ("moscap", "isofet", "area-diode", "pres"):
+            with self.subTest(bank=bank):
+                report = (DEVICE / f"{bank}-view-drc.lyrdb").read_text()
+                top = "dut_" + bank.replace("-", "_") + "_bank"
+                self.assertIn(f"<top-cell>{top}</top-cell>", report)
+                names = re.findall(r"<category>\s*<name>([^<]+)</name>", report)
+                self.assertEqual((len(names), len(set(names))), (763, 763))
+                self.assertLessEqual({"DM2.3", "DM3.3", "M3.2a", "MT.4"}, set(names))
+                self.assertRegex(report, r"<items>\s*</items>")
+                self.assertNotIn("<item>", report)
 
     def test_only_a_declared_grounded_contact_may_share_the_supply_rail(self):
         interface = {

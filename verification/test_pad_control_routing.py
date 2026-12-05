@@ -45,6 +45,31 @@ def record(folder, name):
     return json.loads((folder / name).read_text())
 
 
+def replay_router(prepared, out, routed, complete=True):
+    """Exercise the production Tcl script with fixture OpenROAD commands."""
+    here = prepared.parent
+    (here / "gf180mcu_fd_io__pad.lef").touch()
+    (here / "dut_test.lef").touch()
+    (here / "fixture.def").write_text(routed)
+    driver = here / "fixture.tcl"
+    driver.write_text("""
+lassign $argv env(CARRIER_INPUT) env(CARRIER_OUTPUT) script complete
+set env(CARRIER_LEFS) [pwd]
+foreach cmd {read_lef set_thread_count set_routing_layers pin_access global_route report_wire_length} {
+    proc $cmd args {}
+}
+proc read_def {path} {file copy -force $path loaded.def}
+proc detailed_route args {close [open [lindex $args 1] w]}
+proc write_def {path} {file copy fixture.def $path}
+proc design_is_routed args {return $::complete}
+source $script
+""")
+    return subprocess.run(
+        ["tclsh", driver, prepared, out, STAGE / "route.tcl", str(int(complete))],
+        cwd=here, text=True, capture_output=True,
+    )
+
+
 def stage_routes():
     with gzip.open(STAGE / "routes.def.gz", "rt") as f:
         return section(f.read(), "NETS")
@@ -95,7 +120,7 @@ class PadControlRoutes(unittest.TestCase):
         self.assertEqual(route["parent_def_sha256"], parent["def_sha256"])
         self.assertEqual(route["routes_sha256"], result["routes_sha256"])
         self.assertEqual(route["router_image"], record(CARRIER, "receiver-route.json")["router_image"])
-        self.assertEqual((route["blockages"], result["blockages"]), (9082, 9082))
+        self.assertEqual((route["blockages"], result["blockages"]), (6262, 6262))
         self.assertEqual(
             (route["routed_nets"], route["fixed_nets_kept"], route["router_drc_findings"]),
             (250, 9, 0),
@@ -146,7 +171,7 @@ class PadControlRoutes(unittest.TestCase):
     def test_new_wires_clear_every_blockage_of_the_committed_input(self):
         with gzip.open(CARRIER / "input.def.gz", "rt") as f:
             count, blocked = blockages(f.read())
-        self.assertEqual(count, 9082)
+        self.assertEqual(count, 6262)
         fresh = "\n".join(e for n, e in stage_routes().items() if " + ROUTED " in e)
         self.assertEqual(fresh.count(" + ROUTED "), 250)
         wires = route_wires(fresh)
@@ -221,8 +246,9 @@ class PadControlRoutes(unittest.TestCase):
             # OpenROAD can serialize the same placements in a different order.
             routed = components.replace(tie + pad, pad + tie)
             routed += keepouts + f"NETS 3 ;\n{fixed}{done}END NETS\n"
-            (out / "routed.def").write_text(routed)
-            (out / "detail.drc").write_text("")
+            run = replay_router(router, out, routed)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual((here / "loaded.def").read_bytes(), router.read_bytes())
             routes = here / "routes.def.gz"
             result = save_routes(parent, router, out, routes, "image", committed)
             self.assertEqual(
@@ -274,6 +300,49 @@ class PadControlRoutes(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, message):
                         save_routes(parent, router, out, routes, "image", committed)
                     path.write_text(original)
+
+    def test_recorder_rejects_stale_or_incomplete_router_runs(self):
+        components = "COMPONENTS 1 ;\n    - tie cell + FIXED ( 0 0 ) N ;\nEND COMPONENTS\n"
+        special = "SPECIALNETS 1 ;\n    - VSS + FIXED Metal1 10 ( 0 0 ) ( 0 20 ) ;\nEND SPECIALNETS\n"
+        blockage = "BLOCKAGES 1 ;\n    - LAYER Metal1 RECT ( 10 10 ) ( 20 20 ) ;\nEND BLOCKAGES\n"
+        net = "NETS 1 ;\n    - static_A ( tie Z ) ( pad A ) + USE SIGNAL ;\nEND NETS\n"
+        source = components + special + blockage + net
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            parent, prepared = here / "parent.def", here / "router.def"
+            record = here / "parent.json"
+            parent.write_text(source)
+            record.write_text(json.dumps({"def_sha256": digest(parent)}))
+            prepared.write_text(router_input(source))
+            archive = here / "routes.gz"
+            for name, input_text in (
+                ("missing-special-nets", source.replace(special, "SPECIALNETS 0 ;\nEND SPECIALNETS\n")),
+                ("changed-layer", source.replace("LAYER Metal1", "LAYER Metal2")),
+                ("incomplete", source),
+                ("swapped-output", source),
+            ):
+                with self.subTest(case=name):
+                    out = here / name
+                    previous = here / "previous.def"
+                    previous.write_text(input_text)
+                    routed = input_text.replace(
+                        "+ USE SIGNAL ;", "+ USE SIGNAL + ROUTED Metal2 ( 0 0 ) ( 100 * ) ;"
+                    )
+                    run = replay_router(previous, out, routed, complete=name != "incomplete")
+                    if name == "incomplete":
+                        self.assertNotEqual(run.returncode, 0)
+                        self.assertIn("Open or DRC-failing", run.stderr)
+                        self.assertFalse((out / "run.sha256").exists())
+                    else:
+                        self.assertEqual(run.returncode, 0, run.stderr)
+                    if name == "swapped-output":
+                        (out / "routed.def").write_text(routed.replace("LAYER Metal1", "LAYER Metal2"))
+                    with self.assertRaisesRegex(ValueError, "completed OpenROAD run"):
+                        save_routes(parent, prepared, out, archive, "image", record)
+                    self.assertFalse(archive.exists())
+                    retry = replay_router(prepared, out, routed)
+                    self.assertNotEqual(retry.returncode, 0)
+                    self.assertIn("Use a fresh CARRIER_OUTPUT", retry.stderr)
 
     def test_probe_refuses_an_open_or_shared_fixed_net(self):
         groups = {"static_pad1_A": {1}, "static_pad1_IE": {2}, "sel[0]": {3, 4}}
