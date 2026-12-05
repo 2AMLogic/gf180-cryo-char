@@ -42,6 +42,15 @@ SPACE = 300  # nm from a lead to Metal2 of another net
 # The router keeps a wire one minimum spacing from a blockage. A pin window
 # closer than that to its layer's dummy clearance has no legal landing.
 WIRE_SPACE = {34: 230, 36: 280, 42: 280, 46: 280, 81: 460}
+# A wire keeps half the minimum width and one spacing from every obstruction
+# the LEF publishes, and a stacked via its enclosed cut and one spacing.
+HALF_WIDTH = {34: 115, 36: 140, 42: 140, 46: 140, 81: 220}
+WIRE_INSET = {n: HALF_WIDTH[n] + WIRE_SPACE[n] for n in WIRE_SPACE}
+VIA_INSET = 480
+# The isolated-FET bank carries all 64 terminals on Metal3 inside its outline,
+# and the clearance of its dummy metal closes every routing layer through the
+# bank. One horizontal and one vertical routing layer open them.
+EXITS = {"dut_isofet_bank": (42, 46)}
 ROLE = {"d": 1, "g": 2, "s": 3, "b": 4}
 PHYSICAL_LAYERS = (36, 42)
 DUT_PIN = re.compile(r"[FS][1-4]_(\d{3})")
@@ -166,6 +175,113 @@ def clear_pins(cell, zones):
     return removed
 
 
+def drop_dummy(cell, layers):
+    """Remove the dummy metal of `layers` from inside a bank; return the area per metal."""
+    layout = cell.layout()
+    removed = {}
+    for n in layers:
+        fill = [
+            inst
+            for inst in cell.each_inst()
+            if not inst.cell.shapes(layout.layer(n, 4)).is_empty()
+        ]
+        if (
+            len(fill) != 1
+            or fill[0].size() != 1
+            or fill[0].cplx_trans != db.ICplxTrans()
+            or not db.Region(cell.shapes(layout.layer(n, 4))).is_empty()
+        ):
+            raise ValueError(f"Expected one dummy-metal cell at the origin of {cell.name}")
+        shapes = fill[0].cell.shapes(layout.layer(n, 4))
+        before = db.Region(shapes)
+        after = landing.sturdy(before - db.Region(cell.bbox()), layout.dbu)
+        shapes.clear()
+        shapes.insert(after)
+        removed[METALS[n]] = int((before - after).area())
+    return removed
+
+
+def sealed_pins(cell, data):
+    """Pins whose wire cannot leave the macro through the free space its LEF publishes.
+
+    A wire keeps `WIRE_INSET` from every obstruction on its layer and a via
+    `VIA_INSET`. The pin's own drawn metal is its net's. The wire is out once
+    its centre lies one dummy clearance beyond the outline; a pin moves on its
+    own layer and through legal vias."""
+    layout = cell.layout()
+    frame = db.Region(db.Box(0, 0, data["width_nm"], data["height_nm"]))
+    far = frame.sized(CLEARANCE + max(WIRE_INSET.values()) + 2 * VIA_INSET)
+    order = sorted(METALS)
+    drawn, dummy, free, usable, out = {}, {}, {}, {}, {}
+    for n in order:
+        drawn[n] = db.Region(cell.begin_shapes_rec(layout.layer(n, 0))).merged()
+        dummy[n] = fill_clearance(cell, n)
+        free[n] = far - (drawn[n] | dummy[n])
+        usable[n] = free[n].sized(-WIRE_INSET[n]).merged()
+        out[n] = far - frame.sized(CLEARANCE + WIRE_INSET[n])
+
+    def leaves(pieces, via, start):
+        """Whether the piece of `start` in layer n connects beyond the outline."""
+        n, window = start
+        escaped = {
+            (m, i)
+            for m in order
+            for i, piece in enumerate(pieces[m])
+            if not (piece & out[m]).is_empty()
+        }
+        stack = list(escaped)
+        while stack:
+            m, i = stack.pop()
+            piece = pieces[m][i]
+            at = order.index(m)
+            for other in order[max(0, at - 1) : at + 2]:
+                if other == m:
+                    continue
+                spots = piece & via[tuple(sorted((m, other)))]
+                box = spots.bbox() if not spots.is_empty() else None
+                for j, target in enumerate(pieces[other]):
+                    if (other, j) in escaped or box is None:
+                        continue
+                    if target.bbox().touches(box) and not (target & spots).is_empty():
+                        escaped.add((other, j))
+                        stack.append((other, j))
+        box = window.bbox()
+        return any(
+            (n, i) in escaped
+            for i, piece in enumerate(pieces[n])
+            if piece.bbox().touches(box) and not (piece & window).is_empty()
+        )
+
+    def stackable(a, b):
+        return (free[a] & free[b]).sized(-VIA_INSET).merged()
+
+    pairs = list(zip(order, order[1:]))
+    via = {pair: stackable(*pair) for pair in pairs}
+    pieces = {m: [db.Region(q) for q in usable[m].each()] for m in order}
+    sealed = []
+    for pin, p in sorted(data["pins"].items()):
+        n = p["layer"]
+        window = db.Region(db.Box(*p["rect_nm"]))
+        if "lead_nm" in p:
+            window.insert(db.Box(*p["lead_nm"]))
+        # The pin's own metal is routable; every other pin's window stays closed.
+        (own,) = [
+            db.Region(q)
+            for q in drawn[n].each()
+            if not (db.Region(q) & window).is_empty()
+        ]
+        free[n] = far - ((drawn[n] - own) | dummy[n])
+        usable[n] = (free[n].sized(-WIRE_INSET[n]) | own).merged()
+        mine, near = {m: pieces[m] for m in order}, dict(via)
+        mine[n] = [db.Region(q) for q in usable[n].each()]
+        for pair in pairs:
+            if n in pair:
+                near[pair] = stackable(*pair)
+        if not leaves(mine, near, (n, window)):
+            sealed.append(pin)
+    return sealed
+
+
 def contacts(path, cell, labels):
     if path.name == "ro_bank.gds.gz":
         return ring_contacts(path, labels)
@@ -211,9 +327,12 @@ def contacts(path, cell, labels):
     return pins
 
 
-def build_views():
+def build_views(exits=False):
     """Serialize the eleven specimen masters into one layout. Returns the layout,
-    the source stream every view was cut from, and each view's pin record."""
+    the source stream every view was cut from, and each view's pin record.
+
+    With `exits`, the banks named in `EXITS` give up the dummy metal of the
+    layers their terminals leave on, and a view that still seals a pin is refused."""
     layout = db.Layout()
     layout.dbu = 0.001
     load = db.LoadLayoutOptions()
@@ -256,6 +375,17 @@ def build_views():
         wrap = layout.create_cell(name)
         shift = db.Trans(-origin.x, -origin.y)
         wrap.insert(db.CellInstArray(layout.cell(cell.name).cell_index(), shift))
+        opened = {}
+        if exits and name in EXITS:
+            opened = drop_dummy(layout.cell(cell.name), EXITS[name])
+            if not all(opened.values()) or drop_dummy(cell, EXITS[name]) != opened:
+                raise ValueError(
+                    f"The dummy metal of {name} was not dropped as expected"
+                )
+            with tempfile.TemporaryDirectory() as scratch:
+                write_gds(src, Path(scratch) / "cut.gds")
+                src = stream(Path(scratch) / "cut.gds")
+                cell = src.top_cell()
         pin_data = {}
         windows = []
         drawn = {
@@ -333,6 +463,13 @@ def build_views():
             record[name]["dummy_metal2_removed_nm2"] = removed
         if cleared:
             record[name]["dummy_removed_at_pins_nm2"] = cleared
+        if opened:
+            record[name]["dummy_dropped_for_exits_nm2"] = opened
+            sealed = sealed_pins(layout.cell(name), record[name])
+            if sealed:
+                raise ValueError(
+                    f"{name} still seals {len(sealed)} pins, among them {sealed[:4]}"
+                )
     return layout, chosen, record
 
 
@@ -360,8 +497,8 @@ def check_placed(saved, name, original, data):
             raise ValueError(f"{name}.{pin} lost its serialized contact label")
 
 
-def write_views(destination, directory):
-    layout, chosen, record = build_views()
+def write_views(destination, directory, exits=False):
+    layout, chosen, record = build_views(exits)
     write_gds(layout, destination)
     saved = stream(destination)
     for name, original in chosen.items():
@@ -491,6 +628,7 @@ if __name__ == "__main__":
     p.add_argument("gds", type=Path)
     p.add_argument("lef_dir", type=Path)
     p.add_argument("contacts", type=Path)
+    p.add_argument("--exits", action="store_true")
     args = p.parse_args()
-    records = write_views(args.gds, args.lef_dir)
+    records = write_views(args.gds, args.lef_dir, args.exits)
     args.contacts.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")

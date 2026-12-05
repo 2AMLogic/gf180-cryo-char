@@ -239,6 +239,16 @@ done
 
 Continue with `isolated-fets --iterations 12`, `decoder`, and the five `array-*` stages in the table's order with `--iterations 16`, all with `--threads 16`. `trial_route.py record` then rebuilds each router input from the stage before it, refuses one that differs, and writes the record. `/tmp/receiver.def` is the receiver stage's DEF from the section below.
 
+### Isolated-FET exits
+
+The isolated-FET stage of the trial fails before a route is drawn: the bank's view publishes no way out for its 64 terminals. `sealed_pins` in `specimen_banks.py` measures it on the LEF's terms. A wire centre keeps half its width and one spacing from every obstruction on its layer and a stacked via 0.48 µm, and the wire is out once its centre lies one dummy clearance beyond the outline. On the committed views the function returns the 64 nets the trial left open, `F1_401` to `F4_416`, and no pin of the MOS-capacitor, precision-resistor and area-diode banks, whose stage closed with no finding. The LEF obstructs 87.05 % of the bank's Metal3, where every terminal sits, 99.98 % of its Metal4 and of its Metal5, and the Metal2 landing under each terminal on Metal2, so a terminal's wire can neither turn, rise nor leave.
+
+`specimen_banks.py --exits` builds the views with the bank's Metal3 and Metal4 dummy removed inside its outline (`EXITS`): 7,402.39 µm² and 9,968.28 µm², in place of the 48.89 µm² cut back at the pins. The LEF then publishes no obstruction on either layer, neither layer keeps a clearance beyond the outline, `sealed_pins` returns no pin, and a view that still seals one is refused. The other ten views and LEFs are those of the committed build.
+
+The native GF180D deck on this view, variant D in deep mode, declares 765 categories and reports two markers, `M3.4` and `M4.4`: Metal3 covers 0.21 % of the bank and Metal4 0.00 %, where both rules ask for 30 %. On the committed view the same deck declares 763 and reports none. The two layers are handed to the routes, and the density of both is for the routes and the die fill to close.
+
+The committed placement, trial and streams are still built without the exits, and `test_specimen_carrier.py` keeps them bound to the committed views. They change together when the chain is rebuilt with `--exits`: the views and the placement GDS take new digests, the placement DEF loses the bank's eight Metal3 and Metal4 keepouts beyond its outline, and every stage after the placement re-records on them.
+
 ### Footprint packing experiment (superseded)
 
 These packing measurements were made on the receiver die at `d2ca553` (GDS SHA-256 `56d70846…`), where the oscillator bank outline was 201.32 × 403.86 µm and the 45 macros left 50.41% of the bounding rectangle open. The isolated-return bank now placed has a 310.06 × 421.56 µm drawn outline, so `check_packing.py` rejects both coordinate files on the current die with `Incorrect or duplicated placed footprint dut_ro_bank`. The other 44 footprints are unchanged. The search that produced the packings is not in this repository and was not repeated. The record below stays as measured and does not describe the current placement.
