@@ -222,7 +222,7 @@ def main():
         layout.cell("pres_458").shapes(layout.layer(*SAB)).clear()
         cut = scratch / "sab_cut.gds"
         write_gds(layout, cut)
-        opened = run(["lvs", "-"], request=lvs_request(cut, HERE / "pres_bank.spice"), codes=(3,), cwd=HERE)
+        opened = run(["lvs", "-"], request=request(cut, HERE / "pres_bank.spice"), codes=(3,), cwd=HERE)
         if opened["status"] != "mismatch" or (opened["counts"]["devices"]["layout"],
                                               opened["counts"]["devices"]["reference"]) != (14, 16):
             raise ValueError(f"the SAB cut escaped LVS: {opened['counts']}")

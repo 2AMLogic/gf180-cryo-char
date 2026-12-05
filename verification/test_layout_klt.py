@@ -1,6 +1,7 @@
 """layout/klt.py: the one klt invocation, native-deck options, curated LVS request and evidence
 hash that every design/<name>/verify.py replays through (issues #137, #199)."""
 
+import ast
 import contextlib
 import gzip
 import hashlib
@@ -631,6 +632,17 @@ class SubcktCallSites(unittest.TestCase):
         spellers = [path for path in tracked if path != THIS_FILE
                     and '"form": "subckt-call"' in (ROOT / path).read_text()]
         self.assertEqual(sorted(spellers), sorted([self.PINNED, "layout/klt.py"]))
+
+    def test_every_call_of_the_builder_in_a_site_passes_its_required_arguments(self):
+        """A call `main()` reaches but the drivers above do not (the resistors SAB-cut control once
+        kept the retired two-argument spelling) is read from the source, not executed."""
+        for site, (path, _, _) in sorted(self.SITES.items()):
+            for node in ast.walk(ast.parse((ROOT / path).read_text())):
+                if not (isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None)) == "lvs_request"):
+                    continue
+                with self.subTest(site=site, line=node.lineno):
+                    self.assertGreaterEqual(len(node.args), 4)
+                    self.assertIn("compare", [k.arg for k in node.keywords])
 
     @unittest.skipIf(db is None, "the verifiers import klayout.db")
     def test_each_call_site_binds_the_builder_and_sends_the_request_it_hand_copied(self):
