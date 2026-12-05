@@ -164,7 +164,7 @@
         "role": "hygiene",
         "path": "spec/die-plan.md",
         "passed": true,
-        "content_hash": "sha256:d225f3919b23af7662cb15781afae7b375c03b45903efb38a83662bcedbbb6bd"
+        "content_hash": "sha256:0358015c29db5c769b6f463fbcc78d95a4341760b84be202159c437aa831e78f"
       },
       {
         "check": "present",
@@ -185,7 +185,7 @@
         "role": "hygiene",
         "path": "spec/selection-readout.md",
         "passed": true,
-        "content_hash": "sha256:185e51d439db4253ea34644cb128274c6a44666be0253b671380834dae9777bb"
+        "content_hash": "sha256:79034d780e7130518d5429bcab41de54203e6e4802822f040611974c6fcd9aa5"
       },
       {
         "check": "present",
