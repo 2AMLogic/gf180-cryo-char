@@ -1,0 +1,118 @@
+{
+  "supersedes": "device-carrier/package-power.json as committed at f5b3764",
+  "superseded": {
+    "schema": "gf180-cryo-char.flow/populated-carrier-power/1",
+    "parent_def_sha256": "e7d0894c53f78bdbc4fee560b3780817ca075f9f9838169d0a5975a18b0c6f1c",
+    "parent_gds_sha256": "353bcb3c89fff31dc5dd75125494b42adae0d1fb4cc0177942c29d18ae479b56",
+    "def_sha256": "52ab1240635bc68dbd67482f18bc238f7a5e858c82cce878ef6db39de574a708",
+    "gds_sha256": "bc8e4265265862e31b29af0dce12167b37d1a8858ed75d142de1462da807761d",
+    "native_drc": {
+      "version": "KLayout 0.30.12",
+      "variant": "D",
+      "mode": "deep",
+      "decks": [
+        "metal1",
+        "metal2",
+        "metal3",
+        "metal4",
+        "metal5",
+        "via1",
+        "via2",
+        "via3",
+        "via4"
+      ],
+      "parent": {
+        "categories": 52,
+        "markers": {
+          "M4.2a": 8,
+          "V2.3b": 216,
+          "V4.2b": 8
+        }
+      },
+      "repaired": {
+        "categories": 52,
+        "markers": {}
+      }
+    },
+    "fingers": {
+      "count": 108,
+      "cut_count": 904,
+      "failed": [],
+      "narrow_landings": {
+        "pad2/2": [
+          3918480,
+          795520
+        ],
+        "pad3/2": [
+          3918480,
+          9443520
+        ]
+      },
+      "landing_coordinates": "DEF units of 0.5 nm",
+      "open_control": [
+        "pad1067/0"
+      ]
+    },
+    "physical_interfaces": {
+      "gds_sha256": "bc8e4265265862e31b29af0dce12167b37d1a8858ed75d142de1462da807761d",
+      "placed_instances": 1490,
+      "power_bonds": {
+        "VDD": 8,
+        "VSS": 10
+      },
+      "bank_supply_contacts": 87,
+      "analog_pads": 9,
+      "bank_bus_contacts": 184,
+      "isolated_capacitor_plates": 8,
+      "capacitor_contacts": 16,
+      "placement_preview": true,
+      "receiver_mode": {
+        "package_input": "bidir_PAD[2]",
+        "pad": "pad802",
+        "static_controls": {
+          "IE": 1,
+          "PD": 1,
+          "OE": 0,
+          "PU": 0,
+          "A": 0,
+          "CS": 0,
+          "SL": 0
+        },
+        "isolated_routed_nets": [
+          "ro_read",
+          "ro_read_b",
+          "static_pad802_A",
+          "static_pad802_CS",
+          "static_pad802_IE",
+          "static_pad802_OE",
+          "static_pad802_PD",
+          "static_pad802_PU",
+          "static_pad802_SL"
+        ],
+        "powered_standard_cells": 8
+      },
+      "signal_nets": 1638,
+      "signal_nets_physically_connected": 428,
+      "specimen_banks": 11,
+      "specimen_contacts": 1286,
+      "specimen_bias_contacts": 11,
+      "grounded_diode_selection_contacts": 2,
+      "kelvin_meanders": {
+        "intrinsic_four_terminal_conductors": 12,
+        "distinct_port_windows": 48,
+        "independently_routed_ports": 48
+      }
+    }
+  },
+  "current": {
+    "parent_def_sha256": "75826d0fbc52d9e02cdc71055c06d9421d3efc1b87263211d33635ebba01b942",
+    "parent_gds_sha256": "28d294b6dfd33221b9e476f2912a41368a1b198f65eba028ce7c9e0c256cf269",
+    "def_sha256": "a1f9c2429b3c012a5475cd93d2882d6e775935cb90b20448f01da1bbdf93707c",
+    "gds_sha256": "8aa79a57aaeaac53094c136d51980453653a32497b6fe41b7ce16fd37b9001a5",
+    "native_drc_parent_markers": {
+      "M4.2a": 2
+    },
+    "native_drc_repaired_markers": {}
+  },
+  "reason": "The superseded record is kept here whole. It described the supply repair on the first passive stream, where the pad straps stopped at the centres of their landings: 216 V2.3b, eight V4.2b and eight M4.2a markers on the parent and none after the repair. The operator ruled in issue #267 that Kelvin site 481 is connected by changing the placement, and every stage after the placement was rebuilt. The rebuilt carrier takes its 108 pad straps already fitted from the placement (carrier_straps.py), with the two narrow landings on pad2/2 and pad3/2 at the same coordinates this record gives. A fresh native run on the rebuilt passive stream reports two M4.2a markers, between the two grounded Via4 pairs at x = 1360.98 µm, and nothing else. The stage therefore no longer edits any strap or landing. It still joins the two pairs on Metal4 as before and reads the 108 fingers as drawn. The strap repair and north_south_landing remain in the history of this repository at commit f5b3764. The superseded figures describe masks that are no longer built."
+}

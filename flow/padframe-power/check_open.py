@@ -19,12 +19,16 @@ pad = min(pads)
 finger = pads[pad]["fingers"][0]
 (x, y), (a, b) = finger["pad_m2"], finger["ring"]
 routed = (args.routed or out / "routed.def").read_text()
+# The strap leaves the pad at (x, y). It ends on the landing or, on the populated
+# carrier, on the far edge of the landing's Via2 pad. Either way it is one line.
+strap = "      NEW Metal2 8000 + SHAPE STRIPE "
 segments = [
-    f"      NEW Metal2 8000 + SHAPE STRIPE ( {start_x} {start_y} ) ( {end_x} {end_y} )\n"
-    for start_x, start_y, end_x, end_y in ((x, y, a, b), (a, b, x, y))
+    line for line in routed.splitlines(keepends=True)
+    if line.startswith(f"{strap}( {x} {y} ) ( ") or line == f"{strap}( {a} {b} ) ( {x} {y} )\n"
 ]
-(segment,) = (line for line in segments if line in routed)
-assert routed.count(segment) == 1
+if len(segments) != 1 or routed.count(segments[0]) != 1:
+    sys.exit(f"Expected one Metal2 strap from {pad}/0 at {(x, y)}, found {len(segments)}")
+(segment,) = segments
 damaged = out / "open-finger.def"
 damaged.write_text(routed.replace(segment, ""))
 checker = Path(__file__).with_name("check_fingers.py")

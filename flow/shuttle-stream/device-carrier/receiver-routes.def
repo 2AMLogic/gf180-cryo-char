@@ -15,14 +15,14 @@ NETS 9 ;
       NEW Metal1 ( 2527280 1109360 ) Via1_VV
       NEW Metal1 ( 2559200 1116640 ) RECT ( -830 -230 0 230 )  ;
     - ro_read_b ( ro_mode_inv ZN ) ( dut_ro_bank read_b ) + USE SIGNAL
-      + ROUTED Metal2 ( 3743650 3799040 ) ( 3744160 * )
-      NEW Metal2 ( 3743650 3799040 ) ( * 3800160 0 )
-      NEW Metal1 ( 3619840 3799040 ) ( 3744160 * )
+      + ROUTED Metal2 ( 3743040 3799040 ) ( * 3800160 )
+      NEW Metal2 ( 3743040 3800160 ) ( 3743650 * 0 )
+      NEW Metal1 ( 3619840 3799040 ) ( 3743040 * )
       NEW Metal2 ( 2530080 1102080 ) ( * 1107680 )
       NEW Metal2 ( 2528400 1107680 ) ( 2530080 * )
       NEW Metal1 ( 2530080 1102080 ) ( 3619840 * )
       NEW Metal2 ( 3619840 1102080 ) ( * 3799040 )
-      NEW Metal1 ( 3744160 3799040 ) Via1_HV
+      NEW Metal1 ( 3743040 3799040 ) Via1_HV
       NEW Metal1 ( 3619840 3799040 ) Via1_HV
       NEW Metal1 ( 2530080 1102080 ) Via1_HV
       NEW Metal1 ( 2528400 1107680 ) Via1_VV

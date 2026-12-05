@@ -8,8 +8,8 @@
   "internal_low_max_v": 0.33,
   "internal_high_min_v": 2.97,
   "engine": "ngspice-46",
-  "reference_sha256": "ec0fec76f2ebc5637e317196090b2fd70f35e9ebc8a8feed50119f3f7340c8a6",
-  "spef_sha256": "12e0c48bb5108a1dfb307da09287e17cafa8aea7b8fd2c03e7074a64b8468130",
+  "reference_sha256": "f46b02b841ab289f72ddefcc80a31d78d896326b6863f8483d1b436792c0680c",
+  "spef_sha256": "bba5a9ad516aba9b2fd295717f2475b0364ff6d8d3b253f1b673b97be699af9c",
   "mos_model_sha256": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
   "pad_library_sha256": "710732fd6a69e165caa2c29e4cdf81b11af41da32705fcd860b7ecfb09630dd1",
   "cases": [

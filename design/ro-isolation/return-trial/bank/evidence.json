@@ -205,5 +205,45 @@
         403860
       ]
     }
+  },
+  "well_domains": {
+    "vprog": {
+      "5/6V": {
+        "deep_wells": 8,
+        "nwells": 16,
+        "gates": 32
+      }
+    },
+    "vro": {
+      "3.3V": {
+        "deep_wells": 16,
+        "nwells": 26,
+        "gates": 616
+      },
+      "5/6V": {
+        "deep_wells": 6,
+        "nwells": 36,
+        "gates": 1752
+      }
+    }
+  },
+  "body_connections": {
+    "isolated_shifter": {
+      "pfet_vro": 8,
+      "nfet_vss": 24,
+      "pfet_vprog": 16
+    },
+    "isolated_12t": {
+      "pfet_vro": 292,
+      "nfet_vss": 296
+    },
+    "isolated_9t": {
+      "nfet_vss": 592,
+      "pfet_vro": 584
+    },
+    "isolated_7t": {
+      "nfet_vss": 296,
+      "pfet_vro": 292
+    }
   }
 }
