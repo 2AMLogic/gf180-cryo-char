@@ -9,10 +9,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from spec import structure_map
+
 ROOT = Path(__file__).resolve().parents[1]
 CELL = ROOT / "design/moscap"
 MAP = ROOT / "spec/structure-map.md"
-ROW = re.compile(r"^\| (\d+) \| (\S+) \| (\S+) \| (\S+) \| (.*?) \| (.*?) \| (.*?) \|$")
 TARGET = re.compile(
     r"^(?P<device>nfet_\w+|pfet_\w+), (?:(?:five) parallel )?(?P<w>[\d.]+) × (?P<l>[\d.]+) "
     r"(?P<unit>plates|per finger)(?:, (?P<count>\d+) parallel)?(?:; nf=(?P<nf>\d+) per plate)?; (?P<notes>.+)$"
@@ -39,12 +40,9 @@ DROPPED = {419, 420, 430, 431, 432, 433, 434, 435}
 
 
 def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        match = ROW.match(line)
-        if match and 417 <= int(match[1]) <= 444:
-            rows[int(match[1])] = match[7]
-    return rows
+    return {
+        code: row.target for code, row in structure_map.read_map(codes=range(417, 445)).items()
+    }
 
 
 class MoscapBank(unittest.TestCase):

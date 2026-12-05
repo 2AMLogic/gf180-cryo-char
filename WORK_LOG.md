@@ -11,6 +11,37 @@ _None yet._
 
 ### 2026-12-05
 
+- **PR #216**: refactor(klt): consolidate socket-check and lef-abstract callers
+- **PR #236**: refactor: extract the selection routing's post-build checks into layout/selection/route_verify.py
+- **PR #283**: Close the 428-signal carrier’s native metal and via checks
+- **PR #224**: refactor: share KLT envelope rendering and replay storage in layout/klt.py
+- **PR #335**: Commit the build flow of the isolated-return oscillator bank
+- **PR #220**: refactor(gds): share deterministic GDS save helper in layout.gds
+- **PR #337**: docs: index characterization evidence by NIST structure ID
+- **PR #336**: fix(layout): redact cloud identifiers from new Spot records
+- **PR #333**: test: use the shared structure-map reader in eight tests
+- **PR #29**: Generate four GF180D MIM specimens for the cryo characterization map
+- **Issue #214** (closed): Consolidate four klt socket-check / lef-abstract callers into layout/klt.py
+- **Issue #234** (closed): Split verification, extraction, DRC, and loading analysis out of layout/selection/route.py
+- **Issue #280** (closed): Clear the populated carrier’s pad-finger and core-mesh metal/via findings
+- **Issue #222** (closed): Consolidate duplicated KLT envelope normalisation and replay storage (array-banks, diodes) into layout/klt.py
+- **Issue #217** (closed): Consolidate 15 deterministic GDS SaveLayoutOptions copies into layout.gds
+- **Issue #2** (closed): Harness bootstrap: gLayout structure generators + ngspice characterization sweeps
+- **Issue #321** (closed): Cloud account and resource identifiers are present in committed records and issue/PR text
+- **Issue #249** (closed): Confirm whether the MIM density exception in #238 covers PR #29 at 9f5765b
+- **PR #271**: Route and verify the 103 passive-bank carrier signals
+- **PR #318**: Render the populated selection block in the layout preview
+- **PR #268**: feat(layout): route oscillator and four-terminal Kelvin signals on the full die
+- **PR #329**: fix(layout): open the selector-bank escapes so Kelvin site 481 routes
+- **PR #320**: refactor: consolidate hand-rolled LEF parsers into layout.lef
+- **PR #328**: test(verification): resolve the PCell fixture root and skip precheck.sh off Linux
+- **PR #327**: docs(layout): link the December 3 precheck figure from the README
+- **PR #319**: feat(diecheck): record repaired five-macro die check under klt 7ccd868
+- **Issue #270** (closed): Route the 103 passive-bank signals on the full carrier
+- **Issue #267** (closed): Route the oscillator and twelve Kelvin interfaces on the 45-macro carrier
+- **Issue #219** (closed): Consolidate eight hand-rolled LEF macro and pin parsers into layout.lef
+- **Issue #325** (closed): Five tests fail on macOS on main while CI passes
+- **Issue #323** (closed): layout/precheck/figures/five-macro-aed69119.png is tracked but referenced nowhere
 - **Issue #192** (closed): Consolidate ~10 duplicated structure-map table parsers in generators into one reader
 - **PR #316**: refactor(spec): use shared structure_map in check_isolated_bodies
 

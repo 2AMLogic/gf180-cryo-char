@@ -9,6 +9,7 @@ import unittest
 from unittest import mock
 
 from layout.records import sha256_file as sha
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 DIODES = ROOT / "design/diodes"
@@ -37,14 +38,8 @@ def fill_totals(stream):
 
 
 def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        match = re.match(r"^\| (4[45]\d) \| AreaDiodes!([^|]+)\|", line)
-        if match:
-            rows[int(match.group(1))] = [
-                cell.strip() for cell in line.strip("|").split("|")
-            ]
-    return rows
+    rows = structure_map.read_map()
+    return {code: row for code, row in rows.items() if row.worksheet == "AreaDiodes"}
 
 
 def terminal_of(pin):
@@ -349,14 +344,19 @@ class EnvelopeReplay(unittest.TestCase):
         self.here, self.scratch = Path(here.name), Path(scratch.name)
         for name in self.ENVELOPES:
             shutil.copy(DIODES / name, self.here / name)
-        for target, value in (("HERE", self.here), ("PDK_ROOT", self.PDK), ("RECORD", False)):
-            patcher = mock.patch.object(self.verify, target, value)
-            patcher.start()
-            self.addCleanup(patcher.stop)
+        patcher = mock.patch.object(self.verify, "HERE", self.here)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def committed(self):
         """Every file under HERE by name and text, which a replay must leave exactly as it found it."""
         return {p.name: p.read_text() for p in self.here.iterdir()}
+
+    def store(self, envelopes):
+        """Replay the envelopes against the committed files, staging them in scratch as main() does."""
+        self.verify.store_envelopes(
+            envelopes, self.here, record=False, pdk_root=self.PDK, scratch=self.scratch
+        )
 
     def replayed(self, altered=()):
         """Render the envelopes as verify.py does from the committed content, with the given fields changed."""
@@ -368,7 +368,7 @@ class EnvelopeReplay(unittest.TestCase):
                 for key in keys[:-1]:
                     node = node[key]
                 node[keys[-1]] = value
-            envelopes[name] = self.verify.envelope(report)
+            envelopes[name] = self.verify.envelope(report, self.PDK)
         return envelopes
 
     def test_lvs_json_is_the_request_the_bank_lvs_sent(self):
@@ -390,7 +390,7 @@ class EnvelopeReplay(unittest.TestCase):
         self.assertEqual(request, sent["request"])
         self.assertEqual((sent["cwd"], sent["env"]), (self.verify.HERE, self.verify.PDK_ENV))
         self.assertEqual(sent["request"]["layout"]["file"], str(gds))
-        rendered = self.verify.envelope(self.verify.relative(sent["request"]))
+        rendered = self.verify.envelope(self.verify.relative(sent["request"]), self.PDK)
         self.assertEqual(rendered, (DIODES / "lvs.json").read_text())
 
     def test_a_stream_outside_this_directory_is_not_rendered_relative(self):
@@ -421,13 +421,6 @@ class EnvelopeReplay(unittest.TestCase):
         nets = counts["nets"]
         self.assertEqual((nets["layout"], nets["reference"]), (8, 7))
 
-    def test_envelope_records_the_pdk_root_as_a_placeholder(self):
-        report = {"deck": f"{self.PDK}/gf180mcuD/tech/gf180mcu.drc"}
-        self.assertEqual(
-            self.verify.envelope(report),
-            '{\n  "deck": "$PDK_ROOT/gf180mcuD/tech/gf180mcu.drc"\n}\n',
-        )
-
     def test_faithful_replay_regenerates_into_scratch_and_leaves_the_record_alone(self):
         committed = self.committed()
         envelopes = self.replayed()
@@ -445,34 +438,10 @@ class EnvelopeReplay(unittest.TestCase):
                 recorded.pop("timing", None)
             recorded["provenance"]["pdk"].pop("ambiguous_sources", None)
             self.assertEqual(fresh, recorded)
-        self.verify.store_envelopes(envelopes, self.scratch)
+        self.store(envelopes)
         self.assertEqual(self.committed(), committed)
         self.assertEqual(
             {p.name: p.read_text() for p in self.scratch.iterdir()}, envelopes
-        )
-
-    def test_envelope_drops_the_volatile_fields(self):
-        """The wall clock and the other PDK roots searched cannot reproduce; nothing else is dropped."""
-        payload = {
-            "status": "extracted",
-            "timing": {"total_seconds": 1.413},
-            "provenance": {
-                "pdk": {"name": "gf180mcuD", "ambiguous_sources": ["search root: ~/.ciel"]},
-                "klt_version": "0.9.2",
-            },
-            "devices": [{"params": {"area_um2": 1600.0}, "timing": "kept"}],
-        }
-        rendered = self.verify.envelope(payload)
-        self.assertEqual(
-            rendered,
-            '{\n  "status": "extracted",\n  "provenance": {\n    "pdk": {\n      "name": "gf180mcuD"\n'
-            '    },\n    "klt_version": "0.9.2"\n  },\n  "devices": [\n    {\n      "params": {\n'
-            '        "area_um2": 1600.0\n      },\n      "timing": "kept"\n    }\n  ]\n}\n',
-        )
-        self.assertEqual(payload["timing"], {"total_seconds": 1.413})
-        self.assertEqual(
-            self.verify.envelope({"provenance": {"pdk": None, "klt_version": "0.9.2"}}),
-            '{\n  "provenance": {\n    "pdk": null,\n    "klt_version": "0.9.2"\n  }\n}\n',
         )
 
     def test_volatile_fields_do_not_fail_the_replay(self):
@@ -483,14 +452,7 @@ class EnvelopeReplay(unittest.TestCase):
         committed["timing"] = {"total_seconds": 0.001}
         committed["provenance"]["pdk"]["ambiguous_sources"] = ["search root: /elsewhere"]
         (self.here / "extract.report.json").write_text(json.dumps(committed, indent=2) + "\n")
-        self.verify.store_envelopes(envelopes, self.scratch)
-
-    def test_unreadable_envelope_fails_the_replay(self):
-        envelopes = self.replayed()
-        (self.here / "extract.report.json").write_text("{not json")
-        with self.assertRaises(ValueError) as caught:
-            self.verify.store_envelopes(envelopes, self.scratch)
-        self.assertIn("extract.report.json", str(caught.exception))
+        self.store(envelopes)
 
     def test_altered_field_fails_the_replay_naming_every_file(self):
         """A field no other test binds, such as a provenance commit or a mismatch severity, fails the replay."""
@@ -503,39 +465,10 @@ class EnvelopeReplay(unittest.TestCase):
         committed = self.committed()
         self.assertNotEqual(self.replayed(altered), committed)
         with self.assertRaises(ValueError) as caught:
-            self.verify.store_envelopes(self.replayed(altered), self.scratch)
+            self.store(self.replayed(altered))
         for name in self.ENVELOPES:
             self.assertIn(name, str(caught.exception))
         self.assertEqual(self.committed(), committed)
-
-    def test_one_altered_envelope_is_named_alone(self):
-        """A drift confined to one envelope names that file and no other."""
-        name = "drc-native.json"
-        envelopes = self.replayed(((name, ("provenance", "klt_git_commit"), "0" * 40),))
-        with self.assertRaises(ValueError) as caught:
-            self.verify.store_envelopes(envelopes, self.scratch)
-        self.assertIn(name, str(caught.exception))
-        for other in set(self.ENVELOPES) - {name}:
-            self.assertNotIn(other, str(caught.exception))
-
-    def test_missing_envelope_fails_the_replay(self):
-        envelopes = self.replayed()
-        (self.here / "drc-native.json").unlink()
-        with self.assertRaises(ValueError) as caught:
-            self.verify.store_envelopes(envelopes, self.scratch)
-        self.assertIn("drc-native.json", str(caught.exception))
-
-    def test_record_writes_every_envelope_with_the_pdk_root_normalised(self):
-        host_spelled = f"{self.PDK}/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
-        envelopes = self.replayed((("drc-native.json", ("deck",), host_spelled),))
-        self.verify.RECORD = True
-        self.verify.store_envelopes(envelopes, self.scratch)
-        self.assertEqual(self.committed(), envelopes)
-        published = self.committed()["drc-native.json"]
-        self.assertIn(
-            "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc", published
-        )
-        self.assertNotIn(str(self.PDK), published)
 
 
 @unittest.skipUnless(HAS_KLAYOUT, "design/diodes/generate.py imports klayout.db")

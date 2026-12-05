@@ -17,7 +17,9 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.gds import write_gds  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
+from layout.klt import lef_abstract  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
@@ -26,7 +28,6 @@ from spec.structure_map import MAP, read_map  # noqa: E402
 ISOLATION = HERE.parent / "ro-isolation"
 CROSSING = HERE.parent / "ro-crossing"
 
-KLT = Path(sys.executable).with_name("klt")
 LIBRARIES = {
     "7t": "gf180mcu_fd_sc_mcu7t5v0",
     "9t": "gf180mcu_fd_sc_mcu9t5v0",
@@ -421,10 +422,8 @@ def main():
             raise ValueError("The GF180 density-fill script differs from the pinned revision")
         fill_script = scratch / "fill_partitions.py"
         fill_script.write_bytes(code)
-        options = db.SaveLayoutOptions()
-        options.gds2_write_timestamps = False
         unfilled, filled = scratch / "unfilled.gds", scratch / "filled.gds"
-        layout.write(str(unfilled), options)
+        write_gds(layout, unfilled)
         subprocess.run(
             [sys.executable, str(fill_script), "--input", str(unfilled), "--output", str(filled),
              "--top", TOP, "--report", str(args.out / f"{TOP}.fill.json")],
@@ -438,8 +437,7 @@ def main():
             bus_landing.trim(layout, layout.cell(f"{TOP}__density_fill"),
                              bus_landing.window([box for _, box in pins], top.bbox(),
                                                 bus_landing.tracks(), layout.dbu))
-        stream = args.out / f"{TOP}.gds"
-        layout.write(str(stream), options)
+        stream = write_gds(layout, args.out / f"{TOP}.gds")
         points = {}
         for shape in top.shapes(layout.layer(*LABEL)).each():
             if shape.is_text():
@@ -447,13 +445,8 @@ def main():
         if set(points) != set(names):
             raise ValueError("The bank labels differ from the netlist terminals")
         socket(args.out, names, top.bbox(), points)
-        subprocess.run(
-            [KLT, "lef-abstract", str(stream), "--socket", str(args.out / f"{TOP}.socket.json"),
-             "--macro-name", TOP, "--cell-library", LIBRARIES["7t"], "--top", TOP,
-             "--pdk", "gf180mcuD", "--pdk-root", str(args.pdk.parent.resolve()),
-             "--obs-mode", "coarse", "-o", str(args.out / f"{TOP}.lef")],
-            check=True, stdout=subprocess.DEVNULL,
-        )
+        lef_abstract(stream, args.out / f"{TOP}.socket.json", TOP, args.out / f"{TOP}.lef",
+                     cell_library=LIBRARIES["7t"], pdk=args.pdk.parent.resolve() / args.pdk.name, obs_mode="coarse")
     reference(args.out, names, members, rows)
     codes(args.out, rows, built, cut)
     print(f"Assembled {TOP}: {len(names)} pins, outline {top.bbox()}")

@@ -24,6 +24,7 @@ from assemble import (
 )
 from check_members import match
 from prepare_carrier import section
+from layout.gds import write_gds
 from layout.carrier import lef_files_in
 from layout.selection import pad_access, bus_interface, route
 
@@ -47,9 +48,7 @@ def add_carrier_routes(layout, definition, routed, lefs, tech, output):
         added[name] = (result - base).area()
         shapes.clear()
         shapes.insert(result)
-    options = route.options()
-    options.select_cell(top.cell_index())
-    layout.write(str(output), options)
+    write_gds(layout, output, cell=top)
     saved = stream(output)
     for name in sorted(after):
         number = STACK[name]
@@ -166,11 +165,9 @@ def carrier(frame, powered, routed, lef_dir, tech, output, preview=False):
             top.shapes(layout.layer(STACK[name], 0)).insert(
                 on_stream_grid(name, region)
             )
-    options = route.options()
-    options.select_cell(top.cell_index())
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         gds = Path(tmp) / "chip_top.gds"
-        layout.write(str(gds), options)
+        write_gds(layout, gds, cell=top)
         saved = stream(gds)
         st = saved.top_cell()
         if st.bbox() != db.Box(0, 0, 3932000, 5122000) or st.bbox() != original.bbox():

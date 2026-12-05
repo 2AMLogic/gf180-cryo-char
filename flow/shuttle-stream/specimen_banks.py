@@ -13,7 +13,8 @@ import klayout.db as db
 
 from assemble import digest, stream
 from check_members import match
-from layout.selection import landing, route
+from layout.gds import write_gds
+from layout.selection import landing
 
 ROOT = Path(__file__).resolve().parents[2]
 BANKS = (
@@ -249,7 +250,7 @@ def build_views():
                 raise ValueError("Oscillator dummy metal was not cut as expected")
             # Serialize the cut source once, as the placed copy will be.
             with tempfile.TemporaryDirectory() as scratch:
-                src.write(str(Path(scratch) / "cut.gds"), route.options())
+                write_gds(src, Path(scratch) / "cut.gds")
                 src = stream(Path(scratch) / "cut.gds")
             cell = src.top_cell()
         wrap = layout.create_cell(name)
@@ -312,7 +313,7 @@ def build_views():
             if not all(cleared.values()) or clear_pins(cell, zones) != cleared:
                 raise ValueError(f"Dummy metal at the pins of {name} was not cut as expected")
             with tempfile.TemporaryDirectory() as scratch:
-                src.write(str(Path(scratch) / "cut.gds"), route.options())
+                write_gds(src, Path(scratch) / "cut.gds")
                 src = stream(Path(scratch) / "cut.gds")
         chosen[name] = src
         record[name] = dict(
@@ -361,7 +362,7 @@ def check_placed(saved, name, original, data):
 
 def write_views(destination, directory):
     layout, chosen, record = build_views()
-    layout.write(str(destination), route.options())
+    write_gds(layout, destination)
     saved = stream(destination)
     for name, original in chosen.items():
         check_placed(saved, name, original, record[name])

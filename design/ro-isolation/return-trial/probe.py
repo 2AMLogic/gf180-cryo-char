@@ -10,7 +10,7 @@ from klayout import db
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from layout.selection.route import options
+from layout.gds import write_gds
 
 
 def well_domains(graph, deep, nwell, pwell, gates, dualgate, rails, local_return):
@@ -63,7 +63,7 @@ def probe(path, expect, fault_output, *, check_domains=False):
         # Removing deep-well isolation physically restores the return bypass.
         for number in (12, 204):
             layout.clear_layer(layout.layer(number, 0))
-        layout.write(str(fault_output), options())
+        write_gds(layout, fault_output)
         layout = db.Layout()
         layout.read(str(fault_output))
         top = layout.top_cell()
