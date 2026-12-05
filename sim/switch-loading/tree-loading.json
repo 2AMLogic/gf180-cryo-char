@@ -1,0 +1,2770 @@
+{
+ "schema_version": 2,
+ "model": "transistor-only",
+ "method": "whole-tree klt sim of the extracted selection tree: deterministic grid and seeded mismatch Monte Carlo, per class against the allocation of spec/selection-readout.md",
+ "sources": {
+  "routing_gds_sha256": "4fa1f32412c5a42172bf589aa181d068d590ede793bdff1a7d495885e72a55f3",
+  "routing_record_sha256": "148579e859aa5b22c66b9ecf53fb60e5af4d9cd0506d464b5a03b063921a4ea0",
+  "interface_sha256": "96a6cca38519609e2a0ab043c871242ca76082b33e9cec8095c3847a1ddf1cb4",
+  "switch_reference_sha256": "0e079aeec90ea03dc1fcd356c0b1da42a1fa74b1f5c24ed94cce2f1f34713b9f",
+  "bench_sha256": "b5fd916168eeaa32d8a503224effe79c73ebfdf0197ff977ab3801dfb380d0b1",
+  "requests_sha256": {
+   "corners": "f379673ed214c7c21e9dde821b5d339b581dc64d73f6882762f6fdb415ff73de",
+   "montecarlo": "f2a6fade34879e1d32ae22a1c98853fbbfef930e27a2ed314c8f0d4cf533d0fb"
+  },
+  "open_pdks_commit": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+  "klt": "0.9.3.dev6675+g3c6c55642fde",
+  "klt_git_commit": "3c6c55642fdeee22f3c0ef3d5b745d5152c83a1d",
+  "klayout": "0.30.14"
+ },
+ "extraction": {
+  "devices": 5284,
+  "nets": 2332,
+  "switches": 2642,
+  "geometry": {
+   "devices": 5284,
+   "bodies": {
+    "nfet<vss>": 2642,
+    "pfet<vdd>": 2642
+   }
+  },
+  "netlist_sha256": "8e73f68ab6daf24135c3da6138d88423a7d4864cb10107c2ff1d00b97e978752",
+  "klt": "0.9.3.dev6675+g3c6c55642fde",
+  "klt_git_commit": "3c6c55642fdeee22f3c0ef3d5b745d5152c83a1d",
+  "klayout": "0.30.14",
+  "pdk": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+  "probe": []
+ },
+ "layout_replay": {
+  "routing_gds_sha256": "264e61b39e66361f98258e46529c4d110eafef627c284579b6299de8753f2d01",
+  "netlist_sha256": "f52f7b528e74802b0f4298b5fedaf1a817a3e8eb0f8dbbf0ef5d3d7ef7a8b2af",
+  "bench_sha256": "eddde50f1b66db47ef6d3bd93f978ad08eafdbf99e4a80565a9d957d870083f4"
+ },
+ "reset_replay": {
+  "replaces": "30 deterministic sel_bank=-1, sel_member=0 rows in the original fleet corner report",
+  "request_sha256": "c579f75d79718e239ccbcea269fc7362cda181925201ebb6275d12aabe733cf8",
+  "report_sha256": "540c10f1e157464bcc74659cf4dafcc5294d2e2382fbc04780b368f5e2474756",
+  "backend": "local-parallel"
+ },
+ "bench": {
+  "banks": 29,
+  "nets": 1574,
+  "ties": {
+   "local": 184,
+   "dut": 1287
+  },
+  "devices": 5284
+ },
+ "selections": [
+  [
+   "fet_substrate:016",
+   1,
+   0,
+   "fet_substrate",
+   16
+  ],
+  [
+   "fet:096",
+   6,
+   0,
+   "fet",
+   96
+  ],
+  [
+   "moscap_substrate:417",
+   26,
+   1,
+   "moscap_substrate",
+   417
+  ],
+  [
+   "moscap_substrate_body:436",
+   27,
+   4,
+   "moscap_substrate_body",
+   436
+  ],
+  [
+   "moscap_body:439",
+   27,
+   7,
+   "moscap_body",
+   439
+  ],
+  [
+   "diode:450",
+   28,
+   2,
+   "diode",
+   450
+  ],
+  [
+   "mim:452",
+   28,
+   4,
+   "mim",
+   452
+  ],
+  [
+   "pres:456",
+   28,
+   8,
+   "pres",
+   456
+  ],
+  [
+   "meander:465",
+   29,
+   1,
+   "meander",
+   465
+  ],
+  [
+   "via_chain:478",
+   29,
+   14,
+   "via_chain",
+   478
+  ],
+  [
+   "ro:482",
+   30,
+   2,
+   "ro",
+   482
+  ],
+  [
+   "calibration:510",
+   31,
+   14,
+   "calibration",
+   510
+  ],
+  [
+   "calibration:511",
+   31,
+   15,
+   "calibration",
+   511
+  ],
+  [
+   "reset",
+   -1,
+   -1,
+   "reset",
+   0
+  ]
+ ],
+ "environment": {
+  "engine_version": "47",
+  "engine_host": "worker",
+  "engine_build": {
+   "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+   "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314",
+   "probe": "ok"
+  },
+  "backend": {
+   "resolved": "batch",
+   "source": "flag",
+   "requested": "batch"
+  },
+  "ngspice_init": {
+   "source": "runner",
+   "lines": null,
+   "sha256": null
+  },
+  "ngspice_options": {
+   "abstol": 1e-17,
+   "gmin": 1e-18,
+   "reltol": 1e-06
+  },
+  "monte_carlo": {
+   "n": 128,
+   "seed": 20251202,
+   "vary": "mismatch",
+   "seed_scope": "point",
+   "mismatch_scale": 1.0,
+   "mismatch_param": "sw_stat_mismatch",
+   "family_mismatch": [
+    {
+     "family": "resistor",
+     "active": false,
+     "note": "The poly-resistor subcircuits' per-instance mismatch hook (mis_r, scaling body resistance via `(1 + mis_r * <switch>)`) defaults to a hardcoded 0, and the accompanying Pelgrom-style sigma formula ships commented out in the vendored deck -- resistor mismatch is structurally disabled regardless of sw_stat_mismatch. A run with mismatch enabled samples no resistor variation. See issue #355."
+    },
+    {
+     "family": "mosfet",
+     "active": true,
+     "note": "MOS per-instance mismatch (the fets_mm include) is gated by the model-level sw_stat_mismatch switch and scales the per-device delvto/mulu0 terms -- active whenever that switch is set (see docs/cli/sim.md's 'Known-good mismatch mechanisms')."
+    }
+   ],
+   "quantiles": [
+    50.0,
+    95.0
+   ]
+  },
+  "pdk": null,
+  "remote": {
+   "corners": {
+    "job_ids": [
+     "klt-sim-f84378881910",
+     "klt-sim-22d1e9dd3b99",
+     "klt-sim-86f033c10d83"
+    ],
+    "max_concurrent_jobs": 4,
+    "image_profile": "sim",
+    "runner_compatibility": "match",
+    "fleet": [
+     {
+      "job_id": "klt-sim-f84378881910",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-22d1e9dd3b99",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-86f033c10d83",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     }
+    ]
+   },
+   "montecarlo": {
+    "job_ids": [
+     "klt-sim-9486e4be8872",
+     "klt-sim-bb22050893cf",
+     "klt-sim-8ec99b348b5d",
+     "klt-sim-b234e22e0567",
+     "klt-sim-a53949c18b35",
+     "klt-sim-99caf8f99e7b",
+     "klt-sim-9e0cc8ec0540",
+     "klt-sim-e0be80490e5e",
+     "klt-sim-3dd944810892",
+     "klt-sim-19559ffb5bb0",
+     "klt-sim-c3da8e571f3e",
+     "klt-sim-97702d2248d6",
+     "klt-sim-6cd7614f52ac",
+     "klt-sim-aa1775678491",
+     "klt-sim-673066b71d78",
+     "klt-sim-9100b64b4e59",
+     "klt-sim-119c6e984d66"
+    ],
+    "max_concurrent_jobs": 4,
+    "image_profile": "sim",
+    "runner_compatibility": "match",
+    "fleet": [
+     {
+      "job_id": "klt-sim-9486e4be8872",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-bb22050893cf",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-8ec99b348b5d",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-b234e22e0567",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-a53949c18b35",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-99caf8f99e7b",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-9e0cc8ec0540",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-e0be80490e5e",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-3dd944810892",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-19559ffb5bb0",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-c3da8e571f3e",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-97702d2248d6",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-6cd7614f52ac",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-aa1775678491",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-673066b71d78",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-9100b64b4e59",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     },
+     {
+      "job_id": "klt-sim-119c6e984d66",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "runner_klt_version": "0.9.0"
+     }
+    ]
+   }
+  }
+ },
+ "units": {
+  "corners": 420,
+  "montecarlo": 2816
+ },
+ "set": {
+  "status": "pass",
+  "refused_codes": [],
+  "job_ids": null
+ },
+ "ac_reference": "10 mV RMS at 10 kHz, all pads in phase; current from instrument into mux (-i(Vpad)).",
+ "classes": {
+  "fet_substrate": {
+   "class": "fet_substrate",
+   "measurement": "FET drain, gate or body",
+   "kind": "dc",
+   "allocation_pa": 0.005,
+   "code": 16,
+   "bank": "01",
+   "member": 0,
+   "pins": [
+    "F1_016",
+    "F2_016",
+    "F3_016"
+   ],
+   "off_branches": 246,
+   "terminal_off_branches": 86,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 15
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 15
+    },
+    "F2": {
+     "isolation_off": 28,
+     "member_off": 15
+    },
+    "S2": {
+     "isolation_off": 28,
+     "member_off": 15
+    },
+    "F3": {
+     "isolation_off": 22,
+     "member_off": 15
+    },
+    "S3": {
+     "isolation_off": 22,
+     "member_off": 15
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 3700.17976818,
+     "terminal": "F2",
+     "dc_pa": -3700.17976818,
+     "dc_direction": "out of the instrument",
+     "ac_current_pa": {
+      "re": 81.83177767226,
+      "im": 169.61445821204
+     },
+     "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=1,sel_member=0",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 3.3,
+     "far_v": 0.0
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 3637.1482686480003,
+      "terminal": "F1",
+      "dc_pa": 3637.1482686480003,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 1021.3407446706,
+       "im": 175.31853215686
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=1,sel_member=0",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 3700.17976818,
+      "terminal": "F2",
+      "dc_pa": -3700.17976818,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 81.83177767226,
+       "im": 169.61445821204
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=1,sel_member=0",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3684.331572310281,
+      "dc_sigma_pa": 35.96549161303441,
+      "dc_signed_mean_pa": 3684.331572310281,
+      "dc_min_pa": 3607.318755823,
+      "dc_max_pa": 3779.360629424,
+      "dc_p95_bound_pa": 3766.2375202670005,
+      "ac_mean_pa": 1049.7801292012277,
+      "ac_p95_bound_pa": 1073.9273942887096,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3748.6581379267964,
+      "dc_sigma_pa": 34.514032436740834,
+      "dc_signed_mean_pa": -3748.6581379267964,
+      "dc_min_pa": 3684.9921604099995,
+      "dc_max_pa": 3847.2478981,
+      "dc_p95_bound_pa": 3829.53858774,
+      "ac_mean_pa": 188.7065888302726,
+      "ac_p95_bound_pa": 189.32154346856026,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 3829.5386,
+   "ratio": 765907.7,
+   "verdict": "miss",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": -1850.08988405,
+     "ac": 94.16143620355014,
+     "re": 40.915888836419995,
+     "im": 84.80722910602
+    },
+    "S1": {
+     "dc": -1850.08988411,
+     "ac": 94.16143620350668,
+     "re": 40.91588883632,
+     "im": 84.80722910602
+    },
+    "F2": {
+     "dc": -1850.08988405,
+     "ac": 94.16143620347194,
+     "re": 40.91588883624,
+     "im": 84.80722910602
+    },
+    "S2": {
+     "dc": -1850.08988413,
+     "ac": 94.16143620337633,
+     "re": 40.915888836019995,
+     "im": 84.80722910602
+    },
+    "F3": {
+     "dc": -1592.0174725200002,
+     "ac": 82.86244869133974,
+     "re": 35.231506979429994,
+     "im": 74.99950879228
+    },
+    "S3": {
+     "dc": -1592.01747255,
+     "ac": 82.86244869142902,
+     "re": 35.231506979639995,
+     "im": 74.99950879228
+    },
+    "F4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833323834,
+     "re": 10.42136673707,
+     "im": 17.980820575190002
+    },
+    "S4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833323834,
+     "re": 10.42136673707,
+     "im": 17.980820575190002
+    }
+   }
+  },
+  "fet": {
+   "class": "fet",
+   "measurement": "FET drain, gate or body",
+   "kind": "dc",
+   "allocation_pa": 0.005,
+   "code": 96,
+   "bank": "06",
+   "member": 0,
+   "pins": [
+    "F1_096",
+    "F2_096",
+    "F3_096",
+    "F4_096"
+   ],
+   "off_branches": 296,
+   "terminal_off_branches": 86,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 15
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 15
+    },
+    "F2": {
+     "isolation_off": 28,
+     "member_off": 15
+    },
+    "S2": {
+     "isolation_off": 28,
+     "member_off": 15
+    },
+    "F3": {
+     "isolation_off": 22,
+     "member_off": 15
+    },
+    "S3": {
+     "isolation_off": 22,
+     "member_off": 15
+    },
+    "F4": {
+     "isolation_off": 10,
+     "member_off": 15
+    },
+    "S4": {
+     "isolation_off": 10,
+     "member_off": 15
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 3700.1797681099997,
+     "terminal": "F1",
+     "dc_pa": -3700.1797681099997,
+     "dc_direction": "out of the instrument",
+     "ac_current_pa": {
+      "re": 81.83177767208,
+      "im": 169.61445821204
+     },
+     "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=6,sel_member=0",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 3.3,
+     "far_v": 0.0
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 3637.1482686480003,
+      "terminal": "F1",
+      "dc_pa": 3637.1482686480003,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 1021.3407446725998,
+       "im": 175.31853215686
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=6,sel_member=0",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 3700.1797681099997,
+      "terminal": "F1",
+      "dc_pa": -3700.1797681099997,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 81.83177767208,
+       "im": 169.61445821204
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=6,sel_member=0",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3686.155176807141,
+      "dc_sigma_pa": 33.739052982500326,
+      "dc_signed_mean_pa": 3686.155176807141,
+      "dc_min_pa": 3617.44647595,
+      "dc_max_pa": 3775.4904444929994,
+      "dc_p95_bound_pa": 3760.3788764779997,
+      "ac_mean_pa": 1050.253320375522,
+      "ac_p95_bound_pa": 1071.8689542013537,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3748.407715115313,
+      "dc_sigma_pa": 37.05202484461929,
+      "dc_signed_mean_pa": -3748.407715115313,
+      "dc_min_pa": 3643.25537874,
+      "dc_max_pa": 3838.2486480100006,
+      "dc_p95_bound_pa": 3831.2759879000005,
+      "ac_mean_pa": 188.67551436831639,
+      "ac_p95_bound_pa": 189.32037867713,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 3831.276,
+   "ratio": 766255.2,
+   "verdict": "miss",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": -1850.08988407,
+     "ac": 94.16143620338502,
+     "re": 40.91588883604,
+     "im": 84.80722910602
+    },
+    "S1": {
+     "dc": -1850.08988404,
+     "ac": 94.16143620338502,
+     "re": 40.91588883604,
+     "im": 84.80722910602
+    },
+    "F2": {
+     "dc": -1850.08988402,
+     "ac": 94.16143620331115,
+     "re": 40.91588883587,
+     "im": 84.80722910602
+    },
+    "S2": {
+     "dc": -1850.08988402,
+     "ac": 94.16143620344586,
+     "re": 40.91588883618,
+     "im": 84.80722910602
+    },
+    "F3": {
+     "dc": -1592.0174725400002,
+     "ac": 82.86244869131848,
+     "re": 35.23150697938,
+     "im": 74.99950879228
+    },
+    "S3": {
+     "dc": -1592.0174725099998,
+     "ac": 82.86244869131848,
+     "re": 35.23150697938,
+     "im": 74.99950879228
+    },
+    "F4": {
+     "dc": -1075.8726494,
+     "ac": 60.30609855291728,
+     "re": 23.86274326625,
+     "im": 55.3840681648
+    },
+    "S4": {
+     "dc": -1075.87264943,
+     "ac": 60.30609855291728,
+     "re": 23.86274326625,
+     "im": 55.3840681648
+    }
+   }
+  },
+  "moscap_substrate": {
+   "class": "moscap_substrate",
+   "measurement": "Area MOS C-V",
+   "kind": "ac",
+   "allocation_pa": 3.5,
+   "code": 417,
+   "bank": "26",
+   "member": 1,
+   "pins": [
+    "F1_417"
+   ],
+   "off_branches": 70,
+   "terminal_off_branches": 70,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 7
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 7
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 844.4851941544603,
+     "terminal": "F1",
+     "dc_pa": 2960.778311004,
+     "dc_direction": "into the instrument",
+     "ac_current_pa": {
+      "re": 831.4258807640001,
+      "im": 147.94001467454
+     },
+     "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=26,sel_member=1",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 0.0,
+     "far_v": 3.3
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 844.4851941544603,
+      "terminal": "F1",
+      "dc_pa": 2960.778311004,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 831.4258807640001,
+       "im": 147.94001467454
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=26,sel_member=1",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 158.2012156575341,
+      "terminal": "F1",
+      "dc_pa": -3012.0106233,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 66.67846069649,
+       "im": 143.46291337718
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=26,sel_member=1",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 2982.482320058406,
+      "dc_sigma_pa": 39.65458502218123,
+      "dc_signed_mean_pa": 2982.482320058406,
+      "dc_min_pa": 2890.6410556719998,
+      "dc_max_pa": 3073.499314756,
+      "dc_p95_bound_pa": 3064.875432238,
+      "ac_mean_pa": 850.5261353473654,
+      "ac_p95_bound_pa": 875.0316248880257,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3027.2258081625782,
+      "dc_sigma_pa": 37.50768300350837,
+      "dc_signed_mean_pa": -3027.2258081625782,
+      "dc_min_pa": 2923.69018996,
+      "dc_max_pa": 3101.16110708,
+      "dc_p95_bound_pa": 3094.02929319,
+      "ac_mean_pa": 158.32497018463243,
+      "ac_p95_bound_pa": 158.94394445651932,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 875.0316,
+   "ratio": null,
+   "verdict": "common-mode control",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": 1480.389155502,
+     "ac": 422.2425970770332,
+     "re": 415.7129403818,
+     "im": 73.97000733727
+    },
+    "S1": {
+     "dc": 1480.389155502,
+     "ac": 422.242597077427,
+     "re": 415.71294038220003,
+     "im": 73.97000733727
+    },
+    "F2": {
+     "dc": 1395.5171591390001,
+     "ac": 397.0006348261014,
+     "re": 391.8865274777,
+     "im": 63.517349077220004
+    },
+    "S2": {
+     "dc": 1395.5171591390001,
+     "ac": 397.0006348264963,
+     "re": 391.8865274781,
+     "im": 63.517349077220004
+    },
+    "F3": {
+     "dc": 1015.013132689,
+     "ac": 289.06540707181153,
+     "re": 285.0333806759,
+     "im": 48.112175860789996
+    },
+    "S3": {
+     "dc": 1015.013132689,
+     "ac": 289.06540707181153,
+     "re": 285.0333806759,
+     "im": 48.112175860789996
+    },
+    "F4": {
+     "dc": 465.3891133771,
+     "ac": 133.21984196583793,
+     "re": 130.6859236352,
+     "im": 25.859537061159998
+    },
+    "S4": {
+     "dc": 465.3891133771,
+     "ac": 133.21984196583793,
+     "re": 130.6859236352,
+     "im": 25.859537061159998
+    }
+   }
+  },
+  "moscap_substrate_body": {
+   "class": "moscap_substrate_body",
+   "measurement": "Overlap MOS C-V",
+   "kind": "ac",
+   "allocation_pa": 18,
+   "code": 436,
+   "bank": "27",
+   "member": 4,
+   "pins": [
+    "F1_436",
+    "F2_436"
+   ],
+   "off_branches": 152,
+   "terminal_off_branches": 76,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 10
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 10
+    },
+    "F2": {
+     "isolation_off": 28,
+     "member_off": 10
+    },
+    "S2": {
+     "isolation_off": 28,
+     "member_off": 10
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 916.4080713181334,
+     "terminal": "F1",
+     "dc_pa": 3214.4248203459997,
+     "dc_direction": "into the instrument",
+     "ac_current_pa": {
+      "re": 902.6483878938001,
+      "im": 158.20758834437999
+     },
+     "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=27,sel_member=4",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 0.0,
+     "far_v": 3.3
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 916.4080713181334,
+      "terminal": "F1",
+      "dc_pa": 3214.4248203459997,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 902.6483878938001,
+       "im": 158.20758834437999
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=27,sel_member=4",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 169.49290005427073,
+      "terminal": "F2",
+      "dc_pa": -3270.0760798799997,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 72.36146090694,
+       "im": 153.26989966794
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=27,sel_member=4",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3254.5260515181485,
+      "dc_sigma_pa": 30.146928789458137,
+      "dc_signed_mean_pa": 3254.5260515181485,
+      "dc_min_pa": 3191.996695963,
+      "dc_max_pa": 3327.757077493,
+      "dc_p95_bound_pa": 3313.623130222,
+      "ac_mean_pa": 927.8431286460341,
+      "ac_p95_bound_pa": 944.9067887317377,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3314.7306524746873,
+      "dc_sigma_pa": 33.05440549750603,
+      "dc_signed_mean_pa": -3314.7306524746873,
+      "dc_min_pa": 3238.0337815999997,
+      "dc_max_pa": 3399.66125967,
+      "dc_p95_bound_pa": 3394.85836905,
+      "ac_mean_pa": 169.85967058413289,
+      "ac_p95_bound_pa": 170.30516886004224,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 944.9068,
+   "ratio": null,
+   "verdict": "common-mode control",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": 1607.2124101729999,
+     "ac": 458.20403565886966,
+     "re": 451.3241939467,
+     "im": 79.10379417218999
+    },
+    "S1": {
+     "dc": 1607.2124101729999,
+     "ac": 458.20403565926364,
+     "re": 451.3241939471,
+     "im": 79.10379417218999
+    },
+    "F2": {
+     "dc": 1607.2124101729999,
+     "ac": 458.2040356554222,
+     "re": 451.32419394320004,
+     "im": 79.10379417218999
+    },
+    "S2": {
+     "dc": 1607.2124101729999,
+     "ac": 458.2040356559147,
+     "re": 451.3241939437,
+     "im": 79.10379417218999
+    },
+    "F3": {
+     "dc": 1057.290665247,
+     "ac": 301.05700680617934,
+     "re": 296.905561879,
+     "im": 49.823776175750005
+    },
+    "S3": {
+     "dc": 1057.290665247,
+     "ac": 301.05700680617934,
+     "re": 296.905561879,
+     "im": 49.823776175750005
+    },
+    "F4": {
+     "dc": 465.0671375889,
+     "ac": 131.95241552415325,
+     "re": 130.602065176,
+     "im": 18.8292467832
+    },
+    "S4": {
+     "dc": 465.0671375889,
+     "ac": 131.95241552415325,
+     "re": 130.602065176,
+     "im": 18.8292467832
+    }
+   }
+  },
+  "moscap_body": {
+   "class": "moscap_body",
+   "measurement": "Overlap MOS C-V",
+   "kind": "ac",
+   "allocation_pa": 18,
+   "code": 439,
+   "bank": "27",
+   "member": 7,
+   "pins": [
+    "F1_439",
+    "F2_439",
+    "F3_439"
+   ],
+   "off_branches": 200,
+   "terminal_off_branches": 76,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 10
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 10
+    },
+    "F2": {
+     "isolation_off": 28,
+     "member_off": 10
+    },
+    "S2": {
+     "isolation_off": 28,
+     "member_off": 10
+    },
+    "F3": {
+     "isolation_off": 22,
+     "member_off": 2
+    },
+    "S3": {
+     "isolation_off": 22,
+     "member_off": 2
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 916.4080713167543,
+     "terminal": "F1",
+     "dc_pa": 3214.4248203459997,
+     "dc_direction": "into the instrument",
+     "ac_current_pa": {
+      "re": 902.6483878924,
+      "im": 158.20758834437999
+     },
+     "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=27,sel_member=7",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 0.0,
+     "far_v": 3.3
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 916.4080713167543,
+      "terminal": "F1",
+      "dc_pa": 3214.4248203459997,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 902.6483878924,
+       "im": 158.20758834437999
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=27,sel_member=7",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 169.49290005430487,
+      "terminal": "F1",
+      "dc_pa": -3270.07607976,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 72.36146090701999,
+       "im": 153.26989966794
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=27,sel_member=7",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3255.621622926117,
+      "dc_sigma_pa": 30.04132511312457,
+      "dc_signed_mean_pa": 3255.621622926117,
+      "dc_min_pa": 3188.015643473,
+      "dc_max_pa": 3341.38538247,
+      "dc_p95_bound_pa": 3310.2384437369997,
+      "ac_mean_pa": 928.1801574956453,
+      "ac_p95_bound_pa": 944.3876269935639,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3315.0129465564846,
+      "dc_sigma_pa": 31.007710282492667,
+      "dc_signed_mean_pa": -3315.0129465564846,
+      "dc_min_pa": 3252.15659515,
+      "dc_max_pa": 3405.3978607,
+      "dc_p95_bound_pa": 3383.8385423500004,
+      "ac_mean_pa": 169.86439157752181,
+      "ac_p95_bound_pa": 170.3207634282472,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 944.3876,
+   "ratio": null,
+   "verdict": "common-mode control",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": 1607.2124101729999,
+     "ac": 458.20403565837717,
+     "re": 451.3241939462,
+     "im": 79.10379417218999
+    },
+    "S1": {
+     "dc": 1607.2124101729999,
+     "ac": 458.20403565837717,
+     "re": 451.3241939462,
+     "im": 79.10379417218999
+    },
+    "F2": {
+     "dc": 1607.2124101729999,
+     "ac": 458.20403565502824,
+     "re": 451.32419394280004,
+     "im": 79.10379417218999
+    },
+    "S2": {
+     "dc": 1607.2124101729999,
+     "ac": 458.20403565502824,
+     "re": 451.32419394280004,
+     "im": 79.10379417218999
+    },
+    "F3": {
+     "dc": 1015.333712018,
+     "ac": 290.40082542695745,
+     "re": 285.1174490589,
+     "im": 55.142358045369996
+    },
+    "S3": {
+     "dc": 1015.333712018,
+     "ac": 290.40082542646655,
+     "re": 285.1174490584,
+     "im": 55.142358045369996
+    },
+    "F4": {
+     "dc": 465.0671375889,
+     "ac": 131.95241552415325,
+     "re": 130.602065176,
+     "im": 18.8292467832
+    },
+    "S4": {
+     "dc": 465.0671375889,
+     "ac": 131.95241552415325,
+     "re": 130.602065176,
+     "im": 18.8292467832
+    }
+   }
+  },
+  "diode": {
+   "class": "diode",
+   "measurement": "Area diode I-V",
+   "kind": "dc",
+   "allocation_pa": 0.005,
+   "code": 450,
+   "bank": "28",
+   "member": 2,
+   "pins": [
+    "F1_450",
+    "F2_450"
+   ],
+   "off_branches": 164,
+   "terminal_off_branches": 82,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "F2": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "S2": {
+     "isolation_off": 28,
+     "member_off": 13
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 3528.13910429,
+     "terminal": "F1",
+     "dc_pa": -3528.13910429,
+     "dc_direction": "out of the instrument",
+     "ac_current_pa": {
+      "re": 78.04385349964,
+      "im": 163.07669757696
+     },
+     "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=28,sel_member=2",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 3.3,
+     "far_v": 0.0
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 3468.061999304,
+      "terminal": "F1",
+      "dc_pa": 3468.061999304,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 973.8655750947,
+       "im": 168.47440645336
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=28,sel_member=2",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 3528.13910429,
+      "terminal": "F1",
+      "dc_pa": -3528.13910429,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 78.04385349964,
+       "im": 163.07669757696
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=28,sel_member=2",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3518.681862465742,
+      "dc_sigma_pa": 30.70939913132473,
+      "dc_signed_mean_pa": 3518.681862465742,
+      "dc_min_pa": 3456.3895840389996,
+      "dc_max_pa": 3643.0522377770003,
+      "dc_p95_bound_pa": 3585.7040705709996,
+      "ac_mean_pa": 1002.7428959239676,
+      "ac_p95_bound_pa": 1022.1002749668721,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3574.4693453712503,
+      "dc_sigma_pa": 33.577118037600805,
+      "dc_signed_mean_pa": -3574.4693453712503,
+      "dc_min_pa": 3494.7722299,
+      "dc_max_pa": 3664.11565211,
+      "dc_p95_bound_pa": 3639.91132503,
+      "ac_mean_pa": 181.14363570614017,
+      "ac_p95_bound_pa": 181.7767180482643,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 3639.9113,
+   "ratio": 727982.3,
+   "verdict": "miss",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": -1764.06955213,
+     "ac": 90.39476251653154,
+     "re": 39.02192674982,
+     "im": 81.53834878848
+    },
+    "S1": {
+     "dc": -1764.0695521599998,
+     "ac": 90.39476251653154,
+     "re": 39.02192674982,
+     "im": 81.53834878848
+    },
+    "F2": {
+     "dc": -1764.06955214,
+     "ac": 90.39476251646246,
+     "re": 39.02192674966,
+     "im": 81.53834878848
+    },
+    "S2": {
+     "dc": -1764.06955214,
+     "ac": 90.39476251650996,
+     "re": 39.021926749769996,
+     "im": 81.53834878848
+    },
+    "F3": {
+     "dc": -989.2775776200001,
+     "ac": 43.45444328786893,
+     "re": 21.79013045024,
+     "im": 37.59626120268
+    },
+    "S3": {
+     "dc": -989.2775776200001,
+     "ac": 43.45444328786893,
+     "re": 21.79013045024,
+     "im": 37.59626120268
+    },
+    "F4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833328847,
+     "re": 10.42136673708,
+     "im": 17.980820575190002
+    },
+    "S4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833328847,
+     "re": 10.42136673708,
+     "im": 17.980820575190002
+    }
+   }
+  },
+  "diode_cv": {
+   "class": "diode_cv",
+   "measurement": "Area diode C-V",
+   "kind": "ac",
+   "allocation_pa": 2.2,
+   "code": 450,
+   "bank": "28",
+   "member": 2,
+   "pins": [
+    "F1_450",
+    "F2_450"
+   ],
+   "off_branches": 164,
+   "terminal_off_branches": 82,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "F2": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "S2": {
+     "isolation_off": 28,
+     "member_off": 13
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 988.3308069597476,
+     "terminal": "F2",
+     "dc_pa": 3468.061999304,
+     "dc_direction": "into the instrument",
+     "ac_current_pa": {
+      "re": 973.8655750953999,
+      "im": 168.47440645336
+     },
+     "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=28,sel_member=2",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 0.0,
+     "far_v": 3.3
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 988.3308069597476,
+      "terminal": "F2",
+      "dc_pa": 3468.061999304,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 973.8655750953999,
+       "im": 168.47440645336
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=28,sel_member=2",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 180.7895250330631,
+      "terminal": "F1",
+      "dc_pa": -3528.13910429,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 78.04385349964,
+       "im": 163.07669757696
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=28,sel_member=2",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3518.681862465742,
+      "dc_sigma_pa": 30.70939913132473,
+      "dc_signed_mean_pa": 3518.681862465742,
+      "dc_min_pa": 3456.3895840389996,
+      "dc_max_pa": 3643.0522377770003,
+      "dc_p95_bound_pa": 3585.7040705709996,
+      "ac_mean_pa": 1002.7428959239676,
+      "ac_p95_bound_pa": 1022.1002749668721,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3574.4693453712503,
+      "dc_sigma_pa": 33.577118037600805,
+      "dc_signed_mean_pa": -3574.4693453712503,
+      "dc_min_pa": 3494.7722299,
+      "dc_max_pa": 3664.11565211,
+      "dc_p95_bound_pa": 3639.91132503,
+      "ac_mean_pa": 181.14363570614017,
+      "ac_p95_bound_pa": 181.7767180482643,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 1022.1003,
+   "ratio": null,
+   "verdict": "common-mode control",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": 1734.030999652,
+     "ac": 494.16540347977525,
+     "re": 486.93278754759996,
+     "im": 84.23720322668
+    },
+    "S1": {
+     "dc": 1734.030999652,
+     "ac": 494.1654034792827,
+     "re": 486.9327875471,
+     "im": 84.23720322668
+    },
+    "F2": {
+     "dc": 1734.030999652,
+     "ac": 494.16540348026797,
+     "re": 486.9327875481,
+     "im": 84.23720322668
+    },
+    "S2": {
+     "dc": 1734.030999652,
+     "ac": 494.1654034794798,
+     "re": 486.9327875473,
+     "im": 84.23720322668
+    },
+    "F3": {
+     "dc": 972.4131058674999,
+     "ac": 275.9005051867678,
+     "re": 273.07704536790004,
+     "im": 39.37024327397
+    },
+    "S3": {
+     "dc": 972.4131058674999,
+     "ac": 275.9005051867678,
+     "re": 273.07704536790004,
+     "im": 39.37024327397
+    },
+    "F4": {
+     "dc": 465.0671375889,
+     "ac": 131.95241552415325,
+     "re": 130.602065176,
+     "im": 18.8292467832
+    },
+    "S4": {
+     "dc": 465.0671375889,
+     "ac": 131.95241552415325,
+     "re": 130.602065176,
+     "im": 18.8292467832
+    }
+   }
+  },
+  "mim": {
+   "class": "mim",
+   "measurement": "MIM C-V",
+   "kind": "ac",
+   "allocation_pa": 4.1,
+   "code": 452,
+   "bank": "28",
+   "member": 4,
+   "pins": [
+    "F1_452",
+    "F2_452"
+   ],
+   "off_branches": 164,
+   "terminal_off_branches": 82,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "F2": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "S2": {
+     "isolation_off": 28,
+     "member_off": 13
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 988.3308069597476,
+     "terminal": "F2",
+     "dc_pa": 3468.061999304,
+     "dc_direction": "into the instrument",
+     "ac_current_pa": {
+      "re": 973.8655750953999,
+      "im": 168.47440645336
+     },
+     "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=28,sel_member=4",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 0.0,
+     "far_v": 3.3
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 988.3308069597476,
+      "terminal": "F2",
+      "dc_pa": 3468.061999304,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 973.8655750953999,
+       "im": 168.47440645336
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=28,sel_member=4",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 180.78952503292928,
+      "terminal": "F1",
+      "dc_pa": -3528.1391042299997,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 78.04385349933,
+       "im": 163.07669757696
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=28,sel_member=4",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3518.5323846642736,
+      "dc_sigma_pa": 30.67794759726058,
+      "dc_signed_mean_pa": 3518.5323846642736,
+      "dc_min_pa": 3453.805380867,
+      "dc_max_pa": 3642.3826956149996,
+      "dc_p95_bound_pa": 3578.6153083500003,
+      "ac_mean_pa": 1002.6878060561761,
+      "ac_p95_bound_pa": 1020.538483234039,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3574.6160739708594,
+      "dc_sigma_pa": 34.275968182546876,
+      "dc_signed_mean_pa": -3574.6160739708594,
+      "dc_min_pa": 3494.3365649400002,
+      "dc_max_pa": 3660.59309088,
+      "dc_p95_bound_pa": 3648.79924651,
+      "ac_mean_pa": 181.13712760068796,
+      "ac_p95_bound_pa": 181.73420092152517,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 1020.5385,
+   "ratio": null,
+   "verdict": "common-mode control",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": 1734.030999652,
+     "ac": 494.16540347760747,
+     "re": 486.93278754539995,
+     "im": 84.23720322668
+    },
+    "S1": {
+     "dc": 1734.030999652,
+     "ac": 494.1654034784944,
+     "re": 486.93278754630006,
+     "im": 84.23720322668
+    },
+    "F2": {
+     "dc": 1734.030999652,
+     "ac": 494.16540348026797,
+     "re": 486.9327875481,
+     "im": 84.23720322668
+    },
+    "S2": {
+     "dc": 1734.030999652,
+     "ac": 494.1654034794798,
+     "re": 486.9327875473,
+     "im": 84.23720322668
+    },
+    "F3": {
+     "dc": 972.4131058674999,
+     "ac": 275.9005051867678,
+     "re": 273.07704536790004,
+     "im": 39.37024327397
+    },
+    "S3": {
+     "dc": 972.4131058674999,
+     "ac": 275.9005051867678,
+     "re": 273.07704536790004,
+     "im": 39.37024327397
+    },
+    "F4": {
+     "dc": 465.0671375889,
+     "ac": 131.95241552415325,
+     "re": 130.602065176,
+     "im": 18.8292467832
+    },
+    "S4": {
+     "dc": 465.0671375889,
+     "ac": 131.95241552415325,
+     "re": 130.602065176,
+     "im": 18.8292467832
+    }
+   }
+  },
+  "pres": {
+   "class": "pres",
+   "measurement": "Precision poly R",
+   "kind": "dc",
+   "allocation_pa": 4.9,
+   "code": 456,
+   "bank": "28",
+   "member": 8,
+   "pins": [
+    "F1_456",
+    "S1_456",
+    "F2_456",
+    "S2_456"
+   ],
+   "off_branches": 164,
+   "terminal_off_branches": 82,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "F2": {
+     "isolation_off": 28,
+     "member_off": 13
+    },
+    "S2": {
+     "isolation_off": 28,
+     "member_off": 13
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 3528.14240346,
+     "terminal": "F2",
+     "dc_pa": -3528.14240346,
+     "dc_direction": "out of the instrument",
+     "ac_current_pa": {
+      "re": 78.04386347685,
+      "im": 163.07669757598
+     },
+     "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=28,sel_member=8",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 3.3,
+     "far_v": 0.0
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 3468.06529903,
+      "terminal": "F1",
+      "dc_pa": 3468.06529903,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 973.8655850121999,
+       "im": 168.47440645310002
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=28,sel_member=8",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 3528.14240346,
+      "terminal": "F2",
+      "dc_pa": -3528.14240346,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 78.04386347685,
+       "im": 163.07669757598
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=28,sel_member=8",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3519.7136849702347,
+      "dc_sigma_pa": 30.607959370337475,
+      "dc_signed_mean_pa": 3519.7136849702347,
+      "dc_min_pa": 3445.496322198,
+      "dc_max_pa": 3643.112246606,
+      "dc_p95_bound_pa": 3583.5206471320002,
+      "ac_mean_pa": 1002.9898884816114,
+      "ac_p95_bound_pa": 1021.7363063030932,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3574.9848818932032,
+      "dc_sigma_pa": 32.50888954714506,
+      "dc_signed_mean_pa": -3574.9848818932032,
+      "dc_min_pa": 3506.63811316,
+      "dc_max_pa": 3660.2674817099996,
+      "dc_p95_bound_pa": 3647.56508412,
+      "ac_mean_pa": 181.1481667565306,
+      "ac_p95_bound_pa": 181.79460859006494,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 3647.5651,
+   "ratio": 744.4,
+   "verdict": "miss",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": -1764.0712017199999,
+     "ac": 90.39476466958592,
+     "re": 39.02193173842,
+     "im": 81.53834878799
+    },
+    "S1": {
+     "dc": -1764.0712017199999,
+     "ac": 90.3947646696334,
+     "re": 39.02193173853,
+     "im": 81.53834878799
+    },
+    "F2": {
+     "dc": -1764.07120173,
+     "ac": 90.39476466956434,
+     "re": 39.02193173837,
+     "im": 81.53834878799
+    },
+    "S2": {
+     "dc": -1764.07120173,
+     "ac": 90.39476466961183,
+     "re": 39.02193173848,
+     "im": 81.53834878799
+    },
+    "F3": {
+     "dc": -989.2775776200001,
+     "ac": 43.45444328786893,
+     "re": 21.79013045024,
+     "im": 37.59626120268
+    },
+    "S3": {
+     "dc": -989.2775776200001,
+     "ac": 43.45444328786893,
+     "re": 21.79013045024,
+     "im": 37.59626120268
+    },
+    "F4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833328847,
+     "re": 10.42136673708,
+     "im": 17.980820575190002
+    },
+    "S4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833328847,
+     "re": 10.42136673708,
+     "im": 17.980820575190002
+    }
+   }
+  },
+  "meander": {
+   "class": "meander",
+   "measurement": "Metal line R",
+   "kind": "dc",
+   "allocation_pa": 13,
+   "code": 465,
+   "bank": "29",
+   "member": 1,
+   "pins": [
+    "F1_465",
+    "S1_465",
+    "F2_465",
+    "S2_465"
+   ],
+   "off_branches": 148,
+   "terminal_off_branches": 74,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 9
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 9
+    },
+    "F2": {
+     "isolation_off": 28,
+     "member_off": 9
+    },
+    "S2": {
+     "isolation_off": 28,
+     "member_off": 9
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 3184.0578324900002,
+     "terminal": "F1",
+     "dc_pa": -3184.0578324900002,
+     "dc_direction": "out of the instrument",
+     "ac_current_pa": {
+      "re": 70.4672050293,
+      "im": 150.0009251692
+     },
+     "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=29,sel_member=1",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 3.3,
+     "far_v": 0.0
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 3129.880320538,
+      "terminal": "F1",
+      "dc_pa": 3129.880320538,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 878.9081532865999,
+       "im": 154.78514774318
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=29,sel_member=1",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 3184.0578324900002,
+      "terminal": "F1",
+      "dc_pa": -3184.0578324900002,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 70.4672050293,
+       "im": 150.0009251692
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=29,sel_member=1",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3172.921007341594,
+      "dc_sigma_pa": 29.71741934807166,
+      "dc_signed_mean_pa": 3172.921007341594,
+      "dc_min_pa": 3097.803914565,
+      "dc_max_pa": 3264.129124972,
+      "dc_p95_bound_pa": 3238.7044316879997,
+      "ac_mean_pa": 904.7789860252166,
+      "ac_p95_bound_pa": 924.1365584813026,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3229.9745076166405,
+      "dc_sigma_pa": 29.097366964415162,
+      "dc_signed_mean_pa": -3229.9745076166405,
+      "dc_min_pa": 3165.0378867900004,
+      "dc_max_pa": 3290.27122147,
+      "dc_p95_bound_pa": 3287.92916195,
+      "ac_mean_pa": 166.03660888510055,
+      "ac_p95_bound_pa": 166.7044352945063,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 3287.9292,
+   "ratio": 252.9,
+   "verdict": "miss",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": -1592.02891622,
+     "ac": 82.86420297129006,
+     "re": 35.23360251469,
+     "im": 75.0004625846
+    },
+    "S1": {
+     "dc": -1592.0289162699999,
+     "ac": 82.86420297125603,
+     "re": 35.23360251461,
+     "im": 75.0004625846
+    },
+    "F2": {
+     "dc": -1592.02891622,
+     "ac": 82.86420297129855,
+     "re": 35.23360251471,
+     "im": 75.0004625846
+    },
+    "S2": {
+     "dc": -1592.02891619,
+     "ac": 82.86420297129855,
+     "re": 35.23360251471,
+     "im": 75.0004625846
+    },
+    "F3": {
+     "dc": -989.2775776200001,
+     "ac": 43.45444328786893,
+     "re": 21.79013045024,
+     "im": 37.59626120268
+    },
+    "S3": {
+     "dc": -989.2775776200001,
+     "ac": 43.45444328786893,
+     "re": 21.79013045024,
+     "im": 37.59626120268
+    },
+    "F4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833328847,
+     "re": 10.42136673708,
+     "im": 17.980820575190002
+    },
+    "S4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833328847,
+     "re": 10.42136673708,
+     "im": 17.980820575190002
+    }
+   }
+  },
+  "via_chain": {
+   "class": "via_chain",
+   "measurement": "Via-chain R",
+   "kind": "dc",
+   "allocation_pa": 74,
+   "code": 478,
+   "bank": "29",
+   "member": 14,
+   "pins": [
+    "F1_478",
+    "S1_478",
+    "F2_478",
+    "S2_478"
+   ],
+   "off_branches": 148,
+   "terminal_off_branches": 74,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 9
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 9
+    },
+    "F2": {
+     "isolation_off": 28,
+     "member_off": 9
+    },
+    "S2": {
+     "isolation_off": 28,
+     "member_off": 9
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 3184.05783241,
+     "terminal": "F1",
+     "dc_pa": -3184.05783241,
+     "dc_direction": "out of the instrument",
+     "ac_current_pa": {
+      "re": 70.46720502939999,
+      "im": 150.0009251692
+     },
+     "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=29,sel_member=14",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 3.3,
+     "far_v": 0.0
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 3129.880320538,
+      "terminal": "F1",
+      "dc_pa": 3129.880320538,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 878.9081532916,
+       "im": 154.78514774318
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=29,sel_member=14",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 3184.05783241,
+      "terminal": "F1",
+      "dc_pa": -3184.05783241,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 70.46720502939999,
+       "im": 150.0009251692
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=29,sel_member=14",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3174.049994932875,
+      "dc_sigma_pa": 30.220358409245403,
+      "dc_signed_mean_pa": 3174.049994932875,
+      "dc_min_pa": 3094.2193103,
+      "dc_max_pa": 3262.3239430420003,
+      "dc_p95_bound_pa": 3244.390723799,
+      "ac_mean_pa": 905.07337805736,
+      "ac_p95_bound_pa": 924.9927654019341,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 3229.1706021899217,
+      "dc_sigma_pa": 30.17595484923497,
+      "dc_signed_mean_pa": -3229.1706021899217,
+      "dc_min_pa": 3156.9589862000003,
+      "dc_max_pa": 3294.65373749,
+      "dc_p95_bound_pa": 3284.76856712,
+      "ac_mean_pa": 166.0362395881235,
+      "ac_p95_bound_pa": 166.60723845838024,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 3284.7686,
+   "ratio": 44.4,
+   "verdict": "miss",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": -1592.02891622,
+     "ac": 82.86420297129006,
+     "re": 35.23360251469,
+     "im": 75.0004625846
+    },
+    "S1": {
+     "dc": -1592.02891619,
+     "ac": 82.86420297129855,
+     "re": 35.23360251471,
+     "im": 75.0004625846
+    },
+    "F2": {
+     "dc": -1592.02891622,
+     "ac": 82.86420297129855,
+     "re": 35.23360251471,
+     "im": 75.0004625846
+    },
+    "S2": {
+     "dc": -1592.02891619,
+     "ac": 82.86420297129855,
+     "re": 35.23360251471,
+     "im": 75.0004625846
+    },
+    "F3": {
+     "dc": -989.2775776200001,
+     "ac": 43.45444328786893,
+     "re": 21.79013045024,
+     "im": 37.59626120268
+    },
+    "S3": {
+     "dc": -989.2775776200001,
+     "ac": 43.45444328786893,
+     "re": 21.79013045024,
+     "im": 37.59626120268
+    },
+    "F4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833323834,
+     "re": 10.42136673707,
+     "im": 17.980820575190002
+    },
+    "S4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833323834,
+     "re": 10.42136673707,
+     "im": 17.980820575190002
+    }
+   }
+  },
+  "ro": {
+   "class": "ro",
+   "measurement": "RO VRO current",
+   "kind": "dc",
+   "allocation_pa": 100000,
+   "code": 482,
+   "bank": "30",
+   "member": 2,
+   "pins": [
+    "F1_482",
+    "F2_482"
+   ],
+   "off_branches": 132,
+   "terminal_off_branches": 66,
+   "by_bus": {
+    "F1": {
+     "isolation_off": 28,
+     "member_off": 5
+    },
+    "S1": {
+     "isolation_off": 28,
+     "member_off": 5
+    },
+    "F2": {
+     "isolation_off": 28,
+     "member_off": 5
+    },
+    "S2": {
+     "isolation_off": 28,
+     "member_off": 5
+    }
+   },
+   "deterministic": {
+    "worst": {
+     "loading_pa": 2839.96563459,
+     "terminal": "F1",
+     "dc_pa": -2839.96563459,
+     "dc_direction": "out of the instrument",
+     "ac_current_pa": {
+      "re": 62.889456276180006,
+      "im": 136.92481784274
+     },
+     "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=30,sel_member=2",
+     "process": "ff",
+     "temperature_c": 125,
+     "instrument_v": 3.3,
+     "far_v": 0.0
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "loading_pa": 2791.6754541580003,
+      "terminal": "F1",
+      "dc_pa": 2791.6754541580003,
+      "dc_direction": "into the instrument",
+      "ac_current_pa": {
+       "re": 783.9412534943999,
+       "im": 141.09454575326
+      },
+      "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=30,sel_member=2",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 0.0,
+      "far_v": 3.3
+     },
+     "3.3/0": {
+      "loading_pa": 2839.96563459,
+      "terminal": "F1",
+      "dc_pa": -2839.96563459,
+      "dc_direction": "out of the instrument",
+      "ac_current_pa": {
+       "re": 62.889456276180006,
+       "im": 136.92481784274
+      },
+      "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=30,sel_member=2",
+      "process": "ff",
+      "temperature_c": 125,
+      "instrument_v": 3.3,
+      "far_v": 0.0
+     }
+    }
+   },
+   "monte_carlo": {
+    "condition": {
+     "process": "ff",
+     "temperature_c": 125
+    },
+    "by_polarity": {
+     "0/3.3": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 2833.182788635125,
+      "dc_sigma_pa": 29.948007422287713,
+      "dc_signed_mean_pa": 2833.182788635125,
+      "dc_min_pa": 2774.383704899,
+      "dc_max_pa": 2921.186050335,
+      "dc_p95_bound_pa": 2897.708232002,
+      "ac_mean_pa": 808.3979570291531,
+      "ac_p95_bound_pa": 828.0935379136587,
+      "seeds": [
+       10228317,
+       2147138074
+      ]
+     },
+     "3.3/0": {
+      "n": 128,
+      "rank": 126,
+      "dc_mean_pa": 2881.261610331875,
+      "dc_sigma_pa": 29.72640915421048,
+      "dc_signed_mean_pa": -2881.261610331875,
+      "dc_min_pa": 2794.8341545000003,
+      "dc_max_pa": 2965.23404532,
+      "dc_p95_bound_pa": 2942.90018391,
+      "ac_mean_pa": 150.98015708834814,
+      "ac_p95_bound_pa": 151.65020032611363,
+      "seeds": [
+       13859940,
+       2146279018
+      ]
+     }
+    }
+   },
+   "loading_pa": 2942.9002,
+   "ratio": 0.0,
+   "verdict": "within",
+   "origin": "monte carlo p95 bound",
+   "per_pad_pa": {
+    "F1": {
+     "dc": -1419.98281732,
+     "ac": 75.33838572068302,
+     "re": 31.44472813814,
+     "im": 68.46240892137
+    },
+    "S1": {
+     "dc": -1419.98281727,
+     "ac": 75.33838572064128,
+     "re": 31.444728138040002,
+     "im": 68.46240892137
+    },
+    "F2": {
+     "dc": -1419.98281726,
+     "ac": 75.3383857206705,
+     "re": 31.444728138109998,
+     "im": 68.46240892137
+    },
+    "S2": {
+     "dc": -1419.98281726,
+     "ac": 75.3383857206705,
+     "re": 31.444728138109998,
+     "im": 68.46240892137
+    },
+    "F3": {
+     "dc": -989.2775776200001,
+     "ac": 43.45444328786893,
+     "re": 21.79013045024,
+     "im": 37.59626120268
+    },
+    "S3": {
+     "dc": -989.2775776200001,
+     "ac": 43.45444328786893,
+     "re": 21.79013045024,
+     "im": 37.59626120268
+    },
+    "F4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833328847,
+     "re": 10.42136673708,
+     "im": 17.980820575190002
+    },
+    "S4": {
+     "dc": -473.132754517,
+     "ac": 20.782559833328847,
+     "re": 10.42136673708,
+     "im": 17.980820575190002
+    }
+   }
+  }
+ },
+ "others": {
+  "reset": {
+   "units": 30,
+   "dc_corner": {
+    "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=-1,sel_member=-1",
+    "process": "ff",
+    "temperature_c": 125,
+    "instrument_v": 3.3,
+    "far_v": 0.0
+   },
+   "pads_dc_pa": {
+    "F1": -1247.34998918,
+    "S1": -1247.34998918,
+    "F2": -1247.34998918,
+    "S2": -1247.34998918,
+    "F3": -989.2775776170001,
+    "S3": -989.2775776170001,
+    "F4": -473.13275451600003,
+    "S4": -473.13275451600003
+   },
+   "ac_corner": {
+    "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=-1,sel_member=-1",
+    "process": "ff",
+    "temperature_c": 125,
+    "instrument_v": 0.0,
+    "far_v": 3.3
+   },
+   "pads_ac_pa": {
+    "F1": 347.8745500181239,
+    "S1": 347.8745500181239,
+    "F2": 347.8745500181239,
+    "S2": 347.8745500181239,
+    "F3": 275.9005051867678,
+    "S3": 275.9005051867678,
+    "F4": 131.95241552415325,
+    "S4": 131.95241552415325
+   },
+   "pads_ac_current_pa": {
+    "F1": {
+     "re": 344.31453546390003,
+     "im": 49.640741519349994
+    },
+    "S1": {
+     "re": 344.31453546390003,
+     "im": 49.640741519349994
+    },
+    "F2": {
+     "re": 344.31453546390003,
+     "im": 49.640741519349994
+    },
+    "S2": {
+     "re": 344.31453546390003,
+     "im": 49.640741519349994
+    },
+    "F3": {
+     "re": 273.07704536790004,
+     "im": 39.37024327397
+    },
+    "S3": {
+     "re": 273.07704536790004,
+     "im": 39.37024327397
+    },
+    "F4": {
+     "re": 130.602065176,
+     "im": 18.8292467832
+    },
+    "S4": {
+     "re": 130.602065176,
+     "im": 18.8292467832
+    }
+   }
+  },
+  "calibration:510": {
+   "units": 30,
+   "dc_corner": {
+    "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=31,sel_member=14",
+    "process": "ff",
+    "temperature_c": 125,
+    "instrument_v": 3.3,
+    "far_v": 0.0
+   },
+   "pads_dc_pa": {
+    "F1": -1247.93785651,
+    "S1": -1247.93785651,
+    "F2": -1247.93785648,
+    "S2": -1247.93785651,
+    "F3": -989.2775776200001,
+    "S3": -989.2775776200001,
+    "F4": -473.132754517,
+    "S4": -473.132754517
+   },
+   "ac_corner": {
+    "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=31,sel_member=14",
+    "process": "ff",
+    "temperature_c": 125,
+    "instrument_v": 0.0,
+    "far_v": 3.3
+   },
+   "pads_ac_pa": {
+    "F1": 350.3227352321575,
+    "S1": 350.3227352325508,
+    "F2": 350.3227352321575,
+    "S2": 350.3227352325508,
+    "F3": 275.9005051867678,
+    "S3": 275.9005051867678,
+    "F4": 131.95241552415325,
+    "S4": 131.95241552415325
+   },
+   "pads_ac_current_pa": {
+    "F1": {
+     "re": 344.4824570049,
+     "im": 63.70130011552
+    },
+    "S1": {
+     "re": 344.4824570053,
+     "im": 63.70130011552
+    },
+    "F2": {
+     "re": 344.4824570049,
+     "im": 63.70130011552
+    },
+    "S2": {
+     "re": 344.4824570053,
+     "im": 63.70130011552
+    },
+    "F3": {
+     "re": 273.07704536790004,
+     "im": 39.37024327397
+    },
+    "S3": {
+     "re": 273.07704536790004,
+     "im": 39.37024327397
+    },
+    "F4": {
+     "re": 130.602065176,
+     "im": 18.8292467832
+    },
+    "S4": {
+     "re": 130.602065176,
+     "im": 18.8292467832
+    }
+   }
+  },
+  "calibration:511": {
+   "units": 30,
+   "dc_corner": {
+    "corner_id": "ff/VF1=3.300_VF2=3.300_VF3=3.300_VF4=3.300_VS1=3.300_VS2=3.300_VS3=3.300_VS4=3.300_Vfar=0.000V/125C/params:sel_bank=31,sel_member=15",
+    "process": "ff",
+    "temperature_c": 125,
+    "instrument_v": 3.3,
+    "far_v": 0.0
+   },
+   "pads_dc_pa": {
+    "F1": -1247.93620657,
+    "S1": -1247.93620659,
+    "F2": -1247.93620665,
+    "S2": -1247.9362066,
+    "F3": -989.2775776200001,
+    "S3": -989.2775776200001,
+    "F4": -473.132754517,
+    "S4": -473.132754517
+   },
+   "ac_corner": {
+    "corner_id": "ff/VF1=0.000_VF2=0.000_VF3=0.000_VF4=0.000_VS1=0.000_VS2=0.000_VS3=0.000_VS4=0.000_Vfar=3.300V/125C/params:sel_bank=31,sel_member=15",
+    "process": "ff",
+    "temperature_c": 125,
+    "instrument_v": 0.0,
+    "far_v": 3.3
+   },
+   "pads_ac_pa": {
+    "F1": 350.32273032181195,
+    "S1": 350.3227303217136,
+    "F2": 350.3227303217136,
+    "S2": 350.3227303217136,
+    "F3": 275.9005051867678,
+    "S3": 275.9005051867678,
+    "F4": 131.95241552415325,
+    "S4": 131.95241552415325
+   },
+   "pads_ac_current_pa": {
+    "F1": {
+     "re": 344.4824520113,
+     "im": 63.70130011555
+    },
+    "S1": {
+     "re": 344.4824520112,
+     "im": 63.70130011555
+    },
+    "F2": {
+     "re": 344.4824520112,
+     "im": 63.70130011555
+    },
+    "S2": {
+     "re": 344.4824520112,
+     "im": 63.70130011555
+    },
+    "F3": {
+     "re": 273.07704536790004,
+     "im": 39.37024327397
+    },
+    "S3": {
+     "re": 273.07704536790004,
+     "im": 39.37024327397
+    },
+    "F4": {
+     "re": 130.602065176,
+     "im": 18.8292467832
+    },
+    "S4": {
+     "re": 130.602065176,
+     "im": 18.8292467832
+    }
+   }
+  }
+ },
+ "reset_below_every_class_pa": {
+  "dc": 1247.34998918,
+  "ac": 347.8745500181239
+ },
+ "population": {
+  "per_branch": {
+   "dc_a": 4.227883069387e-11,
+   "dc_condition": {
+    "process": "ff",
+    "temperature_c": "125",
+    "far_v": "3.3",
+    "pmos_gate_v": "3.3"
+   },
+   "ac_pa": 11.995674139642901,
+   "ac_condition": {
+    "process": "ff",
+    "temperature_c": "125",
+    "far_v": "3.3"
+   }
+  },
+  "banks_on": {
+   "F1": 29,
+   "F2": 29,
+   "F3": 23,
+   "F4": 11,
+   "S1": 29,
+   "S2": 29,
+   "S3": 23,
+   "S4": 11
+  }
+ }
+}

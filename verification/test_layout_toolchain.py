@@ -54,6 +54,9 @@ positional arguments:
                         descriptor
     lef-abstract        emit a LEF abstract (MACRO/PIN/OBS) from a layout +
                         socket descriptor
+    sim                 run a SPICE process/voltage/temperature corner matrix
+                        and report per-corner measurement pass/fail as
+                        structured data
 
 options:
   -h, --help            show this help message and exit
@@ -65,6 +68,7 @@ class PinFileTests(unittest.TestCase):
         pins = toolchain_pin.load(LAYOUT)
         self.assertEqual(pins["klt_required_commands"][0], "drc")
         self.assertIn("lvs", pins["klt_required_commands"], "issue #91: the die check runs klt lvs")
+        self.assertIn("sim", pins["klt_required_commands"], "issue #90: the whole-tree loading runs klt sim")
         upstream = pins["wafer_space"]
         self.assertEqual(
             upstream["template"]["commit"], "d99f6e1ba14e549e80d5d83e113fbd82ed37ed5c"

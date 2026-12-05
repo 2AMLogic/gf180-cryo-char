@@ -15,6 +15,9 @@ sim/*/_selftest/
 # synthesis / P&R scratch
 flow/build/
 flow/readout/.klt/
+# klt sim member directories and shard maps of the whole-tree campaign; the
+# reports themselves are committed as sim/switch-loading/tree-*.report.json.gz
+sim/switch-loading/.klt/
 flow/out/
 # local klt install, created by the setup script
 .venv/

@@ -44,6 +44,7 @@ from layout.selection import switch_banks as banks_module  # noqa: E402
 KLT = Path(sys.executable).with_name("klt")
 BANK_GDS = HERE / "switch_banks.gds"
 BANK_RECORD = HERE / "switch-banks.json"
+TREE_LOADING = ROOT / "sim/switch-loading/tree-loading.json"
 MIM_ABSTRACT = HERE / "mim-abstract.json"
 GDS = HERE / "routing.gds"
 RECORD = HERE / "routing.json"
@@ -707,7 +708,7 @@ ALLOCATION_PA = {
     "moscap": ("Area MOS C-V", 3.5, "ac"), "moscap_substrate": ("Area MOS C-V", 3.5, "ac"),
     "moscap_body": ("Overlap MOS C-V", 18, "ac"), "moscap_substrate_body": ("Overlap MOS C-V", 18, "ac"),
     "mim": ("MIM C-V", 4.1, "ac"),
-    "pres": ("Precision poly R", 4.9, "ac"), "meander": ("Metal line R", 13, "ac"), "via_chain": ("Via-chain R", 74, "ac"),
+    "pres": ("Precision poly R", 4.9, "dc"), "meander": ("Metal line R", 13, "dc"), "via_chain": ("Via-chain R", 74, "dc"),
     "ro": ("RO VRO current", 100000, "dc"),
 }
 
@@ -731,7 +732,9 @@ def population(model, interface):
     on each of its buses, the isolation switches of the other banks on that bus
     and the other member switches of its own bank; the same on the sense bus for
     a shared-contact class. Per class: the worst code, the count, the loading the
-    committed per-branch controls give for that count, and the allocation."""
+    committed per-branch controls give for that count, and the allocation. The
+    count sums every terminal of the DUT; the simulation below measures one
+    terminal at a time."""
     banks_on, members_on = {}, {}
     for switch in model["switches"]:
         for label in (switch["a"], switch["b"]):
@@ -771,6 +774,38 @@ def population(model, interface):
                              "verdict": "within" if loading <= allocation else "miss",
                              "sign": "into the instrument" if per["dc_a"] < 0 else "out of the instrument"}
     return {"per_branch": per, "banks_on": {bus: len(v) for bus, v in sorted(banks_on.items())}, "classes": out}
+
+
+def simulation():
+    """The whole-tree simulation's result per class, from its own record: the
+    loading of the worst selected terminal, the deterministic worst and the
+    Monte Carlo bound at each polarity, against the allocation. The record
+    (sim/switch-loading/tree-loading.json, its reports and samples) is the
+    evidence; this is the figure the routing record carries beside the bound."""
+    routed_dir = TREE_LOADING.parent / "routed"
+    routed_campaign = routed_dir / TREE_LOADING.name
+    campaign = routed_campaign if routed_campaign.is_file() else TREE_LOADING
+    record = json.loads(campaign.read_text())
+    screen = routed_dir / "screen.json"
+    environment = record["environment"]
+    classes = {}
+    for name, c in record["classes"].items():
+        mc = c["monte_carlo"]["by_polarity"]
+        classes[name] = {k: c[k] for k in ("measurement", "kind", "allocation_pa", "code", "bank", "terminal_off_branches",
+                                           "off_branches", "loading_pa", "ratio", "verdict", "origin")}
+        classes[name]["deterministic"] = {pol: {k: e[k] for k in ("loading_pa", "terminal", "dc_pa", "dc_direction", "ac_current_pa", "process", "temperature_c")}
+                                          for pol, e in c["deterministic"]["by_polarity"].items()}
+        classes[name]["monte_carlo_p95_bound_pa"] = {pol: e["dc_p95_bound_pa"] if c["kind"] == "dc" else e["ac_p95_bound_pa"]
+                                                     for pol, e in mc.items()}
+    return {"record": str(campaign.relative_to(ROOT)), "record_sha256": sha(campaign), "model": record["model"],
+            "transistor_only_record": str(TREE_LOADING.relative_to(ROOT)), "units": record["units"],
+            "routed_comparison": {"record": str(screen.relative_to(ROOT)), "record_sha256": sha(screen)},
+            "ac_reference": record["ac_reference"],
+            **({"common_mode_control": record["common_mode_control"]} if "common_mode_control" in record else {}),
+            "engine_version": environment.get("engine_version"), "backend": (environment.get("backend") or {}).get("resolved"),
+            "monte_carlo": {k: (environment.get("monte_carlo") or {}).get(k) for k in ("n", "seed", "vary", "mismatch_scale", "seed_scope")},
+            "classes": classes, "others": record["others"],
+            "reset_below_every_class_pa": record["reset_below_every_class_pa"]}
 
 
 def metal_lengths(pen):
@@ -870,12 +905,14 @@ def main():
                            "banks": {f"{n:02d}": {"nets": len(m["nets"]), "switches": len(m["switches"]), "devices": devices[n]}
                                      for n, m in sorted(bank_models.items())},
                            "devices": sum(devices.values()), "switches": sum(len(m["switches"]) for m in bank_models.values()),
-                           "tool_gaps": ["2AMLogic/klayout-tools#8419: the transistor extraction of the filled banks does not "
-                                         "finish on this host, with or without --abstract-cells"]},
+                           "tool_gaps": ["2AMLogic/klayout-tools#8419 (closed 2026-12-02): the transistor extraction of the filled "
+                                         "banks does not finish on klt 0.9.2, with or without --abstract-cells; "
+                                         "sim/switch-loading/measure_tree.py extracts the whole tree on the pinned fix"]},
             "connectivity": conn, "mim_reach": reach, "probe": violations,
             "loading": {"method": "off-branch population of the extracted tree times the committed single-branch "
-                                 "controls at their worst condition; a whole-tree simulation with mismatch Monte Carlo "
-                                 "is the remaining step", **population(model, interface)},
+                                 "controls at their worst condition (the labelled bound), beside the whole-tree "
+                                 "simulation with mismatch Monte Carlo (`simulation`; see its model field). "
+                                 "simulation.routed_comparison records the metal RC comparison at FF/125 C", **population(model, interface), "simulation": simulation()},
             "controls": controls(sibling, floor, info, pdk_root, scratch, interface, bank_models),
             "clearance": clearance(layout, top, floor, info, routes),
             "name_joined": {"nets": ["vdd", "vss", "men<m>", "men_b<m>"], "ben": "per bank (ben00..ben62), not shared",

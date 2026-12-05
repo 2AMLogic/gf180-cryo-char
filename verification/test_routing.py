@@ -7,6 +7,7 @@ to the decoder and oscillator regions, the DRC record holds the whole-top densit
 rules alone and saw its own spacing control, and the stream places every bank,
 riser, landing and fill window the record describes."""
 
+import importlib
 import json
 import unittest
 from pathlib import Path
@@ -213,6 +214,40 @@ class RecordTest(unittest.TestCase):
                               {"a": "F1_001", "b": "F1_B00", "control": "men01"}]}
         violations = probe.run(model, INTERFACE)
         self.assertTrue(any(v.startswith("force/sense short: F1 ") for v in violations), violations)
+
+
+class TreeSimulationTest(unittest.TestCase):
+    """The routing record carries the whole-tree simulation's result (issue #90)."""
+
+    @unittest.skipIf(db is None, "the pinned klayout binding is not installed")
+    def test_placement_can_reorder_transistors_but_must_reproduce_the_simulated_circuit(self):
+        components = importlib.import_module("sim.switch-loading.measure_tree").bench_components
+        supply = "Vdd vdd 0 3.3\n"
+        n = "d g s vss nfet_03v3 W=1U\n"
+        p = "d g s vdd pfet_03v3 W=1U\n"
+        recorded = components(supply + "Xn0 " + n + "Xp1 " + p)
+        moved = supply + "Xp0 " + p + "Xn1 " + n
+        self.assertEqual(components(moved), recorded)
+        for changed in (moved.replace("d g s", "s g d"), moved.replace("W=1U", "W=2U"),
+                        moved.replace("3.3", "1.8"), moved + "Xn2 " + n):
+            self.assertNotEqual(components(changed), recorded)
+
+    def test_the_record_carries_the_simulation_it_names_and_each_class_miss_is_a_miss(self):
+        sim = RECORD["loading"]["simulation"]
+        tree = ROOT / sim["record"]
+        record = json.loads(tree.read_text())
+        self.assertEqual(sim["record_sha256"], sha(tree))
+        layout = record.get("layout_replay", record["sources"])
+        self.assertEqual(layout["routing_gds_sha256"], sha(SELECTION / "routing.gds"))
+        self.assertEqual(record["sources"]["bench_sha256"], sha(tree.with_name("tree.spice")))
+        self.assertEqual(set(sim["classes"]), set(record["classes"]))
+        for name, entry in sim["classes"].items():
+            expected = "within" if entry["loading_pa"] <= entry["allocation_pa"] else "miss"
+            if record["model"] == "transistor-only" and "reset_replay" in record and entry["kind"] == "ac":
+                expected = "common-mode control"
+                self.assertIsNone(entry["ratio"])
+            self.assertEqual(entry["verdict"], expected, name)
+            self.assertTrue(entry["deterministic"], name)
 
 
 @unittest.skipIf(db is None, "the pinned klayout binding is not installed")
