@@ -43,8 +43,8 @@ Design stage: spec
 
 The [digital controller](rtl/README.md) selects the device and divides each of the eight ring outputs by 1,024. The same readout bench runs on RTL and the GF180D gate-level netlist. The
 [analog benches](sim/readout/README.md) reproduce switch and pad measurements
-on the shuttle models. Physical integration, tape-out and silicon measurements
-are pending.
+on the shuttle models. Full-die routing and signoff, tape-out and silicon
+measurements are pending.
 
 The [T1 signoff report](signoff/block-manifest.signoff.json) grades the analog
 measurement circuits and digital selection logic separately. Run this check
@@ -95,10 +95,12 @@ waived.
 
 ![Routed analog selection path with 29 switch banks and four MIM capacitor specimens](https://github.com/2AMLogic/gf180-cryo-char/releases/download/layout-latest/overview.png)
 
-The full die is tracked by [artifact hash](layout/die.json). This preview shows
-the largest assembled block in the repository, the [routed analog selection
-path with its four MIM capacitor specimens](flow/shuttle-stream/populated-selection.gds.gz).
-The layout is a work in progress.
+The preview shows the [routed analog selection path with its four MIM capacitor
+specimens](flow/shuttle-stream/populated-selection.gds.gz).
+The [carrier placement](flow/shuttle-stream/device-carrier/placement.json)
+includes the controller, 29 selection banks, four MIM capacitors and eleven device
+banks. The [die artifact record](layout/die.json) identifies the GDS used for
+the recorded precheck.
 
 When the GDS changes on `main`, the preview is rendered again. The
 [rolling release](https://github.com/2AMLogic/gf180-cryo-char/releases/tag/layout-latest)
