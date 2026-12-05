@@ -8,7 +8,7 @@
   "reference": "vdaisy_v3.spice",
   "top": "vdaisy_v3",
   "reference_top": "vdaisy_v3",
-  "deck_file": "/opt/pdks/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+  "deck_file": "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
   "deck_vars": {
     "metal_level": "5LM",
     "metal_top": "11K",
@@ -562,7 +562,7 @@
       "role": "layout"
     },
     "runset": {
-      "deck_file": "/opt/pdks/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+      "deck_file": "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
       "deck_vars": {
         "metal_level": "5LM",
         "metal_top": "11K",

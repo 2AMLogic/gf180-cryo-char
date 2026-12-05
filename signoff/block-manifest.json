@@ -8,7 +8,7 @@
   "evidence": {
     "10": {
       "file": "signoff/attest/item10.envelope.json",
-      "content_hash": "sha256:3b2585c895f9c5a71bd4baee2fcd3db4e2fcb8e11e65e382b57740dcf12495c5"
+      "content_hash": "sha256:b44ad58595ded2138c1c703b46e39bdcc2ac6954f26cf703e660037b3f7dd458"
     },
     "9.digital": {
       "file": "signoff/attest/item9-digital.envelope.json",

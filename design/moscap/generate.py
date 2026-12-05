@@ -24,11 +24,15 @@ from contextlib import chdir
 from pathlib import Path
 from urllib.request import urlopen
 
-from gdsfactory.config import CONF
 from klayout import db
 
 HERE = Path(__file__).resolve().parent
-MAP = HERE.parents[1] / "spec/structure-map.md"
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
+from layout.pcell import instantiate, load_cells  # noqa: E402
+from spec.structure_map import MAP, read_map  # noqa: E402
+
 PDK_COMMIT = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 CODES = range(417, 445)
 BANK = "moscap_bank"
@@ -57,10 +61,6 @@ WIDE_GATE = 10.0
 CELL_GAP = 4.0
 COLUMN_GAP = 10.0
 MARGIN = 10.0
-ROW = re.compile(
-    r"^\| (?P<code>\d+) \| (?P<sheet>\S+) \| (?P<module>\S+) \| (?P<source>\S+) \| "
-    r"(?P<geometry>.*?) \| (?P<terminals>.*?) \| (?P<target>.*?) \|$"
-)
 TARGET = re.compile(
     r"^(?P<device>nfet_\w+|pfet_\w+), (?:(?P<five>five) parallel )?(?P<w>[\d.]+) × (?P<l>[\d.]+) "
     r"(?P<unit>plates|per finger)(?:, (?P<count>\d+) parallel)?(?:; nf=(?P<nf>\d+) per plate)?; (?P<notes>.+)$"
@@ -84,12 +84,13 @@ def rows():
     text = MAP.read_text()
     gated = "An independent source review must confirm this before generation" in text
     found = {}
-    for line in text.splitlines():
-        match = ROW.match(line)
-        if not match or int(match["code"]) not in CODES:
-            continue
-        row = match.groupdict()
-        row["code"] = int(row["code"])
+    for code, cells in read_map(MAP, codes=CODES).items():
+        for name, cell in (("workbook cell", cells.cell), ("module", cells.module),
+                           ("source device", cells.device)):
+            if not cell or len(cell.split()) != 1:
+                raise ValueError(f"Map row {code}: the {name} must be one nonempty token: {cell!r}")
+        row = dict(code=code, sheet=cells.cell, module=cells.module, source=cells.device,
+                   geometry=cells.geometry, terminals=cells.terminals, target=cells.target)
         target = TARGET.match(row["target"])
         if target:
             row.update(target.groupdict())
@@ -124,8 +125,6 @@ def rows():
             row["status"] = "dropped"
             row["reason"] = row["target"].split(" — ", 1)[1].rstrip(".")
         found[row["code"]] = row
-    if set(found) != set(CODES):
-        raise ValueError("The map does not carry every code 417-444")
     return [found[c] for c in CODES]
 
 
@@ -144,9 +143,6 @@ def region(layout, cell, layer):
 def fet(library, layout, row, ld):
     """Instantiate the foundry PCell and classify its Metal1 by terminal."""
     name, volt = PCELLS[row["device"]]
-    pcell = layout.register_pcell(name, getattr(library, name)())
-    declaration = layout.pcell_declaration(pcell)
-    parameters = declaration.get_parameters()
     bulk = "Bulk Tie"
     if row["device"].startswith("nfet") and row["w"] < 0.42:
         # The bulk tie beside contacted fingers clamps W to 0.42 um; the
@@ -163,19 +159,9 @@ def fet(library, layout, row, ld):
     }
     if volt:
         requested["volt"] = volt
-    values = [requested.get(p.name, p.default) for p in parameters]
-    names = [p.name for p in parameters]
-    coerced = declaration.coerce_parameters(layout, values)
-    changed = {
-        k: coerced[names.index(k)]
-        for k, v in requested.items()
-        if coerced[names.index(k)] != v
-    }
-    if changed:
-        raise ValueError(
-            f"Code {row['code']}: the PCell changes the mapped geometry: {changed}"
-        )
-    cell = layout.cell(layout.add_pcell_variant(pcell, coerced))
+    cell, _ = instantiate(
+        layout, name, getattr(library, name)(), requested, label=f"Code {row['code']}"
+    )
     comp, pplus, nplus = (region(layout, cell, x) for x in (COMP, PPLUS, NPLUS))
     tie = nplus if row["device"].startswith("pfet") else pplus
     found = {"gate": [], "sd": [], "body": [], "ring": None, "ring_inner": None}
@@ -418,7 +404,7 @@ def references(built, out):
     return ports
 
 
-def socket(outline_um, pins, interface):
+def socket(outline, pins, interface):
     """The placeable macro's `klt.socket/1` contract: every bank landing under its
     selection-bus name from layout/selection/bus-interface.json. The stream keeps its
     `s<code>_<role>` labels and names the p-substrate once as `sub`; only the socket
@@ -432,13 +418,10 @@ def socket(outline_um, pins, interface):
             terminals = interface["classes"][interface["codes"][code]["class"]]["terminals"]
             bus = next(t["bus"] for t in terminals if t["role"].lower() == role)
             name = interface["naming"]["dut_pin"].format(bus=bus, address=int(code))
-        pins_out.append({"name": name, "layer": [METAL3[0], 10], "x": x / 1000, "y": y / 1000})
-    return {
-        "schema": "klt.socket/1",
-        "name": BANK,
-        "outline": dict(zip(("x0", "y0", "x1", "y1"), outline_um, strict=True)),
-        "pins": pins_out,
-    }
+        pins_out.append({"name": name, "layer": [METAL3[0], 10], "x": x, "y": y})
+    return socket_descriptor(
+        BANK, (outline.left, outline.bottom, outline.right, outline.top), pins_out
+    )
 
 
 def build_bank(layout, cells, built):
@@ -508,12 +491,9 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     table = rows()
     built = [r for r in table if r["status"] == "built"]
-    sys.path.insert(0, str(args.pdk.resolve() / "libs.tech/klayout/tech/pymacros"))
-    from cells import fet as library
-    sys.path.insert(0, str(HERE.parents[1]))
+    library = load_cells(args.pdk.resolve(), "fet")
     from layout.selection import bus_interface
 
-    CONF.on_layer_missmatch = "warn"
     with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
         if args.fill_script:
             code = args.fill_script.read_bytes()
@@ -569,9 +549,8 @@ def main():
         for top, art in cells.values():
             top.shapes(layout.layer(METAL3[0], 10)).clear()
         _, outline, landings, placements, pins = build_bank(layout, cells, built)
-        (args.out / f"{BANK}.socket.json").write_text(
-            json.dumps(socket(um(outline, layout.dbu), pins, bus_interface.load()), indent=2)
-            + "\n"
+        write_socket(
+            args.out / f"{BANK}.socket.json", socket(outline, pins, bus_interface.load())
         )
         unfilled = Path(tmp) / "bank.gds"
         layout.write(str(unfilled), options)

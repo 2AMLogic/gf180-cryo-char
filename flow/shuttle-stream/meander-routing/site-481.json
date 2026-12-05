@@ -1,0 +1,129 @@
+{
+  "parent_def_sha256": "85b3dcf5f37ef7ecc12d727d5ccbf7754bf0254fdc078f6324fc2a0b08e1b41a",
+  "router_input_sha256": "e33558534cfdfea8426650fa82cfd009d6a710b600dc9ebb1ae101edc9db4cc2",
+  "router_image": "sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774",
+  "blockages": 9082,
+  "nets": [
+    "F1_481",
+    "F2_481",
+    "S1_481",
+    "S2_481"
+  ],
+  "fixed_nets_kept": 259,
+  "router_drc_findings": 8,
+  "findings": [
+    {
+      "type": "Short",
+      "nets": [
+        "S1_481"
+      ],
+      "obstructions": 4,
+      "layer": "Metal1",
+      "box_um": [
+        1664.205,
+        4555.485,
+        1664.435,
+        4557.0
+      ]
+    },
+    {
+      "type": "Short",
+      "nets": [
+        "S1_481"
+      ],
+      "obstructions": 4,
+      "layer": "Metal1",
+      "box_um": [
+        1664.205,
+        4555.485,
+        1667.25,
+        4555.715
+      ]
+    },
+    {
+      "type": "Short",
+      "nets": [
+        "F1_481"
+      ],
+      "obstructions": 0,
+      "layer": "Metal2",
+      "box_um": [
+        1664.25,
+        4559.38,
+        1664.75,
+        4559.66
+      ]
+    },
+    {
+      "type": "Short",
+      "nets": [
+        "F1_481"
+      ],
+      "obstructions": 8,
+      "layer": "Metal2",
+      "box_um": [
+        1665.3,
+        4556.02,
+        1665.58,
+        4557.0
+      ]
+    },
+    {
+      "type": "Short",
+      "nets": [
+        "F1_481"
+      ],
+      "obstructions": 4,
+      "layer": "Metal2",
+      "box_um": [
+        1665.3,
+        4556.02,
+        1666.14,
+        4556.3
+      ]
+    },
+    {
+      "type": "Short",
+      "nets": [
+        "F1_481"
+      ],
+      "obstructions": 4,
+      "layer": "Metal2",
+      "box_um": [
+        1665.86,
+        4555.46,
+        1666.14,
+        4556.3
+      ]
+    },
+    {
+      "type": "Short",
+      "nets": [
+        "F1_481"
+      ],
+      "obstructions": 4,
+      "layer": "Metal2",
+      "box_um": [
+        1665.86,
+        4555.46,
+        1667.0,
+        4555.74
+      ]
+    },
+    {
+      "type": "Short",
+      "nets": [
+        "S2_481",
+        "VSS"
+      ],
+      "obstructions": 0,
+      "layer": "Metal4",
+      "box_um": [
+        1659.72,
+        4554.76,
+        1664.72,
+        4555.04
+      ]
+    }
+  ]
+}
