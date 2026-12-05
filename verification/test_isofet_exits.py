@@ -23,6 +23,7 @@ from specimen_banks import drop_dummy, write_views  # noqa: E402
 FLOW = ROOT / "flow/shuttle-stream"
 DEVICE = FLOW / "device-carrier"
 RECORD = DEVICE / "isofet-exits-carrier.json"
+MANIFEST = DEVICE / "isofet-exits.artifacts.json"
 TRIAL = json.loads((DEVICE / "isofet-exits-order.json").read_text())["layers"][
     "metal2_and_metal3"
 ]
@@ -236,6 +237,21 @@ class CommittedRecord(unittest.TestCase):
             (digest(here / "trial_route.py"), digest(DEVICE / "trial-route.tcl"),
              digest(here / "decoder_first.py"), digest(decoder_first.SCRIPT)),
         )
+
+    def test_the_broker_holds_the_opened_carrier_the_record_names(self):
+        record = json.loads(RECORD.read_text())
+        manifest = json.loads(MANIFEST.read_text())
+        self.assertEqual(manifest["schema_version"], 1)
+        entries = {entry["name"]: entry for entry in manifest["entries"]}
+        self.assertEqual(sorted(entries), ["exits.def", "exits.gds"])
+        for name, key in (("exits.gds", "gds_sha256"), ("exits.def", "def_sha256")):
+            entry = entries[name]
+            self.assertEqual(entry["sha256"], record[key])
+            self.assertEqual((entry["kind"], entry["producer"]["tool"], entry["producer"]["version"]),
+                             ("evidence", "KLayout", "0.30.14"))
+            self.assertTrue(entry["uri"].endswith(entry["sha256"]))
+            self.assertEqual(entry["producer"]["loom.repo"], "2AMLogic/gf180-cryo-char")
+            self.assertRegex(entry["producer"]["commit"], r"^[0-9a-f]{40}$")
 
     def test_the_probe_and_the_native_decks_describe_the_opened_stream(self):
         record = json.loads(RECORD.read_text())

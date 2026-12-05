@@ -777,6 +777,14 @@ The stage drops the bank's Metal2 and Metal3 dummy inside its outline: 3,742.00 
 
 The trial is the committed driver's own stage (`decoder_first.py stage`, `trial-route.tcl` behind the corridor adjustment of `decoder-first.tcl`), run on the opened carrier with the abstracts `abstracts` writes and read back through the same driver: 64 nets, 428 fixed before it, no finding, none left open and none with wire in the keepout, on OpenROAD `26Q3-1510-g6cb3f2b704` on two threads. The same stage took 10 iterations on the trial chain. Its global router reports 1,128 overflowed cells, as it reports 914 on the trial chain, and the detailed router nothing. A trial is evidence about the stream and not a route to install: the routing stage builds on this parent and draws its own routes.
 
+The opened carrier is in the KLT artifact broker, its [GDS and DEF](device-carrier/isofet-exits.artifacts.json), so the routing stage after it starts from these bytes on any host instead of building the chain. Fetch them with the project KLT pin; each digest is verified on retrieval.
+
+```sh
+m=flow/shuttle-stream/device-carrier/isofet-exits.artifacts.json
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#exits.gds" --repo 2AMLogic/gf180-cryo-char -o exits.gds
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#exits.def" --repo 2AMLogic/gf180-cryo-char -o exits.def
+```
+
 The decks cover the five thin metals and four vias only. The bank now holds 4.04 % of Metal2 and 0.21 % of Metal3, where the exit view alone fails `M2.4` and `M3.4` ([view report](device-carrier/isofet-metal2-metal3-view-drc.lyrdb)); both densities are for the routes and the die fill to close. The antenna, MetalTop, density and full 763-rule decks and LVS were not run on this stream, no route is drawn here, and die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91).
 
 ### Reproduction
@@ -804,6 +812,8 @@ python "$d/isofet_exits.py" record "$out" "$out/interfaces.json" "$out/metal-via
     --trial "$out/isolated-fets"
 cmp /tmp/exits-record.json "$d/device-carrier/isofet-exits-carrier.json"
 ```
+
+The record is reproduced from a stream the stage built; the broker's copy is the same stream, and `record` reads a stage directory, not a fetched pair.
 
 `abstracts` writes the eleven specimen abstracts as the exit views publish them, for the router input of the isolated-FET routing stage: `/tmp/exit-lefs` is the carrier LEFs with that folder's `dut_isofet_bank.lef` in place of the committed one, and both the probe and the trial read it.
 

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "sha256": "f02ac327d208e488c8bedc047e869213ef8ac471ac5f5563d70d17eb0b25cfcc",
+      "size": 3376363,
+      "kind": "evidence",
+      "producer": {
+        "tool": "KLayout",
+        "version": "0.30.14",
+        "loom.repo": "2AMLogic/gf180-cryo-char",
+        "commit": "dbf8ff288b75dd8eed79720a2ba95fc618e380f0"
+      },
+      "uri": "artifact:evidence/2AMLogic__gf180-cryo-char/f0/f02ac327d208e488c8bedc047e869213ef8ac471ac5f5563d70d17eb0b25cfcc",
+      "name": "exits.def"
+    },
+    {
+      "sha256": "813b2c12d5887e5572eaac419095d6221649f4eac12d86cf30f9e0c83fa7232b",
+      "size": 105581694,
+      "kind": "evidence",
+      "producer": {
+        "tool": "KLayout",
+        "version": "0.30.14",
+        "loom.repo": "2AMLogic/gf180-cryo-char",
+        "commit": "dbf8ff288b75dd8eed79720a2ba95fc618e380f0"
+      },
+      "uri": "artifact:evidence/2AMLogic__gf180-cryo-char/81/813b2c12d5887e5572eaac419095d6221649f4eac12d86cf30f9e0c83fa7232b",
+      "name": "exits.gds"
+    }
+  ]
+}
