@@ -4,17 +4,19 @@ import argparse
 import gzip
 import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from collections import Counter, defaultdict
+from pathlib import Path
 
-import klayout.db as db
+from klayout import db
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[3]
 sys.path.insert(0, str(HERE.parent))
 from probe import probe
+
 from layout.selection import landing
 
 
@@ -31,6 +33,39 @@ def reference(destination):
     return next(line.split()[2:] for line in lines if line.startswith(".subckt ro_bank "))
 
 
+def body_connections(klt, gds, pins, folder):
+    """Read body nets on the flattened bank while retaining device master provenance."""
+    command = [
+        klt,
+        "extract",
+        str(gds),
+        "--deck",
+        "gf180mcu",
+        "--top",
+        "ro_bank",
+        "--pdk",
+        "gf180mcuD",
+        "--deck-option",
+        "metal_top=11K",
+        "--pins",
+        ",".join(pins),
+        "-o",
+        str(folder / "extracted.spice"),
+        "--format",
+        "json",
+    ]
+    report = json.loads(subprocess.check_output(command, text=True))
+    if report["status"] != "extracted" or report["unbiased_pmos_body_nets"]:
+        raise ValueError(
+            "The bank has an incomplete extraction or a floating PFET body"
+        )
+    counts = defaultdict(Counter)
+    for device in report["devices"]:
+        master = device["instance_path"][0]["cell"]
+        counts[master][device["class"] + "_" + device["nets"]["b"]] += 1
+    return dict(counts)
+
+
 def verify(klt, folder):
     expected = json.loads((HERE / "evidence.json").read_text())
     gds = folder / "ro_bank.gds"
@@ -38,7 +73,10 @@ def verify(klt, folder):
     if hashlib.sha256(mask).hexdigest() != expected["gds_sha256"]:
         raise ValueError("Bank mask digest changed")
     gds.write_bytes(mask)
-    if probe(gds, "isolated", None) != expected["substrate"]:
+    substrate = probe(gds, "isolated", None, check_domains=True)
+    if substrate.pop("well_domains") != expected["well_domains"]:
+        raise ValueError("Deep-well bias or device voltage class differs from the bank record")
+    if substrate != expected["substrate"]:
         raise ValueError("Isolated bank pickup readback changed")
     if probe(gds, "bypassed", folder / "fault.gds") != expected["removed_wells"]:
         raise ValueError("The well-removal fault did not restore the common substrate")
@@ -63,6 +101,9 @@ def verify(klt, folder):
         raise ValueError("Metal density changed after reserving the socket openings")
     ref = folder / "reference.spice"
     pins = reference(ref)
+    bodies = body_connections(klt, gds, pins, folder)
+    if bodies != expected["body_connections"]:
+        raise ValueError(f"Extracted core or level-shifter body assignments changed: {bodies}")
     req = {"layout": {"file": str(gds), "top": "ro_bank", "deck": "gf180mcu",
                       "deck_options": {"metal_top": "11K"}, "declared_pins": pins},
            "reference": {"netlist": str(ref), "top": "ro_bank", "form": "subckt-call",

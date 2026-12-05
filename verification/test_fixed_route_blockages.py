@@ -12,7 +12,9 @@ import klayout.db as db
 
 FLOW = Path(__file__).resolve().parents[1] / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
-from fixture_routes import protect_fixed
+from fixture_routes import PROTECTED, STAGES, protect_fixed, router_input
+
+NETS = "NETS 1 ;\n    - static_one ( pad IE ) + USE SIGNAL ;\nEND NETS\n"
 
 
 class FixedRouteBlockages(unittest.TestCase):
@@ -20,23 +22,53 @@ class FixedRouteBlockages(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source, output = root / "source.def", root / "router.def"
-            source.write_text("NETS 1 ;\n    - static_one ( pad IE ) + USE SIGNAL ;\nEND NETS\n")
-            cmd = [sys.executable, str(FLOW / "fixture_routes.py"), "prepare", str(source), str(output)]
+            source.write_text(NETS)
+            tool = [sys.executable, str(FLOW / "fixture_routes.py")]
             env = {**os.environ, "PYTHONPATH": str(FLOW.parents[1])}
-            output.write_text("previous router input\n")
             tech = root / "test.lyt"
             db.Technology().save(str(tech))
-            for extra, expected in (([], "--protect-fixed"),
-                                    (["--protect-fixed", str(root), str(root / "missing.lyt")], "technology file"),
-                                    (["--protect-fixed", str(root), str(tech)], "technology LEF")):
-                with self.subTest(extra=extra):
-                    result = subprocess.run([*cmd, "--stage", "passives", *extra],
-                                            capture_output=True, text=True, env=env)
+            (root / "out").mkdir()
+            protect = ["--protect-fixed", str(root), str(tech)]
+            prepare = [*tool, "prepare", str(source), str(output)]
+            routes = [*tool, "routes", str(source), str(output), str(root / "out"),
+                      str(root / "routes.gz"), str(root / "route.json"), "--image", "test"]
+            for command, extra, expected in (
+                # The passive stage without its blockages, on either command.
+                (prepare, ["--stage", "passives"], "requires --protect-fixed"),
+                (routes, ["--stage", "passives"], "requires --protect-fixed"),
+                # An earlier stage is recorded without them and takes none.
+                (prepare, [*protect], "does not take --protect-fixed"),
+                (prepare, ["--stage", "oscillators-and-kelvin", *protect], "does not take"),
+                # With them, the parent is still checked before anything is written.
+                (prepare, ["--stage", "passives", *protect], "Stale parent DEF"),
+                (routes, ["--stage", "passives", *protect], "Stale parent DEF"),
+            ):
+                with self.subTest(command=command[2], extra=extra):
+                    output.write_text("previous router input\n")
+                    result = subprocess.run([*command, *extra], capture_output=True, text=True, env=env)
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn(expected, result.stderr)
                     self.assertEqual(output.read_text(), "previous router input\n")
-            subprocess.run(cmd, check=True, env=env)
-            self.assertEqual(output.read_text(), source.read_text())
+                    self.assertFalse((root / "routes.gz").exists())
+                    self.assertFalse((root / "route.json").exists())
+
+    def test_passive_router_input_is_refused_without_its_blockages(self):
+        self.assertEqual(PROTECTED, {"passives"})
+        self.assertEqual(STAGES["passives"][0], FLOW / "meander-routing/routing.json")
+        with self.assertRaisesRegex(ValueError, "passives stage requires the carrier LEFs"):
+            router_input(NETS, "passives")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tech = root / "test.lyt"
+            with self.assertRaisesRegex(ValueError, "Missing KLayout technology file"):
+                router_input(NETS, "passives", (root, tech))
+            db.Technology().save(str(tech))
+            with self.assertRaisesRegex(ValueError, "Missing carrier technology LEF"):
+                router_input(NETS, "passives", (root, tech))
+            for stage in sorted(set(STAGES) - PROTECTED):
+                with self.assertRaisesRegex(ValueError, "recorded without fixed-route blockages"):
+                    router_input(NETS, stage, (root, tech))
+                self.assertIn("NETS", router_input(NETS, stage))
 
     def test_masks_include_the_via_and_exclude_power_and_unfixed_routes(self):
         with tempfile.TemporaryDirectory() as directory:

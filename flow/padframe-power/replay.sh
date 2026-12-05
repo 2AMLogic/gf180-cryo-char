@@ -69,6 +69,7 @@ cp "$ref/scripts/route.tcl" "$work/"
 cmp "$work/static/trial.def" "$ref/records/trial.def"
 out=$work/connected
 "${py[@]}" "$here/connect.py" "$work/static" "$input/template.gds" "$out"
+cp "$here/route.tcl" "$here/antenna.guide" "$out/"
 router=openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b
 docker run --rm --platform linux/amd64 -v "$out:/work" "$router" \
     /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad \

@@ -15,6 +15,9 @@ import klayout.db as db
 from gdsfactory.config import CONF
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+
+from spec.structure_map import MAP, read_map  # noqa: E402
 
 
 def main():
@@ -34,12 +37,10 @@ def main():
 
 def verify(nfet):
     checked = set()
-    for row in (HERE / "structure-map.md").read_text().splitlines():
-        if "| ISOFETs!" not in row:
+    for entry in read_map(MAP).values():
+        if entry.worksheet != "ISOFETs" or not entry.target.startswith("nfet_"):
             continue
-        code, *_, target = (entry.strip() for entry in row.strip("|").split("|"))
-        if not target.startswith("nfet_"):
-            continue
+        code, target = entry.code, entry.target
         model, width, length = re.match(
             r"(nfet_\w+), ([0-9.]+) × ([0-9.]+)", target
         ).groups()
@@ -87,7 +88,7 @@ def verify(nfet):
                 raise ValueError(
                     f"Drawn gate W/L differs from the workbook port at {code}"
                 )
-            if int(code) in (401, 403):
+            if code in (401, 403):
                 # The negative control requests the original, too-narrow source width.
                 original = list(values)
                 original[names.index("w_gate")] = 0.36
@@ -113,7 +114,7 @@ def verify(nfet):
                 raise ValueError(
                     f"Substrate-body control unexpectedly isolated at {code}"
                 )
-        checked.add(int(code))
+        checked.add(code)
     if checked != set(range(401, 405)) | set(range(409, 413)):
         raise ValueError(f"Unexpected isolated NFET map {checked}")
     print(
