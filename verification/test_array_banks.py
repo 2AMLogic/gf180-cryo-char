@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from layout import klt
 from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -211,19 +212,10 @@ class ArrayBankSockets(unittest.TestCase):
 
 
 class EnvelopeReplay(unittest.TestCase):
-    """verify.py writes the 17 KLT envelopes only under --record; a replay compares each with its committed file."""
+    """verify.py writes the 17 KLT envelopes only under --record; a replay compares each with its committed file.
+    The rendering and storage mechanics are tested once, in test_layout_klt.py."""
 
-    @classmethod
-    def setUpClass(cls):
-        sys.path.insert(0, str(BANKS))
-        spec = importlib.util.spec_from_file_location("array_banks_verify", BANKS / "verify.py")
-        cls.verify = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(cls.verify)
-
-    @classmethod
-    def tearDownClass(cls):
-        sys.path.remove(str(BANKS))
-        sys.modules.pop("generate", None)
+    PDK = Path("/pdk/gf180mcuD")
 
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()
@@ -232,26 +224,22 @@ class EnvelopeReplay(unittest.TestCase):
         for pattern in ("array_*.drc-*.json", "array_*.lvs*.json"):
             for path in BANKS.glob(pattern):
                 shutil.copy(path, self.here / path.name)
-        patcher = mock.patch.object(self.verify, "HERE", self.here)
-        patcher.start()
-        self.addCleanup(patcher.stop)
 
     def committed(self):
         return {p.name: p.read_text() for p in self.here.iterdir()}
 
-    def test_envelope_records_the_pdk_root_as_a_placeholder(self):
-        report = {"deck": "/pdk/gf180mcuD/tech/gf180mcu.drc"}
-        self.assertEqual(self.verify.envelope(report, Path("/pdk/gf180mcuD")),
-                         '{\n  "deck": "$PDK_ROOT/gf180mcuD/tech/gf180mcu.drc"\n}\n')
+    def replay(self, envelopes):
+        klt.store_envelopes(envelopes, self.here, record=False, pdk_root=self.PDK.parent)
 
     def test_faithful_replay_writes_nothing(self):
-        envelopes = {name: self.verify.envelope(json.loads(text), Path("/pdk/gf180mcuD"))
+        envelopes = {name: klt.envelope(json.loads(text), self.PDK.parent)
                      for name, text in self.committed().items()}
         self.assertEqual(len(envelopes), 17)
-        self.assertEqual(envelopes, self.committed())
+        committed = self.committed()
         with mock.patch.object(Path, "write_text") as write:
-            self.verify.store_envelopes(envelopes, record=False)
+            self.replay(envelopes)
         write.assert_not_called()
+        self.assertEqual(self.committed(), committed)
 
     def test_altered_field_fails_the_replay(self):
         """A field no other test binds, such as a curated violation's source cell, still fails the replay."""
@@ -261,55 +249,29 @@ class EnvelopeReplay(unittest.TestCase):
             "array_nnative.lvs-runset-plain6v.json": (("category_counts", "net.unmatched"), 241),
         }
         committed = self.committed()
-        envelopes = dict(committed)
+        envelopes = {name: klt.envelope(json.loads(text), self.PDK.parent)
+                     for name, text in committed.items()}
         for name, (path, value) in altered.items():
             report = json.loads(envelopes[name])
             node = report
             for key in path[:-1]:
                 node = node[key]
             node[path[-1]] = value
-            envelopes[name] = json.dumps(report, indent=2) + "\n"
+            envelopes[name] = klt.envelope(report, self.PDK.parent)
         with self.assertRaises(ValueError) as caught:
-            self.verify.store_envelopes(envelopes, record=False)
+            self.replay(envelopes)
         for name in altered:
             self.assertIn(name, str(caught.exception))
         self.assertEqual(self.committed(), committed)
 
-    def test_pdk_search_roots_do_not_fail_the_replay(self):
-        """provenance.pdk.ambiguous_sources names the host's PDK search roots, which klt marks run-specific."""
+    def test_committed_pdk_search_roots_do_not_fail_the_replay(self):
+        """The five native DRC envelopes still carry provenance.pdk.ambiguous_sources, which a fresh run drops."""
         committed = self.committed()
         name = "array_nnative.drc-native.json"
         self.assertIn("ambiguous_sources", json.loads(committed[name])["provenance"]["pdk"])
-        envelopes = dict(committed)
-        report = json.loads(envelopes[name])
-        del report["provenance"]["pdk"]["ambiguous_sources"]
-        envelopes[name] = json.dumps(report, indent=2) + "\n"
-        with mock.patch.object(Path, "write_text") as write:
-            self.verify.store_envelopes(envelopes, record=False)
-        write.assert_not_called()
-        self.verify.store_envelopes(envelopes, record=True)
-        self.assertEqual(self.committed(), envelopes)
-        report["provenance"]["pdk"]["version"] = "open_pdks 0000"
-        envelopes[name] = json.dumps(report, indent=2) + "\n"
-        with self.assertRaises(ValueError) as caught:
-            self.verify.store_envelopes(envelopes, record=False)
-        self.assertIn(name, str(caught.exception))
-
-    def test_missing_envelope_fails_the_replay(self):
-        envelopes = self.committed()
-        (self.here / "array_nthin.lvs.json").unlink()
-        with self.assertRaises(ValueError) as caught:
-            self.verify.store_envelopes(envelopes, record=False)
-        self.assertIn("array_nthin.lvs.json", str(caught.exception))
-
-    def test_record_writes_the_envelopes(self):
-        envelopes = self.committed()
-        name = "array_pthin.lvs.json"
-        report = json.loads(envelopes[name])
-        report["environment"]["engine_version"] = "0.30.99"
-        envelopes[name] = json.dumps(report, indent=2) + "\n"
-        self.verify.store_envelopes(envelopes, record=True)
-        self.assertEqual(self.committed(), envelopes)
+        envelopes = {n: klt.envelope(json.loads(t), self.PDK.parent) for n, t in committed.items()}
+        self.assertNotIn("ambiguous_sources", envelopes[name])
+        self.replay(envelopes)
 
 
 class ReplayComparison(unittest.TestCase):

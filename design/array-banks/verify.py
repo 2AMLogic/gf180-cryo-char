@@ -28,7 +28,7 @@ from generate import classify, read_map
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.klt import KLT, envelope, native_options, run, sha, store_envelopes  # noqa: E402
 
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
 WORKERS = 2
@@ -36,37 +36,6 @@ ARCHIVE_SHA = "3a2cd00d40a059ade77b36afbeb45bc819e77ca80858668226809e3e932a03e3"
 DENSITY_LAYERS = {"COMP": (22, 0), "POLY2": (30, 0), "Metal1": (34, 0), "Metal2": (36, 0),
                   "Metal3": (42, 0), "Metal4": (46, 0), "Metal5": (81, 0), "MetalTop": (53, 0)}
 TABLE_BEGIN, TABLE_END = "<!-- codes:begin -->", "<!-- codes:end -->"
-
-
-def envelope(report, pdk):
-    """Render a KLT envelope with the PDK install root recorded as $PDK_ROOT, as the committed decks do."""
-    return json.dumps(report, indent=2).replace(str(pdk.parent) + "/", "$PDK_ROOT/") + "\n"
-
-
-RUN_SPECIFIC = ("ambiguous_sources",)
-
-
-def reproducible(text):
-    """An envelope rendered as envelope() renders it, minus the provenance.pdk fields klt marks run-specific."""
-    report = json.loads(text)
-    pdk = report.get("provenance", {}).get("pdk")
-    if isinstance(pdk, dict):
-        for key in RUN_SPECIFIC:
-            pdk.pop(key, None)
-    return json.dumps(report, indent=2) + "\n"
-
-
-def store_envelopes(envelopes, record):
-    """Under --record write the envelopes in place; on a replay, fail if any differs from its committed file."""
-    stale = []
-    for name, text in envelopes.items():
-        path = HERE / name
-        if record:
-            path.write_text(text)
-        elif not path.exists() or reproducible(path.read_text()) != reproducible(text):
-            stale.append(name)
-    if stale:
-        raise ValueError(f"Envelopes differ from the recorded results: {stale}")
 
 
 HOST_TOOLCHAIN = ("klayout_cli",)
@@ -231,12 +200,12 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
     curated, native = drc(gds, "array_" + family, pdk, manifest)
     if native["status"] != "clean" or native["violation_count"]:
         raise ValueError(f"{family}: the foundry deck reported {native['rule_counts']}")
-    envelopes = {f"array_{family}.{name}.json": envelope(report, pdk)
+    envelopes = {f"array_{family}.{name}.json": envelope(report, pdk.parent)
                  for name, report in (("drc-native", native), ("drc-curated", curated))}
     device_map = {"nfet_06v0_nvt": "nfet"} if family == "nnative" else None
     lvs_report = lvs("array_" + family, gds, reference, device_map=device_map)
     counts = lvs_report["counts"]
-    envelopes[f"array_{family}.lvs.json"] = envelope(lvs_report, pdk)
+    envelopes[f"array_{family}.lvs.json"] = envelope(lvs_report, pdk.parent)
     fault = scratch / f"array_{family}-swapped.spice"
     swapped(reference, fault)
     fault_counts = lvs("array_" + family, gds, fault, fault=True, device_map=device_map)["category_error_counts"]
@@ -250,7 +219,7 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
         report = runset(family, gds, reference, pdk, scratch / "array_nnative.runset.spice")
         plain = runset(family, gds, reference, pdk, scratch / "array_nnative.plain.spice", flavour="nfet_06v0")
         for name, result in (("lvs-runset", report), ("lvs-runset-plain6v", plain)):
-            envelopes[f"array_nnative.{name}.json"] = envelope(result, pdk)
+            envelopes[f"array_nnative.{name}.json"] = envelope(result, pdk.parent)
         expected = {"nets": len(bank["pins"]), "devices": devices, "pins": len(bank["pins"])}
         if report["status"] != "match" or any(set(report["counts"][k].values()) != {n} for k, n in expected.items()):
             raise ValueError(f"native-Vt runset LVS failed: {report['counts']}")
@@ -369,7 +338,7 @@ def main():
             raise ValueError(
                 f"The physical evidence differs from the recorded results: {differing(recorded, physical(record))}"
             )
-    store_envelopes(envelopes, args.record)
+    store_envelopes(envelopes, HERE, record=args.record, pdk_root=pdk.parent)
     print("Reproduced cell and bank DRC, five LVS matches, five swapped-geometry faults and the native-Vt runset check.")
 
 
