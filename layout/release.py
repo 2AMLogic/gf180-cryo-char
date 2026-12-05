@@ -536,6 +536,10 @@ def _members(blob: bytes) -> dict[str, dict]:
     try:
         with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
             for member in tar:
+                if member.name in members:
+                    raise ReleaseError(
+                        [f"{member.name} appears twice in a record tarball"]
+                    )
                 if not member.isfile():
                     raise ReleaseError(
                         [f"{member.name} in a record tarball is not a plain file"]
@@ -575,7 +579,7 @@ def render(layout: Path, facts: dict, *, tag: str, commit: str) -> dict[str, byt
                 "name": name,
                 "kind": "record",
                 "record": bundle.name,
-                "bytes": len(files[name]),
+                "member_bytes": sum(m["bytes"] for m in members.values()),
                 "members": [
                     {"path": path, **digest} for path, digest in sorted(members.items())
                 ],
@@ -711,9 +715,12 @@ def _notes(manifest: dict) -> str:
             if "sha256" in asset
             else f"{len(asset['members'])} files"
         )
-        lines.append(
-            f"| `{asset['name']}` | {asset['kind']} | {asset['bytes']:,} | {digest} |"
+        size = (
+            f"{asset['member_bytes']:,} unpacked"
+            if asset["kind"] == "record"
+            else f"{asset['bytes']:,}"
         )
+        lines.append(f"| `{asset['name']}` | {asset['kind']} | {size} | {digest} |")
     lines += [
         "",
         "`release.json` lists every record tarball's files by SHA-256, and "
@@ -1095,7 +1102,7 @@ def _stage(layout: Path, args: argparse.Namespace) -> int:
     )
     spot.say("then read the published bytes back (decision 0001, T5):")
     spot.say(
-        f"    gh release download {tag} -o NEW_DIR && "
+        f"    gh release download {tag} -D NEW_DIR && "
         f"layout/release.sh verify --at {tag} NEW_DIR"
     )
     return 0

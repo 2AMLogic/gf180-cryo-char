@@ -1012,7 +1012,7 @@ class DeliveryTests(unittest.TestCase):
         for path in staged:
             self.assertIn(shlex.quote(str(path)), publish)
         self.assertIn(
-            f"gh release download {TAG} -o NEW_DIR && layout/release.sh verify --at {TAG} NEW_DIR",
+            f"gh release download {TAG} -D NEW_DIR && layout/release.sh verify --at {TAG} NEW_DIR",
             said,
         )
         code, said = _main(
@@ -1288,6 +1288,26 @@ class DeliveryTests(unittest.TestCase):
         after = {path.name: path.read_bytes() for path in copy.glob("*.tar.gz")}
         self.assertNotEqual(before, after)
         self.assertEqual(self._verify(directory=copy)["files"], 7)
+
+    def test_verify_does_not_depend_on_the_gzip_stream_length(self):
+        """release.json and release.md hold nothing a deflate implementation
+        can change: a verifier whose gzip output differs in length still
+        accepts the untouched delivery."""
+        real = gzip.GzipFile
+
+        def other_level(*args, **kwargs):
+            if kwargs.get("mode") == "wb":
+                kwargs["compresslevel"] = 1
+            return real(*args, **kwargs)
+
+        with mock.patch.object(release.gzip, "GzipFile", other_level):
+            result = self._verify()
+        self.assertEqual(result["files"], 7)
+        manifest = json.loads((self.out / "release.json").read_text())
+        for asset in manifest["assets"]:
+            if asset["kind"] == "record":
+                self.assertNotIn("bytes", asset)
+                self.assertIn("member_bytes", asset)
 
     def test_verify_names_the_commit_and_the_tag_the_delivery_is_for(self):
         first = self.die.head
