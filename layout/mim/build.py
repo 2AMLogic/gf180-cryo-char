@@ -16,6 +16,10 @@ from urllib.request import urlopen
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
+
 CODES = (452, 453, 454, 455)
 # Only perimeter specimens 454/455 carry the spec/structure-map.md standalone
 # density carve-out; area specimens 452/453 must pass local fill.
@@ -47,12 +51,6 @@ def dimensions(code):
     if code == 455:
         return 10, 20, 9, 9, 5, 4
     raise ValueError(f"Unknown MIM code {code}")
-
-
-def options():
-    opts = db.SaveLayoutOptions()
-    opts.gds2_write_timestamps = False
-    return opts
 
 
 def assemble(code, units, output, window_pitch=WINDOW_PITCH_UM):
@@ -108,7 +106,7 @@ def assemble(code, units, output, window_pitch=WINDOW_PITCH_UM):
         top.shapes(layout.layer(layer, 10)).insert(
             db.DText(pin, db.DTrans(x, lower + 1))
         )
-    layout.write(str(output), options())
+    write_gds(layout, output)
 
 
 def order_area_fill_boxes(layout, fill_cell):
@@ -158,7 +156,7 @@ def apply_fill(code, raw, fill, output_dir, tmp):
     fill_cell.name = f"{name}__density_fill"
     if int(code) in (452, 453):
         order_area_fill_boxes(layout, fill_cell)
-    layout.write(str(output_dir / f"{name}.gds"), options())
+    write_gds(layout, output_dir / f"{name}.gds")
 
 
 def main():
