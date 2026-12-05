@@ -8,8 +8,10 @@ drawn metal on its own layer. A macro whose density fill covers its pins hands
 the integrator a DM.n.3 violation at every stub, and one fill square can touch
 the stubs of two tracks a pitch apart. `window` reserves the band a stub lands
 through at each pin and `trim` cuts every dummy-metal layer to it once the fill
-has run, so the structure families trim alike instead of each deriving their own, and
-`clearance_evidence` records the cut and checks the window from the same two views for each.
+has run, so the structure families trim alike instead of each deriving their own;
+`over_cell` measures a cell's dummy metal, `clearance_evidence` records the cut and checks
+the window from the same two views for each, and `verify_committed` replays a record on the
+committed stream.
 The deck measures MetalTop's MT.1 and MT.4 on Metal5 dummy, and `sturdy` applies
 that 0.44 um / 0.5625 um² floor across all four dummy layers so a cut piece left
 under either goes whole rather than staying as a sliver (conservative on the
@@ -18,8 +20,7 @@ lower layers, trading a small extra dummy area for one layer-independent rule).
 Prose: `layout/selection/README.md`, `design/resistors/README.md` and
 `design/meanders/README.md`. Tests: `verification/test_landing.py`, the replays
 in `design/resistors/verify.py` and `design/meanders/verify.py`, and the
-committed-stream checks in `verification/test_resistors.py` and
-`verification/test_meanders.py`.
+committed-stream replays in the `verification/` suites, through `verify_committed`.
 """
 
 from collections.abc import Mapping
@@ -36,6 +37,7 @@ METALTOP_MIN_WIDTH_UM = 0.44
 METALTOP_MIN_AREA_UM2 = 0.5625
 METALS = {"Metal1": ((34, 0), (34, 4)), "Metal2": ((36, 0), (36, 4)), "Metal3": ((42, 0), (42, 4)),
           "Metal4": ((46, 0), (46, 4)), "Metal5": ((81, 0), (81, 4))}
+REMOVED_TOLERANCE_UM2 = 0.001
 
 
 def tracks():
@@ -102,19 +104,16 @@ def density(layout, top):
             for label, (drawn, dummy) in METALS.items()}
 
 
-def over_pins(path, boxes, keepout=None):
-    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal density of the
-    stream at `path`. `boxes` is either a sequence of boxes, whose `pin_coverage_pct` is the
-    `[least, most]` share per layer, or a mapping of pad name to box, which needs `keepout` so
-    `window_under_dummy_um2` is always reported and whose `pin_coverage_pct` is each pad's own
+def over_cell(layout, cell, boxes, keepout=None):
+    """Dummy metal over `boxes` (and under `keepout`, when given) and the metal density of
+    `cell` in the loaded `layout`. `boxes` is either a sequence of boxes, whose `pin_coverage_pct`
+    is the `[least, most]` share per layer, or a mapping of pad name to box, which needs `keepout`
+    so `window_under_dummy_um2` is always reported and whose `pin_coverage_pct` is each pad's own
     share per layer."""
-    layout = db.Layout()
-    layout.read(str(path))
-    top = layout.top_cell()
-    dummy = dummy_regions(layout, top)
+    dummy = dummy_regions(layout, cell)
     if isinstance(boxes, Mapping):
         if keepout is None:
-            raise ValueError("over_pins: a mapping of named boxes needs the keepout")
+            raise ValueError("over_cell: a mapping of named boxes needs the keepout")
         pads = list(boxes.items())
         hits, shares = covered([box for _, box in pads], dummy)
         coverage = {layer: {name: round(v, 2) for (name, _), v in zip(pads, vals)}
@@ -125,13 +124,20 @@ def over_pins(path, boxes, keepout=None):
     view = {
         "pins_with_dummy": hits,
         "pin_coverage_pct": coverage,
-        "density_percent": density(layout, top),
+        "density_percent": density(layout, cell),
         "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
     }
     if keepout is not None:
         view["window_under_dummy_um2"] = {layer: round((keepout & region).area() / 1e6, 3)
                                           for layer, region in dummy.items()}
     return view
+
+
+def over_pins(path, boxes, keepout=None):
+    """`over_cell` on the top cell of the stream at `path`."""
+    layout = db.Layout()
+    layout.read(str(path))
+    return over_cell(layout, layout.top_cell(), boxes, keepout)
 
 
 def clearance_evidence(before, after, boxes, keepout, track, bounds, expected_hits=None, label=""):
@@ -154,6 +160,64 @@ def clearance_evidence(before, after, boxes, keepout, track, bounds, expected_hi
             "layers": [list(layer) for layer in DUMMY_METALS], "pins": len(boxes),
             "window_um2": round(keepout.area() * 1e-6, 3), "removed_um2": removed,
             "untrimmed": before, "trimmed": after}
+
+
+def verify_committed(layout, cell, boxes, evidence, bounds, *, outline=None, expected_hits=None,
+                     max_fragment_ratio=None):
+    """Replay the `clearance_evidence` record of `cell` on its committed stream, the record's own
+    `untrimmed` view standing for the control stream: every dummy-metal layer is present, no pin
+    of `boxes` and no part of the window grown around them (clipped to `outline`, the cell's
+    extent unless given) is under dummy, and `over_cell` with `clearance_evidence` rebuilds the
+    record from the stream. A producer may round the area `trim` returned once where
+    `clearance_evidence` differences two rounded areas, so a rebuilt `removed_um2` may differ
+    from the record by up to `REMOVED_TOLERANCE_UM2`; `density_bound_percent` is the producer's
+    and is not rebuilt. The control must hold dummy inside the window on every layer, the cut
+    may take no less than that and, when `max_fragment_ratio` is given, may drop beyond it no
+    more than that share of what it removed, and afterwards no metal may be denser and Metal2
+    must be unchanged; otherwise `cell.name` names the stream in the error."""
+    prefix = f"{cell.name}: "
+    dummy = dummy_regions(layout, cell)
+    if sorted(dummy) != [name(layer) for layer in DUMMY_METALS]:
+        raise ValueError(f"{prefix}the dummy-metal layers are {sorted(dummy)}, not "
+                         f"{[name(layer) for layer in DUMMY_METALS]}")
+    pad_boxes = list(boxes.values()) if isinstance(boxes, Mapping) else list(boxes)
+    keepout = window(pad_boxes, cell.bbox() if outline is None else outline, tracks(), layout.dbu)
+    after = over_cell(layout, cell, boxes, keepout)
+    if after["pins_with_dummy"]:
+        raise ValueError(f"{prefix}dummy metal covers {after['pins_with_dummy']} of {len(pad_boxes)} pins")
+    left = {layer: area for layer, region in dummy.items() if (area := (keepout & region).area())}
+    if left:
+        raise ValueError(f"{prefix}the landing window still holds dummy metal: {left}")
+    rebuilt = clearance_evidence(evidence["untrimmed"], after, boxes, keepout, tracks(), bounds,
+                                 expected_hits=expected_hits, label=cell.name)
+    recorded = {key: value for key, value in evidence.items() if key != "density_bound_percent"}
+    drift = {key: (recorded.get(key), rebuilt.get(key)) for key in sorted(set(recorded) | set(rebuilt))
+             if key != "removed_um2" and recorded.get(key) != rebuilt.get(key)}
+    if drift:
+        raise ValueError(f"{prefix}the landing record differs from the stream: {drift}")
+    removed = evidence["removed_um2"]
+    cut = {layer: (removed.get(layer), area) for layer, area in rebuilt["removed_um2"].items()
+           if removed.get(layer) is None or round(abs(removed[layer] - area), 3) > REMOVED_TOLERANCE_UM2}
+    if cut:
+        raise ValueError(f"{prefix}the recorded cut differs from the dummy before and after it: {cut}")
+    before = evidence["untrimmed"]
+    for layer in rebuilt["removed_um2"]:
+        area = removed[layer]
+        held = before["window_under_dummy_um2"][layer]
+        if held <= 0:
+            raise ValueError(f"{prefix}the untrimmed control holds no {layer} dummy in the window")
+        fragments = round(area - held, 3)
+        if fragments < 0:
+            raise ValueError(f"{prefix}the cut took less {layer} than the window held: {area} < {held}")
+        if max_fragment_ratio is not None and fragments >= max_fragment_ratio * area:
+            raise ValueError(f"{prefix}the cut dropped {fragments} um2 of {layer} beyond the window, "
+                             f"more than {max_fragment_ratio:.0%} of the {area} it removed")
+    control, trimmed = before["density_percent"], after["density_percent"]
+    denser = {metal: (control[metal], pct) for metal, pct in trimmed.items() if pct > control[metal]}
+    if denser:
+        raise ValueError(f"{prefix}the cut left a metal denser than before: {denser}")
+    if trimmed["Metal2"] != control["Metal2"]:
+        raise ValueError(f"{prefix}the cut changed Metal2: {control['Metal2']} -> {trimmed['Metal2']}")
 
 
 def sturdy(pieces, dbu):
