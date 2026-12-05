@@ -1,4 +1,8 @@
-"""Verify each Metal2 pad finger, its via cuts and its contact to the assigned supply ring."""
+"""Verify each Metal2 pad finger, its via cuts and its contact to the assigned supply ring.
+
+On the populated carrier a north or south via stack may sit off the centre line
+of its strap, so there the strap must also cover the whole Metal2 pad of its
+Via2 array."""
 
 import argparse
 import json
@@ -75,6 +79,7 @@ targets = {
     for pad in pads.values() for f in pad["fingers"]
 }
 ring_contacts = set()
+via2_pads = defaultdict(db.Region)
 vias = defaultdict(Counter)
 for inst in cell.each_inst():
     pt = (inst.trans.disp.x, inst.trans.disp.y)
@@ -86,6 +91,8 @@ for inst in cell.each_inst():
         if not cuts.is_empty():
             cuts.merge()
             vias[pt][level] += cuts.size()
+            if level == 2:
+                via2_pads[pt] += db.Region(inst.cell.begin_shapes_rec(layers["Metal2"])).transformed(inst.trans)
             if ring_layer == f"Metal{level + 1}":
                 enclosure = db.Region(inst.cell.begin_shapes_rec(layers[ring_layer])).transformed(inst.trans)
                 if not (enclosure & rings[net, ring_layer]).is_empty():
@@ -107,21 +114,25 @@ for pad, info in pads.items():
         )
         on_pad = (contact - placed).is_empty()
         # Leave one DBU inside the nominal 4µm width to avoid boundary-only intersections.
-        if x == a:
+        if y != b:
+            assert x == a or args.populated_lefs
             stripe = db.Box(x - 3999, min(y, b), x + 3999, max(y, b))
         else:
-            assert y == b
             stripe = db.Box(min(x, a), y - 3999, max(x, a), y + 3999)
         intact = (db.Region(stripe) - metal2[info["net"]]).is_empty()
         via = sorted(vias[a, b].items())
         expected = sorted(map(tuple, finger["cuts"]))
         row = {"pad_port": on_pad, "complete_stripe": intact, "via_cuts": via}
         on_ring = (a, b) in ring_contacts
+        on_strap = True
         if args.populated_lefs:  # The five-macro replay pins its original JSON digest.
             row["ring_contact"] = on_ring
+            landing = via2_pads[a, b]
+            on_strap = not landing.is_empty() and (landing - metal2[info["net"]]).is_empty()
+            row["strap_covers_via2"] = on_strap
         key = f"{pad}/{n}"
         results[key] = row
-        if not on_pad or not intact or via != expected or not on_ring:
+        if not on_pad or not intact or via != expected or not on_ring or not on_strap:
             errors.append(key)
 report = {
     "finger_count": len(results),

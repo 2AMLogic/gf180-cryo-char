@@ -1,0 +1,46 @@
+[harness 2026-12-04T14:05:01Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-04T14:05:01Z] instance=i-0e12f770450dbe0fd type=m7i.4xlarge az=us-east-1c ami=ami-08688417b66e0c74d lifecycle=spot
+[harness 2026-12-04T14:05:01Z] job=cryo237-diecheck-five-macro-20261204T1306Z-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-04T14:05:01Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-04T14:05:01Z] aws CLI already on the image
+[harness 2026-12-04T14:05:01Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-12-04T14:05:12Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-12-04T14:05:12Z] status=running (fetching inputs)
+[harness 2026-12-04T14:05:13Z] WARNING: PDK_ROOT unresolved (see eda-runner-env.sh's four layers)
+[harness 2026-12-04T14:05:14Z] status=running (executing)
+[harness 2026-12-04T14:05:14Z] running (timeout 7200s): RS_SRC_SHA256=a3afb37548b054063003e04dbbab8b1b15ec51376d2aadc597d3fd770f939c95 bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-04T14:05:18Z] running layout/jobs/diecheck.sh (9 args)
+[layout-job 2026-12-04T14:05:18Z] git root for klt path scopes: /var/tmp/eda-job-cryo237-diecheck-five-macro-20261204T1306Z-s00/src
+[layout-job 2026-12-04T14:05:19Z] install nix 2.28.4
+Note: a multi-user installation is possible. See https://nixos.org/manual/nix/stable/installation/installing-binary.html#multi-user-installation
+[1;31mwarning: installing Nix as root is not supported by this script![0m
+performing a single-user installation of Nix...
+directory /nix does not exist; creating it by running 'mkdir -m 0755 /nix && chown root /nix' using sudo
+copying Nix to /nix/store...
+
+installing 'nix-2.28.4'
+building '/nix/store/kan4b2s450daf0674v3f1gvskws44dky-user-environment.drv'...
+unpacking 1 channels...
+modifying /root/.profile...
+
+Installation finished!  To ensure that the necessary environment
+variables are set, either log in again, or type
+
+  . /root/.nix-profile/etc/profile.d/nix.sh
+
+in your shell.
+[layout-job 2026-12-04T14:05:32Z] fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+[layout-job 2026-12-04T14:06:45Z] check the PDK revision
+[layout-job 2026-12-04T14:06:45Z] record the toolchain
+[layout-job 2026-12-04T14:06:47Z] install the pinned klt (git+https://github.com/2AMLogic/klayout-tools@7ccd868794371c038f08a74a40a7c06de809e774)
+[layout-job 2026-12-04T14:07:10Z] installed klt git commit 7ccd868794371c038f08a74a40a7c06de809e774
+[layout-job 2026-12-04T14:07:10Z] netlist: pins
+[layout-job 2026-12-04T14:07:11Z] netlist: reference
+[layout-job 2026-12-04T14:07:12Z] klt lvs (budget 900s)
+[layout-job 2026-12-04T14:17:42Z] netlist: open control ctrl.clk
+[layout-job 2026-12-04T14:17:43Z] klt lvs: open control (budget 900s)
+[layout-job 2026-12-04T14:27:48Z] klt drc: /var/tmp/eda-job-cryo237-diecheck-five-macro-20261204T1306Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=all), in the flake's dev shell for its klayout
+[layout-job 2026-12-04T14:57:11Z] klt lvs --check on both reports
+[layout-job 2026-12-04T14:57:13Z] summary: lvs exit 0, open control exit 3, drc exit 3, check exits 0/0
+2026-12-04T14:57:13.234318+00:00 diecheck pass=False
+[repo-script-run 2026-12-04T14:57:13Z] complete: all 1 declared output(s) present

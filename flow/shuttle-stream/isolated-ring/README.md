@@ -1,49 +1,90 @@
-# Isolated oscillator bank on the full CryoChar carrier
+# Oscillator Kelvin paths on the populated carrier
 
-The layout uses the populated 45-macro carrier and its repaired pad-supply landings. All eight oscillators retain their original 21 interface positions. The new `vsub` terminal connects the common-substrate guards to a carrier Metal4 VSS stripe. The local return remains on the selected pair-2 force and sense paths. The receiver uses south `bidir[2]` with a pull-down for current measurements and an externally driven high for frequency readout. [Bank GDS and verification](../../../design/ro-isolation/return-trial/bank)
+These are checks of one stream, and they write no stream of their own. The stream is the package-power stage, GDS SHA-256 `8aa79a57…` and DEF `a1f9c242…`. A later stage takes that stage as its parent and checks it with `fixture_routes.check_parent` against [its record](../device-carrier/package-power.json).
 
-The assembly script clips the ordinary Metal5 supply stripes and Via4 arrays that cross the new bank. It preserves Metal4, joins the VRO access leads on Metal2 and Metal3, and trims the bank's dummy metal within 2 µm of the carrier wiring. The output includes a 22-port LEF with the revised footprint and obstructions. The generator checks the source DEF against the parent GDS and confines the top-level mask edits to the oscillator socket. [Build digests](assembly.json)
+The placement already installs the isolated-return oscillator bank and straps its guard contact `vsub` to package VSS. The stage that used to replace the bank here, `integrate_ring_return.py`, is removed; it remains in the history at `64548a3`. The carrier probe of the parent stage records what that stage used to read back: 1,188 local and 4,208 substrate pickups, all 5,396 joined when the isolation wells are removed, and `ring_vro` and `ring_vss` as two conductors of nine terminals each. Those figures are in the parent record and are not repeated in this directory.
 
-A crop of the saved carrier containing its wiring, wells and taps separates all 1,188 local pickups from all 4,208 common-substrate guard pickups. Removing the isolation wells joins all 5,396. The two selector masters extracted from the same die match their schematics. Each of the eight selected addresses connects F1/S1 to VRO and F2/S2 to the local return through two transmission gates per path. Opening one of the four branches leaves its Kelvin partner connected in all 32 cases. The selector controls in this check are ideal complementary levels. The carrier is a partial route. [Electrical readback](return-paths.json)
+Three results are new here.
 
-The full saved-mask probe traces 428 of 1,638 regular signals end to end through both the complete metal and the independent meander-port view. It checks all 1,287 specimen contacts, 87 selector supply contacts, 184 bus contacts, nine analog buses, 16 MIM contacts, and all 48 independently routed meander ports. South pad 802 has its input receiver and pull-down enabled. The remaining 1,210 signal nets need routing. The full die passes all 24 native antenna categories. Global fill and top-metal cleanup are tracked in [PR 293](https://github.com/2AMLogic/gf180-cryo-char/pull/293) and [PR 292](https://github.com/2AMLogic/gf180-cryo-char/pull/292). [Package readback](package.json)
+| Check | Result on `8aa79a57…` | Record |
+|---|---|---|
+| Selected Kelvin paths through the two extracted selector masters | pass at all eight addresses | [return-paths.json](return-paths.json) |
+| Nominal start-up bench, 18 runs | sequenced start accepted, simultaneous ramp refused at the four bank-62 addresses | [kelvin-injection.json](kelvin-injection.json) |
+| Native antenna deck, 24 rules | **fail**, 13 markers of `ANT.16_i_ANT.4` on net `F1_424` | [antenna.json](antenna.json) |
 
-## Current-mode startup
+## Selected Kelvin paths
 
-The nominal ngspice-46 bench uses the full extracted oscillator bank and both physical selector masters. It holds RO_EN and READ low, keeps the eight oscillator outputs unloaded, and applies 0, +1 and −1 µA of test current across the local rails for 6 µs each. The model uses ideal complementary control levels, 1 TΩ sense inputs, 50 fF at each local supply terminal, typical room-temperature transistors and no package parasitics.
+`check_ring_return.py` cuts selector masters `sw_bank_30` and `sw_bank_62` from the die, extracts them and compares each with its schematic. Bank 30 matches 56 devices, 40 nets and 36 pins, and bank 62 matches 40 devices, 28 nets and 24 pins. With ideal complementary control levels on the extracted transmission gates, each of the eight addresses connects F1 and S1 to `ring_vro` and F2 and S2 to `ring_vss` through two gates per path. Opening one of the four branches leaves its Kelvin partner connected in all 32 cases, and a disabled bank or member reaches no bus. The check uses ideal control levels and the switch list, not a transistor simulation.
 
-When 3.3 V logic and 1.4 V fixture bias ramp up together with the address already selected, bank 30 settles near 1.39995 V. All four bank 62 replicas settle near 0.81505 V at zero test current. The fixture return carries 61.35 µA, supplied almost entirely by the logic rail. This makes a high-side current reading alone insufficient to validate the DUT bias.
+Each refusal below was observed on the parent stream. The first four edit the extracted switch list and the fifth draws on the mask.
 
-With logic up at 0.2 µs, address selection at 1.0–1.05 µs and fixture bias applied at 2.0–2.2 µs, all eight addresses settle near 1.39995 V at zero test current. Both force leads follow the ±1 µA increments within 0.106 nA and both sense inputs track their terminals within 0.152 µV. With fixed fixture force voltages, the actual DUT bias ranges from 1.37167 to 1.42869 V during injection. The observed startup dependence calls for a sequenced fixture and a check of both sense voltages and force currents. These results cover disabled rings in the model. Package accuracy, active-oscillator loading, physical settling and cryogenic operation remain open. [All 18 runs](kelvin-injection.json)
+| Fault | Observed |
+|---|---|
+| Member gate from `F1_B30` to `F1_482` removed | `Expected two transmission gates between F1 and ring_vro at 482` |
+| Gate added from `F1_482` to `F2_482`, switched by `men02` | `Shorted oscillator supply at 482` |
+| Every `men02` gate of bank 30 switched by `ben` | `Disabled oscillator 482 reaches a measurement bus` |
+| Sense branch `S1_B30` joined to force branch `F1_B30` | `Opening 482 F1 also compromised its Kelvin partner` |
+| Metal2 bar between the F1 and S1 pin labels of `sw_bank_30` | `LVS mismatch {'nets': {'layout': 39, 'reference': 40, 'matched': 34}, 'devices': {'layout': 56, 'reference': 56, 'matched': 54}, 'pins': {'layout': 35, 'reference': 36, 'matched': 36}}` |
 
-## Packing
+## Current-mode start-up
 
-The placed footprint union measures 4.000445 mm² in the 2.8868 × 2.7600 mm carrier bounding rectangle. A geometry-only search using MaxRects and CP-SAT placed the same 45 intact, unrotated macros into 1.5918 × 2.58952 mm. The resulting enclosure is 48.27% smaller, has 2.95% open area, and maintains at least 4 µm clearance across all 990 pairs. Refining the positions at this area reduces the sum of the bounding-box half-perimeters of the 1,363 core-only signal nets from 2.380 m in the carrier to 1.873 m. These are geometric estimates. Routing, pad access and full-die verification use the original carrier placement. [Placement CSV](packed-footprints.csv) · [Measurements](packing.json)
+The nominal ngspice-46 bench uses the 2,400 transistors extracted from the placed oscillator bank and both extracted selector masters. It holds RO_EN and READ low, leaves the eight oscillator outputs unloaded, and applies 0, +1 and −1 µA across the local rails for 6 µs each. The model uses ideal complementary control levels, 1 TΩ sense inputs, 50 fF at each local supply terminal, typical transistors at 25 °C and no package parasitics.
 
-The 4 µm clearance also bounds further gains. Growing each footprint by 2 µm on every side produces rectangles with disjoint interiors. Their total area and the widest and tallest macros imply a minimum enclosure of 4.065192 mm² for any fixed-orientation packing. The candidate occupies 4.121998 mm², leaving at most 1.38% further enclosure-area reduction under these constraints. The bound allows any aspect ratio. [Bound calculation](../check_packing.py)
+With logic up at 0.2 µs, the address selected at 1.0–1.05 µs and the 1.4 V fixture bias applied at 2.0–2.2 µs, all eight addresses settle near 1.39995 V at zero test current. Both force leads follow the ±1 µA steps within 0.106 nA and both sense inputs track their terminals within 0.152 µV. With fixed fixture force voltages, the bias across the bank ranges from 1.37167 to 1.42869 V during injection.
 
-![Carrier placement and compact placement at the same scale](../figures/isolated-ring-packing.png)
+When 3.3 V logic and the fixture bias ramp together with the address already selected, the four bank-30 addresses still settle near 1.39995 V. The four bank-62 replicas settle near 0.81505 V and the fixture return carries 61.35 µA, supplied almost entirely by the logic rail. A high-side current reading alone would not show this.
+
+Every measured value equals the earlier record on the superseded stream, to the last digit. Only the stream digest in the file changed.
+
+| Control | Observed |
+|---|---|
+| Acceptance applied to the simultaneous-ramp runs | `Address 994 settles at 0.81505 V, not the 1.4 V fixture bias` |
+| A force current of address 483 moved by 1 nA in the record | `Address 483 force_return_a misses the injected current by 9.086e-10 A` |
+| A sense error of address 483 moved by 1 µV in the record | `Address 483 sense_high_error_v is 1.032e-06 V` |
+| Bank extracted with KLayout Tools 0.9.2, which lacks the mixed-oxide body rule | `Extracted bank bodies {'nfet_vss': 316, 'nfet_vsub': 892, 'pfet_vprog': 16, 'pfet_vro': 1176} differ from the bank record {'nfet_vss': 1208, 'pfet_vprog': 16, 'pfet_vro': 1176}` |
+
+The last control matters for a replay. An extractor without that rule puts 892 ring NFET bodies on the substrate guard. Before the bench refused such an extraction, it ran on one and reported all eight addresses near 1.39995 V in both start-up orders, hiding the bank-62 result. The bench now compares the extracted body rails with the bank record first.
+
+These results cover disabled rings in a nominal model. Process and temperature corners, an enabled ring, package wiring, physical settling and cryogenic operation are not covered.
+
+## Antenna
+
+The native GF180D antenna deck, 24 rules in deep mode, reports 13 markers of `ANT.16_i_ANT.4` on this stream: Metal3 perimeter area over thin gate oxide above 400. `read_antenna.py` names the DEF wire under each marker. Three markers lie on the Metal3 route of `F1_424`, which joins selector bank 26 to contact `F1_424` of the MOS-capacitor bank. The other ten are 0.38 × 0.36 µm squares inside that bank, on the row of the same contact, where no DEF wire runs.
+
+The same 13 markers, at the same coordinates, are on the passive-bank stream before it, GDS `28d294b6…`. The package-power stage adds only two Metal4 rectangles, so it neither made nor removed them. No repair is attempted here and no rule is waived. The earlier text of this directory said the die passed these 24 rules; no report was recorded for that statement, and it does not hold on this stream.
+
+## Superseded records
+
+The records first committed here described GDS `2f01739c…`, which `integrate_ring_return.py` wrote on the earlier supply repair `bc8e4265…`. That parent was rebuilt when the placement changed to open Kelvin site 481. [superseded.json](superseded.json) keeps the assembly, package and return-path records of that stream as they were measured and says what replaces each.
+
+### Compact placement (not the placement of the die)
+
+[packing.json](packing.json), [packed-footprints.csv](packed-footprints.csv) and the figure below describe an alternative arrangement of the 45 macros. The die does not use it. Routing, pad access and every stream in this repository use the carrier placement, whose macros span 2.8868 × 2.7600 mm. Nothing in the routed chain depends on the compact arrangement.
+
+The record was measured on the superseded stream and is kept as measured. A geometry-only search with MaxRects and CP-SAT fitted the 45 intact, unrotated footprints into 1.5918 × 2.58952 mm with 2.95% open area and at least 4 µm between all 990 pairs. The half-perimeter estimate over 1,363 core-only nets fell from 2.380 m to 1.873 m. The search itself is not in this repository, so the arrangement cannot be regenerated.
+
+On the current stream `check_packing.py` refuses the file with `Incorrect or duplicated placed footprint dut_ro_bank`. The file gives the oscillator bank its 310.41 µm LEF outline. The bank drawn on this stream is 310.06 µm wide and starts 0.35 µm east of its origin; the superseded stream had a Metal2 rectangle at the origin that made the two agree. The other 44 footprints are unchanged. The checker is left as it is.
+
+`check_packing.py` also computes a lower bound on the enclosure of any fixed-orientation arrangement at a given clearance. The superseded record gives 4.065192 mm² against the candidate's 4.121998 mm², at most 1.38% further reduction. The bound is tested on small cases with known answers; it was not recomputed for the current stream, because the checker stops at the footprint.
+
+![Carrier placement and the compact alternative at the same scale, on the superseded stream](../figures/isolated-ring-packing.png)
 
 ## Replay
 
-Begin with the two `candidate` files from the populated carrier power repair, its full LEF directory, and the specimen-bank `contacts.json` used to build it. Use KLayout's Python 0.30.14 binding. Run from the repository root.
+Build the package-power stage first; its two `candidate` files are the inputs. Use KLayout's Python binding 0.30.14 and KLayout Tools at `bf6a337c59b674a192977a218853bed5d01715f2` or later for the extraction. The antenna run used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`. The path check takes a few seconds, the bench about 40 seconds on four workers and the antenna run about 50 seconds on three threads. Run from the repository root.
 
 ```sh
 export PYTHONPATH="$PWD:$PWD/flow/shuttle-stream"
 flow="$PWD/flow/shuttle-stream"
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
-python "$flow/integrate_ring_return.py" "$parent/candidate.def" "$parent/candidate.gds" \
-    "$lefs" "$tech" "$contacts" "$out"
-mkdir -p "$out/lef"
-cp "$lefs"/*.lef "$out/lef/"
-cp "$out/dut_ro_bank.lef" "$out/lef/"
-python "$flow/probe_carrier.py" "$out/isolated.gds" "$out/isolated.def" \
-    "$out/lef" "$out/package.json" --placement-preview
-python "$flow/check_ring_return.py" "$out/isolated.gds" "$PDK_ROOT/gf180mcuD"
-python "$flow/measure_ring_kelvin.py" "$out/isolated.gds" "$PDK_ROOT/gf180mcuD" \
-    --ngspice ngspice --workers 2
-python "$flow/check_packing.py" "$out/isolated.gds" \
-    "$flow/isolated-ring/packed-footprints.csv"
+python "$flow/check_ring_return.py" "$parent/candidate.gds" "$PDK_ROOT/gf180mcuD" > return-paths.json
+python "$flow/measure_ring_kelvin.py" "$parent/candidate.gds" "$PDK_ROOT/gf180mcuD" \
+    --ngspice ngspice --workers 4 > kelvin-injection.json
+klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
+    -rd "input=$parent/candidate.gds" -rd "report=$PWD/antenna.lyrdb" -rd variant=D \
+    -rd run_mode=deep -rd threads=3 -rd decks=antenna
+python "$flow/read_antenna.py" antenna.lyrdb "$parent/candidate.gds" "$parent/candidate.def" \
+    "$lefs" "$tech"
 ```
 
-The selector extraction uses KLayout Tools with the GF180 mixed-oxide body extraction fix at `bf6a337c59b674a192977a218853bed5d01715f2`. The complete standalone bank DRC and LVS replay is documented with its GDS.
+`antenna.json` holds the reader's output for this stream and for the passive-bank stream, with the deck settings. The native report names the local deck path, so the record keeps the counts and marker coordinates and not the report file.

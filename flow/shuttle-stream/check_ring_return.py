@@ -1,52 +1,26 @@
-"""Check the carrier's oscillator well isolation and selected Kelvin paths."""
+"""Check the selected Kelvin paths to the oscillator bank on a saved carrier.
+
+The two selector masters that serve the eight oscillator addresses are cut
+from the die, extracted and compared with their schematics. The extracted
+transmission gates are then switched with ideal complementary levels. The
+bank's well isolation is not repeated here: `probe_carrier.py` records it as
+`oscillator_return` on every stage."""
 
 import argparse
 from collections import defaultdict, deque
 import json
 from pathlib import Path
-import sys
 import tempfile
 
 import klayout.db as db
 
-from assemble import stream
+from assemble import digest, stream
 from layout.selection import route, switch_banks
-from integrate_ring_return import BANK, SAMPLE
 
-sys.path.insert(0, str(SAMPLE.parent))
-from probe import probe as substrate_probe
+BANK = "dut_ro_bank"
 
 CODES = (482, 483, 484, 487, 994, 995, 996, 999)
 BUSES = ("F1", "S1", "F2", "S2")
-
-
-def check_bodies(layout, scratch):
-    """Preserve all carrier conductors and well masks intersecting the placed bank."""
-    top = layout.top_cell()
-    bank, = [inst for inst in top.each_inst() if inst.cell.name == BANK]
-    box = bank.bbox().enlarged(2000)
-    window = db.Layout()
-    window.dbu = layout.dbu
-    cell = window.create_cell("carrier_ring_window")
-    for layer in layout.layer_indices():
-        info = layout.get_info(layer)
-        if info.datatype == 10:
-            continue
-        mask = db.Region(top.begin_shapes_rec_touching(layer, box)) & db.Region(box)
-        cell.shapes(window.layer(info)).insert(mask)
-    for metal in (34, 36, 42, 46, 81):
-        dest = cell.shapes(window.layer(metal, 10))
-        for shape in bank.cell.shapes(layout.layer(metal, 10)).each():
-            if shape.is_text():
-                dest.insert(shape, bank.trans)
-    path = scratch / "body.gds"
-    window.write(str(path), route.options())
-    intact = substrate_probe(path, "isolated", None)
-    fault = substrate_probe(path, "bypassed", scratch / "removed-wells.gds")
-    bank_report = json.loads((SAMPLE / "evidence.json").read_text())
-    if intact != bank_report["substrate"] or fault != bank_report["removed_wells"]:
-        raise ValueError("Carrier wiring changed oscillator substrate isolation")
-    return {"intact": intact, "removed_wells": fault}
 
 
 def extract_selectors(layout, scratch, pdk):
@@ -129,6 +103,74 @@ def check_paths(models):
             "stimulus": "ideal complementary selector controls"}
 
 
+def refusal(check, *args):
+    try:
+        check(*args)
+    except ValueError as error:
+        return str(error)
+    raise ValueError("A faulty selector passed the Kelvin path check")
+
+
+def model_controls(models):
+    """Four faults on the extracted switch list. Each must be refused."""
+    code = CODES[0]
+    bank, member = code // 16, f"men{code % 16:02d}"
+    branch = f"F1_B{bank:02d}"
+
+    def edited(change):
+        copy = {number: [dict(switch) for switch in switches] for number, switches in models.items()}
+        change(copy[bank])
+        return copy
+
+    def target(switches):
+        (hit,) = [s for s in switches if s["control"] == member
+                  and {s["a"], s["b"]} == {branch, f"F1_{code}"}]
+        return hit
+
+    def stuck(switches):
+        for switch in switches:
+            if switch["control"] == member:
+                switch["control"] = "ben"
+
+    def merged(switches):
+        for switch in switches:
+            for end in ("a", "b"):
+                if switch[end] == f"S1_B{bank:02d}":
+                    switch[end] = branch
+
+    faults = {
+        f"member gate from {branch} to F1_{code} removed": lambda s: s.remove(target(s)),
+        f"gate added from F1_{code} to F2_{code}, switched by {member}":
+            lambda s: s.append({"a": f"F1_{code}", "b": f"F2_{code}", "control": member}),
+        f"every {member} gate of bank {bank} switched by ben instead": stuck,
+        f"sense branch S1_B{bank:02d} joined to force branch {branch}": merged,
+    }
+    return {name: refusal(check_paths, edited(change)) for name, change in faults.items()}
+
+
+def strap_control(layout, scratch, pdk):
+    """Draw a Metal2 bar between the F1 and S1 pin labels of one selector master."""
+    name = f"sw_bank_{CODES[0] // 16}"
+    pins = {row.split()[1]: row.split()[2:] for row in
+            switch_banks.REFERENCE.read_text().splitlines() if row.startswith(".subckt ")}[name]
+    copy = layout.dup()
+    cell = copy.cell(name)
+    at = {}
+    for shape in cell.shapes(copy.layer(36, 10)).each():
+        if shape.is_text() and shape.text.string in ("F1", "S1"):
+            at.setdefault(shape.text.string, db.Point(shape.text.x, shape.text.y))
+    bar = db.Box(at["F1"], at["S1"]).enlarged(210)
+    cell.shapes(copy.layer(36, 0)).insert(bar)
+    opts = route.options()
+    opts.select_cell(cell.cell_index())
+    path = scratch / "strapped.gds"
+    copy.write(str(path), opts)
+    report = switch_banks.extract(path, name, pins, scratch / "strapped.spi", pdk)
+    result = switch_banks.lvs(path, name, pins, switch_banks.REFERENCE, codes=(0, 3))
+    return {"master": name, "metal2_bar_nm": [bar.left, bar.bottom, bar.right, bar.top],
+            "lvs": refusal(switch_banks.matched, result, pins, len(report["devices"]))}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gds", type=Path)
@@ -137,7 +179,10 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         layout = stream(args.gds)
         scratch = Path(tmp)
-        bodies = check_bodies(layout, scratch)
-        models, counts = extract_selectors(layout, scratch, args.pdk.resolve())
-        print(json.dumps({"substrate": bodies, "selector_lvs": counts,
-                          "kelvin": check_paths(models)}, indent=2))
+        pdk = args.pdk.resolve()
+        models, counts = extract_selectors(layout, scratch, pdk)
+        print(json.dumps({"gds_sha256": digest(args.gds), "selector_lvs": counts,
+                          "kelvin": check_paths(models),
+                          "refused_controls": {"switch_list": model_controls(models),
+                                               "strapped_master": strap_control(layout, scratch, pdk)}},
+                         indent=2))

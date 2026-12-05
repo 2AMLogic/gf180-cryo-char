@@ -1,6 +1,7 @@
 """Inject a known current across the disabled oscillator bank at each Kelvin address."""
 
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 import json
@@ -11,9 +12,10 @@ import subprocess
 import tempfile
 
 from assemble import digest, stream
-from check_ring_return import BUSES, CODES, extract_selectors
-from integrate_ring_return import BANK
+from check_ring_return import BANK, BUSES, CODES, extract_selectors
 from layout.selection import route, switch_banks
+
+RECORD = Path(__file__).resolve().parents[2] / "design/ro-isolation/return-trial/bank/evidence.json"
 
 
 def pins(path, name):
@@ -104,6 +106,40 @@ def measure(case, *, work, pdk, executable):
     return phases
 
 
+def check_bodies(devices):
+    """Refuse an extraction that moves a transistor body off its recorded rail.
+
+    An extractor without the mixed-oxide body rule puts the NFETs of the
+    isolated rings on the substrate guard, which hides the local return."""
+    found = Counter(f'{d["class"]}_{d["nets"]["b"]}' for d in devices)
+    recorded = Counter()
+    for counts in json.loads(RECORD.read_text())["body_connections"].values():
+        recorded.update(counts)
+    if found != recorded:
+        raise ValueError(f"Extracted bank bodies {dict(sorted(found.items()))} differ from "
+                         f"the bank record {dict(sorted(recorded.items()))}")
+
+
+def accept(selected):
+    """Require the Kelvin reading the fixture relies on at every address."""
+    if set(map(int, selected)) != set(CODES):
+        raise ValueError("Expected all eight oscillator addresses")
+    for code, rows in sorted(selected.items(), key=lambda item: int(item[0])):
+        if [r["injected_a"] for r in rows] != [0, 1e-6, -1e-6]:
+            raise ValueError(f"Address {code} lacks the 0, +1 and -1 µA phases")
+        bias = rows[0]["dut_voltage_v"]
+        if abs(bias - 1.4) > 60e-6:
+            raise ValueError(f"Address {code} settles at {bias:.5f} V, not the 1.4 V fixture bias")
+        for r in rows:
+            for pin in ("force_high_a", "force_return_a"):
+                error = r[pin] - rows[0][pin] - r["injected_a"]
+                if abs(error) > 0.11e-9:
+                    raise ValueError(f"Address {code} {pin} misses the injected current by {error:.3e} A")
+            for pin in ("sense_high_error_v", "sense_return_error_v"):
+                if abs(r[pin]) > 0.16e-6:
+                    raise ValueError(f"Address {code} {pin} is {r[pin]:.3e} V")
+
+
 def extract_bank_and_selectors(gds, pdk, work):
     layout = stream(gds)
     extract_selectors(layout, work, pdk)
@@ -117,6 +153,7 @@ def extract_bank_and_selectors(gds, pdk, work):
     result = switch_banks.extract(view, BANK, reference, work / (BANK + ".spi"), pdk)
     if len(result["devices"]) != 2400:
         raise ValueError("Expected the full extracted oscillator and shifter bank")
+    check_bodies(result["devices"])
 
 
 def run(gds, pdk, work, executable, workers):

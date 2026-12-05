@@ -1,0 +1,172 @@
+{
+  "supersedes": "flow/shuttle-stream/isolated-ring as committed at 64548a3",
+  "superseded_stream": {
+    "gds_sha256": "2f01739c52a2ac60c1dbb4a104de8b13495754ae920aa47b4a276c3406eef020",
+    "def_sha256": "6b927bf873ebb28ba71057f99367a3d860bb92c6a05b54718a4057a0c502889d",
+    "parent_gds_sha256": "bc8e4265265862e31b29af0dce12167b37d1a8858ed75d142de1462da807761d"
+  },
+  "current_stream": {
+    "gds_sha256": "8aa79a57aaeaac53094c136d51980453653a32497b6fe41b7ce16fd37b9001a5",
+    "def_sha256": "a1f9c2429b3c012a5475cd93d2882d6e775935cb90b20448f01da1bbdf93707c",
+    "record": "device-carrier/package-power.json"
+  },
+  "reason": "The placement changed to open Kelvin site 481 and every stage after it was rebuilt. The rebuilt placement installs the isolated-return oscillator bank itself and straps its guard contact vsub to package VSS, so the stage that replaced the bank on the earlier supply repair has no parent left and writes no stream. The records below describe the stream that stage wrote and stay as measured.",
+  "records": {
+    "assembly.json": {
+      "status": "superseded, not regenerated: integrate_ring_return.py is removed and remains in the history at 64548a3",
+      "superseded": {
+        "gds_sha256": "2f01739c52a2ac60c1dbb4a104de8b13495754ae920aa47b4a276c3406eef020",
+        "def_sha256": "6b927bf873ebb28ba71057f99367a3d860bb92c6a05b54718a4057a0c502889d",
+        "parent_gds_sha256": "bc8e4265265862e31b29af0dce12167b37d1a8858ed75d142de1462da807761d",
+        "clipped_mesh_elements": {
+          "VDD": 45,
+          "VSS": 45
+        },
+        "trimmed_fill_tiles": {
+          "34": 0,
+          "36": 7,
+          "42": 5,
+          "46": 177,
+          "81": 0
+        },
+        "routing_ports": 22
+      }
+    },
+    "package.json": {
+      "status": "superseded by physical_interfaces in device-carrier/package-power.json, written by the parent stage",
+      "superseded": {
+        "gds_sha256": "2f01739c52a2ac60c1dbb4a104de8b13495754ae920aa47b4a276c3406eef020",
+        "placed_instances": 1490,
+        "power_bonds": {
+          "VDD": 8,
+          "VSS": 10
+        },
+        "bank_supply_contacts": 87,
+        "analog_pads": 9,
+        "bank_bus_contacts": 184,
+        "isolated_capacitor_plates": 8,
+        "capacitor_contacts": 16,
+        "placement_preview": true,
+        "receiver_mode": {
+          "package_input": "bidir_PAD[2]",
+          "pad": "pad802",
+          "static_controls": {
+            "IE": 1,
+            "PD": 1,
+            "OE": 0,
+            "PU": 0,
+            "A": 0,
+            "CS": 0,
+            "SL": 0
+          },
+          "isolated_routed_nets": [
+            "ro_read",
+            "ro_read_b",
+            "static_pad802_A",
+            "static_pad802_CS",
+            "static_pad802_IE",
+            "static_pad802_OE",
+            "static_pad802_PD",
+            "static_pad802_PU",
+            "static_pad802_SL"
+          ],
+          "powered_standard_cells": 8
+        },
+        "signal_nets": 1638,
+        "signal_nets_physically_connected": 428,
+        "specimen_banks": 11,
+        "specimen_contacts": 1287,
+        "specimen_bias_contacts": 12,
+        "grounded_diode_selection_contacts": 2,
+        "kelvin_meanders": {
+          "intrinsic_four_terminal_conductors": 12,
+          "distinct_port_windows": 48,
+          "independently_routed_ports": 48
+        }
+      }
+    },
+    "return-paths.json": {
+      "status": "regenerated on the current stream; its substrate section is superseded by oscillator_return.bank_pickups in device-carrier/package-power.json",
+      "superseded": {
+        "substrate": {
+          "intact": {
+            "return_isolated": true,
+            "local_pickups": 1188,
+            "substrate_pickups": 4208,
+            "has_guard_pin": true
+          },
+          "removed_wells": {
+            "return_isolated": false,
+            "local_pickups": 0,
+            "substrate_pickups": 5396,
+            "has_guard_pin": true
+          }
+        },
+        "selector_lvs": {
+          "30": {
+            "nets": {
+              "layout": 40,
+              "reference": 40,
+              "matched": 40
+            },
+            "devices": {
+              "layout": 56,
+              "reference": 56,
+              "matched": 56
+            },
+            "pins": {
+              "layout": 36,
+              "reference": 36,
+              "matched": 36
+            }
+          },
+          "62": {
+            "nets": {
+              "layout": 28,
+              "reference": 28,
+              "matched": 28
+            },
+            "devices": {
+              "layout": 40,
+              "reference": 40,
+              "matched": 40
+            },
+            "pins": {
+              "layout": 24,
+              "reference": 24,
+              "matched": 24
+            }
+          }
+        },
+        "kelvin": {
+          "addresses": [
+            482,
+            483,
+            484,
+            487,
+            994,
+            995,
+            996,
+            999
+          ],
+          "transmission_gates_per_selected_path": 2,
+          "independent_branch_removals": 32,
+          "member_disabled": 8,
+          "bank_disabled": 8,
+          "stimulus": "ideal complementary selector controls"
+        }
+      }
+    },
+    "kelvin-injection.json": {
+      "status": "regenerated on the current stream; every measured value is unchanged",
+      "superseded_sha256": "ba4d014cb97d45f305f087df20f22b77ddefbac8e38b5c2c59b8be5a68c018a0",
+      "superseded_carrier_sha256": "2f01739c52a2ac60c1dbb4a104de8b13495754ae920aa47b4a276c3406eef020"
+    },
+    "packing.json": {
+      "status": "kept as measured on the superseded stream and not regenerated: the search that produced packed-footprints.csv is not in this repository",
+      "refusal_on_current_stream": "Incorrect or duplicated placed footprint dut_ro_bank",
+      "cause": "The oscillator rectangle in packed-footprints.csv is 310410 nm wide, the LEF outline. The bank drawn on the current stream is 310060 nm wide and starts 350 nm east of its origin."
+    }
+  },
+  "unrecorded_claim_withdrawn": "The earlier text said the full die passed all 24 native antenna categories. No report was recorded for it. antenna.json records the run on the current stream, which fails."
+}

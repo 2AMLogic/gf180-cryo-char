@@ -163,22 +163,42 @@
     },
     {
       "bend_nm": [
-        1968760,
-        2312860
+        1968535,
+        2332110
       ],
       "instance": "dut_ro_bank",
       "layer": 36,
-      "length_nm": 21940,
+      "length_nm": 10800,
       "pin": "vprog",
       "rail": "VDD",
       "start_nm": [
-        1968760,
-        2303360
+        1968535,
+        2321310
       ],
-      "tap_layer": 46,
+      "tap_layer": 81,
       "tap_nm": [
-        1956320,
-        2312860
+        1968535,
+        2332110
+      ]
+    },
+    {
+      "bend_nm": [
+        2022000,
+        2338110
+      ],
+      "instance": "dut_ro_bank",
+      "layer": 36,
+      "length_nm": 16800,
+      "pin": "vsub",
+      "rail": "VSS",
+      "start_nm": [
+        2022000,
+        2321310
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        2022000,
+        2338110
       ]
     },
     {
@@ -222,15 +242,22 @@
       ]
     }
   ],
+  "core_enclosure_nm": [
+    2886800,
+    2760000
+  ],
+  "core_footprint_nm2": 4000444966900,
   "core_macros": 45,
+  "core_open_percent": 49.79,
   "cut_mesh_wires_and_vias": {
-    "VDD": 447,
-    "VSS": 460
+    "VDD": 487,
+    "VSS": 500
   },
-  "def_sha256": "70da811172f293965904a019a64f20bcb57401925efb750aff2cb5783e7fdd16",
-  "gds_sha256": "c79414e4236a927b3a9267080cdb692d61830e2133b8c3ad60fac643eab6832c",
-  "parent_def_sha256": "5c992af683c0147516fcbe2507e25937ced733dc24d99ed238277df3bae4d208",
-  "parent_gds_sha256": "1c2e32b4942a23bafa9358253dd583e2d2599c8a421d64a889872f35ecc55a63",
+  "def_sha256": "8ca66ed504a3a319034aebf771ac07db37e0f143eb8026d014eb78d45348d2d5",
+  "gds_sha256": "9574bb80e066f21eb5df53342a72279f366e9f3825f37e7e03ad0dd6f71ccb65",
+  "inherited_dummy_keepouts": 5910,
+  "parent_def_sha256": "ac9275824d9fa7ddf97455b5dcae2cf5595c82ba1292c26325419663719dd470",
+  "parent_gds_sha256": "5d226effe32fbdd81ccfe5d8e746d23abc5c8a3ab22abe1b2e63de336c3b1e2f",
   "placements_nm": {
     "dut_area_diode_bank": [
       2250000,
@@ -295,12 +322,14 @@
     "dut_ro_bank": [
       1870000,
       1900000,
-      2071320,
-      2303860
+      2180410,
+      2321560
     ]
   },
   "signal_nets": 1636,
-  "specimen_views_sha256": "c3a6feca3f6dd6c5669a961a117a572548595944c9aff4ed55eb61e97751ed36",
+  "specimen_dummy_keepouts": 352,
+  "specimen_footprint_nm2": 531395286000,
+  "specimen_views_sha256": "d9ea0c4c66ef66b79d3e34f5c98f891442cfcbc3b1e0e7103993212c8ecff458",
   "unassigned_ring_mode_pins": [
     "read",
     "read_b"
