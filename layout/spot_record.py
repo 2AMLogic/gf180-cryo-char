@@ -15,10 +15,11 @@ import json
 import re
 import shutil
 import subprocess
+from collections import Counter
 from pathlib import Path
 
 from layout import records, spot, toolchain_pin
-from layout.jobs.summary import read_interrupted_report
+from layout.jobs.summary import DRC_STAGES, drc_report, read_interrupted_report
 
 ARTIFACTS = spot.LAYOUT_DIR / "artifacts.json"
 DIE = spot.LAYOUT_DIR / "die.json"
@@ -178,34 +179,75 @@ def _precheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
 
 TIMEOUT_RC = 124
 SKIPPED_RC = -2
+# Every report a die-check summary describes, with the verdict it must agree
+# with: the path into diecheck.json, the budgeted call it belongs to, the file
+# and the fields compared. The deck reports follow summary.DRC_STAGES.
+DRC_REPORTS = tuple((stage, drc_report(stage)) for stage in DRC_STAGES)
+
+
+def _at(node, path: str):
+    """What ``node`` holds at a dotted ``path``; ``None`` when nothing does."""
+    for key in path.split("."):
+        if isinstance(node, list):
+            node = node[int(key)]
+        elif isinstance(node, dict) and key in node:
+            node = node[key]
+        else:
+            return None
+    return node
+
+
+def _census_agrees(out: Path, staged: dict, census: dict) -> None:
+    """Refuse a census that passed under another pin than the one staged, or
+    that describes another CUP deck report than the one beside it. A census
+    that failed is evidence and needs no corroboration."""
+    if census.get("pass") is not True:
+        return
+    pin = ((staged.get("pins") or {}).get("diecheck") or {}).get("cup_census")
+    if pin is None or census.get("pin") != pin:
+        raise spot.DriverError(
+            "the CUP census passed under a pin the staged tree does not hold: "
+            f"diecheck.json names {json.dumps(census.get('pin'), sort_keys=True)}, "
+            f"the pins name {json.dumps(pin, sort_keys=True)}"
+        )
+    report = spot.load_json(out / drc_report("cup")) or {}
+    counted = Counter(v["rule"] for v in report.get("violations") or [])
+    said = census.get("report") or {}
+    if said.get("items") != sum(counted.values()) or said.get("rule_counts") != dict(sorted(counted.items())):
+        raise spot.DriverError("cup-census.json disagrees with the CUP deck report beside it")
 
 
 def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> dict:
     """The die-check record beyond the shared header, ``status`` included.
 
     The job's summary is trusted only as far as the reports beside it: each
-    verdict is read back from ``lvs.json``, ``lvs-open.json`` and ``drc.json``
-    and must agree with ``diecheck.json``. A verdict killed before its report
-    was complete can use its recorded timeout. The job may also skip the
-    control when the compare has no usable report. Either case records a
-    ``fail`` regardless of the harness state. ``error`` is a job that left
-    no summary (reclaimed or killed at the cap before writing it), or one
-    whose report is missing without a recorded timeout or skip.
+    verdict is read back from ``lvs.json``, ``lvs-open.json`` and the four
+    deck reports and must agree with ``diecheck.json``. A verdict killed
+    before its report was complete can use its recorded timeout. The job may
+    also skip the control when the compare has no usable report, and a
+    passing CUP census must have run under the staged pin and describe the
+    CUP deck's own report. Either case records a ``fail`` regardless of the
+    harness state. ``error`` is a job that left no summary (reclaimed or
+    killed at the cap before writing it), or one whose report is missing
+    without a recorded timeout or skip.
     """
     job = spot.load_json(out / "diecheck.json")
-    reports = (
-        ("lvs", "lvs.json", ("status", "mismatch_count")),
-        ("open_control", "lvs-open.json", ("status",)),
-        ("drc", "drc.json", ("status", "violation_count")),
-    )
+    reports = [
+        ("lvs", "lvs", "lvs.json", ("status", "mismatch_count")),
+        ("open_control", "lvs", "lvs-open.json", ("status",)),
+        *[
+            (f"drc.stages.{index}", stage, filename, ("status", "violation_count"))
+            for index, (stage, filename) in enumerate(DRC_REPORTS)
+        ],
+    ]
+    keys = ("lvs", "open_control", "drc")
     # Error records archive the available reports too. Verify each commit
     # before returning for a missing summary or required report.
     raw = {}
     budgets = staged.get("input", {}).get("budget", {})
-    for key, filename, _ in reports:
-        verdict = job[key] if job is not None else {}
-        stage = "lvs" if key == "open_control" else key
-        budget = budgets.get(stage, 0)
+    for key, call, filename, _ in reports:
+        verdict = _at(job, key) if job is not None else {}
+        budget = budgets.get(call, 0)
         forced_timeout = (
             verdict.get("exit_code") == 137
             and verdict.get("status") == "timeout"
@@ -224,7 +266,7 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
         commit = ((report or {}).get("provenance") or {}).get("klt_git_commit")
         if commit and commit != staged["pins"]["klt_last_verified_commit"]:
             raise spot.DriverError(
-                f"{key} report used klt {commit}, which differs from the staged pin"
+                f"{call} report used klt {commit}, which differs from the staged pin"
             )
         raw[key] = report, forced_timeout
 
@@ -237,8 +279,8 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
         raise spot.DriverError("the job checked a different GDS than the one staged")
     if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
         raise spot.DriverError("the job read a different DEF than the one staged")
-    for key, _, fields in reports:
-        verdict = job[key]
+    for key, _, _, fields in reports:
+        verdict = _at(job, key)
         report, forced_timeout = raw[key]
         if report is not None:
             if any(f not in verdict or report.get(f) != verdict[f] for f in fields):
@@ -250,7 +292,8 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
                 TIMEOUT_RC,
                 SKIPPED_RC,
             ):
-                return {"status": "error", **{k: job[k] for k in raw}}
+                return {"status": "error", **{k: job[k] for k in keys if k in job}}
+    _census_agrees(out, staged, (job.get("drc") or {}).get("cup_census") or {})
 
     passed = job.get("pass") is True and result["ok"]
     return {

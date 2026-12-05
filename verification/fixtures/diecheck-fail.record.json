@@ -7,6 +7,87 @@
   },
   "created_utc": "2026-11-26T09:30:00+00:00",
   "drc": {
+    "cup_census": {
+      "failures": [],
+      "flat": {
+        "distinct_geometries": 4292,
+        "markers": 6438,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "library": {
+        "cells": 962,
+        "compared": 932,
+        "layers": [
+          [
+            37,
+            0
+          ],
+          [
+            167,
+            5
+          ],
+          [
+            34,
+            0
+          ],
+          [
+            36,
+            0
+          ],
+          [
+            42,
+            0
+          ],
+          [
+            46,
+            0
+          ],
+          [
+            81,
+            0
+          ]
+        ],
+        "modified": {},
+        "path": "$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_io/gds/gf180mcu_fd_io.gds",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "outside": [],
+      "pad_library": "gf180mcu_fd_io",
+      "pads": {
+        "hierarchy_cells": 932,
+        "instances": 1140
+      },
+      "pass": true,
+      "pin": {
+        "flat_markers": 6438,
+        "flat_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "report_items": 696,
+        "rule": "CUP.3"
+      },
+      "report": {
+        "by_cell": {
+          "Bondpad_5LM": 58,
+          "chip_top": 522,
+          "gf180mcu_fd_io__bi_24t": 116
+        },
+        "dbu_um": 0.001,
+        "items": 696,
+        "path": "drc-cup.json",
+        "rule_counts": {
+          "CUP.3": 696
+        }
+      },
+      "rule": "CUP.3",
+      "schema": "gf180-cryo-char.layout.cup-census/1",
+      "top": "chip_top",
+      "unattributed": []
+    },
+    "decks": {
+      "antenna": "antenna",
+      "cup": "cup",
+      "density": "density",
+      "drc": "all,-antenna,-density,-cup"
+    },
     "engine": "klayout",
     "exit_code": 3,
     "provenance": {
@@ -17,10 +98,94 @@
       "pdk": "open_pdks 0000000000000000000000000000000000000000"
     },
     "rule_counts": {
-      "CUP.3": 318,
-      "DM3.3": 58,
-      "DM5.3": 42
+      "M2.3": 94,
+      "M3.3": 94,
+      "M4.2a": 6,
+      "V2.3b": 216,
+      "V4.2b": 8
     },
+    "stages": [
+      {
+        "budget_s": 0,
+        "decks": "all,-antenna,-density,-cup",
+        "engine": "klayout",
+        "exit_code": 3,
+        "provenance": {
+          "deck": "gf180mcu.drc",
+          "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "klayout_version": "0.30.12",
+          "klt_version": "0.9.2",
+          "pdk": "open_pdks 0000000000000000000000000000000000000000"
+        },
+        "report": "drc.json",
+        "rule_counts": {
+          "M2.3": 94,
+          "M3.3": 94,
+          "M4.2a": 6,
+          "V2.3b": 216,
+          "V4.2b": 8
+        },
+        "stage": "drc",
+        "status": "violations",
+        "violation_count": 418
+      },
+      {
+        "budget_s": 0,
+        "decks": "density",
+        "engine": "klayout",
+        "exit_code": 0,
+        "provenance": {
+          "deck": "gf180mcu.drc",
+          "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "klayout_version": "0.30.12",
+          "klt_version": "0.9.2",
+          "pdk": "open_pdks 0000000000000000000000000000000000000000"
+        },
+        "report": "drc-density.json",
+        "rule_counts": {},
+        "stage": "density",
+        "status": "clean",
+        "violation_count": 0
+      },
+      {
+        "budget_s": 0,
+        "decks": "antenna",
+        "engine": "klayout",
+        "exit_code": 0,
+        "provenance": {
+          "deck": "gf180mcu.drc",
+          "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "klayout_version": "0.30.12",
+          "klt_version": "0.9.2",
+          "pdk": "open_pdks 0000000000000000000000000000000000000000"
+        },
+        "report": "drc-antenna.json",
+        "rule_counts": {},
+        "stage": "antenna",
+        "status": "clean",
+        "violation_count": 0
+      },
+      {
+        "budget_s": 0,
+        "decks": "cup",
+        "engine": "klayout",
+        "exit_code": 3,
+        "provenance": {
+          "deck": "gf180mcu.drc",
+          "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "klayout_version": "0.30.12",
+          "klt_version": "0.9.2",
+          "pdk": "open_pdks 0000000000000000000000000000000000000000"
+        },
+        "report": "drc-cup.json",
+        "rule_counts": {
+          "CUP.3": 696
+        },
+        "stage": "cup",
+        "status": "violations",
+        "violation_count": 696
+      }
+    ],
     "status": "violations",
     "violation_count": 418
   },
@@ -36,9 +201,29 @@
       "sha256": "ca82404bdbfae6d68f0c72c965d3048baa60a6d6d650bf48cfdea87683f58d96"
     },
     {
-      "bytes": 2768,
+      "bytes": 1373,
+      "path": "cup-census.json",
+      "sha256": "2f59ef163f8a3ae2356bba31bfd21c2f57720cdc1d7acddaf1a87ad03ca4d4e7"
+    },
+    {
+      "bytes": 7501,
       "path": "diecheck.json",
-      "sha256": "687dfafa995a29b99fd3d92b04e903b62d045d440ff1857071bc137ba913e6a5"
+      "sha256": "c1abbb9165cf26b7a57f68d9e91aa1261d0e0986f8fceea103a302ccd66c11c4"
+    },
+    {
+      "bytes": 48,
+      "path": "drc-antenna.json",
+      "sha256": "a3d9708651074544cb9204b671e2ec4618201bf77fbcdab77c90eb9abaca3e6e"
+    },
+    {
+      "bytes": 126897,
+      "path": "drc-cup.json",
+      "sha256": "ff9f96a31d9cb30cdbb028060c3f314c14f14d029548873d1c571a8af8ec88c7"
+    },
+    {
+      "bytes": 48,
+      "path": "drc-density.json",
+      "sha256": "a3d9708651074544cb9204b671e2ec4618201bf77fbcdab77c90eb9abaca3e6e"
     },
     {
       "bytes": 55,
@@ -181,8 +366,20 @@
     "status": "mismatch"
   },
   "options": {
+    "budget": {
+      "antenna": 0,
+      "cup": 0,
+      "density": 0,
+      "drc": 0,
+      "lvs": 0
+    },
     "drc": {
-      "decks": "all",
+      "decks": {
+        "antenna": "antenna",
+        "cup": "cup",
+        "density": "density",
+        "drc": "all,-antenna,-density,-cup"
+      },
       "variant": "gf180mcuD",
       "workers": 8
     },
@@ -204,11 +401,14 @@
   },
   "record_id": "20261126-093000-ab12cd3-die",
   "repo_commit": "ab12cd3000000000000000000000000000000000",
-  "schema": "gf180-cryo-char.layout.diecheck-record/1",
+  "schema": "gf180-cryo-char.layout.diecheck-record/2",
   "source_tarball_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
   "status": "fail",
   "wall_seconds": {
-    "klt drc": 2700,
+    "klt drc (antenna)": 500,
+    "klt drc (cup)": 120,
+    "klt drc (density)": 400,
+    "klt drc (drc)": 1500,
     "klt lvs": 1800
   }
 }

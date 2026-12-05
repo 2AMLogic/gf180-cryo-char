@@ -52,12 +52,22 @@
 ## Options
 
 - **drc**:
-  - **decks**: all
+  - **decks**:
+    - **drc**: all,-antenna,-density,-cup
+    - **density**: density
+    - **antenna**: antenna
+    - **cup**: cup
   - **variant**: gf180mcuD
   - **workers**: 8
 - **netlist**:
   - **label_layers**:
     - **well**: null
+- **budget**:
+  - **lvs**: 0
+  - **drc**: 0
+  - **density**: 0
+  - **antenna**: 0
+  - **cup**: 0
 
 ## Check
 
@@ -113,20 +123,73 @@
 - **engine**: klayout
 - **violation_count**: 418
 - **rule_counts**:
-  - **CUP.3**: 318
-  - **DM3.3**: 58
-  - **DM5.3**: 42
+  - **M2.3**: 94
+  - **M3.3**: 94
+  - **M4.2a**: 6
+  - **V2.3b**: 216
+  - **V4.2b**: 8
 - **provenance**:
   - **klt_version**: 0.9.2
   - **klayout_version**: 0.30.12
   - **deck**: gf180mcu.drc
   - **deck_content_hash**: sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
   - **pdk**: open_pdks 0000000000000000000000000000000000000000
+- **decks**:
+  - **drc**: all,-antenna,-density,-cup
+  - **density**: density
+  - **antenna**: antenna
+  - **cup**: cup
+- **stages**:
+  - stage: drc, decks: all,-antenna,-density,-cup, report: drc.json, status: violations, exit_code: 3, budget_s: 0, engine: klayout, violation_count: 418, rule_counts: {'M2.3': 94, 'M3.3': 94, 'V2.3b': 216, 'V4.2b': 8, 'M4.2a': 6}, provenance: {'klt_version': '0.9.2', 'klayout_version': '0.30.12', 'deck': 'gf180mcu.drc', 'deck_content_hash': 'sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', 'pdk': 'open_pdks 0000000000000000000000000000000000000000'}
+  - stage: density, decks: density, report: drc-density.json, status: clean, exit_code: 0, budget_s: 0, engine: klayout, violation_count: 0, rule_counts: {}, provenance: {'klt_version': '0.9.2', 'klayout_version': '0.30.12', 'deck': 'gf180mcu.drc', 'deck_content_hash': 'sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', 'pdk': 'open_pdks 0000000000000000000000000000000000000000'}
+  - stage: antenna, decks: antenna, report: drc-antenna.json, status: clean, exit_code: 0, budget_s: 0, engine: klayout, violation_count: 0, rule_counts: {}, provenance: {'klt_version': '0.9.2', 'klayout_version': '0.30.12', 'deck': 'gf180mcu.drc', 'deck_content_hash': 'sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', 'pdk': 'open_pdks 0000000000000000000000000000000000000000'}
+  - stage: cup, decks: cup, report: drc-cup.json, status: violations, exit_code: 3, budget_s: 0, engine: klayout, violation_count: 696, rule_counts: {'CUP.3': 696}, provenance: {'klt_version': '0.9.2', 'klayout_version': '0.30.12', 'deck': 'gf180mcu.drc', 'deck_content_hash': 'sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', 'pdk': 'open_pdks 0000000000000000000000000000000000000000'}
+- **cup_census**:
+  - **schema**: gf180-cryo-char.layout.cup-census/1
+  - **pass**: true
+  - **rule**: CUP.3
+  - **pad_library**: gf180mcu_fd_io
+  - **top**: chip_top
+  - **report**:
+    - **path**: drc-cup.json
+    - **dbu_um**: 0.001
+    - **items**: 696
+    - **rule_counts**:
+      - **CUP.3**: 696
+    - **by_cell**:
+      - **Bondpad_5LM**: 58
+      - **chip_top**: 522
+      - **gf180mcu_fd_io__bi_24t**: 116
+  - **pads**:
+    - **instances**: 1140
+    - **hierarchy_cells**: 932
+  - **flat**:
+    - **markers**: 6438
+    - **distinct_geometries**: 4292
+    - **sha256**: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  - **library**:
+    - **path**: $PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_io/gds/gf180mcu_fd_io.gds
+    - **sha256**: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    - **cells**: 962
+    - **compared**: 932
+    - **layers**: [[37, 0], [167, 5], [34, 0], [36, 0], [42, 0], [46, 0], [81, 0]]
+    - **modified**: {}
+  - **pin**:
+    - **rule**: CUP.3
+    - **report_items**: 696
+    - **flat_markers**: 6438
+    - **flat_sha256**: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  - **failures**: []
+  - **outside**: []
+  - **unattributed**: []
 
 ## Wall seconds
 
 - **klt lvs**: 1800
-- **klt drc**: 2700
+- **klt drc (drc)**: 1500
+- **klt drc (density)**: 400
+- **klt drc (antenna)**: 500
+- **klt drc (cup)**: 120
 
 ## Image
 
@@ -135,4 +198,4 @@
 
 ## Evidence
 
-- [{"path": "chip_top.spice", "sha256": "0d1a378f47af988a3d12097389fa922495321df80ce8be5fb699d7ea0f3b86d4", "bytes": 23}, {"path": "console.log", "sha256": "ca82404bdbfae6d68f0c72c965d3048baa60a6d6d650bf48cfdea87683f58d96", "bytes": 17}, {"path": "diecheck.json", "sha256": "687dfafa995a29b99fd3d92b04e903b62d045d440ff1857071bc137ba913e6a5", "bytes": 2768}, {"path": "drc.json", "sha256": "96fbd994d917b7a943b2c5eddeafad309f56800b62faee4d2ea8b8a6f71bb095", "bytes": 55}, {"path": "harness.log", "sha256": "060ef7ef8ff4aca6f37f6e9628af19e2a9eadc31edb07ff5179ef13651c2627c", "bytes": 17}, {"path": "lvs-open.json", "sha256": "a0f1cbf620350b77196f35dbb1ad953de0fb99dc5020c0a945ec018f844db81e", "bytes": 27}, {"path": "lvs.json", "sha256": "8d0c4f6fd5b3a368d407fb8581e753864fd4abd502920c4ff2ae6a084f89ba87", "bytes": 47}, {"path": "phases.txt", "sha256": "2db0e4dbc9340c9b9848adbb2bd685b59fbbb9210db6f9692f7abda11b3629bf", "bytes": 21}, {"path": "pins.json", "sha256": "8bf2b3da795fc5a2fcf2268911af008214e9ae71e1a740d3649e9f7ff09476c0", "bytes": 51}, {"path": "run.json", "sha256": "aab7623b33274c5e89604f9c9edddb9f38fc8f35f6edc372b14afe6b1288e7ff", "bytes": 259}, {"path": "status.json", "sha256": "c3ffd9b6eca3d7a0b44da0aee4bb9115147f28e38ec73ae5c038fdd1b63480f8", "bytes": 48}, {"path": "tools.json", "sha256": "3aa043589e182ac53901ee643899be6eab3c7f19a93db6ca8806370fad2391f9", "bytes": 32}]
+- [{"path": "chip_top.spice", "sha256": "0d1a378f47af988a3d12097389fa922495321df80ce8be5fb699d7ea0f3b86d4", "bytes": 23}, {"path": "console.log", "sha256": "ca82404bdbfae6d68f0c72c965d3048baa60a6d6d650bf48cfdea87683f58d96", "bytes": 17}, {"path": "cup-census.json", "sha256": "2f59ef163f8a3ae2356bba31bfd21c2f57720cdc1d7acddaf1a87ad03ca4d4e7", "bytes": 1373}, {"path": "diecheck.json", "sha256": "c1abbb9165cf26b7a57f68d9e91aa1261d0e0986f8fceea103a302ccd66c11c4", "bytes": 7501}, {"path": "drc-antenna.json", "sha256": "a3d9708651074544cb9204b671e2ec4618201bf77fbcdab77c90eb9abaca3e6e", "bytes": 48}, {"path": "drc-cup.json", "sha256": "ff9f96a31d9cb30cdbb028060c3f314c14f14d029548873d1c571a8af8ec88c7", "bytes": 126897}, {"path": "drc-density.json", "sha256": "a3d9708651074544cb9204b671e2ec4618201bf77fbcdab77c90eb9abaca3e6e", "bytes": 48}, {"path": "drc.json", "sha256": "96fbd994d917b7a943b2c5eddeafad309f56800b62faee4d2ea8b8a6f71bb095", "bytes": 55}, {"path": "harness.log", "sha256": "060ef7ef8ff4aca6f37f6e9628af19e2a9eadc31edb07ff5179ef13651c2627c", "bytes": 17}, {"path": "lvs-open.json", "sha256": "a0f1cbf620350b77196f35dbb1ad953de0fb99dc5020c0a945ec018f844db81e", "bytes": 27}, {"path": "lvs.json", "sha256": "8d0c4f6fd5b3a368d407fb8581e753864fd4abd502920c4ff2ae6a084f89ba87", "bytes": 47}, {"path": "phases.txt", "sha256": "2db0e4dbc9340c9b9848adbb2bd685b59fbbb9210db6f9692f7abda11b3629bf", "bytes": 21}, {"path": "pins.json", "sha256": "8bf2b3da795fc5a2fcf2268911af008214e9ae71e1a740d3649e9f7ff09476c0", "bytes": 51}, {"path": "run.json", "sha256": "aab7623b33274c5e89604f9c9edddb9f38fc8f35f6edc372b14afe6b1288e7ff", "bytes": 259}, {"path": "status.json", "sha256": "c3ffd9b6eca3d7a0b44da0aee4bb9115147f28e38ec73ae5c038fdd1b63480f8", "bytes": 48}, {"path": "tools.json", "sha256": "3aa043589e182ac53901ee643899be6eab3c7f19a93db6ca8806370fad2391f9", "bytes": 32}]

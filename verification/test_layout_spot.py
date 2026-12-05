@@ -143,11 +143,15 @@ case "${1:-}" in
 		out=""
 		timeout_s=""
 		decks=""
+		expect=""
+		top=""
 		while [ $# -gt 0 ]; do
 			case "$1" in
 			--list-rule-categories) list=yes ;;
 			--timeout-s) timeout_s="$2"; shift ;;
 			--deck-var) case "$2" in decks=*) decks="${2#decks=}" ;; esac; shift ;;
+			--expect-rule-categories-file) expect="${2%.categories.txt}"; shift ;;
+			--top) top="$2"; shift ;;
 			-o) out="$2"; shift ;;
 			esac
 			shift
@@ -159,6 +163,7 @@ case "${1:-}" in
 			esac
 			exit 0
 		fi
+		echo "klt drc decks=$decks expect=$expect top=$top" >> "$STUB_LOG"
 		printf '%s' "$timeout_s" > "$out.timeout-s"
 		interrupt_writer
 		case "$decks" in
@@ -206,12 +211,14 @@ if [ "${1:-}" = "-m" ] && [ "${2:-}" = "layout.cup_census" ]; then
 		case "$1" in --out) out="$2"; shift ;; esac
 		shift
 	done
-	case "${STUB_CENSUS_RC:-0}" in
-	0) printf '%s\\n' '{"schema": "gf180-cryo-char.layout.cup-census/1", "pass": true, "failures": [],
-		"report": {"items": 0, "rule_counts": {}}}' > "$out" ;;
-	*) echo "stub census: could not read the die" >&2 ;;
-	esac
-	exit 0
+	exec python3 -c 'import json, sys
+verdict = {"schema": "gf180-cryo-char.layout.cup-census/1", "pass": False, "failures": [
+    "the census could not run: CensusError: stub census: could not read the die"]}
+if sys.argv[3] != "broken":
+    pin = json.load(open("../../layout/toolchain.json"))["diecheck"]["cup_census"]
+    verdict = {"schema": verdict["schema"], "pass": True, "failures": [], "pin": pin,
+               "report": {"items": 0, "rule_counts": {}}}
+json.dump(verdict, open(sys.argv[2], "w"))' - "$out" "${STUB_CENSUS_RC:-0}"
 fi
 exec python3 "$@"
 """
@@ -733,6 +740,12 @@ class DiecheckVerdictTests(unittest.TestCase):
     LVS = {"status": "match", "mismatch_count": 0, "error_count": 0,
            "category_error_counts": {}, "counts": {}, "provenance": {}}
     DRC = {"status": "clean", "violation_count": 0, "rule_counts": {}, "provenance": {}}
+    CUP = {"status": "violations", "violation_count": 0, "rule_counts": {}, "violations": []}
+    CENSUS = {"pass": True, "failures": [], "pin": PINS["diecheck"]["cup_census"],
+              "report": {"items": 0, "rule_counts": {}}}
+    OPEN = {"status": "mismatch", "mismatch_count": 1, "category_error_counts": {},
+            "mismatches": [{"net": "OPEN_CTRL_CLK", "instance": "Xctrl"}]}
+    NO_BUDGET = {"lvs": 900, "drc": 3600, "density": 0, "antenna": 0, "cup": 0}
 
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -751,22 +764,41 @@ class DiecheckVerdictTests(unittest.TestCase):
     def write(self, name, document):
         (self.out / name).write_text(json.dumps(document))
 
-    def verdicts(self, **rc):
-        rc = {"rc_lvs": 0, "rc_open": 3, "rc_drc": 0, "rc_check": 0, "rc_check_open": 0,
-              "break_pin": "ctrl.clk", "budget_lvs": 900, "budget_drc": 3600, **rc}
-        return SUMMARY.diecheck_verdicts(self.out, self.gds, self.routed, **rc)
+    def decks(self, census=None):
+        """The four deck reports and the census a clean die check writes: the
+        precheck's three selections clean, the CUP deck's markers censused."""
+        self.write("drc.json", self.DRC)
+        self.write("drc-density.json", self.DRC)
+        self.write("drc-antenna.json", self.DRC)
+        self.write("drc-cup.json", self.CUP)
+        self.write("cup-census.json", self.CENSUS if census is None else census)
+
+    def compare(self):
+        self.write("lvs.json", self.LVS)
+        self.write("lvs-open.json", self.OPEN)
+
+    def verdicts(self, **calls):
+        """``summary.py diecheck`` on what is in ``out``: ``rc_*`` are the
+        job's exit codes, ``budget_*`` its wall budgets (0: none)."""
+        calls = {"rc_lvs": 0, "rc_open": 3, "rc_drc": 0, "rc_density": 0, "rc_antenna": 0,
+                 "rc_cup": 3, "rc_check": 0, "rc_check_open": 0, "break_pin": "ctrl.clk",
+                 "budget_lvs": 900, "budget_drc": 3600, "budget_density": 0,
+                 "budget_antenna": 0, "budget_cup": 0, **calls}
+        rc = {name[3:]: value for name, value in calls.items() if name.startswith("rc_")}
+        budgets = {name[7:]: value for name, value in calls.items() if name.startswith("budget_")}
+        return SUMMARY.diecheck_verdicts(self.out, self.gds, self.routed, rc, budgets, calls["break_pin"])
 
     def test_a_compare_that_outlived_its_budget_is_a_timeout_and_cannot_pass(self):
-        self.write("drc.json", self.DRC)
+        self.decks()
         verdicts = self.verdicts(rc_lvs=124, rc_open=-2, rc_check=-2, rc_check_open=-2)
         self.assertFalse(verdicts["pass"])
         self.assertEqual(verdicts["lvs"], {"status": "timeout", "exit_code": 124,
-                                           "budget_s": 900})
+                                            "budget_s": 900})
         self.assertEqual(verdicts["open_control"]["exit_code"], -2)
         self.assertEqual(verdicts["open_control"]["skipped"],
                          "the compare produced no report")
         self.assertEqual(verdicts["drc"]["status"], "clean")
-        self.assertEqual(verdicts["options"]["budget"], {"lvs": 900, "drc": 3600})
+        self.assertEqual(verdicts["options"]["budget"], self.NO_BUDGET)
         self.assertIsNone(verdicts["check"]["layout_scope"])
 
     def test_a_report_missing_without_a_timeout_is_an_error(self):
@@ -774,7 +806,7 @@ class DiecheckVerdictTests(unittest.TestCase):
             self.verdicts(rc_lvs=1, rc_open=-2)
 
     def test_a_missing_report_after_unbudgeted_exit_137_is_an_error(self):
-        self.write("drc.json", self.DRC)
+        self.decks()
         with self.assertRaises(FileNotFoundError):
             self.verdicts(rc_lvs=137, rc_open=-2, budget_lvs=0)
         self.write("lvs.json", self.LVS)
@@ -784,17 +816,89 @@ class DiecheckVerdictTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.verdicts(rc_open=-1, rc_drc=137, budget_drc=0)
 
-    def test_a_clean_run_passes_with_its_control(self):
-        self.write("lvs.json", self.LVS)
-        self.write("lvs-open.json", {
-            "status": "mismatch", "mismatch_count": 1, "category_error_counts": {},
-            "mismatches": [{"net": "OPEN_CTRL_CLK", "instance": "Xctrl"}],
-        })
-        self.write("drc.json", self.DRC)
-        self.assertTrue(self.verdicts()["pass"])
+    def test_a_clean_run_passes_with_its_control_and_its_census(self):
+        self.compare()
+        self.decks()
+        verdicts = self.verdicts()
+        self.assertTrue(verdicts["pass"], verdicts)
+        self.assertEqual(verdicts["drc"]["status"], "clean")
+        self.assertEqual(
+            [(stage["stage"], stage["decks"], stage["status"], stage["exit_code"]) for stage in verdicts["drc"]["stages"]],
+            [("drc", "all,-antenna,-density,-cup", "clean", 0), ("density", "density", "clean", 0),
+             ("antenna", "antenna", "clean", 0), ("cup", "cup", "violations", 3)],
+        )
+        self.assertEqual(verdicts["options"]["drc"]["decks"], PINS["diecheck"]["decks"])
+        self.assertTrue(verdicts["drc"]["cup_census"]["pass"])
         self.assertEqual(
             self.fields({"state": "done", "ok": True})["status"], "pass"
         )
+
+    def test_a_selection_that_timed_out_cannot_be_clean(self):
+        """The verdict is the precheck's three selections: a deck that did not
+        finish leaves the DRC verdict a timeout, whatever the others found."""
+        self.compare()
+        self.decks()
+        (self.out / "drc-density.json").unlink()
+        verdicts = self.verdicts(rc_density=124)
+        self.assertFalse(verdicts["pass"])
+        self.assertEqual(verdicts["drc"]["status"], "timeout")
+        self.assertIsNone(verdicts["drc"]["violation_count"])
+        self.assertEqual(verdicts["drc"]["stages"][1], {
+            "stage": "density", "decks": "density", "report": "drc-density.json",
+            "status": "timeout", "exit_code": 124, "budget_s": 0,
+        })
+
+    def test_a_violation_in_any_selection_fails_the_verdict(self):
+        self.compare()
+        self.decks()
+        self.write("drc-antenna.json", {"status": "violations", "violation_count": 12,
+                                        "rule_counts": {"ANT.16_ii_ANT.4": 12}, "provenance": {}})
+        verdicts = self.verdicts(rc_antenna=3)
+        self.assertFalse(verdicts["pass"])
+        self.assertEqual((verdicts["drc"]["status"], verdicts["drc"]["exit_code"]), ("violations", 3))
+        self.assertEqual((verdicts["drc"]["violation_count"], verdicts["drc"]["rule_counts"]), (12, {"ANT.16_ii_ANT.4": 12}))
+        self.assertEqual(verdicts["drc"]["stages"][-1]["violation_count"], 0)
+
+    def test_a_census_that_did_not_hold_fails_the_check(self):
+        self.compare()
+        self.decks({"pass": False, "failures": ["the census found flat_sha256 f, and pins p"],
+                    "pin": PINS["diecheck"]["cup_census"],
+                    "report": {"items": 0, "rule_counts": {}}})
+        verdicts = self.verdicts()
+        self.assertFalse(verdicts["pass"])
+        self.assertEqual(verdicts["drc"]["status"], "clean")
+        self.assertFalse(verdicts["drc"]["cup_census"]["pass"])
+
+    def test_a_missing_census_is_a_failed_one_never_a_missing_verdict(self):
+        self.compare()
+        self.decks()
+        (self.out / "cup-census.json").unlink()
+        verdicts = self.verdicts()
+        self.assertFalse(verdicts["pass"])
+        self.assertEqual(verdicts["drc"]["cup_census"], {
+            "pass": False, "failures": ["cup-census.json is missing: the census did not run"]})
+
+    def test_a_census_that_could_not_run_is_recorded_as_failed(self):
+        self.compare()
+        self.decks({"pass": False, "failures": ["the census could not run: CensusError: no file at x"]})
+        self.assertFalse(self.verdicts()["pass"])
+
+    def test_a_cup_deck_without_a_report_leaves_the_census_failed(self):
+        self.compare()
+        self.decks()
+        (self.out / "drc-cup.json").unlink()
+        verdicts = self.verdicts(rc_cup=124, budget_cup=400)
+        self.assertFalse(verdicts["pass"])
+        self.assertEqual(verdicts["drc"]["stages"][-1]["status"], "timeout")
+        self.assertEqual(verdicts["drc"]["status"], "clean")
+        self.assertEqual(verdicts["drc"]["cup_census"]["failures"],
+                         ["the CUP deck produced no report (exit 124, budget 400s)"])
+
+    def test_the_summary_refuses_a_census_that_describes_another_report(self):
+        self.compare()
+        self.decks({**self.CENSUS, "report": {"items": 696, "rule_counts": {"CUP.3": 696}}})
+        with self.assertRaisesRegex(ValueError, "disagrees with drc-cup.json"):
+            self.verdicts()
 
     def test_unfinished_json_is_an_error_without_a_budgeted_sigkill(self):
         (self.out / "lvs.json").write_text("{")
@@ -802,8 +906,8 @@ class DiecheckVerdictTests(unittest.TestCase):
             with self.subTest(rc=rc, budget=budget), self.assertRaises(json.JSONDecodeError):
                 self.verdicts(rc_lvs=rc, budget_lvs=budget)
 
-    def fields(self, result, **rc):
-        self.write("diecheck.json", self.verdicts(**rc))
+    def fields(self, result, **calls):
+        self.write("diecheck.json", self.verdicts(**calls))
         staged = {"pins": PINS, "input": {
             "gds": {"sha256": SUMMARY.digest(self.gds)},
             "def": {"sha256": SUMMARY.digest(self.routed)},
@@ -814,29 +918,44 @@ class DiecheckVerdictTests(unittest.TestCase):
     def test_record_checks_report_provenance_even_when_lvs_timed_out(self):
         timeout = dict(rc_lvs=124, rc_open=-2, rc_check=-2, rc_check_open=-2)
         provenance = {"klt_git_commit": PINS["klt_last_verified_commit"]}
+        self.decks()
         self.write("drc.json", {**self.DRC, "provenance": provenance})
         self.assertEqual(self.fields({"ok": False}, **timeout)["status"], "fail")
         self.write("drc.json", {**self.DRC, "provenance": {"klt_git_commit": "0" * 40}})
         with self.assertRaisesRegex(spot.DriverError, "drc report used klt"):
             self.fields({"ok": False}, **timeout)
+        self.write("drc.json", self.DRC)
+        self.write("drc-antenna.json", {**self.DRC, "provenance": {"klt_git_commit": "0" * 40}})
+        with self.assertRaisesRegex(spot.DriverError, "antenna report used klt"):
+            self.fields({"ok": False}, **timeout)
 
     def test_a_timed_out_compare_is_a_fail_record_that_keeps_the_drc_verdict(self):
-        self.write("drc.json", self.DRC)
+        self.decks()
         # The harness maps exit 124 to state "timeout"; that is what it writes.
         fields = self.fields({"state": "timeout", "ok": False}, rc_lvs=124, rc_open=-2,
                              rc_check=-2, rc_check_open=-2)
         self.assertEqual(fields["status"], "fail")
         self.assertEqual(fields["lvs"]["status"], "timeout")
         self.assertEqual(fields["open_control"]["exit_code"], -2)
-        self.assertEqual(fields["drc"], {"status": "clean", "exit_code": 0,
-                                         "budget_s": 3600, "engine": None,
-                                         "violation_count": 0, "rule_counts": {},
-                                         "provenance": {"klt_version": None,
-                                                        "klayout_version": None,
-                                                        "deck": None,
-                                                        "deck_content_hash": None,
-                                                        "pdk": None}})
-        self.assertEqual(fields["options"]["budget"], {"lvs": 900, "drc": 3600})
+        self.assertEqual((fields["drc"]["status"], fields["drc"]["exit_code"], fields["drc"]["violation_count"]),
+                         ("clean", 0, 0))
+        self.assertEqual([stage["budget_s"] for stage in fields["drc"]["stages"]], [3600, 0, 0, 0])
+        self.assertEqual(fields["options"]["budget"], self.NO_BUDGET)
+
+    def test_record_refuses_a_census_that_passed_under_another_pin(self):
+        self.compare()
+        self.decks()
+        staged = {"pins": {**PINS, "diecheck": {"decks": PINS["diecheck"]["decks"], "cup_census": {
+            **PINS["diecheck"]["cup_census"], "flat_sha256": "f" * 64}}},
+            "input": {"gds": {"sha256": SUMMARY.digest(self.gds)},
+                      "def": {"sha256": SUMMARY.digest(self.routed)},
+                      "break": "ctrl.clk", "budget": {}}}
+        self.write("diecheck.json", self.verdicts())
+        with self.assertRaisesRegex(spot.DriverError, "CUP census passed under a pin"):
+            spot_record._diecheck_fields(self.out, staged, {"state": "done", "ok": True}, self.root, mock.Mock())
+        self.write("drc-cup.json", {**self.CUP, "violations": [{"rule": "CUP.3"}]})
+        with self.assertRaisesRegex(spot.DriverError, "disagrees with the CUP deck report"):
+            spot_record._diecheck_fields(self.out, staged | {"pins": PINS}, {"state": "done", "ok": True}, self.root, mock.Mock())
 
     def test_a_job_killed_at_the_cap_leaves_no_summary_and_is_an_error(self):
         fields = spot_record._diecheck_fields(
@@ -846,12 +965,9 @@ class DiecheckVerdictTests(unittest.TestCase):
         self.assertEqual(fields, {"status": "error"})
 
     def test_a_mismatched_compare_is_a_fail_whatever_the_harness_state(self):
+        self.decks()
+        self.compare()
         self.write("lvs.json", {**self.LVS, "status": "mismatch", "mismatch_count": 1})
-        self.write("lvs-open.json", {
-            "status": "mismatch", "mismatch_count": 1, "category_error_counts": {},
-            "mismatches": [{"net": "OPEN_CTRL_CLK", "instance": "Xctrl"}],
-        })
-        self.write("drc.json", self.DRC)
         fields = self.fields({"state": "failed", "ok": False}, rc_lvs=3)
         self.assertEqual(fields["status"], "fail")
         self.assertEqual(fields["lvs"]["status"], "mismatch")
@@ -861,15 +977,11 @@ class DiecheckVerdictTests(unittest.TestCase):
         """The summary refuses to describe a report that was never written,
         so this is the one way a report is missing without a timeout: it was
         there when diecheck.json was written and is gone from the shard."""
-        self.write("lvs.json", self.LVS)
-        self.write("lvs-open.json", {
-            "status": "mismatch", "mismatch_count": 1, "category_error_counts": {},
-            "mismatches": [{"net": "OPEN_CTRL_CLK", "instance": "Xctrl"}],
-        })
-        self.write("drc.json", self.DRC)
+        self.compare()
+        self.decks()
         self.write("diecheck.json", self.verdicts())
         (self.out / "lvs.json").unlink()
-        staged = {"input": {
+        staged = {"pins": PINS, "input": {
             "gds": {"sha256": SUMMARY.digest(self.gds)},
             "def": {"sha256": SUMMARY.digest(self.routed)},
             "break": "ctrl.clk", "budget": {"lvs": 900, "drc": 3600},
@@ -1217,11 +1329,17 @@ class JobScriptTests(unittest.TestCase):
         self.assertIsNone(verdict["open_control"]["status"])
         self.assertEqual(verdict["drc"]["status"], "clean")
         self.assertEqual(verdict["check"]["exit_code"], -2)
-        self.assertEqual(verdict["options"]["budget"], {"lvs": 2, "drc": 0})
+        self.assertEqual(
+            verdict["options"]["budget"],
+            {"lvs": 2, "drc": 0, "density": 0, "antenna": 0, "cup": 0},
+        )
         self.assertEqual((out / "drc.json.timeout-s").read_text(), "7200")
         for name in ("lvs.json", "chip_top.open.spice", "lvs-open.json", "lvs.check.json"):
             self.assertFalse((out / name).exists(), name)
-        for name in ("drc.json", "pins.json", "chip_top.spice", "lvs.req.json"):
+        for name in (
+            "drc.json", "drc-density.json", "drc-antenna.json", "drc-cup.json", "cup-census.json",
+            "pins.json", "chip_top.spice", "lvs.req.json",
+        ):
             self.assertTrue((out / name).is_file(), name)
         timed_out = phases.index("klt lvs: timeout after 2s")
         self.assertLess(
@@ -1231,13 +1349,23 @@ class JobScriptTests(unittest.TestCase):
         self.assertLess(
             timed_out, phases.index("open control not run: the compare produced no report (exit 124)")
         )
-        self.assertLess(timed_out, next(i for i, p in enumerate(phases) if p.startswith("klt drc:")))
+        self.assertLess(timed_out, phases.index(self.deck_phase("drc")))
+
+    def deck_phase(self, stage):
+        """The phase line that names one deck invocation."""
+        deck = (
+            self.root / "layout" / "vendor" / "precheck" / "gf180mcu" / PINS["wafer_space"]["pdk"]["name"]
+            / "libs.tech" / "klayout" / "tech" / "drc" / "gf180mcu.drc"
+        )
+        return f"klt drc ({stage}): {deck} (decks={PINS['diecheck']['decks'][stage]}), in the flake's dev shell for its klayout"
 
     def test_a_diecheck_without_a_budget_passes_with_its_control(self):
         result, verdict, out, phases = self.diecheck()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(verdict["pass"], verdict)
-        self.assertEqual(verdict["options"]["budget"], {"lvs": 0, "drc": 0})
+        self.assertEqual(
+            verdict["options"]["budget"], {"lvs": 0, "drc": 0, "density": 0, "antenna": 0, "cup": 0}
+        )
         self.assertEqual((out / "drc.json.timeout-s").read_text(), "7200")
         self.assertEqual(
             [verdict[k]["status"] for k in ("lvs", "open_control", "drc", "check")],
@@ -1246,14 +1374,104 @@ class JobScriptTests(unittest.TestCase):
         self.assertEqual(verdict["open_control"]["opened_net_entries"][0]["net"], "OPEN_CTRL_CLK")
         for name in (
             "lvs.json", "lvs-open.json", "lvs.check.json", "lvs-open.check.json",
-            "drc.json", "pins.json", "chip_top.spice", "chip_top.open.spice",
+            "drc.json", "drc-density.json", "drc-antenna.json", "drc-cup.json", "cup-census.json",
+            "pins.json", "chip_top.spice", "chip_top.open.spice",
         ):
             self.assertTrue((out / name).is_file(), name)
 
-    def test_diecheck_passes_the_drc_budget_to_klayout(self):
-        result, _, out, _ = self.diecheck("--budget", "drc=4500")
+    def test_each_pinned_deck_selection_runs_once_and_asserts_its_categories(self):
+        """The precheck's three selections carry the verdict and the CUP deck
+        runs as the census: one klt drc per selection, in the pin's order, each
+        with its own listed categories asserted."""
+        result, verdict, out, phases = self.diecheck()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((out / "drc.json.timeout-s").read_text(), "4500")
+        stages = ("drc", "density", "antenna", "cup")
+        self.assertEqual(
+            [p for p in phases if p.startswith("klt drc (")], [self.deck_phase(s) for s in stages]
+        )
+        self.assertEqual(
+            [(s["stage"], s["decks"], s["report"], s["status"], s["exit_code"]) for s in verdict["drc"]["stages"]],
+            [("drc", "all,-antenna,-density,-cup", "drc.json", "clean", 0),
+             ("density", "density", "drc-density.json", "clean", 0),
+             ("antenna", "antenna", "drc-antenna.json", "clean", 0),
+             ("cup", "cup", "drc-cup.json", "violations", 3)],
+        )
+        self.assertEqual((out / "drc.categories.txt").read_text(), "A.1\nB.2\n")
+        self.assertEqual((out / "drc-density.categories.txt").read_text(), "A.1\nB.2\n")
+        self.assertEqual((out / "drc-antenna.categories.txt").read_text(), "A.1\nB.2\n")
+        self.assertEqual((out / "drc-cup.categories.txt").read_text(), "CUP.2\nCUP.3\n")
+        self.assertEqual((verdict["drc"]["status"], verdict["drc"]["violation_count"]), ("clean", 0))
+        census = verdict["drc"]["cup_census"]
+        self.assertTrue(census["pass"], census)
+        self.assertEqual(census["pin"], PINS["diecheck"]["cup_census"])
+        self.assertEqual(
+            [line.split(" ", 2)[2] for line in self.log.read_text().splitlines() if line.startswith("klt drc ")],
+            [f"decks={PINS['diecheck']['decks'][stage]} expect={name} top={PINS['die']['top']}"
+             for stage, name in zip(stages, ("drc", "drc-density", "drc-antenna", "drc-cup"))],
+        )
+        self.assertLess(
+            phases.index(self.deck_phase("cup")),
+            phases.index("CUP census: the CUP deck's markers against the pad hierarchy and the pin"),
+        )
+
+    def test_a_census_that_cannot_run_fails_the_check_and_keeps_every_verdict(self):
+        """A census that cannot read the die is a failed census, never a lost
+        summary: the job still writes diecheck.json with every verdict."""
+        result, verdict, out, _ = self.diecheck(STUB_CENSUS_RC="broken")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(verdict["pass"])
+        self.assertEqual(
+            [verdict[k]["status"] for k in ("lvs", "open_control", "drc", "check")],
+            ["match", "mismatch", "clean", "match"],
+        )
+        census = verdict["drc"]["cup_census"]
+        self.assertFalse(census["pass"])
+        self.assertEqual(len(census["failures"]), 1)
+        self.assertEqual(census["failures"],
+                         ["the census could not run: CensusError: stub census: could not read the die"])
+
+    def test_the_job_stops_before_lvs_without_the_pad_library(self):
+        routed = self.diecheck_stubs()
+        library = (
+            self.root / "layout" / "vendor" / "precheck" / "gf180mcu" / PINS["wafer_space"]["pdk"]["name"]
+            / "libs.ref" / PINS["wafer_space"]["template"]["pad"] / "gds"
+            / f"{PINS['wafer_space']['template']['pad']}.gds"
+        )
+        library.unlink()
+        result = self.run_job(
+            "diecheck.sh", "stub.gds", "diecheck/out", str(routed),
+            WS_KLT_HOME=str(self.root / "klt-home"),
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("FATAL: no pad library GDS at", result.stderr)
+        self.assertIn(library.name, result.stderr)
+        self.assertFalse((self.root / "diecheck/out/lvs.json").exists())
+
+    def test_the_job_stops_before_the_bootstrap_without_the_deck_pins(self):
+        """A pin file from before the census holds no diecheck block: the job
+        says so before it installs anything, not after an hour of compares."""
+        pins = json.loads((self.root / "layout" / "toolchain.json").read_text())
+        del pins["diecheck"]
+        (self.root / "layout" / "toolchain.json").write_text(json.dumps(pins, indent=2))
+        routed = self.diecheck_stubs()
+        result = self.run_job(
+            "diecheck.sh", "stub.gds", "diecheck/out", str(routed),
+            WS_KLT_HOME=str(self.root / "klt-home"),
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("diecheck", result.stderr)
+        self.assertFalse((self.root / "diecheck" / "out" / "phases.txt").exists())
+
+    def test_diecheck_passes_each_deck_budget_to_klayout(self):
+        result, _, out, _ = self.diecheck(
+            "--budget", "drc=4500", "--budget", "density=10", "--budget", "antenna=20", "--budget", "cup=30",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name, seconds in (
+            ("drc.json", "4500"), ("drc-density.json", "10"),
+            ("drc-antenna.json", "20"), ("drc-cup.json", "30"),
+        ):
+            self.assertEqual((out / f"{name}.timeout-s").read_text(), seconds, name)
 
     def test_diecheck_refuses_a_different_installed_commit_before_lvs(self):
         routed = self.diecheck_stubs()
@@ -1293,6 +1511,7 @@ class JobScriptTests(unittest.TestCase):
         seconds = 12 if key == "drc" else 9
         self.assertIn(f"{phase}: timeout after {seconds}s", phases)
         self.assertFalse(job["pass"])
+        self.assertTrue(job["drc"]["cup_census"]["pass"])
         staged = {"input": {**job["input"], "label": "die", "break": "ctrl.clk",
                             "budget": {"lvs": 9, "drc": 12}}}
         self.assertEqual((out / report).read_text(), prefix)
@@ -1316,8 +1535,8 @@ class JobScriptTests(unittest.TestCase):
         fields = json.loads(record_path.read_text())
         self.assertEqual(fields["status"], "fail")
         self.assertEqual([fields[k]["status"] for k in ("lvs", "open_control", "drc")], statuses)
-        self.assertEqual(fields[key]["budget_s"], seconds)
-        self.assertEqual(fields[key]["exit_code"], 137)
+        verdict = fields["drc"]["stages"][0] if key == "drc" else fields[key]
+        self.assertEqual((verdict["budget_s"], verdict["exit_code"]), (seconds, 137))
         self.assertEqual((fields["check"]["exit_code"], fields["check"]["open_exit_code"]), replays)
         if key == "lvs":
             self.assertEqual(fields["open_control"]["skipped"], "the compare produced no report")
@@ -1346,7 +1565,7 @@ class JobScriptTests(unittest.TestCase):
 
     def test_forced_kill_of_drc_keeps_both_lvs_reports(self):
         self.assert_forced_timeout(
-            "drc.json", "", "drc", "klt drc", ["match", "mismatch", "timeout"], (0, 0)
+            "drc.json", "", "drc", "klt drc (drc)", ["match", "mismatch", "timeout"], (0, 0)
         )
 
     def test_forced_kill_after_primary_report_keeps_control_and_replays(self):
@@ -1355,7 +1574,7 @@ class JobScriptTests(unittest.TestCase):
             STUB_REPORT_PREFIX=json.dumps(DiecheckVerdictTests.LVS),
         )
         self.assertEqual(result.returncode, 137, result.stderr)
-        staged = {"input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9}}}
+        staged = {"pins": PINS, "input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9}}}
         fields = spot_record._diecheck_fields(out, staged, {"ok": False}, self.root, None)
         self.assertEqual(fields["status"], "fail")
         self.assertEqual([fields[k]["status"] for k in ("lvs", "open_control", "drc")],
@@ -1366,7 +1585,7 @@ class JobScriptTests(unittest.TestCase):
         result, job, out, _ = self.diecheck("--budget", "lvs=9", STUB_KILL_REPORT="lvs.json")
         self.assertEqual(result.returncode, 137, result.stderr)
         self.assertFalse((out / "lvs.json").exists())
-        staged = {"input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9}}}
+        staged = {"pins": PINS, "input": {**job["input"], "break": "ctrl.clk", "budget": {"lvs": 9}}}
         fields = spot_record._diecheck_fields(out, staged, {"ok": False}, self.root, None)
         self.assertEqual(fields["status"], "fail")
         self.assertEqual(fields["lvs"], {"status": "timeout", "exit_code": 137, "budget_s": 9})
