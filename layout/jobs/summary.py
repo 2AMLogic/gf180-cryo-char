@@ -17,6 +17,7 @@ import socket
 import subprocess
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 LAYOUT_DIR = Path(__file__).resolve().parents[1]
@@ -234,15 +235,165 @@ def _entry_key(mismatch: dict) -> tuple:
     )
 
 
-def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open: int, rc_drc: int, rc_check: int, rc_check_open: int, break_pin: str, budget_lvs: int = 0, budget_drc: int = 0) -> dict:
-    """The three verdicts of a die check, each read back from its own report.
+def prov(report: dict) -> dict:
+    """What a klt report names of the tool, the deck and the PDK it ran."""
+    p = report.get("provenance") or {}
+    deck = p.get("deck") or {}
+    return {
+        "klt_version": p.get("klt_version"),
+        "klayout_version": p.get("klayout_version"),
+        "deck": deck.get("name"),
+        "deck_content_hash": deck.get("content_hash"),
+        "pdk": (p.get("pdk") or {}).get("version"),
+    }
 
-    ``pass`` needs all three: the compare matched (exit 0), the open control
-    mismatched with at least one entry the clean compare did not have, naming
-    the opened pin's net, and the deck found no violation. A native deck that
-    found nothing but was not given a coverage assertion exits 4
-    (``coverage_unknown``); that is a clean verdict without the proof of
-    coverage, and is recorded as the status it is.
+
+def _read_report(out: Path, name: str, rc: int, budget_s: int):
+    """The report of a verdict that ran. Only a timeout can omit it."""
+    path = out / name
+    if rc == 137 and budget_s > 0:
+        return read_interrupted_report(path)
+    report = load_json(path) if path.is_file() else None
+    if report is not None or rc == 124:
+        return report
+    raise FileNotFoundError(f"{name} missing after exit {rc} (budget {budget_s}s)")
+
+
+# The deck invocations of a die check, in the order the job runs them. The
+# first three are the precheck's own selections and carry the verdict; the
+# last is the CUP deck, which runs as a census and never does.
+DRC_STAGES = ("drc", "density", "antenna", "cup")
+RC_NAMES = ("lvs", "open", "drc", "density", "antenna", "cup", "check", "check_open")
+BUDGET_NAMES = ("lvs", "drc", "density", "antenna", "cup")
+# What klt calls a deck selection that found nothing: ``clean`` over the whole
+# registry, and ``clean_partial`` whenever the selection leaves decks out, as
+# every selection but ``all`` does.
+CLEAN_STATUSES = ("clean", "clean_partial")
+
+
+def drc_report(stage: str) -> str:
+    """The file ``klt drc`` writes for one deck invocation."""
+    return "drc.json" if stage == "drc" else f"drc-{stage}.json"
+
+
+def selection_clean(report: dict) -> bool:
+    """Whether one deck selection passed: it found nothing, its rule
+    categories were asserted over a selection klt fully measured, and
+    nothing was skipped but the decks the selection itself leaves out."""
+    if report.get("status") not in CLEAN_STATUSES or report.get("violation_count") != 0:
+        return False
+    assertion = report.get("coverage_assertion") or {}
+    selection = (report.get("native_deck") or {}).get("deck_selection") or {}
+    if assertion.get("satisfied") is not True or selection.get("not_reached") != []:
+        return False
+    omitted = selection.get("omitted")
+    if omitted is None:
+        return False
+    skipped = (report.get("coverage") or {}).get("skipped") or []
+    return len(skipped) == len(omitted) and all(
+        item.get("reason") == "not_selected" for item in skipped
+    )
+
+
+def deck_stages(out: Path, rc: dict, budgets: dict, decks: dict) -> list[dict]:
+    """Each deck invocation's verdict, read back from its own report. A
+    stage is ``clean`` by :func:`selection_clean`; ``status`` stays what klt
+    called it, so a selection's ``clean_partial`` is on the record."""
+    stages = []
+    for stage in DRC_STAGES:
+        report = _read_report(out, drc_report(stage), rc[stage], budgets[stage])
+        entry = {"stage": stage, "decks": decks[stage], "report": drc_report(stage)}
+        if report is None:
+            entry.update(status="timeout", exit_code=rc[stage], budget_s=budgets[stage], clean=False)
+        else:
+            selection = (report.get("native_deck") or {}).get("deck_selection") or {}
+            entry.update(
+                status=report.get("status"),
+                exit_code=rc[stage],
+                budget_s=budgets[stage],
+                engine=report.get("engine"),
+                violation_count=report.get("violation_count"),
+                rule_counts=report.get("rule_counts"),
+                clean=selection_clean(report),
+                asserted=(report.get("coverage_assertion") or {}).get("satisfied"),
+                categories=len((report.get("coverage") or {}).get("rule_categories") or []),
+                selected_decks=len(selection.get("selected") or []),
+                omitted_decks=None if selection.get("omitted") is None else len(selection["omitted"]),
+                provenance=prov(report),
+            )
+        stages.append(entry)
+    return stages
+
+
+def cup_census(out: Path, stages: list[dict]) -> dict:
+    """The CUP census verdict, checked against the CUP deck's own report.
+
+    A census that could not run is a failed one, never a missing verdict: the
+    job reached its summary, and the record says why the census did not hold.
+    """
+    cup = stages[-1]
+    path = out / "cup-census.json"
+    census = load_json(path) if path.is_file() else None
+    if cup["status"] == "timeout":
+        return {"pass": False, "failures": [
+            f"the CUP deck produced no report (exit {cup['exit_code']}, budget {cup['budget_s']}s)"
+        ]}
+    if census is None:
+        return {"pass": False, "failures": ["cup-census.json is missing: the census did not run"]}
+    if "report" in census:
+        report = load_json(out / drc_report("cup")) or {}
+        counted = Counter(v["rule"] for v in report.get("violations") or [])
+        if (census["report"].get("items") != sum(counted.values())
+                or census["report"].get("rule_counts") != dict(sorted(counted.items()))):
+            raise ValueError("cup-census.json disagrees with drc-cup.json beside it")
+    return census
+
+
+def drc_verdict(stages: list[dict], decks: dict, census: dict) -> dict:
+    """The DRC verdict over the precheck's deck set, with every invocation's
+    own verdict beside it and the census under it.
+
+    ``status`` is ``clean`` only when each of the three selections is clean
+    by :func:`selection_clean`; a selection that timed out makes the whole
+    verdict a timeout, since a deck that did not finish cannot be called
+    clean. The three selections together are the precheck's whole deck set,
+    so their verdict is the die check's and is not itself partial. The CUP
+    deck's markers are the census's and are not counted.
+    """
+    verdicts = stages[: len(DRC_STAGES) - 1]
+    timed = [s for s in verdicts if s["status"] == "timeout"]
+    unclean = [s for s in verdicts if not s["clean"]]
+    rule_counts: dict = {}
+    for stage in verdicts:
+        for rule, count in (stage.get("rule_counts") or {}).items():
+            rule_counts[rule] = rule_counts.get(rule, 0) + count
+    first = verdicts[0]
+    return {
+        "status": "timeout" if timed else (unclean[0]["status"] if unclean else "clean"),
+        "exit_code": next((s["exit_code"] for s in verdicts if s["exit_code"] != 0), 0),
+        "engine": first.get("engine"),
+        "violation_count": None if timed else sum(s["violation_count"] or 0 for s in verdicts),
+        "rule_counts": None if timed else dict(sorted(rule_counts.items())),
+        "categories": None if timed else sum(s["categories"] for s in verdicts),
+        "provenance": None if first["status"] == "timeout" else first["provenance"],
+        "decks": decks,
+        "stages": stages,
+        "cup_census": census,
+    }
+
+
+def diecheck_verdicts(
+    out: Path, gds: Path, def_path: Path, rc: dict, budgets: dict, break_pin: str
+) -> dict:
+    """The die check's verdicts, each read back from its own report.
+
+    ``rc`` holds the job's exit code for every name in :data:`RC_NAMES` and
+    ``budgets`` the wall budget it gave every stage in :data:`BUDGET_NAMES`
+    (0: none). ``pass`` needs all of: the compare matched (exit 0), the open
+    control mismatched with at least one entry the clean compare did not
+    have, naming the opened pin's net, each of the precheck's three deck
+    selections found no violation, the CUP census held, and both reports
+    replayed.
 
     Exit 124 without a report, or a budgeted SIGKILL (137) before the
     writer finished, is recorded as a timeout. Completed reports keep
@@ -250,33 +401,16 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
     A control or replay that was not run because the compare produced no
     report exits ``SKIPPED_RC``.
     """
-    def read(name: str, rc: int, budget_s: int):
-        """Read the report of a verdict that ran. Only a timeout can omit it."""
-        path = out / name
-        if rc == 137 and budget_s > 0:
-            return read_interrupted_report(path)
-        report = load_json(path) if path.is_file() else None
-        if report is not None or rc == 124:
-            return report
-        raise FileNotFoundError(f"{name} missing after exit {rc} (budget {budget_s}s)")
-
-    lvs = read("lvs.json", rc_lvs, budget_lvs)
-    control = read("lvs-open.json", rc_open, budget_lvs) if rc_open >= 0 else None
-    drc = read("drc.json", rc_drc, budget_drc)
+    lvs = _read_report(out, "lvs.json", rc["lvs"], budgets["lvs"])
+    control = (
+        _read_report(out, "lvs-open.json", rc["open"], budgets["lvs"]) if rc["open"] >= 0 else None
+    )
+    decks = load_json(LAYOUT_DIR / "toolchain.json")["diecheck"]["decks"]
+    stages = deck_stages(out, rc, budgets, decks)
+    census = cup_census(out, stages)
     pins = load_json(out / "pins.json")
 
-    def prov(report: dict) -> dict:
-        p = report.get("provenance") or {}
-        deck = p.get("deck") or {}
-        return {
-            "klt_version": p.get("klt_version"),
-            "klayout_version": p.get("klayout_version"),
-            "deck": deck.get("name"),
-            "deck_content_hash": deck.get("content_hash"),
-            "pdk": (p.get("pdk") or {}).get("version"),
-        }
-
-    lvs_match = rc_lvs == 0 and lvs["status"] == "match" and not lvs["error_count"]
+    lvs_match = rc["lvs"] == 0 and lvs["status"] == "match" and not lvs["error_count"]
     opened = []
     if control is not None:
         baseline = {_entry_key(m) for m in lvs.get("mismatches") or []}
@@ -286,43 +420,39 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
         ]
     control_failed = (
         control is not None
-        and rc_open == 3
+        and rc["open"] == 3
         and control["status"] == "mismatch"
         and bool(opened)
     )
-    drc_clean = (
-        rc_drc == 0
-        and drc.get("status") == "clean"
-        and drc.get("violation_count") == 0
-    )
-    replayed = rc_check == 0 and (rc_open < 0 or rc_check_open == 0)
+    drc_clean = drc_verdict(stages, decks, census)["status"] == "clean"
+    replayed = rc["check"] == 0 and (rc["open"] < 0 or rc["check_open"] == 0)
     open_control = {
         "break": break_pin or None,
-        "exit_code": rc_open,
+        "exit_code": rc["open"],
         "status": control["status"] if control else None,
         "mismatch_count": control["mismatch_count"] if control else None,
         "category_error_counts": control["category_error_counts"] if control else None,
         "opened_net_entries": opened,
     }
-    if rc_open == SKIPPED_RC:
+    if rc["open"] == SKIPPED_RC:
         open_control["skipped"] = "the compare produced no report"
-    elif rc_open >= 0 and control is None:
-        open_control.update(status="timeout", budget_s=budget_lvs)
+    elif rc["open"] >= 0 and control is None:
+        open_control.update(status="timeout", budget_s=budgets["lvs"])
     return {
-        "pass": lvs_match and control_failed and drc_clean and replayed,
+        "pass": lvs_match and control_failed and drc_clean and replayed and census.get("pass") is True,
         "check": {
-            "exit_code": rc_check,
-            "open_exit_code": rc_check_open,
+            "exit_code": rc["check"],
+            "open_exit_code": rc["check_open"],
             "status": _check_status(out / "lvs.check.json"),
             "layout_scope": (lvs.get("layout") or {}).get("scope") if lvs else None,
         },
         "lvs": (
-            {"status": "timeout", "exit_code": rc_lvs, "budget_s": budget_lvs}
+            {"status": "timeout", "exit_code": rc["lvs"], "budget_s": budgets["lvs"]}
             if lvs is None
             else {
                 "status": lvs["status"],
-                "exit_code": rc_lvs,
-                "budget_s": budget_lvs,
+                "exit_code": rc["lvs"],
+                "budget_s": budgets["lvs"],
                 "mismatch_count": lvs["mismatch_count"],
                 "error_count": lvs["error_count"],
                 "category_error_counts": lvs["category_error_counts"],
@@ -332,19 +462,7 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
             }
         ),
         "open_control": open_control,
-        "drc": (
-            {"status": "timeout", "exit_code": rc_drc, "budget_s": budget_drc}
-            if drc is None
-            else {
-                "status": drc.get("status"),
-                "exit_code": rc_drc,
-                "budget_s": budget_drc,
-                "engine": drc.get("engine"),
-                "violation_count": drc.get("violation_count"),
-                "rule_counts": drc.get("rule_counts"),
-                "provenance": prov(drc),
-            }
-        ),
+        "drc": drc_verdict(stages, decks, census),
         "input": {"gds": gds_descriptor(gds), "def": gds_descriptor(def_path)},
         "pins": {
             "gds_sha256": pins["gds_sha256"],
@@ -353,9 +471,9 @@ def diecheck_verdicts(out: Path, gds: Path, def_path: Path, rc_lvs: int, rc_open
             "terminals": len(pins["terminals"]),
         },
         "options": {
-            "drc": {"decks": "all", "variant": pinned_name(), "workers": 8},
+            "drc": {"decks": decks, "variant": pinned_name(), "workers": 8},
             "netlist": {"label_layers": {"well": None}},
-            "budget": {"lvs": budget_lvs, "drc": budget_drc},
+            "budget": budgets,
         },
     }
 
@@ -501,12 +619,29 @@ def cmd_reroute(argv: list[str]) -> None:
     write_summary(out, "reroute.json", verdicts, f"reroute pass={verdicts['pass']}")
 
 
+def _flag(flags: list[str], name: str) -> str:
+    """The value after ``name`` in ``flags``; empty when ``name`` is absent."""
+    return flags[flags.index(name) + 1] if name in flags else ""
+
+
+def _named(text: str, names: tuple[str, ...], what: str) -> dict[str, int]:
+    """``a=1,b=2`` with exactly ``names``, each once, as ``{name: int}``."""
+    found = dict(part.split("=", 1) for part in text.split(",") if part)
+    if sorted(found) != sorted(names) or not all(v.lstrip("-").isdigit() for v in found.values()):
+        raise SystemExit(f"usage: summary.py diecheck OUT GDS DEF --rc {','.join(names + ('...',))} (got {what} {text!r})")
+    return {name: int(found[name]) for name in names}
+
+
 def cmd_diecheck(argv: list[str]) -> None:
-    out_arg, gds_arg, def_arg, rc_lvs, rc_open, rc_drc, rc_check, rc_check_open, break_pin, budget_lvs, budget_drc = argv
+    out_arg, gds_arg, def_arg, *flags = argv
     out = Path(out_arg)
     verdicts = diecheck_verdicts(
-        out, Path(gds_arg), Path(def_arg), int(rc_lvs), int(rc_open), int(rc_drc),
-        int(rc_check), int(rc_check_open), break_pin, int(budget_lvs), int(budget_drc),
+        out,
+        Path(gds_arg),
+        Path(def_arg),
+        _named(_flag(flags, "--rc"), RC_NAMES, "--rc"),
+        _named(_flag(flags, "--budget"), BUDGET_NAMES, "--budget"),
+        _flag(flags, "--break"),
     )
     write_summary(out, "diecheck.json", verdicts, f"diecheck pass={verdicts['pass']}")
 
@@ -525,7 +660,7 @@ def main(argv: list[str]) -> int:
         cmd_precheck(rest)
     elif action == "report-complete" and len(rest) == 1:
         return int(read_interrupted_report(Path(rest[0])) is None)
-    elif action == "diecheck" and len(rest) == 11:
+    elif action == "diecheck" and len(rest) >= 3:
         cmd_diecheck(rest)
     elif action == "reroute" and len(rest) == 10:
         cmd_reroute(rest)

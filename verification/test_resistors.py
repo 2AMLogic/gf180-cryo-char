@@ -119,38 +119,28 @@ class PrecisionResistorBank(unittest.TestCase):
         self.assertEqual(bank["abstract_pins"], 65)
 
     def test_dummy_fill_leaves_every_pins_landing_window(self):
-        """Issue #113's own measurement, replayed on the committed stream: the LEF pin
-        rectangles against every dummy-metal layer, then the window the track contract grows."""
-        bank, evidence = self.record["bank"], self.record["bank"]["landing"]
+        """Issue #113's own measurement, replayed on the committed stream: every generator pin
+        box against every dummy-metal layer, then the window the track contract grows. The boxes
+        are the 66 `pins_nm` centres resolved on Metal2, the east `vss` pad among them: the LEF
+        gives the first `RECT` of each of the 65 pin names and so leaves that pad out."""
+        evidence = self.record["bank"]["landing"]
         tracks = landing.tracks()
-        self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
-        self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))
         self.assertEqual((tracks["width_um"], tracks["pitch_um"]), (1.0, 5.0))
-        pins = landing.lef_pins(BANK / "pres_bank.lef")
-        self.assertEqual(set(pins), set(self.pins))
-        dummy = landing.dummy_regions(self.layout, self.layout.top_cell())
-        self.assertEqual(sorted(dummy), ["34/4", "42/4", "46/4", "81/4"])
-        hits, _ = landing.covered(pins.values(), dummy)
-        self.assertEqual((hits, evidence["trimmed"]["pins_with_dummy"]), (0, 0))
-        window = landing.window(pins.values(), db.Box(*self.record["outline_nm"]), tracks)
-        for label, region in dummy.items():
-            self.assertEqual((window & region).area(), 0, label)
-            self.assertEqual(evidence["trimmed"]["window_under_dummy_um2"][label], 0)
-            self.assertGreater(evidence["untrimmed"]["window_under_dummy_um2"][label], 0)
-            self.assertAlmostEqual(evidence["untrimmed"]["dummy_um2"][label] - evidence["trimmed"]["dummy_um2"][label],
-                                   evidence["removed_um2"][label], places=3, msg=label)
-            fragments = evidence["removed_um2"][label] - evidence["untrimmed"]["window_under_dummy_um2"][label]
-            self.assertGreaterEqual(fragments, 0, label)
-            self.assertLess(fragments, 0.01 * evidence["removed_um2"][label], label)
-        self.assertEqual(evidence["pins"], len(self.record["pins_nm"]))
-        self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], evidence["pins"])
-        self.assertEqual(evidence["untrimmed"]["pin_coverage_pct"]["42/4"], [62.34, 100.0])
-        for label, pct in evidence["trimmed"]["density_percent"].items():
-            self.assertGreaterEqual(pct, 30, label)
-            self.assertLessEqual(pct, evidence["untrimmed"]["density_percent"][label], label)
-        self.assertEqual(evidence["trimmed"]["density_percent"]["Metal2"], evidence["untrimmed"]["density_percent"]["Metal2"])
-        self.assertLess(evidence["trimmed"]["density_percent"]["Metal1"], evidence["untrimmed"]["density_percent"]["Metal1"])
+        self.assertEqual(set(landing.lef_pins(BANK / "pres_bank.lef")), set(self.pins))
         report = json.loads((BANK / "pres_bank.fill.json").read_text())
+        top = self.layout.top_cell()
+        metal = [s.box for s in top.shapes(self.layout.layer(36, 0)).each() if s.is_box()]
+        boxes = []
+        for name, x, y in self.record["pins_nm"]:
+            under = [box for box in metal if box.contains(db.Point(x, y))]
+            self.assertEqual(len(under), 1, name)
+            boxes.append(under[0])
+        self.assertEqual(len(set(boxes)), 66)
+        bounds = {r["name"]: r["bound"] for r in report["layers"] if r["name"] in landing.METALS}
+        landing.verify_committed(self.layout, top, boxes, evidence, bounds,
+                                 outline=db.Box(*self.record["outline_nm"]), max_fragment_ratio=0.01)
+        self.assertEqual(evidence["untrimmed"]["pin_coverage_pct"]["42/4"], [62.34, 100.0])
+        self.assertLess(evidence["trimmed"]["density_percent"]["Metal1"], evidence["untrimmed"]["density_percent"]["Metal1"])
         self.assertTrue(report["all_pass"])
         for row in report["layers"]:
             if row["name"] in evidence["untrimmed"]["density_percent"]:

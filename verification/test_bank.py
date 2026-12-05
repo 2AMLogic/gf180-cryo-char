@@ -271,43 +271,19 @@ class OscillatorBank(unittest.TestCase):
         for name, box in pins:
             first.setdefault(name, box.moved(-left, -bottom))
         self.assertEqual(first, landing.lef_pins(BANK / "ro_bank.lef"))
-        dummy = landing.dummy_regions(layout, top)
-        self.assertEqual(sorted(dummy), ["34/4", "42/4", "46/4", "81/4"])
-        hits, _ = landing.covered(boxes, dummy)
-        self.assertEqual(hits, 0)
         evidence = self.record["landing"]
         tracks = landing.tracks()
-        self.assertEqual((evidence["pins"], evidence["trimmed"]["pins_with_dummy"]), (26, 0))
-        self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
-        self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))
         self.assertEqual((tracks["width_um"], tracks["pitch_um"]), (1.0, 5.0))
-        window = landing.window(boxes, outline, tracks)
-        self.assertEqual(evidence["window_um2"], round(window.area() * 1e-6, 3))
-        for label, region in dummy.items():
-            self.assertEqual((window & region).area(), 0, label)
-            self.assertEqual(evidence["trimmed"]["window_under_dummy_um2"][label], 0)
-            self.assertGreater(evidence["untrimmed"]["window_under_dummy_um2"][label], 0)
-            self.assertAlmostEqual(evidence["untrimmed"]["dummy_um2"][label]
-                                   - evidence["trimmed"]["dummy_um2"][label],
-                                   evidence["removed_um2"][label], places=3, msg=label)
-            fragments = (evidence["removed_um2"][label]
-                         - evidence["untrimmed"]["window_under_dummy_um2"][label])
-            self.assertGreaterEqual(fragments, 0, label)
-            self.assertLess(fragments, 0.01 * evidence["removed_um2"][label], label)
-        self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], evidence["pins"])
+        bounds = {r["name"]: r["bound"] for r in
+                  json.loads((BANK / "ro_bank.fill.json").read_text())["layers"]
+                  if r["name"] in landing.METALS}
+        landing.verify_committed(layout, top, boxes, evidence, bounds, max_fragment_ratio=0.01)
         for label in ("34/4", "81/4"):
             self.assertEqual(evidence["untrimmed"]["pin_coverage_pct"][label], [100.0, 100.0])
             self.assertEqual(evidence["trimmed"]["pin_coverage_pct"][label], [0.0, 0.0])
         for label in ("42/4", "46/4"):
             self.assertEqual(evidence["untrimmed"]["pin_coverage_pct"][label], [0.0, 100.0])
             self.assertEqual(evidence["trimmed"]["pin_coverage_pct"][label], [0.0, 0.0])
-        density = landing.density(layout, top)
-        self.assertEqual(density, evidence["trimmed"]["density_percent"])
-        bounds = {r["name"]: r["bound"] for r in
-                  json.loads((BANK / "ro_bank.fill.json").read_text())["layers"]
-                  if r["name"] in landing.METALS}
-        for metal, pct in density.items():
-            self.assertGreaterEqual(pct, bounds[metal], metal)
 
 
 if __name__ == "__main__":

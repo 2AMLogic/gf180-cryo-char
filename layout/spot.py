@@ -56,6 +56,9 @@ ISSUE = "4"
 CAPACITY_WAIT = "600"
 HEAVY_TIMEOUT_S = 7200
 DIECHECK_KILL_GRACE_S = 60  # timeout -k in layout/jobs/diecheck.sh
+# Every budgeted call of a die check: one per LVS compare (a second for the
+# open control) and one per deck invocation.
+DIECHECK_CALLS = ("lvs", "drc", "density", "antenna", "cup")
 SUBMITTER = Path(
     os.environ.get("REPO_SCRIPT_SUBMIT")
     or Path.home() / "GitHub/2am/infra/aws/repo-script-submit.py"
@@ -114,6 +117,13 @@ STAGES = {
             "lvs-open.check.json",
             "drc.categories.txt",
             "drc.json",
+            "drc-density.categories.txt",
+            "drc-density.json",
+            "drc-antenna.categories.txt",
+            "drc-antenna.json",
+            "drc-cup.categories.txt",
+            "drc-cup.json",
+            "cup-census.json",
             "tools.json",
             "phases.txt",
         ),
@@ -284,14 +294,15 @@ def _stage_precheck(args, extra: dict, staged: dict) -> list[str]:
 
 
 def parse_budget(spec: str) -> dict[str, int]:
-    """``lvs=SECONDS,drc=SECONDS`` as ``{"lvs": ..., "drc": ...}``; empty is
-    ``{}`` (no verdict bounded)."""
+    """``lvs=SECONDS,drc=SECONDS,...`` as ``{"lvs": ..., "drc": ...}`` for the
+    stages named in ``DIECHECK_CALLS``; empty is ``{}`` (no verdict bounded)."""
     budget: dict[str, int] = {}
     for item in filter(None, (part.strip() for part in spec.split(","))):
         stage, _, seconds = item.partition("=")
-        if stage not in ("lvs", "drc") or not seconds.isdigit() or int(seconds) < 1:
+        if stage not in DIECHECK_CALLS or not seconds.isdigit() or int(seconds) < 1:
             raise DriverError(
-                f"--budget wants lvs=SECONDS and/or drc=SECONDS, got {item!r}"
+                "--budget wants lvs=SECONDS, drc=SECONDS, density=SECONDS, "
+                f"antenna=SECONDS and/or cup=SECONDS, got {item!r}"
             )
         budget[stage] = int(seconds)
     return budget
@@ -303,12 +314,12 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
     Both go under ``layout/diecheck/in/<label>.*``, named for the label the
     record will carry, so a collected shard says which die it checked. The
     DEF is the wiring source of the reference netlist and is pinned in the
-    submit record by its own sha256. Each ``--budget`` bounds one verdict's
-    wall time in the job and is pinned the same way.
+    submit record by its own sha256. Each ``--budget`` bounds one call's wall
+    time in the job (``lvs``: each compare) and is pinned the same way.
     """
     gds, routed = Path(args.gds).resolve(), Path(args.def_file).resolve()
     budget = parse_budget(args.budget)
-    calls = ("lvs", "lvs", "drc") if args.break_pin else ("lvs", "drc")
+    calls = ("lvs", *DIECHECK_CALLS) if args.break_pin else DIECHECK_CALLS
     required = sum(
         budget[stage] + DIECHECK_KILL_GRACE_S for stage in calls if stage in budget
     )
@@ -338,7 +349,7 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
         },
     }
     job_args = [names["gds"], STAGES["diecheck"]["output"], names["def"]]
-    for stage in ("lvs", "drc"):
+    for stage in DIECHECK_CALLS:
         if stage in budget:
             job_args += ["--budget", f"{stage}={budget[stage]}"]
     staged["input"]["budget"] = budget
@@ -572,9 +583,10 @@ def build_parser() -> argparse.ArgumentParser:
             submit_p.add_argument(
                 "--budget",
                 default="",
-                metavar="lvs=SECONDS,drc=SECONDS",
-                help="kill a verdict that outlives its wall time and record it as a "
-                "timeout, so the job ends with its evidence instead of at the cap",
+                metavar="STAGE=SECONDS",
+                help="kill a call that outlives its wall time (lvs, drc, density, "
+                "antenna, cup) and record it as a timeout, so the job ends with "
+                "its evidence instead of at the cap",
             )
         collect_p = stage_sub.add_parser(
             "collect", help="wait for the group and collect it"

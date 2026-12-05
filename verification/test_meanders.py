@@ -272,7 +272,8 @@ class MeanderBank(unittest.TestCase):
     def test_dummy_fill_leaves_every_pins_landing_window(self):
         """Issue #113's own measurement on meander_via_bank and the eight standalone
         cell streams: the LEF / declared pin rectangles against every dummy-metal
-        layer, then the 2.5 um-grown window the track contract reserves."""
+        layer, then the 2.5 um-grown window the track contract reserves. Dummy
+        covers 24 of the 48 bank pins before the cut."""
         tracks = landing.tracks()
         pins = landing.lef_pins(FAMILY / "meander_via_bank.lef")
         declared = {
@@ -284,47 +285,10 @@ class MeanderBank(unittest.TestCase):
         self.assertEqual(len(pins), 48)
         layout = db.Layout()
         layout.read(str(FAMILY / "meander_via_bank.gds"))
-        dummy = landing.dummy_regions(layout, layout.top_cell())
-        self.assertEqual(sorted(dummy), ["34/4", "42/4", "46/4", "81/4"])
-        hits, _ = landing.covered(pins.values(), dummy)
-        self.assertEqual(hits, 0)
-        window = landing.window(
-            pins.values(), db.Box(*self.structures["bank"]["outline_nm"]), tracks
-        )
-        for label, region in dummy.items():
-            self.assertEqual((window & region).area(), 0, label)
-
         evidence = self.record["bank"]["landing"]
-        self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
-        self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))
-        self.assertEqual(evidence["pins"], 48)
-        self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], 24)
-        self.assertEqual(evidence["trimmed"]["pins_with_dummy"], 0)
-        for label in dummy:
-            self.assertEqual(evidence["trimmed"]["window_under_dummy_um2"][label], 0)
-            self.assertGreater(evidence["untrimmed"]["window_under_dummy_um2"][label], 0)
-            self.assertAlmostEqual(
-                evidence["untrimmed"]["dummy_um2"][label]
-                - evidence["trimmed"]["dummy_um2"][label],
-                evidence["removed_um2"][label],
-                places=3,
-                msg=label,
-            )
-            self.assertGreaterEqual(
-                evidence["removed_um2"][label]
-                - evidence["untrimmed"]["window_under_dummy_um2"][label],
-                0,
-                label,
-            )
-        for label, pct in evidence["trimmed"]["density_percent"].items():
-            self.assertGreaterEqual(pct, 30.0, label)
-            self.assertLessEqual(
-                pct, evidence["untrimmed"]["density_percent"][label], label
-            )
-        self.assertEqual(
-            evidence["trimmed"]["density_percent"]["Metal2"],
-            evidence["untrimmed"]["density_percent"]["Metal2"],
-        )
+        landing.verify_committed(layout, layout.top_cell(), list(pins.values()), evidence,
+                                 dict.fromkeys(landing.METALS, 30.0),
+                                 outline=db.Box(*self.structures["bank"]["outline_nm"]), expected_hits=24)
         pre_trim = self.structures["bank"]["fill"]["density_percent"]
         for label, struct_key in (
             ("Metal1", "Metal1"),
@@ -345,25 +309,20 @@ class MeanderBank(unittest.TestCase):
             with self.subTest(cell=name):
                 cell_layout = db.Layout()
                 cell_layout.read(str(FAMILY / f"{name}.gds"))
-                cell_dummy = landing.dummy_regions(cell_layout, cell_layout.top_cell())
+                cell_top = cell_layout.top_cell()
                 cell_boxes = [
                     db.Box(*self.structures["cells"][name]["pins"][t]["box_nm"])
                     for t in TERMINALS
                 ]
-                cell_hits, _ = landing.covered(cell_boxes, cell_dummy)
-                self.assertEqual(cell_hits, 0)
                 cell_window = landing.window(cell_boxes, cell_extent, tracks)
-                for label, region in cell_dummy.items():
+                for label, region in landing.dummy_regions(cell_layout, cell_top).items():
                     self.assertEqual((cell_window & region).area(), 0, label)
-                self.assertEqual(cell["landing"]["pins_with_dummy"], 0)
+                self.assertEqual(
+                    landing.over_cell(cell_layout, cell_top, cell_boxes, cell_window),
+                    cell["landing"],
+                )
                 self.assertGreaterEqual(
                     min(cell["landing"]["density_percent"].values()), 30.0
-                )
-                self.assertTrue(
-                    all(
-                        v == 0
-                        for v in cell["landing"]["window_under_dummy_um2"].values()
-                    )
                 )
 
 

@@ -122,6 +122,39 @@ class PinFileTests(unittest.TestCase):
         message = self._invalid(self._pins(klt_install="git+https://x/y@" + "0" * 40))
         self.assertIn("update both together", message)
 
+    def test_the_diecheck_pins_mirror_the_precheck_and_pin_the_census(self):
+        """The ruling of 2026-12-05: the verdict decks are the precheck's
+        selection, CUP among them switched off, and the census pin is the
+        stock pad ring's measurement."""
+        pins = toolchain_pin.load(LAYOUT)
+        decks = pins["diecheck"]["decks"]
+        self.assertEqual(decks, {"drc": "all,-antenna,-density,-cup", "density": "density", "antenna": "antenna", "cup": "cup"})
+        census = pins["diecheck"]["cup_census"]
+        self.assertEqual(census["rule"], "CUP.3")
+        self.assertGreaterEqual(census["flat_markers"], census["report_items"])
+        self.assertEqual(
+            pins["wafer_space"]["precheck"]["commit"], "9b4e7dab6af073d02b81ecc368069540d2f67db9"
+        )
+
+    def test_a_pin_file_from_before_the_census_still_validates(self):
+        without = {k: v for k, v in toolchain_pin.load(LAYOUT).items() if k != "diecheck"}
+        self.assertEqual(toolchain_pin.validate(without), without)
+
+    def test_the_diecheck_pins_are_validated_when_present(self):
+        for what, change, message in (
+            ("no cup deck", lambda block: block["decks"].pop("cup"), "missing required key 'cup'"),
+            ("no census at all", lambda block: block.pop("cup_census"), "missing required key 'cup_census'"),
+            ("no digest", lambda block: block["cup_census"].pop("flat_sha256"), "missing required key 'flat_sha256'"),
+            ("fewer flat markers than items", lambda block: block["cup_census"].update(flat_markers=3), "a marker is at least itself"),
+            ("a negative count", lambda block: block["cup_census"].update(report_items=-1), "a non-negative integer"),
+            ("a short digest", lambda block: block["cup_census"].update(flat_sha256="abc"), "a 64-hex sha256"),
+            ("a boolean count", lambda block: block["cup_census"].update(report_items=True), "a non-negative integer"),
+        ):
+            with self.subTest(what=what):
+                pins = toolchain_pin.load(LAYOUT)
+                change(pins["diecheck"])
+                self.assertIn(message, self._invalid(pins))
+
     def test_missing_klt_command_is_named(self):
         pins = {"klt_required_commands": ["drc", "lvs", "stats", "nope", "report", "cells"]}
         self.assertEqual(
@@ -334,6 +367,73 @@ class CommittedLayoutTests(unittest.TestCase):
         self.assertEqual(record["check"]["exit_code"], 0, "klt lvs --check did not replay")
         opened = record["open_control"]["opened_net_entries"]
         self.assertTrue(opened, "the negative control did not mismatch on the opened pin")
+        self._assert_census_held(layout, record, named)
+        for stage in record["drc"].get("stages", ())[:3]:
+            self.assertTrue(
+                stage.get("clean") is True and stage.get("asserted") is True,
+                f"die-check record {named}: deck selection {stage['stage']} is not a clean, "
+                "asserted selection",
+            )
+            self.assertEqual(stage["violation_count"], 0)
+
+    def _assert_census_held(self, layout: Path, record: dict, named: str) -> None:
+        """The CUP census of a passing die check (operator ruling, 2026-12-05):
+        it held, and under the deck selections and census pin the pin file
+        holds now. A record from before the census (schema /1) passed with
+        every deck clean, CUP included, and needs none."""
+        census = record["drc"].get("cup_census")
+        if census is None:
+            return
+        self.assertTrue(
+            census["pass"],
+            f"die-check record {named}: the CUP census did not hold: "
+            + "; ".join(census.get("failures") or []),
+        )
+        pins = toolchain_pin.load(layout)["diecheck"]
+        self.assertEqual(
+            census["pin"],
+            pins["cup_census"],
+            f"die-check record {named} ran under a CUP census pin that has since moved",
+        )
+        self.assertEqual(
+            record["drc"]["decks"],
+            pins["decks"],
+            f"die-check record {named} ran other deck selections than the pin file holds",
+        )
+
+    def test_the_diecheck_gate_needs_a_census_that_held_under_the_current_pin(self):
+        """The operator ruling of 2026-12-05 narrows "no rule is waived" to
+        the CUP deck on the stock pad cells. A passing die check therefore
+        needs a census that held, under the deck selections and the census
+        pin the pin file holds now, and every selection clean."""
+        populated_sha = "1" * 64
+        with tempfile.TemporaryDirectory() as tmp:
+            layout = self._layout_with_die(tmp, populated_sha, prechecked=True)
+            self._with_diecheck_record(layout, populated_sha)
+            named = f"99999999-999999-pass-{populated_sha[:8]}"
+            self._rewrite(layout / "die.json", lambda die: die.update(diecheck_record=named))
+            self._assert_die_is_diecheck_clean(layout)
+            record = layout / "diecheck" / "records" / named / "record.json"
+            for what, change, message in (
+                ("a census that did not hold", lambda r: r["drc"]["cup_census"].update({"pass": False, "failures": ["1 marker lies outside"]}), "the CUP census did not hold: 1 marker lies outside"),
+                ("a census under a digest that moved", lambda r: r["drc"]["cup_census"]["pin"].update(flat_sha256="f" * 64), "ran under a CUP census pin that has since moved"),
+                ("other deck selections", lambda r: r["drc"]["decks"].update(drc="all"), "ran other deck selections than the pin file holds"),
+                ("a selection that is not clean", lambda r: r["drc"].update(stages=[{"stage": "density", "status": "violations", "violation_count": 1}]), "deck selection density is not a clean, asserted selection"),
+                ("a selection whose categories were not asserted", lambda r: r["drc"].update(stages=[{"stage": "density", "clean": True, "asserted": False, "violation_count": 0}]), "deck selection density is not a clean, asserted selection"),
+            ):
+                with self.subTest(what=what):
+                    original = json.loads(record.read_text())
+                    self._rewrite(record, change)
+                    with self.assertRaises(AssertionError) as caught:
+                        self._assert_die_is_diecheck_clean(layout)
+                    self.assertIn(message, str(caught.exception))
+                    record.write_text(json.dumps(original))
+            # A record from before the census passed with every deck clean,
+            # CUP included: it needs no census.
+            self._rewrite(record, lambda r: r["drc"].pop("cup_census"))
+            self._assert_die_is_diecheck_clean(layout)
+            self._rewrite(record, lambda r: r["drc"].pop("decks"))
+            self._assert_die_is_diecheck_clean(layout)
 
     def _assert_die_is_precheck_clean(self, layout: Path) -> None:
         pointer = layout / "die.json"
@@ -398,13 +498,19 @@ class CommittedLayoutTests(unittest.TestCase):
             record_id or f"99999999-999999-{status}-{sha[:8]}"
         )
         bundle.mkdir(parents=True)
+        pins = toolchain_pin.load(layout)["diecheck"]
         (bundle / "record.json").write_text(
             json.dumps(
                 {
                     "status": status,
                     "input": {"gds": {"sha256": sha}},
                     "lvs": {"status": "match", "error_count": 0},
-                    "drc": {"violation_count": 0, "status": "clean"},
+                    "drc": {
+                        "violation_count": 0,
+                        "status": "clean",
+                        "decks": pins["decks"],
+                        "cup_census": {"pass": True, "pin": pins["cup_census"], "failures": []},
+                    },
                     "check": {"exit_code": 0},
                     "open_control": {"opened_net_entries": [{"net": {"reference": "OPEN_X_Y"}}]},
                 }
@@ -908,6 +1014,110 @@ PRECHECK_JOB = {
 DEF_BYTES = b"stub routed.def bytes\n"
 DEF_SHA = hashlib.sha256(DEF_BYTES).hexdigest()
 DECK = {"klt_version": "0.9.2", "klayout_version": "0.30.12", "deck": "gf180mcu", "deck_content_hash": "sha256:" + "c" * 64, "pdk": None}
+NATIVE_DECK = {**DECK, "deck": "gf180mcu.drc", "pdk": "open_pdks " + "0" * 40}
+DECKS = {"drc": "all,-antenna,-density,-cup", "density": "density", "antenna": "antenna", "cup": "cup"}
+CUP_ITEMS = {"Bondpad_5LM": 58, "chip_top": 522, "gf180mcu_fd_io__bi_24t": 116}
+CUP_PIN = {"rule": "CUP.3", "report_items": 696, "flat_markers": 6438, "flat_sha256": "a" * 64}
+# The pins of a tree that carries the census: the staged shard ran with them.
+SHARD_PINS["diecheck"] = {"decks": DECKS, "cup_census": CUP_PIN}
+CENSUS = {
+    "schema": "gf180-cryo-char.layout.cup-census/1",
+    "pass": True,
+    "rule": "CUP.3",
+    "pad_library": "gf180mcu_fd_io",
+    "top": "chip_top",
+    "report": {
+        "path": "drc-cup.json",
+        "dbu_um": 0.001,
+        "items": 696,
+        "rule_counts": {"CUP.3": 696},
+        "by_cell": CUP_ITEMS,
+    },
+    "pads": {"instances": 1140, "hierarchy_cells": 932},
+    "flat": {"markers": 6438, "distinct_geometries": 4292, "sha256": "a" * 64},
+    "library": {
+        "path": "$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_io/gds/gf180mcu_fd_io.gds",
+        "sha256": "b" * 64,
+        "cells": 962,
+        "compared": 932,
+        "layers": [[37, 0], [167, 5], [34, 0], [36, 0], [42, 0], [46, 0], [81, 0]],
+        "modified": {},
+    },
+    "pin": dict(CUP_PIN),
+    "failures": [],
+    "outside": [],
+    "unattributed": [],
+}
+
+
+# The registry's 177 decks: each selection asserts its own categories and
+# lists the decks it leaves out.
+SELECTIONS = {
+    "drc": (737, 162, 15), "density": (1, 1, 176), "antenna": (24, 13, 164), "cup": (2, 1, 176),
+}
+
+
+def deck_stage(stage, *, status="clean_partial", exit_code=0, rule_counts=None, count=0):
+    """One ``klt drc`` invocation as ``diecheck.json`` records it: klt calls
+    a selection that found nothing ``clean_partial``, and the summary's
+    ``clean`` says whether the die check counts it."""
+    categories, selected, omitted = SELECTIONS[stage]
+    return {
+        "stage": stage,
+        "decks": DECKS[stage],
+        "report": "drc.json" if stage == "drc" else f"drc-{stage}.json",
+        "status": status,
+        "exit_code": exit_code,
+        "budget_s": 0,
+        "engine": "klayout",
+        "violation_count": count,
+        "rule_counts": rule_counts or {},
+        "clean": status in ("clean", "clean_partial") and count == 0,
+        "asserted": True,
+        "categories": categories,
+        "selected_decks": selected,
+        "omitted_decks": omitted,
+        "provenance": NATIVE_DECK,
+    }
+
+
+def cup_violations():
+    """The CUP deck's 696 report items, as klt lists them: a rule, the cell
+    whose frame the marker is in, and its box."""
+    items = []
+    for cell, count in CUP_ITEMS.items():
+        items += [
+            {"rule": "CUP.3", "cell": cell, "bbox": {"left": 5040 + 2000 * n, "bottom": 2290, "right": 5340 + 2000 * n, "top": 61600}}
+            for n in range(count)
+        ]
+    return items
+
+
+def drc_block(stages=None, census=None):
+    """``diecheck.json``'s ``drc``: the verdict over the precheck's three
+    deck selections, every invocation's own verdict, and the census."""
+    stages = stages or [deck_stage(stage) for stage in ("drc", "density", "antenna")]
+    stages += [deck_stage("cup", status="violations", exit_code=3, rule_counts={"CUP.3": 696}, count=696)]
+    timed = [stage for stage in stages[:3] if stage["status"] == "timeout"]
+    unclean = [stage for stage in stages[:3] if not stage["clean"]]
+    rules = {}
+    for stage in stages[:3]:
+        for rule, count in stage["rule_counts"].items():
+            rules[rule] = rules.get(rule, 0) + count
+    return {
+        "status": "timeout" if timed else (unclean[0]["status"] if unclean else "clean"),
+        "exit_code": next((stage["exit_code"] for stage in stages[:3] if stage["exit_code"] != 0), 0),
+        "engine": "klayout",
+        "violation_count": None if timed else sum(stage["violation_count"] for stage in stages[:3]),
+        "rule_counts": None if timed else dict(sorted(rules.items())),
+        "categories": None if timed else sum(stage["categories"] for stage in stages[:3]),
+        "provenance": None if stages[0]["status"] == "timeout" else stages[0]["provenance"],
+        "decks": DECKS,
+        "stages": stages,
+        "cup_census": CENSUS if census is None else census,
+    }
+
+
 DIECHECK_JOB = {
     "pass": True,
     "check": {"exit_code": 0, "open_exit_code": 0, "status": "match", "layout_scope": "repo"},
@@ -929,30 +1139,25 @@ DIECHECK_JOB = {
         "category_error_counts": {"net.merged": 1},
         "opened_net_entries": [{"category": "net.merged", "severity": "error", "net": {"layout": None, "reference": "OPEN_CTRL_CLK"}}],
     },
-    "drc": {
-        "status": "clean",
-        "exit_code": 0,
-        "engine": "klayout",
-        "violation_count": 0,
-        "rule_counts": {},
-        "provenance": {**DECK, "deck": "gf180mcu.drc", "pdk": "open_pdks " + "0" * 40},
-    },
+    "drc": drc_block(),
     "input": {"gds": {"name": "die.gds", "sha256": GDS_SHA, "bytes": len(GDS_BYTES)}, "def": {"name": "die.def", "sha256": DEF_SHA, "bytes": len(DEF_BYTES)}},
     "pins": {"gds_sha256": GDS_SHA, "abstract_cells": ["cryo_char_ctrl"], "unlabelled": ["sealring"], "terminals": 74},
-    "options": {"drc": {"decks": "all", "variant": "gf180mcuD", "workers": 8}, "netlist": {"label_layers": {"well": None}}},
-    "wall_seconds": {"klt lvs": 1800, "klt drc": 2700},
+    "options": {
+        "drc": {"decks": DECKS, "variant": "gf180mcuD", "workers": 8},
+        "netlist": {"label_layers": {"well": None}},
+        "budget": {"lvs": 0, "drc": 0, "density": 0, "antenna": 0, "cup": 0},
+    },
+    "wall_seconds": {"klt lvs": 1800, "klt drc (drc)": 1500, "klt drc (density)": 400, "klt drc (antenna)": 500, "klt drc (cup)": 120},
     "image": {"profile": "heavy", "schema": "eda-batch-image/1"},
 }
 FAILING_DIECHECK_JOB = {
     **DIECHECK_JOB,
     "pass": False,
-    "drc": {
-        **DIECHECK_JOB["drc"],
-        "status": "violations",
-        "exit_code": 3,
-        "violation_count": 418,
-        "rule_counts": {"CUP.3": 318, "DM3.3": 58, "DM5.3": 42},
-    },
+    "drc": drc_block([
+        deck_stage("drc", status="violations", exit_code=3, count=418, rule_counts={"M2.3": 94, "M3.3": 94, "V2.3b": 216, "V4.2b": 8, "M4.2a": 6}),
+        deck_stage("density"),
+        deck_stage("antenna"),
+    ]),
 }
 COMMON_EVIDENCE = {
     "console.log",
@@ -1118,8 +1323,14 @@ class ShardRecordTests(unittest.TestCase):
                 reports = {
                     "lvs": {"status": summary["lvs"]["status"], "mismatch_count": summary["lvs"]["mismatch_count"]},
                     "lvs-open": {"status": summary["open_control"]["status"]},
-                    "drc": {"status": summary["drc"]["status"], "violation_count": summary["drc"]["violation_count"]},
                 }
+                for verdict in summary["drc"]["stages"]:
+                    report = {"status": verdict["status"], "violation_count": verdict.get("violation_count")}
+                    if verdict["stage"] == "cup":
+                        report["violations"] = cup_violations()
+                    reports[Path(verdict["report"]).stem] = report
+                if "report" in summary["drc"]["cup_census"]:
+                    self._json(out / "cup-census.json", summary["drc"]["cup_census"])
                 (out / "chip_top.spice").write_text(".subckt chip_top\n.ends\n")
             for name, report in {**reports, **stub}.items():
                 if report is not None:
@@ -1234,7 +1445,15 @@ class ShardRecordTests(unittest.TestCase):
         self.assertEqual(got.record["input"]["def"]["sha256"], DEF_SHA)
         self.assertEqual(got.record["open_control"]["opened_net_entries"][0]["net"]["reference"], "OPEN_CTRL_CLK")
         paths = {entry["path"] for entry in got.record["evidence"]}
-        self.assertLessEqual(COMMON_EVIDENCE | {"lvs.json", "lvs-open.json", "drc.json", "chip_top.spice", "pins.json", "diecheck.json"}, paths)
+        self.assertLessEqual(
+            COMMON_EVIDENCE
+            | {
+                "lvs.json", "lvs-open.json", "drc.json", "drc-density.json", "drc-antenna.json",
+                "drc-cup.json", "cup-census.json", "chip_top.spice", "pins.json", "diecheck.json",
+            },
+            paths,
+        )
+        self.assertTrue(got.record["drc"]["cup_census"]["pass"])
         self.assertEqual(got.klt_calls, [])
 
     def test_a_failing_diecheck_record_is_the_golden_one(self):
