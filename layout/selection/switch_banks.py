@@ -414,19 +414,6 @@ def first_pads(pins, pads):
     return first
 
 
-def over_pins(layout, cell, boxes, keepout):
-    """Dummy metal over `boxes` and under `keepout`, and the metal density of the bank, as the
-    record states them."""
-    dummy = landing.dummy_regions(layout, cell)
-    hits, shares = landing.covered(boxes, dummy)
-    return {"pins_with_dummy": hits,
-            "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)] for layer, v in shares.items()},
-            "density_percent": landing.density(layout, cell),
-            "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
-            "window_under_dummy_um2": {layer: round((keepout & region).area() / 1e6, 3)
-                                       for layer, region in dummy.items()}}
-
-
 def fill_banks(layout, scratch, fill_script, banks, reports):
     """The pinned density fill per bank, as a `sw_bank_NN__density_fill` cell under each bank,
     with the pin landing window (`layout.selection.landing`, issue #113) cut out of it; returns
@@ -458,9 +445,9 @@ def fill_banks(layout, scratch, fill_script, banks, reports):
         boxes = list(first_pads(info["pins"], info["pads"]).values())
         bounds = {r["name"]: r["bound"] for r in report["layers"] if r["name"] in landing.METALS}
         keepout = landing.window(boxes, cell.bbox(), landing.tracks(), layout.dbu)
-        before = over_pins(layout, cell, boxes, keepout)
+        before = landing.over_cell(layout, cell, boxes, keepout)
         removed = landing.trim(layout, fill, keepout)
-        after = over_pins(layout, cell, boxes, keepout)
+        after = landing.over_cell(layout, cell, boxes, keepout)
         if after["pins_with_dummy"] or any(after["window_under_dummy_um2"].values()):
             raise ValueError(f"{cell.name}: the landing window is not clear at every pin: {after}")
         low = {metal: pct for metal, pct in after["density_percent"].items() if pct < bounds[metal]}
