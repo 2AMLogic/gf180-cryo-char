@@ -28,7 +28,7 @@ from generate import classify, read_map
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.klt import KLT, envelope, native_options, run, sha, store_envelopes  # noqa: E402
+from layout.klt import KLT, envelope, lvs_request, native_options, run, sha, store_envelopes  # noqa: E402
 
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
 WORKERS = 2
@@ -79,26 +79,12 @@ def drc(gds, top, pdk, manifest):
     return curated, native
 
 
-def lvs_request(family, gds, reference, device_map=None):
-    text = Path(reference).read_text()
-    pins = re.search(r"^\.SUBCKT \S+ (.*)$", text, re.M)[1].split()
-    request = {
-        "layout": {"file": str(gds), "deck": "gf180mcu", "top": family, "deck_options": {"metal_top": "11K"},
-                   "declared_pins": pins},
-        "reference": {"netlist": str(reference), "top": family, "form": "subckt-call", "deck": "gf180mcu"},
-        "options": {"flatten_layout": True, "flatten_reference": True, "combine_devices": False,
-                    "anchor_top_level_pins": True,
-                    "compare_parameters": {"nfet": ["L", "W"], "pfet": ["L", "W"]}},
-        "portable_paths": True,
-    }
-    if device_map:
-        request["reference"]["device_map"] = device_map
-    return request
-
-
 def lvs(family, gds, reference, *, device_map=None, fault=False):
     """Run one LVS compare, demand a complete match (or the swapped-geometry property fault) and return its report."""
-    report = run(["lvs", "-"], request=lvs_request(family, gds, reference, device_map), codes=(3,) if fault else (0,), cwd=HERE)
+    pins = re.search(r"^\.SUBCKT \S+ (.*)$", Path(reference).read_text(), re.M)[1].split()
+    request = lvs_request(gds, family, reference, pins, device_map=device_map,
+                          compare={"nfet": ["L", "W"], "pfet": ["L", "W"]})
+    report = run(["lvs", "-"], request=request, codes=(3,) if fault else (0,), cwd=HERE)
     counts = report["counts"]
     if fault:
         if report["status"] != "mismatch" or report["category_error_counts"].get("device.property", 0) < 2:

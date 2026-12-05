@@ -17,6 +17,7 @@ PROJECT = HERE.parents[3]
 sys.path.insert(0, str(HERE.parent))
 from probe import probe
 
+from layout.klt import lvs_request
 from layout.selection import landing
 
 
@@ -104,12 +105,9 @@ def verify(klt, folder):
     bodies = body_connections(klt, gds, pins, folder)
     if bodies != expected["body_connections"]:
         raise ValueError(f"Extracted core or level-shifter body assignments changed: {bodies}")
-    req = {"layout": {"file": str(gds), "top": "ro_bank", "deck": "gf180mcu",
-                      "deck_options": {"metal_top": "11K"}, "declared_pins": pins},
-           "reference": {"netlist": str(ref), "top": "ro_bank", "form": "subckt-call",
-                         "deck": "gf180mcu", "device_map": {"nfet_05v0": "nfet", "pfet_05v0": "pfet"}},
-           "options": {"flatten_layout": True, "flatten_reference": True, "combine_devices": False,
-                       "anchor_top_level_pins": True, "compare_parameters": {"nfet": ["L", "W"], "pfet": ["L", "W"]}}}
+    req = lvs_request(gds, "ro_bank", ref, pins, portable_paths=None,
+                      device_map={"nfet_05v0": "nfet", "pfet_05v0": "pfet"},
+                      compare={"nfet": ["L", "W"], "pfet": ["L", "W"]})
     run = subprocess.run([klt, "lvs", "-", "--format", "json"], input=json.dumps(req),
                          stdout=subprocess.PIPE, text=True, check=True)
     result = json.loads(run.stdout)

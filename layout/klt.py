@@ -1,6 +1,6 @@
-"""The one klt invocation, native-deck option list, evidence hash and ``klt.socket/1``
-envelope that every ``design/<name>/verify.py`` and generator replays through (issues #137,
-#213).
+"""The one klt invocation, native-deck option list, curated LVS request, evidence hash and
+``klt.socket/1`` envelope that every ``design/<name>/verify.py`` and generator replays through
+(issues #137, #199, #213).
 
 ``klt`` is the pinned ``klayout-tools`` CLI, resolved beside the running interpreter so a
 PEP 723 ``uv run --script`` finds the one its header pinned.
@@ -84,6 +84,36 @@ def extract(gds, top, output, *, pdk=None, pins=None, parasitics=False, metal_to
         args.append("--parasitics")
     args += ["-o", str(output)]
     return run(args, cwd=cwd, env=env)
+
+
+def lvs_request(gds, top, reference, pins, *, compare, device_map=None, rename_pins=False,
+                metal_top="11K", combine_devices=False, portable_paths=True):
+    """The curated-deck ``klt lvs`` request the verifiers send: the stream ``gds`` against the
+    ``subckt-call`` netlist ``reference``, both of top ``top``, flattened, with ``declared_pins``
+    ``pins`` and ``compare_parameters`` ``compare``. ``device_map`` names the deck class of each
+    reference device model and ``rename_pins`` also renames the declared pins; ``metal_top=None``
+    leaves the deck's own top metal, and ``combine_devices=None`` or ``portable_paths=None``
+    leaves klt its default where the others send ``False`` and ``True``."""
+    layout = {"file": str(gds), "deck": "gf180mcu", "top": top}
+    if metal_top is not None:
+        layout["deck_options"] = {"metal_top": metal_top}
+    layout["declared_pins"] = pins
+    if rename_pins:
+        layout["rename_declared_pins"] = True
+    options = {"flatten_layout": True, "flatten_reference": True}
+    if combine_devices is not None:
+        options["combine_devices"] = combine_devices
+    options.update(anchor_top_level_pins=True, compare_parameters=compare)
+    request = {
+        "layout": layout,
+        "reference": {"netlist": str(reference), "top": top, "form": "subckt-call", "deck": "gf180mcu"},
+        "options": options,
+    }
+    if device_map is not None:
+        request["reference"]["device_map"] = device_map
+    if portable_paths is not None:
+        request["portable_paths"] = portable_paths
+    return request
 
 
 def socket_check(gds, socket, top, *, cwd=None, env=None):

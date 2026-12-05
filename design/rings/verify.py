@@ -16,38 +16,18 @@ import klayout.db as db
 from generate import HERE, LIBRARIES, PUBLIC, inputs
 
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.klt import KLT, extract, native_options, run, sha  # noqa: E402
+from layout.klt import KLT, extract, lvs_request, native_options, run, sha  # noqa: E402
 
 
 def lvs(family, gds, fault=False):
     name = "ro_" + family
-    req = {
-        "layout": {
-            "file": str(gds),
-            "deck": "gf180mcu",
-            "top": name,
-            "deck_options": {"metal_top": "11K"},
-            "declared_pins": PUBLIC,
-        },
-        "reference": {
-            "netlist": str(HERE / (name + ".spice")),
-            "top": name,
-            "form": "subckt-call",
-            "deck": "gf180mcu",
-        },
-        "options": {
-            "flatten_layout": True,
-            "flatten_reference": True,
-            "combine_devices": False,
-            "anchor_top_level_pins": True,
-            "compare_parameters": {"nfet": ["L", "W"], "pfet": ["L", "W"]},
-        },
-        "portable_paths": True,
-    }
-    if family != "12t":
-        # The 5 V library wrappers use the 6 V MOS model cards. The layout
-        # deck recognizes their physical N/P classes and compares each W/L.
-        req["reference"]["device_map"] = {"nfet_05v0": "nfet", "pfet_05v0": "pfet"}
+    # The 5 V library wrappers use the 6 V MOS model cards. The layout
+    # deck recognizes their physical N/P classes and compares each W/L.
+    req = lvs_request(
+        gds, name, HERE / (name + ".spice"), PUBLIC,
+        device_map=None if family == "12t" else {"nfet_05v0": "nfet", "pfet_05v0": "pfet"},
+        compare={"nfet": ["L", "W"], "pfet": ["L", "W"]},
+    )
     report = run(["lvs", "-"], request=req, codes=(3,) if fault else (0,), cwd=HERE)
     counts = report["counts"]
     if fault:

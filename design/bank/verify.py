@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 from layout import lef  # noqa: E402
-from layout.klt import KLT, extract, native_options, run, sha  # noqa: E402
+from layout.klt import KLT, extract, lvs_request, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 
@@ -49,22 +49,8 @@ CUT_REASONS = {487: "freeze cut control, port=3", 999: "freeze cut control, port
 
 
 def request(gds, ref, pins):
-    return {
-        "layout": {
-            "file": str(gds), "deck": "gf180mcu", "top": TOP,
-            "declared_pins": pins, "deck_options": {"metal_top": "11K"},
-        },
-        "reference": {
-            "netlist": str(ref), "top": TOP, "form": "subckt-call", "deck": "gf180mcu",
-            "device_map": {"nfet_05v0": "nfet", "pfet_05v0": "pfet"},
-        },
-        "options": {
-            "flatten_layout": True, "flatten_reference": True, "combine_devices": False,
-            "anchor_top_level_pins": True,
-            "compare_parameters": {"nfet": ["L", "W"], "pfet": ["L", "W"]},
-        },
-        "portable_paths": True,
-    }
+    return lvs_request(gds, TOP, ref, pins, device_map={"nfet_05v0": "nfet", "pfet_05v0": "pfet"},
+                       compare={"nfet": ["L", "W"], "pfet": ["L", "W"]})
 
 
 def terminals(spice):
