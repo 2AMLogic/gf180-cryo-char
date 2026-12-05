@@ -1,4 +1,11 @@
-"""Repair the 108 pad landings and two grounded Via4 pairs on the populated carrier."""
+"""Join the two grounded Via4 pairs on the 428-signal carrier and record its 108 pad landings.
+
+The carrier's parent is the committed passive-bank stream, and `build` refuses
+another. Its 108 pad straps already cover their landing pads: the placement fits
+them when it prepares the carrier. This stage reads them as drawn, refuses a
+strap that stops short of its landing or whose Via2 pad leaves it, and writes the
+finger plan the checkers in `flow/padframe-power` read. The only metal it adds
+is two Metal4 rectangles on VSS."""
 
 import argparse
 import json
@@ -9,125 +16,116 @@ import tempfile
 import klayout.db as db
 
 from assemble import STACK, digest, on_stream_grid, parse_components, route_masks, stream
+from fixture_routes import check_parent
 from layout.carrier import lef_files_in
+from layout.pad_straps import PAD_REACH, via_name
 from layout.selection import route
 from prepare_carrier import rectangle, section, write_section
 
-FINDINGS = Path(__file__).with_name("findings-93-five-macro-precheck.json")
+HERE = Path(__file__).parent
+PARENT = HERE / "passive-routing/routing.json"
+FINDINGS = HERE / "findings-93-five-macro-precheck.json"
 STRAP = re.compile(r"NEW Metal2 8000 \+ SHAPE STRIPE \( (\d+) (\d+) \) \( (\d+) (\d+) \)")
 VIA = re.compile(r"NEW Metal([234]) 0 \+ SHAPE STRIPE \( (\d+) (\d+) \) (\S+)")
-STRIPE = re.compile(r"Metal4 10000 \+ SHAPE STRIPE \( (\d+) (\d+) \) \( (\d+) (\d+) \)")
+ARRAY = "via4_5_10000_10000_4_4_1240_1240"
+# Two pairs of 4x4 Via4 arrays on VSS, 2.48 µm apart in y, leave 0.24 µm between
+# their Metal4 pads. Centre of each pair, in nanometres.
+PAIRS = ((1360980, 3313110), (1360980, 3388110))
 
 
-def north_south_landing(x, y, width_um, stripes):
-    """Fit a 4 µm strap inside the pad finger and outside nearby Metal4 mesh stripes."""
-    # The ring is 25 µm wide. Account for stripes that terminate at either edge.
-    edges = [(a - 5000, a + 5000) for a, b, c, d in stripes
-             if a == c and min(b, d) - 50000 <= y <= max(b, d) + 50000]
-    allowance = round(1000 * width_um) - 4000
-    for count, half_width in ((4, 900), (2, 280)):
-        clearance = half_width + 560  # 0.28 µm metal spacing, in half-nanometres
-        candidates = {x, *(lo - clearance for lo, hi in edges), *(hi + clearance for lo, hi in edges)}
-        for candidate in sorted(candidates, key=lambda value: (abs(x - value), value)):
-            if abs(candidate - x) <= allowance and all(
-                candidate + clearance <= lo or hi <= candidate - clearance for lo, hi in edges
-            ):
-                return candidate, count
-    raise ValueError(f"No legal landing within the pad finger at {(x, y)}")
+def landing(lines, sites):
+    """Read one strap and its via stack. `sites` are the rail's recorded finger centres.
 
-
-def finger_widths(lefs, master, pin):
-    data = (lefs / (master + ".lef")).read_text().split("  PIN " + pin + "\n", 1)[1]
-    port = data.split("  END " + pin + "\n", 1)[0]
-    boxes = [tuple(map(float, coords.split())) for coords in
-             re.findall(r"LAYER Metal2 ;\n        RECT ([.\d ]+) ;", port)]
-    widths = [right - left for left, _, right, top in boxes if top == 350 and right - left >= 9.5]
-    if len(widths) != 6:
-        raise ValueError(f"Expected six supply fingers on {master}.{pin}")
-    return widths
-
-
-def landing(lines, site, master, width_um, stripes):
-    x, y = [2 * v for v in site["via_centre_nm"]]
+    Returns the site and the finger as the checkers read it, in DEF units of 0.5 nm."""
     wire = STRAP.fullmatch(lines[0].strip())
-    endpoints = [(int(wire[1]), int(wire[2])), (int(wire[3]), int(wire[4]))]
-    endpoints.remove((x, y))
-    px, py = endpoints[0]
-    layer = int(site["ring_layer"][-1])
+    via = VIA.fullmatch(lines[1].strip()) if len(lines) > 1 else None
+    if not wire or not via:
+        raise ValueError(f"Missing pad strap or landing at {lines[0].strip()}")
+    px, py, ex, ey = map(int, wire.groups())
+    x, y = int(via[2]), int(via[3])
+    if (px == ex) == (py == ey):
+        raise ValueError(f"Expected a straight pad strap at {(px, py)}")
+    # The strap has to run on to the far edge of the 2x2 Via2 pad: V2.3b. A north
+    # or south stack may slide across its 4 µm strap while that pad stays on it.
+    if px == ex:
+        layer = 5
+        covered = abs(x - px) <= 4000 - PAD_REACH and ey == y + PAD_REACH * ((y > py) - (y < py))
+    else:
+        layer = 4
+        covered = y == py and ex == x + PAD_REACH * ((x > px) - (x < px))
+    if not covered:
+        raise ValueError(f"Pad strap from {(px, py)} does not cover its landing at {(x, y)}")
+    centre = [(px if layer == 5 else x) // 2, y // 2]
+    found = [site for site in sites
+             if site["via_centre_nm"] == centre and site["ring_layer"] == f"Metal{layer}"]
+    if len(found) != 1 or px % 2 or x % 2 or y % 2:
+        raise ValueError(f"The strap from {(px, py)} is on {len(found)} recorded pad fingers")
     cuts = []
     for level, line in enumerate(lines[1:], 2):
-        via = VIA.fullmatch(line.strip())
-        suffix = "10_60_10_60" if level == 4 else "0_60_10_60"
-        if not via or via.groups() != (str(level), str(x), str(y), f"Via{level}_2X2_{suffix}_H_H"):
-            raise ValueError(f"Unexpected {site['pad']} finger {site['finger']} landing")
-        cuts.append([level, 4])
-    if len(cuts) != layer - 2 or (px == x) != (layer == 5) or (py == y) != (layer == 4):
-        raise ValueError(f"Invalid supply strap geometry at {(x, y)}")
-    if layer == 5:
-        x, count = north_south_landing(x, y, width_um, stripes)
-        px = x
-        cuts = [[2, 4], [3, count], [4, count]]
-    dx = 900 * ((x > px) - (x < px))
-    dy = 900 * ((y > py) - (y < py))
-    result = [f"NEW Metal2 8000 + SHAPE STRIPE ( {px} {py} ) ( {x} {y} )",
-              f"NEW Metal2 8000 + SHAPE STRIPE ( {x} {y} ) ( {x + dx} {y + dy} )"]
-    for level, count in cuts:
-        suffix = "10_60_10_60" if level == 4 else "0_60_10_60"
-        name = f"Via{level}_2X2_{suffix}_H_H" if count == 4 else f"Via{level}_2CUT_V"
-        result.append(f"NEW Metal{level} 0 + SHAPE STRIPE ( {x} {y} ) {name}")
-    pin = master.removeprefix("gf180mcu_fd_io__").upper()
-    if pin != "D" + site["net"]:
-        raise ValueError(f"Wrong supply pad master {master} for {site['net']}")
-    return result, {"pad_m2": [px, py], "ring": [x, y], "ring_layer": site["ring_layer"], "cuts": cuts}
+        stack = VIA.fullmatch(line.strip())
+        counts = [n for n in ((4,) if level == 2 else (4, 2)) if stack
+                  and stack.groups() == (str(level), str(x), str(y), via_name(level, n))]
+        if not counts:
+            raise ValueError(f"Unexpected Via{level} stack at {(x, y)}")
+        cuts.append([level, counts[0]])
+    if len(cuts) != layer - 2 or len({count for _, count in cuts[1:]}) > 1:
+        raise ValueError(f"Invalid via stack at {(x, y)}")
+    return found[0], {"pad_m2": [px, py], "ring": [x, y], "ring_layer": f"Metal{layer}", "cuts": cuts}
 
 
-def repaired(definition, components, lefs):
+def fingers(special, components):
+    """The 108 supply fingers of the 18 package pads, read from the drawn special wiring."""
     sites = json.loads(FINDINGS.read_text())["findings"]["V2.3b"]["locations"]
-    by_point = {tuple(2 * value for value in s["via_centre_nm"]): s for s in sites}
-    special = section(definition, "SPECIALNETS")
     pads = {}
-    stripes = [tuple(map(int, box)) for rail in ("VDD", "VSS") for box in STRIPE.findall(special[rail])]
-    widths = {}
+    seen = 0
     for rail in ("VDD", "VSS"):
         lines = special[rail].splitlines()
-        result = []
-        i = 0
-        while i < len(lines):
-            line = lines[i]
-            i += 1
-            if not STRAP.fullmatch(line.strip()):
-                result.append(line)
+        own = [site for site in sites if site["net"] == rail]
+        for i, line in enumerate(lines):
+            wire = STRAP.fullmatch(line.strip())
+            if not wire:
                 continue
-            via = VIA.fullmatch(lines[i].strip()) if i < len(lines) else None
-            site = by_point.pop((int(via[2]), int(via[3])), None) if via else None
-            if not site or site["net"] != rail:
-                raise ValueError(f"Unrecognized or previously repaired {rail} finger at {line.strip()}")
-            count = int(site["ring_layer"][-1]) - 2
+            count = 3 if wire[1] == wire[3] else 2  # North and south straps reach Metal5.
+            site, finger = landing(lines[i:i + 1 + count], own)
             master = components[site["pad"]][0]
-            if master not in widths:
-                widths[master] = finger_widths(lefs, master, "D" + rail)
-            wires, finger = landing([line, *lines[i:i + count]], site, master, widths[master][site["finger"]], stripes)
-            i += count
-            result.extend("      " + wire for wire in wires)
+            if master.removeprefix("gf180mcu_fd_io__").upper() != "D" + rail:
+                raise ValueError(f"Wrong supply pad master {master} for {rail}")
             info = pads.setdefault(site["pad"], {"net": rail, "master": master,
                                    "pin": "D" + rail, "fingers": [None] * 6})
+            if info["fingers"][site["finger"]] is not None:
+                raise ValueError(f"Two straps on {site['pad']} finger {site['finger']}")
             info["fingers"][site["finger"]] = finger
-        special[rail] = "\n".join(result)
-    if by_point or len(pads) != 18 or any(None in p["fingers"] for p in pads.values()):
+            seen += 1
+    if seen != len(sites) or len(pads) != 18 or any(None in p["fingers"] for p in pads.values()):
         raise ValueError("Missing one or more of the 108 package supply fingers")
-    for y in (3313110, 3388110):
+    return pads
+
+
+def bridges(vss, pairs=PAIRS):
+    """Metal4 across the 0.24 µm between the pads of each grounded Via4 pair: M4.2a."""
+    added = []
+    for x, y in pairs:
         for center_y in (y - 1240, y + 1240):
-            stack = (f"Metal4 0 + SHAPE STRIPE ( 2721960 {2 * center_y} ) "
-                     "via4_5_10000_10000_4_4_1240_1240")
-            if special["VSS"].count(stack) != 1:
-                raise ValueError(f"Missing grounded Via4 array at 1360.98 µm, {center_y / 1000} µm")
-        bridge = db.Box(1359720, y - 130, 1362240, y + 130)
-        special["VSS"] += "\n      " + rectangle(46, bridge)
+            stack = f"Metal4 0 + SHAPE STRIPE ( {2 * x} {2 * center_y} ) {ARRAY}"
+            if vss.count(stack) != 1:
+                raise ValueError(f"Missing grounded Via4 array at {x / 1000} µm, {center_y / 1000} µm")
+        wire = rectangle(46, db.Box(x - 1260, y - 130, x + 1260, y + 130))
+        if wire in vss:
+            raise ValueError(f"The Via4 pair at {x / 1000} µm, {y / 1000} µm is already joined")
+        added.append(wire)
+    return added
+
+
+def repaired(definition, components, pairs=PAIRS):
+    special = section(definition, "SPECIALNETS")
+    pads = fingers(special, components)
+    for wire in bridges(special["VSS"], pairs):
+        special["VSS"] += "\n      " + wire
     return write_section(definition, "SPECIALNETS", special), pads
 
 
 def stream_repair(parent_def, parent_gds, lefs, tech, out):
-    text, pads = repaired(parent_def.read_text(), parse_components(parent_def), lefs)
+    text, pads = repaired(parent_def.read_text(), parse_components(parent_def))
     routed = out / "candidate.def"
     routed.write_text(text)
     layout = stream(parent_gds)
@@ -137,6 +135,12 @@ def stream_repair(parent_def, parent_gds, lefs, tech, out):
     after = route_masks(routed, tech.resolve(), lefs=libs)
     if set(before) != set(after):
         raise ValueError("Repaired DEF changed the foundry layer stack")
+    added = {}
+    for layer in sorted(after):
+        old, new = on_stream_grid(layer, before[layer]), on_stream_grid(layer, after[layer])
+        added[layer] = (new - old).area()
+        if not (old - new).is_empty() or bool(added[layer]) != (layer == "Metal4"):
+            raise ValueError(f"The repair removed metal or changed a layer other than Metal4: {layer}")
     for layer in sorted(after):
         number = STACK[layer]
         shapes = top.shapes(layout.layer(number, 0))
@@ -157,10 +161,12 @@ def stream_repair(parent_def, parent_gds, lefs, tech, out):
             raise ValueError(f"Repaired DEF and saved GDS disagree on {layer}")
     (out / "pads.json").write_text(json.dumps(pads, sort_keys=True, indent=2) + "\n")
     return {"parent_def_sha256": digest(parent_def), "parent_gds_sha256": digest(parent_gds),
-            "def_sha256": digest(routed), "gds_sha256": digest(gds)}
+            "def_sha256": digest(routed), "gds_sha256": digest(gds),
+            "added_mask_area_nm2": added}
 
 
-def build(parent_def, parent_gds, lefs, tech, out):
+def build(parent_def, parent_gds, lefs, tech, out, record=PARENT):
+    check_parent(parent_def, parent_gds, record)
     out.mkdir(parents=True, exist_ok=True)
     if parent_def.resolve() == (out / "candidate.def").resolve() or parent_gds.resolve() == (out / "candidate.gds").resolve():
         raise ValueError("Choose an output directory separate from the parent carrier")

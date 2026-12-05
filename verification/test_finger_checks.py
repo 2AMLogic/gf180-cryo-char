@@ -1,4 +1,4 @@
-"""Exercise both pad-finger checker CLIs with disconnected Metal4 and Metal5 landings."""
+"""Exercise both pad-finger checker CLIs with disconnected landings and uncovered Via2 pads."""
 
 import json
 import subprocess
@@ -69,8 +69,13 @@ def write_carrier(root):
             x, y, a, b = ((left + 180000, offset, left + 220000, offset) if layer == 4 else
                           (left + offset, 180000, left + offset, 220000))
             cuts = [[v, 2 if layer == 5 and n == 2 and v >= 3 else 4] for v in range(2, layer)]
+            # As on the populated carrier, one strap runs to the far edge of the Via2
+            # pad, and the narrow north stack sits 10 units off its strap's centre line.
+            end = (a + 500, b) if layer == 4 else (a, b + 500)
+            if layer == 5 and n == 2:
+                a += 10
             fingers.append({"pad_m2": [x, y], "ring": [a, b], "ring_layer": f"Metal{layer}", "cuts": cuts})
-            routes[net].append(f"Metal2 8000 + SHAPE STRIPE ( {x} {y} ) ( {a} {b} )")
+            routes[net].append(f"Metal2 8000 + SHAPE STRIPE ( {x} {y} ) ( {end[0]} {end[1]} )")
             for v, count in cuts:
                 routes[net].append(f"Metal{v} 0 + SHAPE STRIPE ( {a} {b} ) v{v}_{count}")
     (root / "pads.json").write_text(json.dumps(pads))
@@ -131,6 +136,28 @@ class FingerCheckerTests(unittest.TestCase):
                 island = f"{layer} 200 + SHAPE STRIPE ( {x - 200} {y} ) ( {x + 200} {y} )"
                 check(damaged.replace("- VSS + FIXED ", f"- VSS + FIXED {island}\n      NEW "), [finger])
 
+    def test_strap_short_of_its_via2_pad_fails_only_that_finger(self):
+        nominal = (self.root / "routed.def").read_text()
+        cases = [("pad0/1", "( 180000 48000 ) ( 220500 48000 )", "( 180000 48000 ) ( 220000 48000 )"),
+                 # The narrow stack moved a further 4 µm across its strap.
+                 ("pad16/2", "( 4872010 220000 ) v", "( 4880010 220000 ) v")]
+        plan = (self.root / "pads.json").read_text()
+        for finger, drawn, faulty in cases:
+            with self.subTest(finger=finger):
+                self.assertIn(drawn, nominal)
+                (self.root / "candidate.def").write_text(nominal.replace(drawn, faulty))
+                pads = json.loads(plan)
+                if finger == "pad16/2":
+                    pads["pad16"]["fingers"][2]["ring"][0] += 8000
+                (self.root / "pads.json").write_text(json.dumps(pads))
+                run = self.run_checker("check_fingers.py", "candidate.def", "template.gds", "tech.lyt",
+                                       "fingers.json", "--populated-lefs", "lefs")
+                self.assertEqual(run.returncode, 1, run.stderr)
+                report = json.loads((self.root / "fingers.json").read_text())
+                self.assertEqual(report["failed"], [finger])
+                self.assertEqual([k for k, v in report["fingers"].items() if not v["strap_covers_via2"]], [finger])
+                self.assertTrue(all(v["complete_stripe"] and v["ring_contact"] for v in report["fingers"].values()))
+
     def test_open_control_needs_a_new_report_on_every_run(self):
         def control(template, lefs):
             return self.run_checker("check_open.py", ".", template, "tech.lyt", "--populated-lefs", lefs)
@@ -145,3 +172,13 @@ class FingerCheckerTests(unittest.TestCase):
                 self.assertNotEqual(failed.returncode, 0)
                 self.assertIn(missing, failed.stderr)
                 self.assertNotIn("removed exactly one", failed.stdout)
+
+    def test_open_control_refuses_a_plan_whose_strap_is_not_drawn(self):
+        pads = json.loads((self.root / "pads.json").read_text())
+        pads["pad0"]["fingers"][0]["pad_m2"][0] += 2
+        (self.root / "pads.json").write_text(json.dumps(pads))
+        run = self.run_checker("check_open.py", ".", "template.gds", "tech.lyt", "--populated-lefs", "lefs")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("Expected one Metal2 strap from pad0/0 at (180002, 24000), found 0", run.stderr)
+        self.assertFalse((self.root / "open-finger.def").exists())
+

@@ -453,7 +453,7 @@ The probe traces the saved mask as in the stages before. Its record differs from
 
 The stage scripts refuse the oscillator-only stream as parent DEF or GDS (`Stale parent DEF: not the committed parent stage`, `Stale parent GDS: not the committed parent stage`), a router input prepared without the fixed-route blockages (`The router input is not the one prepared from the parent`), a run directory without `run.sha256` or with an edited `routed.def`, a non-empty `detail.drc` (`The detailed router left design-rule findings`) and the joint archive offered as this stage's (`Router output differs from the selected fixture nets`).
 
-The detailed router's zero findings are its own check of the routes. This stream has no native GF180D report: the foundry decks were not run on it, and die-level DRC and LVS remain open.
+The detailed router's zero findings are its own check of the routes. This stage ran no foundry deck on the stream. The stage after it ran the native metal and via decks on it and records two M4.2a markers on the supply mesh, described below. Die-level DRC and LVS remain open.
 
 ### Superseded records
 
@@ -493,25 +493,53 @@ cmp /tmp/passives-fault-controls.json "$p/fault-controls.json"
 
 ## Package power on the 428-signal carrier
 
-The populated carrier inherited 232 native metal and via rule markers at the supply landings. Extending the 108 Metal2 pad straps to the far edges of their landing pads removes 216 Via2 enclosure markers. The repair checks each north/south finger against the adjacent Metal4 mesh. Two fingers require a 5 nm shift and narrower Via3 and Via4 arrays. All 18 supply pads retain six working fingers with 904 landing cuts in total. Two pairs of adjacent grounded Via4 arrays at x = 1360.98 µm also receive a Metal4 bridge across their 0.24 µm gap. The repaired mask passes the 52 native GF180D Metal1–Metal5 and Via1–Via4 rules. [Measurements](device-carrier/package-power.json)
+The stage after the passive banks closes the native metal and via checks on the supply network. Its parent is the committed passive-bank stream above, GDS SHA-256 `28d294b6…` and DEF `75826d0f…`, and `repair_carrier_power.py` refuses another. Its GDS is `8aa79a57…` and its DEF `a1f9c242…`. [Measurements](device-carrier/package-power.json) · [Fault controls](device-carrier/package-power-fault-controls.json)
 
-Starting with the passive-bank DEF and GDS above, run the following from the repository root. For each of the six fingers per pad, the checker verifies the pad contact, Metal2 strap, cut count and overlap between the last via enclosure and the assigned VDD or VSS ring. The fault control opens one strap and checks a fresh report for that finger. The carrier probe checks the package, selector banks, specimens and four-terminal connections on the saved file.
+The whole-die native GF180D Metal1–Metal5 and Via1–Via4 decks, 52 rules in deep mode, report two markers on the parent, both M4.2a. Each lies between the Metal4 pads of two 4 × 4 Via4 arrays on VSS, 0.24 µm apart where the rule asks for 0.28 µm, at x = 1,359.72 to 1,362.24 µm and y = 3,313.11 and 3,388.11 µm. The stage draws one 2.52 × 0.26 µm Metal4 rectangle on VSS across each gap, 1,209,600 nm² of new Metal4 in all, and changes no other layer. The same decks report no marker on the result. With only the first pair joined they report the one marker at y = 3,388.11 µm.
+
+The 108 pad straps need no repair on this parent. The placement fits them when it prepares the carrier (`carrier_straps.py`): each Metal2 strap runs to the far edge of its 2 × 2 Via2 pad, and the two north and south fingers that face a Metal4 mesh stripe, `pad2/2` and `pad3/2`, land on two-cut Via3 and Via4 stacks 5 nm off the centre line of their straps. The stage reads the 108 straps as drawn, refuses one that stops short of its landing or whose Via2 pad leaves the strap, and writes the finger plan for the checkers. All 18 supply pads have six fingers and the plan has 904 cuts.
+
+`check_fingers.py` checks every finger on the DEF: the pad contact, the Metal2 strap from pad to landing, that the strap covers the whole Metal2 pad of the Via2 array, the number of cuts, and overlap between the last via enclosure and a drawn ring wire of the assigned rail. `check_open.py` removes the strap of `pad1067/0` and requires a fresh report naming that finger alone. The carrier probe traces the saved mask as in the stages before. Its record differs from the passive stream's only in the GDS digest: 428 connected regular nets of 1,638, nine analog buses, twelve Kelvin sites with four separate conductors, and `ring_vro` and `ring_vss` as two conductors. `route_faults.py record-passives` writes the nine faulty copies of the passive stage on this stream, and the probe refuses each with the refusal recorded there, word for word.
+
+| Control on a copy | Observed |
+|---|---|
+| Parent stream, no bridge | `M4.2a` 2 violations |
+| Only the pair at y = 3,313.11 µm joined | `M4.2a` 1 violation, at y = 3,388.11 µm |
+| 6 µm gap in the Metal4 VSS ring at the landing of `pad1067/0` | `fingers 108 cut contacts 904 failed ['pad1067/0']` |
+| 6 µm gap in the Metal5 VSS ring at the landing of `pad2/0` | `fingers 108 cut contacts 904 failed ['pad2/0']` |
+| Strap of `pad1067/0` ended at its via centre, 0.45 µm short | `fingers 108 cut contacts 904 failed ['pad1067/0']`, and as a parent: `Pad strap from (7113000, 1472220) does not cover its landing at (7070240, 1472220)` |
+| Strap of `pad1067/0` removed | `Opening pad1067/0 removed exactly one of the 108 continuous pad straps.` |
+| The stage's own DEF or GDS offered as parent | `Stale parent DEF: not the committed parent stage`, `Stale parent GDS: not the committed parent stage` |
+
+The decks cover the five thin metals and four vias only. MetalTop, the front end, density, antenna, the full 763-rule deck and LVS were not run on this stream, and die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91). The native reports name the local deck path, so the record keeps their counts and marker coordinates and not the report files.
+
+### Superseded records
+
+The first record of this stage described GDS `bc8e4265…` and DEF `52ab1240…` on the first passive stream, GDS `353bcb3c…` and DEF `e7d0894c…`. It is superseded because the placement changed to open Kelvin site 481 and every stage after it was rebuilt. That parent had 232 markers: 216 V2.3b, eight V4.2b and eight M4.2a. Its pad straps stopped at the centres of their landings, and the stage extended all 108 and moved two landings, which removed every marker but the two M4.2a between the Via4 pairs. The rebuilt parent takes its straps from the placement, already fitted, so 230 of those markers are gone before this stage and the strap repair is removed from it. `north_south_landing`, which chose the two narrow landings, is removed with it; `layout/pad_straps.py` makes that choice for the placement. Both remain in the history of this repository at commit `f5b3764`. [Superseded record](device-carrier/package-power-superseded.json)
+
+### Reproduction
+
+Build the passive-bank stream above first. The stage takes about 15 seconds, each native run about three minutes on three threads, and the probe about 20 minutes. The native runs used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`.
 
 ```sh
+export PYTHONPATH="$PWD"
 d=flow/shuttle-stream
 p=flow/padframe-power
 out=/tmp/cryo-populated-power
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
 python "$d/repair_carrier_power.py" /tmp/passives.def /tmp/passives.gds /tmp/carrier-lefs "$tech" "$out"
 python "$p/check_fingers.py" "$out/candidate.def" "$out/candidate.gds" "$tech" "$out/fingers.json" \
-  --populated-lefs /tmp/carrier-lefs
+    --populated-lefs /tmp/carrier-lefs
 python "$p/check_open.py" "$out" "$out/candidate.gds" "$tech" \
-  --routed "$out/candidate.def" --populated-lefs /tmp/carrier-lefs
+    --routed "$out/candidate.def" --populated-lefs /tmp/carrier-lefs
 python "$d/probe_carrier.py" "$out/candidate.gds" "$out/candidate.def" /tmp/carrier-lefs \
-  "$out/interfaces.json" --placement-preview
+    "$out/interfaces.json" --placement-preview
+python "$d/route_faults.py" record-passives "$out/candidate.gds" "$out/fault-controls.json" \
+    --probe "$out/candidate.def" /tmp/carrier-lefs
+cmp "$out/fault-controls.json" "$d/device-carrier/package-power-fault-controls.json"
 for gds in /tmp/passives.gds "$out/candidate.gds"; do
-  klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
-    -rd "input=$gds" -rd "report=$out/$(basename "$gds" .gds).lyrdb" -rd variant=D \
-    -rd run_mode=deep -rd threads=3 -rd decks=metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
+    klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
+        -rd "input=$gds" -rd "report=$out/$(basename "$gds" .gds).lyrdb" -rd variant=D \
+        -rd run_mode=deep -rd threads=3 -rd decks=metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
 done
 ```
