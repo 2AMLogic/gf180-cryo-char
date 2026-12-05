@@ -1,0 +1,74 @@
+{
+  "gds_sha256": "8aa79a57aaeaac53094c136d51980453653a32497b6fe41b7ce16fd37b9001a5",
+  "selector_lvs": {
+    "30": {
+      "nets": {
+        "layout": 40,
+        "reference": 40,
+        "matched": 40
+      },
+      "devices": {
+        "layout": 56,
+        "reference": 56,
+        "matched": 56
+      },
+      "pins": {
+        "layout": 36,
+        "reference": 36,
+        "matched": 36
+      }
+    },
+    "62": {
+      "nets": {
+        "layout": 28,
+        "reference": 28,
+        "matched": 28
+      },
+      "devices": {
+        "layout": 40,
+        "reference": 40,
+        "matched": 40
+      },
+      "pins": {
+        "layout": 24,
+        "reference": 24,
+        "matched": 24
+      }
+    }
+  },
+  "kelvin": {
+    "addresses": [
+      482,
+      483,
+      484,
+      487,
+      994,
+      995,
+      996,
+      999
+    ],
+    "transmission_gates_per_selected_path": 2,
+    "independent_branch_removals": 32,
+    "member_disabled": 8,
+    "bank_disabled": 8,
+    "stimulus": "ideal complementary selector controls"
+  },
+  "refused_controls": {
+    "switch_list": {
+      "member gate from F1_B30 to F1_482 removed": "Expected two transmission gates between F1 and ring_vro at 482",
+      "gate added from F1_482 to F2_482, switched by men02": "Shorted oscillator supply at 482",
+      "every men02 gate of bank 30 switched by ben instead": "Disabled oscillator 482 reaches a measurement bus",
+      "sense branch S1_B30 joined to force branch F1_B30": "Opening 482 F1 also compromised its Kelvin partner"
+    },
+    "strapped_master": {
+      "master": "sw_bank_30",
+      "metal2_bar_nm": [
+        120790,
+        58390,
+        122010,
+        58810
+      ],
+      "lvs": "LVS mismatch {'nets': {'layout': 39, 'reference': 40, 'matched': 34}, 'devices': {'layout': 56, 'reference': 56, 'matched': 54}, 'pins': {'layout': 35, 'reference': 36, 'matched': 36}}"
+    }
+  }
+}

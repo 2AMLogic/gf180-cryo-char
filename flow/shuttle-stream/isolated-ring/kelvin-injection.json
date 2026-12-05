@@ -1,0 +1,598 @@
+{
+  "carrier_sha256": "8aa79a57aaeaac53094c136d51980453653a32497b6fe41b7ce16fd37b9001a5",
+  "process": "typical",
+  "temperature_c": 25,
+  "fixture_v": 1.4,
+  "logic_v": 3.3,
+  "dwell_us": 6,
+  "sense_input_ohm": 1000000000000.0,
+  "assumed_terminal_capacitance_f": 5e-14,
+  "ro_en": 0,
+  "read": 0,
+  "startup": {
+    "simultaneous_ramp": {
+      "direct": [
+        {
+          "injected_a": 0,
+          "force_high_a": 1.763750746271575e-09,
+          "force_return_a": 1.80891635058785e-09,
+          "logic_supply_a": 5.45947573116701e-11,
+          "dut_voltage_v": 1.4,
+          "sense_high_error_v": 0.0,
+          "sense_return_error_v": 0.0,
+          "force_high_span_a": 4.692002103679869e-12
+        },
+        {
+          "injected_a": 1e-06,
+          "force_high_a": 1.0017391419426652e-06,
+          "force_return_a": 1.001789013880295e-06,
+          "logic_supply_a": 5.45947573412292e-11,
+          "dut_voltage_v": 1.4,
+          "sense_high_error_v": 0.0,
+          "sense_return_error_v": 0.0,
+          "force_high_span_a": 1.0424338299149931e-12
+        },
+        {
+          "injected_a": -1e-06,
+          "force_high_a": -9.98268340451779e-07,
+          "force_return_a": -9.98217024829075e-07,
+          "logic_supply_a": 5.45947573412292e-11,
+          "dut_voltage_v": 1.4,
+          "sense_high_error_v": 0.0,
+          "sense_return_error_v": 0.0,
+          "force_high_span_a": 4.323819950033224e-13
+        }
+      ],
+      "selected": {
+        "482": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.75281692587593e-09,
+            "force_return_a": 1.927994545159375e-09,
+            "logic_supply_a": 2.79378326681816e-10,
+            "dut_voltage_v": 1.3999487166902658,
+            "sense_high_error_v": 2.7391939827481337e-08,
+            "sense_return_error_v": 1.5058850886815383e-07,
+            "force_high_span_a": 6.002103157350081e-12
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.001679135916175e-06,
+            "force_return_a": 1.00186167993272e-06,
+            "logic_supply_a": 2.79537080601128e-10,
+            "dut_voltage_v": 1.3716690002991025,
+            "sense_high_error_v": 3.161339501289717e-08,
+            "sense_return_error_v": 1.5013010970163498e-07,
+            "force_high_span_a": 4.949736200015551e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.982359546157756e-07,
+            "force_return_a": -9.98056445532214e-07,
+            "logic_supply_a": 2.79213876781605e-10,
+            "dut_voltage_v": 1.4286942524093067,
+            "sense_high_error_v": 2.3004624871703072e-08,
+            "sense_return_error_v": 1.5103241198660688e-07,
+            "force_high_span_a": 1.596556391027587e-12
+          }
+        ],
+        "483": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.7528240751669402e-09,
+            "force_return_a": 1.9280004095346753e-09,
+            "logic_supply_a": 2.79378345246247e-10,
+            "dut_voltage_v": 1.39994871649708,
+            "sense_high_error_v": 2.7391985124580742e-08,
+            "sense_return_error_v": 1.5058853384870044e-07,
+            "force_high_span_a": 6.0036946114498975e-12
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.00167913614071e-06,
+            "force_return_a": 1.0018616790958449e-06,
+            "logic_supply_a": 2.7953708503625097e-10,
+            "dut_voltage_v": 1.3716690003015302,
+            "sense_high_error_v": 3.1613355044868285e-08,
+            "sense_return_error_v": 1.5013008514488946e-07,
+            "force_high_span_a": 4.942596000261399e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.982359552868144e-07,
+            "force_return_a": -9.98056446238128e-07,
+            "logic_supply_a": 2.7921386980356103e-10,
+            "dut_voltage_v": 1.4286942524290485,
+            "sense_high_error_v": 2.3004624871703072e-08,
+            "sense_return_error_v": 1.5103240003436214e-07,
+            "force_high_span_a": 1.5965605531357316e-12
+          }
+        ],
+        "484": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.752668728998855e-09,
+            "force_return_a": 1.927872891725665e-09,
+            "logic_supply_a": 2.79378388263809e-10,
+            "dut_voltage_v": 1.3999487206952057,
+            "sense_high_error_v": 2.7392685009175466e-08,
+            "sense_return_error_v": 1.5058847991370134e-07,
+            "force_high_span_a": 5.968677565959882e-12
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.00167913408357e-06,
+            "force_return_a": 1.001861678220815e-06,
+            "logic_supply_a": 2.79537072070841e-10,
+            "dut_voltage_v": 1.3716690003495609,
+            "sense_high_error_v": 3.161339501289717e-08,
+            "sense_return_error_v": 1.5013010441072838e-07,
+            "force_high_span_a": 4.947488799260337e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.982359554007166e-07,
+            "force_return_a": -9.98056446864358e-07,
+            "logic_supply_a": 2.792138601935005e-10,
+            "dut_voltage_v": 1.4286942524365354,
+            "sense_high_error_v": 2.300465995475065e-08,
+            "sense_return_error_v": 1.5103240851022104e-07,
+            "force_high_span_a": 1.5977097748277977e-12
+          }
+        ],
+        "487": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.7526763965971352e-09,
+            "force_return_a": 1.9278784719969453e-09,
+            "logic_supply_a": 2.793783658568985e-10,
+            "dut_voltage_v": 1.3999487204938332,
+            "sense_high_error_v": 2.7392655255198406e-08,
+            "sense_return_error_v": 1.5058847960879997e-07,
+            "force_high_span_a": 5.970843458729948e-12
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.001679133852745e-06,
+            "force_return_a": 1.001861678166835e-06,
+            "logic_supply_a": 2.79537065922258e-10,
+            "dut_voltage_v": 1.3716690003545609,
+            "sense_high_error_v": 3.1613499817950697e-08,
+            "sense_return_error_v": 1.5013013752833426e-07,
+            "force_high_span_a": 4.954616498925769e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.982359562224376e-07,
+            "force_return_a": -9.98056446532007e-07,
+            "logic_supply_a": 2.79213861547824e-10,
+            "dut_voltage_v": 1.4286942524509523,
+            "sense_high_error_v": 2.300457513371157e-08,
+            "sense_return_error_v": 1.5103238925999463e-07,
+            "force_high_span_a": 1.5953780040853227e-12
+          }
+        ],
+        "994": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.054455679681345e-09,
+            "force_return_a": 6.13455635316092e-05,
+            "logic_supply_a": 6.134463993705819e-05,
+            "dut_voltage_v": 0.8150544732068195,
+            "sense_high_error_v": 1.7158344967072026e-08,
+            "sense_return_error_v": 9.445685200670795e-08,
+            "force_high_span_a": 1.112054606974999e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.00099977419275e-06,
+            "force_return_a": 5.991666099506325e-05,
+            "logic_supply_a": 5.891578261921645e-05,
+            "dut_voltage_v": 0.8111803113390206,
+            "sense_high_error_v": 2.0876784967427398e-08,
+            "sense_return_error_v": 9.540632051052711e-08,
+            "force_high_span_a": 1.3375042400694487e-12
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.989928089504746e-07,
+            "force_return_a": 6.280176547010101e-05,
+            "logic_supply_a": 6.38008806626782e-05,
+            "dut_voltage_v": 0.8189270198689551,
+            "sense_high_error_v": 1.3455000003048667e-08,
+            "sense_return_error_v": 9.357834995782355e-08,
+            "force_high_span_a": 8.594882878580769e-13
+          }
+        ],
+        "995": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.054583664510045e-09,
+            "force_return_a": 6.13455623357692e-05,
+            "logic_supply_a": 6.1344638623411e-05,
+            "dut_voltage_v": 0.8150544842402949,
+            "sense_high_error_v": 1.7157820053625983e-08,
+            "sense_return_error_v": 9.4456669597065e-08,
+            "force_high_span_a": 1.1156390446150035e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.000999784037935e-06,
+            "force_return_a": 5.99166599302775e-05,
+            "logic_supply_a": 5.891578154598275e-05,
+            "dut_voltage_v": 0.8111803231519905,
+            "sense_high_error_v": 2.0876774975420176e-08,
+            "sense_return_error_v": 9.540631751292494e-08,
+            "force_high_span_a": 1.3384386400182893e-12
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.989928043910095e-07,
+            "force_return_a": 6.28017641218934e-05,
+            "logic_supply_a": 6.380087931029746e-05,
+            "dut_voltage_v": 0.8189270353156659,
+            "sense_high_error_v": 1.3455009995055889e-08,
+            "sense_return_error_v": 9.357835550893867e-08,
+            "force_high_span_a": 8.598908860060387e-13
+          }
+        ],
+        "996": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.0540009142789499e-09,
+            "force_return_a": 6.13455605436935e-05,
+            "logic_supply_a": 6.134463737742695e-05,
+            "dut_voltage_v": 0.815054516500823,
+            "sense_high_error_v": 1.7160249887737677e-08,
+            "sense_return_error_v": 9.445752346959324e-08,
+            "force_high_span_a": 1.0991499112749989e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.0009998496970349e-06,
+            "force_return_a": 5.99166597957054e-05,
+            "logic_supply_a": 5.8915781359442847e-05,
+            "dut_voltage_v": 0.811180323366107,
+            "sense_high_error_v": 2.087668993233649e-08,
+            "sense_return_error_v": 9.540628642668025e-08,
+            "force_high_span_a": 1.3456973500579155e-12
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.98992777202441e-07,
+            "force_return_a": 6.280176403012459e-05,
+            "logic_supply_a": 6.38008791971106e-05,
+            "dut_voltage_v": 0.8189270358072824,
+            "sense_high_error_v": 1.3454934943979424e-08,
+            "sense_return_error_v": 9.357832753131845e-08,
+            "force_high_span_a": 8.619531450524992e-13
+          }
+        ],
+        "999": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.0554475325945249e-09,
+            "force_return_a": 6.134556081494901e-05,
+            "logic_supply_a": 6.134463632939596e-05,
+            "dut_voltage_v": 0.8150544840376371,
+            "sense_high_error_v": 1.7153719777951437e-08,
+            "sense_return_error_v": 9.445523241335962e-08,
+            "force_high_span_a": 1.1439157449060082e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.000999927313875e-06,
+            "force_return_a": 5.991665995522225e-05,
+            "logic_supply_a": 5.8915781456259105e-05,
+            "dut_voltage_v": 0.811180320026156,
+            "sense_high_error_v": 2.0876564921223917e-08,
+            "sense_return_error_v": 9.540624157367006e-08,
+            "force_high_span_a": 1.3538746300593892e-12
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.98992744811591e-07,
+            "force_return_a": 6.280176432783285e-05,
+            "logic_supply_a": 6.38008794694935e-05,
+            "dut_voltage_v": 0.818927031700776,
+            "sense_high_error_v": 1.3454944935986646e-08,
+            "sense_return_error_v": 9.357833552492423e-08,
+            "force_high_span_a": 8.649779789047249e-13
+          }
+        ]
+      }
+    },
+    "select_then_bias": {
+      "direct": [
+        {
+          "injected_a": 0,
+          "force_high_a": 1.7907535525939e-09,
+          "force_return_a": 1.83078074525281e-09,
+          "logic_supply_a": 5.45947573412292e-11,
+          "dut_voltage_v": 1.4,
+          "sense_high_error_v": 0.0,
+          "sense_return_error_v": 0.0,
+          "force_high_span_a": 1.1605414437620034e-11
+        },
+        {
+          "injected_a": 1e-06,
+          "force_high_a": 1.00174384479739e-06,
+          "force_return_a": 1.001792813693605e-06,
+          "logic_supply_a": 5.45947573412292e-11,
+          "dut_voltage_v": 1.4,
+          "sense_high_error_v": 0.0,
+          "sense_return_error_v": 0.0,
+          "force_high_span_a": 1.5452808801416006e-12
+        },
+        {
+          "injected_a": -1e-06,
+          "force_high_a": -9.982665173972945e-07,
+          "force_return_a": -9.98215554763366e-07,
+          "logic_supply_a": 5.45947573412292e-11,
+          "dut_voltage_v": 1.4,
+          "sense_high_error_v": 0.0,
+          "sense_return_error_v": 0.0,
+          "force_high_span_a": 5.59294093031726e-13
+        }
+      ],
+      "selected": {
+        "482": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.788963850591475e-09,
+            "force_return_a": 1.95767407822942e-09,
+            "logic_supply_a": 2.7937728075377e-10,
+            "dut_voltage_v": 1.3999477397874938,
+            "sense_high_error_v": 2.7214219988636046e-08,
+            "sense_return_error_v": 1.5061049244835257e-07,
+            "force_high_span_a": 1.691818896503015e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.0016845812116201e-06,
+            "force_return_a": 1.001866096356035e-06,
+            "logic_supply_a": 2.7953710654691747e-10,
+            "dut_voltage_v": 1.371668855883095,
+            "sense_high_error_v": 3.160649475475452e-08,
+            "sense_return_error_v": 1.501309779376736e-07,
+            "force_high_span_a": 9.308191098563107e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.982333852259224e-07,
+            "force_return_a": -9.980543615989645e-07,
+            "logic_supply_a": 2.792143077138905e-10,
+            "dut_voltage_v": 1.4286941818618093,
+            "sense_high_error_v": 2.2999145032898127e-08,
+            "sense_return_error_v": 1.5103305665495337e-07,
+            "force_high_span_a": 1.9153915069513e-12
+          }
+        ],
+        "483": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.7887278327605601e-09,
+            "force_return_a": 1.95747832204173e-09,
+            "logic_supply_a": 2.793772844020175e-10,
+            "dut_voltage_v": 1.3999477461820873,
+            "sense_high_error_v": 2.7215609987862877e-08,
+            "sense_return_error_v": 1.5061028244289798e-07,
+            "force_high_span_a": 1.6828915190539874e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.0016845824142299e-06,
+            "force_return_a": 1.0018660977869798e-06,
+            "logic_supply_a": 2.7953710884533796e-10,
+            "dut_voltage_v": 1.3716688558474592,
+            "sense_high_error_v": 3.160650008382504e-08,
+            "sense_return_error_v": 1.5013099038951871e-07,
+            "force_high_span_a": 9.303441498954233e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.982333850690765e-07,
+            "force_return_a": -9.980543608268925e-07,
+            "logic_supply_a": 2.79214290600684e-10,
+            "dut_voltage_v": 1.4286941818522472,
+            "sense_high_error_v": 2.2999065096840354e-08,
+            "sense_return_error_v": 1.5103303901455034e-07,
+            "force_high_span_a": 1.914721470008704e-12
+          }
+        ],
+        "484": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.7889665281987401e-09,
+            "force_return_a": 1.957676665115305e-09,
+            "logic_supply_a": 2.793772704243375e-10,
+            "dut_voltage_v": 1.3999477397119664,
+            "sense_high_error_v": 2.7214144715514976e-08,
+            "sense_return_error_v": 1.506104829340516e-07,
+            "force_high_span_a": 1.6919317165970085e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.00168458508599e-06,
+            "force_return_a": 1.001866099955915e-06,
+            "logic_supply_a": 2.7953710553494347e-10,
+            "dut_voltage_v": 1.371668855776576,
+            "sense_high_error_v": 3.160652006783948e-08,
+            "sense_return_error_v": 1.501309891700081e-07,
+            "force_high_span_a": 9.308863500845209e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.982333831674526e-07,
+            "force_return_a": -9.980543599326415e-07,
+            "logic_supply_a": 2.792142948392815e-10,
+            "dut_voltage_v": 1.428694181805325,
+            "sense_high_error_v": 2.299909507286202e-08,
+            "sense_return_error_v": 1.5103304820858476e-07,
+            "force_high_span_a": 1.9145361478819324e-12
+          }
+        ],
+        "487": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.78874948897033e-09,
+            "force_return_a": 1.957497434059875e-09,
+            "logic_supply_a": 2.7937729324187803e-10,
+            "dut_voltage_v": 1.3999477455859413,
+            "sense_high_error_v": 2.7215459885709947e-08,
+            "sense_return_error_v": 1.5061032432850104e-07,
+            "force_high_span_a": 1.683697927589985e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.0016845820459501e-06,
+            "force_return_a": 1.0018660968559352e-06,
+            "logic_supply_a": 2.79537119435707e-10,
+            "dut_voltage_v": 1.371668855862413,
+            "sense_high_error_v": 3.1606525174865396e-08,
+            "sense_return_error_v": 1.501309878602919e-07,
+            "force_high_span_a": 9.306626198840308e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.982333853259354e-07,
+            "force_return_a": -9.980543611457424e-07,
+            "logic_supply_a": 2.79214296905053e-10,
+            "dut_voltage_v": 1.4286941818601977,
+            "sense_high_error_v": 2.2999104842824636e-08,
+            "sense_return_error_v": 1.5103305106047016e-07,
+            "force_high_span_a": 1.9146105499854698e-12
+          }
+        ],
+        "994": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.79139017031752e-09,
+            "force_return_a": 1.944555397503185e-09,
+            "logic_supply_a": 2.7153034279258145e-10,
+            "dut_voltage_v": 1.3999477805272744,
+            "sense_high_error_v": 1.7074405000983006e-08,
+            "sense_return_error_v": 1.2303007284759893e-07,
+            "force_high_span_a": 1.7080492355620152e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.00168669258974e-06,
+            "force_return_a": 1.001852675408635e-06,
+            "logic_supply_a": 2.7166014107926e-10,
+            "dut_voltage_v": 1.3716689070438615,
+            "sense_high_error_v": 2.0884759921457885e-08,
+            "sense_return_error_v": 1.2263426289564616e-07,
+            "force_high_span_a": 9.325929698543407e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.982315111337517e-07,
+            "force_return_a": -9.98067895154374e-07,
+            "logic_supply_a": 2.713951788083005e-10,
+            "dut_voltage_v": 1.4286942358545387,
+            "sense_high_error_v": 1.3441505020139743e-08,
+            "sense_return_error_v": 1.2337295316432184e-07,
+            "force_high_span_a": 1.911140899957367e-12
+          }
+        ],
+        "995": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.790832685555745e-09,
+            "force_return_a": 1.944095666245375e-09,
+            "logic_supply_a": 2.71530365488229e-10,
+            "dut_voltage_v": 1.399947795610068,
+            "sense_high_error_v": 1.7077405045640148e-08,
+            "sense_return_error_v": 1.2302968749969707e-07,
+            "force_high_span_a": 1.6867505737930012e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.00168670553492e-06,
+            "force_return_a": 1.001852685346665e-06,
+            "logic_supply_a": 2.7166014688503253e-10,
+            "dut_voltage_v": 1.3716689067051397,
+            "sense_high_error_v": 2.0884795004505463e-08,
+            "sense_return_error_v": 1.2263427140099536e-07,
+            "force_high_span_a": 9.343542700478288e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.982315055727625e-07,
+            "force_return_a": -9.980678908165194e-07,
+            "logic_supply_a": 2.713951808779745e-10,
+            "dut_voltage_v": 1.4286942357032624,
+            "sense_high_error_v": 1.3441480151143992e-08,
+            "sense_return_error_v": 1.2337295308972873e-07,
+            "force_high_span_a": 1.912679239903314e-12
+          }
+        ],
+        "996": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.791156444742735e-09,
+            "force_return_a": 1.94436360990675e-09,
+            "logic_supply_a": 2.7153035623358853e-10,
+            "dut_voltage_v": 1.3999477868429326,
+            "sense_high_error_v": 1.707562513608707e-08,
+            "sense_return_error_v": 1.230299239158016e-07,
+            "force_high_span_a": 1.6990010207270165e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.0016867022615002e-06,
+            "force_return_a": 1.00185268252152e-06,
+            "logic_supply_a": 2.7166015191799704e-10,
+            "dut_voltage_v": 1.3716689067933552,
+            "sense_high_error_v": 2.088478501249824e-08,
+            "sense_return_error_v": 1.2263426319054915e-07,
+            "force_high_span_a": 9.337266899964392e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.982315081353554e-07,
+            "force_return_a": -9.980678924436011e-07,
+            "logic_supply_a": 2.713951686903415e-10,
+            "dut_voltage_v": 1.4286942357699015,
+            "sense_high_error_v": 1.3441614932219181e-08,
+            "sense_return_error_v": 1.2337298019651777e-07,
+            "force_high_span_a": 1.9131310320307865e-12
+          }
+        ],
+        "999": [
+          {
+            "injected_a": 0,
+            "force_high_a": 1.7919597751273701e-09,
+            "force_return_a": 1.94502408356402e-09,
+            "logic_supply_a": 2.715302880870475e-10,
+            "dut_voltage_v": 1.3999477651251153,
+            "sense_high_error_v": 1.7071199787110913e-08,
+            "sense_return_error_v": 1.2303042870109867e-07,
+            "force_high_span_a": 1.7295525775919974e-11
+          },
+          {
+            "injected_a": 1e-06,
+            "force_high_a": 1.00168669694569e-06,
+            "force_return_a": 1.001852679620945e-06,
+            "logic_supply_a": 2.7166014624614304e-10,
+            "dut_voltage_v": 1.3716689069227619,
+            "sense_high_error_v": 2.088470507644047e-08,
+            "sense_return_error_v": 1.2263425891965996e-07,
+            "force_high_span_a": 9.33329530011757e-13
+          },
+          {
+            "injected_a": -1e-06,
+            "force_high_a": -9.98231509368073e-07,
+            "force_return_a": -9.980678938021975e-07,
+            "logic_supply_a": 2.713951733816675e-10,
+            "dut_voltage_v": 1.428694235806687,
+            "sense_high_error_v": 1.344159006322343e-08,
+            "sense_return_error_v": 1.2337297754065613e-07,
+            "force_high_span_a": 1.912647045875055e-12
+          }
+        ]
+      }
+    }
+  }
+}
