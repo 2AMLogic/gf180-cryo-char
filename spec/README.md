@@ -6,4 +6,5 @@ Decision 0001 defines the structure population, measurement limits, electrical i
 - [Source map, GF180 counterparts and drops](structure-map.md)
 - [Selection, readout and leakage acceptance](selection-readout.md)
 - [Full-slot pad assignment and die plan](die-plan.md)
+- [Perimeter MIM window pitch](mim-perimeter-placement.md) (ratified on merge; fixes the 175 µm window pitch and amends the 454/455 placement and standalone cell-DRC text in the structure map)
 - [0002 — Oscillator VRO supply-current operating window](0002-oscillator-vro-window.md) (ratified on merge as V2A: qualified at VRO 1.4 V only, 1.8 V pending in #81; changes no row or bound of 0001)

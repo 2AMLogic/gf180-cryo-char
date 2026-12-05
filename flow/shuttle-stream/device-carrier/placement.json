@@ -1,0 +1,338 @@
+{
+  "added_signal_nets": 1273,
+  "bias_routes": [
+    {
+      "bend_nm": [
+        2250500,
+        3141000
+      ],
+      "instance": "dut_area_diode_bank",
+      "layer": 36,
+      "length_nm": 326760,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        2250500,
+        3404480
+      ],
+      "tap_layer": 46,
+      "tap_nm": [
+        2187220,
+        3141000
+      ]
+    },
+    {
+      "bend_nm": [
+        2568510,
+        3388110
+      ],
+      "instance": "dut_array_nnative",
+      "layer": 36,
+      "length_nm": 104010,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        2568510,
+        3402400
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        2658230,
+        3388110
+      ]
+    },
+    {
+      "bend_nm": [
+        1673990,
+        3388110
+      ],
+      "instance": "dut_array_nthick",
+      "layer": 36,
+      "length_nm": 48000,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        1673990,
+        3403120
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        1641000,
+        3388110
+      ]
+    },
+    {
+      "bend_nm": [
+        1587220,
+        3406520
+      ],
+      "instance": "dut_array_nthin",
+      "layer": 36,
+      "length_nm": 244930,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        1813240,
+        3406520
+      ],
+      "tap_layer": 46,
+      "tap_nm": [
+        1587220,
+        3387610
+      ]
+    },
+    {
+      "bend_nm": [
+        1370300,
+        3307110
+      ],
+      "instance": "dut_isofet_bank",
+      "layer": 36,
+      "length_nm": 12490,
+      "pin": "VDD",
+      "rail": "VDD",
+      "start_nm": [
+        1370300,
+        3310300
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        1361000,
+        3307110
+      ]
+    },
+    {
+      "bend_nm": [
+        1491500,
+        3388110
+      ],
+      "instance": "dut_isofet_bank",
+      "layer": 36,
+      "length_nm": 21780,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        1491500,
+        3400590
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        1500800,
+        3388110
+      ]
+    },
+    {
+      "bend_nm": [
+        2891000,
+        3060250
+      ],
+      "instance": "dut_moscap_bank",
+      "layer": 42,
+      "length_nm": 37110,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        2900250,
+        3060250
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        2891000,
+        3088110
+      ]
+    },
+    {
+      "bend_nm": [
+        641000,
+        3362500
+      ],
+      "instance": "dut_pres_bank",
+      "layer": 36,
+      "length_nm": 34910,
+      "pin": "VSS",
+      "rail": "VSS",
+      "start_nm": [
+        650300,
+        3362500
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        641000,
+        3388110
+      ]
+    },
+    {
+      "bend_nm": [
+        1968535,
+        2332110
+      ],
+      "instance": "dut_ro_bank",
+      "layer": 36,
+      "length_nm": 10800,
+      "pin": "vprog",
+      "rail": "VDD",
+      "start_nm": [
+        1968535,
+        2321310
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        1968535,
+        2332110
+      ]
+    },
+    {
+      "bend_nm": [
+        2022000,
+        2338110
+      ],
+      "instance": "dut_ro_bank",
+      "layer": 36,
+      "length_nm": 16800,
+      "pin": "vsub",
+      "rail": "VSS",
+      "start_nm": [
+        2022000,
+        2321310
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        2022000,
+        2338110
+      ]
+    },
+    {
+      "bend_nm": [
+        3311000,
+        4661100
+      ],
+      "instance": "sw_bank_27",
+      "layer": 36,
+      "length_nm": 2720,
+      "pin": "F1_445",
+      "rail": "VSS",
+      "start_nm": [
+        3311000,
+        4659600
+      ],
+      "tap_layer": 46,
+      "tap_nm": [
+        3312220,
+        4661100
+      ]
+    },
+    {
+      "bend_nm": [
+        521000,
+        4663110
+      ],
+      "instance": "sw_bank_28",
+      "layer": 36,
+      "length_nm": 3510,
+      "pin": "F1_450",
+      "rail": "VSS",
+      "start_nm": [
+        521000,
+        4659600
+      ],
+      "tap_layer": 81,
+      "tap_nm": [
+        521000,
+        4663110
+      ]
+    }
+  ],
+  "core_enclosure_nm": [
+    2886800,
+    2760000
+  ],
+  "core_footprint_nm2": 4000444966900,
+  "core_macros": 45,
+  "core_open_percent": 49.79,
+  "cut_mesh_wires_and_vias": {
+    "VDD": 487,
+    "VSS": 500
+  },
+  "def_sha256": "8ca66ed504a3a319034aebf771ac07db37e0f143eb8026d014eb78d45348d2d5",
+  "gds_sha256": "9574bb80e066f21eb5df53342a72279f366e9f3825f37e7e03ad0dd6f71ccb65",
+  "inherited_dummy_keepouts": 5910,
+  "parent_def_sha256": "ac9275824d9fa7ddf97455b5dcae2cf5595c82ba1292c26325419663719dd470",
+  "parent_gds_sha256": "5d226effe32fbdd81ccfe5d8e746d23abc5c8a3ab22abe1b2e63de336c3b1e2f",
+  "placements_nm": {
+    "dut_area_diode_bank": [
+      2250000,
+      2980000,
+      2490480,
+      3406480
+    ],
+    "dut_array_nnative": [
+      2540000,
+      3250000,
+      2649230,
+      3403000
+    ],
+    "dut_array_nthick": [
+      1650000,
+      3190000,
+      1777960,
+      3403720
+    ],
+    "dut_array_nthin": [
+      1790000,
+      3210000,
+      1914540,
+      3407120
+    ],
+    "dut_array_pthick": [
+      2090000,
+      3150000,
+      2235280,
+      3397880
+    ],
+    "dut_array_pthin": [
+      1930000,
+      3200000,
+      2070400,
+      3405160
+    ],
+    "dut_isofet_bank": [
+      1370000,
+      3310000,
+      1491800,
+      3400890
+    ],
+    "dut_meander_via_bank": [
+      490000,
+      3230000,
+      1162000,
+      3278600
+    ],
+    "dut_moscap_bank": [
+      2900000,
+      3050000,
+      3206240,
+      3401240
+    ],
+    "dut_pres_bank": [
+      650000,
+      3320000,
+      806000,
+      3405000
+    ],
+    "dut_ro_bank": [
+      1870000,
+      1900000,
+      2180410,
+      2321560
+    ]
+  },
+  "signal_nets": 1636,
+  "specimen_dummy_keepouts": 352,
+  "specimen_footprint_nm2": 531395286000,
+  "specimen_views_sha256": "d9ea0c4c66ef66b79d3e34f5c98f891442cfcbc3b1e0e7103993212c8ecff458",
+  "unassigned_ring_mode_pins": [
+    "read",
+    "read_b"
+  ],
+  "unpopulated_selector_contacts": []
+}

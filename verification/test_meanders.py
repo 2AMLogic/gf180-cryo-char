@@ -11,10 +11,10 @@ from unittest import mock
 import klayout.db as db
 
 from layout.selection import landing
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 FAMILY = ROOT / "design" / "meanders"
-MAP = ROOT / "spec" / "structure-map.md"
 LAYERS = {
     "Metal2": 36,
     "Metal3": 42,
@@ -30,14 +30,16 @@ PLACED = {
     465: "resmet_m2",
     466: "resmet_m3",
     467: "resmet_m4",
+    468: "resmet_m5",
     471: "resmet_m2",
     472: "resmet_m3",
     473: "resmet_m4",
+    474: "resmet_m5",
     478: "vdaisy_v1",
     479: "vdaisy_v2",
     480: "vdaisy_v3",
+    481: "vdaisy_v4",
 }
-CUT = {468: "resmet_m5", 474: "resmet_m5", 481: "vdaisy_v4"}
 DROPPED = {464, 469, 470, 475, 476, 477}
 WIDTH = {
     "resmet_m2": 280,
@@ -62,14 +64,7 @@ SPACE = {
 
 
 def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        if not line.startswith("| "):
-            continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 7 and cells[0].isdigit() and 464 <= int(cells[0]) <= 481:
-            rows[int(cells[0])] = cells
-    return rows
+    return structure_map.read_map(codes=range(464, 482))
 
 
 class MeanderBank(unittest.TestCase):
@@ -95,14 +90,9 @@ class MeanderBank(unittest.TestCase):
                     self.assertNotIn("pins", entry)
                     continue
                 self.assertEqual(LAYERS[target.split(",", 1)[0]], entry["layer"])
-                expected = PLACED.get(code) or CUT[code]
-                self.assertEqual(entry["cell"], expected)
-                self.assertEqual(entry["status"], "built" if code in PLACED else "cut")
-                if code in CUT:
-                    self.assertIn("LVS", entry["reason"])
-                    self.assertNotIn("pins", entry)
-                else:
-                    self.assertEqual(set(entry["pins"]), set(TERMINALS))
+                self.assertEqual(entry["cell"], PLACED[code])
+                self.assertEqual(entry["status"], "built")
+                self.assertEqual(set(entry["pins"]), set(TERMINALS))
 
     def test_streams_match_their_recorded_digests(self):
         recorded = self.record["sha256"]
@@ -142,30 +132,31 @@ class MeanderBank(unittest.TestCase):
 
     def test_lvs_matches_the_bank_and_fails_the_faults(self):
         bank = self.record["bank"]
-        self.assertEqual(bank["lvs"]["status"], "match")
-        self.assertEqual(
-            bank["lvs"]["counts"]["pins"],
-            {"layout": 36, "reference": 36, "matched": 36},
-        )
-        for key in ("nets", "devices"):
-            counts = bank["lvs"]["counts"][key]
-            self.assertEqual(set(counts.values()), {counts["reference"]})
+        mixed = bank["curated_lvs"]
+        self.assertEqual(mixed["status"], "match")
+        for key, expected in {"nets": 381, "devices": 369, "pins": 48}.items():
+            self.assertEqual(mixed["counts"][key], dict.fromkeys(("layout", "reference", "matched"), expected))
+        report = json.loads((FAMILY / "lvs-meander_via_bank-curated.json").read_text())
+        self.assertEqual(report["provenance"]["klt_git_commit"], "b78864e82bb0f44e320554c1fc0114e31745fc61")
         for name, cell in self.record["cells"].items():
-            expected = "mismatch" if name in CUT.values() else "match"
             with self.subTest(cell=name):
-                self.assertEqual(cell["lvs"]["status"], expected)
-                if expected == "match":
-                    self.assertEqual(cell["lvs"]["counts"]["pins"]["matched"], 4)
-        for fault in bank["faults"].values():
-            self.assertEqual(fault["status"], "mismatch")
-        self.assertEqual(self.record["deck_control"]["status"], "mismatch")
-        self.assertEqual(
-            self.record["cells"]["resmet_m5"]["curated_lvs"]["status"], "match"
-        )
-        self.assertEqual(
-            self.record["cells"]["vdaisy_v4"]["curated_lvs"]["status"], "error"
-        )
-        self.assertEqual(bank["curated_lvs"]["status"], "error")
+                if name in {"resmet_m5", "vdaisy_v4"}:
+                    self.assertEqual(cell["lvs"]["status"], "mismatch")
+                    result = cell["curated_lvs"]
+                else:
+                    result = cell["lvs"]
+                self.assertEqual(result["status"], "match")
+                self.assertEqual(result["counts"]["pins"]["matched"], 4)
+        self.assertEqual(bank["lvs"]["status"], "mismatch")
+        self.assertEqual(self.record["deck_control"]["status"], "match")
+        self.assertEqual(self.record["deck_control"]["counts"]["pins"],
+                         {"layout": 0, "reference": 2, "matched": 0})
+        self.assertEqual(set(bank["faults"]), {"meander_open", "via_open", "via4_open", "terminal_short"})
+        for result in bank["faults"].values():
+            self.assertEqual(result["status"], "mismatch")
+        via4 = bank["faults"]["via4_open"]["mismatches"]
+        self.assertEqual(via4["device.unmatched"], 1)
+        self.assertEqual(via4["net.split"], 1)
 
     def test_geometry_keeps_the_drawn_minima_and_the_window(self):
         for name, cell in self.structures["cells"].items():
@@ -222,8 +213,8 @@ class MeanderBank(unittest.TestCase):
                 self.assertTrue(
                     pins["F1"][0] < pins["S1"][0] and pins["S1"][2] < slot + 7000
                 )
-        self.assertEqual(len(boxes), 36)
-        self.assertEqual(len(set(boxes)), 36)
+        self.assertEqual(len(boxes), 48)
+        self.assertEqual(len(set(boxes)), 48)
 
     def test_lef_and_spice_name_every_pin_by_code(self):
         lef = (FAMILY / "meander_via_bank.lef").read_text()
@@ -273,21 +264,10 @@ class MeanderBank(unittest.TestCase):
             self.assertEqual(contract[str(code)]["status"], "built")
             expected = [f"{bus}_{code:03d}" for bus in ("F1", "S1", "F2", "S2")]
             self.assertEqual(contract[str(code)]["pins"][str(code)], expected)
-        # The contract still lists the three cut codes as built (the map is
-        # untouched, so the reconciliation is owned by a separate issue); pin
-        # that divergence so it cannot grow or shrink silently.
-        cut = {int(c) for c, v in self.codes.items() if v["status"] == "cut"}
-        built = {int(c) for c, v in contract.items() if v["status"] == "built" and 464 <= int(c) <= 481}
-        self.assertEqual(cut, {468, 474, 481})
-        self.assertEqual(built - placed, cut)
-
-    def test_cut_reasons_are_per_cell(self):
-        self.assertNotIn("cannot read rm4 cards, which vdaisy_v4", self.codes["468"]["reason"])
-        self.assertEqual(self.codes["474"]["reason"], self.codes["468"]["reason"])
-        self.assertIn("bank", self.codes["468"]["reason"])
-        self.assertIn("vdaisy_v4 needs", self.codes["481"]["reason"])
-        self.assertIsNone(self.codes["481"].get("slot"))
-        self.assertEqual(self.structures["bank"]["reserved_codes"], [468, 474])
+        built = {int(c) for c, row in contract.items() if 464 <= int(c) <= 481 and row["status"] == "built"}
+        self.assertEqual(placed, built)
+        self.assertEqual([self.codes[str(c)]["slot"] for c in (468, 474, 481)], [3, 7, 11])
+        self.assertEqual(self.structures["bank"]["reserved_codes"], [])
 
     def test_dummy_fill_leaves_every_pins_landing_window(self):
         """Issue #113's own measurement on meander_via_bank and the eight standalone
@@ -301,7 +281,7 @@ class MeanderBank(unittest.TestCase):
             for t in TERMINALS
         }
         self.assertEqual(pins, declared)
-        self.assertEqual(len(pins), 36)
+        self.assertEqual(len(pins), 48)
         layout = db.Layout()
         layout.read(str(FAMILY / "meander_via_bank.gds"))
         dummy = landing.dummy_regions(layout, layout.top_cell())
@@ -317,8 +297,8 @@ class MeanderBank(unittest.TestCase):
         evidence = self.record["bank"]["landing"]
         self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
         self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))
-        self.assertEqual(evidence["pins"], 36)
-        self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], 27)
+        self.assertEqual(evidence["pins"], 48)
+        self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], 24)
         self.assertEqual(evidence["trimmed"]["pins_with_dummy"], 0)
         for label in dummy:
             self.assertEqual(evidence["trimmed"]["window_under_dummy_um2"][label], 0)
@@ -398,6 +378,8 @@ class ReportReplay(unittest.TestCase):
         "lvs-deck-control.json",
     )
     SCRATCH_ONLY = ("categories.txt", "resmet_m2.spice", "deck-control.gds")
+    PDK = Path("/pdk-root-under-test/gf180mcuD")
+    DECK_REPORT = "drc-native-resmet_m2.json"
 
     @classmethod
     def setUpClass(cls):
@@ -435,17 +417,19 @@ class ReportReplay(unittest.TestCase):
 
     def test_faithful_replay_writes_nothing_under_here(self):
         before = self.committed()
-        self.verify.publish(self.results, self.scratch, record=False)
+        self.verify.publish(self.results, self.scratch, record=False, pdk=self.PDK)
         self.assertEqual(self.committed(), before)
 
     def test_drifted_replay_fails_and_still_writes_nothing(self):
         before = self.committed()
         with self.assertRaises(ValueError):
-            self.verify.publish({**self.results, "drift": 1}, self.scratch, record=False)
+            self.verify.publish(
+                {**self.results, "drift": 1}, self.scratch, record=False, pdk=self.PDK
+            )
         self.assertEqual(self.committed(), before)
 
     def test_record_copies_every_report_byte_for_byte_and_nothing_else(self):
-        self.verify.publish(self.results, self.scratch, record=True)
+        self.verify.publish(self.results, self.scratch, record=True, pdk=self.PDK)
         after = self.committed()
         for name in self.REPORTS:
             self.assertEqual(after[name], (self.scratch / name).read_bytes(), name)
@@ -454,6 +438,22 @@ class ReportReplay(unittest.TestCase):
             (json.dumps(self.results, indent=2, sort_keys=True) + "\n").encode(),
         )
         self.assertEqual(set(after), {*self.REPORTS, "verification.json"})
+
+    def test_record_spells_a_deck_bearing_report_on_its_way_in(self):
+        """Issue #194: klt writes the deck it ran as a host path; the committed copy
+        names it under $PDK_ROOT, whatever path the PDK was passed."""
+        deck = f"{self.PDK}/libs.tech/klayout/tech/drc/gf180mcu.drc"
+        (self.scratch / self.DECK_REPORT).write_text(
+            json.dumps({"deck": deck, "status": "clean"}, indent=2) + "\n"
+        )
+        self.verify.publish(self.results, self.scratch, record=True, pdk=self.PDK)
+        recorded = json.loads((self.here / self.DECK_REPORT).read_text())
+        self.assertEqual(
+            recorded,
+            {"deck": "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc",
+             "status": "clean"},
+        )
+        self.assertNotIn(str(self.PDK.parent), (self.here / self.DECK_REPORT).read_text())
 
     def test_drc_addresses_both_reports_in_scratch(self):
         rules = [f"RULE.{i}" for i in range(self.verify.CATEGORIES)]
@@ -477,6 +477,21 @@ class ReportReplay(unittest.TestCase):
             ],
         )
 
+    def test_record_omits_only_the_native_drc_console_log(self):
+        name = "drc-native-resmet_m2.json"
+        evidence = {
+            "status": "clean",
+            "violation_count": 0,
+            "coverage": {"rules_checked": ["DM1.2b"]},
+            "provenance": {"deck": {"name": "gf180mcu.drc"}},
+        }
+        expected = (json.dumps(evidence, indent=2) + "\n").encode()
+        for log in ("08:07:17 Memory Usage (424752K)", "08:10:07 Memory Usage (426368K)"):
+            report = evidence | {"deck_output": {"stdout": log, "line_count": 1, "truncated": False}}
+            (self.scratch / name).write_text(json.dumps(report, indent=2) + "\n")
+            self.verify.publish(self.results, self.scratch, record=True, pdk=self.PDK)
+            self.assertEqual((self.here / name).read_bytes(), expected)
+
 
 class ReportPaths(unittest.TestCase):
     """Issue #145: the runset engine records its two input paths verbatim, so a
@@ -485,6 +500,7 @@ class ReportPaths(unittest.TestCase):
     scratch-built one by its bare name, and changes nothing else in the report."""
 
     LEAVES = ("layout", "reference")
+    PDK = Path("/pdk-root-under-test/gf180mcuD")
 
     @classmethod
     def setUpClass(cls):
@@ -509,6 +525,9 @@ class ReportPaths(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+    def normalise(self, path):
+        return self.verify.normalise(path, self.scratch, self.PDK)
+
     def report(self, layout, reference, **rest):
         """A runset-engine report as klt writes it into scratch, its inputs verbatim."""
         path = self.scratch / "lvs-probe.json"
@@ -517,7 +536,7 @@ class ReportPaths(unittest.TestCase):
         return path
 
     def recorded(self, path):
-        return json.loads(self.verify.normalise(path, self.scratch))
+        return json.loads(self.normalise(path))
 
     def test_committed_inputs_are_spelled_relative_to_the_repository_root(self):
         committed = self.here / "resmet_m2.gds"
@@ -525,9 +544,13 @@ class ReportPaths(unittest.TestCase):
         rest = {
             "status": "match",
             "counts": {"nets": {"layout": 1, "reference": 1, "matched": 1}},
-            "deck_file": "/pdk-root-under-test/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+            "deck_file": "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
         }
-        path = self.report(str(committed), str(built), **rest)
+        path = self.report(
+            str(committed),
+            str(built),
+            **{**rest, "deck_file": f"{self.PDK}/libs.tech/klayout/tech/lvs/gf180mcu.lvs"},
+        )
         self.assertEqual(
             self.recorded(path),
             rest
@@ -581,7 +604,7 @@ class ReportPaths(unittest.TestCase):
             json.dumps(built).encode(): b'"resmet_m2.spice"',
         }.items():
             fresh = fresh.replace(was, now)
-        self.assertEqual(self.verify.normalise(path, self.scratch), fresh)
+        self.assertEqual(self.normalise(path), fresh)
 
     def test_a_report_without_input_paths_is_returned_byte_for_byte(self):
         """A DRC report and the curated deck's scoped objects carry no path to spell."""
@@ -603,13 +626,13 @@ class ReportPaths(unittest.TestCase):
             with self.subTest(report=name):
                 path = self.scratch / name
                 path.write_text(json.dumps(report, indent=2) + "\n")
-                self.assertEqual(self.verify.normalise(path, self.scratch), path.read_bytes())
+                self.assertEqual(self.normalise(path), path.read_bytes())
 
     def test_a_report_without_input_paths_is_copied_however_klt_wrote_it(self):
         """Only the re-serialisation leans on klt's format; a verbatim copy does not."""
         path = self.scratch / "drc-native-resmet_m2.json"
         path.write_bytes(b'{\n    "status": "clean",\n    "violation_count": 0\n}\n')
-        self.assertEqual(self.verify.normalise(path, self.scratch), path.read_bytes())
+        self.assertEqual(self.normalise(path), path.read_bytes())
 
     def test_a_report_klt_wrote_otherwise_than_json_dumps_is_refused(self):
         """Every other byte survives the re-serialisation only while klt writes the way
@@ -628,7 +651,7 @@ class ReportPaths(unittest.TestCase):
                 path = self.scratch / "lvs-probe.json"
                 path.write_bytes(raw.encode())
                 with self.assertRaisesRegex(ValueError, "json.dumps"):
-                    self.verify.normalise(path, self.scratch)
+                    self.normalise(path)
 
     def test_a_report_klt_wrote_with_sorted_keys_is_still_respelled(self):
         """json.loads keeps the key order it read, so re-serialising a sorted report keeps
@@ -643,9 +666,201 @@ class ReportPaths(unittest.TestCase):
             json.dumps(built).encode(): b'"resmet_m2.spice"',
         }.items():
             fresh = fresh.replace(was, now)
-        self.assertEqual(self.verify.normalise(path, self.scratch), fresh)
+        self.assertEqual(self.normalise(path), fresh)
 
     def test_an_input_outside_the_repository_and_scratch_is_refused(self):
         path = self.report("/elsewhere/resmet_m2.gds", str(self.scratch / "resmet_m2.spice"))
         with self.assertRaises(ValueError):
-            self.verify.normalise(path, self.scratch)
+            self.normalise(path)
+
+
+class DeckPaths(unittest.TestCase):
+    """Issue #194: klt writes the deck it ran as the file's host path whenever the PDK
+    is passed, so the record named the PDK's mount point. --record spells a deck
+    under the PDK as $PDK_ROOT/<variant>/..., klt's own token for the install root,
+    wherever that PDK sits; a deck named without a path is kept as klt wrote it and
+    a deck on any other path is refused."""
+
+    PDK = Path("/pdk-root-under-test/gf180mcuD")
+    DRC = "libs.tech/klayout/tech/drc/gf180mcu.drc"
+    LVS = "libs.tech/klayout/tech/lvs/gf180mcu.lvs"
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(FAMILY))
+        spec = importlib.util.spec_from_file_location("meander_verify", FAMILY / "verify.py")
+        cls.verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.verify)
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.path.remove(str(FAMILY))
+        sys.modules.pop("generate", None)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "repo"
+        self.here, self.scratch = root / "design" / "meanders", Path(tmp.name) / "scratch"
+        for path in (self.here, self.scratch):
+            path.mkdir(parents=True)
+        patcher = mock.patch.object(self.verify, "HERE", self.here)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def native_drc(self, pdk, **rest):
+        """A native-deck DRC report as klt writes it with the PDK passed: the deck at
+        the top level and again under native_deck; the provenance block's deck is an
+        object, not a path."""
+        report = {
+            "schema_version": 3,
+            "file": {"path": "design/meanders/resmet_m2.gds", "scope": "repo"},
+            "deck": f"{pdk}/{self.DRC}",
+            "status": "clean",
+            "provenance": {
+                "pdk": {"source": "--pdk-root flag"},
+                "deck": {"name": "gf180mcu.drc", "released": False},
+            },
+            "native_deck": {"kind": "pdk_main_script", "deck_file": f"{pdk}/{self.DRC}"},
+        } | rest
+        path = self.scratch / "drc-native-resmet_m2.json"
+        path.write_text(json.dumps(report, indent=2) + "\n")
+        return path
+
+    def runset_lvs(self, pdk, **rest):
+        """A runset-engine LVS report: the deck at the top level and under
+        provenance.runset, beside the two input paths #145 already spells."""
+        report = {
+            "engine": "klayout-runset",
+            "layout": str(self.here / "resmet_m2.gds"),
+            "reference": str(self.scratch / "resmet_m2.spice"),
+            "deck_file": f"{pdk}/{self.LVS}",
+            "status": "match",
+            "provenance": {
+                "deck": {"name": "gf180mcu.lvs"},
+                "runset": {"deck_file": f"{pdk}/{self.LVS}", "exit_status": 0},
+            },
+        } | rest
+        path = self.scratch / "lvs-resmet_m2.json"
+        path.write_text(json.dumps(report, indent=2) + "\n")
+        return path
+
+    def normalise(self, path, pdk=PDK):
+        return self.verify.normalise(path, self.scratch, pdk)
+
+    def test_native_drc_deck_leaves_are_spelled_under_the_pdk_root(self):
+        recorded = json.loads(self.normalise(self.native_drc(self.PDK)))
+        spelled = f"$PDK_ROOT/gf180mcuD/{self.DRC}"
+        self.assertEqual(recorded["deck"], spelled)
+        self.assertEqual(recorded["native_deck"], {"kind": "pdk_main_script", "deck_file": spelled})
+        self.assertEqual(
+            recorded["provenance"]["deck"], {"name": "gf180mcu.drc", "released": False}
+        )
+        self.assertEqual(
+            recorded["file"], {"path": "design/meanders/resmet_m2.gds", "scope": "repo"}
+        )
+
+    def test_runset_lvs_deck_leaves_are_spelled_under_the_pdk_root(self):
+        recorded = json.loads(self.normalise(self.runset_lvs(self.PDK)))
+        spelled = f"$PDK_ROOT/gf180mcuD/{self.LVS}"
+        self.assertEqual(recorded["deck_file"], spelled)
+        self.assertEqual(recorded["provenance"]["runset"], {"deck_file": spelled, "exit_status": 0})
+        self.assertEqual(recorded["provenance"]["deck"], {"name": "gf180mcu.lvs"})
+        self.assertEqual(
+            (recorded["layout"], recorded["reference"]),
+            ("design/meanders/resmet_m2.gds", "resmet_m2.spice"),
+        )
+
+    def test_the_pdk_may_sit_at_any_absolute_path(self):
+        """The record's own failure: a run with the PDK at /home/ubuntu/.ciel and one
+        with it at /Users/someone/.ciel must commit the same bytes."""
+        elsewhere = Path("/Users/someone/.ciel/gf180mcuD")
+        for write in (self.native_drc, self.runset_lvs):
+            with self.subTest(report=write.__name__):
+                committed = self.normalise(write(self.PDK), self.PDK)
+                self.assertEqual(self.normalise(write(elsewhere), elsewhere), committed)
+                self.assertIn(b"$PDK_ROOT/gf180mcuD/", committed)
+                self.assertNotIn(b"/.ciel/", committed)
+
+    def test_every_other_byte_is_left_as_klt_wrote_it(self):
+        path = self.native_drc(self.PDK)
+        host = json.dumps(f"{self.PDK}/{self.DRC}").encode()
+        stable = json.dumps(f"$PDK_ROOT/gf180mcuD/{self.DRC}").encode()
+        self.assertEqual(path.read_bytes().count(host), 2)
+        self.assertEqual(self.normalise(path), path.read_bytes().replace(host, stable))
+
+    def test_a_deck_named_without_a_path_is_left_as_klt_wrote_it(self):
+        """The curated deck is recorded by name on both engines, so those ten reports
+        have nothing to spell and are copied as klt wrote them, format and all."""
+        for name, report in (
+            (
+                "drc-curated-resmet_m2.json",
+                {
+                    "file": {"path": "design/meanders/resmet_m2.gds", "scope": "repo"},
+                    "deck": "gf180mcu",
+                    "provenance": {"deck": {"name": "gf180mcu.drc"}},
+                },
+            ),
+            (
+                "lvs-resmet_m5-curated.json",
+                {
+                    "engine": "klayout",
+                    "layout": {"path": "design/meanders/resmet_m5.gds", "scope": "repo"},
+                    "reference": {"path": None, "scope": "external"},
+                    "reference_conversion": {"deck": "gf180mcu"},
+                    "provenance": {"deck": {"name": "gf180mcu.lvs"}},
+                },
+            ),
+        ):
+            with self.subTest(report=name):
+                path = self.scratch / name
+                path.write_text(json.dumps(report, indent=4) + "\n")
+                self.assertEqual(self.normalise(path), path.read_bytes())
+
+    def test_a_deck_bearing_report_klt_wrote_otherwise_than_json_dumps_is_refused(self):
+        """The round-trip guard covers the deck leaves too. A DRC report has no input
+        path to spell, so before the deck leaves it never went through the guard."""
+        path = self.native_drc(self.PDK)
+        path.write_text(json.dumps(json.loads(path.read_text()), indent=4) + "\n")
+        with self.assertRaisesRegex(ValueError, "json.dumps"):
+            self.normalise(path)
+
+    def test_a_deck_outside_the_pdk_is_refused(self):
+        """A deck klt found anywhere but under the PDK verify.py was given is not this
+        record's to spell, and keeping its host path would leak it."""
+        for deck in (f"/elsewhere/{self.DRC}", f"{self.PDK.parent}/{self.LVS}"):
+            with self.subTest(deck=deck):
+                path = self.native_drc(self.PDK, deck=deck)
+                with self.assertRaisesRegex(ValueError, "deck"):
+                    self.normalise(path)
+
+
+class Regeneration(unittest.TestCase):
+    """Issue #194: the streams regenerate byte for byte on Linux only; on macOS arm64
+    they are the same size and geometrically equal but differ in bytes, so the error
+    that stops the replay before any check names the stream and says so."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(FAMILY))
+        spec = importlib.util.spec_from_file_location("meander_verify", FAMILY / "verify.py")
+        cls.verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.verify)
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.path.remove(str(FAMILY))
+        sys.modules.pop("generate", None)
+
+    def test_a_stream_that_differs_names_itself_and_the_platform_limit(self):
+        builds = []
+
+        def generate(out, trim=True):
+            (out / "meander_via_bank.gds").write_bytes(f"build {len(builds)}".encode())
+            builds.append(out)
+
+        argv = ["verify.py", "--pdk", "/pdk-root-under-test/gf180mcuD"]
+        with mock.patch.object(self.verify.generate, "generate", side_effect=generate):
+            with mock.patch.object(sys, "argv", argv):
+                with self.assertRaisesRegex(ValueError, r"meander_via_bank\.gds.*Linux only"):
+                    self.verify.main()

@@ -8,13 +8,14 @@ import io
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import types
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from layout import records, spot, toolchain_pin
+from layout import records, spot, spot_record, toolchain_pin
 
 REPO = Path(__file__).resolve().parents[1]
 LAYOUT = REPO / "layout"
@@ -1043,6 +1044,7 @@ class ShardRecordTests(unittest.TestCase):
         options: tuple = (),
         submit_record: bool = True,
         stub: dict = {},
+        redact: bool = True,
     ) -> types.SimpleNamespace:
         spec = spot.STAGES[stage]
         runs = self.home / "runs"
@@ -1139,9 +1141,9 @@ class ShardRecordTests(unittest.TestCase):
         err = io.StringIO()
         with (
             mock.patch.dict(spot.STAGES, {stage: {**spec, "records": records_dir}}),
+            mock.patch.object(spot, "RUNS_DIR", runs),
             mock.patch.multiple(
-                spot,
-                RUNS_DIR=runs,
+                spot_record,
                 DIE=die_path,
                 ARTIFACTS=self.home / "layout" / "artifacts.json",
                 klt=self._klt,
@@ -1149,8 +1151,13 @@ class ShardRecordTests(unittest.TestCase):
             ),
             mock.patch.object(spot, "now", return_value=when),
             mock.patch.object(spot, "say", side_effect=said.append),
-            mock.patch.object(spot.subprocess, "run", self._run),
+            mock.patch.object(spot_record.subprocess, "run", self._run),
             contextlib.redirect_stderr(err),
+            (
+                mock.patch.object(spot_record.Redaction, "text", lambda _, text: text)
+                if not redact
+                else contextlib.nullcontext()
+            ),
         ):
             rc = spot.main(argv)
         bundles = sorted(p for p in records_dir.glob("*") if p.is_dir())
@@ -1168,6 +1175,11 @@ class ShardRecordTests(unittest.TestCase):
         )
 
     def _assert_golden(self, got: types.SimpleNamespace, name: str) -> None:
+        """Byte for byte against a fixture, which the caller records with
+        ``redact=False``: the fixtures were written before #321 and name the
+        shard's AMI, so they prove that a writer whose redaction changes
+        nothing still writes the record they pinned. What the redaction
+        changes is ``test_the_record_replaces_the_golden_shard_image``."""
         (bundle,) = got.bundles
         for ext in ("json", "md"):
             with self.subTest(file=ext):
@@ -1183,7 +1195,7 @@ class ShardRecordTests(unittest.TestCase):
         return [line for line in markdown.splitlines() if line.startswith("## ")]
 
     def test_a_passing_build_record_is_the_golden_one(self):
-        got = self.record("build")
+        got = self.record("build", redact=False)
         self.assertEqual(got.rc, 0)
         self._assert_golden(got, "build-pass")
         self.assertEqual(
@@ -1193,16 +1205,29 @@ class ShardRecordTests(unittest.TestCase):
         self.assertEqual(Path(got.klt_calls[0][3]).read_bytes(), GDS_BYTES)
 
     def test_a_passing_precheck_record_is_the_golden_one(self):
-        got = self.record("precheck")
+        got = self.record("precheck", redact=False)
         self.assertEqual(got.rc, 0)
         self._assert_golden(got, "precheck-pass")
         self.assertEqual(got.klt_calls, [])
+
+    def test_the_record_replaces_the_golden_shard_image(self):
+        """The golden shard, recorded as the writer runs since #321: the AMI
+        its ``run.json`` names is ``EC2_IMAGE_1`` in the record and in the
+        bundle's copy, and the manifest hashes the copy as written."""
+        got = self.record("build")
+        (bundle,) = got.bundles
+        self.assertEqual(got.record["job"]["image_id"], "EC2_IMAGE_1")
+        run = (bundle / "run.json").read_text()
+        self.assertNotIn(RUN_DONE["image_id"], run)
+        self.assertIn('"image_id": "EC2_IMAGE_1"', run)
+        self.assertNotIn(RUN_DONE["image_id"], (bundle / "record.md").read_text())
+        self.assertEqual(records.check_intact(bundle), [])
 
     def _recovered(self) -> dict:
         return json.loads((self.home / "runs" / "g.submit.json").read_text())
 
     def test_a_passing_diecheck_record_is_the_golden_one(self):
-        got = self.record("diecheck")
+        got = self.record("diecheck", redact=False)
         self.assertEqual(got.rc, 0)
         self._assert_golden(got, "diecheck-pass")
         self.assertEqual(got.record["schema"], records.SCHEMA_DIECHECK)
@@ -1216,7 +1241,7 @@ class ShardRecordTests(unittest.TestCase):
         """``diecheck-fail`` is what the writer produces for a deck that found
         violations: the committed shape of a die check that is recorded, not
         pointed at (issue #159), and the gate test's stand-in for one."""
-        got = self.record("diecheck", job=FAILING_DIECHECK_JOB)
+        got = self.record("diecheck", job=FAILING_DIECHECK_JOB, redact=False)
         self.assertEqual(got.rc, 1)
         self.assertEqual(got.record["status"], "fail")
         drc = got.record["drc"]
@@ -1470,11 +1495,11 @@ class ShardRecordTests(unittest.TestCase):
 
     def test_pins_at_reads_the_pin_file_as_committed(self):
         head = spot.git("rev-parse", "HEAD")
-        self.assertEqual(spot.pins_at(head), toolchain_pin.load())
+        self.assertEqual(spot_record.pins_at(head), toolchain_pin.load())
         with self.assertRaises(spot.DriverError):
-            spot.pins_at("0" * 40)
+            spot_record.pins_at("0" * 40)
         with self.assertRaisesRegex(spot.DriverError, "full commit SHA"):
-            spot.pins_at("HEAD")
+            spot_record.pins_at("HEAD")
 
         # A historical shard supplies only the pin data. Its validator lives
         # in the collecting checkout, so an extra git read fails this test.
@@ -1483,7 +1508,7 @@ class ShardRecordTests(unittest.TestCase):
         command = ["git", "cat-file", "blob", f"{head}:layout/toolchain.json"]
         blob = subprocess.CompletedProcess(command, 0, stdout=json.dumps(legacy).encode())
         with mock.patch.object(spot.subprocess, "run", return_value=blob) as read:
-            self.assertEqual(spot.pins_at(head), legacy)
+            self.assertEqual(spot_record.pins_at(head), legacy)
             read.assert_called_once_with(command, cwd=spot.REPO_ROOT, capture_output=True)
         with self.assertRaisesRegex(toolchain_pin.PinError, "missing required key 'reroute'"):
             toolchain_pin.validate(legacy)
@@ -1495,7 +1520,7 @@ class ShardRecordTests(unittest.TestCase):
             with self.subTest(invalid_keys=invalid.keys()), mock.patch.object(
                 spot, "git_bytes", return_value=json.dumps(invalid).encode()
             ), self.assertRaises(toolchain_pin.PinError):
-                spot.pins_at(head)
+                spot_record.pins_at(head)
 
     def test_a_written_record_shares_its_shape_with_the_committed_evidence(self):
         for stage in ("build", "precheck"):
@@ -1630,14 +1655,14 @@ class ShardRecordTests(unittest.TestCase):
         runs = self.home / "runs"
         with mock.patch.object(spot, "RUNS_DIR", runs):
             with self.assertRaises(spot.DriverError) as caught:
-                spot.staged_group("g", "build")
+                spot_record.staged_group("g", "build")
             self.assertEqual(
                 str(caught.exception),
                 f"no build submit record for group g under {runs}",
             )
             self._json(runs / "g.submit.json", {"stage": "precheck", "group": "g"})
             with self.assertRaises(spot.DriverError):
-                spot.staged_group("g", "build")
+                spot_record.staged_group("g", "build")
 
     def test_as_die_points_die_json_at_the_new_build(self):
         got = self.record("build", options=("--as-die",))
@@ -1745,15 +1770,41 @@ class ShardRecordTests(unittest.TestCase):
             f"layout/die.json names precheck {cleared.record['record_id']}",
         )
 
+    def test_spot_record_loads_without_cycle_and_cli_catches_driver_error(self):
+        loaded = subprocess.run(
+            [sys.executable, "-c", "import layout.spot_record"],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(loaded.returncode, 0, loaded.stderr)
+        failed = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "layout.spot",
+                "build",
+                "record",
+                str(self.home / "missing-shard"),
+            ],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(failed.returncode, 1)
+        self.assertTrue(failed.stderr.startswith("error: "), failed.stderr)
+        self.assertNotIn("Traceback", failed.stderr)
+
 
 class KltWrapperTests(unittest.TestCase):
     def test_klt_runs_the_command_and_parses_its_json(self):
         done = subprocess.CompletedProcess(
             ["klt", "cells"], 0, stdout='{"top_cell_count": 1}\n', stderr=""
         )
-        with mock.patch.object(spot.subprocess, "run", return_value=done) as run:
+        with mock.patch.object(spot_record.subprocess, "run", return_value=done) as run:
             self.assertEqual(
-                spot.klt("cells", "--format", "json", "a.gds"), {"top_cell_count": 1}
+                spot_record.klt("cells", "--format", "json", "a.gds"),
+                {"top_cell_count": 1},
             )
         run.assert_called_once_with(
             ["klt", "cells", "--format", "json", "a.gds"],
@@ -1764,24 +1815,26 @@ class KltWrapperTests(unittest.TestCase):
     def test_a_failed_klt_call_names_the_command_exit_code_and_stderr(self):
         done = subprocess.CompletedProcess(["klt"], 3, stdout="", stderr="boom\n")
         with (
-            mock.patch.object(spot.subprocess, "run", return_value=done),
+            mock.patch.object(spot_record.subprocess, "run", return_value=done),
             self.assertRaises(spot.DriverError) as caught,
         ):
-            spot.klt("artifact", "put", "a.gds")
+            spot_record.klt("artifact", "put", "a.gds")
         self.assertEqual(str(caught.exception), "klt artifact put a.gds exited 3: boom")
 
     def test_artifact_put_goes_through_klt(self):
         entry = {"sha256": GDS_SHA}
         with (
-            mock.patch.object(spot, "klt", return_value={"entries": [entry]}) as klt,
             mock.patch.object(
-                spot.subprocess,
+                spot_record, "klt", return_value={"entries": [entry]}
+            ) as klt,
+            mock.patch.object(
+                spot_record.subprocess,
                 "run",
                 side_effect=AssertionError("artifact_put() must go through klt()"),
             ),
         ):
             self.assertEqual(
-                spot.artifact_put(
+                spot_record.artifact_put(
                     Path("chip_top.gds"), "build/x/chip_top.gds", "librelane"
                 ),
                 entry,
@@ -1792,7 +1845,7 @@ class KltWrapperTests(unittest.TestCase):
             "--format",
             "json",
             "--manifest",
-            str(spot.ARTIFACTS),
+            str(spot_record.ARTIFACTS),
             "--name",
             "build/x/chip_top.gds",
             "--producer-tool",

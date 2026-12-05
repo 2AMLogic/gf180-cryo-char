@@ -15,7 +15,11 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+# Direct file invocation puts layout/selection on sys.path, not the repo root.
+sys.path.insert(0, str(HERE.parents[1]))
+
+from spec.structure_map import MAP, read_map  # noqa: E402
+
 JSON = HERE / "bus-interface.json"
 
 OPEN_PDKS_COMMIT = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
@@ -120,15 +124,7 @@ METAL_RULES = {
 
 
 def map_rows():
-    rows = {}
-    for line in (ROOT / "spec/structure-map.md").read_text().splitlines():
-        fields = [field.strip() for field in line.strip("|").split("|")]
-        if len(fields) == 7 and fields[0].isdigit():
-            code = int(fields[0])
-            if code in rows:
-                raise ValueError(f"code {code} appears twice in the structure map")
-            rows[code] = fields
-    return rows
+    return read_map(MAP)
 
 
 def classify(worksheet, target):

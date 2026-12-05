@@ -104,7 +104,10 @@ def read_def_layout(
     options = tech.load_layout_options
     config = options.lefdef_config
     config.dbu = dbu
-    config.lef_files = [str(p) for p in resolved]
+    # Read the explicit library list once, including when the DEF shares its directory.
+    config.read_lef_with_def = False
+    # KLayout resolves relative library names against the DEF directory.
+    config.lef_files = [str(Path(p).resolve()) for p in resolved]
     options.lefdef_config = config
     layout = db.Layout()
     layout.read(str(def_path), options)

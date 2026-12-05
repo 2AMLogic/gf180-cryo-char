@@ -1,5 +1,7 @@
 # layout
 
+The [MIM characterization specimens](mim/README.md) cover selection codes 452–455. Each specimen has a generated GDS, standalone physical checks and device-extracted capacitance measurements.
+
 GDS, the tape-out runners and the precheck evidence. Nothing here runs a heavy
 job on the host you type on: `build.sh`, `precheck/run.sh`, `diecheck/run.sh`
 and `reroute/run.sh` submit the work to the Spot batch fleet and bring the
@@ -14,8 +16,9 @@ evidence back.
 | `diecheck/run.sh` | One GDS and its routed DEF -> die-level LVS and DRC, on Spot. |
 | `reroute/run.sh` | The readout macro's route and its verification, replayed, on Spot. |
 | `netlist.py` | The `chip_top` reference netlist, generated from the DEF and the GDS's pin labels (#91). |
+| `lef.py` | The one LEF macro parser every caller reads an abstract through (#219): each macro's size, origin, pin ports and obstructions in nanometres, on the standard library alone. |
 | `jobs/` | What the Spot instance runs. `nix-env.sh` is the bootstrap every job shares. |
-| `spot.py`, `records.py` | The submit / collect / record driver and the record format. |
+| `spot.py`, `spot_record.py`, `records.py` | The submit / collect / record driver and the record format; a new record replaces the cloud identifiers its shard brings back with placeholders (see Records). |
 | `build/records/`, `precheck/records/`, `diecheck/records/`, `reroute/records/` | Evidence records, append-only. |
 | `die.json` | The die `main` holds: its GDS by sha256 and the records behind it. |
 | `artifacts.json` | Every GDS this repo has stored, by sha256. |
@@ -362,6 +365,23 @@ evidence files it names, each by sha256. Three rules:
 `*.log` is ignored repo-wide; the `.gitignore` lets the logs beside a record
 through, as `sim/` does for its corner logs.
 
+**New records carry placeholders, not cloud identifiers** (#321, option (a),
+decided 2026-12-05). A record written after that date names the account
+number `AWS_ACCOUNT_<n>`, an EC2 instance id `EC2_INSTANCE_<n>` and an AMI id
+`EC2_IMAGE_<n>`, numbered by first appearance: the shard's own `run.json`,
+`status.json` and `harness.log`, then the stage's evidence as `STAGES` lists
+it, then the record's fields. One value is one placeholder in `record.json`,
+`record.md` and every copied file, and the manifest hashes the redacted bytes.
+An instance or AMI id is known by its shape. The account number is learned
+where a file names it as one (the account field of an ARN, an S3 bucket name,
+or after the word `account`) and then replaced wherever it stands as a whole
+number; no other twelve-digit number is touched and no run of 32 or more
+hexadecimal characters is altered, so a cell name's timestamp suffix and
+every digest stay as they are. Records committed before that date keep the
+original values: a record is append-only evidence, and the decision was to
+redact new records, not to rewrite existing ones. The repository does not say
+which value a placeholder stood for.
+
 ## The GDS
 
 A full-slot GDS is about 178 MB, past git's hard limit, and this repo uses no
@@ -429,7 +449,11 @@ and 12 antenna (`ANT.16_ii_ANT.4`), so `die.json` still names the empty
 template. The nine-analog-pad frame around it passed on its own
 (`20261130-212834-e210793-north-analog`), on the third launch.
 
-On December 3, the full-slot five-macro GDS `aed69119…` passed the pinned wafer.space precheck. All five reported counts were zero, including KLayout DRC, antenna, density, zero-area polygons and Magic DRC. Reading back the submitted GDS gives a 3,932 × 5,122 µm `chip_top` with one 244.42 µm-square controller and one capacitor at each address 452–455. The north-edge switch banks and remaining characterization structures still need integration. Die-level LVS and its broken-net control must also be verified against this exact stream before promotion. PR #250 publishes another candidate (`b7d9956a…`) with its own routing and verification history. [December 3 precheck record](precheck/records/20261204-054224-9da807a-five-macro-integration/record.md) · [PR #250](https://github.com/2AMLogic/gf180-cryo-char/pull/250)
+On December 3, the full-slot five-macro GDS `aed69119…` passed the pinned wafer.space precheck. All five reported counts were zero, including KLayout DRC, antenna, density, zero-area polygons and Magic DRC. Reading back the submitted GDS gives a 3,932 × 5,122 µm `chip_top` with one 244.42 µm-square controller and one capacitor at each address 452–455. The north-edge switch banks and remaining characterization structures still need integration. Die-level LVS and its broken-net control must also be verified against this exact stream before promotion. PR #250 publishes another candidate (`b7d9956a…`) with its own routing and verification history. [December 3 precheck record](precheck/records/20261204-054224-9da807a-five-macro-integration/record.md) · [December 3 precheck figure](precheck/figures/five-macro-aed69119.png) · [PR #250](https://github.com/2AMLogic/gf180-cryo-char/pull/250)
+
+On December 4, the repaired full-slot five-macro GDS from PR #250 (`b7d9956a6028427a4d05a774179bfd4df812e250bf9fabf51ecbcfc21eeae125`, 169,841,162 bytes, retrievable via the KLT artifact broker from `flow/shuttle-stream/repaired.artifacts.json` in PR #250) passed the official wafer.space precheck at the baseline pins (`precheck 9b4e7dab`, `open_pdks 792ef670`, `id=FFFFFFFF`, `slot=1x1`, `threads=2`, `workers=8`, `cob=false`, Spot group `cryo240-five-macro-precheck-20261204T091039Z`). All five metrics were zero (`klayout__drc_error__count = 0` down from 418 across all 737 KLayout DRC categories, `klayout__antenna_error__count = 0` down from 12, `klayout__density_error__count = 0`, `klayout__zero_area_polygons__count = 0`, and `magic__drc_error__count = 0`), with overall status `pass`. Replaying the build chain from the broker-fetched routed DEF (`06d5ea023e2332a811821b3289b63107fbebbe0284090d91609cf6bc45aa4928`, 2,451,751 bytes; 108 power fingers and 904 via cuts) and configured frame (`eae682f00f45abff127fb1c2fafa6141a230b74d5e0eb133efb1b53ddd904bcc`) reproduced the unfilled stream (`4ed40ed07629f190ba20d074a55e6ed705542640a98634695c5f7bb7967f66fc`, 96,798,482 bytes) and matched the seven-layer GF180D dummy fill readback to the exact prechecked bytes (`b7d9956a…`, 169,841,162 bytes). `layout/die.json` stays on the empty template until #93 completes promotion with die-level LVS on the same bytes. [December 4 precheck record](precheck/records/20261204-101055-8eace96-five-macro-integration/record.md)
+
+On December 5, the full-die check ran on that same repaired five-macro pair (`b7d9956a…` GDS, `06d5ea02…` DEF) under pinned `klt` commit `7ccd868` (Spot group `cryo91-diecheck-five-macro-repaired-20261205T0003Z`, `m7i.4xlarge`, 2,861 s wall, 0 retries, `--break ctrl.clk`, `--budget lvs=900,drc=4500`). Nominal LVS matched with zero errors (545 s, 1,449 instances, 74 terminals, supplies paired); opening `ctrl.clk` produced the expected mismatch (550 s, 3 topology errors, naming `OPEN_CTRL_CLK` vs `vsubs`); and `klt lvs --check` replayed both reports with `status: match`. Native `gf180mcu.drc` (`decks=all`, `open_pdks 792ef670`, KLayout 0.30.12, 1,646 s) cleared all 763 non-`CUP.3` categories — including density, antenna, metal and via checks (418 metal/via and 12 antenna findings down to 0) — leaving only the 696 `CUP.3` Metal5 bond-pad slot-spacing markers in the unmodified foundry `gf180mcu_fd_io` pad cells (which the official wafer.space precheck excludes via `decks=all,-antenna,-density,-cup`). Because no rule is waived here, the record is committed with `status: fail`, and `layout/die.json` and `README.md` Status remain unchanged pending an operator ruling on `CUP.3`. [December 5 die-check record](diecheck/records/20261205-005333-cabbf47-five-macro-repaired/record.md)
 
 A die check that fails is recorded the same way, and the gate does not
 count it against the die: it keys on `die.json` and on the die's own

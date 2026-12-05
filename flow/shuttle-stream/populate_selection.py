@@ -10,6 +10,7 @@ import klayout.db as db
 
 from assemble import Masters, digest, stream
 from check_members import match
+from layout.gds import write_gds
 from layout.selection import route, route_verify
 
 
@@ -130,9 +131,7 @@ def populate(selection_path, donor_path, output_path):
 
     with tempfile.TemporaryDirectory(dir=output_path.parent) as tmp:
         candidate = Path(tmp) / "populated.gds"
-        opts = route.options()
-        opts.select_cell(top.cell_index())
-        selection.write(str(candidate), opts)
+        write_gds(selection, candidate, cell=top)
         saved = stream(candidate)
         actual = instances(saved.top_cell())
         names = banks | {f"mim_{abstract['code']}" for abstract in macros.values()}

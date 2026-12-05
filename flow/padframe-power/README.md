@@ -2,7 +2,7 @@
 
 The five-macro floorplan supplies the controller and the digital pad-control cells. This routing experiment connects that mesh to the eight power and ten ground bond pads on the proposed nine-analog-pad shuttle frame. Each bonded supply pad exposes six inward-facing Metal2 fingers. Each finger receives a 4 µm strap to its nearest core ring and a stack of 2 × 2 via arrays. The foundry shuttle ties DVDD to VDD and DVSS to VSS. The two polarities stay separate.
 
-The wafer.space precheck on the five-macro die built from this candidate failed on 418 KLayout findings and 12 antenna findings (record `20261130-212834-3474200-five-macro-integration`, issue #93). All 418 are located in `flow/shuttle-stream/findings-93-five-macro-precheck.json` and come from the special-net geometry this directory writes or inherits: the straps stopped at their landing via's centre (V2.3b, 216), the static tie-bank stacks land 0.1344 µm² crosses on Metal2 and Metal3 (M2.3, M3.3, 94 each), and two Metal5-ring landings sit in the one-micron gap of a Metal4 stripe pair (M4.2a, V4.2b). `connect.py` now carries every strap to its via's far pad edge, completes the 94 stacks with a 0.28 µm wire on each of Metal2 and Metal3, slides a 2 × 2 landing clear of the stripes, and lands the 0.28 µm wide `Via3_2CUT_V`/`Via4_2CUT_V` pair where a stripe pair leaves no room (two fingers, so the straps hold 904 cuts). The 12 antenna findings belong to the signal routes, which `route.tcl` routes without antenna repair; they are not fixed here. The recorded evidence below still describes the failing candidate until the replay is re-run with the router.
+The wafer.space precheck on the original five-macro die failed on 418 KLayout findings and 12 antenna findings (record `20261130-212834-3474200-five-macro-integration`, issue #93). All 418 are located in `flow/shuttle-stream/findings-93-five-macro-precheck.json` and come from the special-net geometry this directory writes or inherits: the straps stopped at their landing via's centre (V2.3b, 216), the static tie-bank stacks land 0.1344 µm² crosses on Metal2 and Metal3 (M2.3, M3.3, 94 each), and two Metal5-ring landings sit in the one-micron gap of a Metal4 stripe pair (M4.2a, V4.2b). `connect.py` now carries every strap to its via's far pad edge, completes the 94 stacks with a 0.28 µm wire on each of Metal2 and Metal3, slides a 2 × 2 landing clear of the stripes, and lands the 0.28 µm wide `Via3_2CUT_V`/`Via4_2CUT_V` pair where a stripe pair leaves no room (two fingers, so the straps hold 904 cuts). Seven antenna markers trace to `addr[0]` and five to `addr[5]`. The versioned `route.tcl` replaces the global guides for those two signals with `antenna.guide` before detailed routing. Each guide introduces a Metal4 jog near the controller pin, so only a short Metal3 segment can charge the thick gates before Metal4 is formed.
 
 ## Rebuild
 
@@ -21,13 +21,13 @@ The input archive contains the pinned template GDS, I/O and standard-cell librar
 | Measurement | Result |
 | --- | --- |
 | Supply contacts | All 18 bond openings reach the correct core mesh. Each polarity reaches both Metal4 and Metal5. |
-| Pad fingers | All 108 straps cover their assigned pad drawing metal and continue to the target ring. The via stacks contain 912 physical cuts. |
+| Pad fingers | All 108 straps cover their assigned pad drawing metal and continue to the target ring. The via stacks contain 904 physical cuts. |
 | Metal connectivity | All 91,036 probes resolve. The 16 active digital paths, 257 static controls, 608 cell supply tabs and 235 body contacts retain their connections. |
-| Detailed routing | OpenROAD reports zero final violations. The digital signal routes use 87,804 µm of wire and 845 vias. |
+| Detailed routing | OpenROAD reports zero final violations. The digital signal routes use 87,803 µm of wire and 849 vias. |
 
 This candidate places the seven proposed analog-pad substitutions at the reference-template coordinates. The configured frame and official precheck are tracked in #43. Analog switching, routed specimens and final chip signoff remain open on #4. Current-carrying capacity and voltage drop need separate electrical measurements.
 
-The 96 KB review archive contains an independent five-metal connectivity check, its no-strap baseline, a deliberate short between the power rings, and the full reports. Its README describes the complete replay against the static input archive. The shipped script pins that survey's archive instead of re-running it.
+The 96 KB baseline review archive contains an independent five-metal connectivity check, its no-strap baseline, a deliberate short between the power rings, and the full reports. Its README describes the complete replay against the static input archive. The shipped script pins that survey's archive instead of re-running it.
 
 ## Deck-rule replay (#93)
 

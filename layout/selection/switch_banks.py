@@ -35,7 +35,10 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
+from layout.drawing import Pen  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
+from layout import klt  # noqa: E402
 from layout.selection import bus_interface, landing, probe  # noqa: E402
 
 KLT = Path(sys.executable).with_name("klt")
@@ -105,12 +108,6 @@ def run(args, *, request=None, codes=(0,)):
     if proc.returncode not in codes:
         raise RuntimeError(f"{args[:3]}: rc={proc.returncode}\n{proc.stdout[-2500:]}\n{proc.stderr[-2500:]}")
     return json.loads(proc.stdout)
-
-
-def options():
-    save = db.SaveLayoutOptions()
-    save.gds2_write_timestamps = False
-    return save
 
 
 def pinned_fill(path):
@@ -214,27 +211,6 @@ def bank_of(interface, number):
 # ---------------------------------------------------------------- geometry
 
 
-class Pen:
-    def __init__(self, layout, cell):
-        self.layout, self.cell = layout, cell
-
-    def box(self, layer, x0, y0, x1, y1):
-        self.cell.shapes(self.layout.layer(*layer)).insert(
-            db.Box(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
-
-    def square(self, layer, x, y, size):
-        self.box(layer, x - size // 2, y - size // 2, x + size // 2, y + size // 2)
-
-    def hline(self, layer, x0, x1, y, width=WIRE):
-        self.box(layer, min(x0, x1) - width // 2, y - width // 2, max(x0, x1) + width // 2, y + width // 2)
-
-    def vline(self, layer, y0, y1, x, width=WIRE):
-        self.box(layer, x - width // 2, min(y0, y1) - width // 2, x + width // 2, max(y0, y1) + width // 2)
-
-    def label(self, name, x, y):
-        self.cell.shapes(self.layout.layer(METAL2[0], LABEL)).insert(db.Text(name, db.Trans(x, y)))
-
-
 def devices(pdk_root, scratch):
     """The two PDK PCells at the reference geometry, on the 1 nm grid."""
     files = {}
@@ -247,9 +223,7 @@ def devices(pdk_root, scratch):
         src = db.Layout()
         src.read(str(leaf))
         one = scratch / f"{flavor}-1nm.gds"
-        save = options()
-        save.dbu = 0.001
-        src.write(str(one), save)
+        write_gds(src, one, dbu=0.001)
         files[flavor] = one
     return files
 
@@ -270,14 +244,14 @@ def leaf(layout, files):
     p = Pen(layout, tg)
     for (sx, sy), jx in zip(A_VIA, A_X, strict=True):
         p.square(VIA1, sx, sy, 260)
-        p.vline(METAL2, A_Y, sy + 120, sx)
-        p.hline(METAL2, sx, jx, A_Y)
-        p.vline(METAL2, LEAF_Y0, A_Y, jx)
-    p.hline(METAL2, A_X[0], A_X[1], A_Y)
+        p.vline(METAL2, A_Y, sy + 120, sx, WIRE)
+        p.hline(METAL2, sx, jx, A_Y, WIRE)
+        p.vline(METAL2, LEAF_Y0, A_Y, jx, WIRE)
+    p.hline(METAL2, A_X[0], A_X[1], A_Y, WIRE)
     for dx, dy in B_VIA:
         p.square(VIA1, dx, dy, 260)
-    p.hline(METAL2, B_VIA[0][0], B_VIA[1][0], B_VIA[0][1])
-    p.vline(METAL2, B_VIA[0][1], LEAF_Y1, B_X)
+    p.hline(METAL2, B_VIA[0][0], B_VIA[1][0], B_VIA[0][1], WIRE)
+    p.vline(METAL2, B_VIA[0][1], LEAF_Y1, B_X, WIRE)
     for gx in G_X:
         p.box(METAL1, gx - 210, 2170, gx + 210, 2600)
         p.square(VIA1, gx, G_VIA1_Y, 260)
@@ -338,7 +312,7 @@ def build_bank(layout, info, number, frame):
         y_track = frame["y"][slot] + TRACK_DY if half == 0 else frame["y"][slot + 1] - TRACK_DY
         for ax in A_X:
             x, y_edge = port(ax, LEAF_Y0)
-            p.vline(METAL2, y_edge, y_track, x)
+            p.vline(METAL2, y_edge, y_track, x, WIRE)
         x, y_tab = port(VSS_X, LEAF_Y0)
         rail_y = frame["y"][slot] if half == 0 else frame["y"][slot + 1]
         p.box(METAL1, x - RAIL // 2, min(y_tab, rail_y), x + RAIL // 2, max(y_tab, rail_y))
@@ -355,7 +329,7 @@ def build_bank(layout, info, number, frame):
                 continue
             xs = [column_x(place[c], band) for c, s, h, *_ in positions if s == slot and h == half]
             y_track = frame["y"][slot] + TRACK_DY if half == 0 else frame["y"][slot + 1] - TRACK_DY
-            p.hline(METAL2, min(xs) + A_X[0], max(xs) + A_X[1], y_track)
+            p.hline(METAL2, min(xs) + A_X[0], max(xs) + A_X[1], y_track, WIRE)
             p.label(f"{side}{slot + 1}_B{number:02d}", min(xs) + A_X[0], y_track)
     # Supply rails: VSS in every channel, from the west bus to the east bus;
     # VDD at every interface, stopping short of the east VSS bus.
@@ -370,7 +344,7 @@ def build_bank(layout, info, number, frame):
             _, lower = leaf_transform(place[member], pair - 1, 0, frame)
             _, upper = leaf_transform(place[member], pair - 1, 1, frame)
             p.vline(METAL2, lower(B_X, LEAF_Y1)[1] - 100, upper(B_X, LEAF_Y1)[1] + 100,
-                    column_x(place[member], band) + B_X)
+                    column_x(place[member], band) + B_X, WIRE)
     # DUT pins and the bank's global buses: a branch from the spine into the
     # column's exit channel, then Metal3 up through the band to the top edge.
     top_pin = frame["height"] - PAD_H // 2
@@ -381,9 +355,9 @@ def build_bank(layout, info, number, frame):
                                            or info["members"][member].get("wiring") == "short"))
         for i, (y_branch, net) in enumerate(items):
             x_exit = column_x(place[member], band) + 9500 + EXIT0 + i * EXIT_PITCH
-            p.hline(METAL2, column_x(place[member], band) + B_X, x_exit + WIRE // 2, y_branch)
+            p.hline(METAL2, column_x(place[member], band) + B_X, x_exit + WIRE // 2, y_branch, WIRE)
             p.square(VIA2, x_exit, y_branch, 260)
-            p.vline(METAL3, y_branch, top_pin, x_exit)
+            p.vline(METAL3, y_branch, top_pin, x_exit, WIRE)
             p.square(VIA2, x_exit, top_pin, 260)
             pin_pad(net, db.Box(x_exit - PAD_W // 2, top_pin - PAD_H // 2, x_exit + PAD_W // 2,
                                 top_pin + PAD_H // 2), x_exit, top_pin)
@@ -405,7 +379,8 @@ def build_bank(layout, info, number, frame):
         p.box(METAL1, pad[0], y - 300, pad[1], y + 300)
         p.square(VIA1, pad[0] + 300, y, 260)
         pin_pad("vss", db.Box(pad[0], y - 300, pad[1], y + 300), pad[0] + 300, y)
-    p.vline(METAL2, interface_y(frame, 0) - 210, interface_y(frame, info["slots"] - 1) + 210, band + VDD_W)
+    p.vline(METAL2, interface_y(frame, 0) - 210, interface_y(frame, info["slots"] - 1) + 210, band + VDD_W,
+            WIRE)
     for slot in range(info["slots"]):
         p.square(METAL1, band + VDD_W, interface_y(frame, slot), 600)
         p.square(VIA1, band + VDD_W, interface_y(frame, slot), 260)
@@ -460,10 +435,7 @@ def fill_banks(layout, scratch, fill_script, banks, reports):
         cell = layout.cell(f"sw_bank_{number:02d}")
         unfilled, filled, report_path = (scratch / f"{name}{number:02d}.{ext}" for name, ext in
                                          (("unfilled", "gds"), ("filled", "gds"), ("fill", "json")))
-        save = options()
-        save.clear_cells()
-        save.select_cell(cell.cell_index())
-        layout.write(str(unfilled), save)
+        write_gds(layout, unfilled, cell=cell)
         proc = subprocess.run([sys.executable, str(fill_script), "--input", str(unfilled), "--output", str(filled),
                                "--top", cell.name, "--report", str(report_path)], capture_output=True, text=True)
         report = json.loads(report_path.read_text()) if report_path.exists() else {}
@@ -639,12 +611,11 @@ def write_socket(number, frame, pins):
     unique = {}
     for net, x, y in pins:
         unique.setdefault(net, (x, y))
-    socket = {"schema": "klt.socket/1", "name": name,
-              "outline": {"x0": 0.0, "y0": 0.0, "x1": frame["width"] / 1000, "y1": frame["height"] / 1000},
-              "pins": [{"name": net, "layer": [METAL2[0], LABEL], "x": x / 1000, "y": y / 1000}
-                       for net, (x, y) in unique.items()]}
     path = BANKS / f"{name}.socket.json"
-    path.write_text(json.dumps(socket, indent=2) + "\n")
+    klt.write_socket(path, klt.socket_descriptor(
+        name, (0, 0, frame["width"], frame["height"]),
+        ({"name": net, "layer": [METAL2[0], LABEL], "x": x, "y": y} for net, (x, y) in unique.items()),
+    ))
     return path, len(unique)
 
 
@@ -673,7 +644,7 @@ def controls(gds, banks, frames, reference_path, pdk_root, scratch, interface, s
         for layer, box in shapes:
             cell.shapes(copy.layer(*layer)).insert(box)
         path = scratch / f"{fault}.gds"
-        copy.write(str(path), options())
+        write_gds(copy, path)
         report = extract(path, name, bank_pins(info), scratch / f"{fault}.spice", pdk_root)
         violations = probe.run(model_of(report, strict=False), narrowed)
         status = lvs(path, name, bank_pins(info), reference_path, codes=(0, 3))["status"]
@@ -712,7 +683,7 @@ def main():
             frames = build(layout, devices(pdk_root, scratch), banks, only)
             landings.append(fill_banks(layout, scratch, fill_script, banks, reports if i == 0 else {}))
             path = scratch / f"stream{i}.gds"
-            layout.write(str(path), options())
+            write_gds(layout, path)
             streams.append(path.read_bytes())
         if streams[0] != streams[1] or landings[0] != landings[1]:
             raise ValueError("two builds of the same banks differ")

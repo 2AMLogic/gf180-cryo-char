@@ -12,6 +12,8 @@ from unittest import mock
 
 from layout import klt, records
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 class NativeOptions(unittest.TestCase):
     def test_without_a_pdk_the_deck_is_resolved_from_the_environment(self):
@@ -76,6 +78,131 @@ class Run(unittest.TestCase):
             RuntimeError, r"\['drc', 'x\.gds'\]: exit 0 printed no JSON report: klt died"
         ):
             self.invoke(completed)
+
+
+class SocketDescriptor(unittest.TestCase):
+    """The one `klt.socket/1` envelope (issue #213): every generator hands nm and gets the bytes
+    the seven hand-copied builders wrote."""
+
+    PINS = [
+        {"name": "vss", "layer": [36, 10], "x": 1500, "y": -2500},
+        {"name": "en_482", "layer": [36, 10], "x": 12345, "y": 67890, "direction": "INPUT", "use": "SIGNAL"},
+    ]
+    WRITTEN = """{
+  "schema": "klt.socket/1",
+  "name": "m",
+  "outline": {
+    "x0": 0.0,
+    "y0": 0.0,
+    "x1": 2.0,
+    "y1": 3.0
+  },
+  "pins": [
+    {
+      "name": "vss",
+      "layer": [
+        36,
+        10
+      ],
+      "x": 1.5,
+      "y": -2.5
+    }
+  ]
+}
+"""
+
+    def test_the_outline_and_every_pin_point_are_written_in_um_with_further_keys_kept(self):
+        self.assertEqual(
+            klt.socket_descriptor("ro_bank", (-27450, -3000, 173870, 400860), self.PINS),
+            {
+                "schema": "klt.socket/1", "name": "ro_bank",
+                "outline": {"x0": -27.45, "y0": -3.0, "x1": 173.87, "y1": 400.86},
+                "pins": [
+                    {"name": "vss", "layer": [36, 10], "x": 1.5, "y": -2.5},
+                    {"name": "en_482", "layer": [36, 10], "x": 12.345, "y": 67.89,
+                     "direction": "INPUT", "use": "SIGNAL"},
+                ],
+            },
+        )
+        self.assertEqual(
+            list(klt.socket_descriptor("ro_bank", (0, 0, 1, 1), self.PINS)["pins"][1]),
+            ["name", "layer", "x", "y", "direction", "use"],
+        )
+
+    def test_an_outline_that_is_not_x0_y0_x1_y1_is_refused(self):
+        with self.assertRaises(ValueError):
+            klt.socket_descriptor("m", (0, 0, 2000), [])
+
+    def test_write_socket_indents_two_and_ends_with_one_newline(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            path = Path(scratch) / "m.socket.json"
+            klt.write_socket(path, klt.socket_descriptor("m", (0, 0, 2000, 3000), self.PINS[:1]))
+            self.assertEqual(path.read_text(), self.WRITTEN)
+
+    def test_every_tracked_socket_is_its_own_nm_values_through_the_helper(self):
+        """The committed descriptors are evidence: fed each one's outline and pin points in nm,
+        the helper hands back its exact bytes. The generators' own inputs are the regenerated
+        diffs in the PR, not this loop."""
+        tracked = [*ROOT.glob("design/*/*.socket.json"), *ROOT.glob("layout/selection/banks/*.socket.json")]
+        self.assertGreater(len(tracked), 30)
+        for path in tracked:
+            socket = json.loads(path.read_text())
+            descriptor = klt.socket_descriptor(
+                socket["name"], [round(v * 1000) for v in socket["outline"].values()],
+                [{**pin, "x": round(pin["x"] * 1000), "y": round(pin["y"] * 1000)} for pin in socket["pins"]],
+            )
+            self.assertEqual(json.dumps(descriptor, indent=2) + "\n", path.read_text(), str(path))
+
+
+class Extract(unittest.TestCase):
+    def argv(self, *args, **kwargs):
+        with mock.patch.object(klt, "run", return_value={"status": "extracted"}) as run:
+            report = klt.extract(*args, **kwargs)
+        self.assertEqual(report, {"status": "extracted"})
+        return run.call_args
+
+    def test_by_default_only_the_top_metal_is_pinned_and_the_pdk_comes_from_the_environment(self):
+        self.assertEqual(
+            self.argv("x.gds", "top", "x.spice"),
+            mock.call(
+                ["extract", "x.gds", "--deck", "gf180mcu", "--top", "top", "--pdk", "gf180mcuD",
+                 "--deck-option", "metal_top=11K", "-o", "x.spice"],
+                cwd=None, env=None,
+            ),
+        )
+
+    def test_a_pdk_pins_its_root_then_the_pins_and_parasitics_follow_the_deck_option(self):
+        self.assertEqual(
+            self.argv(
+                Path("/design/x.gds"), "top", Path("/scratch/x.spice"),
+                pdk=Path("/pdk/gf180mcuD"), pins=["a", "b"], parasitics=True,
+                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+            ),
+            mock.call(
+                ["extract", "/design/x.gds", "--deck", "gf180mcu", "--top", "top",
+                 "--pdk", "gf180mcuD", "--pdk-root", "/pdk", "--deck-option", "metal_top=11K",
+                 "--pins", "a,b", "--parasitics", "-o", "/scratch/x.spice"],
+                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+            ),
+        )
+
+    def test_no_metal_top_leaves_the_deck_option_out(self):
+        self.assertEqual(
+            self.argv("x.gds", "top", "x.spice", pdk="/pdk/gf180mcuD", metal_top=None).args[0],
+            ["extract", "x.gds", "--deck", "gf180mcu", "--top", "top", "--pdk", "gf180mcuD",
+             "--pdk-root", "/pdk", "-o", "x.spice"],
+        )
+
+    def test_a_relative_stream_and_netlist_are_passed_as_spelled(self):
+        """A report names its netlist verbatim, so the bank's relative one must stay relative."""
+        self.assertEqual(
+            self.argv(Path("here/x.gds"), "top", "bank.extracted.spice"),
+            mock.call(
+                ["extract", "here/x.gds", "--deck", "gf180mcu", "--top", "top", "--pdk", "gf180mcuD",
+                 "--deck-option", "metal_top=11K", "-o", "bank.extracted.spice"],
+                cwd=None, env=None,
+            ),
+        )
 
 
 class Shared(unittest.TestCase):

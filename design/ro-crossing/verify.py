@@ -9,7 +9,6 @@ from collections import Counter
 import json
 from pathlib import Path
 import re
-import subprocess
 import sys
 import tempfile
 
@@ -17,7 +16,8 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.klt import KLT, sha  # noqa: E402
+from layout.gds import write_gds  # noqa: E402
+from layout.klt import extract, run, sha  # noqa: E402
 
 GDS = HERE / "efuse_ls.gds"
 REFERENCE = HERE / "efuse_ls.spice"
@@ -36,11 +36,7 @@ def upstream_views(checkout, scratch):
         )
     layout = db.Layout()
     layout.read(str(layout_path))
-    options = db.SaveLayoutOptions()
-    options.select_cell(layout.cell("efuse_ls").cell_index())
-    options.gds2_write_timestamps = False
-    stream = scratch / "cell.gds"
-    layout.write(str(stream), options)
+    stream = write_gds(layout, scratch / "cell.gds", cell=layout.cell("efuse_ls"))
     subckt = re.search(
         r"^\.subckt efuse_ls\b.*?^\.ends[^\n]*",
         source_path.read_text(),
@@ -98,16 +94,7 @@ def device_topology(report):
 def compare(stream, expected):
     request = json.loads((HERE / "lvs.json").read_text())
     request["layout"]["file"] = str(stream)
-    result = subprocess.run(
-        [KLT, "lvs", "-", "--format", "json"],
-        cwd=HERE,
-        input=json.dumps(request),
-        text=True,
-        capture_output=True,
-    )
-    if result.returncode not in (0, 3):
-        raise RuntimeError(result.stderr or result.stdout)
-    report = json.loads(result.stdout)
+    report = run(["lvs", "-"], request=request, codes=(0, 3), cwd=HERE)
     if report["status"] != expected:
         raise ValueError(f"Expected {expected}, got {report['status']} on {stream}")
     if expected == "match":
@@ -173,33 +160,7 @@ def main():
         if args.efuse_checkout:
             upstream_views(args.efuse_checkout.resolve(), scratch)
         netlist = scratch / "receiver.spice"
-        output = subprocess.run(
-            [
-                KLT,
-                "extract",
-                GDS.name,
-                "--deck",
-                "gf180mcu",
-                "--top",
-                "efuse_ls",
-                "--pdk",
-                "gf180mcuD",
-                "--deck-option",
-                "metal_top=11K",
-                "--pins",
-                ",".join(PINS),
-                "--parasitics",
-                "-o",
-                netlist,
-                "--format",
-                "json",
-            ],
-            cwd=HERE,
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        report = json.loads(output.stdout)
+        report = extract(GDS.name, "efuse_ls", netlist, pins=PINS, parasitics=True, cwd=HERE)
         if (report["status"], report["pin_count"], report["device_count"]) != (
             "extracted",
             5,
