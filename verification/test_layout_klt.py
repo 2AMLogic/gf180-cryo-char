@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -19,6 +20,7 @@ except ImportError:
     db = None
 
 ROOT = Path(__file__).resolve().parents[1]
+MIM_VERIFIER = ROOT / "layout" / "mim" / "verify.py"
 
 
 class NativeOptions(unittest.TestCase):
@@ -349,6 +351,29 @@ class SelectionCallers(unittest.TestCase):
                 self.assertEqual(module.run.keywords, {"cwd": module.HERE})
                 self.assertFalse(hasattr(module, "NATIVE"))
         self.assertIs(switch_banks.KLT, klt.KLT)
+
+
+class MimVerifier(unittest.TestCase):
+    """The MIM verifier replays through this module too (issue #349): it keeps no private
+    `KLT`, `run`, native-deck option list or evidence digest, and binds this module's own."""
+
+    PRIVATE = (
+        r"^KLT\s*=", r"^def run\(", r"subprocess\.run\(\[KLT",
+        r'"--deck-var"|"--pdk-root"', r"hashlib\.sha256\(",
+    )
+
+    def test_the_verifier_keeps_no_private_klt_invocation(self):
+        copies = [line for line in MIM_VERIFIER.read_text().splitlines()
+                  if any(re.search(pattern, line) for pattern in self.PRIVATE)]
+        self.assertEqual(copies, [], MIM_VERIFIER.name)
+
+    @unittest.skipIf(db is None, "the pinned klayout binding is not installed")
+    def test_the_verifier_binds_the_shared_invocation(self):
+        with mock.patch.object(sys, "path", [str(MIM_VERIFIER.parent), *sys.path]):
+            verify = runpy.run_path(str(MIM_VERIFIER))
+        for name in ("KLT", "run", "native_options", "sha"):
+            with self.subTest(name=name):
+                self.assertIs(verify.get(name), getattr(klt, name))
 
 
 class Envelope(unittest.TestCase):
