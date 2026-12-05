@@ -8,7 +8,9 @@ streams them. Every command refuses a parent other than the committed record of
 the stage before it: the receiver stage for the 250 pad controls, and the
 pad-control stage for the oscillator signals, alone or together with the Kelvin
 signals. Those two groups share escapes at one selector bank, so the die takes
-them from one route."""
+them from one route. The passive banks follow on that joint stream, and their
+router input also blocks the exact metal and cuts of every route fixed before,
+so `prepare` and `routes` need the carrier LEFs and the KLayout technology."""
 
 import argparse
 import gzip
@@ -16,11 +18,13 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import tempfile
 
 import klayout.db as db
 
-from assemble import STACK, digest, stream
+from assemble import STACK, digest, route_masks, stream
 from check_members import match
+from layout.carrier import lef_files_in
 from place_specimens import blockages
 from prepare_carrier import section, write_section
 from probe_carrier import placements
@@ -32,12 +36,19 @@ PIN = re.compile(r"\( (\S+) (\S+) \)")
 HERE = Path(__file__).parent
 PARENT = HERE / "device-carrier/receiver-routing.json"
 PAD_CONTROLS = HERE / "pad-control-routing/routing.json"
+JOINT = HERE / "meander-routing/routing.json"
+PASSIVE_BANKS = ("dut_moscap_bank", "dut_pres_bank", "dut_area_diode_bank")
 # Each stage's committed parent record and the banks whose open nets it routes.
 STAGES = {
     "pad-controls": (PARENT, ()),
     "oscillators": (PAD_CONTROLS, ("dut_ro_bank",)),
     "oscillators-and-kelvin": (PAD_CONTROLS, ("dut_ro_bank", "dut_meander_via_bank")),
+    "passives": (JOINT, PASSIVE_BANKS),
 }
+# Stages whose router input blocks the drawn metal of the routes fixed before.
+# The router kept the FIXED records of the passive stage's parent on a first
+# attempt and still drew new wires across them.
+PROTECTED = {"passives"}
 # The DEF counts half-nanometres and the stream counts nanometres.
 DEF_UNITS = db.ICplxTrans(2.0)
 
@@ -72,6 +83,36 @@ def selected(nets, stage="pad-controls"):
     }
 
 
+def protect_fixed(text, lefs, tech):
+    """Add router blockages on the exact signal metal and via cuts already installed."""
+    lefs, tech = Path(lefs), Path(tech)
+    if not tech.is_file():
+        raise ValueError(f"Missing KLayout technology file: {tech}")
+    if not (lefs / "tech.lef").is_file():
+        raise ValueError(f"Missing carrier technology LEF: {lefs / 'tech.lef'}")
+    if not re.search(r"^UNITS DISTANCE MICRONS 2000 ;$", text, re.M):
+        raise ValueError("Fixed-route protection requires the carrier's 0.5 nm DEF grid")
+    fixed = {name: entry for name, entry in section(text, "NETS").items() if "+ FIXED " in entry}
+    with tempfile.TemporaryDirectory() as directory:
+        source = Path(directory) / "fixed.def"
+        source.write_text(write_section(write_section(text, "SPECIALNETS", {}), "NETS", fixed))
+        masks = route_masks(source, tech.resolve(), lefs=lef_files_in(lefs.resolve()))
+    boxes = []
+    for layer, region in masks.items():
+        for polygon in region.merged().each():
+            for part in polygon.decompose_trapezoids():
+                box = part.bbox()
+                if part.area() != box.area():
+                    raise ValueError(f"Nonrectangular route blockage on {layer}")
+                boxes.append(f"- LAYER {layer}\n  RECT ( {box.left} {box.bottom} ) "
+                             f"( {box.right} {box.top} ) ;")
+    text, count = re.subn(r"^BLOCKAGES (\d+) ;$",
+                          lambda m: f"BLOCKAGES {int(m[1]) + len(boxes)} ;", text, flags=re.M)
+    if count != 1 or text.count("END BLOCKAGES") != 1:
+        raise ValueError("Expected a single BLOCKAGES section in the carrier DEF")
+    return text.replace("END BLOCKAGES", "\n".join([*boxes, "END BLOCKAGES"]))
+
+
 def install(nets, routes, stage="pad-controls"):
     expected = selected(nets, stage)
     if set(routes) != set(expected):
@@ -99,18 +140,28 @@ def install(nets, routes, stage="pad-controls"):
     return sorted(fixed)
 
 
-def router_input(text, stage="pad-controls"):
-    return write_section(text, "NETS", selected(section(text, "NETS"), stage))
+def router_input(text, stage="pad-controls", protect=None):
+    """The stage's router input. `protect` is the carrier LEF folder and technology file."""
+    if (stage in PROTECTED) != (protect is not None):
+        raise ValueError(
+            f"The {stage} stage requires the carrier LEFs and technology to block its fixed routes"
+            if stage in PROTECTED
+            else f"The {stage} stage is recorded without fixed-route blockages"
+        )
+    subset = write_section(text, "NETS", selected(section(text, "NETS"), stage))
+    return protect_fixed(subset, *protect) if protect else subset
 
 
-def save_routes(parent, router, out, routes, image, record=None, stage="pad-controls"):
+def save_routes(parent, router, out, routes, image, record=None, stage="pad-controls",
+                protect=None):
     """Save the routed nets and record what the router was given and reported."""
     check_parent(parent, record=parent_record(stage, record))
     prepared = router.read_bytes()
     source = prepared.decode()
-    if source != router_input(parent.read_text(), stage):
+    if source != router_input(parent.read_text(), stage, protect):
         raise ValueError("The router input is not the one prepared from the parent")
     count, _ = blockage_block(source)
+    added = count - blockage_block(parent.read_text())[0]
     routed = (out / "routed.def").read_bytes()
     text = routed.decode()
     expected = section(source, "COMPONENTS")
@@ -153,6 +204,7 @@ def save_routes(parent, router, out, routes, image, record=None, stage="pad-cont
         "router_input_sha256": input_hash,
         "router_image": image,
         "blockages": count,
+        **({"fixed_route_blockages": added} if stage in PROTECTED else {}),
         "routed_nets": len(new),
         "fixed_nets_kept": len(section(block, "NETS")) - len(new),
         "router_drc_findings": 0,
@@ -238,16 +290,24 @@ if __name__ == "__main__":
     # The stage alone selects the parent record. No option substitutes another.
     for command in (prepare, finish, apply):
         command.add_argument("--stage", choices=sorted(STAGES), default="pad-controls")
+    for command in (prepare, finish):
+        command.add_argument("--protect-fixed", nargs=2, type=Path, metavar=("LEFS", "TECH"))
     args = parser.parse_args()
+    if args.command != "apply":
+        # Refuse before any output: a protected stage without its blockages, or
+        # an earlier stage with blockages its record was not routed with.
+        if args.stage in PROTECTED and not args.protect_fixed:
+            parser.error(f"the {args.stage} stage requires --protect-fixed LEFS TECH")
+        if args.stage not in PROTECTED and args.protect_fixed:
+            parser.error(f"the {args.stage} stage does not take --protect-fixed")
     if args.command == "prepare":
         check_parent(args.source_def, record=parent_record(args.stage))
-        args.subset_def.write_text(
-            router_input(args.source_def.read_text(), args.stage)
-        )
+        subset = router_input(args.source_def.read_text(), args.stage, args.protect_fixed)
+        args.subset_def.write_text(subset)
     elif args.command == "routes":
         result = save_routes(
             args.source_def, args.router_def, args.router_output, args.routes,
-            args.image, stage=args.stage,
+            args.image, stage=args.stage, protect=args.protect_fixed,
         )
         args.record.write_text(json.dumps(result, indent=2) + "\n")
     else:

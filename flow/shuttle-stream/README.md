@@ -432,3 +432,61 @@ python "$d/route_faults.py" record /tmp/oscillators-and-kelvin.gds /tmp/fault-co
     --probe /tmp/oscillators-and-kelvin.def /tmp/carrier-lefs
 cmp /tmp/fault-controls.json "$d/meander-routing/fault-controls.json"
 ```
+
+## Passive-bank signal routing
+
+The stage after the joint stream routes the 103 open signals of the MOSCAP, precision-resistor and area-diode banks: 33, 64 and 6 nets. Its parent is the committed joint stream above, GDS SHA-256 `1b77edc6…` and DEF `129b7e75…`, with 325 nets fixed, and every command of `fixture_routes.py` refuses another parent. The stream has 428 connected regular nets of 1,638 and leaves 1,210 open. Its GDS is `28d294b6…` and its DEF `75826d0f…`. [Router input and result](passive-routing/route.json) · [Route geometry and hashes](passive-routing/routing.json) · [Mask connectivity](passive-routing/interfaces.json)
+
+On the first route of this stage the router kept the FIXED records of its parent and still drew new wires across their metal. The router input of this stage therefore carries a blockage on every rectangle of metal and every via cut of the 325 fixed routes: 7,449 blockages after the DEF's own 6,262, 13,711 in all. `prepare` and `routes` take the carrier LEFs and the KLayout technology with `--protect-fixed` to draw them. Both commands stop before writing anything when the option is missing, and `routes` rebuilds the protected input from the parent and refuses a router input that differs from it. The earlier stages are recorded without these blockages and refuse the option. The installed DEF keeps the parent's 6,262 blockages.
+
+The detailed router ended with zero violations after eight passes, its iterations 0 to 7: 4,944, 102, 54, 47, 47, 1, 1 and 0 violations. A second run gave the same routed DEF and archive. No route is edited after the router. The 325 routes of the stages before are unchanged, and the stream draws no metal inside any of the 6,262 blockages. The stage uses `oscillator-routing/route.tcl` as it is, so the global-router options are the committed ones and no environment variable changes them.
+
+The probe traces the saved mask as in the stages before. Its record differs from the joint stream's only in the GDS digest and the count of connected nets, 428 instead of 325. All twelve Kelvin sites keep four separate conductors and `ring_vro` and `ring_vss` stay two conductors.
+
+`route_faults.py record-passives` writes nine faulty copies of this stream and requires the probe to refuse each: three on the new routes and the six of the joint stage, whose refusals are word for word those recorded there. [Fault controls](passive-routing/fault-controls.json)
+
+| Fault on a passive route | Probe refusal |
+|---|---|
+| 0.8 µm cut in the Metal2 trunk of `F1_425` at (2,087.12 µm, 4,650.40 µm) | `Open fixed carrier signal F1_425` |
+| Metal2 bridge from `S1_459` to the Kelvin wire `F1_465` fixed by the stage before, at y = 3,550.00 µm | `DUT contact sw_bank_28.S1_459 expects sw_bank_28.S1_459 on its component, found sw_bank_28.S1_459, sw_bank_29.F1_465` |
+| Metal2 bridge from `S2_462` to `S1_463`, both routed in this stage, at y = 3,600.00 µm | `DUT contact sw_bank_28.S2_462 expects sw_bank_28.S2_462 on its component, found sw_bank_28.S1_463, sw_bank_28.S2_462` |
+
+The stage scripts refuse the oscillator-only stream as parent DEF or GDS (`Stale parent DEF: not the committed parent stage`, `Stale parent GDS: not the committed parent stage`), a router input prepared without the fixed-route blockages (`The router input is not the one prepared from the parent`), a run directory without `run.sha256` or with an edited `routed.def`, a non-empty `detail.drc` (`The detailed router left design-rule findings`) and the joint archive offered as this stage's (`Router output differs from the selected fixture nets`).
+
+The detailed router's zero findings are its own check of the routes. This stream has no native GF180D report: the foundry decks were not run on it, and die-level DRC and LVS remain open.
+
+### Superseded records
+
+The first record of this stage described GDS `353bcb3c…` and DEF `e7d0894c…` with route archive `1d4598ae…` on the joint GDS `81917517…` and DEF `cc8c4e16…`. It is superseded because the placement changed to open Kelvin site 481 and every stage after it was rebuilt. On that parent the router left one Metal2 spacing finding between `F2_422` and `F3_422`, and `pin_access.py` moved one via and one Metal2 segment 0.24 µm to clear it. The route on the rebuilt parent has no finding, so that script is removed with the repair it made. It remains in the history of this repository at commit `d6b278c`. The two native-deck reports of the repaired pin window, `pin-before.lyrdb` and `pin-after.lyrdb`, are kept as written and describe masks that are no longer built. [Superseding record](passive-routing/pin-access-superseded.json)
+
+### Reproduction
+
+Build the joint stream above first. The route takes about seven minutes in the OpenROAD image recorded above and ran on the workstation with four threads. The probe takes about 20 minutes.
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+p="$d/passive-routing"
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+image=sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774
+joint=/tmp/oscillators-and-kelvin
+python "$d/fixture_routes.py" prepare "$joint.def" /tmp/passives-router.def --stage passives \
+    --protect-fixed /tmp/carrier-lefs "$tech"
+run_dir=$(mktemp -d /tmp/passives-route.XXXXXXXX)
+CARRIER_INPUT=/tmp/passives-router.def CARRIER_LEFS=/tmp/carrier-lefs CARRIER_OUTPUT="$run_dir" \
+    openroad -no_init -exit "$d/oscillator-routing/route.tcl"
+python "$d/fixture_routes.py" routes "$joint.def" /tmp/passives-router.def "$run_dir" \
+    /tmp/passives-routes.def.gz /tmp/passives-route.json --image "$image" --stage passives \
+    --protect-fixed /tmp/carrier-lefs "$tech"
+cmp /tmp/passives-routes.def.gz "$p/routes.def.gz"
+cmp /tmp/passives-route.json "$p/route.json"
+python "$d/fixture_routes.py" apply "$joint.def" "$joint.gds" /tmp/carrier-lefs \
+    "$tech" "$p/routes.def.gz" /tmp/passives.def /tmp/passives.gds /tmp/passives.json --stage passives
+cmp /tmp/passives.json "$p/routing.json"
+python "$d/probe_carrier.py" /tmp/passives.gds /tmp/passives.def /tmp/carrier-lefs \
+    /tmp/passives-interfaces.json --placement-preview
+cmp /tmp/passives-interfaces.json "$p/interfaces.json"
+python "$d/route_faults.py" record-passives /tmp/passives.gds /tmp/passives-fault-controls.json \
+    --probe /tmp/passives.def /tmp/carrier-lefs
+cmp /tmp/passives-fault-controls.json "$p/fault-controls.json"
+```

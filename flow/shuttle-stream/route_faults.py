@@ -1,9 +1,12 @@
-"""Fault controls: open or bridge one oscillator or Kelvin route on a copy of the stream.
+"""Fault controls: open or bridge one oscillator, Kelvin or passive route on a copy of the stream.
 
 Each fault is one Metal2 rectangle, in nanometres, removed from or added to the
 top cell. The carrier probe has to refuse every copy this writes. `record` writes
-each copy, with the pad-control open of the stage before, runs the probe on it
-and saves what the probe said."""
+each copy of the joint oscillator and Kelvin stream, with the pad-control open
+of the stage before, runs the probe on it and saves what the probe said.
+`record-passives` does the same on the passive stream with the faults on its own
+routes added, so the stages before it are opened and bridged again under the
+passive wires."""
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -33,12 +36,23 @@ FAULTS = {
     # 0.54 µm apart at the oscillator bank's two supply contacts.
     "bridge-supplies": ("bridge", (3066860, 4659060, 3067680, 4659340), 2),
 }
+# Faults on the routes the passive stage adds to the joint stream.
+PASSIVE_FAULTS = {
+    # 0.8 µm out of the MOSCAP force trunk F1_425, where it runs alone.
+    "open-passive": ("cut", (2086840, 4650000, 2087400, 4650800), 1),
+    # The precision-resistor sense wire S1_459 to the Kelvin force wire F1_465
+    # that the stage before fixed, on the next track.
+    "bridge-passive-to-fixed": ("bridge", (469840, 3549860, 470400, 3550140), 2),
+    # Two wires of this stage on neighbouring tracks, S2_462 and S1_463.
+    "bridge-passives": ("bridge", (467040, 3599860, 467600, 3600140), 2),
+}
+EVERY_FAULT = FAULTS | PASSIVE_FAULTS
 # The open that open_pad_control.py cuts into a route fixed by the stage before.
 PAD_CONTROL = "open-pad-control"
 
 
 def apply_fault(source, output, name):
-    kind, box, wires = FAULTS[name]
+    kind, box, wires = EVERY_FAULT[name]
     layout = stream(source)
     top = layout.top_cell()
     shapes = top.shapes(layout.layer(*METAL2))
@@ -90,8 +104,8 @@ def refusal(name, source, definition, lefs, scratch):
     raise ValueError(f"The probe accepted the {name} fault")
 
 
-def record(source, definition, lefs, scratch):
-    names = [*sorted(FAULTS), PAD_CONTROL]
+def record(source, definition, lefs, scratch, faults=FAULTS):
+    names = [*sorted(faults), PAD_CONTROL]
     with ProcessPoolExecutor(len(names)) as pool:
         jobs = [
             pool.submit(refusal, name, source, definition, lefs, scratch)
@@ -103,16 +117,17 @@ def record(source, definition, lefs, scratch):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("fault", choices=[*sorted(FAULTS), "record"])
+    records = {"record": FAULTS, "record-passives": EVERY_FAULT}
+    parser.add_argument("fault", choices=[*sorted(EVERY_FAULT), *records])
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path, help="faulty GDS, or the record to write")
     parser.add_argument("--probe", nargs=2, type=Path, metavar=("DEF", "LEFS"))
     args = parser.parse_args()
-    if args.fault != "record":
+    if args.fault not in records:
         apply_fault(args.source, args.output, args.fault)
     elif not args.probe:
-        parser.error("record needs --probe DEF LEFS")
+        parser.error(f"{args.fault} needs --probe DEF LEFS")
     else:
         with tempfile.TemporaryDirectory() as scratch:
-            result = record(args.source, *args.probe, scratch)
+            result = record(args.source, *args.probe, scratch, records[args.fault])
         args.output.write_text(json.dumps(result, indent=2) + "\n")
