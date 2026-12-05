@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "sha256": "2d384ac893352ee367457f8b937688af2a91d3942979a31e49dbe79275b27512",
+      "size": 15861136,
+      "kind": "evidence",
+      "producer": {
+        "tool": "ngspice",
+        "version": "46",
+        "loom.repo": "2AMLogic/gf180-cryo-char",
+        "commit": "2b81cbc7a43448945b0ed99c67c5cc4affc78a2b"
+      },
+      "uri": "artifact:evidence/2AMLogic__gf180-cryo-char/2d/2d384ac893352ee367457f8b937688af2a91d3942979a31e49dbe79275b27512",
+      "name": "cryo-direct-fet-baselines.tar.gz",
+      "media_type": "application/gzip"
+    }
+  ]
+}
