@@ -11,6 +11,9 @@ _None yet._
 
 ### 2026-12-04
 
+- **PR #256**: Place all eleven device banks inside the CryoChar shuttle carrier
+- **PR #311**: docs: bring the repo-layout tree in line with the repository
+- **PR #309**: chore: install Repo Skills v0.27.8
 - **Issue #213** (closed): Consolidate seven klt.socket/1 descriptor builders into layout/klt.py
 - **PR #215**: refactor(klt): consolidate seven klt.socket/1 envelope builders into layout/klt.py
 - **Issue #276** (closed): Replace hand-rolled hashlib.sha256(read_bytes()) at 13 sites with layout.records.sha256_file
