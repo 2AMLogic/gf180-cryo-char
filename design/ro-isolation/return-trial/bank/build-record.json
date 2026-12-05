@@ -1,0 +1,91 @@
+{
+  "mask": "design/ro-isolation/return-trial/bank/ro_bank.gds.gz",
+  "tools": {
+    "python": "3.12.13",
+    "klayout": "0.30.14",
+    "zlib": "1.2.12",
+    "platform": "darwin-arm64",
+    "fill_script": "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py",
+    "fill_script_sha256": "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17",
+    "pdk": "gf180mcuD"
+  },
+  "inputs": {
+    "design/ro-isolation/ro_7t_read.gds": "d53452e20b0daabf18b0880f857251ebcb56144f45740a40c1fd0338edd182b0",
+    "design/ro-isolation/ro_9t_read.gds": "3f7ae1f2ccb8cd745348d997243ed94eb7cc3aa6203711a71049a95ceb4d4c01",
+    "design/ro-isolation/ro_12t_read.gds": "9a16c8431f02b2383a43a4560a5ab5576ac168838d1bcf69b0edeb4edaefd779",
+    "design/ro-crossing/efuse_ls.gds": "391a624740b1cfbd29f85b9ba835f2edb05d585e3347a8e2a93810d6013f1ae3",
+    "design/bank/ro_bank.gds": "4889e90f57f215bcae79785f3a5744854fb3a94fe3ea1b606724b62a330e9a7a",
+    "design/bank/ro_bank.socket.json": "59a262bfccde722f552e638bb8455fec6ba7fb10e547012fd16860097d3f3278",
+    "tech_lef": "842b186318d53844561af4ec530b4e30d8ba519bcc58d512a363ef255acc7abd",
+    "klayout_tech": "bc782cd127cdf0a694225c5c65d9f19affa7cf894f49da3ffc0c44943890e7d8"
+  },
+  "library_at_record": {
+    "flow/shuttle-stream/assemble.py": "5c500ba249341cca37dabdb14ea6298d36de2f134f2eae3845e68cda701842b3",
+    "flow/shuttle-stream/specimen_banks.py": "39387aaace3aaae71a3e940654556a3806602bbeb639d4d3f756fc3994f92f85",
+    "flow/shuttle-stream/selection_power.py": "a27a7044ed97f2a01f8219a6493f4b0e6477a34c7df437138328db4c37185413",
+    "layout/carrier.py": "b51b2cbfe72b1d125890495de4292453d51af47b1f9db0bb5a070a65e73dccb5",
+    "layout/lef.py": "0ff7b269eeed3eafd7683b8604a93c9013fb3dc5e7933d53f4f7653be581d748",
+    "layout/selection/landing.py": "363b34f28029b32480e22a279023a9a40edbdfd6b8bb7911413231bb1d5a2698",
+    "layout/selection/route.py": "9038725e12a6d92da8fa5b0d4dc4d0f40ff2c3db1dbfc70910e456985250fefc"
+  },
+  "scripts": {
+    "abstract.py": "970bec4b04fc6b4c7cd982ced4b5f9ccaf737bd7103ae311a351dd236e0e53d1",
+    "antenna_bridges.py": "8cb89dda893669d84e9297e032ca5ed24b9cc1499063e0c13932577e7695b9fe",
+    "antenna_jumper.py": "f58a84567220032e0ae7c64890add9fb7e853337702a8f5ade1289726a069aa9",
+    "antenna_lower.py": "a787ee48b355c02c0c2ef520ac6b3e4a9b90fd00a6164c97c13aeb2460b450b1",
+    "island_12t.py": "53798610126b1a8479cbe3b7ace5686984e2959945d1724016d81aee99cf1e68",
+    "island_ring.py": "6acbdd122e174487f9c2310544381400422a1f3efb68c99dbb6ab805eee64967",
+    "island_shifter.py": "3965d65a9a1eb4a63613b62f48cadee5716d8f0c0a3dfcfb2213de37ab048e18",
+    "place.py": "ab2498cef3ab1ae2df765dafaf712fa6c4ac026dce86da97974c2cad20ed670c",
+    "route.tcl": "f79afd6ce0928e702b8748dd19f520fd408c8c35d0e82a51e9d55ee2abb75b05",
+    "socket_windows.py": "0ee14f0a2d2adf91f13d8546aaa34f14ac2c3a64356010df9ae72b7933b8a932",
+    "stream_bank.py": "a7439ef10c9c5c434c040c988d219f9d04f7c3d35e26052aa1bb70c1de307514",
+    "strip_marker.py": "0fafd811be89c5f9961b9054021f94e83c428a9d517a2234cb7ec6b8bc971302",
+    "trim_landings.py": "f345ac45b399bec4ba57fb68389122993af33601821e4d21c8b66aec5badf311"
+  },
+  "route": {
+    "routed_def": "build/routed.def",
+    "routed_def_sha256": "f2688f90d34dd33cf3f499d06a84f8ccd146f89408f753054bae2f419d064fa1",
+    "image": "openroad/orfs@sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774",
+    "fresh_route": {
+      "date": "2026-12-05",
+      "runs": 3,
+      "host": "linux/amd64 image under emulation on arm64",
+      "threads": 4,
+      "routed_def_sha256": "f2688f90d34dd33cf3f499d06a84f8ccd146f89408f753054bae2f419d064fa1",
+      "identical_to_recorded": true,
+      "router_violations": 0
+    }
+  },
+  "outputs": {
+    "islands/7t-unfilled.gds": "045815de261b9e660d6fde0e9ca850d2f234fce03b10830683b57f1d24d2bb0e",
+    "islands/7t-filled.gds": "839de5859833832894a5515e63005fd9ecca3ea3530b8fb6087e636ba3d0d404",
+    "islands/ro_7t_island.gds": "6bccabc7ebc8872bfd18bafe19febd856a3034e4bc2f74f9b81ef0ea935ef8dc",
+    "islands/9t-unfilled.gds": "5d998e0cc8054ef6e37389368d3b7750cd70b74762259d837a2bab85748beede",
+    "islands/9t-filled.gds": "feb8b2dba8eac0085449007ab54d5b5582b3ef3349b09b7804db779822ea8471",
+    "islands/ro_9t_island.gds": "0fb6028b7273e5abd8135b16d32a2a5509f69b1849fd7dbfa53162088b381e0b",
+    "islands/ro_12t_island.gds": "8804ede1cde8a2eb5944586df4a72eac9fab181ac0b8ee5910d28fe3e7e4f058",
+    "islands/shifter-unfilled.gds": "058dede5b0b165e36dcee4a6e6dd3ea05c9a022d0bd5a184c04b6b1fa7d0ccc4",
+    "islands/shifter-filled.gds": "ce46007465c159d065a3959756273f2a64551b0ce0d194d828cc9f0412ce4212",
+    "islands/efuse_ls_islands.gds": "62b9e88945d4555cacaa43d3b23be06c9c51062d9b35f3ff4fb9c8de68a7da7b",
+    "route/socket.json": "01567d806ece07025b3f95f12629681aa995cff1c0fc8d9083a57dc10f64790b",
+    "route/placed.gds": "382178d030cbe2917e87d0be200f06585f9bb55b85bd14abf47a7d0a98d66062",
+    "route/bank.def": "2ba2a0e84d3e737d8bc4e2c7fcd17069e0b138aa50c7a0a9d2cb37153397c888",
+    "route/pins.json": "43010cf08c3fd068e90af3eb5a1f17812ff28a5ba95c42d80530fb68a6b45ea6",
+    "route/windows.json": "bc2e610851d246e7753616c59fa85b7afd448a2b5cd65a79eed7e79edc057217",
+    "route/lef/isolated_7t.lef": "147051a44e3ead482bf5960be6a6bedd75ba072a670634e89e190d7d4474f13c",
+    "route/lef/isolated_9t.lef": "fa3bcf77f8a9967ab6945056e1a9f21d1f2f4f4e85d0ff0d5bac9d8bd23d2224",
+    "route/lef/isolated_12t.lef": "b71a6b23283179638af720a70340f53f6ae7b0eb429b3dcb0eaea4f05c57e74d",
+    "route/lef/isolated_shifter.lef": "4f5965deb92efeee50efe783e71b3d54e74d85af5cb23c37c4a4ba528b8c7aed",
+    "route/routed.def": "f2688f90d34dd33cf3f499d06a84f8ccd146f89408f753054bae2f419d064fa1",
+    "route/wired.gds": "b1a679ef095bd5ae9a0f859bb5a0638dc2d26d50fe0c133b38ee1ec4f16d52d9",
+    "filled.gds": "229f6e332df50510b4507727e65dbebee92ad2b6fd2964f94e7b5956674c8579",
+    "fill.json": "4b08b99ef27fb96baa4893245f7f51026db4f46a899e3928a6eb593b77046c04",
+    "first.gds": "f086386eefe483261eed3d51257c0455f0e44551d9f41665d3eac7346f6712e1",
+    "third.gds": "4da3497fd9ce61269d519ad1076da3be390bcb3e65751d70ae7bfbc9efb9871d",
+    "fourth.gds": "19459e94624fa3e1e4b82d0d40c5283fc00372e6b8fdd018dd38ac531e0be4da",
+    "ro_bank.gds": "87600d0f01b1a5d967e80f646d3e3603740c70f1446db3bd63e6e28fa9e4abca",
+    "landing.json": "4cd9a5a0814de32da6581c97beb5d3c4eb9f7e0e0b1fc4ec2b99d8dd641f4aad",
+    "ro_bank.gds.gz": "0af422c215b083d72b370e931954251654e629de5a125d2728c3737f6ab4de05"
+  }
+}

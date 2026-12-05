@@ -10,6 +10,7 @@ import klayout.db as db
 
 from assemble import digest, stream, route_masks, on_stream_grid, STACK
 from check_members import match
+from layout.gds import write_gds
 from layout.selection import bus_interface, route
 from selection_power import bank_labels
 from prepare_carrier import section, write_section, terminals
@@ -359,9 +360,7 @@ def build(parent, physical, views, records, lefs, tech, output, gds, report):
             raise ValueError(f"Bias routes differ from the DEF readback on {lname}")
         existing.clear()
         existing.insert(masks)
-    opt = route.options()
-    opt.select_cell(root.cell_index())
-    base.write(str(gds), opt)
+    write_gds(base, gds, cell=root)
     saved = stream(gds)
     src = stream(views)
     st = saved.top_cell()

@@ -12,6 +12,7 @@ import unittest
 
 import klayout.db as db
 
+from layout.gds import write_gds
 from layout import netlist
 from layout.selection import bus_interface, route
 
@@ -252,7 +253,7 @@ class CompactCarrierGeometry(unittest.TestCase):
         layout, routed = self.core_preview()
         top = layout.top_cell()
         gds = self.work / "preview.gds"
-        layout.write(str(gds), route.options())
+        write_gds(layout, gds)
         clean = probe(gds, routed, self.work, preview=True)
         self.assertEqual(clean["digital_nets"], 90)
         self.assertEqual(clean["digital_nets_physically_connected"], 0)
@@ -290,7 +291,7 @@ class CompactCarrierGeometry(unittest.TestCase):
                 shape = top.shapes(layout.layer(36, 0)).insert(
                     db.Path([db.Point(x, y) for x, y in points], 280)
                 )
-                layout.write(str(gds), route.options())
+                write_gds(layout, gds)
                 shape.delete()
                 with self.assertRaisesRegex(ValueError, error):
                     probe(gds, routed, self.work, preview=True)
@@ -316,14 +317,14 @@ class CompactCarrierGeometry(unittest.TestCase):
         routed.write_text(write_section(core_def, "NETS", nets))
 
         gds = self.work / "standard-cell.gds"
-        layout.write(str(gds), route.options())
+        write_gds(layout, gds)
         self.assertEqual(
             probe(gds, routed, self.work, preview=True)["digital_nets"], 90
         )
         top.shapes(layout.layer(36, 0)).insert(
             db.Path([db.Point(536000, 4659600), port], 280)
         )
-        layout.write(str(gds), route.options())
+        write_gds(layout, gds)
         with self.assertRaisesRegex(
             ValueError, r"bank_enable\[0\] reaches DUT contact sw_bank_28\.F1_451"
         ):
@@ -345,7 +346,7 @@ class CompactCarrierGeometry(unittest.TestCase):
         )
         via.delete()
         gds = self.work / "open-strap.gds"
-        layout.write(str(gds), route.options())
+        write_gds(layout, gds)
         with self.assertRaisesRegex(
             ValueError,
             r"expects sw_bank_31\.F1_511, sw_bank_31\.S1_511 .*found sw_bank_31\.F1_511$",

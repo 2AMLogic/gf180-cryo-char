@@ -29,6 +29,7 @@ from klayout import db
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import instantiate, load_cells  # noqa: E402
 from spec.structure_map import MAP, read_map  # noqa: E402
@@ -541,9 +542,7 @@ def main():
                 row["code"], {"status": row["status"], "reason": row["reason"]}
             )
         references(built, args.out)
-        options = db.SaveLayoutOptions()
-        options.gds2_write_timestamps = False
-        layout.write(str(args.out / "moscap_cells.gds"), options)
+        write_gds(layout, args.out / "moscap_cells.gds")
         # The cells keep their code-named pins for standalone LVS. Inside the bank the
         # p-substrate merges every NMOS body tap, so the bank names that node once.
         for top, art in cells.values():
@@ -552,8 +551,7 @@ def main():
         write_socket(
             args.out / f"{BANK}.socket.json", socket(outline, pins, bus_interface.load())
         )
-        unfilled = Path(tmp) / "bank.gds"
-        layout.write(str(unfilled), options)
+        unfilled = write_gds(layout, Path(tmp) / "bank.gds")
         filled = Path(tmp) / "filled.gds"
         subprocess.run(
             [
@@ -573,7 +571,7 @@ def main():
         final = db.Layout()
         final.read(str(filled))
         final.cell("density_fill").name = f"{BANK}__density_fill"
-        final.write(str(args.out / "moscap_bank.gds"), options)
+        write_gds(final, args.out / "moscap_bank.gds")
         geometry = {
             "pdk_open_pdks_commit": PDK_COMMIT,
             "npfet_review_recorded": "An independent source review must confirm this before generation"

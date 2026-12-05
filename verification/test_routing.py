@@ -8,6 +8,8 @@ rules alone and saw its own spacing control, and the stream places every bank,
 riser, landing and fill window the record describes."""
 
 import json
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -16,9 +18,10 @@ from layout.selection import bus_interface, probe
 
 try:  # the pinned klt install brings the binding; the stream checks skip without it
     import klayout.db as db
-    from layout.selection import route
 except ImportError:
-    db = route = None
+    db = route = route_verify = None
+else:
+    from layout.selection import route, route_verify
 
 ROOT = Path(__file__).resolve().parents[1]
 SELECTION = ROOT / "layout/selection"
@@ -216,6 +219,46 @@ class RecordTest(unittest.TestCase):
 
 
 @unittest.skipIf(db is None, "the pinned klayout binding is not installed")
+class ModuleTest(unittest.TestCase):
+    AS_SCRIPT = """\
+import runpy, sys
+sys.argv = ["route.py", "--help"]
+try:
+    runpy.run_path("route.py", run_name="__main__")
+except SystemExit as e:
+    assert e.code in (0, None), e.code
+from layout.selection import route_verify
+builder = sys.modules["layout.selection.route"]
+assert builder.__name__ == "__main__", builder.__name__
+assert route_verify.build is builder.build and route_verify.run is builder.run
+"""
+
+    def test_the_checks_live_in_the_sibling_over_the_builder_s_own_geometry(self):
+        """`route.py` builds the stream and `route_verify.py` checks it (#234): every
+        post-build check lives on the sibling and none on the builder, and the sibling
+        reads the builder's geometry constants and helpers by reference, never a copy."""
+        checks = ("box_distance", "sense_metal", "clearance", "LAYERS", "regions", "trace", "suffix", "top_model",
+                  "pinonly_sibling", "extract_top", "bus_capacitance", "extract_banks", "connectivity", "mim_reach", "controls",
+                  "DENSITY", "native_drc", "curated_drc", "ALLOCATION_PA", "per_branch", "population")
+        for name in checks:
+            self.assertTrue(hasattr(route_verify, name), name)
+            self.assertFalse(hasattr(route, name), name)
+        shared = ("BUSES", "METAL2", "VIA2", "METAL3", "VIA3", "METAL4", "VIA4", "METAL5", "MIM_ABSTRACT",
+                  "MIM_SIZES", "MIM_X", "DECODER", "OSCILLATOR", "BAR", "PAD_W", "PAD_X0", "PAD_Y0",
+                  "ROOT", "TOP", "TRUNK_PITCH",
+                  "TRUNK_Y0", "build", "mim_routes", "run")
+        for name in shared:
+            self.assertIs(getattr(route_verify, name), getattr(route, name), name)
+
+    def test_the_script_entry_is_the_builder_the_sibling_sees(self):
+        """Run as a script (`uv run --script layout/selection/route.py`), `route.py` is
+        `__main__`; it registers itself as `layout.selection.route`, so the sibling's
+        imports resolve the running module instead of executing `route.py` a second time."""
+        done = subprocess.run([sys.executable, "-"], input=self.AS_SCRIPT, cwd=SELECTION, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+
+@unittest.skipIf(db is None, "the pinned klayout binding is not installed")
 class StreamTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -302,7 +345,7 @@ class StreamTest(unittest.TestCase):
             macro = macros[name]
             self.assertEqual(at["size_nm"], macro["size_nm"])
             outline = db.Region(inst.trans * db.Box(0, 0, *macro["size_nm"]))
-            for layer in route.LAYERS:
+            for layer in route_verify.LAYERS:
                 pins = db.Region()
                 for pin in macro["pins"].values():
                     if {"Metal3": route.METAL3, "Metal5": route.METAL5}[pin["layer"]] == layer:
@@ -357,13 +400,13 @@ class StreamTest(unittest.TestCase):
             self.assertTrue(db.LayoutDiff().compare(restored.cell(master), self.original.cell(master), 0, 0), name)
 
     def test_every_riser_carries_its_bank_pin_to_its_trunk_track_through_the_stack(self):
-        regs = route.regions(self.layout, self.top)
+        regs = route_verify.regions(self.layout, self.top)
         pads = {p["bus"]: p for p in FLOOR["pads"]}
         for name, at in PLACED.items():
             for pin, x, y in BANKS[name]["pins_nm"]:
                 if pin not in BUSES or pin == "GUARD":
                     continue
-                reached = route.trace(regs, route.METAL2, (at["x"] + x - 200, at["y"] + y - 400, at["x"] + x + 200, at["y"] + y - 200))
+                reached = route_verify.trace(regs, route.METAL2, (at["x"] + x - 200, at["y"] + y - 400, at["x"] + x + 200, at["y"] + y - 200))
                 k = FLOOR["trunk"]["order"].index(pin)
                 yc = FLOOR["trunk"]["track0_y_nm"] + k * FLOOR["trunk"]["pitch_nm"]
                 x = pads[pin]["stub_x_nm"]
@@ -394,17 +437,17 @@ class StreamTest(unittest.TestCase):
             self.assertTrue(((metal & channel) ^ expected).is_empty(), bus)
 
     def test_trace_keeps_concave_metal_and_requires_overlap_at_a_cut(self):
-        regs = {layer: db.Region() for layer in route.LAYERS}
+        regs = {layer: db.Region() for layer in route_verify.LAYERS}
         metal = db.Region(db.Box(0, 0, 20, 5)) + db.Region(db.Box(0, 0, 5, 20))
         regs[route.METAL2] = metal.merged()
         # The left cut lands on the L. The right cut only touches its outer edge.
         regs[route.VIA2] = db.Region([db.Box(1, 1, 3, 3), db.Box(20, 1, 22, 3)])
-        reached = route.trace(regs, route.METAL2, (1, 12, 3, 14))
+        reached = route_verify.trace(regs, route.METAL2, (1, 12, 3, 14))
         self.assertTrue((reached[route.METAL2] ^ metal).is_empty())
         self.assertTrue((reached[route.VIA2] ^ db.Region(db.Box(1, 1, 3, 3))).is_empty())
 
     def test_every_pad_landing_spans_the_pad_fingers_and_reaches_every_guard_track(self):
-        regs = route.regions(self.layout, self.top)
+        regs = route_verify.regions(self.layout, self.top)
         for pad in FLOOR["pads"]:
             x0 = pad["x0_nm"]
             landing = pad["landing_nm"]
@@ -414,7 +457,7 @@ class StreamTest(unittest.TestCase):
             self.assertLess(landing[1], route.PAD_Y0)
         guard = FLOOR["trunk"]["order"].count("GUARD")
         pad = next(p for p in FLOOR["pads"] if p["bus"] == "GUARD")
-        reached = route.trace(regs, route.METAL2, (pad["stub_x_nm"] - 200, route.PAD_Y0 + route.BAR[2] + 1000,
+        reached = route_verify.trace(regs, route.METAL2, (pad["stub_x_nm"] - 200, route.PAD_Y0 + route.BAR[2] + 1000,
                                                    pad["stub_x_nm"] + 200, route.PAD_Y0 + route.BAR[2] + 2000))
         ys = [FLOOR["trunk"]["track0_y_nm"] + k * FLOOR["trunk"]["pitch_nm"] for k, bus in enumerate(FLOOR["trunk"]["order"]) if bus == "GUARD"]
         for yc in ys:
@@ -425,7 +468,7 @@ class StreamTest(unittest.TestCase):
         """Recomputed from routing.gds: every sense-carrying net traced through the
         stack from its own seed, the minimum over all of its edges, and the recorded
         nearest edge is a drawn edge of that net on that layer."""
-        regs = route.regions(self.layout, self.top)
+        regs = route_verify.regions(self.layout, self.top)
         order = INTERFACE["tracks"]["order"]
         seeds = []
         for pad in FLOOR["pads"]:
@@ -445,7 +488,7 @@ class StreamTest(unittest.TestCase):
         self.assertEqual({s[0] for s in seeds}, MIM_NETS | {"S1", "S2", "S3", "S4"})
         edges = []
         for net, layer, seed in seeds:
-            for lay, region in route.trace(regs, layer, seed).items():
+            for lay, region in route_verify.trace(regs, layer, seed).items():
                 if lay in (route.METAL2, route.METAL3, route.METAL4, route.METAL5):
                     edges += [(net, lay, e) for p in region.merged().each() for e in p.each_edge()]
         self.assertGreater(len(edges), 100)
@@ -455,10 +498,10 @@ class StreamTest(unittest.TestCase):
             entry = RECORD["clearance"][name]
             self.assertEqual(entry["region_nm"], region)
             box = [region[0], region[1], region[2], region[3]]
-            nearest = min(round(route.box_distance(e.bbox(), db.Box(*box)) * 0.001, 3) for _, _, e in edges)
+            nearest = min(round(route_verify.box_distance(e.bbox(), db.Box(*box)) * 0.001, 3) for _, _, e in edges)
             self.assertEqual(entry["min_distance_um"], nearest, name)
             e = db.Box(*entry["closest_edge_nm"])
-            self.assertEqual(round(route.box_distance(e, db.Box(*box)) * 0.001, 3), entry["min_distance_um"], name)
+            self.assertEqual(round(route_verify.box_distance(e, db.Box(*box)) * 0.001, 3), entry["min_distance_um"], name)
             hits = [(n, l) for n, l, g in edges if g.bbox() == e]
             self.assertIn((entry["closest_net"], tuple(int(v) for v in entry["closest_layer"].split("/"))), hits, name)
             self.assertLess(entry["min_distance_um"], entry["bank_outline_min_distance_um"], name)
@@ -466,7 +509,7 @@ class StreamTest(unittest.TestCase):
 
     def test_the_mim_pin_rectangles_are_on_the_net_of_their_bank_pin(self):
         abstract = json.loads((SELECTION / "mim-abstract.json").read_text())
-        reach = route.mim_reach(self.layout, self.top, {"banks": {int(n): at for n, at in PLACED.items()},
+        reach = route_verify.mim_reach(self.layout, self.top, {"banks": {int(n): at for n, at in PLACED.items()},
                                                         "mim_y_nm": {c: m["y_nm"] for c, m in FLOOR["mim"].items()}},
                                 {28: {"pins": BANKS["28"]["pins_nm"], "outline": BANKS["28"]["outline_nm"]}}, abstract,
                                 RECORD["routing"]["mim"])

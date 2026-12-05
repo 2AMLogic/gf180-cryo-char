@@ -28,13 +28,14 @@ from generate import (
 )  # noqa: E402
 
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.klt import KLT, extract, native_options, run, sha  # noqa: E402
+from layout.klt import (  # noqa: E402
+    KLT, envelope, extract, lef_abstract, native_options, run, sha, socket_check, store_envelopes,
+)
 from layout.selection import landing  # noqa: E402
 
 # KLT resolves the pinned PDK from this environment, so every report it
 # writes names the deck as $PDK_ROOT/... instead of a host path.
 PDK_ENV = None
-PDK_ROOT = None
 RECORD = False
 CLASSES = {"diode_nd2ps_06v0": (445, 450), "diode_pd2nw_06v0": (446, 451)}
 STREAMS = ("gds", "spice", "fill.json")
@@ -385,40 +386,10 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
         pin: ([36, 10], x / 1000, y / 1000) for pin, (_, x, y) in bank["pins"].items()
     }:
         raise ValueError(f"{socket.name} differs from the generator's pins")
-    checked = run(["socket-check", gds, "--socket", socket, "--top", BANK], cwd=HERE, env=PDK_ENV)
-    if checked["status"] != "pass":
-        raise ValueError(f"socket check {checked['status']}: {checked['checks']}")
+    socket_check(gds, socket, BANK, cwd=HERE, env=PDK_ENV)
     lef = scratch / f"{BANK}.lef"
-    abstract = run(
-        [
-            "lef-abstract",
-            gds,
-            "--socket",
-            socket,
-            "--macro-name",
-            BANK,
-            "--cell-library",
-            "gf180mcu_fd_sc_mcu7t5v0",
-            "--pdk",
-            "gf180mcuD",
-            "--top",
-            BANK,
-            "--symmetry",
-            "X Y",
-            "-o",
-            lef,
-        ],
-        cwd=HERE,
-        env=PDK_ENV
-    )
-    if (
-        abstract["pin_count"] != len(bank["pins"])
-        or abstract["unroutable_pins"]
-        or abstract["self_check"]["status"] != "pass"
-    ):
-        raise ValueError(
-            f"the LEF abstract covers {abstract['pin_count']} pins: {abstract['self_check']}"
-        )
+    abstract = lef_abstract(gds, socket, BANK, lef, symmetry="X Y", expected_pins=len(bank["pins"]),
+                            cwd=HERE, env=PDK_ENV)
     committed = HERE / f"{BANK}.lef"
     if RECORD:
         committed.write_bytes(lef.read_bytes())
@@ -509,21 +480,6 @@ def severed_strap(scratch, ports):
     return counts
 
 
-# Neither survives a replay and neither is evidence: the wall clock KLT took, and the
-# other PDK roots it searched, which depend on where the host installed the PDK.
-VOLATILE = (("timing",), ("provenance", "pdk", "ambiguous_sources"))
-
-
-def without(payload, path):
-    """A copy of a JSON object minus the value at `path`, a tuple of nested keys."""
-    if len(path) == 1:
-        return {k: v for k, v in payload.items() if k != path[0]}
-    return {
-        k: without(v, path[1:]) if k == path[0] and isinstance(v, dict) else v
-        for k, v in payload.items()
-    }
-
-
 def relative(request):
     """The LVS request as sent, its two streams spelled relative to this directory.
     A stream from anywhere else, such as a scratch directory, is refused."""
@@ -538,42 +494,15 @@ def relative(request):
     }
 
 
-def envelope(payload):
-    """Render a KLT envelope: volatile fields dropped, the PDK root spelled $PDK_ROOT."""
-    for path in VOLATILE:
-        payload = without(payload, path)
-    return json.dumps(payload, indent=2).replace(f"{PDK_ROOT}/", "$PDK_ROOT/") + "\n"
-
-
-def store_envelopes(envelopes, scratch):
-    """Write every envelope into scratch, then under --record publish it, otherwise
-    compare it with the committed file."""
-    stale = []
-    for name, text in envelopes.items():
-        fresh, committed = scratch / name, HERE / name
-        fresh.write_text(text)
-        if RECORD:
-            committed.write_bytes(fresh.read_bytes())
-            continue
-        try:
-            recorded = envelope(json.loads(committed.read_text()))
-        except (OSError, ValueError):
-            recorded = None
-        if recorded != text:
-            stale.append(name)
-    if stale:
-        raise ValueError(f"Envelopes differ from the recorded results: {stale}")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pdk", type=Path, required=True)
     parser.add_argument("--record", action="store_true")
     args = parser.parse_args()
-    global PDK_ENV, PDK_ROOT, RECORD
+    global PDK_ENV, RECORD
     pdk = args.pdk.resolve()
-    PDK_ROOT = pdk.parent
-    PDK_ENV = {**os.environ, "PDK_ROOT": str(PDK_ROOT)}
+    pdk_root = pdk.parent
+    PDK_ENV = {**os.environ, "PDK_ROOT": str(pdk_root)}
     RECORD = args.record
     specs, dropped = specimens()
     with tempfile.TemporaryDirectory() as tmp:
@@ -619,12 +548,15 @@ def main():
         severed = severed_strap(scratch, bank["terminals"])
         store_envelopes(
             {
-                "lvs.json": envelope(relative(request)),
-                "lvs.report.json": envelope(matched_report),
-                "extract.report.json": envelope(drawn),
-                "drc-native.json": envelope(native),
+                "lvs.json": envelope(relative(request), pdk_root),
+                "lvs.report.json": envelope(matched_report, pdk_root),
+                "extract.report.json": envelope(drawn, pdk_root),
+                "drc-native.json": envelope(native, pdk_root),
             },
-            scratch,
+            HERE,
+            record=args.record,
+            pdk_root=pdk_root,
+            scratch=scratch,
         )
     results = {
         "codes": {str(code): "built" for code in CODES}

@@ -7,10 +7,10 @@ import unittest
 import klayout.db as db
 
 from layout.selection import landing
+from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
 BANK = ROOT / "design/resistors"
-MAP = ROOT / "spec/structure-map.md"
 CODES = range(456, 464)
 RES_MK, SAB, POLY2, CONTACT, METAL1, VIA1, RESISTOR = (110, 5), (49, 0), (30, 0), (33, 0), (34, 0), (35, 0), (62, 0)
 ROLES = ("F1", "S1", "F2", "S2")
@@ -21,13 +21,10 @@ SAB_RULE_MIN_NM = 220
 
 def map_rows():
     rows = {}
-    for line in MAP.read_text().splitlines():
-        if not re.match(r"^\| (45[6-9]|46[0-3]) \|", line):
-            continue
-        code, _, module, _, _, terminals, target = (s.strip() for s in line.strip("|").split("|"))
-        device, geometry = target.split(", ", 1)
+    for code, row in structure_map.read_map(codes=CODES).items():
+        device, geometry = row.target.split(", ", 1)
         width, length = map(float, re.match(r"([\d.]+) × ([\d.]+)", geometry).groups())
-        rows[int(code)] = (device, width, length, module, terminals)
+        rows[code] = (device, width, length, row.module, row.terminals)
     return rows
 
 

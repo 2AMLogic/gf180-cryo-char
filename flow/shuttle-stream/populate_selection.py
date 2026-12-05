@@ -10,7 +10,8 @@ import klayout.db as db
 
 from assemble import Masters, digest, stream
 from check_members import match
-from layout.selection import route
+from layout.gds import write_gds
+from layout.selection import route, route_verify
 
 
 PLATES = {"1": ("Metal5", route.METAL5, "top"), "2": ("Metal3", route.METAL3, "bot")}
@@ -42,7 +43,7 @@ def physical_contacts(layout, top, macros, origins):
     # Trace only the parent wiring so a child pin or plate cannot close a broken route.
     wires = {
         layer: db.Region(top.shapes(layout.layer(*layer))).merged()
-        for layer in route.LAYERS
+        for layer in route_verify.LAYERS
     }
     bank = placed["sw_bank_28"]
     bank_metal = db.Region(bank.cell.shapes(layout.layer(*route.METAL2)))
@@ -76,7 +77,7 @@ def physical_contacts(layout, top, macros, origins):
         if not (db.Region(bank_pin) - bank_metal).is_empty():
             raise ValueError(f"{net} label has no underlying bank pin metal")
         seed = bank_pin.transformed(bank.trans)
-        reached = route.trace(
+        reached = route_verify.trace(
             wires, route.METAL2, (seed.left, seed.bottom, seed.right, seed.top)
         )
         layer, plate = electrodes[net]
@@ -130,9 +131,7 @@ def populate(selection_path, donor_path, output_path):
 
     with tempfile.TemporaryDirectory(dir=output_path.parent) as tmp:
         candidate = Path(tmp) / "populated.gds"
-        opts = route.options()
-        opts.select_cell(top.cell_index())
-        selection.write(str(candidate), opts)
+        write_gds(selection, candidate, cell=top)
         saved = stream(candidate)
         actual = instances(saved.top_cell())
         names = banks | {f"mim_{abstract['code']}" for abstract in macros.values()}

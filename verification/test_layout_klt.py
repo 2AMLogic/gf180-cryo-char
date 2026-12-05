@@ -205,6 +205,111 @@ class Extract(unittest.TestCase):
         )
 
 
+class SocketCheck(unittest.TestCase):
+    def invoke(self, report, *args, **kwargs):
+        with mock.patch.object(klt, "run", return_value=report) as run:
+            result = klt.socket_check(*args, **kwargs)
+        return result, run.call_args
+
+    def test_the_arguments_design_directory_and_environment_are_the_callers(self):
+        report = {"status": "pass", "checks": [{"check": "pins", "status": "pass"}]}
+        result, call = self.invoke(
+            report, Path("/design/x.gds"), Path("/design/x.socket.json"), "x",
+            cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+        )
+        self.assertIs(result, report)
+        self.assertEqual(
+            call,
+            mock.call(
+                ["socket-check", Path("/design/x.gds"), "--socket", Path("/design/x.socket.json"), "--top", "x"],
+                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"}, codes=(0, 3),
+            ),
+        )
+
+    def test_a_check_that_does_not_pass_raises_with_its_checks(self):
+        with self.assertRaisesRegex(ValueError, r"x: socket check fail: \['pad off-centre'\]"):
+            self.invoke({"status": "fail", "checks": ["pad off-centre"]}, "x.gds", "x.socket.json", "x")
+
+
+class LefAbstract(unittest.TestCase):
+    PASS = {"pin_count": 3, "unroutable_pins": [], "self_check": {"status": "pass"}}
+
+    def invoke(self, report, *args, **kwargs):
+        with mock.patch.object(klt, "run", return_value=report) as run:
+            result = klt.lef_abstract(*args, **kwargs)
+        return result, run.call_args
+
+    def test_without_a_pdk_or_options_only_the_pinned_flags_are_passed(self):
+        result, call = self.invoke(
+            self.PASS, Path("/design/x.gds"), Path("/design/x.socket.json"), "x", Path("/scratch/x.lef"),
+            cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+        )
+        self.assertIs(result, self.PASS)
+        self.assertEqual(
+            call,
+            mock.call(
+                ["lef-abstract", Path("/design/x.gds"), "--socket", Path("/design/x.socket.json"),
+                 "--macro-name", "x", "--cell-library", "gf180mcu_fd_sc_mcu7t5v0", "--pdk", "gf180mcuD",
+                 "--top", "x", "-o", Path("/scratch/x.lef")],
+                cwd=Path("/design"), env={"PDK_ROOT": "/pdk"}, codes=(0, 3),
+            ),
+        )
+
+    def test_a_pdk_pins_its_root_and_the_optional_flags_follow_the_caller(self):
+        _, call = self.invoke(
+            self.PASS, "x.gds", "x.socket.json", "x", "x.lef", macro_name="x_macro",
+            cell_library="gf180mcu_osu_sc_gp12t3v3", pdk=Path("/pdk/gf180mcuD"), symmetry="X Y",
+            obs_mode="coarse",
+        )
+        self.assertEqual(
+            call,
+            mock.call(
+                ["lef-abstract", "x.gds", "--socket", "x.socket.json", "--macro-name", "x_macro",
+                 "--cell-library", "gf180mcu_osu_sc_gp12t3v3", "--pdk", "gf180mcuD", "--pdk-root", "/pdk",
+                 "--top", "x", "--symmetry", "X Y", "--obs-mode", "coarse", "-o", "x.lef"],
+                cwd=None, env=None, codes=(0, 3),
+            ),
+        )
+
+    def test_the_expected_pin_count_passes_when_covered(self):
+        result, _ = self.invoke(self.PASS, "x.gds", "x.socket.json", "x", "x.lef", expected_pins=3)
+        self.assertIs(result, self.PASS)
+
+    def test_an_abstract_covering_another_pin_count_raises(self):
+        with self.assertRaisesRegex(ValueError, r"x: the LEF abstract covers 3 pins, expected 4"):
+            self.invoke(self.PASS, "x.gds", "x.socket.json", "x", "x.lef", expected_pins=4)
+
+    def test_an_unroutable_pin_raises(self):
+        report = dict(self.PASS, unroutable_pins=["vss"])
+        with self.assertRaisesRegex(ValueError, r"x: unroutable LEF pins: \['vss'\]"):
+            self.invoke(report, "x.gds", "x.socket.json", "x", "x.lef")
+
+    def test_a_failed_self_check_raises(self):
+        report = dict(self.PASS, self_check={"status": "fail", "overlap": ["vss", "vdd"]})
+        with self.assertRaisesRegex(ValueError, r"x: LEF self-check fail: .*'overlap': \['vss', 'vdd'\]"):
+            self.invoke(report, "x.gds", "x.socket.json", "x", "x.lef")
+
+
+class ExitThreeReachesTheGuards(unittest.TestCase):
+    """klt exits 3 with a JSON report when a check fails: the helpers must raise their
+    documented ValueError from it, not run's RuntimeError."""
+
+    def completed(self, report):
+        return subprocess.CompletedProcess([], 3, stdout=json.dumps(report), stderr="")
+
+    def test_a_failed_socket_check_raises_value_error(self):
+        report = {"status": "fail", "checks": ["pin renamed"]}
+        with mock.patch.object(klt.subprocess, "run", return_value=self.completed(report)):
+            with self.assertRaisesRegex(ValueError, r"x: socket check fail: \['pin renamed'\]"):
+                klt.socket_check("x.gds", "x.socket.json", "x")
+
+    def test_a_failed_lef_self_check_raises_value_error(self):
+        report = {"pin_count": 3, "unroutable_pins": [], "self_check": {"status": "fail"}}
+        with mock.patch.object(klt.subprocess, "run", return_value=self.completed(report)):
+            with self.assertRaisesRegex(ValueError, r"x: LEF self-check fail"):
+                klt.lef_abstract("x.gds", "x.socket.json", "x", "x.lef")
+
+
 class Shared(unittest.TestCase):
     def test_klt_is_the_interpreter_s_sibling(self):
         self.assertEqual(klt.KLT, Path(sys.executable).with_name("klt"))
@@ -215,6 +320,123 @@ class Shared(unittest.TestCase):
             path = Path(scratch) / "evidence.gds"
             path.write_bytes(b"\x00\x06\x00\x02" * 100_000)
             self.assertEqual(klt.sha(path), hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+class Envelope(unittest.TestCase):
+    PDK = Path("/pdk")
+
+    def test_the_pdk_root_is_recorded_as_a_placeholder(self):
+        report = {"deck": "/pdk/gf180mcuD/tech/gf180mcu.drc"}
+        self.assertEqual(
+            klt.envelope(report, self.PDK),
+            '{\n  "deck": "$PDK_ROOT/gf180mcuD/tech/gf180mcu.drc"\n}\n',
+        )
+
+    def test_only_the_volatile_fields_are_dropped_and_the_payload_is_kept(self):
+        payload = {
+            "status": "extracted",
+            "timing": {"total_seconds": 1.413},
+            "provenance": {
+                "pdk": {"name": "gf180mcuD", "ambiguous_sources": ["search root: ~/.ciel"]},
+                "klt_version": "0.9.2",
+            },
+            "devices": [{"timing": "kept"}],
+        }
+        before = json.dumps(payload)
+        self.assertEqual(
+            json.loads(klt.envelope(payload, self.PDK)),
+            {
+                "status": "extracted",
+                "provenance": {"pdk": {"name": "gf180mcuD"}, "klt_version": "0.9.2"},
+                "devices": [{"timing": "kept"}],
+            },
+        )
+        self.assertEqual(json.dumps(payload), before)
+        self.assertEqual(
+            json.loads(klt.envelope({"provenance": {"pdk": None}}, self.PDK)),
+            {"provenance": {"pdk": None}},
+        )
+
+    def test_the_volatile_paths_are_the_callers_to_choose(self):
+        self.assertEqual(
+            json.loads(klt.envelope({"a": 1, "timing": 2}, self.PDK, volatile=(("a",),))),
+            {"timing": 2},
+        )
+
+
+class StoreEnvelopes(unittest.TestCase):
+    PDK = Path("/pdk")
+
+    def setUp(self):
+        tmp = [tempfile.TemporaryDirectory() for _ in range(2)]
+        for t in tmp:
+            self.addCleanup(t.cleanup)
+        self.dest, self.scratch = (Path(t.name) for t in tmp)
+        self.reports = {"a.json": {"deck": "/pdk/x", "n": 1}, "b.json": {"n": 2}}
+        self.envelopes = {n: klt.envelope(r, self.PDK) for n, r in self.reports.items()}
+
+    def committed(self):
+        return {p.name: p.read_text() for p in self.dest.iterdir()}
+
+    def replay(self, envelopes=None):
+        klt.store_envelopes(
+            self.envelopes if envelopes is None else envelopes,
+            self.dest, record=False, pdk_root=self.PDK, scratch=self.scratch,
+        )
+
+    def test_record_writes_every_envelope(self):
+        klt.store_envelopes(self.envelopes, self.dest, record=True)
+        self.assertEqual(self.committed(), self.envelopes)
+
+    def test_a_faithful_replay_writes_nothing_to_dest(self):
+        klt.store_envelopes(self.envelopes, self.dest, record=True)
+        self.replay()
+        self.assertEqual(self.committed(), self.envelopes)
+
+    def test_replay_without_a_pdk_root_detects_a_changed_deck_path(self):
+        klt.store_envelopes(self.envelopes, self.dest, record=True)
+        klt.store_envelopes(self.envelopes, self.dest, record=False)
+        path = self.dest / "a.json"
+        path.write_text(path.read_text().replace("$PDK_ROOT/x", "None/x"))
+        with self.assertRaisesRegex(ValueError, r"a\.json"):
+            klt.store_envelopes(self.envelopes, self.dest, record=False)
+
+    def test_scratch_stages_every_envelope(self):
+        klt.store_envelopes(self.envelopes, self.dest, record=True)
+        self.replay()
+        self.assertEqual({p.name: p.read_text() for p in self.scratch.iterdir()}, self.envelopes)
+
+    def test_a_committed_envelope_is_normalised_before_the_comparison(self):
+        committed = {"deck": "$PDK_ROOT/x", "n": 1, "timing": {"s": 9},
+                     "provenance": {"pdk": {"ambiguous_sources": ["/elsewhere"]}}}
+        (self.dest / "a.json").write_text(json.dumps(committed, indent=2) + "\n")
+        (self.dest / "b.json").write_text(self.envelopes["b.json"])
+        self.replay({"a.json": klt.envelope({"deck": "/pdk/x", "n": 1, "provenance": {"pdk": {}}},
+                                            self.PDK), "b.json": self.envelopes["b.json"]})
+
+    def test_an_altered_envelope_is_named_alone(self):
+        klt.store_envelopes(self.envelopes, self.dest, record=True)
+        altered = dict(self.envelopes, **{"b.json": klt.envelope({"n": 3}, self.PDK)})
+        with self.assertRaises(ValueError) as caught:
+            self.replay(altered)
+        self.assertIn("b.json", str(caught.exception))
+        self.assertNotIn("a.json", str(caught.exception))
+        self.assertEqual(self.committed(), self.envelopes)
+
+    def test_missing_and_unreadable_envelopes_are_stale(self):
+        (self.dest / "a.json").write_text("{not json")
+        with self.assertRaises(ValueError) as caught:
+            self.replay()
+        self.assertIn("a.json", str(caught.exception))
+        self.assertIn("b.json", str(caught.exception))
+
+    def test_a_committed_envelope_that_is_not_an_object_is_stale(self):
+        (self.dest / "a.json").write_text("[1]")
+        (self.dest / "b.json").write_text(self.envelopes["b.json"])
+        with self.assertRaises(ValueError) as caught:
+            self.replay()
+        self.assertIn("a.json", str(caught.exception))
+        self.assertNotIn("b.json", str(caught.exception))
 
 
 if __name__ == "__main__":
