@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import klayout.db as db
 from assemble import stream
-from layout.selection.route import options
+from layout.gds import save_options as options
 from selection_power import LAYERS
 source,dest=Path(sys.argv[1]),Path(sys.argv[2])
 g=stream(source);top=g.top_cell()

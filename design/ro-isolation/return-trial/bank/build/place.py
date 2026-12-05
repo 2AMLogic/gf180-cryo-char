@@ -12,7 +12,7 @@ import math,json,re,shutil,sys
 import klayout.db as db
 from assemble import stream
 from specimen_banks import write_lef
-from layout.selection.route import options
+from layout.gds import save_options as options
 src,tech_lef,socket,out=(Path(a) for a in sys.argv[1:5])
 lib=out/'lef';lib.mkdir(exist_ok=True)
 shutil.copyfile(tech_lef,lib/'tech.lef')

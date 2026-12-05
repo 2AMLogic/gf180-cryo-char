@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 import klayout.db as db
 from assemble import stream
-from layout.selection.route import options
+from layout.gds import save_options as options
 source,dest=Path(sys.argv[1]),Path(sys.argv[2])
 org=stream(source)
 cell=org.top_cell();cut=4700;delta=18000

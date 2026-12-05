@@ -17,7 +17,7 @@ import klayout.db as db
 
 ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(ROOT))
-from layout.selection.route import options
+from layout.gds import save_options as options
 
 FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
 

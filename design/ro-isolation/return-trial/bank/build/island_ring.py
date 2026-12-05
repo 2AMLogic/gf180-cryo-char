@@ -10,7 +10,7 @@ from pathlib import Path
 import klayout.db as db
 import sys
 from assemble import stream
-from layout.selection.route import options
+from layout.gds import save_options as options
 kind,source,dest=sys.argv[1],Path(sys.argv[2]),Path(sys.argv[3])
 org=stream(source)
 cell=org.top_cell();cut=-2700;delta=18000

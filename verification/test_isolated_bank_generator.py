@@ -88,7 +88,7 @@ class Record(unittest.TestCase):
     def test_an_altered_step_script_is_reported(self):
         problems = self.altered("build/place.py", lambda b: b.replace(b"18000", b"18001"))
         self.assertEqual(len(problems), 1)
-        self.assertRegex(problems[0], r"^build script place\.py: recorded 5dbb924c9ed37d8b, found ")
+        self.assertRegex(problems[0], r"^build script place\.py: recorded ab2498cef3ab1ae2, found ")
 
     def test_an_altered_recorded_route_is_reported(self):
         problems = self.altered("build/routed.def", lambda b: b.replace(b"core_482", b"core_483", 1))

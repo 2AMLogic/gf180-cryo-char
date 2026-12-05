@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import klayout.db as db
 from assemble import stream
-from layout.selection.route import options
+from layout.gds import save_options as options
 source,dest=Path(sys.argv[1]),Path(sys.argv[2]);g=stream(source);top=g.top_cell()
 def metal(n):return db.Region(top.begin_shapes_rec(g.layer(n,0))).merged()
 m2=metal(36);m3=metal(42);v2=metal(38)

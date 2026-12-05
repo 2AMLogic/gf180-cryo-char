@@ -9,7 +9,7 @@ import sys
 import klayout.db as db
 from assemble import route_masks,on_stream_grid,STACK,stream
 from layout.carrier import lef_files_in
-from layout.selection.route import options
+from layout.gds import save_options as options
 p,routed,tech=(Path(a) for a in sys.argv[1:4])
 g=stream(p/'placed.gds');top=g.top_cell()
 masks=route_masks(routed,tech,lefs=lef_files_in(p/'lef'))
