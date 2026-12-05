@@ -16,6 +16,7 @@ evidence back.
 | `diecheck/run.sh` | One GDS and its routed DEF -> die-level LVS and DRC, on Spot. |
 | `reroute/run.sh` | The readout macro's route and its verification, replayed, on Spot. |
 | `netlist.py` | The `chip_top` reference netlist, generated from the DEF and the GDS's pin labels (#91). |
+| `cup_census.py` | The die check's CUP census: the CUP deck's markers against the pad hierarchy and the pin (#91). |
 | `lef.py` | The one LEF macro parser every caller reads an abstract through (#219): each macro's size, origin, pin ports and obstructions in nanometres, on the standard library alone. |
 | `jobs/` | What the Spot instance runs. `nix-env.sh` is the bootstrap every job shares. |
 | `spot.py`, `spot_record.py`, `records.py` | The submit / collect / record driver and the record format; a new record replaces the cloud identifiers its shard brings back with placeholders (see Records). |
@@ -37,8 +38,9 @@ layout/build.sh record layout/_work/runs/GROUP/s00 --as-die
 `precheck/run.sh` takes the same four steps, with
 `submit --gds FILE --label NAME [--cob] [--id HEX8] [--threads N] [--workers N]`
 and `record ... --is-die`. So does `diecheck/run.sh`, with
-`submit --gds FILE --def FILE --label NAME [--break INST.PIN]` (below), and so
-does `reroute/run.sh`, with `submit [--group ID]` and `record SHARD_DIR` (below).
+`submit --gds FILE --def FILE --label NAME [--break INST.PIN] [--budget ...]`
+(below), and so does `reroute/run.sh`, with `submit [--group ID]` and
+`record SHARD_DIR` (below).
 
 - `check` validates `toolchain.json` and looks every pinned `klt` command up in
   `klt --help`. A missing command is exit 1, naming the command and the
@@ -125,12 +127,13 @@ revision, and the DRC decks the precheck runs ship inside the PDK.
 The precheck has no LVS step, and a probe survey is not a compare. The die
 check (`layout/diecheck/run.sh`, issue #91) is the one run that compares the
 populated `chip_top` against a netlist and runs the PDK's own GF180D deck on
-the same GDS, every deck including density:
+the same GDS. Its pass verdict is the precheck's deck set, and the one deck
+the precheck switches off, CUP, runs as a pinned census (below):
 
 ```
 layout/diecheck/run.sh check
 layout/diecheck/run.sh submit --gds FILE --def FILE --label NAME [--break INST.PIN] \
-    [--budget lvs=SECONDS,drc=SECONDS] [--timeout SECONDS]
+    [--budget lvs=SECONDS,drc=SECONDS,density=SECONDS,antenna=SECONDS,cup=SECONDS] [--timeout SECONDS]
 layout/diecheck/run.sh collect GROUP [--wait SECONDS]
 layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
 ```
@@ -156,27 +159,49 @@ layout/diecheck/run.sh record layout/_work/runs/GROUP/s00 --is-die
   placed instances (the first full-die run, 2026-12-01, found 37 of the 74
   terminals on rotated or mirrored pads that an origin-only rule could not
   place).
-- Three verdicts come back, each its own `--format json` report: `lvs.json`
-  (the compare; `status: match` is the pass), `lvs-open.json` (the negative
-  control: the same netlist with the pin `--break` names opened, which must
-  mismatch, with an entry naming the opened net) and `drc.json` (`klt drc
-  --engine klayout` on the Ciel-delivered deck at the pinned open_pdks
-  commit; zero violations is the pass). Then `klt lvs --check` replays both
-  LVS reports in place, and a report that drifted is a failed check. The
-  record's `pass` needs all three and the replay; `record` writes it only
-  after reading each verdict back from its report and finding it agree with
-  the job's summary.
+- The verdicts come back, each its own `--format json` report: `lvs.json`
+  (the compare; `status: match` is the pass) and `lvs-open.json` (the
+  negative control: the same netlist with the pin `--break` names opened,
+  which must mismatch, with an entry naming the opened net). Then `klt lvs
+  --check` replays both LVS reports in place, and a report that drifted is a
+  failed check.
+- The DRC is four `klt drc --engine klayout` invocations of one deck, the
+  Ciel-delivered `gf180mcu.drc` at the pinned open_pdks commit, each with
+  the deck selection that `diecheck.decks` in `toolchain.json` pins. Three are
+  the precheck's own, and they carry the verdict: `drc.json`
+  (`all,-antenna,-density,-cup`), `drc-density.json` (`density`) and
+  `drc-antenna.json` (`antenna`), as `precheck.py` runs them at the pinned
+  precheck commit. Zero violations in each is the pass. Before each run the
+  job lists that selection's rule categories by running the deck on an empty
+  layout (`drc*.categories.txt`), and the run must declare exactly that set:
+  a native deck is `coverage_unknown` until its categories are asserted, and
+  that is not clean. klt calls a selection that found nothing
+  `clean_partial`, because the selection leaves decks out (15 for the first,
+  176 and 164 for the other two of the registry's 177). The die check counts
+  a selection as `clean` when it found nothing, its categories were asserted
+  over a selection klt fully measured (every selected deck started), and
+  nothing was skipped but the decks the selection itself leaves out. The
+  three together are the precheck's whole deck set, so their combined
+  verdict, 762 categories, is the die check's `clean`; each stage keeps the
+  status klt gave it.
+- The fourth is `drc-cup.json` (`cup`), the deck the precheck switches off.
+  It never counts for the verdict; `cup-census.json` reads it (below).
+- The record's `pass` needs the compare, the control, the three selections
+  clean, the census and the replay; `record` writes it only after reading
+  each verdict back from its report and finding it agree with the job's
+  summary, and the census agree with the CUP deck's report and the staged
+  pin.
 - `--break` is required in practice: without it no control runs and the
   record is a fail. Pick a pin that is connected on the die, e.g. the
   controller's `ctrl.clk`.
-- `--budget` sets the wall time for each LVS compare (`lvs`) and for the
-  DRC deck (`drc`). Submit counts one LVS call, a second for `--break`, and
-  one DRC call. For each call with a budget it reserves the requested time
-  plus 60 s for forced termination. The sum must fit within 7,200 s on the
-  heavy profile, or within `--timeout` if smaller. An omitted budget leaves
-  that stage unbounded within the job cap. Omitting `--budget` leaves all
-  verdicts unbounded. The submit record stores the supplied limits in
-  `input.budget`.
+- `--budget` sets the wall time for each call: each LVS compare (`lvs`) and
+  each deck invocation (`drc`, `density`, `antenna`, `cup`). Submit counts
+  one LVS call, a second for `--break`, and four deck calls. For each call
+  with a budget it reserves the requested time plus 60 s for forced
+  termination. The sum must fit within 7,200 s on the heavy profile, or
+  within `--timeout` if smaller. An omitted budget leaves that call unbounded
+  within the job cap. Omitting `--budget` leaves every verdict unbounded.
+  The submit record stores the supplied limits in `input.budget`.
 - Leave time for bootstrap, netlist generation, deck preparation, report
   replays and summary writing. These steps have no individual budget. If the
   outer cap interrupts the job before the summary, it can leave the job
@@ -225,10 +250,76 @@ fix, which skips this analysis during inline LVS and speeds up the abstract
 label walk. [klayout-tools#8460](https://github.com/2AMLogic/klayout-tools/pull/8460)
 
 With the open control enabled,
-`--break ctrl.clk --budget lvs=900,drc=4500` reserves
-`2 × (900 + 60) + (4500 + 60) = 6480 s`. That leaves 720 s of the 7200 s
-cap for bootstrap, preparation, replays and summary. The DRC allocation
-allows for the precheck's measured KLayout DRC (34:45) and density (8:30).
+`--break ctrl.clk --budget lvs=900,drc=2400,density=800,antenna=900,cup=400`
+reserves `2 × (900 + 60) + 2400 + 800 + 900 + 400 + 4 × 60 = 6660 s`. That
+leaves 540 s of the 7200 s cap for the bootstrap (116 s in the December 5
+record), the four category listings, the replays, the census and the
+summary. The `drc` allocation allows for the critical path of the 162-deck
+selection, which with eight parallel deck workers is its slowest deck. On
+the repaired five-macro die the four invocations took 1,504 s, 359 s, 38 s
+and 18 s (the precheck's own density and antenna stages took 6:07 and 8:41
+there), and each compare about 570 s.
+
+### The CUP census
+
+The pinned precheck runs the deck's KLayout DRC stage with
+`decks=all,-antenna,-density,-cup`, commented `disable CUP for now`
+(`precheck.py` at `wafer_space.precheck.commit`, `9b4e7dab`). The foundry's
+own `gf180mcu_fd_io` pad cells draw Metal5 slots inside the bond pad that
+`CUP.3` flags (minimum space of a Metal5 line used for bond pads), on every
+die built on that pad ring. The operator ruling of 2026-12-05 settles how the
+die check treats it:
+
+- **The pass verdict is the precheck's deck set.** The three selections
+  above must be clean, density and antenna included; nothing else is
+  relaxed.
+- **The CUP deck keeps running, as a pinned census.** `layout/cup_census.py`
+  reads `drc-cup.json` and the die, and the check fails if any CUP marker
+  lies outside the unmodified pad cells, or if the pinned count or digest
+  moves. Metal this repository draws under a pad is still caught: it adds a
+  marker.
+- **No other rule is waived.** The exception is this one deck on these
+  cells, and the same census covers the carrier chain (#260).
+
+The pin is `diecheck.cup_census` in `toolchain.json`, measured on the
+repaired five-macro die (GDS `b7d9956a…`, the `decks=all` report of record
+`20261205-005333-cabbf47-five-macro-repaired`) and cross-checked against the
+operator's flat comparison of December 4:
+
+| What is pinned | Value |
+|---|---|
+| Rule | `CUP.3` |
+| Items the deep report lists | 696: 58 in `Bondpad_5LM`, 522 in `chip_top`, 29 in each of the four signal pad masters |
+| Flat markers | 6,438 (4,292 distinct geometries): every item through every placement of its cell, 74 pads |
+| Flat digest | SHA-256 `803c831b32bf0bc1ceb02767f942ec900f17f42022569f286c55a5ba02de5417` of the sorted flat records |
+| Precheck it mirrors | `wafer-space/gf180mcu-precheck` at `9b4e7dab6af073d02b81ecc368069540d2f67db9`, `KLAYOUT_DRC_OPTIONS.decks` |
+| Deck and PDK | `gf180mcu.drc` content hash `sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8`, open_pdks `792ef670…` |
+
+A KLayout deep-mode report lists a marker once, in the frame of the cell
+that holds it, however many times that cell is placed; the census flattens
+it the way a flat run reports, so the verdict does not depend on where in
+the hierarchy a run chose to report a marker. The census holds when:
+
+1. the deck reports nothing but `CUP.3`;
+2. every marker is reported inside the pad hierarchy, and every marker in
+   the top cell is placed by klt inside one pad instance;
+3. every cell under a `gf180mcu_fd_io__*` instance draws the same pad,
+   guard-ring-mark and Metal1–5 shapes and places the same sub-cells as the
+   library's cell of that name (`libs.ref/gf180mcu_fd_io/gds/
+   gf180mcu_fd_io.gds` of the Ciel-delivered PDK);
+4. every flat marker lies inside a pad instance; and
+5. the item count, the flat count and the flat digest are the pinned ones.
+
+`cup-census.json` is committed with the record and lists what failed; a
+census that could not run is written as a failed one, never a missing
+verdict. A passing record's census is checked again by `record` (against
+the staged pin and the CUP deck's report) and by the CI gate (against the
+pin file as committed), so a moved census pin or deck selection needs a new
+die-check record, as a moved precheck pin needs a new precheck record.
+Re-pinning is a reviewed change to `toolchain.json` for a pad ring that
+deliberately differs, not something a run does by itself: the stock ring's
+markers are what the pin holds, and any other marker set fails until an
+operator rules on it.
 
 ## Re-route: the readout macro and its verification (issue #123)
 
@@ -430,7 +521,9 @@ layout/diecheck/run.sh collect GROUP && layout/diecheck/run.sh record .../s00 --
 
 `npm test` requires the GDS in `die.json` to have a passing die-check record
 of the same sha256, with a matched compare, a control that mismatched on the
-opened pin, a clean deck and a replayed report. The gate turns on once
+opened pin, the precheck's three deck selections clean, a CUP census that
+held under the pin file's deck selections and census pin, and a replayed
+report. The gate turns on once
 `die.json` names a die-check record or a committed record names the die's
 own sha256, and from then on there is no way back to a skipped gate, since
 records are append-only. Until then it skips and says so: `main`'s die is
@@ -455,6 +548,31 @@ On December 4, the repaired full-slot five-macro GDS from PR #250 (`b7d9956a6028
 
 On December 5, the full-die check ran on that same repaired five-macro pair (`b7d9956a…` GDS, `06d5ea02…` DEF) under pinned `klt` commit `7ccd868` (Spot group `cryo91-diecheck-five-macro-repaired-20261205T0003Z`, `m7i.4xlarge`, 2,861 s wall, 0 retries, `--break ctrl.clk`, `--budget lvs=900,drc=4500`). Nominal LVS matched with zero errors (545 s, 1,449 instances, 74 terminals, supplies paired); opening `ctrl.clk` produced the expected mismatch (550 s, 3 topology errors, naming `OPEN_CTRL_CLK` vs `vsubs`); and `klt lvs --check` replayed both reports with `status: match`. Native `gf180mcu.drc` (`decks=all`, `open_pdks 792ef670`, KLayout 0.30.12, 1,646 s) cleared all 763 non-`CUP.3` categories — including density, antenna, metal and via checks (418 metal/via and 12 antenna findings down to 0) — leaving only the 696 `CUP.3` Metal5 bond-pad slot-spacing markers in the unmodified foundry `gf180mcu_fd_io` pad cells (which the official wafer.space precheck excludes via `decks=all,-antenna,-density,-cup`). Because no rule is waived here, the record is committed with `status: fail`, and `layout/die.json` and `README.md` Status remain unchanged pending an operator ruling on `CUP.3`. [December 5 die-check record](diecheck/records/20261205-005333-cabbf47-five-macro-repaired/record.md)
 
+On December 5, after the ruling, the die check ran on that same pair as four
+deck invocations. The first run (Spot group
+`cryo91-diecheck-five-macro-repaired-20261205T0540Z`, `m7i.4xlarge`, 3,185 s
+wall, 0 retries) matched, mismatched on the opened `ctrl.clk`, replayed both
+reports, found nothing in the three selections with 762 categories asserted
+and held the census at the pinned 696 items, 6,438 flat markers and digest;
+its summary at `62eaddb` still read klt's `clean_partial` as not clean, so
+its record is a `fail` as it ran
+([record](diecheck/records/20261205-073810-62eaddb-five-macro-repaired/record.md)).
+The run on the commit that fixed the summary is the signoff record
+([record](diecheck/records/20261205-073811-f5aba51-five-macro-repaired/record.md),
+`status: pass`): Spot group
+`cryo91-diecheck-five-macro-repaired-20261205T0631Z`, `m7i.4xlarge`, 3,673 s
+wall, 0 retries, `--break ctrl.clk`, `--budget
+lvs=900,drc=2400,density=800,antenna=900,cup=400`. The compare matched with
+zero errors (647 s; 1,449 instances, 74 terminals, supplies paired); opening
+`ctrl.clk` gave three topology errors naming `OPEN_CTRL_CLK` against
+`vsubs` (645 s); both replays returned `match`; the selections `drc`,
+`density` and `antenna` found nothing with 737, 1 and 24 categories asserted
+(1,845 s, 368 s and 38 s); and the CUP deck's 696 `CUP.3` markers passed the
+census unchanged against the foundry `gf180mcu_fd_io` GDS of the pinned PDK
+(all 932 cells of the pad hierarchy identical on the CUP layers and in their
+sub-cells). `layout/die.json` and the README Status stay as they are until
+#93 promotes this die.
+
 A die check that fails is recorded the same way, and the gate does not
 count it against the die: it keys on `die.json` and on the die's own
 sha256, so a `status: fail` die-check record for a GDS that is not the die
@@ -468,8 +586,10 @@ belongs to the precheck tree and the PDK it ran, and a moved pin leaves the
 GDS, so its sha256, unchanged. Commit the bump first (`submit` runs the
 committed tree), fetch the die's GDS, and run the precheck's `submit` and
 `record --is-die` on it. The template and `klt` pins are not held to this;
-neither can change a verdict already recorded. A bump of the template or
-precheck commit also needs the two sha literals in
+neither can change a verdict already recorded. The same holds for the
+`diecheck` block: a die-check record names the census pin and deck
+selections it ran under, so a moved one needs a new die-check record. A
+bump of the template or precheck commit also needs the two sha literals in
 `PinFileTests.test_committed_pins_validate`
 (`verification/test_layout_toolchain.py`) updated in the same PR, or that
 test fails even when the record is current. This holds for a template-only

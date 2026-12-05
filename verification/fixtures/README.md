@@ -16,8 +16,17 @@ regenerates them from a writer that is known good, in the same commit. Every
 value is deterministic: the shard files are fixed bytes written by the test,
 and `klt` is stubbed.
 
-`diecheck-fail.record.{json,md}` is the same kind of writer output for a
-deck that found violations (`status: fail`, 418): the committed shape of a
-die check that is recorded, not pointed at. `CommittedLayoutTests` lays it
-into a copy of `layout/` to prove the die-check gate keys on the die, not
-on record existence (issue #159); its GDS is the stub, never the die.
+`diecheck-pass.record.{json,md}` and `diecheck-fail.record.{json,md}` are
+the same kind of writer output for a die check: schema
+`gf180-cryo-char.layout.diecheck-record/2`, whose `drc` block carries the
+verdict over the precheck's three deck selections, every deck invocation's
+own verdict and the CUP census (issue #91). The failing one is for a
+selection that found violations (`status: fail`, 418) with the census
+intact: the committed shape of a die check that is recorded, not pointed
+at. `CommittedLayoutTests` lays it into a copy of `layout/` to prove the
+die-check gate keys on the die, not on record existence (issue #159); its
+GDS is the stub, never the die. The census in both is a stub too: its
+counts and digest mirror the committed pin's shape and are not the pin.
+The four files were regenerated when the record gained the deck stages and
+the census; the records committed under `layout/diecheck/records/` before
+that date keep schema `/1`.

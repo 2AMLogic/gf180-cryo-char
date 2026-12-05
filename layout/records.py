@@ -22,7 +22,9 @@ from pathlib import Path
 
 SCHEMA_BUILD = "gf180-cryo-char.layout.build-record/1"
 SCHEMA_PRECHECK = "gf180-cryo-char.layout.precheck-record/1"
-SCHEMA_DIECHECK = "gf180-cryo-char.layout.diecheck-record/1"
+# /2 (issue #91): the DRC verdict covers the precheck's three deck
+# selections, one invocation each, and carries the CUP census under it.
+SCHEMA_DIECHECK = "gf180-cryo-char.layout.diecheck-record/2"
 SCHEMA_REROUTE = "gf180-cryo-char.layout.reroute-record/1"
 INCOMPLETE_MARKER = "INCOMPLETE"
 RECORD_JSON = "record.json"
