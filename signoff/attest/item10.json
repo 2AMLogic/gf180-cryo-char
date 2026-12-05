@@ -7,6 +7,7 @@
     "LICENSE",
     ".github/workflows/evidence.yml",
     "package.json",
+    "verification/run_sharded.py",
     "verification/test_harness.py",
     "signoff/klt-pin.txt",
     "signoff/iverilog-pin.txt",
@@ -15,6 +16,7 @@
     "spec/selection-readout.md",
     "spec/die-plan.md",
     "verification/test_structure_geometry.py",
+    "spec/structure_map.py",
     "spec/check_isolated_bodies.py",
     "sim/switch-loading/measure.py",
     "sim/switch-loading/measurements.csv",
@@ -41,13 +43,8 @@
       "name": "harness-and-evidence",
       "argv": [
         "python3",
-        "-m",
-        "unittest",
-        "discover",
-        "-s",
-        "verification",
-        "-p",
-        "test_*.py"
+        "verification/run_sharded.py",
+        "--step-summary"
       ]
     }
   ]

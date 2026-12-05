@@ -1,0 +1,21 @@
+{
+  "supersedes": "site-481.json",
+  "superseded": {
+    "parent_def_sha256": "85b3dcf5f37ef7ecc12d727d5ccbf7754bf0254fdc078f6324fc2a0b08e1b41a",
+    "blockages": 9082,
+    "router_drc_findings": 8
+  },
+  "current": {
+    "parent_def_sha256": "4704600762c79163c9c97e8e3e36b00c01dc5abcc646de26fa412a146b678875",
+    "blockages": 6262,
+    "router_drc_findings": 0,
+    "routes_sha256": "4c94f8d077fe28b0860fbb9026bc828a4128cd85c19e9480d1445e2144aa643c"
+  },
+  "nets": [
+    "F1_481",
+    "F2_481",
+    "S1_481",
+    "S2_481"
+  ],
+  "reason": "site-481.json records a route attempt on the pad-control stage of the earlier placement, where the Metal2 and Metal3 keepouts of selector banks 26 and 30 closed every layer above the four pins of address 481. The operator ruled in issue #267 that the site is connected by changing the placement. The placement stage now leaves those keepouts out, and the pad-control stage was rebuilt on it. On that parent the stage's router run connects the four nets together with the other 62 and ends with no finding. The attempt record is kept as written and no longer describes the parent of this stage."
+}
