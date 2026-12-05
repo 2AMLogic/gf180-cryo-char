@@ -217,5 +217,122 @@ class Shared(unittest.TestCase):
             self.assertEqual(klt.sha(path), hashlib.sha256(path.read_bytes()).hexdigest())
 
 
+class Envelope(unittest.TestCase):
+    PDK = Path("/pdk")
+
+    def test_the_pdk_root_is_recorded_as_a_placeholder(self):
+        report = {"deck": "/pdk/gf180mcuD/tech/gf180mcu.drc"}
+        self.assertEqual(
+            klt.envelope(report, self.PDK),
+            '{\n  "deck": "$PDK_ROOT/gf180mcuD/tech/gf180mcu.drc"\n}\n',
+        )
+
+    def test_only_the_volatile_fields_are_dropped_and_the_payload_is_kept(self):
+        payload = {
+            "status": "extracted",
+            "timing": {"total_seconds": 1.413},
+            "provenance": {
+                "pdk": {"name": "gf180mcuD", "ambiguous_sources": ["search root: ~/.ciel"]},
+                "klt_version": "0.9.2",
+            },
+            "devices": [{"timing": "kept"}],
+        }
+        before = json.dumps(payload)
+        self.assertEqual(
+            json.loads(klt.envelope(payload, self.PDK)),
+            {
+                "status": "extracted",
+                "provenance": {"pdk": {"name": "gf180mcuD"}, "klt_version": "0.9.2"},
+                "devices": [{"timing": "kept"}],
+            },
+        )
+        self.assertEqual(json.dumps(payload), before)
+        self.assertEqual(
+            json.loads(klt.envelope({"provenance": {"pdk": None}}, self.PDK)),
+            {"provenance": {"pdk": None}},
+        )
+
+    def test_the_volatile_paths_are_the_callers_to_choose(self):
+        self.assertEqual(
+            json.loads(klt.envelope({"a": 1, "timing": 2}, self.PDK, volatile=(("a",),))),
+            {"timing": 2},
+        )
+
+
+class StoreEnvelopes(unittest.TestCase):
+    PDK = Path("/pdk")
+
+    def setUp(self):
+        tmp = [tempfile.TemporaryDirectory() for _ in range(2)]
+        for t in tmp:
+            self.addCleanup(t.cleanup)
+        self.dest, self.scratch = (Path(t.name) for t in tmp)
+        self.reports = {"a.json": {"deck": "/pdk/x", "n": 1}, "b.json": {"n": 2}}
+        self.envelopes = {n: klt.envelope(r, self.PDK) for n, r in self.reports.items()}
+
+    def committed(self):
+        return {p.name: p.read_text() for p in self.dest.iterdir()}
+
+    def replay(self, envelopes=None):
+        klt.store_envelopes(
+            self.envelopes if envelopes is None else envelopes,
+            self.dest, record=False, pdk_root=self.PDK, scratch=self.scratch,
+        )
+
+    def test_record_writes_every_envelope(self):
+        klt.store_envelopes(self.envelopes, self.dest, record=True)
+        self.assertEqual(self.committed(), self.envelopes)
+
+    def test_a_faithful_replay_writes_nothing_to_dest(self):
+        klt.store_envelopes(self.envelopes, self.dest, record=True)
+        self.replay()
+        self.assertEqual(self.committed(), self.envelopes)
+
+    def test_replay_without_a_pdk_root_detects_a_changed_deck_path(self):
+        klt.store_envelopes(self.envelopes, self.dest, record=True)
+        klt.store_envelopes(self.envelopes, self.dest, record=False)
+        path = self.dest / "a.json"
+        path.write_text(path.read_text().replace("$PDK_ROOT/x", "None/x"))
+        with self.assertRaisesRegex(ValueError, r"a\.json"):
+            klt.store_envelopes(self.envelopes, self.dest, record=False)
+
+    def test_scratch_stages_every_envelope(self):
+        klt.store_envelopes(self.envelopes, self.dest, record=True)
+        self.replay()
+        self.assertEqual({p.name: p.read_text() for p in self.scratch.iterdir()}, self.envelopes)
+
+    def test_a_committed_envelope_is_normalised_before_the_comparison(self):
+        committed = {"deck": "$PDK_ROOT/x", "n": 1, "timing": {"s": 9},
+                     "provenance": {"pdk": {"ambiguous_sources": ["/elsewhere"]}}}
+        (self.dest / "a.json").write_text(json.dumps(committed, indent=2) + "\n")
+        (self.dest / "b.json").write_text(self.envelopes["b.json"])
+        self.replay({"a.json": klt.envelope({"deck": "/pdk/x", "n": 1, "provenance": {"pdk": {}}},
+                                            self.PDK), "b.json": self.envelopes["b.json"]})
+
+    def test_an_altered_envelope_is_named_alone(self):
+        klt.store_envelopes(self.envelopes, self.dest, record=True)
+        altered = dict(self.envelopes, **{"b.json": klt.envelope({"n": 3}, self.PDK)})
+        with self.assertRaises(ValueError) as caught:
+            self.replay(altered)
+        self.assertIn("b.json", str(caught.exception))
+        self.assertNotIn("a.json", str(caught.exception))
+        self.assertEqual(self.committed(), self.envelopes)
+
+    def test_missing_and_unreadable_envelopes_are_stale(self):
+        (self.dest / "a.json").write_text("{not json")
+        with self.assertRaises(ValueError) as caught:
+            self.replay()
+        self.assertIn("a.json", str(caught.exception))
+        self.assertIn("b.json", str(caught.exception))
+
+    def test_a_committed_envelope_that_is_not_an_object_is_stale(self):
+        (self.dest / "a.json").write_text("[1]")
+        (self.dest / "b.json").write_text(self.envelopes["b.json"])
+        with self.assertRaises(ValueError) as caught:
+            self.replay()
+        self.assertIn("a.json", str(caught.exception))
+        self.assertNotIn("b.json", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
