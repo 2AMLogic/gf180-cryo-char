@@ -17,7 +17,7 @@ from generate import (
     pinned_fill, rows,
 )
 from layout.gds import write_gds
-from layout.klt import KLT, extract, lef_abstract, native_options, run, sha, socket_check
+from layout.klt import KLT, extract, lef_abstract, lvs_request, native_options, run, sha, socket_check
 from layout.selection import landing
 
 LABELS = '[{"name":"m1l","layer":[34,10],"conductor":"m1"},{"name":"m2l","layer":[36,10],"conductor":"m2"}]'
@@ -48,20 +48,13 @@ def curated_drc(gds):
     return {"status": "clean", "rules": len(report["coverage"]["rules_checked"])}
 
 
-def lvs_request(gds, reference):
-    return {
-        "layout": {"file": str(gds), "deck": "gf180mcu", "top": TOP,
-                   "declared_pins": FORCED + ["vss"], "rename_declared_pins": True},
-        "reference": {"netlist": str(reference), "top": TOP, "form": "subckt-call", "deck": "gf180mcu"},
-        "options": {"flatten_layout": True, "flatten_reference": True, "combine_devices": False,
-                    "anchor_top_level_pins": True,
-                    "compare_parameters": {"ppolyf_u": ["L", "W"], "ppolyf_u_1k": ["L", "W"]}},
-        "portable_paths": True,
-    }
+def request(gds, reference):
+    return lvs_request(gds, TOP, reference, FORCED + ["vss"], rename_pins=True, metal_top=None,
+                       compare={"ppolyf_u": ["L", "W"], "ppolyf_u_1k": ["L", "W"]})
 
 
 def lvs(gds, reference):
-    report = run(["lvs", "-"], request=lvs_request(gds, reference), cwd=HERE)
+    report = run(["lvs", "-"], request=request(gds, reference), cwd=HERE)
     counts = report["counts"]
     if report["status"] != "match" or set(counts["nets"].values()) != {33} \
             or set(counts["devices"].values()) != {16} or set(counts["pins"].values()) != {33}:
@@ -121,7 +114,7 @@ def kelvin_controls(gds, dest, table, placements):
     ):
         path = fault(gds, dest, name, boxes)
         metal = components(path, METAL)
-        report = run(["lvs", "-"], request=lvs_request(path, HERE / "pres_bank.spice"), codes=(0, 3), cwd=HERE)
+        report = run(["lvs", "-"], request=request(path, HERE / "pres_bank.spice"), codes=(0, 3), cwd=HERE)
         controls[name] = {
             "metal_components": len(metal), "head_components": len(components(path, HEADS)),
             "merged_metal_nets": [list(c) for c in metal if len(c) > 1],
@@ -229,7 +222,7 @@ def main():
         layout.cell("pres_458").shapes(layout.layer(*SAB)).clear()
         cut = scratch / "sab_cut.gds"
         write_gds(layout, cut)
-        opened = run(["lvs", "-"], request=lvs_request(cut, HERE / "pres_bank.spice"), codes=(3,), cwd=HERE)
+        opened = run(["lvs", "-"], request=request(cut, HERE / "pres_bank.spice"), codes=(3,), cwd=HERE)
         if opened["status"] != "mismatch" or (opened["counts"]["devices"]["layout"],
                                               opened["counts"]["devices"]["reference"]) != (14, 16):
             raise ValueError(f"the SAB cut escaped LVS: {opened['counts']}")

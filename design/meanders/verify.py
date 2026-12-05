@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import generate  # noqa: E402
 from layout.gds import write_gds  # noqa: E402
-from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.klt import KLT, lvs_request, native_options, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 BANK = generate.BANK
@@ -144,27 +144,10 @@ def curated_lvs(layout, top, reference, report, *, match=True):
     classes = sorted(
         set(re.findall(r"^R\S+\s+\S+\s+\S+\s+(\S+)", reference.read_text(), re.M))
     )
-    request = {
-        "layout": {
-            "file": str(layout),
-            "top": top,
-            "deck": "gf180mcu",
-            "deck_options": {"metal_top": "11K"},
-            "declared_pins": list(pins),
-        },
-        "reference": {
-            "netlist": str(reference),
-            "top": top,
-            "form": "subckt-call",
-            "deck": "gf180mcu",
-        },
-        "options": {
-            "flatten_layout": True,
-            "flatten_reference": True,
-            "anchor_top_level_pins": True,
-            "compare_parameters": {name: ["L", "W"] for name in classes},
-        },
-    }
+    request = lvs_request(
+        layout, top, reference, list(pins), combine_devices=None, portable_paths=None,
+        compare={name: ["L", "W"] for name in classes},
+    )
     result = run(["lvs", "-", "-o", str(report)], request=request, codes=(0,) if match else (3,), cwd=HERE)
     if match:
         require_match(result, pins, top)
