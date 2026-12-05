@@ -241,7 +241,7 @@
         "role": "hygiene",
         "path": "verification/test_structure_geometry.py",
         "passed": true,
-        "content_hash": "sha256:2504c369c4add4bb993ca28398520b1b14cbc5442b0db39958ef19981c6fa480"
+        "content_hash": "sha256:dd130a114355ab6ad99bd5acfd66ab5ef32a35b95d44cd327f4a08ca1f4de531"
       },
       {
         "check": "present",
