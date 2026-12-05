@@ -93,9 +93,10 @@ waived.
 
 ## Layout
 
-![Routed analog selection path with 29 switch banks](https://github.com/2AMLogic/gf180-cryo-char/releases/download/layout-latest/overview.png)
+![Routed analog selection path with 29 switch banks and four MIM capacitor specimens](https://github.com/2AMLogic/gf180-cryo-char/releases/download/layout-latest/overview.png)
 
-The preview shows the [routed analog selection path](layout/selection/routing.gds).
+The preview shows the [routed analog selection path with its four MIM capacitor
+specimens](flow/shuttle-stream/populated-selection.gds.gz).
 The [carrier placement](flow/shuttle-stream/device-carrier/placement.json)
 includes the controller, 29 selection banks, four MIM capacitors and eleven device
 banks. The [die artifact record](layout/die.json) identifies the GDS used for
@@ -104,7 +105,8 @@ the recorded precheck.
 When the GDS changes on `main`, the preview is rendered again. The
 [rolling release](https://github.com/2AMLogic/gf180-cryo-char/releases/tag/layout-latest)
 identifies the pictured commit, the GDS checksum and the curated GF180MCU DRC
-result for that block. See the [selection-path verification record](layout/selection/routing.json)
+result for that block. See the [selection-path verification record](layout/selection/routing.json),
+the [populated block's record](flow/shuttle-stream/populated-selection.json)
 and the project’s [DRC and LVS records](layout/README.md) for layout checks.
 
 ## Built agent-native
