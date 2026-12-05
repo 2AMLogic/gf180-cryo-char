@@ -261,6 +261,23 @@ def add_keepouts(definition, rows):
     )
 
 
+def drop_keepouts(definition, rows):
+    """Remove blockages this placement appended, as a rebuild without them carries it."""
+    block = BLOCKAGES.search(definition)
+    if not block:
+        raise ValueError("The parent routing blockages must be preserved")
+    body = block[2]
+    for row in rows:
+        if body.count(row + "\n") != 1:
+            raise ValueError(f"Expected the appended blockage {row!r} exactly once")
+        body = body.replace(row + "\n", "", 1)
+    return definition.replace(
+        block[0],
+        f"BLOCKAGES {int(block[1]) - len(rows)} ;\n{body}END BLOCKAGES",
+        1,
+    )
+
+
 def build(parent, physical, views, records, lefs, tech, output, gds, report):
     if digest(parent) != json.loads(PARENT.read_text())["carrier_input_def_sha256"]:
         raise ValueError("Expected the committed selection-carrier routing input")

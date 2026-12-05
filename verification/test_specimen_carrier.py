@@ -21,7 +21,13 @@ ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
 from assemble import stream
-from place_specimens import add_keepouts, blockages, pins_to_route, specimen_keepouts
+from place_specimens import (
+    add_keepouts,
+    blockages,
+    drop_keepouts,
+    pins_to_route,
+    specimen_keepouts,
+)
 from probe_carrier import (
     dut_owners,
     extract,
@@ -610,6 +616,184 @@ class SpecimenCarrier(unittest.TestCase):
             with self.subTest(stage=name):
                 self.assertEqual((row["router_drc_findings"], row["left_open"]), (0, []))
 
+    def test_the_lef_does_not_separate_metal4_alone_from_the_pair_of_exit_layers(self):
+        for layers, dropped in (
+            ((42,), {"Metal3": 7402390000}),
+            ((46,), {"Metal4": 9968280000}),
+            ((42, 46), {"Metal3": 7402390000, "Metal4": 9968280000}),
+        ):
+            with self.subTest(layers=layers), tempfile.TemporaryDirectory() as tmp:
+                here = Path(tmp)
+                with unittest.mock.patch(
+                    "specimen_banks.EXITS", {"dut_isofet_bank": layers}
+                ):
+                    views = write_views(here / "devices.gds", here / "lef", exits=True)
+                view = views["dut_isofet_bank"]
+                self.assertEqual(view["dummy_dropped_for_exits_nm2"], dropped)
+                self.assertEqual(
+                    view["exterior_keepouts_nm"].keys(),
+                    set(METALS.values()) - set(dropped),
+                )
+                saved = stream(here / "devices.gds")
+                self.assertEqual(sealed_pins(saved.cell("dut_isofet_bank"), view), [])
+
+    def exits_placement(self, committed, views, opened):
+        """The committed placement DEF as a rebuild with these `--exits` views carries it."""
+        keep = {
+            metal: rects
+            for metal, rects in views["exterior_keepouts_nm"].items()
+            if metal in opened["dummy_dropped_for_exits_nm2"]
+        }
+        x, y = json.loads((DEVICE / "placement.json").read_text())["placements_nm"][
+            "dut_isofet_bank"
+        ][:2]
+        masters = {"dut_isofet_bank": {"exterior_keepouts_nm": keep}}
+        rows = specimen_keepouts(masters, {"dut_isofet_bank": db.Box(x, y, x, y)})
+        return drop_keepouts(committed, rows), {
+            metal: len(r) for metal, r in keep.items()
+        }
+
+    def test_metal4_alone_routes_fewer_isolated_fets_than_both_exit_layers(self):
+        record = json.loads((DEVICE / "isofet-exits-layers.json").read_text())
+        pair = json.loads((DEVICE / "isofet-exits-trial.json").read_text())
+        trial = json.loads((DEVICE / "trial-routing.json").read_text())
+        committed = read_gz(DEVICE / "input.def.gz").decode()
+        self.assertEqual(
+            (
+                record["placement_def_sha256"],
+                record["router_image"],
+                record["openroad"],
+            ),
+            (
+                hashlib.sha256(committed.encode()).hexdigest(),
+                pair["router_image"],
+                pair["openroad"],
+            ),
+        )
+        self.assertEqual(
+            (record["driver_sha256"], record["route_script_sha256"]),
+            (
+                hashlib.sha256((FLOW / "trial_route.py").read_bytes()).hexdigest(),
+                hashlib.sha256((DEVICE / "trial-route.tcl").read_bytes()).hexdigest(),
+            ),
+        )
+        alone, both = record["metal4_only"], record["metal3_and_metal4"]
+        self.assertEqual((alone["exits"], both["exits"]), ([46], [42, 46]))
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            views = write_views(here / "devices.gds", here / "lef")
+            layout = stream(here / "devices.gds")
+            sealed = sealed_pins(
+                layout.cell("dut_isofet_bank"),
+                views["dut_isofet_bank"],
+            )
+            self.assertEqual(len(sealed), 64)
+            for name, run, layers in (
+                ("alone", alone, (46,)),
+                ("both", both, (42, 46)),
+            ):
+                with self.subTest(layers=layers):
+                    with unittest.mock.patch(
+                        "specimen_banks.EXITS", {"dut_isofet_bank": layers}
+                    ):
+                        view = write_views(
+                            here / f"{name}.gds", here / f"{name}-lef", exits=True
+                        )["dut_isofet_bank"]
+                    with (here / f"{name}.gds").open("rb") as f:
+                        digest = hashlib.file_digest(f, "sha256").hexdigest()
+                    self.assertEqual(digest, run["specimen_views_sha256"])
+                    dropped = view["dummy_dropped_for_exits_nm2"]
+                    self.assertEqual(run["dummy_dropped_for_exits_nm2"], dropped)
+                    self.assertEqual(
+                        run.get("dummy_removed_at_pins_nm2"),
+                        view.get("dummy_removed_at_pins_nm2"),
+                    )
+                    state, removed = self.exits_placement(
+                        committed, views["dut_isofet_bank"], view
+                    )
+                    self.assertEqual(
+                        hashlib.sha256(state.encode()).hexdigest(),
+                        run["exits_placement_def_sha256"],
+                    )
+                    self.assertEqual((run["keepouts_removed"], removed), (removed,) * 2)
+                    self.assertEqual(
+                        (blockages(committed)[0], blockages(state)[0]),
+                        (trial["blockages"], run["blockages"]),
+                    )
+                    before, after = blockages(committed)[1], blockages(state)[1]
+                    self.assertEqual(
+                        {m for m, r in before.items() if not (r - after[m]).is_empty()},
+                        set(dropped),
+                    )
+                    self.assertEqual(
+                        set(run["routed_metal_inside_blockages_nm2"].values()), {0}
+                    )
+        stripe = [
+            [float(v) / 2000 for v in rect]
+            for rect in re.findall(
+                r"\+ RECT Metal3 \( ([\d-]+) ([\d-]+) \) \( ([\d-]+) ([\d-]+) \)",
+                section(committed, "SPECIALNETS")["F2_454"],
+            )
+        ]
+        self.assertEqual(len(stripe), 6)
+        for run in (alone, both):
+            self.assertEqual(
+                {name: row["nets"] for name, row in run["stages_before"].items()},
+                {
+                    "pad-controls": 257,
+                    "oscillators-and-kelvin": 66,
+                    "passives": 103,
+                    "package": 16,
+                },
+            )
+            for row in run["stages_before"].values():
+                self.assertEqual(
+                    (row["router_drc_findings"], row["left_open"]), (0, [])
+                )
+            stage = run["stage"]
+            self.assertEqual((stage["nets"], stage["iteration_limit"]), (64, 48))
+            self.assertEqual(sorted(stage["routed"] + stage["left_open"]), sealed)
+            shorts = [f for f in stage["first_findings"] if f["type"] == "Short"]
+            self.assertTrue(shorts)
+            for short in shorts:
+                self.assertIn("F2_454", short["nets"])
+                self.assertEqual(short["layer"], "Metal3")
+                x1, y1, x2, y2 = short["box_um"]
+                self.assertTrue(
+                    any(
+                        a <= x1 and x2 <= c and b <= y1 and y2 <= d
+                        for a, b, c, d in stripe
+                    ),
+                    short,
+                )
+        alone, both = alone["stage"], both["stage"]
+        self.assertEqual(
+            (
+                alone["left_open"],
+                alone["router_drc_findings"],
+                alone["global_route_overflow_h_v_total"],
+            ),
+            (["F3_411", "F4_409"], 3, [9, 5, 397]),
+        )
+        self.assertEqual(
+            (
+                both["left_open"],
+                both["router_drc_findings"],
+                both["global_route_overflow_h_v_total"],
+            ),
+            (["F1_401"], 1, [0, 0, 0]),
+        )
+        repeated = record["metal3_and_metal4"]["stage_repeated_on_four_threads"]
+        volatile = ("threads", "runtime_s")
+        self.assertEqual(repeated["threads"], 4)
+        self.assertEqual(
+            {k: v for k, v in repeated.items() if k not in volatile},
+            {k: v for k, v in both.items() if k not in volatile},
+        )
+        self.assertEqual(
+            (pair["stage"]["left_open"], pair["stage"]["router_drc_findings"]), ([], 0)
+        )
+
     def check_isolated_oscillator_view(self, layout, view):
         """The view holds the recorded isolated mask and keeps its original socket."""
         bank = json.loads((ISOLATED / "evidence.json").read_text())
@@ -769,6 +953,34 @@ class SpecimenCarrier(unittest.TestCase):
                 self.assertRegex(report, r"<items>\s*</items>")
                 self.assertNotIn("<item>", report)
 
+    def test_native_reports_for_the_two_exit_views_add_only_the_dropped_layers_rules(
+        self,
+    ):
+        committed = (DEVICE / "isofet-view-drc.lyrdb").read_text()
+        declared = set(re.findall(r"<category>\s*<name>([^<]+)</name>", committed))
+        self.assertEqual(len(declared), 763)
+        for report, added in (
+            ("isofet-metal4-view-drc.lyrdb", ["M4.4"]),
+            ("isofet-exits-view-drc.lyrdb", ["M3.4", "M4.4"]),
+        ):
+            with self.subTest(report=report):
+                text = (DEVICE / report).read_text()
+                self.assertIn("<top-cell>dut_isofet_bank</top-cell>", text)
+                names = re.findall(r"<category>\s*<name>([^<]+)</name>", text)
+                self.assertEqual((len(names), len(set(names))), (763 + len(added),) * 2)
+                self.assertEqual(set(names) ^ declared, set(added))
+                self.assertEqual(
+                    re.findall(r"<item>\s*<tags/>\s*<category>'([^']+)'", text), added
+                )
+                self.assertEqual(
+                    re.findall(
+                        r"<cell>dut_isofet_bank</cell>.*?<value>([^<]+)</value>",
+                        text,
+                        re.S,
+                    ),
+                    ["polygon: (0,0;0,90.89;121.8,90.89;121.8,0)"] * len(added),
+                )
+
     def test_only_a_declared_grounded_contact_may_share_the_supply_rail(self):
         interface = {
             "addressing": {"bank_shift": 4},
@@ -877,6 +1089,23 @@ class SpecimenCarrier(unittest.TestCase):
             add_keepouts("NETS 0 ;\n", rows)
         with self.assertRaisesRegex(ValueError, "Unsupported DEF routing blockage"):
             blockages(parent.replace("RECT ( 20 0 )", "RECT ( 20 0 ) ( 5 5 )"))
+
+    def test_dropped_keepouts_leave_the_placement_a_rebuild_without_them_carries(self):
+        parent = (
+            "END COMPONENTS\nBLOCKAGES 2 ;\n"
+            "- LAYER Metal1\n  RECT ( 0 0 ) ( 10 10 ) ;\n"
+            "- LAYER Metal3\n  RECT ( 20 0 ) ( 30 10 ) ;\n"
+            "END BLOCKAGES\nNETS 0 ;\n"
+        )
+        masters = {"dut_a": {"exterior_keepouts_nm": {"Metal1": [[-2, 0, 0, 4]]}}}
+        rows = specimen_keepouts(masters, {"dut_a": db.Box(100, 200, 110, 210)})
+        self.assertEqual(drop_keepouts(add_keepouts(parent, rows), rows), parent)
+        with self.assertRaisesRegex(ValueError, "exactly once"):
+            drop_keepouts(parent, rows)
+        with self.assertRaisesRegex(ValueError, "exactly once"):
+            drop_keepouts(add_keepouts(parent, rows + rows), rows)
+        with self.assertRaisesRegex(ValueError, "must be preserved"):
+            drop_keepouts("NETS 0 ;\n", rows)
 
     def test_lef_and_def_together_cover_the_placed_fill_clearance_on_every_metal(self):
         record = json.loads((DEVICE / "placement.json").read_text())
