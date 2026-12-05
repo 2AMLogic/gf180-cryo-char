@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "case_id": "cryochar-full-45-4um",
+  "geometry_legal": true,
+  "violations": [],
+  "bbox_nm": [
+    0,
+    0,
+    1591800,
+    2589520
+  ],
+  "occupied_area_nm2": 4000444966900,
+  "enclosing_area_nm2": 4121997936000,
+  "open_area_nm2": 121552969100,
+  "open_fraction": 0.029488847638277905,
+  "target_met": true
+}

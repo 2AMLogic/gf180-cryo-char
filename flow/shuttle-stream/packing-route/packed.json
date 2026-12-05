@@ -1,0 +1,26 @@
+{
+  "input_def_sha256": "10e95287403f3c9993a4f2356ea0f1d103404d56f7c66b1ca5285c28b5ab0873",
+  "width_um": 1591.8,
+  "height_um": 2589.52,
+  "core_nets": 1363,
+  "nets_with_guides": 1363,
+  "global_wire_length_um": 2192769.6,
+  "wire_length_um_by_layer": {
+    "Metal2": 530485.2,
+    "Metal3": 471786.0,
+    "Metal4": 814699.2,
+    "Metal5": 375799.2
+  },
+  "congested": true,
+  "final_3d_congestion": {
+    "resource": 642005,
+    "demand": 261044,
+    "total_overflow": 95465,
+    "max_horizontal": 30,
+    "max_vertical": 25
+  },
+  "reported_congestion_markers": 20000,
+  "overflow_in_reported_markers": 47758,
+  "worst_reported_edge_overflow": 21,
+  "distinct_nets_in_markers": 1261
+}
