@@ -11,6 +11,24 @@ _None yet._
 
 ### 2026-12-05
 
+- **PR #216**: refactor(klt): consolidate socket-check and lef-abstract callers
+- **PR #236**: refactor: extract the selection routing's post-build checks into layout/selection/route_verify.py
+- **PR #283**: Close the 428-signal carrier’s native metal and via checks
+- **PR #224**: refactor: share KLT envelope rendering and replay storage in layout/klt.py
+- **PR #335**: Commit the build flow of the isolated-return oscillator bank
+- **PR #220**: refactor(gds): share deterministic GDS save helper in layout.gds
+- **PR #337**: docs: index characterization evidence by NIST structure ID
+- **PR #336**: fix(layout): redact cloud identifiers from new Spot records
+- **PR #333**: test: use the shared structure-map reader in eight tests
+- **PR #29**: Generate four GF180D MIM specimens for the cryo characterization map
+- **Issue #214** (closed): Consolidate four klt socket-check / lef-abstract callers into layout/klt.py
+- **Issue #234** (closed): Split verification, extraction, DRC, and loading analysis out of layout/selection/route.py
+- **Issue #280** (closed): Clear the populated carrier’s pad-finger and core-mesh metal/via findings
+- **Issue #222** (closed): Consolidate duplicated KLT envelope normalisation and replay storage (array-banks, diodes) into layout/klt.py
+- **Issue #217** (closed): Consolidate 15 deterministic GDS SaveLayoutOptions copies into layout.gds
+- **Issue #2** (closed): Harness bootstrap: gLayout structure generators + ngspice characterization sweeps
+- **Issue #321** (closed): Cloud account and resource identifiers are present in committed records and issue/PR text
+- **Issue #249** (closed): Confirm whether the MIM density exception in #238 covers PR #29 at 9f5765b
 - **PR #271**: Route and verify the 103 passive-bank carrier signals
 - **PR #318**: Render the populated selection block in the layout preview
 - **PR #268**: feat(layout): route oscillator and four-terminal Kelvin signals on the full die
