@@ -246,7 +246,7 @@ The isolated-FET stage of the trial fails before a route is drawn: the bank's vi
 
 `specimen_banks.py --exits` builds the views with the bank's Metal3 and Metal4 dummy removed inside its outline (`EXITS`): 7,402.39 µm² and 9,968.28 µm², in place of the 48.89 µm² cut back at the pins. The LEF then publishes no obstruction on either layer, neither layer keeps a clearance beyond the outline, `sealed_pins` returns no pin, and a view that still seals one is refused. The other ten views and LEFs are those of the committed build.
 
-The native GF180D deck on this view, variant D in deep mode, declares 765 categories and reports two markers, `M3.4` and `M4.4`: Metal3 covers 0.21 % of the bank and Metal4 0.00 %, where both rules ask for 30 %. On a view that drops only Metal4 it declares 764 and reports `M4.4` alone, and on the committed view 763 and none. Each marker is the bank's whole outline, and no other rule differs among the three reports. [Both layers](device-carrier/isofet-exits-view-drc.lyrdb) · [Metal4 alone](device-carrier/isofet-metal4-view-drc.lyrdb) The two layers are handed to the routes, and the density of both is for the routes and the die fill to close.
+The native GF180D deck on this view, variant D in deep mode, declares 765 categories and reports two markers, `M3.4` and `M4.4`: Metal3 covers 0.21 % of the bank and Metal4 0.00 %, where both rules ask for 30 %. On a view that drops only Metal4 it declares 764 and reports `M4.4` alone, and on the committed view 763 and none. Each marker is the bank's whole outline, and no other rule differs among the three reports. [Both layers](device-carrier/isofet-exits-view-drc.lyrdb) · [Metal4 alone](device-carrier/isofet-metal4-view-drc.lyrdb) · [Metal2 and Metal3](device-carrier/isofet-metal2-metal3-view-drc.lyrdb) The two layers are handed to the routes, and the density of both is for the routes and the die fill to close.
 
 The committed placement, trial and streams are still built without the exits, and `test_specimen_carrier.py` keeps them bound to the committed views. They change together when the chain is rebuilt with `--exits`: the views and the placement GDS take new digests, the placement DEF loses the bank's eight Metal3 and Metal4 keepouts beyond its outline, and every stage after the placement re-records on them.
 
@@ -294,6 +294,78 @@ python "$d/decoder_first.py" record /tmp/trial/exits-placement.def /tmp/trial /t
 ```
 
 `/tmp/carrier-lefs` is the staged LEF folder with `dut_isofet_bank.lef` from `specimen_banks.py --exits`. Under `/tmp/trial`, `record` reads a folder per stage named as this record's keys: the four stages before, `decoder` and `decoder-mim-452-cut`, and the isolated-FET runs of each chain as `isolated-fets-<keepout>` folders under the decoder folder they follow, or under `before-decoder` when they follow none.
+
+### Both orders on two pairs of exit layers
+
+`decoder_first.py` leaves two things unmeasured: the decoder after the isolated FETs, and every pair of exit layers but `EXITS`. The bank's terminals sit on Metal3 pads, and `sealed_pins` passes a view that gives up Metal2 and Metal3 as it passes one that gives up Metal3 and Metal4, because a terminal then lands on the Metal2 under its pad. `exit_layers.py` measures both pairs without changing the committed drivers, whose records bind them by digest. `place` builds the views with the layers it is given and the placement DEF a rebuild carries with them. From the package stage each pair takes two chains: the isolated FETs with the keepout over the corridor and both specimens, then the decoder with MIM 452 cut; and that decoder first, then the isolated FETs with the same keepout. A stage that leaves nets open is routed once more on the state it ended on, with its routed nets fixed (a run folder ending in `-again`). `stage` and `cut` are the committed order driver's own. `record` reads one folder per pair, named `L1-L2`, checks every router input against the stage before it, and writes the record.
+
+The Metal2 and Metal3 pair drops 3,742 µm² and 7,402.39 µm² of dummy, and the placement carries 6,255 blockages against 6,254: the bank loses three keepouts on Metal2 and four on Metal3 and keeps its four on Metal4. The native GF180D deck on this view declares 765 categories and reports `M2.4` and `M3.4` over the bank's extent, where the committed pair reports `M3.4` and `M4.4`: Metal2 covers 4.04 % of the bank and Metal3 0.21 %, where both rules ask for 30 %, and Metal4 keeps its dummy and 90.04 %. [Metal2 and Metal3](device-carrier/isofet-metal2-metal3-view-drc.lyrdb)
+
+Measured on 2026-12-05 with OpenROAD `26Q3-1510-g6cb3f2b704` from `openroad/orfs@sha256:bb7f3169…`, on two threads unless the row says four, with up to four stages at a time on one shared worker. The four stages before closed with no finding on both placements. [Record](device-carrier/isofet-exits-order.json)
+
+| Exits | Threads | Stage | Nets | Nets open | Router findings | Iterations | Through the corridor |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| Metal3 and Metal4 | 2 | Isolated FETs, keepout | 64 | 0 | 0 | 18 | 0 |
+| Metal3 and Metal4 | 2 | Decoder with the cut, after them | 90 | 2 | 2 | 62 | 48 |
+| Metal3 and Metal4 | 2 | Those nets again, the other 88 fixed | 2 | 1 | 4 | 60 | 1 |
+| Metal2 and Metal3 | 2 | Isolated FETs, keepout | 64 | 0 | 0 | 10 | 0 |
+| Metal2 and Metal3 | 2 | Decoder with the cut, after them | 90 | 1 | 1 | 60 | 50 |
+| Metal2 and Metal3 | 2 | That net again, the other 89 fixed | 1 | 0 | 0 | 6 | 1 |
+| Metal2 and Metal3 | 2 | Decoder with the cut, first | 90 | 0 | 0 | 32 | 49 |
+| Metal2 and Metal3 | 2 | Isolated FETs, keepout, after it | 64 | 1 | 1 | 62 | 0 |
+| Metal2 and Metal3 | 2 | That net again, the other 63 fixed | 1 | 1 | 1 | 60 | 0 |
+| Metal2 and Metal3 | 4 | Isolated FETs, keepout | 64 | 0 | 0 | 10 | 0 |
+| Metal2 and Metal3 | 4 | Decoder with the cut, after them | 90 | 1 | 1 | 60 | 50 |
+| Metal2 and Metal3 | 4 | Decoder with the cut, first | 90 | 0 | 0 | 32 | 49 |
+| Metal2 and Metal3 | 4 | Isolated FETs, keepout, after it | 64 | 1 | 1 | 62 | 0 |
+
+On either pair each stage closes alone, and in either order the stage that comes second does not. After the isolated FETs the decoder with the cut ends at the cap with `bank_enable[22]` and `member_enable[7]` open on the committed pair and with `bank_enable_b[15]` open on Metal2 and Metal3. The first and the third of these short `F2_454`, the fixed 0.5 µm Metal3 stripe along the west side of `spec_454`, and the second meets obstructions on Metal4 above selector bank 00. On the committed pair a second pass routes `bank_enable[22]` and leaves `member_enable[7]` open with four findings after 60 more iterations. After the cut decoder the isolated FETs of Metal2 and Metal3 end at the cap with `F1_414` open against Metal5 obstructions at x = 488 µm, just west of the same specimen; routed once more with the other 595 nets fixed, that net shorts `F2_454`. Four threads gave the same routes as two at every stage of Metal2 and Metal3 run both ways: the same router input, iterations, overflow and result.
+
+The committed order closes on Metal2 and Metal3 in one more pass. Routed again on the state the decoder ended on, with its 89 routed nets fixed and blocked, `bank_enable_b[15]` closes in 6 iterations with no finding and no overflow. The state after it holds 596 fixed nets, the 442 before, the 64 isolated FETs and the 90 decoder nets, and the router's report on the whole design is empty. The isolated FETs take 10 iterations there where they take 18 on the committed pair, although their global router reports 914 overflowed cells where it reports none on the committed pair and the detailed router reports nothing on either.
+
+A rebuild on Metal2 and Metal3 therefore has a form to carry: the bank's exits on those layers, the keepout as a setting of the isolated-FET routing stage, the `spec_452` cut in `selection_power.py`, and a second pass in the decoder stage for the nets its first route leaves open. The pair costs the bank 33.80 points of Metal2 density, from 37.84 % to 4.04 %, where the committed pair costs it 90.04 points of Metal4. `EXITS` is unchanged here, and no route is installed and no native deck is run on a chain. The committed pair was routed in the first order alone here; its other order is the [record above](device-carrier/decoder-first-trial.json).
+
+```sh
+d=flow/shuttle-stream
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+work=/tmp/trial
+for pair in "42 46" "36 42 decoder-first"; do
+    set -- $pair
+    name="$1-$2"
+    mkdir -p "$work/$name"
+    python "$d/exit_layers.py" place --layers $1 $2 --output "$work/$name/exits-placement.def" \
+        --views "$work/$name/views.gds" --lef "$work/$name/exit-lef"
+    python "$d/selection-carrier/stage_lefs.py" "$PDK_ROOT/gf180mcuD" /tmp/kelvin.lef "$work/$name/lefs"
+    cp "$work/$name"/exit-lef/dut_*.lef "$work/$name/lefs/"
+    state="$work/$name/exits-placement.def"
+    for stage in pad-controls oscillators-and-kelvin passives package; do
+        python "$d/exit_layers.py" stage "$state" "$stage" "$work/$name/$stage" "$work/$name/after-$stage.def" \
+            "$work/$name/lefs" "$tech" --threads 2 --iterations 64
+        state="$work/$name/after-$stage.def"
+    done
+    c="$work/$name/isolated-fets-first"
+    python "$d/exit_layers.py" stage "$state" isolated-fets "$c/isolated-fets-closed" "$c/after-isolated-fets.def" \
+        "$work/$name/lefs" "$tech" --threads 2 --iterations 64 --corridor 1.0
+    python "$d/exit_layers.py" cut "$c/after-isolated-fets.def" "$c/after-isolated-fets-cut.def" "$work/$name/lefs"
+    python "$d/exit_layers.py" stage "$c/after-isolated-fets-cut.def" decoder "$c/decoder-mim-452-cut" \
+        "$c/after-decoder.def" "$work/$name/lefs" "$tech" --threads 2 --iterations 64
+    python "$d/exit_layers.py" stage "$c/after-decoder.def" decoder "$c/decoder-mim-452-cut-again" \
+        "$c/after-decoder-again.def" "$work/$name/lefs" "$tech" --threads 2 --iterations 64
+    if [ "$3" = decoder-first ]; then
+        c="$work/$name/decoder-first"
+        python "$d/exit_layers.py" cut "$state" "$c/after-package-cut.def" "$work/$name/lefs"
+        python "$d/exit_layers.py" stage "$c/after-package-cut.def" decoder "$c/decoder-mim-452-cut" \
+            "$c/after-decoder.def" "$work/$name/lefs" "$tech" --threads 2 --iterations 64
+        python "$d/exit_layers.py" stage "$c/after-decoder.def" isolated-fets "$c/isolated-fets-closed" \
+            "$c/after-isolated-fets.def" "$work/$name/lefs" "$tech" --threads 2 --iterations 64 --corridor 1.0
+        python "$d/exit_layers.py" stage "$c/after-isolated-fets.def" isolated-fets "$c/isolated-fets-closed-again" \
+            "$c/after-isolated-fets-again.def" "$work/$name/lefs" "$tech" --threads 2 --iterations 64 --corridor 1.0
+    fi
+done
+python "$d/exit_layers.py" record /tmp/trial "$tech" "$d/device-carrier/isofet-exits-order.json"
+```
+
+The four-thread rows repeat both chains of Metal2 and Metal3 with `--threads 4`, under `isolated-fets-first-4-threads` and `decoder-first-4-threads` from the same `after-package.def`. `/tmp/kelvin.lef` is the Kelvin capacitor LEF of the section above.
 
 ### Footprint packing experiment (superseded)
 
