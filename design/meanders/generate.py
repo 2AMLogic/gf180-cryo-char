@@ -38,8 +38,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.gds import write_gds  # noqa: E402
+from layout.drawing import Pen  # noqa: E402
 from layout.selection import landing  # noqa: E402
-MAP = ROOT / "spec" / "structure-map.md"
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
+from spec.structure_map import MAP, read_map  # noqa: E402
 BANK = "meander_via_bank"
 CODES = range(464, 482)
 TERMINALS = ("F1", "S1", "F2", "S2")
@@ -65,22 +67,6 @@ CHAINS = {
     "via2": ("vdaisy_v2", 36, 38, 42),
     "via3": ("vdaisy_v3", 42, 40, 46),
     "via4": ("vdaisy_v4", 46, 41, 81),
-}
-# Cells whose codes are cut from the bank. Their streams are still generated
-# and checked; their slots stay reserved so no other code moves.
-CUT = {
-    "resmet_m5": "LVS bank-level: no single pinned deck can compare a bank "
-    "that mixes rm4 with tm11k. The pinned native LVS deck isolates every "
-    "top-metal resistor terminal (top_metal_con is a separate region object "
-    "from metal5_con and connects only to via4), so this cell cannot be "
-    "placed; the curated deck matches this cell alone but cannot read the "
-    "rm4 cards the placed codes need. Reinstate when a pinned deck compares "
-    "tm11k together with rm4.",
-    "vdaisy_v4": "LVS not matched: the pinned native LVS deck isolates every "
-    "top-metal resistor terminal (top_metal_con is a separate region object "
-    "from metal5_con and connects only to via4); the curated deck cannot "
-    "read rm4 cards, which vdaisy_v4 needs. Reinstate when a pinned deck "
-    "compares tm11k together with rm4.",
 }
 # Drawn minima of the 5LM, 11K GF180D stack: width and space in nm.
 RULES = {34: (230, 230), 36: (280, 280), 42: (280, 280), 46: (280, 280), 81: (440, 460)}
@@ -123,50 +109,20 @@ def microns(nm):
     return f"{nm / 1000:.3f}"
 
 
-class Drawer:
-    def __init__(self, layout, cell, offset=(0, 0)):
-        self.layout, self.cell, self.offset = layout, cell, offset
-
-    def box(self, layer, x1, y1, x2, y2):
-        info = layer if isinstance(layer, tuple) else (layer, 0)
-        dx, dy = self.offset
-        self.cell.shapes(self.layout.layer(*info)).insert(
-            db.Box(x1 + dx, y1 + dy, x2 + dx, y2 + dy)
-        )
-
-    def marked(self, metal, x1, y1, x2, y2):
-        self.box(metal, x1, y1, x2, y2)
-        self.box(MARKERS[metal], x1, y1, x2, y2)
-
-    def label(self, name, x, y):
-        dx, dy = self.offset
-        self.cell.shapes(self.layout.layer(*LABEL)).insert(
-            db.Text(name, db.Trans(x + dx, y + dy))
-        )
-
-
-def map_rows():
-    rows = {}
-    for line in MAP.read_text().splitlines():
-        if not line.startswith("| "):
-            continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 7 and cells[0].isdigit() and int(cells[0]) in CODES:
-            rows[int(cells[0])] = cells
-    if set(rows) != set(CODES):
-        raise ValueError("The structure map does not carry rows 464-481")
-    return rows
+def marked(d, metal, x1, y1, x2, y2):
+    d.box(metal, x1, y1, x2, y2)
+    d.box(MARKERS[metal], x1, y1, x2, y2)
 
 
 def plan():
     """Map every row to a cell or to its drop reason, in selection-code order."""
     built = {}
-    for code, row in sorted(map_rows().items()):
-        target = row[6]
+    for code, row in sorted(read_map(MAP, codes=CODES).items()):
+        target = row.target
         if target.startswith("Dropped"):
             built[code] = {
                 "code": code,
-                "specimen": row[2],
+                "specimen": row.module,
                 "status": "dropped",
                 "reason": target,
             }
@@ -176,28 +132,25 @@ def plan():
             name, layer = MEANDERS[kind]
             built[code] = {
                 "code": code,
-                "specimen": row[2],
+                "specimen": row.module,
                 "status": "built",
                 "cell": name,
                 "layer": layer,
-                "source": row[3],
+                "source": row.device,
             }
         elif kind in CHAINS:
             name, lower, cut, upper = CHAINS[kind]
             built[code] = {
                 "code": code,
-                "specimen": row[2],
+                "specimen": row.module,
                 "status": "built",
                 "cell": name,
                 "layer": cut,
-                "source": row[3],
+                "source": row.device,
                 "layers": [lower, upper],
             }
         else:
             raise ValueError(f"Row {code} names an unknown target {kind!r}")
-        if built[code]["cell"] in CUT:
-            built[code]["status"] = "cut"
-            built[code]["reason"] = CUT[built[code]["cell"]]
     return built
 
 
@@ -207,11 +160,11 @@ def serpentine(d, layer):
     runs = (WINDOW - width) // pitch + 1
     for k in range(runs):
         y = k * pitch
-        d.marked(layer, 0, y, RUN, y + width)
+        marked(d, layer, 0, y, RUN, y + width)
     for k in range(runs - 1):
         y = k * pitch
         x = RUN - width if k % 2 == 0 else 0
-        d.marked(layer, x, y, x + width, y + pitch + width)
+        marked(d, layer, x, y, x + width, y + pitch + width)
     return runs, pitch, width
 
 
@@ -227,7 +180,7 @@ def via_chain(d, lower, cut, upper):
     layers = (lower, upper)
     for k in range(runs):
         y = k * pitch
-        d.marked(layers[k % 2], 0, y, RUN, y + width)
+        marked(d, layers[k % 2], 0, y, RUN, y + width)
     for k in range(runs - 1):
         mid = k * pitch + width + (pitch - width) // 2
         x = RUN if k % 2 == 0 else -PAD
@@ -264,8 +217,8 @@ def terminal(d, body, width, centre, side, edge, force, sense):
             centre + VIA // 2,
         )
     lead_lo, lead_hi = sorted((far, far + side * LEAD))
-    d.marked(
-        LEAD_METAL, lead_lo, centre - LEAD_WIDTH // 2, lead_hi, centre + LEAD_WIDTH // 2
+    marked(
+        d, LEAD_METAL, lead_lo, centre - LEAD_WIDTH // 2, lead_hi, centre + LEAD_WIDTH // 2
     )
     # The sense bar is flush with the pad's far edge so the force lead, pad and
     # bar merge without a notch.
@@ -322,7 +275,7 @@ def terminal(d, body, width, centre, side, edge, force, sense):
 
 def build_cell(layout, name, key, kind):
     cell = layout.create_cell(name)
-    d = Drawer(layout, cell, OFFSET)
+    d = Pen(layout, cell, OFFSET)
     if kind == "meander":
         layer = MEANDERS[key][1]
         runs, pitch, width = serpentine(d, layer)
@@ -453,8 +406,7 @@ def density_fill(layout, top, extent):
 
 def generate(out, *, trim=True):
     rows = plan()
-    order = [code for code, row in rows.items() if row["status"] in ("built", "cut")]
-    placed = [code for code in order if rows[code]["status"] == "built"]
+    placed = [code for code, row in rows.items() if row["status"] == "built"]
     keys = {
         **{v[0]: (k, "meander") for k, v in MEANDERS.items()},
         **{v[0]: (k, "chain") for k, v in CHAINS.items()},
@@ -467,7 +419,7 @@ def generate(out, *, trim=True):
         layout = db.Layout()
         layout.dbu = 0.001
         cell, info, lines = build_cell(layout, name, key, kind)
-        Drawer(layout, cell).box(BORDER, *extent)
+        Pen(layout, cell).box(BORDER, *extent)
         receipts[name] = density_fill(layout, cell, db.Box(*extent))
         fill = layout.cell("density_fill")
         fill.name = f"{name}__density_fill"
@@ -489,22 +441,19 @@ def generate(out, *, trim=True):
     layout = db.Layout()
     layout.dbu = 0.001
     top = layout.create_cell(BANK)
-    slots = order.index(placed[-1]) + 1
-    size = (SLOT[0] * slots, SLOT[1])
-    Drawer(layout, top).box(BORDER, 0, 0, *size)
+    size = (SLOT[0] * len(placed), SLOT[1])
+    Pen(layout, top).box(BORDER, 0, 0, *size)
     placements = {}
-    for index, code in enumerate(order[:slots]):
+    for index, code in enumerate(placed):
         row = rows[code]
         row["slot"] = index
-        if row["status"] != "built":
-            continue
         row["placement"] = [index * SLOT[0], 0]
         cell, info, _ = build_cell(layout, row["cell"], *keys[row["cell"]])
         top.insert(db.CellInstArray(cell.cell_index(), db.Trans(index * SLOT[0], 0)))
         placements[code] = {}
         for terminal, pin in info["pins"].items():
             a, b, c, d = pin["box_nm"]
-            Drawer(layout, top).label(
+            Pen(layout, top).label(
                 f"{terminal}_{code}", index * SLOT[0] + (a + c) // 2, (b + d) // 2
             )
             placements[code][terminal] = [
@@ -544,9 +493,7 @@ def generate(out, *, trim=True):
     text += [".ends", ""]
     (out / f"{BANK}.spice").write_text("\n".join(text))
     (out / f"{BANK}.lef").write_text(lef(layout, top, placed, placements, size))
-    (out / f"{BANK}.socket.json").write_text(
-        json.dumps(socket(placed, placements, size), indent=2) + "\n"
-    )
+    write_socket(out / f"{BANK}.socket.json", socket(placed, placements, size))
     metadata = {
         "schema_version": 1,
         "generator": "design/meanders/generate.py",
@@ -562,9 +509,9 @@ def generate(out, *, trim=True):
             "outline_nm": [0, 0, *size],
             "area_mm2": size[0] * size[1] / 1e12,
             "slot_nm": list(SLOT),
-            "slots": slots,
+            "slots": len(placed),
             "placed_codes": placed,
-            "reserved_codes": [code for code in order[:slots] if code not in placed],
+            "reserved_codes": [],
             "origin": [0, 0],
             "pin_layer": "36/0",
             "pin_naming": "{bus}_{code:03d} after the analog selection bus interface of issue #90",
@@ -585,24 +532,13 @@ def socket(placed, placements, size):
     Kelvin terminal of every placed code, named after the selection bus
     interface and placed at the centre of its Metal2 square on the label
     layer the stream carries the name on."""
-    return {
-        "schema": "klt.socket/1",
-        "name": BANK,
-        "outline": dict(
-            zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in (0, 0, *size)), strict=True)
-        ),
-        "pins": [
-            {
-                "name": f"{terminal}_{code}",
-                "layer": list(LABEL),
-                "x": (a + c) / 2000,
-                "y": (b + d) / 2000,
-            }
-            for code in placed
-            for terminal in TERMINALS
-            for a, b, c, d in (placements[code][terminal],)
-        ],
-    }
+    return socket_descriptor(
+        BANK, (0, 0, *size),
+        ({"name": f"{terminal}_{code}", "layer": list(LABEL), "x": (a + c) / 2, "y": (b + d) / 2}
+         for code in placed
+         for terminal in TERMINALS
+         for a, b, c, d in (placements[code][terminal],)),
+    )
 
 
 def rect(box):

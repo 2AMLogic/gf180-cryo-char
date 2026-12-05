@@ -1,0 +1,50 @@
+{
+  "452": {
+    "gds_sha256": "cb485256862b3221f3d3f60e6e4ad7389127c0ab6f313ba526811e2a00070e62",
+    "source_sha256": "ba3171a7eaef165fc2cf8d5a4a7fbf980409c20a59761be57f3c44cfce4293f1",
+    "capacitors_probed": 5,
+    "isolated_by_cut": [
+      "F1",
+      "F2",
+      "S1",
+      "S2"
+    ],
+    "interplate_short_detected": true
+  },
+  "453": {
+    "gds_sha256": "7a534c298e8033504405023a195330f214aeb74e42a45eb480a910a43d81441e",
+    "source_sha256": "1e433fd27553b5e8fb86dceb86ccc8494b8a047b475dc5ec43cffbf42cfc3ac2",
+    "capacitors_probed": 5,
+    "isolated_by_cut": [
+      "F1",
+      "F2",
+      "S1",
+      "S2"
+    ],
+    "interplate_short_detected": true
+  },
+  "454": {
+    "gds_sha256": "9cddf9ec57804b6de4e55f2253fe7fbee34ed6fbc9bb6a334830bac4ed32a710",
+    "source_sha256": "bc805e09b87879a0fbbb9187c636397b28e120bd4481e7fa39beeaff4f3e956e",
+    "capacitors_probed": 3920,
+    "isolated_by_cut": [
+      "F1",
+      "F2",
+      "S1",
+      "S2"
+    ],
+    "interplate_short_detected": true
+  },
+  "455": {
+    "gds_sha256": "147dc805178b6f85f9a1a39434cf4a1758dd94b1ea79e063d5e3a19d41759bdc",
+    "source_sha256": "abfa083db6e9d3eb5e84fc5afdbe3479f40a75574a43e9dd5db60808391864a3",
+    "capacitors_probed": 1620,
+    "isolated_by_cut": [
+      "F1",
+      "F2",
+      "S1",
+      "S2"
+    ],
+    "interplate_short_detected": true
+  }
+}

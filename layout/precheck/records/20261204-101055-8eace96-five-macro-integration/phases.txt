@@ -1,0 +1,6 @@
+2026-12-04T09:11:47Z 1796375507 install nix 2.28.4
+2026-12-04T09:11:58Z 1796375518 fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+2026-12-04T09:13:05Z 1796375585 check the PDK revision
+2026-12-04T09:13:05Z 1796375585 record the toolchain
+2026-12-04T09:13:08Z 1796375588 precheck five-macro-integration.gds id=FFFFFFFF threads=2 workers=8 cob=0
+2026-12-04T10:09:32Z 1796378972 done: precheck exit 0

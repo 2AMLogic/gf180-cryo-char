@@ -14,7 +14,6 @@ rail; each P-channel device keeps its own well and body pad. Each macro also shi
 
 import argparse
 from contextlib import chdir
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -25,10 +24,15 @@ import tempfile
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1]))
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
 from layout.gds import write_gds  # noqa: E402
+from layout.klt import socket_descriptor, write_socket  # noqa: E402
+from layout.pcell import copy_shapes, instantiate, load_cells  # noqa: E402
+from layout.records import sha256_file  # noqa: E402
+from spec import structure_map  # noqa: E402
 
-MAP = HERE.parents[1] / "spec" / "structure-map.md"
+MAP = structure_map.MAP
 CONTRACT = HERE.parents[1] / "layout" / "selection" / "bus-interface.json"
 ARRAY = range(1, 401)
 FAMILIES = {
@@ -41,7 +45,7 @@ FAMILIES = {
 TARGET = re.compile(r"^(nfet_\w+|pfet_\w+), ([\d.]+) × ([\d.]+), nf=(\d+);")
 COMP, POLY, METAL1, VIA1, METAL2, PIN = (22, 0), (30, 0), (34, 0), (35, 0), (36, 0), (36, 10)
 DEVICE = dict(ld=0.52, nf=1, grw=0.38, bulk="Bulk Tie", con_bet_fin=False, sd_con_col=1,
-              gate_con_pos="top", deepnwell=False, pcmpgr=False)
+              gate_con_pos="top")
 ORDER = {"n": ("D", "G", "S"), "p": ("B", "D", "G", "S")}
 PAIR = {"D": 1, "G": 2, "S": 3, "B": 4}
 VIA, M1, WIRE = 130, 200, 200
@@ -51,21 +55,11 @@ PAD, PITCH, MARGIN, STRIP = 600, 2500, 2200, 1500
 
 def read_map():
     rows = {}
-    for line in MAP.read_text().splitlines():
-        if not re.match(r"^\| \d+ \|", line):
-            continue
-        code, cell, ident, device, geometry, terminals, target = (
-            s.strip() for s in line.strip("|").split("|")
-        )
-        code = int(code)
-        if code not in ARRAY:
-            continue
-        if cell.split("!")[0] != "FETModules":
+    for code, row in structure_map.read_map(MAP, codes=ARRAY).items():
+        if row.worksheet != "FETModules":
             raise ValueError(f"code {code} is not an array row")
-        rows[code] = dict(code=code, ident=ident, module=ident.split("/")[0], device=device,
-                          geometry=geometry, terminals=terminals, target=target)
-    if set(rows) != set(ARRAY):
-        raise ValueError("The map does not carry selection codes 1-400")
+        rows[code] = dict(code=code, ident=row.module, module=row.module.split("/")[0], device=row.device,
+                          geometry=row.geometry, terminals=row.terminals, target=row.target)
     return rows
 
 
@@ -89,12 +83,8 @@ def classify(row):
 
 def build_cells(rows, pdk, scratch):
     """Instantiate the pinned foundry PCell for every buildable code into its own cell."""
-    sys.path.insert(0, str(pdk / "libs.tech/klayout/tech/pymacros"))
-    from cells.fet import nfet, nfet_06v0_nvt, pfet
-    from gdsfactory.config import CONF
-
-    CONF.on_layer_missmatch = "warn"
-    classes = {"nfet": nfet, "pfet": pfet, "nfet_06v0_nvt": nfet_06v0_nvt}
+    fet = load_cells(pdk, "fet")
+    classes = {"nfet": fet.nfet, "pfet": fet.pfet, "nfet_06v0_nvt": fet.nfet_06v0_nvt}
     cells = {}
     with chdir(scratch):
         for code, row in rows.items():
@@ -102,28 +92,18 @@ def build_cells(rows, pdk, scratch):
             if status != "built":
                 continue
             pcell_name, volt, _ = FAMILIES[info["family"]]
-            layout = db.Layout()
-            layout.dbu = 0.001
-            device = classes[pcell_name]()
-            pcell = layout.register_pcell(pcell_name, device)
+            # The native PCell declares no volt, deepnwell or pcmpgr.
             wanted = dict(DEVICE, w_gate=info["w"], l_gate=info["l"],
-                          **({"volt": volt} if volt else {}))
-            declaration = device.get_parameters()
-            names = [p.name for p in declaration]
-            values = [wanted.get(p.name, p.default) for p in declaration]
-            coerced = device.coerce_parameters(layout, values)
-            changed = {k: v for k, v in wanted.items() if k in names}
-            if any(coerced[names.index(k)] != v for k, v in changed.items()):
-                raise ValueError(f"code {code}: the foundry PCell changes the mapped geometry")
-            source = layout.cell(layout.add_pcell_variant(pcell, coerced))
+                          **({"volt": volt, "deepnwell": False, "pcmpgr": False} if volt else {}))
+            foundry = db.Layout()
+            foundry.dbu = 0.001
+            source, _ = instantiate(foundry, pcell_name, classes[pcell_name](), wanted,
+                                    label=f"code {code}")
             clean = db.Layout()
             clean.dbu = 0.001
             name = f"{info['family']}_c{code:03d}"
             cell = clean.create_cell(name)
-            for index in layout.layer_indexes():
-                target = clean.layer(layout.get_info(index))
-                for shape in source.shapes(index).each():
-                    cell.shapes(target).insert(shape)
+            copy_shapes(foundry, source, clean, cell)
             info.update(code=code, cell=name)
             measure(cell, clean, info)
             cells[name] = (clean, cell, info)
@@ -304,12 +284,8 @@ def socket(name, outline, pins, dest):
             pin = contract["naming"]["dut_pin"].format(bus=buses[match[2]], address=address)
             if pin not in contract["codes"].get(str(address), {}).get("pins", {}).get(str(address), []):
                 raise ValueError(f"{label}: the bus contract lists no pin {pin}")
-        declared.append({"name": pin, "layer": list(PIN), "x": (left + right) / 2000, "y": (bottom + top) / 2000})
-    (dest / f"{name}.socket.json").write_text(json.dumps({
-        "schema": "klt.socket/1", "name": name,
-        "outline": dict(zip(("x0", "y0", "x1", "y1"), (v / 1000 for v in (0, 0, *outline)), strict=True)),
-        "pins": declared,
-    }, indent=2) + "\n")
+        declared.append({"name": pin, "layer": list(PIN), "x": (left + right) / 2, "y": (bottom + top) / 2})
+    write_socket(dest / f"{name}.socket.json", socket_descriptor(name, (0, 0, *outline), declared))
 
 
 def interface(banks, dest):
@@ -319,7 +295,7 @@ def interface(banks, dest):
     for bank in banks:
         gds = dest / f"{bank.name}.gds"
         out["banks"][bank.family] = {
-            "gds": gds.name, "gds_sha256": hashlib.sha256(gds.read_bytes()).hexdigest(),
+            "gds": gds.name, "gds_sha256": sha256_file(gds),
             "reference": f"{bank.name}.spice", "top": bank.name,
             "outline_nm": [bank.outline.width(), bank.outline.height()],
             "area_um2": bank.outline.width() * bank.outline.height() / 1e6,

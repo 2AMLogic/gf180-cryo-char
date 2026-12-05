@@ -1,0 +1,27 @@
+{
+  "supersedes": {
+    "pin-before.lyrdb": "4ddf250d6d0057ad0a30520dcf1cf839839afb689ce95bef09faacebf5d3d194",
+    "pin-after.lyrdb": "ef6975fa67b8e8b181be5766af5970d587fbfde84e4ce1ec3f5693ba9dcb208e"
+  },
+  "superseded": {
+    "parent_gds_sha256": "819175173b1855354c804f8b4f9f87b6437aee45895ec6d06af1ef8676b46434",
+    "parent_def_sha256": "cc8c4e1669ccdd0f9d0e40f82e1dd3fea68fd3cb70c692d5f8be76cbcac48e65",
+    "gds_sha256": "353bcb3c89fff31dc5dd75125494b42adae0d1fb4cc0177942c29d18ae479b56",
+    "def_sha256": "e7d0894c53f78bdbc4fee560b3780817ca075f9f9838169d0a5975a18b0c6f1c",
+    "routes_sha256": "1d4598ae550cddb287a0440d1dfa7078f06af5bcf610b3e3a67021eae6f53b58",
+    "router_drc_findings": 1,
+    "nets": [
+      "F2_422",
+      "F3_422"
+    ]
+  },
+  "current": {
+    "parent_gds_sha256": "1b77edc62e0f2ab8f2163b899fb231f72c412cf16696dd7a290266909e65e352",
+    "parent_def_sha256": "129b7e75464253d34616ea1d005899bfd11a19fee81ed9f79047eb87cc0ad45e",
+    "gds_sha256": "28d294b6dfd33221b9e476f2912a41368a1b198f65eba028ce7c9e0c256cf269",
+    "def_sha256": "75826d0fbc52d9e02cdc71055c06d9421d3efc1b87263211d33635ebba01b942",
+    "routes_sha256": "111ad6ad3d43918d37e4ff79ec6160b60ae6f4f96ff3a3ed324059f3689e3d60",
+    "router_drc_findings": 0
+  },
+  "reason": "pin-before.lyrdb and pin-after.lyrdb are native GF180D reports of a 24 x 24 µm window around the F3_422 pin of the first passive route. That route was made on the joint stream of the earlier placement, the detailed router left one Metal2 spacing finding between F2_422 and F3_422, and pin_access.py moved the last via and Metal2 segment 0.24 µm to clear it. The operator ruled in issue #267 that Kelvin site 481 is connected by changing the placement, and every stage after the placement was rebuilt. On the rebuilt joint stream the stage's router run connects the 103 passive nets with no finding, so no route is edited after the router and pin_access.py is removed. It remains in the history of this repository at commit d6b278c. The two reports are kept as written. They describe masks that are no longer built and say nothing about the current stream, which has no native-deck report of its own."
+}

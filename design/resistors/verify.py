@@ -17,7 +17,7 @@ from generate import (
     pinned_fill, rows,
 )
 from layout.gds import write_gds
-from layout.klt import KLT, native_options, run, sha
+from layout.klt import KLT, extract, native_options, run, sha
 from layout.selection import landing
 
 LABELS = '[{"name":"m1l","layer":[34,10],"conductor":"m1"},{"name":"m2l","layer":[36,10],"conductor":"m2"}]'
@@ -163,8 +163,7 @@ def cell_views(gds, scratch, fill, pdk, categories, table, bounds):
         report = json.loads((solo / "pres_bank.fill.json").read_text())
         if not report["all_pass"]:
             raise ValueError(f"{code}: solo macro density {[(r['name'], r['total_pct']) for r in report['layers']]}")
-        extracted = run(["extract", gds, "--deck", "gf180mcu", "--top", f"pres_{code}",
-                         "--pdk", "gf180mcuD", "--pdk-root", pdk.parent, "-o", scratch / f"{code}.spice"], cwd=HERE)
+        extracted = extract(gds, f"pres_{code}", scratch / f"{code}.spice", pdk=pdk, metal_top=None, cwd=HERE)
         device = extracted["devices"]
         row = table[code]
         if len(device) != 1 or device[0]["class"] != row["device"] \
