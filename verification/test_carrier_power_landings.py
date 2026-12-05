@@ -1,10 +1,14 @@
 """Check how the populated carrier's supply repair reads the pad landings and joins the Via4 pairs."""
 
+import contextlib
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
+
+import klayout.db as db
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -131,6 +135,44 @@ class CarrierLandingTests(unittest.TestCase):
                                                         "def_sha256", "gds_sha256")},
                          {key: kept["current"][key] for key in kept["current"] if key.endswith("sha256")})
         self.assertEqual(kept["superseded"]["fingers"]["narrow_landings"], record["fingers"]["narrow_landings"])
+
+
+class CarrierStreamTests(unittest.TestCase):
+    def test_writes_the_candidate_stream_with_the_repaired_mask(self):
+        names = ("Metal2", "Metal4")
+
+        def masks(path, tech, *, lefs):
+            regions = {name: db.Region(db.Box(0, 0, 4000, 2000)) for name in names}
+            if path.name == "candidate.def":
+                regions["Metal4"] += db.Region(db.Box(6000, 0, 8000, 2000))
+            return regions
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent = db.Layout()
+            parent.dbu = 0.001
+            top = parent.create_cell("chip_top")
+            top.insert(db.CellInstArray(parent.create_cell("pad").cell_index(), db.Trans()))
+            for name in names:
+                top.shapes(parent.layer(repair.STACK[name], 0)).insert(db.Box(0, 0, 2000, 1000))
+            parent.write(str(root / "parent.gds"))
+            (root / "parent.def").write_text("DESIGN chip_top ;\nCOMPONENTS 0 ;\nEND COMPONENTS\n")
+            (root / "out").mkdir()
+            pads = {"pad2": {"net": "VSS", "fingers": []}}
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(mock.patch.object(repair, "repaired", return_value=("DESIGN chip_top ;\n", pads)))
+                stack.enter_context(mock.patch.object(repair, "route_masks", side_effect=masks))
+                hashes = repair.stream_repair(root / "parent.def", root / "parent.gds", root, root / "tech.lyt",
+                                              root / "out")
+            saved = repair.stream(root / "out/candidate.gds")
+            self.assertEqual(sorted(cell.name for cell in saved.each_cell()), ["chip_top", "pad"])
+            for name, boxes in (("Metal2", [(0, 0, 2000, 1000)]),
+                                ("Metal4", [(0, 0, 2000, 1000), (3000, 0, 4000, 1000)])):
+                drawn = db.Region(saved.top_cell().shapes(saved.layer(repair.STACK[name], 0)))
+                self.assertTrue((drawn ^ db.Region([db.Box(*box) for box in boxes])).is_empty(), name)
+            self.assertEqual(json.loads((root / "out/pads.json").read_text()), pads)
+            self.assertEqual(hashes["gds_sha256"], repair.digest(root / "out/candidate.gds"))
+            self.assertEqual(hashes["added_mask_area_nm2"], {"Metal2": 0, "Metal4": 1_000_000})
 
 if __name__ == "__main__":
     unittest.main()
