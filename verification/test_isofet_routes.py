@@ -296,13 +296,15 @@ class CommittedRoutes(unittest.TestCase):
         )
         self.assertEqual((found["categories"], found["gds_sha256"]), (routes.ANTENNA, record["gds_sha256"]))
         # The routes attach long runs to the gates of the bank: the deck reports
-        # thirteen of them where the opened carrier reports none.
+        # twelve of them where the opened carrier reports none.
         self.assertEqual(found["markers"], {"ANT.16_i_ANT.4": 45, "ANT.16_ii_ANT.4": 31, "ANT.16_i_ANT.6": 6})
         self.assertEqual(set(found["nets"]), set(found["markers"]))
         marked = sorted(set().union(*found["nets"].values()))
-        self.assertEqual(len(marked), 13)
+        self.assertEqual(len(marked), 12)
         self.assertTrue(set(marked) < set(OPENED["isolated_fets_trial"]["routed"]))
-        thick = ["F2_409", "F2_410", "F2_411", "F2_413", "F2_414", "F2_415", "F4_414"]
+        # Every marked net is a gate: a body terminal only passes over one.
+        self.assertTrue(all(net.startswith("F2_") for net in marked))
+        thick = ["F2_409", "F2_410", "F2_411", "F2_413", "F2_414", "F2_415"]
         self.assertEqual((found["nets"]["ANT.16_i_ANT.6"], found["nets"]["ANT.16_ii_ANT.4"]), (["F2_403"], thick))
         ratios = [m["ratio"] for rule in found["measured"].values() for m in rule]
         self.assertEqual((min(ratios), max(ratios)), (455.931610647, 3239.69142857))
@@ -528,6 +530,31 @@ class OnTheOpenedCarrier(unittest.TestCase):
             json.loads(built.stdout),
             {k: v for k, v in record.items() if k not in ("schema", "route", "native_drc", "physical_interfaces")},
         )
+
+
+class AntennaAttributionTest(unittest.TestCase):
+    """`read_antenna.py` names the wire under a metal marker and never one over a gate marker."""
+
+    def test_a_wire_over_a_gate_is_not_on_the_failing_net(self):
+        try:
+            from klayout import db
+
+            import read_antenna
+        except ImportError:
+            self.skipTest("needs klayout.db")
+        dbu = 0.001
+        wires = [
+            ("F2_414", db.Region(db.DBox(0, 0, 1, 1).to_itype(dbu))),
+            ("F4_414", db.Region(db.DBox(-3, 0.2, 4, 0.8).to_itype(dbu))),
+        ]
+        gate = db.DPolygon(db.DBox(0.2, 0.2, 0.8, 0.8))
+        metal = db.DPolygon(db.DBox(0, 0, 1, 1))
+        self.assertEqual(read_antenna.marker_nets(gate, 0.36, wires, dbu), (True, []))
+        gate_net, nets = read_antenna.marker_nets(metal, 0.36, wires, dbu)
+        self.assertFalse(gate_net)
+        self.assertEqual(nets, ["F2_414", "F4_414"])
+        _, only = read_antenna.marker_nets(metal, 0.36, wires[:1], dbu)
+        self.assertEqual(only, ["F2_414"])
 
 
 if __name__ == "__main__":

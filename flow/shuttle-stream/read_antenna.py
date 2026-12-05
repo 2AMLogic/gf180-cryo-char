@@ -13,6 +13,19 @@ from layout.carrier import lef_files_in
 METAL = {"ANT.2": "Metal1", "ANT.3": "Metal2", "ANT.4": "Metal3", "ANT.5": "Metal4",
          "ANT.6": "Metal5"}
 
+GATE_TOLERANCE = 1e-3
+
+
+def marker_nets(polygon, gate_area, wires, dbu):
+    """Whether a marker is the gate's own, and the nets whose wire lies under it.
+
+    The deck marks the gate next to the metal that carries the charge. A gate marker
+    is no metal: an unrelated wire passing over the gate is not on the failing net."""
+    if abs(polygon.area() - gate_area) <= GATE_TOLERANCE * gate_area:
+        return True, []
+    mask = db.Region(polygon.to_itype(dbu))
+    return False, sorted({name for name, wire in wires if not (wire & mask).is_empty()})
+
 
 def read(report, gds, routed, lefs, tech):
     rdb = ET.parse(report)
@@ -31,11 +44,14 @@ def read(report, gds, routed, lefs, tech):
         rule = item.findtext("category").strip("'")
         (polygon,) = [v.text.removeprefix("polygon: ") for v in item.findall("values/value")
                       if v.text.startswith("polygon: ")]
-        mask = db.Region(db.DPolygon.from_s(polygon).to_itype(route.dbu))
+        gate_area = float(next(v.text.split(":", 1)[1] for v in item.findall("values/value")
+                               if v.text.startswith("[#GATE_AREA]")))
         layer = METAL.get(rule.rsplit("_", 1)[-1])
-        nets = sorted({name for name, wire in wires.get(layer, ()) if not (wire & mask).is_empty()})
+        dpolygon = db.DPolygon.from_s(polygon)
+        mask = db.Region(dpolygon.to_itype(route.dbu))
+        gate, nets = marker_nets(dpolygon, gate_area, wires.get(layer, ()), route.dbu)
         box = mask.bbox()
-        markers.append({"rule": rule, "layer": layer, "nets": nets,
+        markers.append({"rule": rule, "layer": layer, "gate": gate, "nets": nets,
                         "bbox_um": [round(side * route.dbu, 3) for side in
                                     (box.left, box.bottom, box.right, box.top)]})
     counts = {}
