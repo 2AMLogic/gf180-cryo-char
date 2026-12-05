@@ -59,14 +59,14 @@
         "role": "testbench",
         "path": "spec/structure-map.md",
         "passed": true,
-        "content_hash": "sha256:fea57d89949e907055dd4b78833f44bd4f80e851c429f388c99c119dfc057b32"
+        "content_hash": "sha256:09967e0ec60d149000f90cd8746e922a67b64821e5ab38cd90a3300aa32610b9"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "verification/requirements.txt",
         "passed": true,
-        "content_hash": "sha256:9bc997c473bd44c93f41772d3a19c723a1a538dbf93f870ffb09c63c66267491"
+        "content_hash": "sha256:480d1c8d77da33d13571ded3492271b3fc70e029f29629e75b93cfc48ebbf0c8"
       },
       {
         "check": "present",

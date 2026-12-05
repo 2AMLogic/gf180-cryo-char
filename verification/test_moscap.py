@@ -2,9 +2,12 @@ import ast
 import hashlib
 import json
 import re
+import importlib.util
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 CELL = ROOT / "design/moscap"
@@ -217,6 +220,26 @@ class MoscapBank(unittest.TestCase):
             controls["guard_ring_tap_opened"],
             {"compare": "match", "extracted_body": "SUB"},
         )
+
+    def generator_rows(self, transform):
+        """The generator's real rows() against an edited map, with only its layout imports stubbed."""
+        stubs = {n: mock.MagicMock() for n in ("gdsfactory", "gdsfactory.config", "klayout", "klayout.db")}
+        with mock.patch.dict(sys.modules, stubs), tempfile.TemporaryDirectory() as tmp:
+            spec = importlib.util.spec_from_file_location("moscap_generate", CELL / "generate.py")
+            generate = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(generate)
+            edited = Path(tmp) / "structure-map.md"
+            edited.write_text(transform(MAP.read_text()))
+            with mock.patch.object(generate, "MAP", edited):
+                return generate.rows()
+
+    def test_a_held_code_with_an_empty_source_device_is_refused(self):
+        for code in sorted(CUT):
+            line = next(l for l in MAP.read_text().splitlines() if l.startswith(f"| {code} |"))
+            cells = line.split("|")
+            cells[4] = "  "
+            with self.subTest(code=code), self.assertRaisesRegex(ValueError, "source device"):
+                self.generator_rows(lambda t: t.replace(line, "|".join(cells)))
 
     def test_netlists_are_generated_from_the_map_rows(self):
         cells = (CELL / "moscap_cells.spice").read_text()

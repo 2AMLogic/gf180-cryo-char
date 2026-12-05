@@ -7,6 +7,8 @@ force/sense branch."""
 import json
 import os
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,6 +32,12 @@ class ReplayTest(unittest.TestCase):
             bus_interface.main(["-o", str(target)])
             self.assertEqual(target.read_bytes(), bus_interface.JSON.read_bytes())
         self.assertEqual(bus_interface.main(["--check"]), 0)
+
+    def test_the_script_runs_by_path_without_pythonpath(self):
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        done = subprocess.run([sys.executable, str(Path(bus_interface.__file__)), "--check"],
+                              cwd=tempfile.gettempdir(), env=env, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
 
 
 class PadOrderTest(unittest.TestCase):
