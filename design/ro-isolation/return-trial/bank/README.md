@@ -21,3 +21,45 @@ klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
     -rd input=/tmp/isolated-ro-bank.gds -rd report=/tmp/isolated-ro-bank.lyrdb \
     -rd variant=D -rd run_mode=deep -rd threads=2
 ```
+
+## Build flow
+
+`generate.py` rebuilds the mask from the committed oscillator and level-shifter masters. It reproduces the recorded SHA-256 `87600d0f…` and the committed `ro_bank.gds.gz` byte for byte. The steps are the scripts that built the mask on 2026-12-04, recovered from that session's working directory for [issue #312](https://github.com/2AMLogic/gf180-cryo-char/issues/312). [Recorded digests of every input, script and output](build-record.json)
+
+| Step | Script in `build/` | Output |
+|---|---|---|
+| 7T and 9T islands | `island_ring.py`, fill, `strip_marker.py` | `islands/ro_7t_island.gds`, `islands/ro_9t_island.gds` |
+| 12T island | `island_12t.py` (runs the fill itself) | `islands/ro_12t_island.gds` |
+| Level-shifter islands | `island_shifter.py`, fill, `strip_marker.py` | `islands/efuse_ls_islands.gds` |
+| 21 socket windows of the earlier bank | `socket_windows.py` | `route/socket.json` |
+| Placement and router inputs | `place.py`, `abstract.py` | `route/placed.gds`, `route/bank.def`, `route/lef/`, `route/windows.json` |
+| Detailed route | `route.tcl` in OpenROAD, or the recorded `routed.def` | `route/routed.def` |
+| Routes drawn on the mask | `stream_bank.py` | `route/wired.gds` |
+| Density fill, once | pinned `fill_partitions.py` | `filled.gds` |
+| Antenna repairs | `antenna_jumper.py`, `antenna_bridges.py`, `antenna_lower.py` | `first.gds`, `third.gds`, `fourth.gds` |
+| Cut at the 22 pin windows | `trim_landings.py` | `ro_bank.gds`, `ro_bank.gds.gz` |
+
+`place.py` removes each island's own dummy fill, so the bank's fill comes from the single call after routing. The antenna repairs and the pin cut only remove fill tiles; nothing refills the bank.
+
+```sh
+python generate.py --pdk "$PDK_ROOT/gf180mcuD" --out /tmp/ro-bank --check
+python generate.py --pdk "$PDK_ROOT/gf180mcuD" --out /tmp/ro-bank-routed --check --route fresh
+```
+
+Use Python 3.12 with the KLayout 0.30.14 module and the gf180mcuD PDK of open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. The script fetches the density-fill script at its pinned revision and checks its SHA-256; pass `--fill-script /path/to/fill_partitions.py` for an offline build. `--check` fails unless every output matches `build-record.json`, the mask matches `evidence.json` and the compressed stream equals the committed file. A build takes about ten seconds. [Pinned fill generator](https://github.com/2AMLogic/gf180-efuse-otp/blob/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py)
+
+By default the flow reads the recorded router output, `build/routed.def` (SHA-256 `f2688f90…`), so it needs no container. `--route fresh` reruns OpenROAD through Docker in the recorded image, `openroad/orfs@sha256:80baaa19…`, with the committed `route.tcl`. On 2026-12-05 three fresh routes each reproduced the recorded `routed.def` byte for byte, with zero router violations, and the mask built from each has the recorded digest. Those runs used one host, which emulates the image's linux/amd64 on arm64 with four router threads. Another host has not been tried, and neither has pulling the image by that digest from a registry.
+
+The recovered scripts keep their logic. These are the changes:
+
+- Paths are arguments. The masters are read from `design/ro-isolation`, `design/ro-crossing` and `design/bank`, and the technology LEF and layer map from the PDK. The record pins the digests of both PDK files.
+- `socket_windows.py` is new. The original placement read the 21 contact windows from a carrier record made from `design/bank/ro_bank.gds`. The script derives them from that bank with the carrier view's rule, and its output equals the windows the original read.
+- `trim_landings.py` was an unsaved inline step that read the 22 pin rectangles from a carrier abstract of the bank. It now reads `route/windows.json`. Those rectangles equal the abstract's and the `windows_nm` of [evidence.json](evidence.json).
+- `stream_bank.py` no longer writes an LVS request. `check.py` builds its own.
+- The compressed stream was written by Python 3.9, and later releases write a different gzip header for the same call. `generate.py` writes that header itself. The deflate bytes are zlib's and were recorded with zlib 1.2.12. A different deflate implementation gives other bytes for the same mask, and `--check` then reports the compressed stream alone.
+
+The step scripts import `assemble`, `specimen_banks`, `selection_power`, `layout.carrier` and `layout.selection` from this repository. The record lists their digests at the recorded build. A later revision of those modules is held to the mask by the replay test below.
+
+`verification/test_isolated_bank_generator.py` checks without tools that the record, the committed mask, the recorded route, the masters and the step scripts agree. Where the KLayout module and the PDK are present it also runs the whole flow against the record, and then moves one route segment and requires every later digest to differ. Hosted CI has no PDK and skips that replay. Set `RO_BANK_FRESH_ROUTE=1` to include the OpenROAD rerun.
+
+The mask bytes did not change, so DRC, LVS and the substrate probes above were not rerun for the generator. The carrier flow still reads the committed `ro_bank.gds.gz`, which the replay holds equal to the generator output.
