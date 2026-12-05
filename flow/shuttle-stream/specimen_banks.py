@@ -327,12 +327,16 @@ def contacts(path, cell, labels):
     return pins
 
 
-def build_views(exits=False):
+def build_views(exits=False, layers=None):
     """Serialize the eleven specimen masters into one layout. Returns the layout,
     the source stream every view was cut from, and each view's pin record.
 
     With `exits`, the banks named in `EXITS` give up the dummy metal of the
-    layers their terminals leave on, and a view that still seals a pin is refused."""
+    layers their terminals leave on, and a view that still seals a pin is refused.
+    `layers` stands in for those layers, for a measurement of another pair."""
+    opened_layers = (
+        {bank: tuple(layers) for bank in EXITS} if layers is not None else EXITS
+    )
     layout = db.Layout()
     layout.dbu = 0.001
     load = db.LoadLayoutOptions()
@@ -376,9 +380,9 @@ def build_views(exits=False):
         shift = db.Trans(-origin.x, -origin.y)
         wrap.insert(db.CellInstArray(layout.cell(cell.name).cell_index(), shift))
         opened = {}
-        if exits and name in EXITS:
-            opened = drop_dummy(layout.cell(cell.name), EXITS[name])
-            if not all(opened.values()) or drop_dummy(cell, EXITS[name]) != opened:
+        if exits and name in opened_layers:
+            opened = drop_dummy(layout.cell(cell.name), opened_layers[name])
+            if not all(opened.values()) or drop_dummy(cell, opened_layers[name]) != opened:
                 raise ValueError(
                     f"The dummy metal of {name} was not dropped as expected"
                 )
@@ -497,8 +501,8 @@ def check_placed(saved, name, original, data):
             raise ValueError(f"{name}.{pin} lost its serialized contact label")
 
 
-def write_views(destination, directory, exits=False):
-    layout, chosen, record = build_views(exits)
+def write_views(destination, directory, exits=False, layers=None):
+    layout, chosen, record = build_views(exits, layers)
     write_gds(layout, destination)
     saved = stream(destination)
     for name, original in chosen.items():
@@ -629,6 +633,15 @@ if __name__ == "__main__":
     p.add_argument("lef_dir", type=Path)
     p.add_argument("contacts", type=Path)
     p.add_argument("--exits", action="store_true")
+    p.add_argument(
+        "--exit-layers",
+        type=int,
+        nargs="+",
+        choices=sorted(METALS),
+        help="other exit layers to measure, in place of EXITS; needs --exits",
+    )
     args = p.parse_args()
-    records = write_views(args.gds, args.lef_dir, args.exits)
+    if args.exit_layers is not None and not args.exits:
+        p.error("--exit-layers needs --exits")
+    records = write_views(args.gds, args.lef_dir, args.exits, args.exit_layers)
     args.contacts.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")

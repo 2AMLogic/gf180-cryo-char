@@ -945,7 +945,7 @@ class SpecimenCarrier(unittest.TestCase):
                 self.assertRegex(report, r"<items>\s*</items>")
                 self.assertNotIn("<item>", report)
 
-    def test_native_reports_for_the_two_exit_views_add_only_the_dropped_layers_rules(
+    def test_native_reports_for_the_exit_views_add_only_the_dropped_layers_rules(
         self,
     ):
         committed = (DEVICE / "isofet-view-drc.lyrdb").read_text()
@@ -954,6 +954,7 @@ class SpecimenCarrier(unittest.TestCase):
         for report, added in (
             ("isofet-metal4-view-drc.lyrdb", ["M4.4"]),
             ("isofet-exits-view-drc.lyrdb", ["M3.4", "M4.4"]),
+            ("isofet-metal2-metal3-view-drc.lyrdb", ["M2.4", "M3.4"]),
         ):
             with self.subTest(report=report):
                 text = (DEVICE / report).read_text()
