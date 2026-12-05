@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 import klayout.db as db
 
@@ -113,3 +114,53 @@ END DESIGN
             x, y = point
             self.assertFalse((layers[layer] & db.Region(db.Box(x, y, x + 1, y + 1))).is_empty())
         self.assertLess(layers["Metal1"].bbox().top, 8000)
+
+    def test_rewrite_adds_one_row_per_box_and_raises_the_count(self):
+        source = """UNITS DISTANCE MICRONS 2000 ;
+SPECIALNETS 0 ;
+END SPECIALNETS
+NETS 1 ;
+    - kept + USE SIGNAL + FIXED Metal1 ( 1000 1000 ) ( 5000 * ) ;
+END NETS
+BLOCKAGES 1 ;
+- LAYER Metal1
+  RECT ( 0 0 ) ( 2 2 ) ;
+END BLOCKAGES
+END DESIGN
+"""
+        guarded = source.replace(
+            "BLOCKAGES 1 ;\n- LAYER Metal1\n  RECT ( 0 0 ) ( 2 2 ) ;\n",
+            "BLOCKAGES 3 ;\n- LAYER Metal1\n  RECT ( 0 0 ) ( 2 2 ) ;\n"
+            "- LAYER Metal2\n  RECT ( 10 20 ) ( 30 40 ) ;\n"
+            "- LAYER Via1\n  RECT ( 12 22 ) ( 14 24 ) ;\n",
+        )
+        masks = {
+            "Metal2": db.Region(db.Box(10, 20, 30, 40)),
+            "Via1": db.Region(db.Box(12, 22, 14, 24)),
+        }
+        blockages = "BLOCKAGES 1 ;\n- LAYER Metal1\n  RECT ( 0 0 ) ( 2 2 ) ;\nEND BLOCKAGES\n"
+        malformed = (
+            ("two sections", source.replace(blockages, "END BLOCKAGES\n" + blockages)),
+            ("no count", source.replace("BLOCKAGES 1 ;\n", "")),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tech = root / "test.lyt"
+            db.Technology().save(str(tech))
+            (root / "tech.lef").write_text("END LIBRARY\n")
+            with unittest.mock.patch("fixture_routes.route_masks", return_value=masks):
+                self.assertEqual(protect_fixed(source, root, tech), guarded)
+                for name, broken in malformed:
+                    with (
+                        self.subTest(malformed=name),
+                        self.assertRaisesRegex(ValueError, "single BLOCKAGES section"),
+                    ):
+                        protect_fixed(broken, root, tech)
+            triangle = {
+                "Metal1": db.Region(db.Polygon([db.Point(0, 0), db.Point(10, 0), db.Point(0, 10)]))
+            }
+            with (
+                unittest.mock.patch("fixture_routes.route_masks", return_value=triangle),
+                self.assertRaisesRegex(ValueError, "Nonrectangular route blockage on Metal1"),
+            ):
+                protect_fixed(source, root, tech)
