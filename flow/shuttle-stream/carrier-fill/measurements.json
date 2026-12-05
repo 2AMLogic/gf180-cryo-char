@@ -1,0 +1,61 @@
+{
+  "density_percent": {
+    "parent": {
+      "COMP": 22.6566453,
+      "Poly2": 16.392635,
+      "Metal1": 26.2080395,
+      "Metal2": 24.5258109,
+      "Metal3": 30.4969236,
+      "Metal4": 42.8611332,
+      "Metal5": 40.9636299
+    },
+    "trimmed": {
+      "COMP": 22.6566453,
+      "Poly2": 16.392635,
+      "Metal1": 26.0910596,
+      "Metal2": 24.4942066,
+      "Metal3": 30.3611528,
+      "Metal4": 42.7216098,
+      "Metal5": 40.960508
+    },
+    "filled": {
+      "COMP": 42.1008238,
+      "Poly2": 37.8810907,
+      "Metal1": 44.4677746,
+      "Metal2": 42.9424619,
+      "Metal3": 43.859246,
+      "Metal4": 53.0484944,
+      "Metal5": 47.5277148
+    }
+  },
+  "parent_dummy_spacing": {
+    "DM1.3": 667,
+    "DM2.3": 48,
+    "DM3.3": 388,
+    "DM4.3": 32,
+    "DM5.3": 50
+  },
+  "trimmed_dummy_deck": {
+    "categories": 15,
+    "markers": 0
+  },
+  "trimmed_metal_via_antenna": {
+    "categories": 76,
+    "markers": 0
+  },
+  "trim_stream_comparison": {
+    "cells": 1495,
+    "layer_datatype_pairs": 60,
+    "all_instance_records": 25237,
+    "protected_shape_records": 1469716,
+    "dummy_changed_cells": 25,
+    "source_digest": "2f01739c52a2ac60c1dbb4a104de8b13495754ae920aa47b4a276c3406eef020",
+    "candidate_digest": "afeeefbb29ca79979ac41f34f6595e8919d300dc7e5dace654f6d4b7875e5cc0"
+  },
+  "filled_density_and_dummy_decks": {
+    "reported_dummy_categories": 39,
+    "markers": 0,
+    "measured_density_layers": 7,
+    "all_density_thresholds_pass": true
+  }
+}
