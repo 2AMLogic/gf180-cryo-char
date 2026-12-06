@@ -11,6 +11,8 @@ _None yet._
 
 ### 2026-12-06
 
+- **Issue #190** (closed): Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate
+- **PR #275**: docs(spec): confirm the p-channel MOSCAP source mapping
 - **Issue #93** (closed): Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna
 - **Issue #199** (closed): Consolidate eight copies of the curated klt lvs request dict into one layout/klt.py builder
 - **Issue #304** (closed): Verify hosted Evidence behavior for housekeeping PRs, cancellation, and overlapping main pushes
