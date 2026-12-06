@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-05T19:31:37Z (snapshot; compare against live labels)_
+_Generated: 2026-12-06T04:38:43Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -19,7 +19,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#93**: Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna *(held)*
+_None._
 
 ## Important
 
@@ -27,7 +27,6 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 - **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(held)*
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads
-- **#93**: Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna *(held)*
 - **#118**: Nothing tracks the four npfet_01v8 codes (418, 427-429) once #85 closes: decide build-or-cut at the 2026-12-09 freeze *(held)*
 - **#190**: Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate
 - **#191**: Build MOSCAP codes 418, 427-429: un-cut bus_interface, rebuild 20-cell moscap_bank, and reconcile selection banks/routing *(held)*
@@ -65,6 +64,7 @@ PRs waiting on Judge (`loom:review-requested`).
 - **#293**: Clear 1,185 dummy-metal findings and close global density on the full carrier
 - **#299**: Measure global routing congestion in the compact CryoChar core
 - **#301**: Verify the current and frequency modes through the real package receiver
+- **#372**: feat(flow): repair the antenna on the twelve bank_enable nets of the decoder-routed carrier
 
 ## Approved (Awaiting Merge)
 
@@ -79,13 +79,10 @@ Issues carrying `loom:curated`.
 
 - **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(curated)* *(held)*
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads *(curated)*
-- **#93**: Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna *(curated)* *(held)*
 - **#173**: Consolidate FILL_SHA256 / FILL_SOURCE / pinned_fill across the generators *(curated)* *(held)*
 - **#190**: Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate *(curated)*
-- **#199**: Consolidate eight copies of the curated klt lvs request dict into one layout/klt.py builder *(curated)* *(held)*
 - **#221**: Consolidate duplicated ngspice runner, reading parser, and CSV replay boilerplate across sim/switch-loading and sim/pad-loading *(curated)* *(held)*
 - **#269**: Isolate the oscillator Kelvin return from the shared substrate *(curated)* *(held)*
-- **#304**: Verify hosted Evidence behavior for housekeeping PRs, cancellation, and overlapping main pushes *(curated)* *(held)*
 - **#312**: Add a generator for the isolated-return oscillator bank before tape-out *(curated)* *(held)*
 - **#330**: Route the isolated FETs and transistor arrays by 2026-12-08 or cut them *(curated)*
 
@@ -93,7 +90,7 @@ Issues carrying `loom:curated`.
 
 - **#55**: Simplify sim/: generic sim/harness has no consumer besides its own synthetic test *(hermit)* *(held)*
 - **#170**: Consolidate the three overlapping PDK digest registries (qualification_pdk.py, ring_inputs.json, cold_start.py) *(hermit)* *(held)*
-- **#202**: Consolidate duplicated klt drc rule-category and native/curated DRC wrappers in design/*/verify.py into layout/klt.py *(hermit)* *(held)*
+- **#202**: Consolidate duplicated klt drc rule-category and native/curated DRC wrappers in design/*/verify.py into layout/klt.py *(hermit)*
 - **#203**: Factor six fill_partitions.py + density_fill + landing.trim pipelines into layout/selection/landing.py *(hermit)* *(held)*
 - **#225**: Split layout.spot shard-recording tests out of verification/test_layout_toolchain.py *(hermit)* *(held)*
 - **#228**: Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py *(hermit)* *(held)*
@@ -107,14 +104,14 @@ _None._
 | Bucket | Count |
 |------|-------|
 | Operator merge-risk holds | 2 |
-| Very important | 1 |
-| Important | 11 |
+| Very important | 0 |
+| Important | 10 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 2 |
-| Held, no other bucket | 11 |
-| PRs awaiting review | 5 |
+| Held, no other bucket | 9 |
+| PRs awaiting review | 6 |
 | Approved PRs awaiting merge | 2 |
-| Curated | 11 |
+| Curated | 8 |
 | Architect / Hermit proposals | 6 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
