@@ -213,7 +213,7 @@ def origin(inst):
 
 
 def fill_shapes(layout):
-    """The bank's dummy Metal4 under the carrier, with the translation from the stream to its cell."""
+    """The bank's dummy Metal4 under the carrier, with the translation from its cell to the stream."""
     (bank,) = [i for i in layout.top_cell().each_inst() if i.cell.name == BANK]
     (source,) = [i for i in bank.cell.each_inst() if i.cell.name == SOURCE]
     fills = {i.cell for i in source.cell.each_inst() if not i.cell.shapes(layout.layer(DUMMY, 4)).is_empty()}
@@ -230,7 +230,7 @@ def cut_windows(layout):
     """Cut the bank's dummy Metal4 back to 2 µm from every bridge.
 
     Returns the dummy before and after the cut, in its cell's coordinates, and
-    the translation from the stream to that cell."""
+    the translation from that cell to the stream."""
     shapes, to_fill = fill_shapes(layout)
     before = db.Region(shapes)
     cut = db.Region()

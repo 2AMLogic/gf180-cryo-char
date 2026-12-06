@@ -235,8 +235,11 @@ class StreamTests(unittest.TestCase):
                                  ^ mask.transformed(db.ICplxTrans(0.5))).is_empty(), layer)
             self.assertTrue((db.Region(saved.cell(repair.FILL).shapes(saved.layer(46, 4))) ^ new).is_empty())
             # The dummy that remains keeps 2 µm from every bridge, on the stream's own grid.
+            # `to_fill` takes fill-cell coordinates to the stream's, where the bridges are.
             for wire in repair.JUMPERS.values():
-                self.assertTrue((new.transformed(to_fill.inverted()).sized(2000)
+                self.assertFalse((old.transformed(to_fill).sized(2000)
+                                  & db.Region(repair.bridge(wire))).is_empty())
+                self.assertTrue((new.transformed(to_fill).sized(2000)
                                  & db.Region(repair.bridge(wire))).is_empty())
             # The same inputs give the same bytes: the writer keeps no timestamp.
             again = repair.stream(parent)
