@@ -14,7 +14,7 @@ The [sixteen isolated transistors and their bank](isolated-fets/README.md) build
 
 The [precision-resistor bank](resistors/README.md) places the eight Kelvin poly resistors of codes 456–463, two replicas each, in one placeable macro with native DRC, map-row LVS, a deck-independent probe of the four-wire wiring and a dummy-free landing window at every pin.
 
-The [MOS and overlap capacitor bank](moscap/README.md) generates the sixteen built codes of structure-map rows 417–444 from the GF180D FET PCells, matches every cell and the assembled bank against netlists written from the same rows on the PDK's own LVS runset, passes the native deck on the filled bank, and ships a socket descriptor named against the selection bus interface with its twelve p-substrate landings held at VSS.
+The [MOS and overlap capacitor bank](moscap/README.md) generates the twenty built codes of structure-map rows 417–444 from the GF180D FET PCells, matches every cell and the assembled bank against netlists written from the same rows on the PDK's own LVS runset, passes the native deck on the filled bank, and ships a socket descriptor named against the selection bus interface with its twelve p-substrate landings held at VSS.
 
 The [area diodes](diodes/README.md) provide the four built specimens of map codes 445–451 and their placeable bank with socket and LEF abstract, drawn against the selection bus interface, with byte-replayable generation, native DRC, LVS against the map rows and the tie wiring of each diode class.
 
