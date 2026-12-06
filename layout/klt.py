@@ -161,7 +161,10 @@ def native_drc(gds, top, categories, *, pdk=None, decks="all", codes=(0,), cwd=N
     report = run(args, codes=codes, cwd=cwd, env=env)
     if clean:
         checked = report["coverage"]["rules_checked"]
-        declared = Path(categories).read_text().split()
+        manifest = Path(categories)
+        if cwd is not None and not manifest.is_absolute():
+            manifest = Path(cwd) / manifest  # klt reads it from ``cwd``, so must we
+        declared = manifest.read_text().split()
         if (report["status"] != "clean" or report["violation_count"] != 0
                 or len(checked) != len(declared) or set(checked) != set(declared)):
             raise ValueError(

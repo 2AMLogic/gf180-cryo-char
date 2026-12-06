@@ -281,6 +281,17 @@ class NativeDrc(unittest.TestCase):
         result, _ = self.invoke(report, "x.gds", "x", self.manifest(), clean=False)
         self.assertIs(result, report)
 
+    def test_a_relative_manifest_is_read_from_the_working_directory_klt_ran_in(self):
+        """klt resolves the manifest against ``cwd``; the coverage check must read the same file,
+        not one by that name in the caller's own directory."""
+        workdir = self.scratch / "work"
+        workdir.mkdir()
+        (workdir / "categories.txt").write_text("\n".join(self.RULES) + "\n")
+        report = self.report()
+        result, call = self.invoke(report, "x.gds", "x", Path("categories.txt"), cwd=workdir)
+        self.assertIs(result, report)
+        self.assertIn("categories.txt", call.args[0])
+
 
 class CuratedDrc(unittest.TestCase):
     """The one curated `klt drc` call (issue #202): what the curated deck may flag is each
