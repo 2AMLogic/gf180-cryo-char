@@ -958,3 +958,76 @@ cmp /tmp/isofet-antenna-record.json "$d/device-carrier/isofet-antenna.json"
 `record` reads the stage directory, not a fetched pair, and refuses a marker on the metal and via decks, a parent deck that no longer reports what the routed carrier's record keeps, and a reader result for another stream.
 
 `verification/test_isofet_antenna.py` needs no stream: it draws the eight jumpers on a one-cell stand-in, writes and reads back the stream, and requires the record's refusals and the committed record against the table. With `ISOFET_ANTENNA_PARENT` set to a directory holding the routed carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also runs `build` on the real parent and requires the recorded GDS and DEF digests.
+
+## Windows in the bank's Metal4 dummy
+
+The stage after the jumpers repairs the four gate nets that stay above the limit, and the antenna deck then reports nothing on the stream. Its parent is the jumpered carrier above, GDS SHA-256 `6bd431aa…` and DEF `a96a12f6…`, and `isofet_windows.py` refuses another. Its GDS is `16d44738…` and its DEF `1e750bcd…`. [Record](device-carrier/isofet-windows.json)
+
+Each of the four carries its gate's route on Metal3 for tens of micrometres before it leaves the bank, where no jumper could lie over its dummy. Inside the bank every one of them has a horizontal Metal3 wire within 5 µm of the gate's terminal, and the stage draws its jumper there: the same two `Via3_HV` under a 1.28 × 0.38 µm rectangle of Metal4 as the eight west of the bank. The exits kept the bank's Metal4 dummy, a grid of 6 µm tiles with 1 µm gaps over the sixteen devices, and dummy metal keeps 2 µm from drawn metal (`DM4.3`). Around each bridge the stage cuts a window in that dummy, the bridge and 2 µm on every side. The four windows remove 81.26 µm² of the 9,968.28 µm² the bank holds, and every piece they leave is wider than the floor `landing.sturdy` keeps for a dummy.
+
+| Net | Gate (µm²) | Jumper, x at y (µm) | Metal3 perimeter on the gate, before → after (µm) | Ratio at Metal3, before → after |
+|---|---:|---|---:|---:|
+| `F2_403` | 0.1176 | 1,441.5 to 1,442.5 at 3,343.20 | 286.06 → 7.74 | 1,313.54 → 35.54 |
+| `F2_404` | 0.28 | 1,464.5 to 1,465.5 at 3,344.32 | 1,582.98 → 4.50 | 3,052.89 → 8.68 |
+| `F2_407` | 0.1176 | 1,439.5 to 1,440.5 at 3,352.16 | 4,100.40 → 7.22 | 537.74 → 33.15 |
+| `F2_411` | 0.35 | 1,445.5 to 1,446.5 at 3,382.96 | 2,099.80 → 17.72 | 3,239.69 → 27.34 |
+
+`F2_407` loses the selector diffusion it counted at Metal3 with its jumper, and reads at 33.15 without it. `F2_403` needs a second repair for Metal5, where the rule reads the whole net: its route runs 788 µm on Metal5 at y = 3,302.1 µm, from x = 589.68 to 1,377.6 µm south of the bank, and that run hung on the selector's 2 µm² of diffusion at 455.93. Under the run the channel's Metal4 is free but for a VDD and a VSS stripe, 5 µm wide and 0.9 µm apart, that cross it every 75 µm. The stage drops 62.82 µm of the run onto Metal4 in each of four stretches between the stripes, from x = 840.36 to 1,128.18 µm, on two `Via4_VH` in each: the way the router itself carries `F2_409` over a Metal4 stretch. The run keeps both ends, 251.28 µm of it leave Metal5, and its perimeter on the gate falls from 1,577.60 to 1,082.08 µm, the ratio from 455.93 to 312.73.
+
+The stage changes four nets and the bank's fill cell and nothing else among the stream's 1,496 cells: it removes 0.6944 µm² of Metal3 and 109.79 µm² of Metal5, and adds 72.84 µm² of Metal4, 0.5408 µm² of Via3 and 0.5408 µm² of Via4. Nothing it draws on Metal4, Via3 or Via4 comes within one wire spacing of the metal that was there, the supply stripes included, and the build refuses a mask that changes anywhere else or by any other area. No device, placement or label changes, and no diode is added to a measured gate.
+
+| Check on the repaired carrier | Result |
+|---|---|
+| Carrier probe | 492 of 1,638 regular nets connected; every other count equals the jumpered carrier's |
+| Native Metal1–Metal5 and Via1–Via4 decks, 52 rules in deep mode | no marker |
+| Native antenna deck, 24 rules | no marker; 38 on 4 nets on the jumpered carrier and 82 on 12 on the routed carrier |
+| Native dummy metal decks, 15 rules in deep mode | no marker, as on the jumpered carrier |
+| Ratio survey of the bank, ten rules | every gate below 400; the largest is 347.96 at Metal5 on a 1.13 µm² gate, as on the jumpered carrier |
+
+The isolated-FET stage is routed with zero router findings and clean on the native decks run on its stream: antenna, the five thin metals, the four vias between them and dummy metal. MetalTop, density and the full 763-rule decks and LVS were not run on this stream, and die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91). The bank's abstract still publishes its Metal4 obstructed as before the windows, which keeps the router out of them.
+
+The repaired carrier is in the KLT artifact broker, its [GDS and DEF](device-carrier/isofet-windows.artifacts.json), so the decoder stage starts from these bytes on any host.
+
+### Reproduction
+
+Start from the jumpered carrier: either build it as above, or fetch its GDS and DEF from the broker as in the section above. `/tmp/exit-lefs` is the carrier LEFs with the bank's exit abstract. The stage takes about half a minute, the metal and via decks about six minutes, each antenna deck about two, the dummy metal decks seconds and the probe from half an hour to three quarters of an hour on a shared worker. The native runs used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`.
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+m=$d/device-carrier/isofet-antenna.artifacts.json
+parent=/tmp/cryo-isofet-windows-parent
+out=/tmp/cryo-isofet-windows
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+deck="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+mkdir -p "$parent" "$out"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.gds" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.gds"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.def" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.def"
+python "$d/isofet_windows.py" build "$parent/candidate.def" "$parent/candidate.gds" /tmp/exit-lefs "$tech" "$out" > "$out/build.stdout"
+python "$d/probe_carrier.py" "$out/candidate.gds" "$out/candidate.def" /tmp/exit-lefs \
+    "$out/interfaces.json" --placement-preview
+native() {  # input, report, decks
+    klayout -b -r "$deck" -rd "input=$1" -rd "report=$2" -rd variant=D -rd run_mode=deep \
+        -rd threads=2 -rd "decks=$3"
+}
+dummy=dummy_metal1,dummy_metal2,dummy_metal3,dummy_metal4,dummy_metal5
+native "$out/candidate.gds" "$out/metal-via.lyrdb" metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
+native "$out/candidate.gds" "$out/antenna.lyrdb" antenna
+native "$out/candidate.gds" "$out/dummy.lyrdb" "$dummy"
+native "$parent/candidate.gds" "$out/parent-antenna.lyrdb" antenna
+native "$parent/candidate.gds" "$out/parent-dummy.lyrdb" "$dummy"
+python "$d/read_antenna.py" --contained "$out/antenna.lyrdb" "$out/candidate.gds" "$out/candidate.def" \
+    /tmp/exit-lefs "$tech" > "$out/antenna-read.json"
+python "$d/antenna_ratios.py" "$out/candidate.gds" --gates 1370 3310 1491.8 3400.89 > "$out/ratios.json"
+python "$d/antenna_ratios.py" "$parent/candidate.gds" --gates 1370 3310 1491.8 3400.89 > "$out/ratios-parent.json"
+python "$d/isofet_windows.py" record "$out" "$out/interfaces.json" "$out/metal-via.lyrdb" \
+    "$out/antenna.lyrdb" "$out/antenna-read.json" "$parent/candidate.gds" "$out/parent-antenna.lyrdb" \
+    "$out/dummy.lyrdb" "$out/parent-dummy.lyrdb" "$out/ratios.json" "$out/ratios-parent.json" \
+    /tmp/isofet-windows-record.json --klayout "KLayout 0.30.12" \
+    --pdk "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+cmp /tmp/isofet-windows-record.json "$d/device-carrier/isofet-windows.json"
+```
+
+`record` reads the stage directory, not a fetched pair, and refuses a marker on the metal, via, antenna or dummy metal decks, a parent deck that no longer reports what the jumpered carrier's record keeps, and a reader result for another stream.
+
+`verification/test_isofet_windows.py` needs no stream: it draws the jumpers and the drops on a one-cell stand-in under the bank's hierarchy of cells, cuts the windows, writes and reads back the stream, and requires the record's refusals and the committed record against the tables. With `ISOFET_WINDOWS_PARENT` set to a directory holding the jumpered carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also runs `build` on the real parent and requires the recorded GDS and DEF digests.
