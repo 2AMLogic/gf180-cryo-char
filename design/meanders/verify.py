@@ -79,7 +79,7 @@ def summarise(result):
 
 def require_match(result, pins, top):
     """The hierarchy can name a terminal by its cell pin and its own, e.g. F1|F1_468."""
-    lvs_matched(result, pins, multi_label=True, label=top)
+    lvs_matched(result, pins, last_label=True, label=top)
 
 
 def native_result(layout, top, reference, report, pdk):

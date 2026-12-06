@@ -120,38 +120,53 @@ def lvs_request(gds, top, reference, pins, *, compare, device_map=None, rename_p
     return request
 
 
-def lvs_matched(report, pins, *, nets=None, devices=None, multi_label=False, label=""):
+def lvs_matched(report, pins, *, nets=None, devices=None, multi_label=False, last_label=False,
+                label=""):
     """Demand of a ``klt lvs`` ``report`` that it matched ``pins`` and return its ``counts``: the
-    status is ``match``, every count row names one number for the layout, the reference and the
-    matched side, the pin row numbers ``len(pins)`` and the ``nets`` and ``devices`` rows number
-    ``nets`` and ``devices`` where given, and the pin correspondence pairs each of ``pins``, spelled
-    case-insensitively, with the same-named layout pin. With ``multi_label`` a layout pin is named
-    by several labels joined with ``|`` and its reference pin must be one of them. Any other report
-    raises ``ValueError``, prefixed with ``label``."""
+    status is ``match``, the ``pins``, ``nets`` and ``devices`` rows are all there and each names
+    one number for the layout, the reference and the matched side, the pin row numbers
+    ``len(pins)`` and the ``nets`` and ``devices`` rows number ``nets`` and ``devices`` where given
+    (the bounds are optional, the rows are not), and the pin correspondence pairs each of ``pins``,
+    spelled case-insensitively, with the same-named layout pin. With ``multi_label`` a layout pin is
+    named by several labels joined with ``|`` and its reference pin must be one of them; with
+    ``last_label`` it must be the final one, the terminal itself. Any other report raises
+    ``ValueError``, prefixed with ``label``."""
     where = f"{label}: " if label else ""
     counts = report.get("counts")
     counts = counts if isinstance(counts, dict) else {}
+    sides = {"layout", "reference", "matched"}
+
+    def whole(row):
+        """The row gives a number for each of the three sides, and the same one."""
+        return (isinstance(row, dict) and set(row) >= sides
+                and len({row[side] for side in sides}) == 1)
 
     def held(kind, size):
         """The ``kind`` row numbers ``size`` on every side."""
-        row = counts.get(kind)
-        return isinstance(row, dict) and set(row.values()) == {size}
+        return whole(counts.get(kind)) and counts[kind]["layout"] == size
 
-    uneven = [kind for kind, row in counts.items()
-              if not (isinstance(row, dict) and len(set(row.values())) == 1)]
+    uneven = [kind for kind in dict.fromkeys(["pins", "nets", "devices", *counts])
+              if not whole(counts.get(kind))]
     off = [kind for kind, size in (("pins", len(pins)), ("nets", nets), ("devices", devices))
-           if size is not None and not held(kind, size)]
+           if kind not in uneven and size is not None and not held(kind, size)]
     if report.get("status") != "match" or uneven or off:
         rows = list(dict.fromkeys(uneven + off))
         raise ValueError(f"{where}incomplete LVS {report.get('status')}, rows {rows}: {counts}")
-    entries = [entry for entry in report.get("net_correspondence") or [] if entry.get("pin")]
-    names = [(entry["layout"].casefold(), entry["reference"].casefold()) for entry in entries]
-    paired = [reference in layout.split("|") if multi_label else reference == layout
+    names = []
+    for entry in report.get("net_correspondence") or []:
+        if not entry.get("pin"):
+            continue
+        for field in ("layout", "reference"):
+            if not isinstance(entry.get(field), str):
+                raise ValueError(f"{where}pin correspondence entry {entry} has no {field} name")
+        names.append((entry["layout"].casefold(), entry["reference"].casefold()))
+    paired = [reference == layout.split("|")[-1] if last_label
+              else reference in layout.split("|") if multi_label else reference == layout
               for layout, reference in names]
     wanted, seen = {pin.casefold() for pin in pins}, {reference for _, reference in names}
-    if len(entries) != len(pins) or seen != wanted or not all(paired):
+    if len(names) != len(pins) or seen != wanted or not all(paired):
         raise ValueError(
-            f"{where}pin correspondence pairs {len(entries)} of {len(pins)} pins, "
+            f"{where}pin correspondence pairs {len(names)} of {len(pins)} pins, "
             f"missing {sorted(wanted - seen)}, extra {sorted(seen - wanted)}, "
             f"differently {[name for name, same in zip(names, paired) if not same]}"
         )

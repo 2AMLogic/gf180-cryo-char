@@ -617,7 +617,7 @@ class LvsMatched(unittest.TestCase):
         report = lvs_report(self.PINS, status="mismatch")
         self.assertRegex(self.refused(report, label="ro_bank"), r"^ro_bank: incomplete LVS mismatch")
         self.assertRegex(self.refused(report), r"^incomplete LVS mismatch")
-        self.assertRegex(self.refused({}), r"^incomplete LVS None, rows \['pins'\]: \{\}")
+        self.assertRegex(self.refused({}), r"^incomplete LVS None, rows \['pins', 'nets', 'devices'\]: \{\}")
 
     def test_a_row_that_differs_between_the_sides_is_refused_naming_it(self):
         for kind in ("nets", "devices", "pins"):
@@ -644,6 +644,41 @@ class LvsMatched(unittest.TestCase):
         report["counts"] = None
         self.assertRegex(self.refused(report, nets=3, devices=3),
                          r"rows \['pins', 'nets', 'devices'\]: \{\}")
+
+    def test_a_count_row_missing_a_side_or_a_value_is_refused_with_or_without_bounds(self):
+        for kind in ("pins", "nets", "devices"):
+            for side in ("layout", "reference", "matched"):
+                for how in ("deleted", "null"):
+                    report = lvs_report(self.PINS)
+                    if how == "deleted":
+                        del report["counts"][kind][side]
+                    else:
+                        report["counts"][kind][side] = None
+                    with self.subTest(kind=kind, side=side, how=how):
+                        self.assertRegex(self.refused(report, nets=3, devices=3), rf"rows \['{kind}'\]")
+                        self.assertRegex(self.refused(report), rf"rows \['{kind}'\]")
+
+    def test_a_pin_entry_without_a_layout_or_reference_name_is_refused_naming_the_field(self):
+        for field in ("layout", "reference"):
+            for gone in (True, False):
+                report = lvs_report(self.PINS)
+                if gone:
+                    del report["net_correspondence"][0][field]
+                else:
+                    report["net_correspondence"][0][field] = None
+                with self.subTest(field=field, gone=gone):
+                    self.assertRegex(self.refused(report, label="bank"),
+                                     rf"^bank: pin correspondence entry .* has no {field} name")
+
+    def test_last_label_pairs_a_pin_with_the_final_terminal_only(self):
+        report = lvs_report(["F1_465", "F1_466"], layout=lambda pin: f"F1|{pin}")
+        report["net_correspondence"][0]["layout"] = "F1|F1_465|F1_466"
+        pins = ["F1_465", "F1_466"]
+        self.assertIs(klt.lvs_matched(report, pins, multi_label=True), report["counts"])
+        self.assertRegex(self.refused(report, pins, last_label=True),
+                         r"differently \[\('f1\|f1_465\|f1_466', 'f1_465'\)\]")
+        report["net_correspondence"][0]["layout"] = "F1|F1_465"
+        self.assertIs(klt.lvs_matched(report, pins, last_label=True), report["counts"])
 
     def test_a_missing_extra_or_swapped_pin_is_refused_saying_which(self):
         missing = lvs_report(self.PINS)
@@ -695,7 +730,7 @@ class LvsMatched(unittest.TestCase):
             for suffix in ("", "-curated"):
                 path = ROOT / "design/meanders" / f"lvs-{name}{suffix}.json"
                 if path.exists() and json.loads(path.read_text())["status"] == "match":
-                    yield "meanders", str(path.relative_to(ROOT)), pins, {"multi_label": True}
+                    yield "meanders", str(path.relative_to(ROOT)), pins, {"last_label": True}
 
     def test_every_committed_matching_report_passes_its_verifiers_check(self):
         seen = [site for site, *_ in self.committed()]
@@ -744,7 +779,7 @@ class LvsMatchedCallSites(unittest.TestCase):
             "isolated-fets": {"nets": 8, "devices": 2}, "moscap": {"nets": 2},
             "resistors": {"nets": 33, "devices": 16}, "rings": {"nets": 149, "devices": 292},
             "ro-crossing": {"nets": 7, "devices": 6}}
-    EXTRA = {"meanders": {"multi_label": True}}
+    EXTRA = {"meanders": {"last_label": True}}
     SWITCH_BANKS = "layout/selection/switch_banks.py"
 
     def setUp(self):
@@ -779,6 +814,19 @@ class LvsMatchedCallSites(unittest.TestCase):
         reference.write_text(".SUBCKT ARRAY_X a B\n.ENDS\n")
         with mock.patch.object(m, "run", return_value=report):
             return m.lvs("array_x", Path("x.gds"), reference, nets=2, devices=2)
+
+    @unittest.skipIf(db is None, "the verifiers import klayout.db")
+    def test_array_banks_demand_the_interface_pin_names_not_just_their_count(self):
+        with loaded(*self.SITES["array-banks"][:2]) as m:
+            report = lvs_report(["a", "B"], rows={"nets": 2, "devices": 2})
+            reference = self.scratch / "ref.spice"
+            reference.write_text(".SUBCKT ARRAY_X a B\n.ENDS\n")
+            with mock.patch.object(m, "run", return_value=report):
+                self.assertIs(m.lvs("array_x", Path("x.gds"), reference, nets=2, devices=2,
+                                    expected=["a", "B"]), report)
+                with self.assertRaisesRegex(ValueError, "array_x: .*missing \\['wrong_d'\\]"):
+                    m.lvs("array_x", Path("x.gds"), reference, nets=2, devices=2,
+                          expected=["a", "wrong_D"])
 
     def bank(self, m, report):
         reference = self.scratch / "ref.spice"

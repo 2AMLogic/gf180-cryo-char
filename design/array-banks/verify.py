@@ -72,8 +72,9 @@ def drc(gds, top, manifest):
     return curated, native
 
 
-def lvs(family, gds, reference, *, device_map=None, fault=False, nets=None, devices=None):
-    """Run one LVS compare, demand a complete match (or the swapped-geometry property fault) and return its report."""
+def lvs(family, gds, reference, *, device_map=None, fault=False, nets=None, devices=None, expected=None):
+    """Run one LVS compare, demand a complete match (or the swapped-geometry property fault) and return its report. A match must
+    pair the `expected` pins, the interface's own names, when given, else the reference header's."""
     pins = re.search(r"^\.SUBCKT \S+ (.*)$", Path(reference).read_text(), re.M)[1].split()
     request = lvs_request(gds, family, reference, pins, device_map=device_map,
                           compare={"nfet": ["L", "W"], "pfet": ["L", "W"]})
@@ -82,7 +83,7 @@ def lvs(family, gds, reference, *, device_map=None, fault=False, nets=None, devi
         if report["status"] != "mismatch" or report["category_error_counts"].get("device.property", 0) < 2:
             raise ValueError(f"{family}: swapped geometry escaped LVS: {report['category_error_counts']}")
     else:
-        lvs_matched(report, pins, nets=nets, devices=devices, label=family)
+        lvs_matched(report, expected or pins, nets=nets, devices=devices, label=family)
     return report
 
 
@@ -183,7 +184,7 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
     device_map = {"nfet_06v0_nvt": "nfet"} if family == "nnative" else None
     devices = len(cells)
     lvs_report = lvs("array_" + family, gds, reference, device_map=device_map,
-                     nets=len(bank["pins"]), devices=devices)
+                     nets=len(bank["pins"]), devices=devices, expected=bank["pins"])
     counts = lvs_report["counts"]
     envelopes[f"array_{family}.lvs.json"] = envelope(lvs_report, pdk.parent)
     fault = scratch / f"array_{family}-swapped.spice"
