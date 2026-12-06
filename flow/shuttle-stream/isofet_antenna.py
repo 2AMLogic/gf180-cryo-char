@@ -175,14 +175,12 @@ def survey(path, gds):
     return found["limit"], {rule: entry["gates_in_box"] for rule, entry in found["rules"].items()}
 
 
-def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_antenna, ratios, ratios_parent,
-           klayout, pdk):
-    """Assemble the committed record from the stage's directory and the checks on its stream.
+def checked_stage(out, interfaces, decks):
+    """The stage's build record, candidate GDS, carrier probe and native metal and via report.
 
-    `parent_antenna` is the antenna deck on the parent stream, `attributed` the
-    reader's reading of the deck on the repaired stream, and `ratios` and
-    `ratios_parent` the ratio surveys of the bank on the repaired and the parent
-    stream."""
+    Refuses a stage directory that holds other streams than its build record, a
+    probe of another stream or one that connects fewer than the fixed nets, and a
+    metal or via deck with another rule count or a marker."""
     built = json.loads((out / "build.json").read_text())
     gds, definition = out / "candidate.gds", out / "candidate.def"
     if digest(gds) != built["gds_sha256"] or digest(definition) != built["def_sha256"]:
@@ -197,6 +195,18 @@ def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_anten
     metal = deck_report(decks, gds)
     if metal["categories"] != CATEGORIES or metal["markers"]:
         raise ValueError(f"The native metal and via decks report {metal['markers']} on the repaired carrier")
+    return built, gds, probe, metal
+
+
+def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_antenna, ratios, ratios_parent,
+           klayout, pdk):
+    """Assemble the committed record from the stage's directory and the checks on its stream.
+
+    `parent_antenna` is the antenna deck on the parent stream, `attributed` the
+    reader's reading of the deck on the repaired stream, and `ratios` and
+    `ratios_parent` the ratio surveys of the bank on the repaired and the parent
+    stream."""
+    built, gds, probe, metal = checked_stage(out, interfaces, decks)
     ant, before = deck_report(antenna, gds, "ANT."), deck_report(parent_antenna, parent_gds, "ANT.")
     if ant["categories"] != ANTENNA or before["categories"] != ANTENNA:
         raise ValueError(f"Expected the {ANTENNA}-rule antenna deck on both streams")

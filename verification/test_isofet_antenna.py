@@ -275,6 +275,18 @@ class RecordTests(unittest.TestCase):
                               out / "antenna-read.json", root / "parent.gds", out / "parent/antenna.lyrdb",
                               out / "ratios.json", out / "ratios-parent.json", "KLayout 0.30.12", "gf180mcuD")
 
+    def test_reads_the_stage_and_refuses_a_probe_of_another_stream(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            out, files = replay(root)
+            built, gds, probe, metal = repair.checked_stage(out, out / "interfaces.json", out / "metal-via.lyrdb")
+            self.assertEqual((built, gds, probe), (files["build.json"], out / "candidate.gds", files["interfaces.json"]))
+            self.assertEqual((metal["gds_sha256"], metal["categories"], metal["markers"]), (digest(gds), 52, {}))
+            (out / "another.json").write_text(json.dumps(
+                {"gds_sha256": "0" * 64, "signal_nets_physically_connected": 492}))
+            with self.assertRaisesRegex(ValueError, "The probe describes another stream"):
+                repair.checked_stage(out, out / "another.json", out / "metal-via.lyrdb")
+
     def test_the_committed_record_names_the_stream_it_was_read_on(self):
         record = json.loads(RECORD.read_text())
         self.assertEqual(record["schema"], repair.SCHEMA)
