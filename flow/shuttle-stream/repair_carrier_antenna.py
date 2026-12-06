@@ -19,7 +19,8 @@ import xml.etree.ElementTree as ET
 import klayout.db as db
 
 import carrier_repair
-from assemble import STACK as STACK, digest, stream
+from assemble import STACK as STACK, digest, route_masks, stream
+from layout.carrier import lef_files_in
 from prepare_carrier import section, write_section
 
 HERE = Path(__file__).parent
@@ -106,8 +107,13 @@ def install(layout, before, after, gds):
 def stream_repair(parent_def, parent_gds, lefs, tech, out):
     routed = out / "candidate.def"
     routed.write_text(repaired(parent_def.read_text()))
+    # Read the parent stream before the DEF masks. Read after them, the merged
+    # Metal4 comes out as the same 11,793 polygons in another order and the
+    # stream has another digest (observed: 5c1945d4… for 890d389d…).
     layout = stream(parent_gds)
-    before, after = carrier_repair.read_masks(parent_def, routed, lefs, tech)
+    libs = lef_files_in(lefs.resolve())
+    before = route_masks(parent_def, tech.resolve(), lefs=libs)
+    after = route_masks(routed, tech.resolve(), lefs=libs)
     gds = out / "candidate.gds"
     added, removed = install(layout, before, after, gds)
     return {"parent_def_sha256": digest(parent_def), "parent_gds_sha256": digest(parent_gds),

@@ -3,7 +3,9 @@
 A repair stage (`repair_carrier_power.py`, `repair_carrier_antenna.py`,
 `isofet_antenna.py`, `isofet_windows.py`, `decoder_antenna.py`) refuses any
 parent but its committed one, edits the routed DEF and puts the edited route's
-masks into the parent stream. The stage reads its parent stream and makes its
+masks into the parent stream. `isofet_antenna.py`, `isofet_windows.py` and
+`decoder_antenna.py`
+read their parent stream and make their
 cuts on it first; `read_masks` then reads the DEF masks. `build` is that
 sequence around the stage's own `stream_repair`; `install` is the stream half
 of it. Each stage passes in what it keeps apart: what a layer may gain and lose,

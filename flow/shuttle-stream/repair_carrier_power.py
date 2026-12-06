@@ -15,7 +15,8 @@ import re
 import klayout.db as db
 
 import carrier_repair
-from assemble import STACK as STACK, digest, parse_components, stream
+from assemble import STACK as STACK, digest, parse_components, route_masks, stream
+from layout.carrier import lef_files_in
 from layout.pad_straps import PAD_REACH, via_name
 from prepare_carrier import rectangle, section, write_section
 
@@ -141,7 +142,9 @@ def stream_repair(parent_def, parent_gds, lefs, tech, out):
     routed = out / "candidate.def"
     routed.write_text(text)
     layout = stream(parent_gds)
-    before, after = carrier_repair.read_masks(parent_def, routed, lefs, tech)
+    libs = lef_files_in(lefs.resolve())
+    before = route_masks(parent_def, tech.resolve(), lefs=libs)
+    after = route_masks(routed, tech.resolve(), lefs=libs)
     gds = out / "candidate.gds"
     added, _ = carrier_repair.install(layout, before, after, gds, changed, rewritten)
     (out / "pads.json").write_text(json.dumps(pads, sort_keys=True, indent=2) + "\n")

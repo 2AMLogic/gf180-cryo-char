@@ -22,9 +22,9 @@ sys.path.insert(0, str(ROOT / "flow/shuttle-stream"))
 import carrier_repair  # noqa: E402
 
 DEF = "DESIGN chip_top ;\n"
+# `repair_carrier_power` and `repair_carrier_antenna` read their own masks: their recorded
+# parents are unpublished, so their migration waits for a replay to the recorded hashes.
 STAGES = {
-    "repair_carrier_power": {"cut": None, "repaired": (DEF, {})},
-    "repair_carrier_antenna": {"cut": None, "repaired": DEF},
     "isofet_antenna": {"cut": None, "repaired": DEF},
     "isofet_windows": {"cut": "cut_windows", "repaired": DEF},
     "decoder_antenna": {"cut": None, "repaired": DEF},
