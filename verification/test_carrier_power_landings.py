@@ -161,7 +161,7 @@ class CarrierStreamTests(unittest.TestCase):
             pads = {"pad2": {"net": "VSS", "fingers": []}}
             with contextlib.ExitStack() as stack:
                 stack.enter_context(mock.patch.object(repair, "repaired", return_value=("DESIGN chip_top ;\n", pads)))
-                stack.enter_context(mock.patch.object(repair, "route_masks", side_effect=masks))
+                stack.enter_context(mock.patch.object(repair.carrier_repair, "route_masks", side_effect=masks))
                 hashes = repair.stream_repair(root / "parent.def", root / "parent.gds", root, root / "tech.lyt",
                                               root / "out")
             saved = repair.stream(root / "out/candidate.gds")

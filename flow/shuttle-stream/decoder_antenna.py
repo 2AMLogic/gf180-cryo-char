@@ -39,13 +39,12 @@ import klayout.db as db
 
 import carrier_repair
 import fixture_routes
-from assemble import STACK, digest, route_masks, stream
+from assemble import STACK, digest, stream
 from isofet_antenna import jumper, with_nets
 from isofet_exits import changes
 from isofet_routes import deck_report
 from isofet_windows import JUMPER, drop_change
 from isofet_windows import detoured as dropped_run
-from layout.carrier import lef_files_in
 from prepare_carrier import section, write_section
 
 HERE = Path(__file__).parent
@@ -224,12 +223,8 @@ def install(layout, before, after, gds):
 def stream_repair(parent_def, parent_gds, lefs, tech, out):
     routed = out / "candidate.def"
     routed.write_text(repaired(parent_def.read_text()))
-    # Read the parent stream before the DEF masks. Read after them, the merged
-    # metal comes out in another order and the stream has another digest.
     layout = stream(parent_gds)
-    libs = lef_files_in(lefs.resolve())
-    before = route_masks(parent_def, tech.resolve(), lefs=libs)
-    after = route_masks(routed, tech.resolve(), lefs=libs)
+    before, after = carrier_repair.read_masks(parent_def, routed, lefs, tech)
     gds = out / "candidate.gds"
     added, removed = install(layout, before, after, gds)
     parent = stream(parent_gds)
