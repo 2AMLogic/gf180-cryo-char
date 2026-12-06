@@ -11,6 +11,10 @@ _None yet._
 
 ### 2026-12-06
 
+- **PR #380**: feat: build MOSCAP codes 418 and 427-429, re-place bank 26
+- **PR #379**: feat(flow): trial-route the transistor arrays on the installed carrier
+- **PR #376**: refactor(flow): share the stage checks of both isolated-FET records
+- **Issue #375** (closed): Share the stream, probe and metal/via checks in the two isolated-FET repair records
 - **Issue #202** (closed): Consolidate duplicated klt drc rule-category and native/curated DRC wrappers in design/*/verify.py into layout/klt.py
 - **PR #377**: refactor(klt): share the design verifiers' rule-category and DRC calls
 - **PR #372**: feat(flow): repair the antenna on the twelve bank_enable nets of the decoder-routed carrier
