@@ -54,11 +54,14 @@ def ring_ports():
     }
 
 
-def pins_to_route(masters, targets):
+def pins_to_route(masters, targets, interface=None):
     """Make the electrical connections the source masters actually expose."""
     out = defaultdict(list)
     rings = ring_ports()
-    interface = bus_interface.load()
+    if interface is None:
+        import earlier_selection
+
+        interface = earlier_selection.interface() if earlier_selection.enabled() else bus_interface.load()
     ring_addresses = {int(pin.split("_")[-1]) for pin in rings}
     expected = {
         p

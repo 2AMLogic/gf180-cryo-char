@@ -3,6 +3,7 @@
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 import unittest
@@ -75,9 +76,7 @@ class ExitLayers(unittest.TestCase):
             with self.subTest(layers=name):
                 layers = row["exits"]
                 self.assertEqual(named(Path(f"{layers[0]}-{layers[1]}")), name)
-                with unittest.mock.patch(
-                    "specimen_banks.mask_path", earlier_selection.mask_path
-                ):
+                with unittest.mock.patch.dict(os.environ, {earlier_selection.ENV: "1"}):
                     state, facts = placed(self.committed, layers)
                 self.assertEqual(sha(state), row["exits_placement_def_sha256"])
                 for key, value in facts.items():

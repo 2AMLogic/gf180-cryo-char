@@ -385,7 +385,10 @@ def probe(path, routed, lef_dir, preview=False, interface=None):
         name: values[0] for name, values in bonds.items()
         if (name in RAILS or name.startswith("analog_PAD[")) and len(set(values)) == 1
     }
-    interface = bus_interface.load() if interface is None else interface
+    if interface is None:
+        import earlier_selection
+
+        interface = earlier_selection.interface() if earlier_selection.enabled() else bus_interface.load()
     buses = {
         b["name"]: ids[f"analog_PAD[{b['analog_pad']}]"] for b in interface["buses"]
     }

@@ -65,7 +65,7 @@ The repaired GDS (`b7d9956a…`, 169,841,162 bytes) passed the official wafer.sp
 
 The saved selection block contains all 29 switch banks and the four physical MIM capacitor masters. Its top cell is `selection_top`. Read the block and its measured plate contacts directly. [Compressed GDS](populated-selection.gds.gz) · [Readback record](populated-selection.json)
 
-**Earlier selection.** #191 rebuilt the selection path after the carrier records in this directory were made: codes 418 and 427–429 are built, `sw_bank_26` has twelve members and sits at the east column, and the MOS-capacitor master has twenty cells. Every record here still describes the earlier selection and is left as recorded, with its pins and hashes. The three selection outputs the trials consumed that the rebuild replaced are kept under [earlier-selection/](earlier-selection/inputs.json) with the digests the records cite: the bus interface, the routing stream and the sixteen-cell MOS-capacitor master with its socket. `earlier_selection.py` resolves them, so a replay of a saved record reads those copies and never the current tree; [the boundary test](../../verification/test_earlier_selection.py) shows that the kept masters differ from the current ones in that bank alone. Regenerating the carrier on the rebuilt selection remains [#90](https://github.com/2AMLogic/gf180-cryo-char/issues/90)'s integration.
+**Earlier selection.** #191 rebuilt the selection path after the carrier records in this directory were made: codes 418 and 427–429 are built, `sw_bank_26` has twelve members and sits at the east column, and the MOS-capacitor master has twenty cells. Every record here still describes the earlier selection and is left as recorded, with its pins and hashes. The three selection outputs the trials consumed that the rebuild replaced are kept under [earlier-selection/](earlier-selection/inputs.json) with the digests the records cite: the bus interface, the routing stream, the 187 µm `sw_bank_26` abstract and the sixteen-cell MOS-capacitor master with its socket. `earlier_selection.py` resolves them, so a replay of a saved record reads those copies and never the current tree. **Every replay command in this README needs `CRYO_EARLIER_SELECTION=1` in its environment**, and each block below exports it. The one switch makes `stage_lefs.py` stage the kept bank abstract (and check its size against the saved block, refusing the rebuilt one), `specimen_banks.py` and the drivers built on it (`exit_layers.py`, `decoder_first.py`, `isofet_exits.py`) cut their views from the kept masters, and `place_specimens.py`, `probe_carrier.py` and `route_faults.py` read the kept bus interface. [`verification/test_earlier_selection.py`](../../verification/test_earlier_selection.py) runs those entry points and compares them with the records; the same test shows that the kept masters differ from the current ones in that bank alone. Regenerating the carrier on the rebuilt selection remains [#90](https://github.com/2AMLogic/gf180-cryo-char/issues/90)'s integration.
 
 For a replay from the original masks, use the unfilled carrier supplied as `input.gds` in the source archive of project runner job `cryo93-fill-m23-20261203T054004Z-s00`. Its SHA-256 is `fb05be24ebf03255545a5cebf3b7f456ae85864df4f221178fa3cbc9f407c106`. Run the builder with the pinned KLayout Python package at version 0.30.14.
 
@@ -138,6 +138,7 @@ The die-level SPICE generator maps both force and sense accesses for each capaci
 Start with the powered GDS, Kelvin capacitor LEF and `core.def` from the preceding section. The carrier baseline is `layout/diecheck/in/five-macro.def` in the original `cryo4-diecheck-five-macro-20261203a-s00` job input. The unfilled frame is `input.gds` in the `cryo93-fill-m23-20261203T054004Z-s00` job input. Both input checksums are in the records above. Use the same pinned route PDK for the technology and I/O LEFs.
 
 ```sh
+export CRYO_EARLIER_SELECTION=1
 python flow/shuttle-stream/selection-carrier/stage_lefs.py \
     "$PDK_ROOT/gf180mcuD" /tmp/kelvin.lef /tmp/carrier-lefs
 python flow/shuttle-stream/prepare_carrier.py /tmp/five-macro.def /tmp/selection-grid/core.def \
@@ -186,6 +187,7 @@ To reproduce, start with the 34-macro placement GDS, the committed input DEF and
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 gzip -dc flow/shuttle-stream/selection-carrier/carrier-input.def.gz > /tmp/carrier-input.def
 python flow/shuttle-stream/specimen_banks.py /tmp/device-views.gds /tmp/carrier-lefs /tmp/device-contacts.json
 python flow/shuttle-stream/place_specimens.py /tmp/carrier-input.def /tmp/carrier-placement.gds \
@@ -231,6 +233,7 @@ The first five stages, 444 nets, were detailed-routed with no finding and no glo
 
 ```sh
 d=flow/shuttle-stream
+export CRYO_EARLIER_SELECTION=1
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
 python "$d/trial_route.py" init /tmp/device-carrier.def /tmp/receiver.def /tmp/trial/start.def
 state=/tmp/trial/start.def
@@ -286,6 +289,7 @@ The decoder does not close on the committed placement in either order: routed fi
 
 ```sh
 d=flow/shuttle-stream
+export CRYO_EARLIER_SELECTION=1
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
 python "$d/decoder_first.py" stage /tmp/trial/after-package.def isolated-fets \
     /tmp/trial/before-decoder/isolated-fets-closed /tmp/trial/before.def /tmp/carrier-lefs "$tech" --threads 2 --iterations 48 --corridor 1.0
@@ -330,6 +334,7 @@ A rebuild on Metal2 and Metal3 therefore has a form to carry: the bank's exits o
 
 ```sh
 d=flow/shuttle-stream
+export CRYO_EARLIER_SELECTION=1
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
 work=/tmp/trial
 for pair in "42 46" "36 42 decoder-first"; do
@@ -390,6 +395,7 @@ The active bench checks all 22 bank pin assignments in the emitted reference, in
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 pdk="$PDK_ROOT/gf180mcuD"
 python "$d/route_receiver.py" input /tmp/device-carrier.gds /tmp/device-carrier.def /tmp/carrier-lefs \
@@ -464,6 +470,7 @@ After building the receiver stream above, reproduce the pad-control stage with K
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 p="$d/pad-control-routing"
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
@@ -531,6 +538,7 @@ Build the pad-control stream above first. The routes take about 30 seconds each 
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
 image=sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774
@@ -596,6 +604,7 @@ Build the joint stream above first. The route takes about seven minutes in the O
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 p="$d/passive-routing"
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
@@ -654,6 +663,7 @@ Build the passive-bank stream above first. The stage takes about 15 seconds, eac
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 p=flow/padframe-power
 out=/tmp/cryo-populated-power
@@ -720,6 +730,7 @@ Build the package-power stream above first. The stage takes about 15 seconds, th
 ```sh
 export PYTHONPATH="$PWD:$PWD/flow/shuttle-stream"
 d=flow/shuttle-stream
+export CRYO_EARLIER_SELECTION=1
 parent=/tmp/cryo-populated-power
 out=/tmp/cryo-carrier-antenna
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
@@ -796,6 +807,7 @@ Build the antenna-repair stream above first. The stage takes about ten seconds, 
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 parent=/tmp/cryo-carrier-antenna
 out=/tmp/cryo-isofet-exits
@@ -852,6 +864,7 @@ Start from the opened carrier: either build it as above and run `isofet_exits.py
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 m=$d/device-carrier/isofet-exits.artifacts.json
 parent=/tmp/cryo-isofet-routes-parent
@@ -927,6 +940,7 @@ Start from the routed carrier: either build it as above, or fetch its GDS and DE
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 m=$d/device-carrier/isofet-routes.artifacts.json
 parent=/tmp/cryo-isofet-antenna-parent
@@ -997,6 +1011,7 @@ Start from the jumpered carrier: either build it as above, or fetch its GDS and 
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 m=$d/device-carrier/isofet-antenna.artifacts.json
 parent=/tmp/cryo-isofet-windows-parent
@@ -1077,6 +1092,7 @@ Start from the windowed carrier: either build it as above, or fetch its GDS and 
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 m=$d/device-carrier/isofet-windows.artifacts.json
 parent=/tmp/cryo-decoder-routes-parent
@@ -1177,6 +1193,7 @@ Start from the decoder-routed carrier: either build it as above, or fetch its GD
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 m=$d/device-carrier/decoder-routes.artifacts.json
 parent=/tmp/cryo-decoder-antenna-parent
@@ -1258,6 +1275,7 @@ Start from the repaired carrier: either build it as above, or fetch its GDS and 
 
 ```sh
 export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
 d=flow/shuttle-stream
 m=$d/device-carrier/decoder-antenna.artifacts.json
 parent=/tmp/cryo-array-trial-parent

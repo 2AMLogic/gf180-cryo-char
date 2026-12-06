@@ -9,6 +9,8 @@ those copies differ from the current tree exactly there."""
 import gzip
 import hashlib
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,9 +21,14 @@ from layout.selection import bus_interface
 
 ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
-sys.path.insert(0, str(FLOW))
+sys.path[:0] = [str(FLOW), str(ROOT / "verification")]
 import earlier_selection  # noqa: E402
+import klayout.db as db  # noqa: E402
+from assemble import stream  # noqa: E402
+from place_specimens import pins_to_route, source_points  # noqa: E402
+from probe_carrier import probe  # noqa: E402
 from specimen_banks import write_views  # noqa: E402
+from test_compact_carrier import CompactCarrierGeometry  # noqa: E402
 
 RESTORED = {"418", "427", "428", "429"}
 MOSCAP = "design/moscap/moscap_bank.gds"
@@ -80,6 +87,109 @@ class EarlierSelection(unittest.TestCase):
                 text = (ROOT / name).read_text()
                 self.assertNotIn("moscap", text)
                 self.assertNotIn("selection_top", text)
+
+
+def run(script, *args, earlier=True):
+    """Run a committed entry point as the README does, with or without the switch."""
+    env = {**os.environ, "PYTHONPATH": f"{ROOT}{os.pathsep}{FLOW}"}
+    env.pop(earlier_selection.ENV, None)
+    if earlier:
+        env[earlier_selection.ENV] = "1"
+    return subprocess.run(
+        [sys.executable, str(FLOW / script), *map(str, args)],
+        capture_output=True, text=True, env=env, cwd=ROOT,
+    )
+
+
+class EntryPoints(unittest.TestCase):
+    """The README's replay commands read the kept inputs, and reproduce the records."""
+
+    @classmethod
+    def setUpClass(cls):
+        # The compact-carrier fixture, without that class's own tests.
+        CompactCarrierGeometry.setUpClass.__func__(cls)
+
+    core_preview = CompactCarrierGeometry.core_preview
+
+    def test_lef_staging_takes_the_bank_the_saved_block_holds(self):
+        sys.path.insert(0, str(FLOW / "selection-carrier"))
+        import stage_lefs
+
+        kept = earlier_selection.path("layout/selection/banks/sw_bank_26.lef")
+        stage_lefs.check_bank(kept)
+        with self.assertRaisesRegex(ValueError, "not the saved block's bank"):
+            stage_lefs.check_bank(ROOT / "layout/selection/banks/sw_bank_26.lef")
+
+    def test_the_kept_bank_abstract_is_the_width_of_the_saved_bank(self):
+        layout = db.Layout()
+        layout.read(str(FLOW / "populated-selection.gds.gz"))
+        self.assertEqual(layout.cell("sw_bank_26").bbox().width() * layout.dbu, 187.0)
+        text = earlier_selection.path("layout/selection/banks/sw_bank_26.lef").read_text()
+        self.assertIn("SIZE 187.0000 BY 101.0000", text)
+
+    def test_the_specimen_view_command_reproduces_the_trials_views(self):
+        placement = json.loads((FLOW / "device-carrier/placement.json").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            for earlier, contacts, expected in (
+                (True, 1287, placement["specimen_views_sha256"]),
+                (False, 1298, None),
+            ):
+                with self.subTest(earlier=earlier):
+                    done = run("specimen_banks.py", here / "v.gds", here / "lef", here / "c.json", earlier=earlier)
+                    self.assertEqual(done.returncode, 0, done.stderr)
+                    record = json.loads((here / "c.json").read_text())
+                    self.assertEqual(sum(len(v["pins"]) for v in record.values()), contacts)
+                    if expected:
+                        self.assertEqual(digest(here / "v.gds"), expected)
+                    else:
+                        self.assertNotEqual(digest(here / "v.gds"), placement["specimen_views_sha256"])
+
+    def test_the_exit_layer_placements_reproduce_the_recorded_views(self):
+        record = json.loads((FLOW / "device-carrier/isofet-exits-order.json").read_text())
+        for name, row in record["layers"].items():
+            layers = row["exits"]
+            with self.subTest(layers=name), tempfile.TemporaryDirectory() as tmp:
+                here = Path(tmp)
+                done = run("exit_layers.py", "place", "--layers", *layers, "--output", here / "p.def",
+                           "--views", here / "v.gds", "--lef", here / "lef")
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual(digest(here / "v.gds"), row["specimen_views_sha256"])
+                self.assertEqual(json.loads(done.stdout)["specimen_views_sha256"], row["specimen_views_sha256"])
+
+    def test_the_probe_replays_the_compact_preview_on_the_kept_interface(self):
+        layout, routed = self.core_preview()
+        gds = self.work / "kept-preview.gds"
+        from layout.gds import write_gds
+
+        write_gds(layout, gds)
+        report = self.work / "kept-report.json"
+        done = run("probe_carrier.py", gds, routed, self.work, report, "--placement-preview")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        result = json.loads(report.read_text())
+        self.assertEqual((result["digital_nets"], result["isolated_capacitor_plates"]), (90, 8))
+        refused = run("probe_carrier.py", gds, routed, self.work, self.work / "r.json",
+                      "--placement-preview", earlier=False)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("has 0 components", refused.stderr)
+        with unittest.mock.patch.dict(os.environ, {earlier_selection.ENV: "1"}):
+            self.assertEqual(probe(gds, routed, self.work, preview=True)["digital_nets"], 90)
+
+    def test_placement_finds_the_pins_the_kept_interface_builds(self):
+        base = stream(self.powered)
+        targets = source_points(base)
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            done = run("specimen_banks.py", here / "v.gds", here / "lef", here / "c.json")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            records = json.loads((here / "c.json").read_text())
+        with unittest.mock.patch.dict(os.environ, {earlier_selection.ENV: "1"}):
+            nets, missing = pins_to_route(records, targets)
+        self.assertEqual(missing, [])
+        with unittest.mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(earlier_selection.ENV, None)
+            with self.assertRaisesRegex(ValueError, "Unexpected differences|missing"):
+                pins_to_route(records, targets)
 
 
 if __name__ == "__main__":

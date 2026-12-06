@@ -334,10 +334,13 @@ def build_views(exits=False, layers=None, masks=None):
     With `exits`, the banks named in `EXITS` give up the dummy metal of the
     layers their terminals leave on, and a view that still seals a pin is refused.
     `layers` stands in for those layers, for a measurement of another pair.
-    `masks` locates each bank's mask (`mask_path` of this module by default); a
-    replay of a committed trial's record passes one that holds the masters that
-    trial consumed."""
-    masks = mask_path if masks is None else masks
+    `masks` locates each bank's mask (`mask_path` of this module by default, the
+    kept masters under `CRYO_EARLIER_SELECTION=1`); a replay of a committed
+    trial's record reads the masters that trial consumed."""
+    if masks is None:
+        import earlier_selection
+
+        masks = earlier_selection.mask_path if earlier_selection.enabled() else mask_path
     opened_layers = (
         {bank: tuple(layers) for bank in EXITS} if layers is not None else EXITS
     )

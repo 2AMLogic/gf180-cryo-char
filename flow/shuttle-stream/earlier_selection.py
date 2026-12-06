@@ -11,13 +11,23 @@ records already cite.
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from layout.selection import bus_interface
 from specimen_banks import mask_path as current_mask
 
+ENV = "CRYO_EARLIER_SELECTION"
 KEPT = Path(__file__).resolve().parent / "earlier-selection"
 FILES = json.loads((KEPT / "inputs.json").read_text())["files"]
+
+
+def enabled():
+    """Whether this process replays a saved carrier record: `CRYO_EARLIER_SELECTION=1`.
+    One switch for every entry point that reads a selection-path output (LEF
+    staging, view cutting, placement, probing, fault controls), so the drivers the
+    records digest need no flag of their own."""
+    return os.environ.get(ENV) == "1"
 
 
 def path(name):
