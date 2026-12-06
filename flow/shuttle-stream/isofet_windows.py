@@ -30,7 +30,7 @@ import klayout.db as db
 
 import carrier_repair
 from assemble import STACK, digest, route_masks, stream
-from isofet_antenna import jumper, survey, with_nets
+from isofet_antenna import checked_stage, jumper, survey, with_nets
 from isofet_exits import changes
 from isofet_routes import deck_report
 from layout.carrier import lef_files_in
@@ -74,11 +74,9 @@ CUT = 260
 LANDING = {"Metal4": (280, 380), "Metal5": (380, 280)}
 SPACE = 280
 DECKS = [f"{kind}{n}" for kind, last in (("metal", 5), ("via", 4)) for n in range(1, last + 1)]
-CATEGORIES = 52
 ANTENNA = 24
 DUMMY_DECKS = [f"dummy_metal{n}" for n in range(1, 6)]
 DUMMY_CATEGORIES = 15
-FIXED = 492
 BANK_BOX = (1370.0, 3310.0, 1491.8, 3400.89)
 # The top cell's route masks the stream takes from the repaired DEF, as GDS layers.
 MASKS = {f"{STACK[layer]}/0" for layer in ("Via3", "Metal3", "Via4", "Metal4", "Metal5")}
@@ -301,20 +299,7 @@ def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_anten
     reader's reading of the deck on the repaired stream, `dummy` and
     `parent_dummy` the dummy metal decks on the repaired and the parent stream,
     and `ratios` and `ratios_parent` the ratio surveys of the bank on each."""
-    built = json.loads((out / "build.json").read_text())
-    gds, definition = out / "candidate.gds", out / "candidate.def"
-    if digest(gds) != built["gds_sha256"] or digest(definition) != built["def_sha256"]:
-        raise ValueError("The stage directory does not hold the streams of its build record")
-    probe = json.loads(Path(interfaces).read_text())
-    if probe["gds_sha256"] != built["gds_sha256"]:
-        raise ValueError("The probe describes another stream")
-    if probe["signal_nets_physically_connected"] != FIXED:
-        raise ValueError(
-            f"The probe connects {probe['signal_nets_physically_connected']} of the {FIXED} fixed nets"
-        )
-    metal = deck_report(decks, gds)
-    if metal["categories"] != CATEGORIES or metal["markers"]:
-        raise ValueError(f"The native metal and via decks report {metal['markers']} on the repaired carrier")
+    built, gds, probe, metal = checked_stage(out, interfaces, decks)
     ant, before = deck_report(antenna, gds, "ANT."), deck_report(parent_antenna, parent_gds, "ANT.")
     if ant["categories"] != ANTENNA or before["categories"] != ANTENNA:
         raise ValueError(f"Expected the {ANTENNA}-rule antenna deck on both streams")
