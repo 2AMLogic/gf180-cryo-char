@@ -7,6 +7,7 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -61,6 +62,9 @@ def shapes(repaired):
     as the DEF draws them."""
     import klayout.db as db
     drawn = {layer: db.Region() for layer in LAYERS}
+    # Keep the two via layers present in the parent GDS before the repair adds its vias.
+    for layer in ("Via3", "Via4"):
+        drawn[layer].insert(db.Box(0, 0, 520, 520))
     for x1, y, x2 in repair.JUMPERS.values():
         if repaired:
             drawn["Metal3"] += db.Box(x1 - 8000, y - 280, x1 + 380, y + 280)
@@ -258,6 +262,20 @@ class StreamTests(unittest.TestCase):
                 repair.install(repair.stream(repaired), before, after, root / "out.gds")
             self.assertFalse((root / "out.gds").exists())
 
+    def test_refuses_a_new_jumper_inside_a_metal4_blockage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent, before = carrier(root, repaired=False)
+            x, y, _ = repair.JUMPERS["bank_enable[17]"]
+            parent_def = root / "parent.def"
+            # The blockage covers 1,000 by 400 DEF units of the new bridge.
+            parent_def.write_text(f"BLOCKAGES 1 ;\n- LAYER Metal4\n"
+                                  f"  RECT ( {x} {y - 200} ) ( {x + 1000} {y + 200} ) ;\n"
+                                  "END BLOCKAGES\n" + definition())
+            with mock.patch.object(repair, "route_masks", side_effect=[before, shapes(True)]):
+                with self.assertRaisesRegex(ValueError, r"inside a routing blockage: .*'Metal4': 400000\b"):
+                    repair.stream_repair(parent_def, parent, root, root / "tech.lyt", root)
+
 
 def replay(root, worst=12):
     """A replay directory whose every result names its two small stand-in streams."""
@@ -363,6 +381,7 @@ class RecordTests(unittest.TestCase):
             ("metal-via", METAL_RULES, "M4.2a", r"The native metal and via decks report \{'M4.2a': 1\}"),
             ("antenna", ANTENNA_RULES, RULE, r"The native antenna deck reports \{'ANT.16_i_ANT.4': 1\}"),
             ("dummy", DUMMY_RULES, "DM4.3", r"The native dummy metal deck reports \{'DM4.3': 1\}"),
+            ("parent/dummy", DUMMY_RULES, "DM4.3", "The parent's dummy metal deck no longer reports"),
         ):
             with tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
@@ -417,6 +436,8 @@ class StreamRebuildTests(unittest.TestCase):
             self.assertEqual(digest(Path(directory) / "out/candidate.gds"), record["gds_sha256"])
             self.assertEqual(digest(Path(directory) / "out/candidate.def"), record["def_sha256"])
         self.assertEqual(built["gds_sha256"], record["gds_sha256"])
+        self.assertEqual(built["blockages"], record["blockages"])
+        self.assertEqual(built["added_metal_inside_blockages"], record["added_metal_inside_blockages"])
 
 
 if __name__ == "__main__":

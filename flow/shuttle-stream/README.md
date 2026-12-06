@@ -1157,6 +1157,7 @@ The stage changes twelve nets and nothing else among the stream's cells: it adds
 
 | Check on the repaired carrier | Result |
 |---|---|
+| Added routing metal inside the 6,255 DEF blockages | 0 µm² on each of Metal1–Metal5, measured independently from the decoder-routed and repaired DEFs after verifying both SHA-256 digests |
 | Carrier probe | 582 of 1,638 regular nets connected; every other count equals the decoder-routed carrier's |
 | Native Metal1–Metal5 and Via1–Via4 decks, 52 rules in deep mode | no marker |
 | Native antenna deck, 24 rules | no marker; 108 on 12 nets on the decoder-routed carrier |

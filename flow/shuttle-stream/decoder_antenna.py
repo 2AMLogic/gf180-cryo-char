@@ -232,13 +232,14 @@ def stream_repair(parent_def, parent_gds, lefs, tech, out):
     after = route_masks(routed, tech.resolve(), lefs=libs)
     gds = out / "candidate.gds"
     added, removed = install(layout, before, after, gds)
+    parent = stream(parent_gds)
     saved = stream(gds)
     # The saved stream differs from its parent in the top's route masks and in nothing else.
-    expected_cells = sorted({(layout.top_cell().name, layer) for layer in MASKS})
-    if changes(stream(parent_gds), saved) != expected_cells:
+    expected_cells = sorted({(parent.top_cell().name, layer) for layer in MASKS})
+    if changes(parent, saved) != expected_cells:
         raise ValueError(f"The saved stream differs from its parent beyond {expected_cells}")
     count, overlap = fixture_routes.blocked_overlap(
-        fixture_routes.top_metal(layout), fixture_routes.top_metal(saved), parent_def.read_text())
+        fixture_routes.top_metal(parent), fixture_routes.top_metal(saved), parent_def.read_text())
     if any(overlap.values()):
         raise ValueError(f"The repair drew metal inside a routing blockage: {overlap}")
     return {
@@ -306,7 +307,8 @@ def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_anten
         raise ValueError(f"Expected the {ANTENNA}-rule antenna deck on both streams")
     if before["gds_sha256"] != built["parent_gds_sha256"]:
         raise ValueError("The parent's antenna report was not read on the decoder-routed carrier")
-    kept = json.loads(PARENT.read_text())["native_drc"]["antenna"]["routed"]
+    parent_drc = json.loads(PARENT.read_text())["native_drc"]
+    kept = parent_drc["antenna"]["routed"]
     if before["markers"] != kept["markers"]:
         raise ValueError("The parent's antenna deck no longer reports what its record keeps")
     before["nets"] = kept["nets"]
@@ -320,6 +322,8 @@ def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_anten
         raise ValueError(f"Expected the {DUMMY_CATEGORIES}-rule dummy metal deck on both streams")
     if dummy_before["gds_sha256"] != built["parent_gds_sha256"]:
         raise ValueError("The parent's dummy metal report was not read on the decoder-routed carrier")
+    if dummy_before["markers"] != parent_drc["dummy_metal"]["routed"]["markers"]:
+        raise ValueError("The parent's dummy metal deck no longer reports what its record keeps")
     if dummy_now["markers"]:
         raise ValueError(f"The native dummy metal deck reports {dummy_now['markers']} on the repaired carrier")
     limit, repaired = survey(ratios, gds, worst)

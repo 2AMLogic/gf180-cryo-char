@@ -112,7 +112,8 @@ def corridor():
 
 def drop_lines(run=None, drops=None):
     """The DEF lines that replace the run: Metal5 between the drops and Metal4 within each."""
-    run, drops = run or RUN, drops or DROPS
+    run = RUN if run is None else run
+    drops = DROPS if drops is None else drops
     _, west, y, east = run
     lines, x = [], west
     for low, high in drops:
@@ -132,7 +133,8 @@ def detoured(entry, run=None, drops=None):
 
     The run keeps both of its ends and drops to Metal4 between each pair of Via4
     the table names, as the router itself carries a Metal5 run over a Metal4 stretch."""
-    run, drops = run or RUN, drops or DROPS
+    run = RUN if run is None else run
+    drops = DROPS if drops is None else drops
     net, west, y, east = run
     line = re.compile(rf"^(\s+)NEW Metal5 \( {west} {y} \) \( {east} \* \)$", re.M)
     found = list(line.finditer(entry))
@@ -167,7 +169,7 @@ def drop_change(drops=None):
     A wire ends half its width beyond its last point, as the DEF draws it. Each
     landing stands 0.05 µm proud of its Metal4 wire on either side, and lies
     within the end of the Metal5 wire it cuts."""
-    drops = drops or DROPS
+    drops = DROPS if drops is None else drops
     length = sum((high - low) // 2 for low, high in drops)
     return {
         "Metal4": (sum((high - low) // 2 + WIDTH["Metal4"] for low, high in drops) * WIDTH["Metal4"]
