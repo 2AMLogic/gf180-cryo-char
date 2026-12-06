@@ -17,7 +17,9 @@ from klayout import db
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.gds import write_gds  # noqa: E402
-from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.klt import (  # noqa: E402
+    curated_drc, native_drc, rule_categories, run, sha,
+)
 
 BANK = "moscap_bank"
 RUNSET = "libs.tech/klayout/tech/lvs/gf180mcu.lvs"
@@ -133,31 +135,8 @@ def floating_body(gds, top, netlist, scratch, body):
 
 
 def drc(gds, top, pdk, categories, decks):
-    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top], codes=(0, 3), cwd=HERE)
-    report = run(
-        [
-            "drc",
-            str(gds),
-            "--deck",
-            "gf180mcu",
-            "--top",
-            top,
-            *native_options(pdk, decks),
-            "--expect-rule-categories-file",
-            str(categories),
-        ],
-        codes=(0, 3),
-        cwd=HERE,
-    )
-    declared = set(report["coverage"]["rules_checked"])
-    if (
-        report["status"] != "clean"
-        or report["violation_count"] != 0
-        or not declared >= set(categories.read_text().splitlines())
-    ):
-        raise ValueError(
-            f"{top}: native DRC: {report['status']} {report['rule_counts']}"
-        )
+    curated = curated_drc(gds, top, codes=(0, 3), cwd=HERE)
+    report = native_drc(gds, top, categories, pdk=pdk, decks=decks, codes=(0, 3), cwd=HERE)
     return {
         "curated": {
             "status": curated["status"],
@@ -167,7 +146,7 @@ def drc(gds, top, pdk, categories, decks):
         "native": {
             "status": report["status"],
             "violations": 0,
-            "checked_categories": len(declared),
+            "checked_categories": len(report["coverage"]["rules_checked"]),
             "deck": report["provenance"]["deck"]["name"],
             "klayout": report["provenance"]["klayout_version"],
         },
@@ -181,10 +160,7 @@ def pcell_control(gds, geometry):
     for code, row in geometry["cells"].items():
         if row["status"] != "built":
             continue
-        report = run(
-            ["drc", str(gds), "--deck", "gf180mcu", "--top", row["pcell"]], codes=(0, 3),
-            cwd=HERE
-        )
+        report = curated_drc(gds, row["pcell"], codes=(0, 3), cwd=HERE)
         expected = 4 if row["bulk"] == "Bulk Tie" else 0
         if (
             report["violation_count"] != expected
@@ -267,22 +243,7 @@ def main():
         for name in REPLAYED:
             if (scratch / name).read_bytes() != (HERE / name).read_bytes():
                 raise ValueError(f"{name} differs from a fresh regeneration")
-        categories = scratch / "categories.txt"
-        categories.write_text(
-            subprocess.check_output(
-                [
-                    KLT,
-                    "drc",
-                    "--deck",
-                    "gf180mcu",
-                    *native_options(pdk),
-                    "--list-rule-categories",
-                ],
-                text=True,
-            )
-        )
-        if len(categories.read_text().splitlines()) != 763:
-            raise ValueError("the pinned deck no longer declares 763 rule categories")
+        categories, _ = rule_categories(scratch / "categories.txt", pdk)
         control = pcell_control(cells_gds, geometry)
         results = {"cells": {}, "bank": {}, "controls": {}}
         for code, row in built.items():

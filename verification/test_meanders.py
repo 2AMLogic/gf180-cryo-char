@@ -10,6 +10,7 @@ from unittest import mock
 
 import klayout.db as db
 
+from layout import klt
 from layout.selection import landing
 from spec import structure_map
 
@@ -415,7 +416,7 @@ class ReportReplay(unittest.TestCase):
         self.assertNotIn(str(self.PDK.parent), (self.here / self.DECK_REPORT).read_text())
 
     def test_drc_addresses_both_reports_in_scratch(self):
-        rules = [f"RULE.{i}" for i in range(self.verify.CATEGORIES)]
+        rules = [f"RULE.{i}" for i in range(klt.NATIVE_CATEGORIES)]
         categories = self.scratch / "categories.txt"
         categories.write_text("\n".join(rules) + "\n")
         native = {
@@ -425,7 +426,7 @@ class ReportReplay(unittest.TestCase):
             "provenance": {"deck": "gf180mcu.drc"},
         }
         with mock.patch.object(
-            self.verify, "run", side_effect=[native, {"status": "clean", "rule_counts": {}}]
+            klt, "run", side_effect=[native, {"status": "clean", "rule_counts": {}}]
         ) as run:
             self.verify.drc("resmet_m2", Path("/pdk-root-under-test"), categories, self.scratch)
         self.assertEqual(

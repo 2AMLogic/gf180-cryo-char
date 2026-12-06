@@ -1,6 +1,6 @@
-"""The one klt invocation, native-deck option list, curated LVS request, evidence hash and
-``klt.socket/1`` envelope that every ``design/<name>/verify.py`` and generator replays through
-(issues #137, #199, #213).
+"""The one klt invocation, native-deck option list, rule-category listing, native and curated DRC
+call, curated LVS request, evidence hash and ``klt.socket/1`` envelope that every
+``design/<name>/verify.py`` and generator replays through (issues #137, #199, #202, #213).
 
 ``klt`` is the pinned ``klayout-tools`` CLI, resolved beside the running interpreter so a
 PEP 723 ``uv run --script`` finds the one its header pinned.
@@ -118,6 +118,68 @@ def lvs_request(gds, top, reference, pins, *, compare, device_map=None, rename_p
     if portable_paths is not None:
         request["portable_paths"] = portable_paths
     return request
+
+
+NATIVE_CATEGORIES = 763
+
+
+def rule_categories(dest, pdk=None, *, decks="all", expected=NATIVE_CATEGORIES, env=None):
+    """``klt drc --list-rule-categories``: the rule categories the foundry GF180D deck declares for
+    ``decks``, written to ``dest`` as klt printed them and returned beside that path as
+    ``(Path(dest), names)``. Without ``pdk`` klt resolves the PDK from the environment, under
+    ``env`` when given, as ``native_options`` does. The names must be unique and, unless
+    ``expected`` is ``None``, number ``expected``: a narrowed deck leaves its count to the listing
+    its own runs are then held to."""
+    listing = subprocess.run(
+        [KLT, "drc", "--deck", "gf180mcu", *native_options(pdk, decks), "--list-rule-categories"],
+        capture_output=True, text=True, check=True, env=env,
+    )
+    names = listing.stdout.split()
+    if len(names) != len(set(names)):
+        raise ValueError("the foundry deck lists a rule category twice")
+    if expected is not None and len(names) != expected:
+        raise ValueError(
+            f"the foundry deck lists {len(names)} rule categories, expected {expected}"
+        )
+    Path(dest).write_text(listing.stdout)
+    return Path(dest), names
+
+
+def native_drc(gds, top, categories, *, pdk=None, decks="all", codes=(0,), cwd=None, env=None,
+               output=None, clean=True):
+    """``klt drc`` the stream ``gds`` of top cell ``top`` against the foundry GF180D deck ``decks``,
+    vouching with ``--expect-rule-categories-file`` that it declared exactly the categories of the
+    manifest ``categories``. ``pdk``, ``decks``, ``codes``, ``cwd``, ``env`` and ``output`` are
+    ``native_options``'s and ``run``'s; with ``output`` the report is also written to that file.
+    With ``clean`` the report must be clean without a violation and have checked exactly the
+    manifest's categories, as many as there are names, else ``ValueError``; a caller that reads the
+    report itself passes ``clean=False``. Returns the report."""
+    args = ["drc", str(gds), "--deck", "gf180mcu", "--top", top, *native_options(pdk, decks),
+            "--expect-rule-categories-file", str(categories)]
+    if output is not None:
+        args += ["-o", str(output)]
+    report = run(args, codes=codes, cwd=cwd, env=env)
+    if clean:
+        checked = report["coverage"]["rules_checked"]
+        declared = Path(categories).read_text().split()
+        if (report["status"] != "clean" or report["violation_count"] != 0
+                or len(checked) != len(declared) or set(checked) != set(declared)):
+            raise ValueError(
+                f"{top}: native DRC {report['status']} with {report['violation_count']} violations "
+                f"and {len(checked)} of {len(declared)} rule categories checked: "
+                f"{report.get('rule_counts')}"
+            )
+    return report
+
+
+def curated_drc(gds, top, *, codes=(0,), cwd=None, env=None, output=None):
+    """``klt drc`` the stream ``gds`` of top cell ``top`` against the curated gf180mcu deck, with
+    ``codes``, ``cwd``, ``env`` and ``output`` as ``native_drc`` takes them. Returns the report
+    unread: what the curated deck may flag is each caller's own, a control's or a library's."""
+    args = ["drc", str(gds), "--deck", "gf180mcu", "--top", top]
+    if output is not None:
+        args += ["-o", str(output)]
+    return run(args, codes=codes, cwd=cwd, env=env)
 
 
 def socket_check(gds, socket, top, *, cwd=None, env=None):

@@ -8,7 +8,6 @@ and the bus landing window over every pin."""
 import argparse
 import json
 from pathlib import Path
-import subprocess
 import tempfile
 
 import klayout.db as db
@@ -17,7 +16,10 @@ from generate import (
     pinned_fill, rows,
 )
 from layout.gds import write_gds
-from layout.klt import KLT, extract, lef_abstract, lvs_request, native_options, run, sha, socket_check
+from layout.klt import (
+    curated_drc, extract, lef_abstract, lvs_request, native_drc, rule_categories, run, sha,
+    socket_check,
+)
 from layout.selection import landing
 
 LABELS = '[{"name":"m1l","layer":[34,10],"conductor":"m1"},{"name":"m2l","layer":[36,10],"conductor":"m2"}]'
@@ -31,21 +33,21 @@ HEADS = ('[{"name":"head","layer":[30,0],"not":[[110,5]]},{"name":"m1","layer":[
          '{"name":"cont","layer":[33,0],"between":["head","m1"]}]')
 
 
-def native_drc(gds, categories):
-    report = run(["drc", gds, "--deck", "gf180mcu", "--top", TOP, *native_options(),
-                  "--expect-rule-categories-file", categories], cwd=HERE)
-    checked = report["coverage"]["rules_checked"]
-    if report["status"] != "clean" or report["violation_count"] != 0 or len(checked) != 763:
-        raise ValueError(f"{gds.parent.name}/{gds.name}: native DRC {report['status']} {report['rule_counts']}")
-    return {"status": "clean", "violations": 0, "checked_categories": len(checked),
-            "deck": report["provenance"]["deck"]}
-
-
-def curated_drc(gds):
-    report = run(["drc", gds, "--deck", "gf180mcu", "--top", TOP], cwd=HERE)
-    if report["status"] != "clean":
-        raise ValueError(f"{gds.parent.name}/{gds.name}: curated DRC {report['rule_counts']}")
-    return {"status": "clean", "rules": len(report["coverage"]["rules_checked"])}
+def decks(gds, categories):
+    """Both decks on one stream, each clean, recorded as the record spells them."""
+    native = native_drc(gds, TOP, categories, cwd=HERE)
+    curated = curated_drc(gds, TOP, cwd=HERE)
+    if curated["status"] != "clean":
+        raise ValueError(f"{gds.parent.name}/{gds.name}: curated DRC {curated['rule_counts']}")
+    return {
+        "native": {
+            "status": "clean",
+            "violations": 0,
+            "checked_categories": len(native["coverage"]["rules_checked"]),
+            "deck": native["provenance"]["deck"],
+        },
+        "curated": {"status": "clean", "rules": len(curated["coverage"]["rules_checked"])},
+    }
 
 
 def request(gds, reference):
@@ -171,7 +173,7 @@ def cell_views(gds, scratch, fill, pdk, categories, table, bounds):
         views[str(code)] = {
             "device": device[0]["class"], "l_um": device[0]["params"]["l_um"], "w_um": device[0]["params"]["w_um"],
             "density": {r["name"]: round(r["total_pct"], 2) for r in report["layers"]},
-            "native": native_drc(stream, categories), "curated": curated_drc(stream),
+            **decks(stream, categories),
             "landing": cleared,
         }
     return views
@@ -190,9 +192,7 @@ def main():
         scratch = Path(tmp)
         fill = scratch / "fill_partitions.py"
         fill.write_bytes(pinned_fill(args.fill_script))
-        categories = scratch / "categories.txt"
-        categories.write_text(subprocess.check_output(
-            [KLT, "drc", "--deck", "gf180mcu", *native_options(), "--list-rule-categories"], text=True))
+        categories, _ = rule_categories(scratch / "categories.txt")
         # Two fresh builds must agree with each other and with the committed streams; a third
         # without the landing trim is the control that must show dummy over every pin.
         builds = []
@@ -237,8 +237,7 @@ def main():
             "replicas": list(REPLICAS),
             "cells": cell_views(committed, scratch, fill, pdk, categories, table, bounds),
             "bank": {
-                "native": native_drc(committed, categories),
-                "curated": curated_drc(committed),
+                **decks(committed, categories),
                 "lvs": lvs(committed, HERE / "pres_bank.spice"),
                 "sab_cut_lvs": opened["counts"],
                 "kelvin": kelvin(committed),

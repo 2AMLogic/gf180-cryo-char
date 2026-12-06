@@ -1,5 +1,6 @@
-"""layout/klt.py: the one klt invocation, native-deck options, curated LVS request and evidence
-hash that every design/<name>/verify.py replays through (issues #137, #199)."""
+"""layout/klt.py: the one klt invocation, native-deck options, rule-category listing, native and
+curated DRC calls, curated LVS request and evidence hash that every design/<name>/verify.py
+replays through (issues #137, #199, #202)."""
 
 import ast
 import contextlib
@@ -50,6 +51,52 @@ class Captured(Exception):
     """Raised by a recorder once it has taken the request a verifier handed `run`."""
 
 
+@contextlib.contextmanager
+def loaded(path, on_path):
+    """A verifier loaded as its own test loads it. The modules it imports beside itself by their
+    bare names (`generate`, `verify`, ...) are dropped again afterwards, and any that another test
+    was holding are put back."""
+    bare = ("generate", "verify", "build", "toolchain_pin", "probe")
+    held = {name: sys.modules.pop(name) for name in bare if name in sys.modules}
+    for directory in on_path:
+        sys.path.insert(0, str(ROOT / directory))
+    try:
+        spec = importlib.util.spec_from_file_location("hand_copied_" + Path(path).stem, ROOT / path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        yield module
+    finally:
+        for directory in on_path:
+            sys.path.remove(str(ROOT / directory))
+        for name in bare:
+            sys.modules.pop(name, None)
+        sys.modules.update(held)
+
+
+def native_call(gds, top, *, decks="all", pinned=False, output=None):
+    """A native DRC call as a verifier spells it, for `DrcCallSites.BEFORE`: the foundry GF180D deck
+    `decks`, its root passed as `--pdk-root` when `pinned`, held to the scratch manifest."""
+    call = (
+        f"drc {gds} --deck gf180mcu --top {top} --engine klayout --pdk gf180mcuD "
+        + ("--pdk-root /pdk " if pinned else "")
+        + f"--deck-var variant=D --deck-var decks={decks} --deck-var threads=1 "
+        "--expect-rule-categories-file @/categories.txt"
+    )
+    return f"{call} -o {output}" if output else call
+
+
+def curated_call(gds, top, output=None):
+    """A curated DRC call as a verifier spells it, for `DrcCallSites.BEFORE`."""
+    call = f"drc {gds} --deck gf180mcu --top {top}"
+    return f"{call} -o {output}" if output else call
+
+
+def under(directory, codes=(0,)):
+    """The `run` arguments of a call a verifier makes in its own directory, for
+    `DrcCallSites.BEFORE`."""
+    return {"codes": codes, "cwd": f"$ROOT/design/{directory}"}
+
+
 class NativeOptions(unittest.TestCase):
     def test_without_a_pdk_the_deck_is_resolved_from_the_environment(self):
         self.assertEqual(
@@ -64,6 +111,210 @@ class NativeOptions(unittest.TestCase):
             ["--engine", "klayout", "--pdk", "gf180mcuD", "--pdk-root", "/pdk",
              "--deck-var", "variant=D", "--deck-var", "decks=all,-density",
              "--deck-var", "threads=1"],
+        )
+
+
+class RuleCategories(unittest.TestCase):
+    """The one rule-category listing (issue #202): eight verifiers each ran `klt drc
+    --list-rule-categories` and wrote the manifest by hand."""
+
+    NAMES = [f"RULE.{i}" for i in range(763)]
+
+    def invoke(self, stdout, *args, **kwargs):
+        """`rule_categories` into a scratch directory, klt answered with `stdout`."""
+        completed = subprocess.CompletedProcess([], 0, stdout=stdout, stderr="")
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dest = Path(tmp.name) / "categories.txt"
+        with mock.patch.object(klt.subprocess, "run", return_value=completed) as run:
+            result = klt.rule_categories(self.dest, *args, **kwargs)
+        return result, run.call_args
+
+    def test_the_deck_is_listed_from_the_environment_and_must_name_763_unique_categories(self):
+        self.assertEqual(klt.NATIVE_CATEGORIES, 763)
+        listing = "\n".join(self.NAMES) + "\n"
+        result, call = self.invoke(listing)
+        self.assertEqual(result, (self.dest, self.NAMES))
+        self.assertEqual(self.dest.read_text(), listing)
+        self.assertEqual(
+            call,
+            mock.call(
+                [klt.KLT, "drc", "--deck", "gf180mcu", *klt.native_options(),
+                 "--list-rule-categories"],
+                capture_output=True, text=True, check=True, env=None,
+            ),
+        )
+
+    def test_another_count_is_refused_naming_both(self):
+        with self.assertRaisesRegex(ValueError, r"762 rule categories, expected 763"):
+            self.invoke("\n".join(self.NAMES[:-1]) + "\n")
+
+    def test_a_category_listed_twice_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "twice"):
+            self.invoke("A.1\nB.2\nA.1\n", expected=None)
+
+    def test_a_narrowed_deck_leaves_its_count_open_and_names_its_decks(self):
+        """The array banks run `all,-density` and hold their runs to whatever it lists: the count
+        the other verifiers pin is the complete deck's."""
+        result, call = self.invoke("A.1\nB.2\n", decks="all,-density", expected=None)
+        self.assertEqual(result, (self.dest, ["A.1", "B.2"]))
+        self.assertEqual(
+            call.args[0],
+            [klt.KLT, "drc", "--deck", "gf180mcu", *klt.native_options(decks="all,-density"),
+             "--list-rule-categories"],
+        )
+
+    def test_a_pdk_pins_its_root_and_the_environment_is_the_callers(self):
+        _, call = self.invoke(
+            "A.1\n", Path("/pdk/gf180mcuD"), expected=None, env={"PDK_ROOT": "/elsewhere"},
+        )
+        options = call.args[0]
+        self.assertEqual(options[options.index("--pdk-root") + 1], "/pdk")
+        self.assertEqual(call.kwargs["env"], {"PDK_ROOT": "/elsewhere"})
+
+
+class NativeDrc(unittest.TestCase):
+    """The one native `klt drc` call (issue #202): eight verifiers assembled it and seven read the
+    report's status and coverage back by hand, two only counting the categories and one accepting
+    any superset of the manifest."""
+
+    RULES = ["RULE.0", "RULE.1", "RULE.2", "RULE.3"]
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.scratch = Path(tmp.name)
+
+    def manifest(self, rules=None):
+        path = self.scratch / "categories.txt"
+        path.write_text("\n".join(self.RULES if rules is None else rules) + "\n")
+        return path
+
+    def report(self, **changes):
+        return {
+            "status": "clean", "violation_count": 0, "violations": [], "rule_counts": {},
+            "coverage": {"rules_checked": self.RULES}, "provenance": {"deck": "gf180mcu.drc"},
+        } | changes
+
+    def invoke(self, report, *args, clean=True, **kwargs):
+        with mock.patch.object(klt, "run", return_value=report) as run:
+            result = klt.native_drc(*args, clean=clean, **kwargs)
+        return result, run.call_args
+
+    def test_the_stream_deck_options_and_manifest_are_the_callers(self):
+        manifest = self.manifest()
+        report = self.report()
+        result, call = self.invoke(
+            report, Path("/design/x.gds"), "x", manifest, pdk=Path("/pdk/gf180mcuD"),
+            decks="all,-density", codes=(0, 3), cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+            output=self.scratch / "drc-native-x.json",
+        )
+        self.assertIs(result, report)
+        self.assertEqual(
+            call,
+            mock.call(
+                ["drc", "/design/x.gds", "--deck", "gf180mcu", "--top", "x",
+                 *klt.native_options(Path("/pdk/gf180mcuD"), "all,-density"),
+                 "--expect-rule-categories-file", str(manifest),
+                 "-o", str(self.scratch / "drc-native-x.json")],
+                codes=(0, 3), cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+            ),
+        )
+
+    def test_no_pdk_leaves_the_deck_to_the_environment_and_no_report_file_is_asked_for(self):
+        manifest = self.manifest()
+        _, call = self.invoke(self.report(), "x.gds", "x", manifest)
+        self.assertEqual(
+            call,
+            mock.call(
+                ["drc", "x.gds", "--deck", "gf180mcu", "--top", "x", *klt.native_options(),
+                 "--expect-rule-categories-file", str(manifest)],
+                codes=(0,), cwd=None, env=None,
+            ),
+        )
+
+    def test_a_clean_report_that_checked_exactly_the_manifest_is_returned_in_any_order(self):
+        report = self.report(coverage={"rules_checked": self.RULES[::-1]})
+        result, _ = self.invoke(report, "x.gds", "x", self.manifest())
+        self.assertIs(result, report)
+
+    def test_a_violation_is_refused_with_what_the_deck_reported(self):
+        report = self.report(status="violations", violation_count=2, rule_counts={"M1.1": 2})
+        with self.assertRaisesRegex(
+            ValueError,
+            r"x: native DRC violations with 2 violations and 4 of 4 rule categories "
+            r"checked: \{'M1\.1': 2\}",
+        ):
+            self.invoke(report, "x.gds", "x", self.manifest())
+
+    def test_a_category_the_manifest_does_not_name_is_refused_at_an_equal_count(self):
+        report = self.report(coverage={"rules_checked": self.RULES[:3] + ["OTHER.1"]})
+        with self.assertRaisesRegex(ValueError, "x: native DRC clean with 0 violations and 4 of 4"):
+            self.invoke(report, "x.gds", "x", self.manifest())
+
+    def test_a_category_checked_twice_is_refused_though_the_sets_agree(self):
+        """The diodes compared lengths as well as sets: a repeated name hides from the sets
+        alone."""
+        report = self.report(coverage={"rules_checked": self.RULES + self.RULES[:1]})
+        with self.assertRaisesRegex(ValueError, "5 of 4 rule categories"):
+            self.invoke(report, "x.gds", "x", self.manifest())
+
+    def test_too_few_categories_checked_is_refused(self):
+        report = self.report(coverage={"rules_checked": self.RULES[:3]})
+        with self.assertRaisesRegex(ValueError, "3 of 4 rule categories"):
+            self.invoke(report, "x.gds", "x", self.manifest())
+
+    def test_a_violations_report_that_exits_three_is_refused_as_a_value_error(self):
+        """klt exits 3 with its report when it finds violations; a verifier accepting that code
+        reads the findings from the ValueError, not from run's RuntimeError."""
+        completed = subprocess.CompletedProcess(
+            [], 3, stdout=json.dumps(self.report(status="violations", violation_count=1)), stderr=""
+        )
+        with mock.patch.object(klt.subprocess, "run", return_value=completed):
+            with self.assertRaisesRegex(ValueError, "x: native DRC violations with 1 violations"):
+                klt.native_drc("x.gds", "x", self.manifest(), codes=(0, 3))
+
+    def test_clean_false_hands_the_report_back_unread(self):
+        """The array banks read their cells' native reports themselves, to name every failing
+        one."""
+        report = self.report(status="violations", violation_count=2, coverage={})
+        result, _ = self.invoke(report, "x.gds", "x", self.manifest(), clean=False)
+        self.assertIs(result, report)
+
+
+class CuratedDrc(unittest.TestCase):
+    """The one curated `klt drc` call (issue #202): what the curated deck may flag is each
+    verifier's own, a control's or a library's, so its report comes back unread."""
+
+    CLEAN = {"status": "clean", "rule_counts": {}}
+
+    def invoke(self, *args, **kwargs):
+        with mock.patch.object(klt, "run", return_value=self.CLEAN) as run:
+            result = klt.curated_drc(*args, **kwargs)
+        return result, run.call_args
+
+    def test_by_default_a_clean_exit_is_required_and_nothing_else_is_passed(self):
+        result, call = self.invoke("x.gds", "x")
+        self.assertIs(result, self.CLEAN)
+        self.assertEqual(
+            call,
+            mock.call(
+                ["drc", "x.gds", "--deck", "gf180mcu", "--top", "x"], codes=(0,), cwd=None, env=None
+            ),
+        )
+
+    def test_the_codes_directory_environment_and_report_file_are_the_callers(self):
+        _, call = self.invoke(
+            Path("/design/x.gds"), "x", codes=(0, 3), cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+            output=Path("/scratch/drc-curated-x.json"),
+        )
+        self.assertEqual(
+            call,
+            mock.call(
+                ["drc", "/design/x.gds", "--deck", "gf180mcu", "--top", "x",
+                 "-o", "/scratch/drc-curated-x.json"],
+                codes=(0, 3), cwd=Path("/design"), env={"PDK_ROOT": "/pdk"},
+            ),
         )
 
 
@@ -824,27 +1075,6 @@ class SubcktCallSites(unittest.TestCase):
             call()
         return self.spelled(seen[0])
 
-    @contextlib.contextmanager
-    def loaded(self, path, on_path):
-        """The verifier loaded as its own test loads it. The modules it imports beside itself by
-        their bare names (`generate`, `verify`, ...) are dropped again afterwards, and any that
-        another test was holding are put back."""
-        bare = ("generate", "verify", "build", "toolchain_pin", "probe")
-        held = {name: sys.modules.pop(name) for name in bare if name in sys.modules}
-        for directory in on_path:
-            sys.path.insert(0, str(ROOT / directory))
-        try:
-            spec = importlib.util.spec_from_file_location("hand_copied_" + Path(path).stem, ROOT / path)
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
-            yield module
-        finally:
-            for directory in on_path:
-                sys.path.remove(str(ROOT / directory))
-            for name in bare:
-                sys.modules.pop(name, None)
-            sys.modules.update(held)
-
     def array_banks(self, m):
         return self.sent(m, lambda: m.lvs("array_x", Path("x.gds"), self.reference(".SUBCKT ARRAY_X a b c\n.ENDS\n")))
 
@@ -902,7 +1132,7 @@ class SubcktCallSites(unittest.TestCase):
             module = importlib.import_module("layout.selection.switch_banks")
             self.assertIs(module.klt, klt)
             return getattr(self, drive)(module)
-        with self.loaded(path, on_path) as module:
+        with loaded(path, on_path) as module:
             self.assertIs(getattr(module, "lvs_request", None), klt.lvs_request)
             return getattr(self, drive)(module)
 
@@ -934,6 +1164,216 @@ class SubcktCallSites(unittest.TestCase):
                     self.assertEqual(json.dumps(json.loads(sent), sort_keys=True), json.dumps(json.loads(before), sort_keys=True))
                 else:
                     self.assertEqual(sent, before)
+
+
+class DrcCallSites(unittest.TestCase):
+    """The `klt drc` calls of the eight design verifiers (issue #202) go through `klt.native_drc`,
+    `klt.curated_drc` and `klt.rule_categories`: none lists the rule categories or assembles a call
+    of its own, and each call is still the one it hand-assembled. `BEFORE` is every call as `run`
+    took it from the code before the change, the test's scratch directory spelled `@` and the
+    repository `$ROOT`; a driver answers what its function needs to reach its DRC calls.
+    `design/ro-isolation/physical.py` keeps its copy for the reason `SubktCallSites` gives."""
+
+    VERIFIERS = ("array-banks", "bank", "diodes", "isolated-fets", "meanders", "moscap",
+                 "resistors", "rings")
+    PRIVATE = (r'"--list-rule-categories"', r'"--expect-rule-categories-file"', r'"drc",')
+    ISOLATED = ("design/isolated-fets/verify.py", ("design/isolated-fets",))
+    SITES = {
+        "array-banks": ("design/array-banks/verify.py", ("design/array-banks",), "array_banks"),
+        "bank": ("design/bank/verify.py", (), "bank"),
+        "diodes": ("design/diodes/verify.py", ("design/diodes",), "diodes"),
+        "isolated-fets": (*ISOLATED, "isolated_fets"),
+        "isolated-fets.control": (*ISOLATED, "isolated_fets_control"),
+        "meanders": ("design/meanders/verify.py", ("design/meanders",), "meanders"),
+        "moscap": ("design/moscap/verify.py", (), "moscap"),
+        "moscap.control": ("design/moscap/verify.py", (), "moscap_control"),
+        "resistors": ("design/resistors/verify.py", ("design/resistors",), "resistors"),
+        "rings": ("design/rings/verify.py", ("design/rings",), "rings"),
+        "rings.control": ("design/rings/verify.py", ("design/rings",), "rings_control"),
+    }
+    PDK = Path("/pdk/gf180mcuD")
+    MODELS = ("nfet_03v3", "nfet_06v0", "pfet_03v3", "pfet_06v0")
+    INHERENT = ("nplus.enclosing.comp.1", "nplus.space.pcomp.1", "pplus.enclosing.comp.1",
+                "pplus.space.ncomp.1")
+    BULK_TIE = ("nplus.enclosing.comp.1", "nplus.space.pcomp.far.1", "pplus.enclosing.comp.far.1",
+                "pplus.space.ncomp.1")
+    LIBRARY = {"nplus.enclosing.comp.1": 1, "pplus.space.ncomp.1": 1}
+    BEFORE = {
+        "array-banks": [
+            (curated_call("x.gds", "t"), under("array-banks", (0, 3))),
+            (native_call("x.gds", "t", decks="all,-density"), under("array-banks", (0, 3))),
+        ],
+        "bank": [
+            (native_call("$ROOT/design/bank/ro_bank.gds", "ro_bank", pinned=True), under("bank")),
+            (curated_call("$ROOT/design/bank/ro_bank.gds", "ro_bank"), under("bank", (3,))),
+        ],
+        "diodes": [
+            (curated_call("x.gds", "t"), under("diodes", (0, 3))),
+            (native_call("x.gds", "t"), under("diodes", (0, 3))),
+        ],
+        "isolated-fets": [
+            (native_call("t.gds", "t", pinned=True), under("isolated-fets")),
+            (curated_call("t.gds", "t"), under("isolated-fets", (3,))),
+        ],
+        "isolated-fets.control": [
+            (curated_call(f"@/primitive_{model}.gds", f"primitive_{model}"),
+             under("isolated-fets", (3,)))
+            for model in MODELS
+        ],
+        "meanders": [
+            (native_call("resmet_m2.gds", "resmet_m2", pinned=True,
+                         output="@/drc-native-resmet_m2.json"), under("meanders")),
+            (curated_call("resmet_m2.gds", "resmet_m2", "@/drc-curated-resmet_m2.json"),
+             under("meanders")),
+        ],
+        "moscap": [
+            (curated_call("x.gds", "t"), under("moscap", (0, 3))),
+            (native_call("x.gds", "t", decks="all,-density", pinned=True), under("moscap", (0, 3))),
+        ],
+        "moscap.control": [(curated_call("x.gds", "p417"), under("moscap", (0, 3)))],
+        "resistors": [
+            (native_call("x.gds", "pres_bank"), under("resistors")),
+            (curated_call("x.gds", "pres_bank"), under("resistors")),
+        ],
+        "rings": [
+            (curated_call("$ROOT/design/rings/ro_12t.gds", "ro_12t"), under("rings", (3,))),
+            (native_call("$ROOT/design/rings/ro_12t.gds", "ro_12t", pinned=True), under("rings")),
+        ],
+        "rings.control": [
+            (curated_call("lib.gds", "gf180mcu_osu_sc_gp12t3v3__" + cell), under("rings", (3,)))
+            for cell in ("inv_1", "nand2_1", "buf_1")
+        ],
+    }
+    NATIVE_REPORT = {
+        "status": "clean", "violation_count": 0, "violations": [], "rule_counts": {},
+        "coverage": {"rules_checked": [f"RULE.{i}" for i in range(763)]},
+        "provenance": {
+            "deck": {"name": "gf180mcu.drc", "content_hash": "sha256:h"}, "klt_version": "0.9.2",
+            "klayout_version": "0.30.14", "pdk": {"version": "open_pdks"},
+        },
+    }
+    CURATED_REPORT = {
+        "status": "clean", "violation_count": 0, "rule_counts": {},
+        "coverage": {"rules_checked": []},
+    }
+    CURATED_ANSWERS = {
+        "isolated-fets": {"rule_counts": {rule: 1 for rule in INHERENT}, "violation_count": 4},
+        "isolated-fets.control": {"rule_counts": {rule: 1 for rule in INHERENT}},
+        "moscap.control": {"violation_count": 4, "rule_counts": {rule: 1 for rule in BULK_TIE}},
+        "rings": {"status": "violations", "rule_counts": LIBRARY},
+        "rings.control": {"rule_counts": LIBRARY},
+    }
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.scratch = Path(tmp.name)
+        self.categories = self.scratch / "categories.txt"
+        self.categories.write_text("\n".join(f"RULE.{i}" for i in range(763)) + "\n")
+        self.taken = []
+
+    def spelled(self, value):
+        return str(value).replace(str(ROOT), "$ROOT").replace(str(self.scratch), "@")
+
+    def answer(self, curated):
+        """A shared `run` that writes every call down, answers a native one with a clean report over
+        the manifest's categories and a curated one with `curated`."""
+        def run(args, codes=(0,), cwd=None, env=None):
+            self.taken.append((
+                " ".join(self.spelled(arg) for arg in args),
+                {"codes": codes, "cwd": self.spelled(cwd)} | ({} if env is None else {"env": env}),
+            ))
+            return self.NATIVE_REPORT if "--expect-rule-categories-file" in args else curated
+        return run
+
+    def array_banks(self, m):
+        m.drc(Path("x.gds"), "t", self.categories)
+
+    def bank(self, m):
+        """`physical` past its LVS, PEX and severed-receiver controls, which are not DRC."""
+        expected = {"nets": 1213, "devices": 2400, "pins": 21}
+        matched = {k: {"matched": n} for k, n in expected.items()}
+        bodies = [("nfet", "vss")] * 1208 + [("pfet", "vro")] * 1176 + [("pfet", "vprog")] * 16
+        extracted = {"devices": [{"class": kind, "nets": {"b": net}} for kind, net in bodies],
+                     "unbiased_pmos_body_nets": []}
+        severed = {"status": "mismatch", "counts": {"nets": {"layout": 1214}}}
+        (self.scratch / "bank.pex.spice").write_text(".end\n")
+        with (mock.patch.object(m, "lvs", return_value=matched),
+              mock.patch.object(m, "extract", return_value=extracted),
+              mock.patch.object(m, "sever_receiver", side_effect=lambda gds, dest: dest),
+              mock.patch.object(m, "run", return_value=severed)):
+            m.physical(self.PDK, self.categories, self.scratch, {})
+
+    def diodes(self, m):
+        m.both_decks(Path("x.gds"), "t", self.categories)
+
+    def isolated_fets(self, m):
+        m.check_drc("t", self.PDK, 1, self.categories)
+
+    def isolated_fets_control(self, m):
+        def primitive(row, pdk, scratch):
+            layout = db.Layout()
+            return layout, layout.create_cell("x")
+
+        models = [{"model": model} for model in self.MODELS]
+        with (mock.patch.object(m, "rows", return_value=models),
+              mock.patch.object(m, "primitive", side_effect=primitive)):
+            m.control(self.PDK, self.scratch)
+
+    def meanders(self, m):
+        m.drc("resmet_m2", self.PDK, self.categories, self.scratch)
+
+    def moscap(self, m):
+        m.drc(Path("x.gds"), "t", self.PDK, self.categories, "all,-density")
+
+    def moscap_control(self, m):
+        row = {"status": "built", "pcell": "p417", "bulk": "Bulk Tie"}
+        m.pcell_control(Path("x.gds"), {"cells": {"417": row}})
+
+    def resistors(self, m):
+        m.decks(Path("x.gds"), self.categories)
+
+    def rings(self, m):
+        """`check` past its LVS, feedback-open and extraction, which are not DRC: the committed
+        12-track ring answers its labels."""
+        expected = {"nets": 149, "devices": 292, "pins": 4}
+        matched = {k: {"matched": n} for k, n in expected.items()}
+        parasitics = dict.fromkeys(
+            ("r_count", "c_count", "cc_count", "total_capacitance_ff",
+             "total_coupling_capacitance_ff")
+        )
+        extracted = {"devices": [{"class": "nfet", "nets": {"b": "vss"}}] * 146
+                     + [{"class": "pfet", "nets": {"b": "vro"}}] * 146, "parasitics": parasitics}
+        simulated = (ROOT / "design/rings/ro_12t.pex.spice").read_text()
+        (self.scratch / "ro_12t.spice").write_text(simulated)
+        with (mock.patch.object(m, "lvs", return_value=matched),
+              mock.patch.object(m, "cut_feedback", return_value=None),
+              mock.patch.object(m, "extract", return_value=extracted)):
+            m.check("12t", self.PDK, self.categories, self.scratch, self.LIBRARY)
+
+    def rings_control(self, m):
+        with mock.patch.object(m, "inputs", return_value={"gds": "lib.gds"}):
+            m.library_curated_control(self.PDK)
+
+    def test_no_design_verifier_keeps_a_drc_call_of_its_own(self):
+        for name in self.VERIFIERS:
+            path = ROOT / "design" / name / "verify.py"
+            copies = [line.strip() for line in path.read_text().splitlines()
+                      if any(re.search(pattern, line) for pattern in self.PRIVATE)]
+            self.assertEqual(copies, [], path.name)
+
+    @unittest.skipIf(db is None, "the verifiers import klayout.db")
+    def test_every_call_still_hands_run_the_call_it_assembled(self):
+        self.assertEqual(sorted(self.BEFORE), sorted(self.SITES))
+        for site, (path, on_path, drive) in sorted(self.SITES.items()):
+            with self.subTest(site=site), loaded(path, on_path) as module:
+                for name in ("native_drc", "curated_drc", "rule_categories"):
+                    self.assertIs(getattr(module, name, None), getattr(klt, name), name)
+                self.taken = []
+                curated = self.CURATED_ANSWERS.get(site, self.CURATED_REPORT)
+                with mock.patch.object(klt, "run", side_effect=self.answer(curated)):
+                    getattr(self, drive)(module)
+            self.assertEqual(self.taken, self.BEFORE[site])
 
 
 class Envelope(unittest.TestCase):
