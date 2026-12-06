@@ -9,8 +9,23 @@ _None yet._
 
 ## Entries
 
+### 2026-12-06
+
+- **Issue #93** (closed): Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna
+- **Issue #199** (closed): Consolidate eight copies of the curated klt lvs request dict into one layout/klt.py builder
+- **Issue #304** (closed): Verify hosted Evidence behavior for housekeeping PRs, cancellation, and overlapping main pushes
+- **Issue #331** (closed): Use the shared structure-map reader in six verification tests
+- **Issue #345** (closed): Share build and stream-install code between repair_carrier_power and repair_carrier_antenna
+- **PR #371**: feat(flow): route the decoder on the carrier with the north dummy of MIM 452 cut back
+- **PR #370**: feat(flow): cut windows in the bank's Metal4 dummy and clear the isolated-FET antenna deck
+
 ### 2026-12-05
 
+- **Issue #368** (closed): Share the fixed-route blockage step between fixture_routes and trial_route
+- **PR #369**: refactor(flow): fixture_routes uses trial_route's BLOCKAGES rewrite
+- **PR #367**: feat(flow): break the antenna on eight isolated-FET gates with Metal4 jumpers
+- **PR #366**: feat(flow): route the isolated FETs on the opened carrier
+- **Issue #176** (closed): Consolidate the nine map_rows() copies behind a (lo, hi) parameter
 - **PR #364**: feat(flow): open the isolated-FET bank on the installed carrier
 - **PR #363**: feat(flow): trial both stage orders on two pairs of exit layers
 - **PR #362**: refactor(selection): replay route_verify's native DRC options through klt.native_options
