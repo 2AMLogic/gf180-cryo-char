@@ -16,7 +16,8 @@ The outline is **3,932 × 5,122 µm**, origin (0,0). The slot requests a core fr
 | West inputs[10], inputs[11] | MEAS_EN, RO_EN | Enable analog routing and oscillator drive, respectively. |
 | South bidir[0] | RO_OUT | Divided digital frequency sense output. |
 | South bidir[1] | READY | Digital readback that the new selection has latched and the blank cycle has elapsed. |
-| Remaining bidir[2:32] | NC | Output disabled, pull-up/down disabled, no instrument forcing; retain bond locations. |
+| South bidir[2] | RO_READ | Drive to DVSS for isolated current or DVDD for frequency readout. Keep RO_EN low when the fixture releases this weakly pulled-down input. Qualify driven levels and settling on the fixture before acquisition. [Decision 0004](0004-oscillator-receiver-mode.md) |
+| Remaining bidir[3:32] | NC | Output disabled, pull-up/down disabled, no instrument forcing; retain bond locations. |
 | dvdd_pads[0:5], vdd_pads[0:1] | DVDD, VDD | Force nominal 3.3 V at all supply pads. VDD biases the eight isolated NMOS DNWELL pickups. |
 | dvss_pads[0:7], vss_pads[0:1] | DVSS, VSS | Force common ground at all return pads. |
 

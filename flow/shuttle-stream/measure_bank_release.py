@@ -30,10 +30,14 @@ def gates_and_instance(path):
     return gates, "Xbank " + " ".join(nodes) + " ro_bank"
 
 
+def gate_nodes(gates):
+    ports = {"read": "read", "read_b": "readb"}
+    return [ports.get(name, "xbank." + name) for name in gates]
+
+
 def simulate(point, pdk, engine, cards, gates):
     corner, temperature = point
-    nodes = [("xbank." + name if "__" in name else "readb" if name == "read_b" else name)
-             for name in gates]
+    nodes = gate_nodes(gates)
     signals = " ".join(f"v({node})" for node in ["pkg", "read", "readb", *nodes])
     analysis = f"save {signals}\ntran 20n 33u\nwrdata gates.dat {signals}"
     with tempfile.TemporaryDirectory() as tmp:

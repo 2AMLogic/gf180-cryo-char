@@ -17,6 +17,7 @@ import klayout.db as db
 FLOW = Path(__file__).resolve().parents[1] / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
 import measure_bank_release as release
+import measure_pad_drive as drive
 import measure_receiver_mode as single
 from place_specimens import blockages
 from probe_carrier import check_receiver_signal, extract, receiver_bond
@@ -393,6 +394,7 @@ class RegeneratedReceiver(unittest.TestCase):
         references = set()
         for name, key in (
             ("receiver-measurements.json", "reference_sha256"),
+            ("receiver-driven-1p4.json", "reference_sha256"),
             ("fixture-release.json", "reference_sha256"),
             ("bank-receiver-measurements.json", "reference_sha256"),
             ("bank-current-spectrum.json", "reference_sha256"),
@@ -402,7 +404,86 @@ class RegeneratedReceiver(unittest.TestCase):
                 evidence = record(name)
                 self.assertEqual(evidence["spef_sha256"], spef)
                 references.add(evidence[key])
+        release = record("fixture-release.json")
+        toolchain = json.loads((FLOW.parents[1] / "layout/toolchain.json").read_text())
+        pin = (FLOW.parents[1] / "signoff/klt-pin.txt").read_text().strip()
+        pad = CARRIER / "fixture-drive.csv"
+        bank = CARRIER / "bank-fixture-drive-1p4.csv"
+        engines = set()
+        for report in (pad, bank):
+            with self.subTest(record=report.name), report.open() as source:
+                rows = list(csv.DictReader(source))
+                self.assertTrue(rows)
+                references.update(row["reference_sha256"] for row in rows)
+                engines.update(row["ngspice_sha256"] for row in rows)
+                expected = {
+                    "spef_sha256": spef,
+                    "mos_model_sha256": release["mos_model_sha256"],
+                    "pad_library_sha256": release["pad_library_sha256"],
+                    "pdk_sources": "open_pdks " + toolchain["macro"]["open_pdks_commit"],
+                    "ngspice": "ngspice-47",
+                }
+                if report == bank:
+                    expected.update(
+                        klt=pin.replace("klayout-tools==", "klt "),
+                        bank_gds_sha256=record("bank-fixture-release.json")["bank_gds_sha256"],
+                        pad_screen_sha256=sha256(pad),
+                    )
+                    extractions = {row["bank_pex_sha256"] for row in rows}
+                    self.assertEqual(len(extractions), 1)
+                    self.assertRegex(extractions.pop(), r"^[0-9a-f]{64}$")
+                for key, value in expected.items():
+                    self.assertEqual({row[key] for row in rows}, {value}, key)
+        self.assertEqual(len(engines), 1)
+        self.assertRegex(engines.pop(), r"^[0-9a-f]{64}$")
         self.assertEqual(len(references), 1)
+
+    def test_driven_screen_covers_all_corners_and_tied_adverse_cases(self):
+        pad = CARRIER / "fixture-drive.csv"
+        with pad.open() as source:
+            provenance = next(csv.DictReader(source))["reference_sha256"]
+        inputs = {"reference_sha256": provenance}
+        expected = drive.adverse_points(pad, inputs)
+        with self.assertRaisesRegex(ValueError, "provenance"):
+            drive.adverse_points(pad, {"reference_sha256": "stale"})
+        with (CARRIER / "bank-fixture-drive-1p4.csv").open() as source:
+            bank = list(csv.DictReader(source))
+        self.assertEqual(sorted(tuple(row[k] for k in drive.FIELDS[:6]) for row in bank), expected)
+        with tempfile.TemporaryDirectory() as tmp:
+            partial = Path(tmp) / "partial.csv"
+            partial.write_text("\n".join(pad.read_text().splitlines()[:-1]) + "\n")
+            with self.assertRaisesRegex(ValueError, "complete"):
+                drive.adverse_points(partial)
+            old_pad = Path(tmp) / "legacy.csv"
+            with pad.open() as source, old_pad.open("w") as out:
+                writer = csv.DictWriter(out, drive.FIELDS, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(csv.DictReader(source))
+            self.assertEqual(drive.adverse_points(old_pad), expected)
+            with self.assertRaisesRegex(ValueError, "provenance"):
+                drive.adverse_points(old_pad, inputs)
+            points, metadata = drive.read_pad_screen(old_pad, inputs)
+            self.assertEqual(points, expected)
+            self.assertEqual(metadata, {"pad_screen_provenance": "unverified"})
+
+    def test_driven_dc_range_requires_contiguous_valid_levels_from_each_rail(self):
+        rows = []
+        for i in range(331):
+            read, clamp = (0, 3.3) if i <= 90 else (3.3, 0)
+            rows.append((i / 100, i / 100, read, clamp))
+        rows[80] = (0.8, 0.8, 1.65, 1.65)
+        rows[120] = (1.2, 1.2, 1.65, 1.65)
+        self.assertEqual(drive.dc_range(rows), (0.79, 1.21))
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            drive.dc_range(rows[:-1])
+
+    def test_settling_requires_the_last_gate_to_stay_valid(self):
+        valid = [0] * 8 + [3.3] * 8
+        late_clamp = [*valid[:-1], 0.0]
+        trace = [(t * 1e-9, 0, *gates) for t, gates in
+                 [(1, late_clamp), (2, valid), (3, late_clamp), (4, valid), (5, valid)]]
+        self.assertEqual(drive.settle(trace, 1, drive.low), 3)
+        self.assertFalse(drive.high((0, 3.3, *([3.3] * 7 + [0.0] * 9))))
 
     def test_bank_release_bench_extracts_the_placed_isolated_mask(self):
         evidence = record("bank-fixture-release.json")
