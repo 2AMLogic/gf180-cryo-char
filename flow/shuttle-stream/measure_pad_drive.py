@@ -90,14 +90,14 @@ def pad_points():
                    PASSIVES, PASSIVES, PASSIVES, (-5, 5))
 
 
-def adverse_points(report, provenance=None):
+def read_pad_screen(report, provenance):
     with report.open() as source:
         reader = csv.DictReader(source)
         if reader.fieldnames is None or tuple(reader.fieldnames[:len(FIELDS)]) != FIELDS:
             raise ValueError("Unexpected driven-pad CSV columns")
         rows = list(reader)
-        # A pre-provenance CSV can still supply a list of corners to replay.
-        if provenance and len(reader.fieldnames) > len(FIELDS):
+        legacy = tuple(reader.fieldnames) == FIELDS
+        if provenance and not legacy:
             if any(row.get(key) != value for row in rows for key, value in provenance.items()):
                 raise ValueError("Driven-pad provenance differs from the bank replay inputs")
     expected = {tuple(map(str, point)) for point in pad_points()}
@@ -110,7 +110,15 @@ def adverse_points(report, provenance=None):
         worst = bound(float(row[column]) for row in rows)
         selected.update(tuple(row[key] for key in FIELDS[:6]) for row in rows
                         if float(row[column]) == worst)
-    return sorted(selected)
+    source_metadata = {"pad_screen_provenance": "unverified"} if legacy else {}
+    return sorted(selected), source_metadata
+
+
+def adverse_points(report, provenance=None):
+    points, source_metadata = read_pad_screen(report, provenance)
+    if provenance and source_metadata:
+        raise ValueError("Driven-pad provenance is missing")
+    return points
 
 
 def screen(args, work):
@@ -134,7 +142,8 @@ def screen(args, work):
     nodes = ["read", "readb"]
     bank = ""
     if args.bank_from:
-        points = adverse_points(args.bank_from, provenance)
+        points, source_metadata = read_pad_screen(args.bank_from, provenance)
+        provenance.update(source_metadata)
         klt = subprocess.check_output([args.klt, "--version"], text=True).strip()
         pin = (HERE.parents[1] / "signoff/klt-pin.txt").read_text().strip()
         if klt != pin.replace("klayout-tools==", "klt "):
