@@ -6,9 +6,12 @@ import csv
 from itertools import product
 import math
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import tempfile
 
+from assemble import digest
 from measure_bank_release import gate_nodes, gates_and_instance
 from measure_pad_release import HERE, pad_deck
 from measure_receiver_mode import extract_bank, placed_bank, receiver_cards
@@ -87,12 +90,16 @@ def pad_points():
                    PASSIVES, PASSIVES, PASSIVES, (-5, 5))
 
 
-def adverse_points(report):
+def adverse_points(report, provenance=None):
     with report.open() as source:
         reader = csv.DictReader(source)
-        if reader.fieldnames != list(FIELDS):
+        if reader.fieldnames is None or tuple(reader.fieldnames[:len(FIELDS)]) != FIELDS:
             raise ValueError("Unexpected driven-pad CSV columns")
         rows = list(reader)
+        # A pre-provenance CSV can still supply a list of corners to replay.
+        if provenance and len(reader.fieldnames) > len(FIELDS):
+            if any(row.get(key) != value for row in rows for key, value in provenance.items()):
+                raise ValueError("Driven-pad provenance differs from the bank replay inputs")
     expected = {tuple(map(str, point)) for point in pad_points()}
     actual = {tuple(row[key] for key in FIELDS[:6]) for row in rows}
     if (actual != expected or len(rows) != len(expected)
@@ -108,13 +115,36 @@ def adverse_points(report):
 
 def screen(args, work):
     pdk = args.pdk.resolve()
+    engine = shutil.which(args.ngspice)
+    if engine is None:
+        raise ValueError(f"Cannot find ngspice executable {args.ngspice}")
+    version = subprocess.check_output([engine, "--version"], text=True)
+    match = re.search(r"\bngspice-\d+\b", version)
+    if not match:
+        raise ValueError("Cannot identify ngspice version")
+    provenance = {
+        "reference_sha256": digest(args.reference),
+        "spef_sha256": digest(args.spef),
+        "pdk_sources": (pdk / "SOURCES").read_text().strip(),
+        "mos_model_sha256": digest(pdk / "libs.tech/ngspice/sm141064.ngspice"),
+        "pad_library_sha256": digest(pdk / "libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice"),
+        "ngspice": match[0],
+        "ngspice_sha256": digest(Path(engine)),
+    }
     nodes = ["read", "readb"]
     bank = ""
     if args.bank_from:
-        points = adverse_points(args.bank_from)
+        points = adverse_points(args.bank_from, provenance)
+        klt = subprocess.check_output([args.klt, "--version"], text=True).strip()
+        pin = (HERE.parents[1] / "signoff/klt-pin.txt").read_text().strip()
+        if klt != pin.replace("klayout-tools==", "klt "):
+            raise ValueError(f"Bank extraction requires {pin}, found {klt}")
         mask, pex = work / "bank.gds", work / "bank.pex.spi"
-        placed_bank(mask)
+        provenance["bank_gds_sha256"] = placed_bank(mask)
         extract_bank(mask, pex, pdk, args.klt, receiver_parasitics_only=True)
+        provenance.update(
+            klt=klt, bank_pex_sha256=digest(pex), pad_screen_sha256=digest(args.bank_from)
+        )
         gates, instance = gates_and_instance(pex)
         # gates_and_instance sorts the eight pass gates before the eight clamps.
         nodes = gate_nodes(gates)
@@ -125,7 +155,8 @@ def screen(args, work):
                                        diode=d, resistor=r, moscap=c) + bank
              for d, r, c in {pt[2:5] for pt in points}}
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        return list(pool.map(lambda pt: measure(pt, pdk, cards, nodes, args.ngspice), points))
+        rows = list(pool.map(lambda pt: measure(pt, pdk, cards, nodes, engine), points))
+    return rows, provenance
 
 
 if __name__ == "__main__":
@@ -134,15 +165,16 @@ if __name__ == "__main__":
     parser.add_argument("report", type=Path)
     parser.add_argument("--pdk", type=Path, required=True)
     parser.add_argument("--spef", type=Path, default=HERE / "device-carrier/receiver.spef")
-    parser.add_argument("--ngspice", default="ngspice")
+    parser.add_argument("--ngspice", default="ngspice", help="Simulator binary to run and hash")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--bank-from", type=Path,
                         help="At 1.4 V VRO, check all 16 gates at the pad CSV's adverse cases")
     parser.add_argument("--klt", default="klt")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        rows = screen(args, Path(tmp))
+        rows, provenance = screen(args, Path(tmp))
     with args.report.open("w", newline="") as out:
         writer = csv.writer(out, lineterminator="\n")
-        writer.writerow(FIELDS[:6] + FIELDS[-2:] if args.bank_from else FIELDS)
-        writer.writerows(rows)
+        fields = FIELDS[:6] + FIELDS[-2:] if args.bank_from else FIELDS
+        writer.writerow((*fields, *provenance))
+        writer.writerows((*row, *provenance.values()) for row in rows)

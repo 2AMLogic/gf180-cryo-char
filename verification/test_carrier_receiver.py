@@ -404,11 +404,47 @@ class RegeneratedReceiver(unittest.TestCase):
                 evidence = record(name)
                 self.assertEqual(evidence["spef_sha256"], spef)
                 references.add(evidence[key])
+        release = record("fixture-release.json")
+        toolchain = json.loads((FLOW.parents[1] / "layout/toolchain.json").read_text())
+        pin = (FLOW.parents[1] / "signoff/klt-pin.txt").read_text().strip()
+        pad = CARRIER / "fixture-drive.csv"
+        bank = CARRIER / "bank-fixture-drive-1p4.csv"
+        engines = set()
+        for report in (pad, bank):
+            with self.subTest(record=report.name), report.open() as source:
+                rows = list(csv.DictReader(source))
+                self.assertTrue(rows)
+                references.update(row["reference_sha256"] for row in rows)
+                engines.update(row["ngspice_sha256"] for row in rows)
+                expected = {
+                    "spef_sha256": spef,
+                    "mos_model_sha256": release["mos_model_sha256"],
+                    "pad_library_sha256": release["pad_library_sha256"],
+                    "pdk_sources": "open_pdks " + toolchain["macro"]["open_pdks_commit"],
+                    "ngspice": "ngspice-47",
+                }
+                if report == bank:
+                    expected.update(
+                        klt=pin.replace("klayout-tools==", "klt "),
+                        bank_gds_sha256=record("bank-fixture-release.json")["bank_gds_sha256"],
+                        pad_screen_sha256=sha256(pad),
+                    )
+                    extractions = {row["bank_pex_sha256"] for row in rows}
+                    self.assertEqual(len(extractions), 1)
+                    self.assertRegex(extractions.pop(), r"^[0-9a-f]{64}$")
+                for key, value in expected.items():
+                    self.assertEqual({row[key] for row in rows}, {value}, key)
+        self.assertEqual(len(engines), 1)
+        self.assertRegex(engines.pop(), r"^[0-9a-f]{64}$")
         self.assertEqual(len(references), 1)
 
     def test_driven_screen_covers_all_corners_and_tied_adverse_cases(self):
         pad = CARRIER / "fixture-drive.csv"
-        expected = drive.adverse_points(pad)
+        with pad.open() as source:
+            provenance = next(csv.DictReader(source))["reference_sha256"]
+        expected = drive.adverse_points(pad, {"reference_sha256": provenance})
+        with self.assertRaisesRegex(ValueError, "provenance"):
+            drive.adverse_points(pad, {"reference_sha256": "stale"})
         with (CARRIER / "bank-fixture-drive-1p4.csv").open() as source:
             bank = list(csv.DictReader(source))
         self.assertEqual(sorted(tuple(row[k] for k in drive.FIELDS[:6]) for row in bank), expected)
@@ -417,6 +453,17 @@ class RegeneratedReceiver(unittest.TestCase):
             partial.write_text("\n".join(pad.read_text().splitlines()[:-1]) + "\n")
             with self.assertRaisesRegex(ValueError, "complete"):
                 drive.adverse_points(partial)
+
+    def test_driven_dc_range_requires_contiguous_valid_levels_from_each_rail(self):
+        rows = []
+        for i in range(331):
+            read, clamp = (0, 3.3) if i <= 90 else (3.3, 0)
+            rows.append((i / 100, i / 100, read, clamp))
+        rows[80] = (0.8, 0.8, 1.65, 1.65)
+        rows[120] = (1.2, 1.2, 1.65, 1.65)
+        self.assertEqual(drive.dc_range(rows), (0.79, 1.21))
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            drive.dc_range(rows[:-1])
 
     def test_settling_requires_the_last_gate_to_stay_valid(self):
         valid = [0] * 8 + [3.3] * 8
