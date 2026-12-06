@@ -29,7 +29,8 @@ from generate import classify, read_map
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.klt import (  # noqa: E402
-    curated_drc, envelope, lvs_request, native_drc, rule_categories, run, sha, store_envelopes,
+    curated_drc, envelope, lvs_matched, lvs_request, native_drc, rule_categories, run, sha,
+    store_envelopes,
 )
 
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
@@ -71,18 +72,17 @@ def drc(gds, top, manifest):
     return curated, native
 
 
-def lvs(family, gds, reference, *, device_map=None, fault=False):
+def lvs(family, gds, reference, *, device_map=None, fault=False, nets=None, devices=None):
     """Run one LVS compare, demand a complete match (or the swapped-geometry property fault) and return its report."""
     pins = re.search(r"^\.SUBCKT \S+ (.*)$", Path(reference).read_text(), re.M)[1].split()
     request = lvs_request(gds, family, reference, pins, device_map=device_map,
                           compare={"nfet": ["L", "W"], "pfet": ["L", "W"]})
     report = run(["lvs", "-"], request=request, codes=(3,) if fault else (0,), cwd=HERE)
-    counts = report["counts"]
     if fault:
         if report["status"] != "mismatch" or report["category_error_counts"].get("device.property", 0) < 2:
             raise ValueError(f"{family}: swapped geometry escaped LVS: {report['category_error_counts']}")
-    elif report["status"] != "match" or any(len(set(c.values())) != 1 for c in counts.values()):
-        raise ValueError(f"{family}: incomplete LVS: {counts}")
+    else:
+        lvs_matched(report, pins, nets=nets, devices=devices, label=family)
     return report
 
 
@@ -181,15 +181,14 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
     envelopes = {f"array_{family}.{name}.json": envelope(report, pdk.parent)
                  for name, report in (("drc-native", native), ("drc-curated", curated))}
     device_map = {"nfet_06v0_nvt": "nfet"} if family == "nnative" else None
-    lvs_report = lvs("array_" + family, gds, reference, device_map=device_map)
+    devices = len(cells)
+    lvs_report = lvs("array_" + family, gds, reference, device_map=device_map,
+                     nets=len(bank["pins"]), devices=devices)
     counts = lvs_report["counts"]
     envelopes[f"array_{family}.lvs.json"] = envelope(lvs_report, pdk.parent)
     fault = scratch / f"array_{family}-swapped.spice"
     swapped(reference, fault)
     fault_counts = lvs("array_" + family, gds, fault, fault=True, device_map=device_map)["category_error_counts"]
-    devices = len(cells)
-    if counts["devices"]["matched"] != devices or counts["nets"]["matched"] != len(bank["pins"]):
-        raise ValueError(f"{family}: LVS counts differ from the interface: {counts}")
     if curated["rule_counts"] != cell_results["curated_markers"] or set(curated["rule_counts"]) - TAP_RULES:
         raise ValueError(f"{family}: the curated deck flagged the bank beyond its bare foundry cells: {curated['rule_counts']}")
     runset_result = None
@@ -198,9 +197,7 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
         plain = runset(family, gds, reference, pdk, scratch / "array_nnative.plain.spice", flavour="nfet_06v0")
         for name, result in (("lvs-runset", report), ("lvs-runset-plain6v", plain)):
             envelopes[f"array_nnative.{name}.json"] = envelope(result, pdk.parent)
-        expected = {"nets": len(bank["pins"]), "devices": devices, "pins": len(bank["pins"])}
-        if report["status"] != "match" or any(set(report["counts"][k].values()) != {n} for k, n in expected.items()):
-            raise ValueError(f"native-Vt runset LVS failed: {report['counts']}")
+        lvs_matched(report, bank["pins"], nets=len(bank["pins"]), devices=devices, label="native-Vt runset LVS")
         if plain["status"] != "mismatch":
             raise ValueError("a plain 6 V NFET reference matched the native-Vt bank")
         runset_result = {"status": report["status"], "counts": report["counts"], "plain_6v_reference": plain["status"],

@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 import generate  # noqa: E402
 from layout.gds import write_gds  # noqa: E402
 from layout.klt import (  # noqa: E402
-    curated_drc, lvs_request, native_drc, rule_categories, run, sha,
+    curated_drc, lvs_matched, lvs_request, native_drc, rule_categories, run, sha,
 )
 from layout.selection import landing  # noqa: E402
 
@@ -78,16 +78,8 @@ def summarise(result):
 
 
 def require_match(result, pins, top):
-    # The hierarchy can prefix the terminal with the cell pin, e.g. F1|F1_468.
-    paired = {
-        (net["layout"].rsplit("|", 1)[-1], net["reference"])
-        for net in result["net_correspondence"] if net["pin"]
-    }
-    counts = result["counts"]
-    if (result["status"] != "match"
-            or any(set(row.values()) != {row["reference"]} for row in counts.values())
-            or paired != {(pin, pin) for pin in pins}):
-        raise ValueError(f"{top}: unexpected LVS result {counts}, {sorted(paired)}")
+    """The hierarchy can name a terminal by its cell pin and its own, e.g. F1|F1_468."""
+    lvs_matched(result, pins, multi_label=True, label=top)
 
 
 def native_result(layout, top, reference, report, pdk):

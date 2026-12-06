@@ -33,7 +33,7 @@ from generate import (  # noqa: E402
 
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.gds import write_gds  # noqa: E402
-from layout.klt import KLT, curated_drc, native_drc, rule_categories, run, sha  # noqa: E402
+from layout.klt import KLT, curated_drc, lvs_matched, native_drc, rule_categories, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 LVS_RUNSET = "libs.tech/klayout/tech/lvs/gf180mcu.lvs"
@@ -170,12 +170,8 @@ def lvs(pdk, built):
         "portable_paths": True,
     }
     report = run(["lvs", "-"], request=request, cwd=HERE)
-    counts = report["counts"]
-    expected = {"devices": len(built), "nets": 4 * len(built), "pins": 4 * len(built)}
-    if report["status"] != "match" or any(
-        set(counts[key].values()) != {n} for key, n in expected.items()
-    ):
-        raise ValueError(f"{TOP}: incomplete LVS: {counts} {report['mismatches'][:3]}")
+    lvs_matched(report, [f"c{code}_{terminal}" for code in built for terminal in "dgsb"],
+                nets=4 * len(built), devices=len(built), label=TOP)
     return report
 
 

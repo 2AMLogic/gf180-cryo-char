@@ -1,6 +1,6 @@
 """layout/klt.py: the one klt invocation, native-deck options, rule-category listing, native and
-curated DRC calls, curated LVS request and evidence hash that every design/<name>/verify.py
-replays through (issues #137, #199, #202)."""
+curated DRC calls, curated LVS request, LVS match check and evidence hash that every
+design/<name>/verify.py replays through (issues #137, #199, #202, #228)."""
 
 import ast
 import contextlib
@@ -95,6 +95,25 @@ def under(directory, codes=(0,)):
     """The `run` arguments of a call a verifier makes in its own directory, for
     `DrcCallSites.BEFORE`."""
     return {"codes": codes, "cwd": f"$ROOT/design/{directory}"}
+
+
+def lvs_report(pins, *, status="match", rows=None, layout=None, swap=False):
+    """A `klt lvs` report as the verifiers read it, for `LvsMatched` and `LvsMatchedCallSites`: `status`
+    over `pins`, every count row numbering `len(pins)` unless `rows` names its kind, each pin paired
+    with a layout pin named through `layout`, by default its own name in lower case as the runset
+    engine spells it, and one internal net that is no pin. `swap` exchanges the first two layout
+    pin names."""
+    numbers = {"nets": len(pins), "devices": len(pins), "pins": len(pins)} | (rows or {})
+    names = [pin.lower() if layout is None else layout(pin) for pin in pins]
+    if swap:
+        names[:2] = reversed(names[:2])
+    return {
+        "status": status,
+        "counts": {kind: {"layout": n, "reference": n, "matched": n} for kind, n in numbers.items()},
+        "net_correspondence": [
+            {"layout": name, "reference": pin, "pin": True} for name, pin in zip(names, pins)
+        ] + [{"layout": "inb", "reference": "INB", "pin": False}],
+    }
 
 
 class NativeOptions(unittest.TestCase):
@@ -567,6 +586,300 @@ class LvsRequest(unittest.TestCase):
         first["layout"]["file"] = "open.gds"
         again = klt.lvs_request("x.gds", "t", "x.spice", pins, compare=compare)
         self.assertEqual(again["layout"]["file"], "x.gds")
+
+
+class LvsMatched(unittest.TestCase):
+    """The one LVS match check (issue #228). Eleven hand-rolled status, count and pin-correspondence
+    blocks across ten verifiers are this function: every count row one number on the layout, the
+    reference and the matched side, the pin row numbering the pins, the nets and devices bounds a
+    caller names, and every declared pin paired with its same-named layout pin, case-insensitively."""
+
+    PINS = ["en", "Out", "VSS"]
+    DIODES = ["VSS", "C445", "A446", "C446", "C450", "A451", "C451"]
+    # The three verifiers that compared counts alone; their committed reports now read the pins too.
+    GAINED = ("array-banks", "isolated-fets", "ro-crossing")
+
+    def refused(self, report, pins=None, **kwargs):
+        with self.assertRaises(ValueError) as refused:
+            klt.lvs_matched(report, self.PINS if pins is None else pins, **kwargs)
+        return str(refused.exception)
+
+    def test_a_clean_match_hands_back_the_counts_and_an_unflagged_net_is_no_pin(self):
+        report = lvs_report(self.PINS, layout=str)
+        self.assertEqual(klt.lvs_matched(report, self.PINS), report["counts"])
+        self.assertIs(klt.lvs_matched(report, self.PINS), report["counts"])
+
+    def test_layout_reference_and_pins_are_compared_case_insensitively(self):
+        report = lvs_report(self.PINS)
+        self.assertIs(klt.lvs_matched(report, ["EN", "out", "vss"]), report["counts"])
+
+    def test_another_status_is_refused_with_the_label_and_bare_without_one(self):
+        report = lvs_report(self.PINS, status="mismatch")
+        self.assertRegex(self.refused(report, label="ro_bank"), r"^ro_bank: incomplete LVS mismatch")
+        self.assertRegex(self.refused(report), r"^incomplete LVS mismatch")
+        self.assertRegex(self.refused({}), r"^incomplete LVS None, rows \['pins'\]: \{\}")
+
+    def test_a_row_that_differs_between_the_sides_is_refused_naming_it(self):
+        for kind in ("nets", "devices", "pins"):
+            report = lvs_report(self.PINS)
+            report["counts"][kind]["matched"] -= 1
+            with self.subTest(kind=kind):
+                self.assertRegex(self.refused(report), rf"incomplete LVS match, rows \['{kind}'\]")
+
+    def test_the_pin_row_numbers_the_pins_and_a_bound_is_held_only_where_given(self):
+        self.assertRegex(self.refused(lvs_report(self.PINS, rows={"pins": 2})), r"rows \['pins'\]")
+        self.assertRegex(self.refused(lvs_report(self.PINS), nets=4), r"rows \['nets'\]")
+        self.assertRegex(self.refused(lvs_report(self.PINS), devices=1), r"rows \['devices'\]")
+        self.assertRegex(self.refused(lvs_report(self.PINS), nets=4, devices=1), r"rows \['nets', 'devices'\]")
+        report = lvs_report(self.PINS, rows={"nets": 1, "devices": 9})
+        self.assertIs(klt.lvs_matched(report, self.PINS), report["counts"])
+
+    def test_a_row_a_bound_names_must_be_there(self):
+        for gone in ("pins", "nets", "devices"):
+            report = lvs_report(self.PINS)
+            del report["counts"][gone]
+            with self.subTest(gone=gone):
+                self.assertRegex(self.refused(report, nets=3, devices=3), rf"rows \['{gone}'\]")
+        report = lvs_report(self.PINS)
+        report["counts"] = None
+        self.assertRegex(self.refused(report, nets=3, devices=3),
+                         r"rows \['pins', 'nets', 'devices'\]: \{\}")
+
+    def test_a_missing_extra_or_swapped_pin_is_refused_saying_which(self):
+        missing = lvs_report(self.PINS)
+        missing["net_correspondence"].pop(0)
+        self.assertRegex(
+            self.refused(missing), r"pairs 2 of 3 pins, missing \['en'\], extra \[\], differently \[\]"
+        )
+        extra = lvs_report(self.PINS)
+        extra["net_correspondence"].insert(0, {"layout": "x", "reference": "X", "pin": True})
+        self.assertRegex(self.refused(extra), r"pairs 4 of 3 pins, missing \[\], extra \['x'\]")
+        self.assertRegex(
+            self.refused(lvs_report(self.PINS, swap=True)),
+            r"3 of 3 pins, missing \[\], extra \[\], differently \[\('out', 'en'\), \('en', 'out'\)\]",
+        )
+
+    def test_without_multi_label_a_multi_label_layout_pin_is_refused_and_with_it_the_pin_must_be_a_label(self):
+        report = lvs_report(["F1_468"], layout=lambda pin: f"F1|{pin}")
+        self.assertRegex(self.refused(report, ["F1_468"]), r"differently \[\('f1\|f1_468', 'f1_468'\)\]")
+        self.assertIs(klt.lvs_matched(report, ["F1_468"], multi_label=True), report["counts"])
+        self.assertRegex(
+            self.refused(report, ["F2_468"], multi_label=True), r"missing \['f2_468'\], extra \['f1_468'\]"
+        )
+
+    def test_a_report_without_counts_or_correspondence_is_refused(self):
+        report = lvs_report(self.PINS)
+        report["net_correspondence"] = None
+        self.assertRegex(self.refused(report), r"pairs 0 of 3 pins, missing \['en', 'out', 'vss'\], extra \[\]")
+
+    def committed(self):
+        """Every committed matching LVS report with the pins and bounds its verifier hands over."""
+        interface = json.loads((ROOT / "design/array-banks/interface.json").read_text())
+        for family, bank in interface["banks"].items():
+            bounds = {"nets": len(bank["pins"]), "devices": len(bank["cells"])}
+            yield "array-banks", f"design/array-banks/array_{family}.lvs.json", bank["pins"], bounds
+            if family == "nnative":
+                yield ("array-banks", "design/array-banks/array_nnative.lvs-runset.json", bank["pins"], bounds)
+        yield "diodes", "design/diodes/lvs.report.json", self.DIODES, {"nets": 7, "devices": 20}
+        cells = json.loads((ROOT / "design/isolated-fets/verification.json").read_text())["cells"]
+        yield ("isolated-fets", "design/isolated-fets/reports/lvs-bank.json",
+               [f"c{code}_{t}" for code in sorted(cells) for t in "dgsb"],
+               {"nets": 4 * len(cells), "devices": len(cells)})
+        yield ("ro-crossing", "design/ro-crossing/lvs.report.json",
+               ["in", "out", "vdd33", "vprog", "vss"], {"nets": 7, "devices": 6})
+        text = (ROOT / "design/meanders/meander_via_bank.spice").read_text()
+        # The native runset does not match resmet_m5 or vdaisy_v4, and the bank only on the curated
+        # deck: the matching reports are the other cells' and each curated one.
+        for name in re.findall(r"^\.subckt (\S+) ", text, re.M):
+            pins = re.search(rf"^\.subckt\s+{name}\s+([^\n]*)", text, re.M)[1].split()
+            for suffix in ("", "-curated"):
+                path = ROOT / "design/meanders" / f"lvs-{name}{suffix}.json"
+                if path.exists() and json.loads(path.read_text())["status"] == "match":
+                    yield "meanders", str(path.relative_to(ROOT)), pins, {"multi_label": True}
+
+    def test_every_committed_matching_report_passes_its_verifiers_check(self):
+        seen = [site for site, *_ in self.committed()]
+        self.assertEqual(len(seen), 18, seen)
+        for site, path, pins, bounds in self.committed():
+            with self.subTest(path=path):
+                report = json.loads((ROOT / path).read_text())
+                self.assertEqual(report["status"], "match")
+                self.assertIs(klt.lvs_matched(report, pins, **bounds), report["counts"])
+
+    def test_the_three_verifiers_that_compared_counts_alone_now_refuse_a_swapped_terminal(self):
+        for site, path, pins, bounds in self.committed():
+            if site not in self.GAINED:
+                continue
+            report = json.loads((ROOT / path).read_text())
+            flagged = [entry for entry in report["net_correspondence"] if entry["pin"]]
+            self.assertEqual(len(flagged), len(pins), path)
+            flagged[0]["layout"], flagged[1]["layout"] = flagged[1]["layout"], flagged[0]["layout"]
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "differently"):
+                klt.lvs_matched(report, pins, **bounds)
+
+
+class LvsMatchedCallSites(unittest.TestCase):
+    """The verifiers hand the report `run` gave them to `klt.lvs_matched` with the bounds they
+    hand-rolled (issue #228). Each site of `SITES` is driven past a stubbed `run`, or `lvs` where the
+    site reads its report through the verifier's own wrapper: a clean match is returned, the check is
+    handed the site's pins, rows and name, and a swapped terminal or a count off a bound is refused.
+    `GAINED` are the three sites that compared counts alone, where the swapped terminal passed. The
+    switch-bank generator calls the check from `main()` past a build and both decks, so its one call
+    is read from the source. `design/ro-isolation/physical.py` keeps its copy for the reason
+    `SubcktCallSites` gives."""
+
+    SITES = {
+        "array-banks": ("design/array-banks/verify.py", ("design/array-banks",), "array_banks"),
+        "bank": ("design/bank/verify.py", (), "bank"),
+        "diodes": ("design/diodes/verify.py", ("design/diodes",), "diodes"),
+        "isolated-fets": ("design/isolated-fets/verify.py", ("design/isolated-fets",), "isolated_fets"),
+        "meanders": ("design/meanders/verify.py", ("design/meanders",), "meanders"),
+        "moscap": ("design/moscap/verify.py", (), "moscap"),
+        "resistors": ("design/resistors/verify.py", ("design/resistors",), "resistors"),
+        "rings": ("design/rings/verify.py", ("design/rings",), "rings"),
+        "ro-crossing": ("design/ro-crossing/verify.py", (), "ro_crossing"),
+    }
+    GAINED = {"array-banks", "isolated-fets", "ro-crossing"}
+    ROWS = {"array-banks": {"nets": 2, "devices": 2}, "diodes": {"nets": 2, "devices": 5},
+            "isolated-fets": {"nets": 8, "devices": 2}, "moscap": {"nets": 2},
+            "resistors": {"nets": 33, "devices": 16}, "rings": {"nets": 149, "devices": 292},
+            "ro-crossing": {"nets": 7, "devices": 6}}
+    EXTRA = {"meanders": {"multi_label": True}}
+    SWITCH_BANKS = "layout/selection/switch_banks.py"
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.scratch = Path(tmp.name)
+
+    LABELS = {"array-banks": "array_x", "bank": "x.gds", "diodes": "area_diode_445", "meanders": "t",
+              "moscap": "t", "resistors": "x.gds", "rings": "ro_7t", "ro-crossing": "x.gds"}
+
+    def pins(self, site, m):
+        """The pins the site declares, as klt's report pairs them with the reference's spelling."""
+        if site == "diodes":
+            return ["B", "a"]
+        if site == "isolated-fets":
+            return [f"c{code}_{t}" for code in (401, 402) for t in "dgsb"]
+        if site == "resistors":
+            return m.FORCED + ["vss"]
+        if site == "rings":
+            return list(m.PUBLIC)
+        if site == "ro-crossing":
+            return list(m.PINS)
+        return ["a", "B"]
+
+    def bounds(self, site, m):
+        """The keyword arguments the site hands the check: its rows, its flags and the name it reports under."""
+        label = m.TOP if site == "isolated-fets" else self.LABELS[site]
+        return self.ROWS.get(site, {}) | self.EXTRA.get(site, {}) | {"label": label}
+
+    def array_banks(self, m, report):
+        reference = self.scratch / "ref.spice"
+        reference.write_text(".SUBCKT ARRAY_X a B\n.ENDS\n")
+        with mock.patch.object(m, "run", return_value=report):
+            return m.lvs("array_x", Path("x.gds"), reference, nets=2, devices=2)
+
+    def bank(self, m, report):
+        reference = self.scratch / "ref.spice"
+        reference.write_text(f".subckt {m.TOP} a B\n.ends\n")
+        with mock.patch.object(m, "run", return_value=report):
+            return m.lvs(Path("x.gds"), reference)
+
+    def diodes(self, m, report):
+        """`check_cell` past its LVS goes on to extract, so `Captured` there is the clean outcome."""
+        summary = {"pins": {"a": (34, 0, 0), "B": (36, 0, 0)}}
+        with (mock.patch.object(m, "lvs", return_value=(report, {})),
+              mock.patch.object(m, "extract", side_effect=Captured)):
+            m.check_cell(445, summary, self.scratch / "categories.txt", self.scratch)
+
+    def isolated_fets(self, m, report):
+        with mock.patch.object(m, "run", return_value=report):
+            return m.lvs(self.scratch, [401, 402])
+
+    def meanders(self, m, report):
+        m.require_match(report, ["a", "B"], "t")
+
+    def moscap(self, m, report):
+        bodies = {"nfet": {"sub"}}
+        report["environment"] = {"engine_version": "0.30.14"}  # read for the result, past the check
+        with mock.patch.object(m, "lvs", return_value=(report, report["counts"], bodies, set())):
+            return m.matched(Path("x.gds"), "t", Path("x.spice"), ["a", "B"], bodies, self.scratch)
+
+    def resistors(self, m, report):
+        report["device_parameter_coverage"] = [{"class": c, "compared": ["L", "W"]}
+                                               for c in ("ppolyf_u", "ppolyf_u_1k")]
+        with mock.patch.object(m, "run", return_value=report):
+            return m.lvs(Path("x.gds"), Path("x.spice"))
+
+    def rings(self, m, report):
+        with mock.patch.object(m, "run", return_value=report):
+            return m.lvs("7t", Path("x.gds"))
+
+    def ro_crossing(self, m, report):
+        with mock.patch.object(m, "run", return_value=report):
+            return m.compare(Path("x.gds"), "match")
+
+    def outcome(self, site, m, report):
+        """What the site made of `report`: what it returned, or `Captured` where it went on to read
+        streams, with the call it made in `self.check`."""
+        with mock.patch.object(m, "lvs_matched", wraps=klt.lvs_matched) as self.check:
+            try:
+                return getattr(self, self.SITES[site][2])(m, report)
+            except Captured:
+                return Captured
+
+    @unittest.skipIf(db is None, "the verifiers import klayout.db")
+    def test_each_site_hands_the_check_its_pins_bounds_and_name_and_refuses_a_broken_match(self):
+        for site, (path, on_path, _) in sorted(self.SITES.items()):
+            with self.subTest(site=site), loaded(path, on_path) as module:
+                self.assertIs(module.lvs_matched, klt.lvs_matched)
+                pins, rows = self.pins(site, module), self.ROWS.get(site, {})
+                clean = lvs_report(pins, rows=rows)
+                result = self.outcome(site, module, clean)
+                self.assertIs(result["counts"] if site == "moscap" else result, {
+                    "array-banks": clean, "bank": clean["counts"], "diodes": Captured,
+                    "isolated-fets": clean, "meanders": None, "moscap": clean["counts"],
+                    "resistors": clean["counts"], "rings": clean["counts"], "ro-crossing": clean,
+                }[site])
+                self.assertEqual(self.check.call_args.args, (clean, pins))
+                self.assertEqual(self.check.call_args.kwargs, self.bounds(site, module))
+                off = {"pins": len(pins)} | rows
+                broken = [("swapped terminals", lvs_report(pins, rows=rows, swap=True))] + [
+                    (f"{kind} off its bound", lvs_report(pins, rows=rows | {kind: off[kind] + 1}))
+                    for kind in off
+                ]
+                if site in self.GAINED:
+                    # All the site once demanded of this report: the status and equal counts, which a
+                    # swapped terminal leaves intact.
+                    swapped = broken[0][1]
+                    self.assertEqual((swapped["status"], {len(set(row.values())) for row in swapped["counts"].values()}),
+                                     ("match", {1}))
+                for name, report in broken:
+                    with self.subTest(site=site, broken=name), self.assertRaisesRegex(
+                        ValueError, re.escape(self.bounds(site, module)["label"])
+                    ):
+                        getattr(self, self.SITES[site][2])(module, report)
+
+    def test_the_switch_bank_generator_hands_its_bank_report_to_the_shared_check(self):
+        source = (ROOT / self.SWITCH_BANKS).read_text()
+        calls = [node for node in ast.walk(ast.parse(source))
+                 if isinstance(node, ast.Call) and getattr(node.func, "attr", None) == "lvs_matched"]
+        self.assertEqual([[k.arg for k in call.keywords] for call in calls],
+                         [["devices", "multi_label", "label"]])
+        self.assertNotIn("def matched(", source)
+
+    def test_the_pin_correspondence_is_read_here_and_by_the_pinned_script_only(self):
+        """No other module validates a correspondence of its own: `design/ro-isolation/physical.py`
+        keeps its copy for the reason `SubcktCallSites` gives, the meanders deck control asserts that
+        its isolated resistor has no pin at all rather than pairing any, and `layout/mim/verify.py`
+        keeps a copy the consolidation did not list."""
+        tracked = subprocess.check_output(["git", "ls-files", "*.py"], cwd=ROOT, text=True).split()
+        readers = [path for path in tracked if not path.startswith("verification/")
+                   and '"net_correspondence"' in (ROOT / path).read_text()]
+        self.assertEqual(sorted(readers), sorted([
+            "layout/klt.py", SubcktCallSites.PINNED, "design/meanders/verify.py", "layout/mim/verify.py",
+        ]))
 
 
 class SocketCheck(unittest.TestCase):

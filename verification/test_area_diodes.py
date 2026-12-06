@@ -384,7 +384,7 @@ class EnvelopeReplay(unittest.TestCase):
             self.here / "area_diode_bank.spice",
         )
         with mock.patch.object(self.verify, "run", run):
-            _, _, request = self.verify.lvs(
+            _, request = self.verify.lvs(
                 gds, "area_diode_bank", reference, TERMINALS, self.verify.CLASSES
             )
         self.assertEqual(request, sent["request"])
