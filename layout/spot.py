@@ -1,12 +1,13 @@
-"""Submit, collect and record the layout/ Spot jobs (issues #4, #91, #123).
+"""Submit, collect and record the layout/ Spot jobs (issues #4, #91, #93, #123).
 
-Four heavy runs live here. All run on the Spot batch fleet as ``repo-script``
+Five heavy runs live here. All run on the Spot batch fleet as ``repo-script``
 jobs on the heavy image, never on the submitting host:
 
   build      the pinned wafer.space template -> chip_top.gds  (layout/build.sh)
   precheck   the pinned wafer.space precheck on one GDS        (layout/precheck/run.sh)
   diecheck   die-level LVS and DRC on one GDS and its DEF      (layout/diecheck/run.sh)
   reroute    the readout macro's route and its verification    (layout/reroute/run.sh)
+  fill       the template's GF180D dummy fill on one GDS       (layout/fill.sh)
 
 Each is driven in separate steps so no single command outlives a shell:
 
@@ -14,14 +15,16 @@ Each is driven in separate steps so no single command outlives a shell:
   <runner> submit [...]        stage one tarball and launch it
   <runner> collect <group>     wait for the group and pull its outputs back
   <runner> record <shard dir>  verify what came back, write one append-only record
+  <runner> is-die <record id>  point layout/die.json at a record committed earlier
 
 The tarball is ``git archive`` of a committed HEAD plus the upstream trees at
 their pinned commits (``layout/vendor/``) and, for a precheck, the GDS under
 test (``layout/precheck/in/``); a die check stages its GDS and the DEF it was
 routed from under ``layout/diecheck/in/``; a re-route stages the MIM abstract
 the five-macro floorplan reads (``layout/reroute/in/``) and archives the
-``flow/`` and ``rtl/`` trees the route replays, not only ``layout/``. Scratch
-never enters git: it all lives under ``layout/_work/``.
+``flow/`` and ``rtl/`` trees the route replays, not only ``layout/``; a fill
+stages the GDS it fills under ``layout/fill/in/``. Scratch never enters git:
+it all lives under ``layout/_work/``.
 
 A group may be submitted from one checkout and collected and recorded from
 another (issue #92): the submit record ``record`` reads is then rebuilt from
@@ -56,6 +59,9 @@ ISSUE = "4"
 CAPACITY_WAIT = "600"
 HEAVY_TIMEOUT_S = 7200
 DIECHECK_KILL_GRACE_S = 60  # timeout -k in layout/jobs/diecheck.sh
+# Every budgeted call of a die check: one per LVS compare (a second for the
+# open control) and one per deck invocation.
+DIECHECK_CALLS = ("lvs", "drc", "density", "antenna", "cup")
 SUBMITTER = Path(
     os.environ.get("REPO_SCRIPT_SUBMIT")
     or Path.home() / "GitHub/2am/infra/aws/repo-script-submit.py"
@@ -114,6 +120,13 @@ STAGES = {
             "lvs-open.check.json",
             "drc.categories.txt",
             "drc.json",
+            "drc-density.categories.txt",
+            "drc-density.json",
+            "drc-antenna.categories.txt",
+            "drc-antenna.json",
+            "drc-cup.categories.txt",
+            "drc-cup.json",
+            "cup-census.json",
             "tools.json",
             "phases.txt",
         ),
@@ -138,7 +151,27 @@ STAGES = {
         ),
         "die": None,
     },
+    "fill": {
+        "script": "layout/jobs/fill.sh",
+        "output": "fill/out",
+        "records": LAYOUT_DIR / "build" / "records",
+        "schema": records.SCHEMA_FILL_BUILD,
+        "upstream": "template",
+        "issue": "93",
+        "label": "fill",
+        "evidence": (
+            "console.log",
+            "tools.json",
+            "phases.txt",
+            "input.sha256",
+            "output.sha256",
+            "fill-scripts.sha256",
+        ),
+        "die": "as_die",
+    },
 }
+# The stages whose record ``record --is-die`` / ``is-die`` points the die at.
+IS_DIE_STAGES = tuple(stage for stage, spec in STAGES.items() if spec["die"] == "is_die")
 ARCHIVE_PATHS = ("layout",)
 CLEAN_PATHS = ("layout", "verification")
 MIM_LEF = "layout/mim/mim_kelvin.lef"
@@ -283,15 +316,41 @@ def _stage_precheck(args, extra: dict, staged: dict) -> list[str]:
     )
 
 
+def _stage_fill(args, extra: dict, staged: dict) -> list[str]:
+    """Stage the GDS the job fills; the job's args.
+
+    The GDS goes under ``layout/fill/in/<label>.gds``, named for the label
+    the record will carry, and is pinned in the submit record by sha256: the
+    job's own ``input.sha256`` has to name it back before a record is
+    written. The label is checked here, where a bad one costs nothing: at
+    ``record`` it would cost the run.
+    """
+    gds = Path(args.gds).resolve()
+    if not gds.is_file():
+        raise DriverError(f"no GDS at {gds}")
+    if not records.LABEL_RE.fullmatch(args.label):
+        raise DriverError(f"--label {args.label!r} must match {records.LABEL_RE.pattern}")
+    name = f"layout/fill/in/{args.label}{gds.suffix}"
+    extra[name] = gds
+    staged["input"] = {
+        "label": args.label,
+        "name": Path(name).name,
+        "sha256": records.sha256_file(gds),
+        "bytes": gds.stat().st_size,
+    }
+    return [name, STAGES["fill"]["output"]]
+
+
 def parse_budget(spec: str) -> dict[str, int]:
-    """``lvs=SECONDS,drc=SECONDS`` as ``{"lvs": ..., "drc": ...}``; empty is
-    ``{}`` (no verdict bounded)."""
+    """``lvs=SECONDS,drc=SECONDS,...`` as ``{"lvs": ..., "drc": ...}`` for the
+    stages named in ``DIECHECK_CALLS``; empty is ``{}`` (no verdict bounded)."""
     budget: dict[str, int] = {}
     for item in filter(None, (part.strip() for part in spec.split(","))):
         stage, _, seconds = item.partition("=")
-        if stage not in ("lvs", "drc") or not seconds.isdigit() or int(seconds) < 1:
+        if stage not in DIECHECK_CALLS or not seconds.isdigit() or int(seconds) < 1:
             raise DriverError(
-                f"--budget wants lvs=SECONDS and/or drc=SECONDS, got {item!r}"
+                "--budget wants lvs=SECONDS, drc=SECONDS, density=SECONDS, "
+                f"antenna=SECONDS and/or cup=SECONDS, got {item!r}"
             )
         budget[stage] = int(seconds)
     return budget
@@ -303,12 +362,12 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
     Both go under ``layout/diecheck/in/<label>.*``, named for the label the
     record will carry, so a collected shard says which die it checked. The
     DEF is the wiring source of the reference netlist and is pinned in the
-    submit record by its own sha256. Each ``--budget`` bounds one verdict's
-    wall time in the job and is pinned the same way.
+    submit record by its own sha256. Each ``--budget`` bounds one call's wall
+    time in the job (``lvs``: each compare) and is pinned the same way.
     """
     gds, routed = Path(args.gds).resolve(), Path(args.def_file).resolve()
     budget = parse_budget(args.budget)
-    calls = ("lvs", "lvs", "drc") if args.break_pin else ("lvs", "drc")
+    calls = ("lvs", *DIECHECK_CALLS) if args.break_pin else DIECHECK_CALLS
     required = sum(
         budget[stage] + DIECHECK_KILL_GRACE_S for stage in calls if stage in budget
     )
@@ -338,7 +397,7 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
         },
     }
     job_args = [names["gds"], STAGES["diecheck"]["output"], names["def"]]
-    for stage in ("lvs", "drc"):
+    for stage in DIECHECK_CALLS:
         if stage in budget:
             job_args += ["--budget", f"{stage}={budget[stage]}"]
     staged["input"]["budget"] = budget
@@ -410,6 +469,8 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         job_args = _stage_precheck(args, extra, staged)
     elif stage == "diecheck":
         job_args = _stage_diecheck(args, extra, staged)
+    elif stage == "fill":
+        job_args = _stage_fill(args, extra, staged)
     elif stage == "reroute":
         job_args = _stage_reroute(args, extra, staged)
     vendors = {f"{VENDOR}/{spec['upstream']}": upstream(spec["upstream"], pins)}
@@ -572,10 +633,14 @@ def build_parser() -> argparse.ArgumentParser:
             submit_p.add_argument(
                 "--budget",
                 default="",
-                metavar="lvs=SECONDS,drc=SECONDS",
-                help="kill a verdict that outlives its wall time and record it as a "
-                "timeout, so the job ends with its evidence instead of at the cap",
+                metavar="STAGE=SECONDS",
+                help="kill a call that outlives its wall time (lvs, drc, density, "
+                "antenna, cup) and record it as a timeout, so the job ends with "
+                "its evidence instead of at the cap",
             )
+        if stage == "fill":
+            submit_p.add_argument("--gds", required=True, help="the unfilled stream")
+            submit_p.add_argument("--label", required=True)
         collect_p = stage_sub.add_parser(
             "collect", help="wait for the group and collect it"
         )
@@ -590,8 +655,28 @@ def build_parser() -> argparse.ArgumentParser:
             record_p.add_argument("--label", help="defaults to the submitted pad plan or template")
             record_p.add_argument("--no-artifact", action="store_true")
             record_p.add_argument("--as-die", action="store_true")
-        elif stage in ("precheck", "diecheck"):
+        elif stage == "fill":
+            record_p.add_argument("--label", help="defaults to the submitted label")
+            record_p.add_argument("--no-artifact", action="store_true")
+            record_p.add_argument("--as-die", action="store_true")
+            record_p.add_argument(
+                "--unfilled",
+                required=True,
+                help="the GDS the job filled, for the fill readback",
+            )
+            record_p.add_argument(
+                "--stored",
+                default="",
+                help="a stored stream the job reproduced in geometry (its precheck "
+                "and die check name its bytes): it becomes the record's GDS",
+            )
+        elif stage in IS_DIE_STAGES:
             record_p.add_argument("--is-die", action="store_true")
+            is_die_p = stage_sub.add_parser(
+                "is-die",
+                help="point layout/die.json at a record committed earlier",
+            )
+            is_die_p.add_argument("record_id")
     return parser
 
 
@@ -608,6 +693,10 @@ def main(argv: list[str] | None = None) -> int:
             from layout import spot_record
 
             return spot_record.cmd_record(args)
+        if args.action == "is-die":
+            from layout import spot_record
+
+            return spot_record.cmd_is_die(args)
     except (
         DriverError,
         records.RecordExists,

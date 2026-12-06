@@ -14,7 +14,7 @@ def selections():
             continue
         code = int(fields[0])
         assert code not in rows
-        rows[code] = (fields[1].split("!")[0], fields[-1].startswith(("Dropped", "Cut")))
+        rows[code] = (fields[1].split("!")[0], fields[-1].startswith("Dropped"))
     assert set(rows) == set(range(1, 494))
     allowed = {510, 511}
     rings = []

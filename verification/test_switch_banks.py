@@ -166,7 +166,8 @@ class CoverageTest(unittest.TestCase):
                 if code in rows:
                     self.assertEqual(member["nist"], f"{rows[code][1]} / {rows[code][2]}", member["address"])
                     self.assertEqual(member["map_status"], rows[code][-1])
-                    self.assertFalse(member["map_status"].startswith(("Dropped", "Cut")))
+                    self.assertFalse(member["map_status"].startswith("Dropped"))
+                    self.assertNotIn(code, bus_interface.CUT)
                 else:
                     self.assertIn(code, (510, 511))
                     self.assertIn("calibration", member["nist"])
@@ -284,34 +285,13 @@ class StreamTest(unittest.TestCase):
                 boxes = list(first.values())
                 total += len(boxes)
                 self.assertEqual(sorted(first), sorted({pin for pin, _, _ in bank["pins_nm"]}))
-                dummy = landing.dummy_regions(self.layout, cell)
-                self.assertEqual(sorted(dummy), ["34/4", "42/4", "46/4", "81/4"])
-                hits, _ = landing.covered(boxes, dummy)
-                self.assertEqual(hits, 0)
                 evidence = bank["landing"]
-                self.assertEqual((evidence["pins"], evidence["trimmed"]["pins_with_dummy"]), (len(boxes), 0))
-                self.assertEqual(evidence["layers"], [[34, 4], [42, 4], [46, 4], [81, 4]])
-                self.assertEqual(evidence["clearance_nm"], landing.clearance(tracks))
                 self.assertEqual((tracks["width_um"], tracks["pitch_um"]), (1.0, 5.0))
-                window = landing.window(boxes, cell.bbox(), tracks)
-                self.assertEqual(evidence["window_um2"], round(window.area() * 1e-6, 3))
-                for label, region in dummy.items():
-                    self.assertEqual((window & region).area(), 0, label)
-                    self.assertEqual(evidence["trimmed"]["window_under_dummy_um2"][label], 0, label)
-                    self.assertGreater(evidence["untrimmed"]["window_under_dummy_um2"][label], 0, label)
+                landing.verify_committed(self.layout, cell, boxes, evidence, evidence["density_bound_percent"])
+                for label in evidence["trimmed"]["pin_coverage_pct"]:
                     self.assertEqual(evidence["trimmed"]["pin_coverage_pct"][label], [0.0, 0.0], label)
-                    self.assertAlmostEqual(evidence["untrimmed"]["dummy_um2"][label]
-                                           - evidence["trimmed"]["dummy_um2"][label],
-                                           evidence["removed_um2"][label], places=3, msg=label)
-                    self.assertGreaterEqual(evidence["removed_um2"][label]
-                                            - evidence["untrimmed"]["window_under_dummy_um2"][label], 0, label)
-                self.assertEqual(evidence["untrimmed"]["pins_with_dummy"], len(boxes))
                 for label in ("46/4", "81/4"):
                     self.assertEqual(evidence["untrimmed"]["pin_coverage_pct"][label], [100.0, 100.0], label)
-                density = landing.density(self.layout, cell)
-                self.assertEqual(density, evidence["trimmed"]["density_percent"])
-                for metal, pct in density.items():
-                    self.assertGreaterEqual(pct, evidence["density_bound_percent"][metal], metal)
                 for metal, pct in evidence["untrimmed"]["density_percent"].items():
                     self.assertEqual(pct, bank["fill"]["layers"][metal], metal)
         self.assertEqual(total, 2353)

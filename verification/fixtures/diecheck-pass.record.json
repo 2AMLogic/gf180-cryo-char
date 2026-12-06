@@ -7,6 +7,88 @@
   },
   "created_utc": "2026-11-26T09:30:00+00:00",
   "drc": {
+    "categories": 762,
+    "cup_census": {
+      "failures": [],
+      "flat": {
+        "distinct_geometries": 4292,
+        "markers": 6438,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "library": {
+        "cells": 962,
+        "compared": 932,
+        "layers": [
+          [
+            37,
+            0
+          ],
+          [
+            167,
+            5
+          ],
+          [
+            34,
+            0
+          ],
+          [
+            36,
+            0
+          ],
+          [
+            42,
+            0
+          ],
+          [
+            46,
+            0
+          ],
+          [
+            81,
+            0
+          ]
+        ],
+        "modified": {},
+        "path": "$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_io/gds/gf180mcu_fd_io.gds",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "outside": [],
+      "pad_library": "gf180mcu_fd_io",
+      "pads": {
+        "hierarchy_cells": 932,
+        "instances": 1140
+      },
+      "pass": true,
+      "pin": {
+        "flat_markers": 6438,
+        "flat_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "report_items": 696,
+        "rule": "CUP.3"
+      },
+      "report": {
+        "by_cell": {
+          "Bondpad_5LM": 58,
+          "chip_top": 522,
+          "gf180mcu_fd_io__bi_24t": 116
+        },
+        "dbu_um": 0.001,
+        "items": 696,
+        "path": "drc-cup.json",
+        "rule_counts": {
+          "CUP.3": 696
+        }
+      },
+      "rule": "CUP.3",
+      "schema": "gf180-cryo-char.layout.cup-census/1",
+      "top": "chip_top",
+      "unattributed": []
+    },
+    "decks": {
+      "antenna": "antenna",
+      "cup": "cup",
+      "density": "density",
+      "drc": "all,-antenna,-density,-cup"
+    },
     "engine": "klayout",
     "exit_code": 0,
     "provenance": {
@@ -17,6 +99,102 @@
       "pdk": "open_pdks 0000000000000000000000000000000000000000"
     },
     "rule_counts": {},
+    "stages": [
+      {
+        "asserted": true,
+        "budget_s": 0,
+        "categories": 737,
+        "clean": true,
+        "decks": "all,-antenna,-density,-cup",
+        "engine": "klayout",
+        "exit_code": 0,
+        "omitted_decks": 15,
+        "provenance": {
+          "deck": "gf180mcu.drc",
+          "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "klayout_version": "0.30.12",
+          "klt_version": "0.9.2",
+          "pdk": "open_pdks 0000000000000000000000000000000000000000"
+        },
+        "report": "drc.json",
+        "rule_counts": {},
+        "selected_decks": 162,
+        "stage": "drc",
+        "status": "clean_partial",
+        "violation_count": 0
+      },
+      {
+        "asserted": true,
+        "budget_s": 0,
+        "categories": 1,
+        "clean": true,
+        "decks": "density",
+        "engine": "klayout",
+        "exit_code": 0,
+        "omitted_decks": 176,
+        "provenance": {
+          "deck": "gf180mcu.drc",
+          "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "klayout_version": "0.30.12",
+          "klt_version": "0.9.2",
+          "pdk": "open_pdks 0000000000000000000000000000000000000000"
+        },
+        "report": "drc-density.json",
+        "rule_counts": {},
+        "selected_decks": 1,
+        "stage": "density",
+        "status": "clean_partial",
+        "violation_count": 0
+      },
+      {
+        "asserted": true,
+        "budget_s": 0,
+        "categories": 24,
+        "clean": true,
+        "decks": "antenna",
+        "engine": "klayout",
+        "exit_code": 0,
+        "omitted_decks": 164,
+        "provenance": {
+          "deck": "gf180mcu.drc",
+          "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "klayout_version": "0.30.12",
+          "klt_version": "0.9.2",
+          "pdk": "open_pdks 0000000000000000000000000000000000000000"
+        },
+        "report": "drc-antenna.json",
+        "rule_counts": {},
+        "selected_decks": 13,
+        "stage": "antenna",
+        "status": "clean_partial",
+        "violation_count": 0
+      },
+      {
+        "asserted": true,
+        "budget_s": 0,
+        "categories": 2,
+        "clean": false,
+        "decks": "cup",
+        "engine": "klayout",
+        "exit_code": 3,
+        "omitted_decks": 176,
+        "provenance": {
+          "deck": "gf180mcu.drc",
+          "deck_content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "klayout_version": "0.30.12",
+          "klt_version": "0.9.2",
+          "pdk": "open_pdks 0000000000000000000000000000000000000000"
+        },
+        "report": "drc-cup.json",
+        "rule_counts": {
+          "CUP.3": 696
+        },
+        "selected_decks": 1,
+        "stage": "cup",
+        "status": "violations",
+        "violation_count": 696
+      }
+    ],
     "status": "clean",
     "violation_count": 0
   },
@@ -32,14 +210,34 @@
       "sha256": "ca82404bdbfae6d68f0c72c965d3048baa60a6d6d650bf48cfdea87683f58d96"
     },
     {
-      "bytes": 2698,
-      "path": "diecheck.json",
-      "sha256": "01bb773f752d44a07a2026a1f8b287e3bccbe456e89a675d5e6dafa695756fcb"
+      "bytes": 1373,
+      "path": "cup-census.json",
+      "sha256": "2f59ef163f8a3ae2356bba31bfd21c2f57720cdc1d7acddaf1a87ad03ca4d4e7"
     },
     {
-      "bytes": 48,
+      "bytes": 7855,
+      "path": "diecheck.json",
+      "sha256": "ec1da4268ce0c2909620494b1ac3078446dc6546741fc80cd72464a5d29d5f98"
+    },
+    {
+      "bytes": 56,
+      "path": "drc-antenna.json",
+      "sha256": "b5ceae4604f4fa950bc4a265f273f32c0aca2747ff855a7d5f6166458d3ba6a7"
+    },
+    {
+      "bytes": 126897,
+      "path": "drc-cup.json",
+      "sha256": "ff9f96a31d9cb30cdbb028060c3f314c14f14d029548873d1c571a8af8ec88c7"
+    },
+    {
+      "bytes": 56,
+      "path": "drc-density.json",
+      "sha256": "b5ceae4604f4fa950bc4a265f273f32c0aca2747ff855a7d5f6166458d3ba6a7"
+    },
+    {
+      "bytes": 56,
       "path": "drc.json",
-      "sha256": "a3d9708651074544cb9204b671e2ec4618201bf77fbcdab77c90eb9abaca3e6e"
+      "sha256": "b5ceae4604f4fa950bc4a265f273f32c0aca2747ff855a7d5f6166458d3ba6a7"
     },
     {
       "bytes": 17,
@@ -177,8 +375,20 @@
     "status": "mismatch"
   },
   "options": {
+    "budget": {
+      "antenna": 0,
+      "cup": 0,
+      "density": 0,
+      "drc": 0,
+      "lvs": 0
+    },
     "drc": {
-      "decks": "all",
+      "decks": {
+        "antenna": "antenna",
+        "cup": "cup",
+        "density": "density",
+        "drc": "all,-antenna,-density,-cup"
+      },
       "variant": "gf180mcuD",
       "workers": 8
     },
@@ -200,11 +410,14 @@
   },
   "record_id": "20261126-093000-ab12cd3-die",
   "repo_commit": "ab12cd3000000000000000000000000000000000",
-  "schema": "gf180-cryo-char.layout.diecheck-record/1",
+  "schema": "gf180-cryo-char.layout.diecheck-record/2",
   "source_tarball_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
   "status": "pass",
   "wall_seconds": {
-    "klt drc": 2700,
+    "klt drc (antenna)": 500,
+    "klt drc (cup)": 120,
+    "klt drc (density)": 400,
+    "klt drc (drc)": 1500,
     "klt lvs": 1800
   }
 }

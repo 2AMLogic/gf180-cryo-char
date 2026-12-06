@@ -3,12 +3,12 @@
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 
 MACRO = Path(__file__).resolve().parent / "readout"
 sys.path.insert(0, str(MACRO.parents[1]))
+from layout import klt  # noqa: E402
 from layout.records import sha256_file  # noqa: E402
 
 
@@ -19,16 +19,12 @@ def input_hashes(request):
 
 
 def record(request):
-    klt = os.environ.get("KLT", "klt")
     hashes = input_hashes(request)
-    result = subprocess.run(
-        [klt, "sta", str(request), "--pdk", "gf180mcuD", "--format", "json"],
-        capture_output=True,
-        text=True,
+    report = klt.run(
+        ["sta", str(request), "--pdk", "gf180mcuD"],
+        klt=os.environ.get("KLT", "klt"),
+        codes=(0, 3),
     )
-    if result.returncode not in (0, 3):
-        raise RuntimeError(result.stderr or result.stdout)
-    report = json.loads(result.stdout)
     if report.get("provenance", {}).get("klt_version") != "0.9.2" or not report.get(
         "corners"
     ):

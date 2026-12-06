@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "sha256": "1af49dc1452ff3686bb85e87c1d100ed78a71b49a2caf852bc915edd1f5c4003",
+      "size": 110333884,
+      "kind": "evidence",
+      "producer": {
+        "tool": "KLayout",
+        "version": "0.30.14",
+        "loom.repo": "2AMLogic/gf180-cryo-char",
+        "commit": "71b13b40961e379ac671124bc798bd8e5862ef4f"
+      },
+      "uri": "artifact:evidence/2AMLogic__gf180-cryo-char/1a/1af49dc1452ff3686bb85e87c1d100ed78a71b49a2caf852bc915edd1f5c4003",
+      "name": "candidate.gds"
+    },
+    {
+      "sha256": "fa4507191ae6f8db03ebeba8561a543ee5af3f018d794224159a5932a2c98708",
+      "size": 5205759,
+      "kind": "evidence",
+      "producer": {
+        "tool": "KLayout",
+        "version": "0.30.14",
+        "loom.repo": "2AMLogic/gf180-cryo-char",
+        "commit": "71b13b40961e379ac671124bc798bd8e5862ef4f"
+      },
+      "uri": "artifact:evidence/2AMLogic__gf180-cryo-char/fa/fa4507191ae6f8db03ebeba8561a543ee5af3f018d794224159a5932a2c98708",
+      "name": "candidate.def"
+    }
+  ]
+}

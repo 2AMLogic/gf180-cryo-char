@@ -14,15 +14,13 @@ import argparse
 import json
 from pathlib import Path
 import re
-import tempfile
 import xml.etree.ElementTree as ET
 
 import klayout.db as db
 
-from assemble import STACK, digest, on_stream_grid, route_masks, stream
-from fixture_routes import check_parent
+import carrier_repair
+from assemble import STACK as STACK, digest, route_masks, stream
 from layout.carrier import lef_files_in
-from layout.gds import write_gds
 from prepare_carrier import section, write_section
 
 HERE = Path(__file__).parent
@@ -44,6 +42,7 @@ BANK = (2900.0, 3050.0, 3206.24, 3401.24)
 # 2.06 µm of Metal4.
 CHANGE = {"Metal2": (0, 470400), "Via2": (67600, 67600), "Metal3": (145600, 0),
           "Via3": (135200, 0), "Metal4": (576800, 0)}
+OUTPUTS = ("candidate.def", "candidate.gds")
 
 
 def jumper(entry, riser=RISER, drop=DROP):
@@ -92,31 +91,17 @@ def changed(layer, old, new, inside=None):
     return area
 
 
+def rewritten(layer):
+    """Whether the saved stream takes `layer` from the repaired DEF: the jumper's layers, no other."""
+    return layer in CHANGE
+
+
 def install(layout, before, after, gds):
     """Replace the parent's route masks on the changed layers, save the stream and read it back.
 
     `before` and `after` are the DEF masks per layer in DEF units. Returns the mask
     area added to and removed from each layer."""
-    top = layout.top_cell()
-    if set(before) != set(after):
-        raise ValueError("Repaired DEF changed the foundry layer stack")
-    added, removed = {}, {}
-    for layer in sorted(after):
-        old, new = on_stream_grid(layer, before[layer]), on_stream_grid(layer, after[layer])
-        added[layer], removed[layer] = changed(layer, old, new)
-        shapes = top.shapes(layout.layer(STACK[layer], 0))
-        if not (db.Region(shapes) ^ old).is_empty():
-            raise ValueError(f"Parent DEF and GDS disagree on {layer}")
-        if layer in CHANGE:
-            shapes.clear()
-            shapes.insert(new.merged() if layer == "Metal4" else new)
-    write_gds(layout, gds, cell=top)
-    saved = stream(gds)
-    for layer in sorted(after):
-        actual = db.Region(saved.top_cell().shapes(saved.layer(STACK[layer], 0)))
-        if not (actual ^ on_stream_grid(layer, after[layer])).is_empty():
-            raise ValueError(f"Repaired DEF and saved GDS disagree on {layer}")
-    return added, removed
+    return carrier_repair.install(layout, before, after, gds, changed, rewritten)
 
 
 def stream_repair(parent_def, parent_gds, lefs, tech, out):
@@ -137,16 +122,7 @@ def stream_repair(parent_def, parent_gds, lefs, tech, out):
 
 
 def build(parent_def, parent_gds, lefs, tech, out, record=PARENT):
-    check_parent(parent_def, parent_gds, record)
-    if parent_def.resolve() == (out / "candidate.def").resolve() or parent_gds.resolve() == (out / "candidate.gds").resolve():
-        raise ValueError("Choose an output directory separate from the parent carrier")
-    out.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=out) as directory:
-        work = Path(directory)
-        hashes = stream_repair(parent_def, parent_gds, lefs, tech, work)
-        for name in ("candidate.def", "candidate.gds"):
-            (work / name).replace(out / name)
-    return hashes
+    return carrier_repair.build(parent_def, parent_gds, lefs, tech, out, stream_repair, OUTPUTS, record)
 
 
 def native_report(report, gds, prefix=""):

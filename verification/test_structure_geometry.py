@@ -26,7 +26,7 @@ class DrawnGeometryTest(unittest.TestCase):
             code, cell, _, _, _, _, target = (s.strip() for s in line.strip("|").split("|"))
             if cell.split("!")[0] not in {"FETModules", "ISOFETs", "MOSCAPs", "MOSCAPOVLs", "PrRES"}:
                 continue
-            if target.startswith(("Dropped", "Cut")):
+            if target.startswith("Dropped"):
                 continue
             with self.subTest(code=code, cell=cell):
                 device, geometry = target.split(", ", 1)

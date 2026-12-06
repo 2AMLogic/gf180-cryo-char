@@ -3,11 +3,16 @@ from every declared pin of a structure macro, sized from the bus track contract
 and the deck's DM.n.3, so a Via2 stub and its trunk can land without touching
 dummy metal. The window grows each pin box by the trunk's half width plus DM.n.3,
 the cut leaves no piece under MetalTop's MT.1 and MT.4, and the layers outside
-the window and the dummy-metal set are untouched."""
+the window and the dummy-metal set are untouched. `over_cell` measures a loaded
+cell as `over_pins` does a stream, and `verify_committed` replays a record on
+the committed stream it was made from."""
 
 import json
+import re
 import tempfile
 import unittest
+from collections.abc import Mapping
+from copy import deepcopy
 from pathlib import Path
 from types import MappingProxyType
 
@@ -245,6 +250,45 @@ class OverPinsTest(unittest.TestCase):
             with self.subTest(mapping=type(pads).__name__), self.assertRaises(ValueError):
                 landing.over_pins(path, pads)
 
+    def test_it_is_over_cell_on_the_loaded_top_cell(self):
+        """`over_pins` adds only the file: the same boxes, as a list or as a mapping, with or
+        without a window, give the same view from the stream read back and from `over_cell`."""
+        path, pins = self.stream()
+        layout = db.Layout()
+        layout.read(str(path))
+        keepout = db.Region(db.Box(1100, 0, 6100, 5000))
+        pads = {"right": pins[2], "left": pins[0], "middle": pins[1]}
+        for boxes, keep in ((pins, None), (pins, keepout), (pads, keepout)):
+            with self.subTest(mapping=isinstance(boxes, Mapping), window=keep is not None):
+                self.assertEqual(landing.over_pins(path, boxes, keep),
+                                 landing.over_cell(layout, layout.top_cell(), boxes, keep))
+
+
+class OverCellTest(unittest.TestCase):
+    def test_it_measures_the_cell_it_is_given_rather_than_the_layouts_top_cell(self):
+        """The switch banks sit as sibling top cells in one stream, so the cell is named: the
+        same pin over two fills measures each fill alone."""
+        pin = db.Box(1000, 7000, 1400, 10000)
+        layout = db.Layout()
+        layout.dbu = 0.001
+        for name, right in (("first", 1200), ("second", 6000)):
+            cell = layout.create_cell(name)
+            fill = layout.create_cell(f"{name}_fill")
+            cell.shapes(layout.layer(*PIN)).insert(pin)
+            fill.shapes(layout.layer(42, 4)).insert(db.Box(0, 0, right, 10000))
+            cell.insert(db.CellInstArray(fill.cell_index(), db.Trans()))
+        for name, area, share in (("first", 12.0, 50.0), ("second", 60.0, 100.0)):
+            with self.subTest(cell=name):
+                view = landing.over_cell(layout, layout.cell(name), [pin])
+                self.assertEqual((view["pins_with_dummy"], view["pin_coverage_pct"]["42/4"], view["dummy_um2"]),
+                                 (1, [share, share], {"42/4": area}))
+
+    def test_a_mapping_of_named_boxes_needs_the_keepout(self):
+        layout = db.Layout()
+        cell = layout.create_cell("macro")
+        with self.assertRaisesRegex(ValueError, "^over_cell: a mapping of named boxes needs the keepout$"):
+            landing.over_cell(layout, cell, MappingProxyType({"left": db.Box(0, 0, 1000, 1000)}))
+
 
 class ClearanceEvidenceTest(unittest.TestCase):
     FLOOR = dict.fromkeys(landing.METALS, 0.0)
@@ -300,6 +344,173 @@ class ClearanceEvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"^pres_bank: the trim took a metal under its density bound: "
                                                 r"\{'Metal4': 84\.74\}$"):
             landing.clearance_evidence(before, after, pins, keepout, TRACKS, bounds, label="pres_bank")
+
+
+class VerifyCommittedTest(unittest.TestCase):
+    """The replay the `verification/` landing-window suites share: a `clearance_evidence`
+    record against the committed stream it was made from."""
+
+    FLOOR = dict.fromkeys(landing.METALS, 0.0)
+    PIN = db.Box(1000, 7000, 1400, 10000)
+
+    def record(self, pins=None, pieces=None, **checks):
+        """A macro with every dummy layer, cut by `trim`, and the record a producer writes
+        around the cut. By default one pin under a fill that covers the whole outline, so the
+        cell keeps its extent and only the window goes."""
+        pins = pins or [self.PIN]
+        pieces = pieces or {name: [OUTLINE] for name in METAL_DUMMY}
+        layout, top, fill = macro(pins, pieces)
+        keepout = landing.window(pins, OUTLINE, TRACKS)
+        before = landing.over_cell(layout, top, pins, keepout)
+        landing.trim(layout, fill, keepout)
+        after = landing.over_cell(layout, top, pins, keepout)
+        return layout, top, pins, landing.clearance_evidence(before, after, pins, keepout, TRACKS,
+                                                             self.FLOOR, **checks)
+
+    def restated(self, evidence, path, value):
+        """A copy of the record with the entry at `path` set to `value`."""
+        out = deepcopy(evidence)
+        entry = out
+        for key in path[:-1]:
+            entry = entry[key]
+        entry[path[-1]] = value
+        return out
+
+    def test_the_record_rebuilt_from_the_trimmed_stream_replays(self):
+        layout, top, pins, evidence = self.record()
+        self.assertIsNone(landing.verify_committed(layout, top, pins, evidence, self.FLOOR))
+        self.assertIsNone(landing.verify_committed(layout, top, pins, evidence, self.FLOOR, outline=OUTLINE,
+                                                   expected_hits=1, max_fragment_ratio=0.01))
+        producer = dict(evidence, density_bound_percent=self.FLOOR)
+        self.assertIsNone(landing.verify_committed(layout, top, pins, producer, self.FLOOR))
+
+    def test_it_refuses_a_missing_dummy_layer_or_dummy_over_a_pin(self):
+        pieces = {name: [OUTLINE] for name in METAL_DUMMY if name != "81/4"}
+        layout, top, pins, evidence = self.record(pieces=pieces)
+        with self.assertRaisesRegex(ValueError, r"^macro: the dummy-metal layers are \['34/4', '42/4', '46/4'\], "
+                                                r"not \['34/4', '42/4', '46/4', '81/4'\]$"):
+            landing.verify_committed(layout, top, pins, evidence, self.FLOOR)
+        layout, top, pins, evidence = self.record()
+        layout.cell("density_fill").shapes(layout.layer(42, 4)).insert(self.PIN)
+        with self.assertRaisesRegex(ValueError, "^macro: dummy metal covers 1 of 1 pins$"):
+            landing.verify_committed(layout, top, pins, evidence, self.FLOOR)
+
+    def test_it_refuses_any_dummy_in_the_window_however_small(self):
+        """20 x 20 nm is 0.0004 um2, nothing in a view rounded to three places and over no pin:
+        the window is read off the geometry, where it is 400 nm2, not off the record's view."""
+        layout, top, pins, evidence = self.record()
+        layout.cell("density_fill").shapes(layout.layer(42, 4)).insert(db.Box(3000, 5000, 3020, 5020))
+        keepout = landing.window(pins, OUTLINE, TRACKS)
+        self.assertEqual(landing.over_cell(layout, top, pins, keepout), evidence["trimmed"])
+        with self.assertRaisesRegex(ValueError, r"^macro: the landing window still holds dummy metal: "
+                                                r"\{'42/4': 400\}$"):
+            landing.verify_committed(layout, top, pins, evidence, self.FLOOR)
+
+    def test_it_refuses_a_record_that_drifted_from_the_stream(self):
+        _, top, pins, evidence = self.record()
+        evidence["density_bound_percent"] = self.FLOOR
+        for path, value in ((("window_um2",), 21.451), (("clearance_nm",), 3000), (("pins",), 2),
+                            (("layers",), [[34, 4]]), (("trimmed", "pins_with_dummy"), 1),
+                            (("trimmed", "dummy_um2", "42/4"), 0.0),
+                            (("trimmed", "density_percent", "Metal3"), 0.0), (("spare",), 1)):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                    ValueError, rf"^macro: the landing record differs from the stream: \{{'{path[0]}'"):
+                landing.verify_committed(top.layout(), top, pins, self.restated(evidence, path, value), self.FLOOR)
+
+    def test_the_control_must_show_dummy_over_the_expected_pins(self):
+        """The meander bank has 24 of its 48 pins under dummy before the cut: a producer passes
+        that count, and the replay holds the record's control to it."""
+        pins = [self.PIN, db.Box(6000, 7000, 6400, 10000)]
+        pieces = {name: [db.Box(0, 0, 5000, 10000), db.Box(8900, 0, 20000, 10000)] for name in METAL_DUMMY}
+        layout, top, pins, evidence = self.record(pins, pieces, expected_hits=1)
+        self.assertEqual((evidence["untrimmed"]["pins_with_dummy"], evidence["pins"]), (1, 2))
+        self.assertIsNone(landing.verify_committed(layout, top, pins, evidence, self.FLOOR, expected_hits=1))
+        with self.assertRaisesRegex(ValueError, "^macro: the landing window is not clear at every pin: "):
+            landing.verify_committed(layout, top, pins, evidence, self.FLOOR)
+
+    def test_it_refuses_a_control_with_no_dummy_in_the_window_or_a_cut_below_it(self):
+        _, top, pins, evidence = self.record()
+        for path, value, message in (
+                (("untrimmed", "window_under_dummy_um2", "42/4"), 0.0,
+                 "the untrimmed control holds no 42/4 dummy in the window"),
+                (("untrimmed", "window_under_dummy_um2", "42/4"), 21.451,
+                 "the cut took less 42/4 than the window held: 21.45 < 21.451"),
+                (("removed_um2", "42/4"), 21.449,
+                 "the cut took less 42/4 than the window held: 21.449 < 21.45")):
+            pattern = "^macro: " + re.escape(message) + "$"
+            with self.subTest(path=path, value=value), self.assertRaisesRegex(ValueError, pattern):
+                landing.verify_committed(top.layout(), top, pins, self.restated(evidence, path, value), self.FLOOR)
+
+    def test_it_refuses_a_metal_denser_after_the_cut_or_a_changed_metal2(self):
+        """The cut only takes dummy away, so no metal can end denser than the control shows,
+        and Metal2 has no dummy layer to lose."""
+        _, top, pins, evidence = self.record()
+        was = evidence["trimmed"]["density_percent"]
+        lower = round(was["Metal3"] - 1.0, 2)
+        for path, value, message in (
+                (("untrimmed", "density_percent", "Metal3"), lower,
+                 f"the cut left a metal denser than before: {{'Metal3': ({lower}, {was['Metal3']})}}"),
+                (("untrimmed", "density_percent", "Metal2"), 1.6,
+                 f"the cut changed Metal2: 1.6 -> {was['Metal2']}")):
+            pattern = "^macro: " + re.escape(message) + "$"
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, pattern):
+                landing.verify_committed(top.layout(), top, pins, self.restated(evidence, path, value), self.FLOOR)
+
+    def test_it_refuses_a_trimmed_density_under_its_bound(self):
+        layout, top, pins, evidence = self.record()
+        low = evidence["trimmed"]["density_percent"]["Metal3"]
+        with self.assertRaisesRegex(ValueError, "^macro: the trim took a metal under its density bound: "
+                                                + re.escape(f"{{'Metal3': {low}}}") + "$"):
+            landing.verify_committed(layout, top, pins, evidence, dict(self.FLOOR, Metal3=99.0))
+
+    def test_it_refuses_fragments_beyond_the_ratio_only_when_asked(self):
+        """A 1,000 x 500 nm bar of Metal1 dummy straddles the window's lower edge: the cut takes
+        the 0.1 um2 inside it and the 0.4 um2 outside, under MetalTop's 0.5625 um2, goes whole."""
+        pieces = {name: [OUTLINE] for name in METAL_DUMMY}
+        pieces["34/4"] = [db.Box(0, 0, 20000, 4000), db.Box(0, 4600, 20000, 10000), db.Box(1000, 4100, 2000, 4600)]
+        layout, top, pins, evidence = self.record(pieces=pieces)
+        self.assertEqual((evidence["removed_um2"]["34/4"], evidence["untrimmed"]["window_under_dummy_um2"]["34/4"]),
+                         (21.56, 21.16))
+        self.assertIsNone(landing.verify_committed(layout, top, pins, evidence, self.FLOOR))
+        self.assertIsNone(landing.verify_committed(layout, top, pins, evidence, self.FLOOR, max_fragment_ratio=0.02))
+        with self.assertRaisesRegex(ValueError, r"^macro: the cut dropped 0\.4 um2 of 34/4 beyond the window, "
+                                                r"more than 1% of the 21\.56 it removed$"):
+            landing.verify_committed(layout, top, pins, evidence, self.FLOOR, max_fragment_ratio=0.01)
+
+    def test_a_record_rounding_the_cut_area_once_replays_within_a_thousandth(self):
+        """`switch_banks.py` records `removed_um2` as the area `trim` returned, rounded once;
+        `clearance_evidence` differences two rounded `dummy_um2`. A 10,010 x 9,995 nm fill losing
+        a 29,035,475 nm2 window separates the two by a thousandth, the most they can differ, and
+        the replay accepts either. The producer measures the cell in memory and `verify.py` the
+        written stream, so both views are the same."""
+        pin, outline = db.Box(0, 0, 405, 9995), db.Box(0, 0, 10010, 9995)
+        layout, top, fill = macro([pin], {name: [outline] for name in METAL_DUMMY})
+        keepout = landing.window([pin], outline, TRACKS)
+        self.assertEqual(keepout.area(), 29_035_475)
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        streams = [Path(scratch.name) / f"{step}.gds" for step in ("untrimmed", "trimmed")]
+        layout.write(str(streams[0]))
+        before = landing.over_pins(streams[0], [pin], keepout)
+        self.assertEqual(before, landing.over_cell(layout, top, [pin], keepout))
+        removed = landing.trim(layout, fill, keepout)
+        layout.write(str(streams[1]))
+        after = landing.over_pins(streams[1], [pin], keepout)
+        self.assertEqual(after, landing.over_cell(layout, top, [pin], keepout))
+        differenced = landing.clearance_evidence(before, after, [pin], keepout, TRACKS, self.FLOOR)
+        once = dict(differenced, density_bound_percent=self.FLOOR,
+                    removed_um2={layer: round(area / 1e6, 3) for layer, area in removed.items()})
+        self.assertEqual(once["removed_um2"], dict.fromkeys(METAL_DUMMY, 29.035))
+        self.assertEqual(differenced["removed_um2"], dict.fromkeys(METAL_DUMMY, 29.036))
+        for layer in removed:
+            self.assertEqual(round(abs(once["removed_um2"][layer] - differenced["removed_um2"][layer]), 3), 0.001)
+        self.assertIsNone(landing.verify_committed(layout, top, [pin], once, self.FLOOR))
+        self.assertIsNone(landing.verify_committed(layout, top, [pin], differenced, self.FLOOR))
+        for area in (29.034, 29.038):
+            with self.subTest(removed_um2=area), self.assertRaisesRegex(ValueError,
+                                                                        "^macro: the recorded cut differs"):
+                landing.verify_committed(layout, top, [pin], dict(once, removed_um2=dict.fromkeys(METAL_DUMMY, area)),
+                                         self.FLOOR)
 
 
 class ContractTest(unittest.TestCase):

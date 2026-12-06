@@ -150,7 +150,7 @@ class CoverageTest(unittest.TestCase):
         for code, fields in rows.items():
             with self.subTest(code=code):
                 entry = codes[str(code)]
-                if fields[-1].startswith(("Dropped", "Cut")):
+                if fields[-1].startswith("Dropped"):
                     self.assertEqual(entry["status"], "dropped", "the map's own disposition")
                 self.assertIn(entry["status"], ("dropped", "cut", "built"))
                 if entry["status"] == "built":
@@ -160,6 +160,12 @@ class CoverageTest(unittest.TestCase):
                     self.assertTrue(entry["reason"], code)
                 worksheet = fields[1].split("!")[0]
                 self.assertIn(worksheet, INTERFACE["classes"][entry["class"]]["worksheets"], f"code {code} class")
+
+    def test_no_map_row_states_a_cut_in_the_target_column(self):
+        for code, fields in self.map_rows().items():
+            with self.subTest(code=code):
+                self.assertFalse(fields[-1].startswith("Cut"), f"code {code}: a cut goes in bus_interface.CUT, not the"
+                                 " map row; keep the target column in its built form")
 
     def test_reserved_and_calibration_codes(self):
         codes = INTERFACE["codes"]

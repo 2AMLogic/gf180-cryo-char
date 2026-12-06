@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import klayout.db as db
+from layout.gds import write_gds
 
 MIM = Path(__file__).resolve().parents[1] / "layout/mim"
 CHECK = runpy.run_path(str(MIM / "check_windows.py"))["check"]
@@ -46,7 +47,7 @@ class MimWindowTests(unittest.TestCase):
                     shapes.clear(db.Shapes.SBoxes)
                     for box in reversed(boxes):
                         shapes.insert(box)
-                layout.write(str(tmp / f"{name}.filled.gds"), build["options"]())
+                write_gds(layout, tmp / f"{name}.filled.gds")
 
                 # Stand in for a successful fill that emitted the reversed order.
                 with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0)):

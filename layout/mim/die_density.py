@@ -10,8 +10,10 @@ and MT.3 as one ratio, ``layer area / extent.sized(0).area``, over the extent
 of the layout it is run on. On the submitted die that extent is the full 3,932 x 5,122 um slot (decision
 0001 T1), not any one macro. Inputs include the following records:
 
-* the template die's measured ratios, read from the precheck record named by
-  ``layout/die.json`` (the same density deck run on the prechecked stream), and
+* the template die's measured ratios, read from the template die's own
+  committed precheck record (``TEMPLATE_PRECHECK_RECORD``; the same density
+  deck run on the prechecked stream), whichever die ``layout/die.json``
+  names, and
 * the placed Kelvin macro outlines in ``power-grid.json``, and
 * the union area of Metal2 drawing and dummy shapes, keyed by GDS SHA-256
   in ``metal2-areas.json`` for the two AC manifests.
@@ -40,6 +42,10 @@ PERIMETER_CODES = ("454", "455")
 BUILT_PITCH_UM = 175
 AC_RECORDS = {175: "20261201-210847-9a732e2-ac", 260: "20261127-043435-f6bf3eb-ac"}
 METAL2_AREAS = HERE / "metal2-areas.json"
+# The empty wafer.space template die and its passing precheck record: the
+# stream the bound is measured against, not whichever die is promoted.
+TEMPLATE_GDS_SHA256 = "6a97d4cbd25f4feccf44ed9ac0887d6254208b83050c3e8934672e35d3e8a8a8"
+TEMPLATE_PRECHECK_RECORD = "20261126-151012-c937349-die"
 
 # (rule, label in klayout-density.log, minimum percent). The deck fails a rule
 # when its ratio is below the minimum; MT.3 shares the Metal5 layer on the
@@ -57,9 +63,15 @@ RULES = (
 
 
 def template_ratios():
-    """Per-layer percent over the die, from the committed precheck density log."""
-    die = json.loads((ROOT / "layout/die.json").read_text())
-    record = ROOT / "layout/precheck/records" / die["precheck_record"]
+    """Per-layer percent over the die, from the template die's committed
+    precheck density log."""
+    record = ROOT / "layout/precheck/records" / TEMPLATE_PRECHECK_RECORD
+    summary = json.loads((record / "record.json").read_text())
+    if summary["status"] != "pass" or summary["input"]["sha256"] != TEMPLATE_GDS_SHA256:
+        raise ValueError(
+            f"Precheck record {TEMPLATE_PRECHECK_RECORD} is not a pass on the "
+            "template die"
+        )
     log = (record / "flow/06-klayout-density/klayout-density.log").read_text()
     ratios = {
         label: float(value)
@@ -67,7 +79,7 @@ def template_ratios():
     }
     if {label for _, label, _ in RULES} - set(ratios):
         raise ValueError("Precheck density log lacks a ratio the deck prints")
-    return die["precheck_record"], ratios
+    return TEMPLATE_PRECHECK_RECORD, ratios
 
 
 def die_area_um2():

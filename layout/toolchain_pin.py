@@ -37,14 +37,28 @@ _VERSION_RE = re.compile(r"[0-9]+(?:\.[0-9]+)*\Z")
 _URL_RE = re.compile(r"https://\S+\Z")
 _SUBCOMMAND_RE = re.compile(r"^ {4}([a-z][a-z0-9-]*)(?:\s{2,}|\s*$)")
 
-_STR, _POS, _SHA1, _SHA256, _VERSION, _COMMANDS = (
+_STR, _POS, _SHA1, _SHA256, _VERSION, _COMMANDS, _COUNT = (
     "str",
     "pos",
     "sha1",
     "sha256",
     "version",
     "commands",
+    "count",
 )
+
+# The die check's deck selections and CUP census pin (issue #91). Optional
+# the way ``macro`` is: a pin file archived before it validates unchanged,
+# while a job that finds none fails at its first ``ws_pin diecheck.*``.
+_DIECHECK_SCHEMA = {
+    "decks": {"drc": _STR, "density": _STR, "antenna": _STR, "cup": _STR},
+    "cup_census": {
+        "rule": _STR,
+        "report_items": _COUNT,
+        "flat_markers": _COUNT,
+        "flat_sha256": _SHA256,
+    },
+}
 
 _PRE_REROUTE_SCHEMA = {
     "klt_install": _STR,
@@ -120,6 +134,7 @@ def _check(value, kind, where):
             and all(isinstance(c, str) and _COMMAND_RE.fullmatch(c) for c in v)
             and len(set(v)) == len(v)
         ),
+        _COUNT: lambda v: not isinstance(v, bool) and isinstance(v, int) and v >= 0,
     }[kind]
     if not ok(value):
         wanted = {
@@ -129,6 +144,7 @@ def _check(value, kind, where):
             "pos": "a positive number",
             "version": "a dotted version",
             "commands": "a non-empty list of unique klt subcommand names",
+            "count": "a non-negative integer",
         }[kind]
         raise PinError(f"{where}: expected {wanted}, got {value!r}")
 
@@ -163,6 +179,8 @@ def validate(pins, source: str = "pins", *, historical: bool = False) -> dict:
             "glayout_source": _STR, "glayout_commit": _SHA1,
             "openroad_version": _STR, "openroad_image": _STR,
         }}
+    if "diecheck" in pins:
+        schema = {**schema, "diecheck": _DIECHECK_SCHEMA}
     for key in pins:
         if key.startswith("_"):
             continue
@@ -172,6 +190,13 @@ def validate(pins, source: str = "pins", *, historical: bool = False) -> dict:
                 f"{', '.join(schema)}; prefix a comment key with '_')"
             )
     _validate(pins, schema, source)
+    if "diecheck" in pins:
+        census = pins["diecheck"]["cup_census"]
+        if not census["flat_markers"] >= census["report_items"]:
+            raise PinError(
+                f"{source}: diecheck.cup_census pins {census['flat_markers']} flat markers "
+                f"for {census['report_items']} report items, and a marker is at least itself"
+            )
     if "macro" in pins:
         macro = pins["macro"]
         if not _URL_RE.fullmatch(macro["glayout_source"]):

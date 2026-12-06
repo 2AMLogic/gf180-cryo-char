@@ -19,6 +19,17 @@
   - **height_um**: 5122
   - **dbu_um**: 0.001
 - **klt_install**: git+https://github.com/2AMLogic/klayout-tools@0000000000000000000000000000000000000000
+- **diecheck**:
+  - **decks**:
+    - **drc**: all,-antenna,-density,-cup
+    - **density**: density
+    - **antenna**: antenna
+    - **cup**: cup
+  - **cup_census**:
+    - **rule**: CUP.3
+    - **report_items**: 696
+    - **flat_markers**: 6438
+    - **flat_sha256**: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
 ## Source tarball SHA-256
 

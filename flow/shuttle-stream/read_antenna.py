@@ -14,7 +14,20 @@ METAL = {"ANT.2": "Metal1", "ANT.3": "Metal2", "ANT.4": "Metal3", "ANT.5": "Meta
          "ANT.6": "Metal5"}
 
 
-def read(report, gds, routed, lefs, tech):
+def marker_nets(polygon, wires, dbu, contained=False):
+    """The nets whose wire lies under a marker.
+
+    By default any overlap counts. With `contained` a net counts only when one of
+    its wire shapes lies wholly inside the marker: a metal marker is the merged
+    metal, which holds every wire shape of its nets, while a gate marker is no
+    metal and an unrelated wire passing over the gate runs outside it."""
+    mask = db.Region(polygon.to_itype(dbu))
+    if contained:
+        return sorted({name for name, wire in wires if not wire.is_empty() and (wire - mask).is_empty()})
+    return sorted({name for name, wire in wires if not (wire & mask).is_empty()})
+
+
+def read(report, gds, routed, lefs, tech, contained=False):
     rdb = ET.parse(report)
     rules = sorted(c.findtext("name") for c in rdb.findall("categories/category")
                    if c.findtext("name").startswith("ANT."))
@@ -31,9 +44,10 @@ def read(report, gds, routed, lefs, tech):
         rule = item.findtext("category").strip("'")
         (polygon,) = [v.text.removeprefix("polygon: ") for v in item.findall("values/value")
                       if v.text.startswith("polygon: ")]
-        mask = db.Region(db.DPolygon.from_s(polygon).to_itype(route.dbu))
+        dpolygon = db.DPolygon.from_s(polygon)
+        mask = db.Region(dpolygon.to_itype(route.dbu))
         layer = METAL.get(rule.rsplit("_", 1)[-1])
-        nets = sorted({name for name, wire in wires.get(layer, ()) if not (wire & mask).is_empty()})
+        nets = marker_nets(dpolygon, wires.get(layer, ()), route.dbu, contained)
         box = mask.bbox()
         markers.append({"rule": rule, "layer": layer, "nets": nets,
                         "bbox_um": [round(side * route.dbu, 3) for side in
@@ -50,4 +64,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("report", "gds", "routed", "lefs", "tech"):
         parser.add_argument(field, type=Path)
+    parser.add_argument("--contained", action="store_true",
+                        help="name a net only when a wire of it lies wholly inside the marker")
     print(json.dumps(read(**vars(parser.parse_args())), indent=2))

@@ -21,6 +21,7 @@ Prose and the floorplan: README.md beside it.
 """
 
 import argparse
+import functools
 import hashlib
 import json
 import re
@@ -37,12 +38,11 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.gds import write_gds  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
-from layout.klt import lef_abstract, socket_check  # noqa: E402
+from layout.klt import KLT, lef_abstract, native_options, run, socket_check  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout import klt  # noqa: E402
 from layout.selection import bus_interface, landing, probe  # noqa: E402
 
-KLT = Path(sys.executable).with_name("klt")
 GDS = HERE / "switch_banks.gds"
 REFERENCE = HERE / "switch_banks.spice"
 MODEL = HERE / "switch-banks.model.json"
@@ -52,8 +52,6 @@ LEAF = "sw_tg"
 FILL_SOURCE = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
 FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
 LIBRARY = "gf180mcu_fd_sc_mcu7t5v0"
-NATIVE = ["--engine", "klayout", "--pdk", "gf180mcuD", "--deck-var", "variant=D",
-          "--deck-var", "decks=all", "--deck-var", "threads=1"]
 GLOBAL_BUSES = ("F1", "S1", "F2", "S2", "F3", "S3", "F4", "S4")
 OPEN_PDKS = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 
@@ -103,12 +101,7 @@ def klt_version():
     return subprocess.check_output([KLT, "--version"], text=True).split()[1]
 
 
-def run(args, *, request=None, codes=(0,)):
-    proc = subprocess.run([KLT, *args, "--format", "json"], cwd=HERE, capture_output=True, text=True,
-                          input=json.dumps(request) if request else None)
-    if proc.returncode not in codes:
-        raise RuntimeError(f"{args[:3]}: rc={proc.returncode}\n{proc.stdout[-2500:]}\n{proc.stderr[-2500:]}")
-    return json.loads(proc.stdout)
+run = functools.partial(run, cwd=HERE)
 
 
 def pinned_fill(path):
@@ -414,19 +407,6 @@ def first_pads(pins, pads):
     return first
 
 
-def over_pins(layout, cell, boxes, keepout):
-    """Dummy metal over `boxes` and under `keepout`, and the metal density of the bank, as the
-    record states them."""
-    dummy = landing.dummy_regions(layout, cell)
-    hits, shares = landing.covered(boxes, dummy)
-    return {"pins_with_dummy": hits,
-            "pin_coverage_pct": {layer: [round(min(v), 2), round(max(v), 2)] for layer, v in shares.items()},
-            "density_percent": landing.density(layout, cell),
-            "dummy_um2": {layer: round(region.area() / 1e6, 3) for layer, region in dummy.items()},
-            "window_under_dummy_um2": {layer: round((keepout & region).area() / 1e6, 3)
-                                       for layer, region in dummy.items()}}
-
-
 def fill_banks(layout, scratch, fill_script, banks, reports):
     """The pinned density fill per bank, as a `sw_bank_NN__density_fill` cell under each bank,
     with the pin landing window (`layout.selection.landing`, issue #113) cut out of it; returns
@@ -458,9 +438,9 @@ def fill_banks(layout, scratch, fill_script, banks, reports):
         boxes = list(first_pads(info["pins"], info["pads"]).values())
         bounds = {r["name"]: r["bound"] for r in report["layers"] if r["name"] in landing.METALS}
         keepout = landing.window(boxes, cell.bbox(), landing.tracks(), layout.dbu)
-        before = over_pins(layout, cell, boxes, keepout)
+        before = landing.over_cell(layout, cell, boxes, keepout)
         removed = landing.trim(layout, fill, keepout)
-        after = over_pins(layout, cell, boxes, keepout)
+        after = landing.over_cell(layout, cell, boxes, keepout)
         if after["pins_with_dummy"] or any(after["window_under_dummy_um2"].values()):
             raise ValueError(f"{cell.name}: the landing window is not clear at every pin: {after}")
         low = {metal: pct for metal, pct in after["density_percent"].items() if pct < bounds[metal]}
@@ -518,7 +498,7 @@ def path_model(models, interface):
 
 
 def native_drc(gds, top, categories):
-    report = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top, *NATIVE,
+    report = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top, *native_options(),
                   "--expect-rule-categories-file", str(categories)])
     if report["status"] != "clean" or report["violation_count"] != 0:
         raise ValueError(f"{top}: native DRC {report['status']} {report['rule_counts']}")
@@ -534,14 +514,8 @@ def curated_drc(gds, top):
 
 
 def lvs(gds, top, pins, reference_path, codes=(0,)):
-    request = {
-        "layout": {"file": str(gds), "deck": "gf180mcu", "top": top, "deck_options": {"metal_top": "11K"},
-                   "declared_pins": pins},
-        "reference": {"netlist": str(reference_path), "top": top, "form": "subckt-call", "deck": "gf180mcu"},
-        "options": {"flatten_layout": True, "flatten_reference": True, "combine_devices": False,
-                    "anchor_top_level_pins": True, "compare_parameters": {"nfet": ["L", "W"], "pfet": ["L", "W"]}},
-        "portable_paths": True,
-    }
+    request = klt.lvs_request(gds, top, reference_path, pins,
+                              compare={"nfet": ["L", "W"], "pfet": ["L", "W"]})
     return run(["lvs", "-"], request=request, codes=codes)
 
 
@@ -694,7 +668,8 @@ def main():
             print(f"built {len(frames)} banks into {GDS.name}; checks skipped")
             return 0
         categories = scratch / "categories.txt"
-        categories.write_text(subprocess.check_output([KLT, "drc", "--deck", "gf180mcu", *NATIVE, "--list-rule-categories"], text=True))
+        categories.write_text(subprocess.check_output(
+            [KLT, "drc", "--deck", "gf180mcu", *native_options(), "--list-rule-categories"], text=True))
         BANKS.mkdir(exist_ok=True)
         record, models = {"banks": {}}, {}
         for number, info in sorted(banks.items()):

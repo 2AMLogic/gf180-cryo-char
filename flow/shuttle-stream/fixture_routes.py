@@ -22,6 +22,7 @@ import tempfile
 
 import klayout.db as db
 
+import trial_route
 from assemble import STACK, digest, route_masks, stream
 from check_members import match
 from layout.carrier import lef_files_in
@@ -97,24 +98,19 @@ def protect_fixed(text, lefs, tech):
         source = Path(directory) / "fixed.def"
         source.write_text(write_section(write_section(text, "SPECIALNETS", {}), "NETS", fixed))
         masks = route_masks(source, tech.resolve(), lefs=lef_files_in(lefs.resolve()))
-    boxes = []
+    boxes = {}
     for layer, region in masks.items():
         for polygon in region.merged().each():
             for part in polygon.decompose_trapezoids():
                 box = part.bbox()
                 if part.area() != box.area():
                     raise ValueError(f"Nonrectangular route blockage on {layer}")
-                boxes.append(f"- LAYER {layer}\n  RECT ( {box.left} {box.bottom} ) "
-                             f"( {box.right} {box.top} ) ;")
-    text, count = re.subn(r"^BLOCKAGES (\d+) ;$",
-                          lambda m: f"BLOCKAGES {int(m[1]) + len(boxes)} ;", text, flags=re.M)
-    if count != 1 or text.count("END BLOCKAGES") != 1:
-        raise ValueError("Expected a single BLOCKAGES section in the carrier DEF")
-    return text.replace("END BLOCKAGES", "\n".join([*boxes, "END BLOCKAGES"]))
+                boxes.setdefault(layer, []).append((box.left, box.bottom, box.right, box.top))
+    return trial_route.protect_fixed(text, boxes)
 
 
-def install(nets, routes, stage="pad-controls"):
-    expected = selected(nets, stage)
+def install(nets, routes, stage="pad-controls", expected=None):
+    expected = selected(nets, stage) if expected is None else expected
     if set(routes) != set(expected):
         raise ValueError("Router output differs from the selected fixture nets")
     fixed = []
@@ -233,12 +229,12 @@ def blocked_overlap(before, after, definition):
     return count, overlap
 
 
-def build(args, record=None):
+def build(args, record=None, expected=None):
     check_parent(args.source_def, args.source_gds, parent_record(args.stage, record))
     text = args.source_def.read_text()
     nets = section(text, "NETS")
     with gzip.open(args.routes, "rt") as f:
-        new = install(nets, section(f.read(), "NETS"), args.stage)
+        new = install(nets, section(f.read(), "NETS"), args.stage, expected)
     args.output_def.write_text(write_section(text, "NETS", nets))
     layout = stream(args.source_gds)
     outline = layout.top_cell().bbox()

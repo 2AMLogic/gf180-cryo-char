@@ -38,7 +38,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:8f7796a425d9e067ac23fb6baffebe5196c3a00457aaa462ea286a82b6093baf"
+        "content_hash": "sha256:b7234538666840db6ecd63b456b52b986005acffab62355df9351270496fc6e8"
       },
       {
         "check": "present",
@@ -199,7 +199,7 @@
         "role": "hygiene",
         "path": "spec/structure-map.md",
         "passed": true,
-        "content_hash": "sha256:ef7af7e0a99286325e066370ffebd4ceea59ffb02a9580b2282ab9ab6ad7477e"
+        "content_hash": "sha256:09967e0ec60d149000f90cd8746e922a67b64821e5ab38cd90a3300aa32610b9"
       },
       {
         "check": "present",
@@ -241,7 +241,7 @@
         "role": "hygiene",
         "path": "verification/test_structure_geometry.py",
         "passed": true,
-        "content_hash": "sha256:2504c369c4add4bb993ca28398520b1b14cbc5442b0db39958ef19981c6fa480"
+        "content_hash": "sha256:dd130a114355ab6ad99bd5acfd66ab5ef32a35b95d44cd327f4a08ca1f4de531"
       },
       {
         "check": "present",

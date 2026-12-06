@@ -2,11 +2,16 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from layout.gds import write_gds  # noqa: E402
+
 GRID = HERE / "trial-grid.gds"
 TRIAL = HERE.parents[1] / "flow/controller-integration/evidence.json"
 LAYERS = {"Metal4": 46, "Metal5": 81}
@@ -43,9 +48,7 @@ def export(shapes, output):
         cell = grid.create_cell(rail)
         for layer, number in LAYERS.items():
             cell.shapes(grid.layer(number, 0)).insert(regions[rail, layer].merged())
-    options = db.SaveLayoutOptions()
-    options.gds2_write_timestamps = False
-    grid.write(str(output), options)
+    write_gds(grid, output)
 
 
 def rails():

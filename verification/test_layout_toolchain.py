@@ -24,9 +24,7 @@ PRECHECK_COMMIT = ("wafer_space", "precheck", "commit")
 OPEN_PDKS_COMMIT = ("wafer_space", "pdk", "open_pdks_commit")
 # The known empty wafer.space template die (build 20261126-130323-f191663-template),
 # whose example counter core has no netlist source in this repository.
-TEMPLATE_DIE_SHA256 = (
-    "6a97d4cbd25f4feccf44ed9ac0887d6254208b83050c3e8934672e35d3e8a8a8"
-)
+TEMPLATE_DIE_SHA256 = records.TEMPLATE_DIE_SHA256
 
 KLT_HELP = """usage: klt [-h] [--version] <command> ...
 
@@ -121,6 +119,39 @@ class PinFileTests(unittest.TestCase):
     def test_install_and_verified_commit_must_move_together(self):
         message = self._invalid(self._pins(klt_install="git+https://x/y@" + "0" * 40))
         self.assertIn("update both together", message)
+
+    def test_the_diecheck_pins_mirror_the_precheck_and_pin_the_census(self):
+        """The ruling of 2026-12-05: the verdict decks are the precheck's
+        selection, CUP among them switched off, and the census pin is the
+        stock pad ring's measurement."""
+        pins = toolchain_pin.load(LAYOUT)
+        decks = pins["diecheck"]["decks"]
+        self.assertEqual(decks, {"drc": "all,-antenna,-density,-cup", "density": "density", "antenna": "antenna", "cup": "cup"})
+        census = pins["diecheck"]["cup_census"]
+        self.assertEqual(census["rule"], "CUP.3")
+        self.assertGreaterEqual(census["flat_markers"], census["report_items"])
+        self.assertEqual(
+            pins["wafer_space"]["precheck"]["commit"], "9b4e7dab6af073d02b81ecc368069540d2f67db9"
+        )
+
+    def test_a_pin_file_from_before_the_census_still_validates(self):
+        without = {k: v for k, v in toolchain_pin.load(LAYOUT).items() if k != "diecheck"}
+        self.assertEqual(toolchain_pin.validate(without), without)
+
+    def test_the_diecheck_pins_are_validated_when_present(self):
+        for what, change, message in (
+            ("no cup deck", lambda block: block["decks"].pop("cup"), "missing required key 'cup'"),
+            ("no census at all", lambda block: block.pop("cup_census"), "missing required key 'cup_census'"),
+            ("no digest", lambda block: block["cup_census"].pop("flat_sha256"), "missing required key 'flat_sha256'"),
+            ("fewer flat markers than items", lambda block: block["cup_census"].update(flat_markers=3), "a marker is at least itself"),
+            ("a negative count", lambda block: block["cup_census"].update(report_items=-1), "a non-negative integer"),
+            ("a short digest", lambda block: block["cup_census"].update(flat_sha256="abc"), "a 64-hex sha256"),
+            ("a boolean count", lambda block: block["cup_census"].update(report_items=True), "a non-negative integer"),
+        ):
+            with self.subTest(what=what):
+                pins = toolchain_pin.load(LAYOUT)
+                change(pins["diecheck"])
+                self.assertIn(message, self._invalid(pins))
 
     def test_missing_klt_command_is_named(self):
         pins = {"klt_required_commands": ["drc", "lvs", "stats", "nope", "report", "cells"]}
@@ -270,6 +301,54 @@ class CommittedLayoutTests(unittest.TestCase):
         """
         self._assert_die_is_diecheck_clean(LAYOUT)
 
+    def test_the_committed_die_is_one_gds_wherever_it_is_named(self):
+        """The die is one GDS wherever it is named (#93): ``die.json``, the
+        build record, the artifact entry it points at, the precheck record
+        and the die-check record agree on the sha256 and on the byte count."""
+        die = json.loads((LAYOUT / "die.json").read_text())
+        self.assertEqual(die["artifact"]["manifest"], "layout/artifacts.json")
+        seen = {"layout/die.json": (die["gds"]["sha256"], die["gds"]["bytes"])}
+        build = json.loads(
+            (LAYOUT / "build" / "records" / die["build_record"] / "record.json").read_text()
+        )
+        seen[f"build record {die['build_record']}"] = (
+            build["gds"]["sha256"],
+            build["gds"]["bytes"],
+        )
+        seen[f"build record {die['build_record']} artifact"] = (
+            build["artifact"]["sha256"],
+            build["artifact"]["size"],
+        )
+        precheck = json.loads(
+            (LAYOUT / "precheck" / "records" / die["precheck_record"] / "record.json").read_text()
+        )
+        seen[f"precheck record {die['precheck_record']}"] = (
+            precheck["input"]["sha256"],
+            precheck["input"]["bytes"],
+        )
+        entries = {
+            entry["name"]: entry
+            for entry in json.loads((LAYOUT / "artifacts.json").read_text())["entries"]
+        }
+        entry = entries[die["artifact"]["name"]]
+        seen[f"layout/artifacts.json {die['artifact']['name']}"] = (
+            entry["sha256"],
+            entry["size"],
+        )
+        if die.get("diecheck_record"):
+            record = json.loads(
+                (
+                    LAYOUT / "diecheck" / "records" / die["diecheck_record"] / "record.json"
+                ).read_text()
+            )
+            seen[f"die-check record {die['diecheck_record']}"] = (
+                record["input"]["gds"]["sha256"],
+                record["input"]["gds"]["bytes"],
+            )
+        self.assertEqual(
+            len(set(seen.values())), 1, f"the die's GDS disagrees between {seen}"
+        )
+
     def _assert_die_is_diecheck_clean(self, layout: Path) -> None:
         pointer = layout / "die.json"
         if not pointer.is_file():
@@ -334,6 +413,73 @@ class CommittedLayoutTests(unittest.TestCase):
         self.assertEqual(record["check"]["exit_code"], 0, "klt lvs --check did not replay")
         opened = record["open_control"]["opened_net_entries"]
         self.assertTrue(opened, "the negative control did not mismatch on the opened pin")
+        self._assert_census_held(layout, record, named)
+        for stage in record["drc"].get("stages", ())[:3]:
+            self.assertTrue(
+                stage.get("clean") is True and stage.get("asserted") is True,
+                f"die-check record {named}: deck selection {stage['stage']} is not a clean, "
+                "asserted selection",
+            )
+            self.assertEqual(stage["violation_count"], 0)
+
+    def _assert_census_held(self, layout: Path, record: dict, named: str) -> None:
+        """The CUP census of a passing die check (operator ruling, 2026-12-05):
+        it held, and under the deck selections and census pin the pin file
+        holds now. A record from before the census (schema /1) passed with
+        every deck clean, CUP included, and needs none."""
+        census = record["drc"].get("cup_census")
+        if census is None:
+            return
+        self.assertTrue(
+            census["pass"],
+            f"die-check record {named}: the CUP census did not hold: "
+            + "; ".join(census.get("failures") or []),
+        )
+        pins = toolchain_pin.load(layout)["diecheck"]
+        self.assertEqual(
+            census["pin"],
+            pins["cup_census"],
+            f"die-check record {named} ran under a CUP census pin that has since moved",
+        )
+        self.assertEqual(
+            record["drc"]["decks"],
+            pins["decks"],
+            f"die-check record {named} ran other deck selections than the pin file holds",
+        )
+
+    def test_the_diecheck_gate_needs_a_census_that_held_under_the_current_pin(self):
+        """The operator ruling of 2026-12-05 narrows "no rule is waived" to
+        the CUP deck on the stock pad cells. A passing die check therefore
+        needs a census that held, under the deck selections and the census
+        pin the pin file holds now, and every selection clean."""
+        populated_sha = "1" * 64
+        with tempfile.TemporaryDirectory() as tmp:
+            layout = self._layout_with_die(tmp, populated_sha, prechecked=True)
+            self._with_diecheck_record(layout, populated_sha)
+            named = f"99999999-999999-pass-{populated_sha[:8]}"
+            self._rewrite(layout / "die.json", lambda die: die.update(diecheck_record=named))
+            self._assert_die_is_diecheck_clean(layout)
+            record = layout / "diecheck" / "records" / named / "record.json"
+            for what, change, message in (
+                ("a census that did not hold", lambda r: r["drc"]["cup_census"].update({"pass": False, "failures": ["1 marker lies outside"]}), "the CUP census did not hold: 1 marker lies outside"),
+                ("a census under a digest that moved", lambda r: r["drc"]["cup_census"]["pin"].update(flat_sha256="f" * 64), "ran under a CUP census pin that has since moved"),
+                ("other deck selections", lambda r: r["drc"]["decks"].update(drc="all"), "ran other deck selections than the pin file holds"),
+                ("a selection that is not clean", lambda r: r["drc"].update(stages=[{"stage": "density", "status": "violations", "violation_count": 1}]), "deck selection density is not a clean, asserted selection"),
+                ("a selection whose categories were not asserted", lambda r: r["drc"].update(stages=[{"stage": "density", "clean": True, "asserted": False, "violation_count": 0}]), "deck selection density is not a clean, asserted selection"),
+            ):
+                with self.subTest(what=what):
+                    original = json.loads(record.read_text())
+                    self._rewrite(record, change)
+                    with self.assertRaises(AssertionError) as caught:
+                        self._assert_die_is_diecheck_clean(layout)
+                    self.assertIn(message, str(caught.exception))
+                    record.write_text(json.dumps(original))
+            # A record from before the census passed with every deck clean,
+            # CUP included: it needs no census.
+            self._rewrite(record, lambda r: r["drc"].pop("cup_census"))
+            self._assert_die_is_diecheck_clean(layout)
+            self._rewrite(record, lambda r: r["drc"].pop("decks"))
+            self._assert_die_is_diecheck_clean(layout)
 
     def _assert_die_is_precheck_clean(self, layout: Path) -> None:
         pointer = layout / "die.json"
@@ -398,13 +544,19 @@ class CommittedLayoutTests(unittest.TestCase):
             record_id or f"99999999-999999-{status}-{sha[:8]}"
         )
         bundle.mkdir(parents=True)
+        pins = toolchain_pin.load(layout)["diecheck"]
         (bundle / "record.json").write_text(
             json.dumps(
                 {
                     "status": status,
                     "input": {"gds": {"sha256": sha}},
                     "lvs": {"status": "match", "error_count": 0},
-                    "drc": {"violation_count": 0, "status": "clean"},
+                    "drc": {
+                        "violation_count": 0,
+                        "status": "clean",
+                        "decks": pins["decks"],
+                        "cup_census": {"pass": True, "pin": pins["cup_census"], "failures": []},
+                    },
                     "check": {"exit_code": 0},
                     "open_control": {"opened_net_entries": [{"net": {"reference": "OPEN_X_Y"}}]},
                 }
@@ -908,6 +1060,110 @@ PRECHECK_JOB = {
 DEF_BYTES = b"stub routed.def bytes\n"
 DEF_SHA = hashlib.sha256(DEF_BYTES).hexdigest()
 DECK = {"klt_version": "0.9.2", "klayout_version": "0.30.12", "deck": "gf180mcu", "deck_content_hash": "sha256:" + "c" * 64, "pdk": None}
+NATIVE_DECK = {**DECK, "deck": "gf180mcu.drc", "pdk": "open_pdks " + "0" * 40}
+DECKS = {"drc": "all,-antenna,-density,-cup", "density": "density", "antenna": "antenna", "cup": "cup"}
+CUP_ITEMS = {"Bondpad_5LM": 58, "chip_top": 522, "gf180mcu_fd_io__bi_24t": 116}
+CUP_PIN = {"rule": "CUP.3", "report_items": 696, "flat_markers": 6438, "flat_sha256": "a" * 64}
+# The pins of a tree that carries the census: the staged shard ran with them.
+SHARD_PINS["diecheck"] = {"decks": DECKS, "cup_census": CUP_PIN}
+CENSUS = {
+    "schema": "gf180-cryo-char.layout.cup-census/1",
+    "pass": True,
+    "rule": "CUP.3",
+    "pad_library": "gf180mcu_fd_io",
+    "top": "chip_top",
+    "report": {
+        "path": "drc-cup.json",
+        "dbu_um": 0.001,
+        "items": 696,
+        "rule_counts": {"CUP.3": 696},
+        "by_cell": CUP_ITEMS,
+    },
+    "pads": {"instances": 1140, "hierarchy_cells": 932},
+    "flat": {"markers": 6438, "distinct_geometries": 4292, "sha256": "a" * 64},
+    "library": {
+        "path": "$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_io/gds/gf180mcu_fd_io.gds",
+        "sha256": "b" * 64,
+        "cells": 962,
+        "compared": 932,
+        "layers": [[37, 0], [167, 5], [34, 0], [36, 0], [42, 0], [46, 0], [81, 0]],
+        "modified": {},
+    },
+    "pin": dict(CUP_PIN),
+    "failures": [],
+    "outside": [],
+    "unattributed": [],
+}
+
+
+# The registry's 177 decks: each selection asserts its own categories and
+# lists the decks it leaves out.
+SELECTIONS = {
+    "drc": (737, 162, 15), "density": (1, 1, 176), "antenna": (24, 13, 164), "cup": (2, 1, 176),
+}
+
+
+def deck_stage(stage, *, status="clean_partial", exit_code=0, rule_counts=None, count=0):
+    """One ``klt drc`` invocation as ``diecheck.json`` records it: klt calls
+    a selection that found nothing ``clean_partial``, and the summary's
+    ``clean`` says whether the die check counts it."""
+    categories, selected, omitted = SELECTIONS[stage]
+    return {
+        "stage": stage,
+        "decks": DECKS[stage],
+        "report": "drc.json" if stage == "drc" else f"drc-{stage}.json",
+        "status": status,
+        "exit_code": exit_code,
+        "budget_s": 0,
+        "engine": "klayout",
+        "violation_count": count,
+        "rule_counts": rule_counts or {},
+        "clean": status in ("clean", "clean_partial") and count == 0,
+        "asserted": True,
+        "categories": categories,
+        "selected_decks": selected,
+        "omitted_decks": omitted,
+        "provenance": NATIVE_DECK,
+    }
+
+
+def cup_violations():
+    """The CUP deck's 696 report items, as klt lists them: a rule, the cell
+    whose frame the marker is in, and its box."""
+    items = []
+    for cell, count in CUP_ITEMS.items():
+        items += [
+            {"rule": "CUP.3", "cell": cell, "bbox": {"left": 5040 + 2000 * n, "bottom": 2290, "right": 5340 + 2000 * n, "top": 61600}}
+            for n in range(count)
+        ]
+    return items
+
+
+def drc_block(stages=None, census=None):
+    """``diecheck.json``'s ``drc``: the verdict over the precheck's three
+    deck selections, every invocation's own verdict, and the census."""
+    stages = stages or [deck_stage(stage) for stage in ("drc", "density", "antenna")]
+    stages += [deck_stage("cup", status="violations", exit_code=3, rule_counts={"CUP.3": 696}, count=696)]
+    timed = [stage for stage in stages[:3] if stage["status"] == "timeout"]
+    unclean = [stage for stage in stages[:3] if not stage["clean"]]
+    rules = {}
+    for stage in stages[:3]:
+        for rule, count in stage["rule_counts"].items():
+            rules[rule] = rules.get(rule, 0) + count
+    return {
+        "status": "timeout" if timed else (unclean[0]["status"] if unclean else "clean"),
+        "exit_code": next((stage["exit_code"] for stage in stages[:3] if stage["exit_code"] != 0), 0),
+        "engine": "klayout",
+        "violation_count": None if timed else sum(stage["violation_count"] for stage in stages[:3]),
+        "rule_counts": None if timed else dict(sorted(rules.items())),
+        "categories": None if timed else sum(stage["categories"] for stage in stages[:3]),
+        "provenance": None if stages[0]["status"] == "timeout" else stages[0]["provenance"],
+        "decks": DECKS,
+        "stages": stages,
+        "cup_census": CENSUS if census is None else census,
+    }
+
+
 DIECHECK_JOB = {
     "pass": True,
     "check": {"exit_code": 0, "open_exit_code": 0, "status": "match", "layout_scope": "repo"},
@@ -929,30 +1185,25 @@ DIECHECK_JOB = {
         "category_error_counts": {"net.merged": 1},
         "opened_net_entries": [{"category": "net.merged", "severity": "error", "net": {"layout": None, "reference": "OPEN_CTRL_CLK"}}],
     },
-    "drc": {
-        "status": "clean",
-        "exit_code": 0,
-        "engine": "klayout",
-        "violation_count": 0,
-        "rule_counts": {},
-        "provenance": {**DECK, "deck": "gf180mcu.drc", "pdk": "open_pdks " + "0" * 40},
-    },
+    "drc": drc_block(),
     "input": {"gds": {"name": "die.gds", "sha256": GDS_SHA, "bytes": len(GDS_BYTES)}, "def": {"name": "die.def", "sha256": DEF_SHA, "bytes": len(DEF_BYTES)}},
     "pins": {"gds_sha256": GDS_SHA, "abstract_cells": ["cryo_char_ctrl"], "unlabelled": ["sealring"], "terminals": 74},
-    "options": {"drc": {"decks": "all", "variant": "gf180mcuD", "workers": 8}, "netlist": {"label_layers": {"well": None}}},
-    "wall_seconds": {"klt lvs": 1800, "klt drc": 2700},
+    "options": {
+        "drc": {"decks": DECKS, "variant": "gf180mcuD", "workers": 8},
+        "netlist": {"label_layers": {"well": None}},
+        "budget": {"lvs": 0, "drc": 0, "density": 0, "antenna": 0, "cup": 0},
+    },
+    "wall_seconds": {"klt lvs": 1800, "klt drc (drc)": 1500, "klt drc (density)": 400, "klt drc (antenna)": 500, "klt drc (cup)": 120},
     "image": {"profile": "heavy", "schema": "eda-batch-image/1"},
 }
 FAILING_DIECHECK_JOB = {
     **DIECHECK_JOB,
     "pass": False,
-    "drc": {
-        **DIECHECK_JOB["drc"],
-        "status": "violations",
-        "exit_code": 3,
-        "violation_count": 418,
-        "rule_counts": {"CUP.3": 318, "DM3.3": 58, "DM5.3": 42},
-    },
+    "drc": drc_block([
+        deck_stage("drc", status="violations", exit_code=3, count=418, rule_counts={"M2.3": 94, "M3.3": 94, "V2.3b": 216, "V4.2b": 8, "M4.2a": 6}),
+        deck_stage("density"),
+        deck_stage("antenna"),
+    ]),
 }
 COMMON_EVIDENCE = {
     "console.log",
@@ -961,6 +1212,21 @@ COMMON_EVIDENCE = {
     "run.json",
     "status.json",
     "harness.log",
+}
+# The shard of a fill hands back another stream than the one it was given.
+FILLED_BYTES = b"stub filled chip_top.gds bytes\n"
+FILLED_SHA = hashlib.sha256(FILLED_BYTES).hexdigest()
+FILL_READBACK = {
+    "sha256": {"unfilled": GDS_SHA, "filled": FILLED_SHA},
+    "fill": {
+        "COMP_FILL": {"gds_layer": "22/4", "polygons": 223742},
+        "POLY2_FILL": {"gds_layer": "30/4", "polygons": 216581},
+        "METAL1_FILL": {"gds_layer": "34/4", "polygons": 1201090},
+        "METAL2_FILL": {"gds_layer": "36/4", "polygons": 1218885},
+        "METAL3_FILL": {"gds_layer": "42/4", "polygons": 909164},
+        "METAL4_FILL": {"gds_layer": "46/4", "polygons": 708246},
+        "METAL5_FILL": {"gds_layer": "81/4", "polygons": 455687},
+    },
 }
 DEFAULT = object()
 
@@ -977,6 +1243,7 @@ class ShardRecordTests(unittest.TestCase):
 
     def setUp(self):
         self.cells = {"top_cell_count": 1}
+        self.digests: dict = {}
         self.klt_calls: list[tuple] = []
         self.fresh_home()
 
@@ -990,13 +1257,17 @@ class ShardRecordTests(unittest.TestCase):
         if args[0] == "cells":
             return self.cells
         if args[0] == "stats":
-            return KLT_STATS
+            return {
+                **KLT_STATS,
+                "geometry_digest": self.digests.get(args[-1], KLT_STATS["geometry_digest"]),
+            }
         if args[:2] == ("artifact", "put"):
+            gds = Path(args[-1])
             return {
                 "entries": [
                     {
-                        "sha256": GDS_SHA,
-                        "size": len(GDS_BYTES),
+                        "sha256": hashlib.sha256(gds.read_bytes()).hexdigest(),
+                        "size": gds.stat().st_size,
                         "kind": "evidence",
                         "producer": {
                             "tool": args[args.index("--producer-tool") + 1],
@@ -1013,6 +1284,31 @@ class ShardRecordTests(unittest.TestCase):
                 ]
             }
         raise AssertionError(f"unexpected klt call: {args}")
+
+    def _readback(self, report: dict | None):
+        """A stand-in for the collector's fill readback: it writes the report
+        the record keeps, naming the bytes it was given (``report['_sha256']``
+        overrides a digest), or refuses the way the real one does (``None``)."""
+
+        def run(unfilled, filled, path):
+            if report is None:
+                raise spot.DriverError(
+                    "the fill readback refused the collected GDS (exit 1): stub: "
+                    "Mask, property or placement outside fill cells changed"
+                )
+            seen = {
+                **report,
+                "sha256": {
+                    "unfilled": hashlib.sha256(Path(unfilled).read_bytes()).hexdigest(),
+                    "filled": hashlib.sha256(Path(filled).read_bytes()).hexdigest(),
+                    **report.get("_sha256", {}),
+                },
+            }
+            seen.pop("_sha256", None)
+            self._json(path, seen)
+            return seen
+
+        return run
 
     def _run(self, argv, **_):
         """No test reaches a real ``klt``: one that ran ``artifact put`` would
@@ -1045,7 +1341,11 @@ class ShardRecordTests(unittest.TestCase):
         submit_record: bool = True,
         stub: dict = {},
         redact: bool = True,
+        readback=DEFAULT,
     ) -> types.SimpleNamespace:
+        """One ``record`` run on a synthetic shard. ``readback`` is the fill
+        readback's report (``None``: the readback refuses), as
+        ``flow/shuttle-stream/check_fill.py`` would write it."""
         spec = spot.STAGES[stage]
         runs = self.home / "runs"
         shard = runs / group / "s00"
@@ -1063,7 +1363,12 @@ class ShardRecordTests(unittest.TestCase):
         self._json(shard / "status.json", status or STATUS_DONE)
         (shard / "harness.log").write_text("stub harness log\n")
         (out / "console.log").write_text("stub console log\n")
-        self._json(out / "tools.json", {"nix": "nix (Nix) 2.28.4"})
+        self._json(
+            out / "tools.json",
+            {"nix": "nix (Nix) 2.28.4", "klayout": "KLayout 0.30.12"}
+            if stage == "fill"
+            else {"nix": "nix (Nix) 2.28.4"},
+        )
         (out / "phases.txt").write_text("01 bootstrap\n02 flow\n")
         if stage == "build":
             if job is not None:
@@ -1071,6 +1376,17 @@ class ShardRecordTests(unittest.TestCase):
             if gds:
                 (out / "chip_top.gds").write_bytes(GDS_BYTES)
             self._json(out / "metrics.json", {"design__violations": 0})
+        elif stage == "fill":
+            if gds:
+                (out / "chip_top.gds").write_bytes(FILLED_BYTES)
+            digests = {
+                "input.sha256": f"{GDS_SHA}  layout/fill/in/die.gds\n",
+                "output.sha256": f"{FILLED_SHA}  chip_top.gds\n",
+                "fill-scripts.sha256": f"{'c' * 64}  fill_all.rb\n",
+            }
+            for name, text in {**digests, **stub}.items():
+                if name != "staged" and text is not None:
+                    (out / name).write_text(text)
         else:
             if job is not None:
                 self._json(
@@ -1118,18 +1434,32 @@ class ShardRecordTests(unittest.TestCase):
                 reports = {
                     "lvs": {"status": summary["lvs"]["status"], "mismatch_count": summary["lvs"]["mismatch_count"]},
                     "lvs-open": {"status": summary["open_control"]["status"]},
-                    "drc": {"status": summary["drc"]["status"], "violation_count": summary["drc"]["violation_count"]},
                 }
+                for verdict in summary["drc"]["stages"]:
+                    report = {"status": verdict["status"], "violation_count": verdict.get("violation_count")}
+                    if verdict["stage"] == "cup":
+                        report["violations"] = cup_violations()
+                    reports[Path(verdict["report"]).stem] = report
+                if "report" in summary["drc"]["cup_census"]:
+                    self._json(out / "cup-census.json", summary["drc"]["cup_census"])
                 (out / "chip_top.spice").write_text(".subckt chip_top\n.ends\n")
             for name, report in {**reports, **stub}.items():
                 if report is not None:
                     self._json(out / f"{name}.json", report)
+        elif stage == "fill":
+            staged["input"] = {
+                "label": "five-macro",
+                "name": "five-macro.gds",
+                "sha256": GDS_SHA,
+                "bytes": len(GDS_BYTES),
+                **(stub.get("staged") or {}),
+            }
         if submit_record:
             self._json(runs / f"{group}.submit.json", staged)
         die_path = self.home / "layout" / "die.json"
         if die is not None:
             self._json(die_path, die)
-        records_dir = self.home / "layout" / stage / "records"
+        records_dir = self.home / "layout" / ("build" if stage == "fill" else stage) / "records"
         argv = [
             stage,
             "record",
@@ -1139,6 +1469,11 @@ class ShardRecordTests(unittest.TestCase):
         ]
         said: list[str] = []
         err = io.StringIO()
+        if readback is DEFAULT:
+            reader = self._readback(FILL_READBACK)
+        else:
+            # a dict (``None``: refusing) is the report; a callable is the readback
+            reader = readback if callable(readback) else self._readback(readback)
         with (
             mock.patch.dict(spot.STAGES, {stage: {**spec, "records": records_dir}}),
             mock.patch.object(spot, "RUNS_DIR", runs),
@@ -1147,6 +1482,7 @@ class ShardRecordTests(unittest.TestCase):
                 DIE=die_path,
                 ARTIFACTS=self.home / "layout" / "artifacts.json",
                 klt=self._klt,
+                fill_readback=reader,
                 pins_at=lambda commit: SHARD_PINS,
             ),
             mock.patch.object(spot, "now", return_value=when),
@@ -1223,6 +1559,338 @@ class ShardRecordTests(unittest.TestCase):
         self.assertNotIn(RUN_DONE["image_id"], (bundle / "record.md").read_text())
         self.assertEqual(records.check_intact(bundle), [])
 
+    def _unfilled(self, data: bytes = GDS_BYTES) -> Path:
+        path = self.home / "unfilled.gds"
+        path.write_bytes(data)
+        return path
+
+    def test_a_passing_fill_record_is_a_build_record_and_as_die_points_the_die_at_it(
+        self,
+    ):
+        """Issue #93: a filled shuttle stream is a die the template build
+        never produced. Its record is a build record, gated by the stream's
+        own fill readback, and ``--as-die`` makes it the die."""
+        got = self.record("fill", options=("--unfilled", str(self._unfilled()), "--as-die"))
+        self.assertEqual(got.rc, 0)
+        record = got.record
+        self.assertEqual(
+            (record["schema"], record["status"]),
+            (records.SCHEMA_FILL_BUILD, "pass"),
+        )
+        self.assertEqual(
+            record["record_id"], f"{SHARD_WHEN:%Y%m%d-%H%M%S}-{SHARD_COMMIT[:7]}-five-macro"
+        )
+        self.assertEqual(record["target"], "gf180mcuD-dummy-fill")
+        self.assertEqual(record["input"]["sha256"], GDS_SHA)
+        self.assertEqual(record["tools"]["klayout"], "KLayout 0.30.12")
+        self.assertEqual(
+            record["metrics"],
+            {"fill_polygons": {k: v["polygons"] for k, v in FILL_READBACK["fill"].items()}},
+        )
+        self.assertEqual(
+            record["gds"],
+            {"name": "chip_top.gds", "sha256": FILLED_SHA, "bytes": len(FILLED_BYTES)},
+        )
+        self.assertTrue(record["checks"]["fill_readback"])
+        self.assertTrue(record["checks"]["die_matches_pin"])
+        self.assertEqual(record["artifact"]["name"], f"build/{record['record_id']}/chip_top.gds")
+        self.assertEqual(
+            (record["artifact"]["sha256"], record["artifact"]["size"]),
+            (FILLED_SHA, len(FILLED_BYTES)),
+        )
+        self.assertEqual(record["artifact"]["producer"]["tool"], "KLayout 0.30.12")
+        self.assertEqual(
+            [c[:2] for c in got.klt_calls],
+            [("cells", "--format"), ("stats", "--format"), ("artifact", "put")],
+        )
+        self.assertEqual(Path(got.klt_calls[0][-1]).read_bytes(), FILLED_BYTES)
+        (bundle,) = got.bundles
+        self.assertEqual(bundle.parent, self.home / "layout" / "build" / "records")
+        paths = {entry["path"] for entry in record["evidence"]}
+        self.assertLessEqual(
+            COMMON_EVIDENCE
+            | {"input.sha256", "output.sha256", "fill-scripts.sha256", "readback.json"},
+            paths,
+        )
+        self.assertEqual(json.loads((bundle / "readback.json").read_text()), FILL_READBACK)
+        self.assertEqual(records.check_intact(bundle), [])
+        self.assertEqual(got.die["build_record"], record["record_id"])
+        self.assertEqual(got.die["gds"], record["gds"])
+        self.assertEqual(
+            got.die["artifact"],
+            {"manifest": "layout/artifacts.json", "name": record["artifact"]["name"]},
+        )
+        self.assertIsNone(got.die["precheck_record"])
+        self.assertIsNone(got.die["diecheck_record"])
+        self.assertIn(
+            f"layout/die.json names build {record['record_id']}; it has no precheck record yet",
+            got.said,
+        )
+
+    def test_a_fill_record_needs_the_job_s_digests_to_name_both_streams(self):
+        for name, text, message in (
+            ("output.sha256", f"{GDS_SHA}  chip_top.gds\n", "output.sha256 does not name the GDS it wrote"),
+            ("input.sha256", f"{FILLED_SHA}  layout/fill/in/die.gds\n", "input.sha256 does not name the GDS it was given (--unfilled)"),
+            ("input.sha256", None, "input.sha256 does not name the GDS it was given (--unfilled)"),
+        ):
+            with self.subTest(file=name, text=text):
+                self.fresh_home()
+                got = self.record(
+                    "fill", stub={name: text}, options=("--unfilled", str(self._unfilled()))
+                )
+                self.assertEqual((got.rc, got.bundles, got.said), (1, [], []))
+                self.assertIn(message, got.err)
+
+    def test_a_fill_of_another_gds_than_the_one_staged_is_refused(self):
+        """The job's digests can agree with ``--unfilled`` and still describe
+        a run on another stream than the one the submit record pinned."""
+        other = self._unfilled(b"another unfilled stream\n")
+        other_sha = hashlib.sha256(other.read_bytes()).hexdigest()
+        got = self.record(
+            "fill",
+            stub={
+                "input.sha256": f"{other_sha}  layout/fill/in/five-macro.gds\n",
+                "staged": {"sha256": GDS_SHA},
+            },
+            readback={**FILL_READBACK, "sha256": {"unfilled": other_sha, "filled": FILLED_SHA}},
+            options=("--unfilled", str(other)),
+        )
+        self.assertEqual((got.rc, got.bundles), (1, []))
+        self.assertIn("the job filled another GDS than the one staged", got.err)
+
+    def test_a_fill_readback_that_refuses_or_describes_other_bytes_writes_no_record(
+        self,
+    ):
+        for what, readback, message in (
+            ("refused", None, "the fill readback refused the collected GDS"),
+            (
+                "described other bytes",
+                {**FILL_READBACK, "_sha256": {"filled": "f" * 64}},
+                "describes other bytes than the shard's",
+            ),
+        ):
+            with self.subTest(readback=what):
+                got = self.record(
+                    "fill", readback=readback, options=("--unfilled", str(self._unfilled()))
+                )
+                self.assertEqual((got.rc, got.bundles, got.said), (1, [], []))
+                self.assertIn(message, got.err)
+        self.assertEqual(list((self.home / "layout").glob("build/records/*")), [])
+
+    def test_a_filled_stream_that_is_not_the_pinned_die_fails_without_an_artifact(
+        self,
+    ):
+        self.cells = {"top_cell_count": 2}
+        got = self.record("fill", options=("--unfilled", str(self._unfilled()), "--as-die"))
+        self.assertEqual(got.rc, 1)
+        self.assertEqual(got.record["status"], "fail")
+        self.assertFalse(got.record["checks"]["die_matches_pin"])
+        self.assertNotIn("artifact", got.record)
+        self.assertEqual(
+            [c[:2] for c in got.klt_calls], [("cells", "--format"), ("stats", "--format")]
+        )
+        self.assertFalse((self.home / "layout" / "die.json").exists())
+
+    def test_a_fill_job_that_died_early_is_an_error_no_readback_gates(self):
+        got = self.record(
+            "fill",
+            status=STATUS_RECLAIMED,
+            gds=False,
+            readback=None,
+            options=("--unfilled", str(self._unfilled())),
+        )
+        self.assertEqual(got.rc, 1)
+        self.assertEqual(got.record["status"], "error")
+        self.assertEqual(got.record["tools"]["klayout"], "KLayout 0.30.12")
+        self.assertNotIn("gds", got.record)
+        self.assertEqual(got.klt_calls, [])
+
+    def test_a_fill_submitted_from_another_checkout_recovers_its_input_from_the_job(
+        self,
+    ):
+        got = self.record(
+            "fill",
+            run=RECOVERED_RUN,
+            status=RECOVERED_STATUS,
+            submit_record=False,
+            options=("--unfilled", str(self._unfilled())),
+        )
+        self.assertEqual(got.rc, 0)
+        self.assertEqual(
+            self._recovered()["input"],
+            {"label": "die", "name": "die.gds", "sha256": GDS_SHA},
+        )
+        self.assertEqual(got.record["input"], self._recovered()["input"])
+        self.assertTrue(got.record["record_id"].endswith("-die"))
+
+    def test_a_stored_stream_the_job_reproduced_in_geometry_is_the_die_and_the_output_stays_beside_it(
+        self,
+    ):
+        """A fresh fill reproduces a stream's geometry, never its bytes. The
+        die is the stored stream the precheck and the die check named, which
+        the job's output has to match in geometry digest and in fill readback;
+        the job's own output is kept beside it in the record."""
+        stored = self.home / "stored.gds"
+        stored.write_bytes(b"stored stream: the same geometry, other bytes\n")
+        unfilled = str(self._unfilled())
+        got = self.record(
+            "fill", options=("--unfilled", unfilled, "--stored", str(stored), "--as-die")
+        )
+        self.assertEqual(got.rc, 0)
+        record = got.record
+        self.assertEqual(record["gds"]["sha256"], hashlib.sha256(stored.read_bytes()).hexdigest())
+        self.assertEqual(record["gds"]["bytes"], stored.stat().st_size)
+        self.assertEqual(record["job_gds"], {"sha256": FILLED_SHA, "bytes": len(FILLED_BYTES)})
+        self.assertTrue(record["checks"]["job_output_is_the_stored_geometry"])
+        self.assertTrue(record["checks"]["fill_readback"])
+        self.assertEqual((record["artifact"]["sha256"], record["artifact"]["size"]), (
+            record["gds"]["sha256"], record["gds"]["bytes"],
+        ))
+        self.assertEqual(
+            [c[:2] for c in got.klt_calls],
+            [
+                ("cells", "--format"), ("stats", "--format"),
+                ("cells", "--format"), ("stats", "--format"),
+                ("artifact", "put"),
+            ],
+        )
+        self.assertEqual(Path(got.klt_calls[1][-1]).read_bytes(), FILLED_BYTES)
+        self.assertEqual(Path(got.klt_calls[3][-1]).read_bytes(), stored.read_bytes())
+        (bundle,) = got.bundles
+        paths = {entry["path"] for entry in record["evidence"]}
+        self.assertLessEqual({"readback.json", "readback-stored.json"}, paths)
+        self.assertEqual(
+            json.loads((bundle / "readback-stored.json").read_text())["sha256"]["filled"],
+            record["gds"]["sha256"],
+        )
+        self.assertEqual(got.die["gds"], record["gds"])
+        self.assertEqual(got.die["build_record"], record["record_id"])
+
+    def test_a_stored_stream_of_another_geometry_is_refused(self):
+        stored = self.home / "stored.gds"
+        stored.write_bytes(b"stored stream: another geometry\n")
+        self.digests[str(stored)] = "sha256:" + "e" * 64
+        got = self.record(
+            "fill",
+            options=("--unfilled", str(self._unfilled()), "--stored", str(stored), "--as-die"),
+        )
+        self.assertEqual((got.rc, got.bundles, got.said), (1, [], []))
+        self.assertIn("the stored stream is not the geometry the job filled", got.err)
+        self.assertFalse((self.home / "layout" / "die.json").exists())
+        self.assertFalse(list((self.home / "layout").glob("build/records/*")))
+
+    def test_a_stored_stream_whose_fill_readback_differs_is_refused(self):
+        stored = self.home / "stored.gds"
+        stored.write_bytes(b"stored stream: the same geometry, other bytes\n")
+        plain = self._readback(FILL_READBACK)
+
+        def differing(unfilled, filled, path):
+            seen = plain(unfilled, filled, path)
+            if Path(filled) == stored:
+                seen = {
+                    **seen,
+                    "fill": {
+                        **seen["fill"],
+                        "METAL5_FILL": {"gds_layer": "81/4", "polygons": 1},
+                    },
+                }
+                self._json(path, seen)
+            return seen
+
+        got = self.record(
+            "fill",
+            readback=differing,
+            options=("--unfilled", str(self._unfilled()), "--stored", str(stored), "--as-die"),
+        )
+        self.assertEqual((got.rc, got.bundles, got.said), (1, [], []))
+        self.assertIn("the stored stream's fill readback differs from the job output's", got.err)
+        self.assertFalse((self.home / "layout" / "die.json").exists())
+
+    def _committed(self, stage: str, status: str = "pass", name: str = "") -> str:
+        """A record of ``stage`` as a commit leaves it under ``layout/``."""
+        rid = f"20261204-101055-8eace96-{name or stage}"
+        bundle = records.reserve(self.home / "layout" / stage / "records", rid)
+        gds = {"name": "die.gds", "sha256": GDS_SHA, "bytes": len(GDS_BYTES)}
+        (bundle / "console.log").write_text("stub console log\n")
+        record = {
+            "schema": spot.STAGES[stage]["schema"],
+            "record_id": rid,
+            "status": status,
+            "input": {"gds": gds} if stage == "diecheck" else gds,
+            "evidence": records.evidence(bundle),
+        }
+        records.write_record(bundle, record)
+        return rid
+
+    def is_die(self, stage: str, record_id: str, die: dict) -> types.SimpleNamespace:
+        die_path = self.home / "layout" / "die.json"
+        self._json(die_path, die)
+        said: list[str] = []
+        err = io.StringIO()
+        with (
+            mock.patch.dict(
+                spot.STAGES,
+                {stage: {**spot.STAGES[stage], "records": self.home / "layout" / stage / "records"}},
+            ),
+            mock.patch.multiple(spot_record, DIE=die_path),
+            mock.patch.object(spot, "say", side_effect=said.append),
+            contextlib.redirect_stderr(err),
+        ):
+            rc = spot.main([stage, "is-die", record_id])
+        return types.SimpleNamespace(
+            rc=rc, die=json.loads(die_path.read_text()), said=said, err=err.getvalue()
+        )
+
+    def test_is_die_points_the_die_at_records_committed_earlier(self):
+        """Issue #93: a die promoted after its precheck and its die check were
+        recorded names them through ``is-die``: each record is checked intact
+        and passing first, and has to be for the die's own GDS."""
+        die = {
+            "schema": "gf180-cryo-char.layout.die/1",
+            "gds": {"name": "chip_top.gds", "sha256": GDS_SHA, "bytes": len(GDS_BYTES)},
+            "build_record": "20261205-090000-aaaaaaa-five-macro-repaired",
+            "precheck_record": None,
+            "diecheck_record": None,
+        }
+        precheck = self._committed("precheck")
+        got = self.is_die("precheck", precheck, die)
+        self.assertEqual((got.rc, got.die["precheck_record"], got.die["diecheck_record"]), (0, precheck, None))
+        self.assertEqual(got.said, [f"layout/die.json names precheck {precheck}"])
+        diecheck = self._committed("diecheck")
+        got = self.is_die("diecheck", diecheck, got.die)
+        self.assertEqual((got.rc, got.die["precheck_record"], got.die["diecheck_record"]), (0, precheck, diecheck))
+        for stage, rid in (
+            ("precheck", "20261204-101055-8eace96-absent"),
+            ("precheck", "20261204-101055-8eace96-Fail"),
+            ("precheck", "../../die.json"),
+        ):
+            with self.subTest(record_id=rid):
+                got = self.is_die(stage, rid, die)
+                self.assertEqual(got.rc, 1)
+                self.assertEqual(got.die, die)
+        failed = self._committed("precheck", status="fail", name="failed")
+        got = self.is_die("precheck", failed, die)
+        self.assertEqual(got.rc, 1)
+        self.assertIn(f"is-die needs a passing precheck record, and {failed} is status fail", got.err)
+        self.assertEqual(got.die, die)
+        other = {**die, "gds": {"name": "chip_top.gds", "sha256": "f" * 64, "bytes": 1}}
+        got = self.is_die("precheck", precheck, other)
+        self.assertEqual(got.rc, 1)
+        self.assertIn("is not the GDS this record prechecked", got.err)
+        self.assertEqual(got.die, other)
+        bundle = self.home / "layout" / "precheck" / "records" / precheck
+        (bundle / "console.log").write_text("edited after the fact\n")
+        got = self.is_die("precheck", precheck, die)
+        self.assertEqual(got.rc, 1)
+        self.assertIn(
+            "is not intact: evidence file changed after the record was written: console.log",
+            got.err,
+        )
+        self.assertEqual(got.die, die)
+        self.assertEqual(spot.IS_DIE_STAGES, ("precheck", "diecheck"))
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            spot.build_parser().parse_args(["build", "is-die", precheck])
+
     def _recovered(self) -> dict:
         return json.loads((self.home / "runs" / "g.submit.json").read_text())
 
@@ -1234,7 +1902,15 @@ class ShardRecordTests(unittest.TestCase):
         self.assertEqual(got.record["input"]["def"]["sha256"], DEF_SHA)
         self.assertEqual(got.record["open_control"]["opened_net_entries"][0]["net"]["reference"], "OPEN_CTRL_CLK")
         paths = {entry["path"] for entry in got.record["evidence"]}
-        self.assertLessEqual(COMMON_EVIDENCE | {"lvs.json", "lvs-open.json", "drc.json", "chip_top.spice", "pins.json", "diecheck.json"}, paths)
+        self.assertLessEqual(
+            COMMON_EVIDENCE
+            | {
+                "lvs.json", "lvs-open.json", "drc.json", "drc-density.json", "drc-antenna.json",
+                "drc-cup.json", "cup-census.json", "chip_top.spice", "pins.json", "diecheck.json",
+            },
+            paths,
+        )
+        self.assertTrue(got.record["drc"]["cup_census"]["pass"])
         self.assertEqual(got.klt_calls, [])
 
     def test_a_failing_diecheck_record_is_the_golden_one(self):

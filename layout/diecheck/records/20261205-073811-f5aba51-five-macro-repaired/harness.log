@@ -1,0 +1,50 @@
+[harness 2026-12-05T06:31:48Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-05T06:31:48Z] instance=EC2_INSTANCE_1 type=m7i.4xlarge az=us-east-1a ami=EC2_IMAGE_1 lifecycle=spot
+[harness 2026-12-05T06:31:48Z] job=cryo91-diecheck-five-macro-repaired-20261205T0631Z-s00 bucket=2am-batch-jobs-AWS_ACCOUNT_1 prefix=jobs
+[harness 2026-12-05T06:31:48Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-05T06:31:48Z] aws CLI already on the image
+[harness 2026-12-05T06:31:48Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-12-05T06:31:59Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-12-05T06:32:00Z] status=running (fetching inputs)
+[harness 2026-12-05T06:32:01Z] WARNING: PDK_ROOT unresolved (see eda-runner-env.sh's four layers)
+[harness 2026-12-05T06:32:01Z] status=running (executing)
+[harness 2026-12-05T06:32:01Z] running (timeout 7200s): RS_SRC_SHA256=0a52badb1ac25e4ba89070484e9b383cdd6433ba69e8c155472a02c4849ab190 bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-05T06:32:05Z] running layout/jobs/diecheck.sh (15 args)
+[layout-job 2026-12-05T06:32:05Z] git root for klt path scopes: /var/tmp/eda-job-cryo91-diecheck-five-macro-repaired-20261205T0631Z-s00/src
+[layout-job 2026-12-05T06:32:06Z] install nix 2.28.4
+Note: a multi-user installation is possible. See https://nixos.org/manual/nix/stable/installation/installing-binary.html#multi-user-installation
+[1;31mwarning: installing Nix as root is not supported by this script![0m
+performing a single-user installation of Nix...
+directory /nix does not exist; creating it by running 'mkdir -m 0755 /nix && chown root /nix' using sudo
+copying Nix to /nix/store...
+
+installing 'nix-2.28.4'
+building '/nix/store/kan4b2s450daf0674v3f1gvskws44dky-user-environment.drv'...
+unpacking 1 channels...
+modifying /root/.profile...
+
+Installation finished!  To ensure that the necessary environment
+variables are set, either log in again, or type
+
+  . /root/.nix-profile/etc/profile.d/nix.sh
+
+in your shell.
+[layout-job 2026-12-05T06:32:18Z] fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+[layout-job 2026-12-05T06:33:27Z] check the PDK revision
+[layout-job 2026-12-05T06:33:27Z] record the toolchain
+[layout-job 2026-12-05T06:33:30Z] install the pinned klt (git+https://github.com/2AMLogic/klayout-tools@7ccd868794371c038f08a74a40a7c06de809e774)
+[layout-job 2026-12-05T06:33:53Z] installed klt git commit 7ccd868794371c038f08a74a40a7c06de809e774
+[layout-job 2026-12-05T06:33:53Z] netlist: pins
+[layout-job 2026-12-05T06:33:54Z] netlist: reference
+[layout-job 2026-12-05T06:33:54Z] klt lvs (budget 900s)
+[layout-job 2026-12-05T06:44:41Z] netlist: open control ctrl.clk
+[layout-job 2026-12-05T06:44:41Z] klt lvs: open control (budget 900s)
+[layout-job 2026-12-05T06:55:26Z] klt drc (drc): /var/tmp/eda-job-cryo91-diecheck-five-macro-repaired-20261205T0631Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=all,-antenna,-density,-cup), in the flake's dev shell for its klayout
+[layout-job 2026-12-05T07:26:11Z] klt drc (density): /var/tmp/eda-job-cryo91-diecheck-five-macro-repaired-20261205T0631Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=density), in the flake's dev shell for its klayout
+[layout-job 2026-12-05T07:32:19Z] klt drc (antenna): /var/tmp/eda-job-cryo91-diecheck-five-macro-repaired-20261205T0631Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=antenna), in the flake's dev shell for its klayout
+[layout-job 2026-12-05T07:32:57Z] klt drc (cup): /var/tmp/eda-job-cryo91-diecheck-five-macro-repaired-20261205T0631Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=cup), in the flake's dev shell for its klayout
+[layout-job 2026-12-05T07:33:15Z] klt lvs --check on both reports
+[layout-job 2026-12-05T07:33:16Z] CUP census: the CUP deck's markers against the pad hierarchy and the pin
+[layout-job 2026-12-05T07:33:18Z] summary: lvs exit 0, open control exit 3, decks exit 0/0/0/3, check exits 0/0
+2026-12-05T07:33:18.713142+00:00 diecheck pass=True
+[repo-script-run 2026-12-05T07:33:18Z] complete: all 1 declared output(s) present

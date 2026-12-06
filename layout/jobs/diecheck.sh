@@ -9,33 +9,49 @@
 # DEF the routed DEF it was assembled from, and OUTDIR (diecheck/out) the
 # declared output. The reference netlist is generated here, in the job, from
 # that DEF and the GDS's own pin labels (layout/netlist.py); nothing of it is
-# shipped or hand-edited. Three verdicts follow, each from the pinned klt:
+# shipped or hand-edited. The verdicts follow, each from the pinned klt:
 #
-#   lvs.json        klt lvs of the die against the generated netlist
-#   lvs-open.json   the same compare with one pin opened in the netlist copy:
-#                   the negative control, which must mismatch
-#   drc.json        klt drc with the PDK's own GF180D deck, every deck
-#                   including density, on the same GDS
+#   lvs.json          klt lvs of the die against the generated netlist
+#   lvs-open.json     the same compare with one pin opened in the netlist copy:
+#                     the negative control, which must mismatch
+#   drc.json          klt drc with the PDK's own GF180D deck on the precheck's
+#                     selection (diecheck.decks.drc: every deck but antenna,
+#                     density and cup)
+#   drc-density.json  the density deck, as the precheck's own stage runs it
+#   drc-antenna.json  the antenna decks, as the precheck's own stage runs them
+#   drc-cup.json      the CUP deck, which the precheck switches off: it runs
+#                     here as a pinned census (cup-census.json,
+#                     layout/cup_census.py), never for the verdict
+#
+# The pass verdict is the precheck's: the three selection decks clean. The
+# census fails the check when a CUP marker lies outside the unmodified pad
+# cells or the pinned marker count or digest moves (operator ruling,
+# 2026-12-05; layout/README.md, "The CUP census"). Each deck invocation lists
+# its selection's rule categories on an empty layout first and then requires
+# exactly that set: a native deck is "coverage_unknown" until its rule
+# categories are asserted.
 #
 # and then klt lvs --check replays both LVS reports in place (lvs.check.json,
 # lvs-open.check.json): a report whose own inputs no longer hash to what it
 # recorded is a failed check, and diecheck.json says so.
 #
-# --budget applies to each LVS compare and to the DRC deck as configured.
-# Exit 124 without a report, or a budgeted SIGKILL (137) before the writer
-# finishes, records a timeout and the job continues. Verdicts without a budget
-# run until completion or the outer cap. Reaching that cap before the summary
-# can leave the job without diecheck.json.
+# --budget applies to each LVS compare (lvs) and to each deck invocation
+# (drc, density, antenna, cup). Exit 124 without a report, or a budgeted
+# SIGKILL (137) before the writer finishes, records a timeout and the job
+# continues. Verdicts without a budget run until completion or the outer cap.
+# Reaching that cap before the summary can leave the job without
+# diecheck.json.
 # The open control and the replays need the compare's report: when the compare
-# has no complete report they are not run (exit -2 in diecheck.json).
+# has no complete report they are not run (exit -2 in diecheck.json). The
+# census needs the CUP deck's report: without one it is recorded as failed.
 #
 # The PDK is the one the precheck bootstraps (open_pdks at the pinned commit,
 # delivered by Ciel in the pinned precheck tree's flake). klt is installed
 # from the archived layout/toolchain.json. WS_KLT_HOME can supply an existing
 # venv. Both installs must report the pinned commit and a clean tree before LVS.
-# The native deck runs with the standalone klayout from the flake's dev shell.
-# The job's exit code is the LVS verdict, and whether the control failed and
-# the DRC is clean is read from diecheck.json.
+# The native decks run with the standalone klayout from the flake's dev shell.
+# The job's exit code is the LVS verdict, and whether the control failed, the
+# decks are clean and the census holds is read from diecheck.json.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -43,7 +59,8 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/nix-env.sh"
 
 usage() {
-	ws_log "usage: $0 GDS OUTDIR DEF [--break INST.PIN] [--budget lvs=SECONDS] [--budget drc=SECONDS]"
+	ws_log "usage: $0 GDS OUTDIR DEF [--break INST.PIN] [--budget STAGE=SECONDS]..."
+	ws_log "--budget names lvs, drc, density, antenna or cup"
 	exit 2
 }
 
@@ -57,6 +74,9 @@ shift 3
 break_pin=
 budget_lvs=0
 budget_drc=0
+budget_density=0
+budget_antenna=0
+budget_cup=0
 while [ $# -ne 0 ]; do
 	case "$1" in
 	--break)
@@ -69,13 +89,16 @@ while [ $# -ne 0 ]; do
 		stage="${2%%=*}"
 		secs="${2#*=}"
 		case "$stage" in
-		lvs | drc) ;;
-		*) ws_log "FATAL: --budget names lvs or drc, not $stage"; exit 2 ;;
+		lvs | drc | density | antenna | cup) ;;
+		*) ws_log "FATAL: --budget names lvs, drc, density, antenna or cup, not $stage"; exit 2 ;;
 		esac
 		[[ "$secs" =~ ^[1-9][0-9]*$ ]] || { ws_log "FATAL: --budget wants STAGE=SECONDS, got $2"; exit 2; }
 		case "$stage" in
 		lvs) budget_lvs="$secs" ;;
 		drc) budget_drc="$secs" ;;
+		density) budget_density="$secs" ;;
+		antenna) budget_antenna="$secs" ;;
+		cup) budget_cup="$secs" ;;
 		esac
 		shift 2
 		;;
@@ -126,6 +149,12 @@ command -v git >/dev/null 2>&1 && git init -q . && ws_log "git root for klt path
 
 precheck=layout/vendor/precheck
 pdk_name="$(ws_pin wafer_space.pdk.name)"
+decks_drc="$(ws_pin diecheck.decks.drc)"
+decks_density="$(ws_pin diecheck.decks.density)"
+decks_antenna="$(ws_pin diecheck.decks.antenna)"
+decks_cup="$(ws_pin diecheck.decks.cup)"
+pad_library="$(ws_pin wafer_space.template.pad)"
+die_top="$(ws_pin die.top)"
 ws_job_init "$out"
 ws_bootstrap "$precheck"
 pdk_root="$PWD/$precheck/gf180mcu"
@@ -146,6 +175,8 @@ klt_bin="$klt_home/bin/klt"
 klt_py="$klt_home/bin/python"
 installed_commit="$("$klt_bin" version --format json | python3 "$LAYOUT_JOBS_HELPER" verify-klt)"
 ws_phase "installed klt git commit $installed_commit"
+io_library="$pdk_root/$pdk_name/libs.ref/$pad_library/gds/$pad_library.gds"
+[ -s "$io_library" ] || { ws_log "FATAL: no pad library GDS at $io_library"; exit 1; }
 
 # The generator is the layout package; klt lvs records input paths relative
 # to a repository root (set above), so it runs from OUTDIR with the source
@@ -187,33 +218,56 @@ else
 	ws_phase "open control not run: the compare produced no report (exit $rc_lvs)"
 fi
 
-ws_phase "klt drc: $deck (decks=all), in the flake's dev shell for its klayout"
 klayout_bin="$(ws_nix_develop "$pdk_root/.." bash -c 'command -v klayout')"
-# A native deck is "coverage_unknown" until its rule categories are asserted:
-# list them from this deck and require exactly that set.
-ws_nix_develop "$pdk_root/.." env "$klt_bin" drc --engine klayout --deck-file "$deck" \
-	--klayout-binary "$klayout_bin" --pdk "$pdk_name" --pdk-root "$pdk_root" \
-	--deck-var "variant=$pdk_name" --deck-var decks=all --deck-var workers=8 \
-	--list-rule-categories >drc.categories.txt 2>>"$WS_OUT/console.log"
-[ -s drc.categories.txt ] || { ws_log "FATAL: no rule categories listed for $deck"; exit 1; }
-# The outer timer starts before KLayout. Give the deck the same budget, or
-# the heavy profile's full job window when no DRC budget was requested.
-drc_timeout_s="$budget_drc"
-if [ "$budget_drc" = 0 ]; then
-	drc_timeout_s=7200
-fi
-set +e
-# timeout(1) takes a command, not the ws_nix_develop function: the budget
-# wraps the same `nix develop` call the function makes.
-budgeted "$budget_drc" nix develop "$pdk_root/.." --accept-flake-config --command env "$klt_bin" drc "$gds" --top "$(ws_pin die.top)" \
-	--engine klayout --deck-file "$deck" --klayout-binary "$klayout_bin" --timeout-s "$drc_timeout_s" \
-	--expect-rule-categories-file drc.categories.txt \
-	--pdk "$pdk_name" --pdk-root "$pdk_root" --deck-var "variant=$pdk_name" \
-	--deck-var decks=all --deck-var workers=8 --min-klayout-version 0.30.9 \
-	--format json -o drc.json >>"$WS_OUT/console.log" 2>&1
-rc_drc=$?
-set -e
-log_timeout "klt drc" "$budget_drc" "$rc_drc"
+# One deck invocation: the selection's rule categories, listed by running the
+# deck on an empty layout, then the deck on the die with exactly that set
+# asserted. The outer timer starts before KLayout, so the deck gets the
+# stage's budget, or the heavy profile's full job window when none was given.
+# klt_drc leaves the deck's exit code in KLT_RC: a deck that found violations
+# exits 3, which set -e must not take for the job's own failure.
+klt_drc() {
+	local stage="$1" decks="$2" budget="$3" timeout_s="$3" rc
+	local base="drc-$stage"
+	[ "$stage" != drc ] || base=drc
+	if [ "$budget" = 0 ]; then
+		timeout_s=7200
+	fi
+	ws_phase "klt drc ($stage): $deck (decks=$decks), in the flake's dev shell for its klayout"
+	set +e
+	ws_nix_develop "$pdk_root/.." env "$klt_bin" drc --engine klayout --deck-file "$deck" \
+		--klayout-binary "$klayout_bin" --pdk "$pdk_name" --pdk-root "$pdk_root" \
+		--deck-var "variant=$pdk_name" --deck-var "decks=$decks" --deck-var workers=8 \
+		--list-rule-categories >"$base.categories.txt" 2>>"$WS_OUT/console.log"
+	rc=$?
+	set -e
+	if [ "$rc" -ne 0 ] || [ ! -s "$base.categories.txt" ]; then
+		ws_log "FATAL: klt drc --list-rule-categories exited $rc for decks=$decks"
+		exit 1
+	fi
+	set +e
+	# timeout(1) takes a command, not the ws_nix_develop function: the budget
+	# wraps the same `nix develop` call the function makes.
+	budgeted "$budget" nix develop "$pdk_root/.." --accept-flake-config --command env "$klt_bin" drc "$gds" --top "$die_top" \
+		--engine klayout --deck-file "$deck" --klayout-binary "$klayout_bin" --timeout-s "$timeout_s" \
+		--expect-rule-categories-file "$base.categories.txt" \
+		--pdk "$pdk_name" --pdk-root "$pdk_root" --deck-var "variant=$pdk_name" \
+		--deck-var "decks=$decks" --deck-var workers=8 --min-klayout-version 0.30.9 \
+		--format json -o "$base.json" >>"$WS_OUT/console.log" 2>&1
+	rc=$?
+	set -e
+	log_timeout "klt drc ($stage)" "$budget" "$rc"
+	KLT_RC="$rc"
+}
+
+klt_drc drc "$decks_drc" "$budget_drc"
+rc_drc="$KLT_RC"
+klt_drc density "$decks_density" "$budget_density"
+rc_density="$KLT_RC"
+klt_drc antenna "$decks_antenna" "$budget_antenna"
+rc_antenna="$KLT_RC"
+klt_drc cup "$decks_cup" "$budget_cup"
+rc_cup="$KLT_RC"
+[ -s drc-cup.json ] || ws_log "CUP census not run: the CUP deck produced no report (exit $rc_cup)"
 
 ws_phase "klt lvs --check on both reports"
 set +e
@@ -231,6 +285,16 @@ else
 fi
 set -e
 
-ws_phase "summary: lvs exit $rc_lvs, open control exit $rc_open, drc exit $rc_drc, check exits $rc_check/$rc_check_open"
-"$klt_py" "$LAYOUT_JOBS_HELPER" diecheck "$WS_OUT" "$gds" "$def" "$rc_lvs" "$rc_open" "$rc_drc" "$rc_check" "$rc_check_open" "${break_pin:-}" "$budget_lvs" "$budget_drc"
+if [ -s drc-cup.json ]; then
+	ws_phase "CUP census: the CUP deck's markers against the pad hierarchy and the pin"
+	"$klt_py" -m layout.cup_census "$gds" "$io_library" --report drc-cup.json --top "$die_top" \
+		--pdk-root "$pdk_root" --out cup-census.json >>"$WS_OUT/console.log" 2>&1 ||
+		ws_log "layout.cup_census exited $?"
+fi
+
+ws_phase "summary: lvs exit $rc_lvs, open control exit $rc_open, decks exit $rc_drc/$rc_density/$rc_antenna/$rc_cup, check exits $rc_check/$rc_check_open"
+"$klt_py" "$LAYOUT_JOBS_HELPER" diecheck "$WS_OUT" "$gds" "$def" \
+	--rc "lvs=$rc_lvs,open=$rc_open,drc=$rc_drc,density=$rc_density,antenna=$rc_antenna,cup=$rc_cup,check=$rc_check,check_open=$rc_check_open" \
+	--budget "lvs=$budget_lvs,drc=$budget_drc,density=$budget_density,antenna=$budget_antenna,cup=$budget_cup" \
+	--break "${break_pin:-}"
 exit "$rc_lvs"

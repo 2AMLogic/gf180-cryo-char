@@ -29,7 +29,8 @@ from generate import (
 
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.klt import (  # noqa: E402
-    KLT, envelope, extract, lef_abstract, native_options, run, sha, socket_check, store_envelopes,
+    KLT, envelope, extract, lef_abstract, lvs_request, native_options, run, sha, socket_check,
+    store_envelopes,
 )
 from layout.selection import landing  # noqa: E402
 
@@ -150,30 +151,8 @@ def terminal_of(pin, specs):
 
 
 def lvs(gds, top, reference, pins, classes, codes=(0,)):
-    request = {
-        "layout": {
-            "file": str(gds),
-            "deck": "gf180mcu",
-            "top": top,
-            "deck_options": {"metal_top": "11K"},
-            "declared_pins": pins,
-            "rename_declared_pins": True,
-        },
-        "reference": {
-            "netlist": str(reference),
-            "top": top,
-            "form": "subckt-call",
-            "deck": "gf180mcu",
-        },
-        "options": {
-            "flatten_layout": True,
-            "flatten_reference": True,
-            "combine_devices": False,
-            "anchor_top_level_pins": True,
-            "compare_parameters": {name: ["A", "P"] for name in classes},
-        },
-        "portable_paths": True,
-    }
+    request = lvs_request(gds, top, reference, pins, rename_pins=True,
+                          compare={name: ["A", "P"] for name in classes})
     report = run(["lvs", "-"], request=request, codes=codes, cwd=HERE, env=PDK_ENV)
     anchored = {
         (entry["layout"], tuple(entry["reference"].split("|")))

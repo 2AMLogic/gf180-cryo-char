@@ -9,8 +9,56 @@ _None yet._
 
 ## Entries
 
+### 2026-12-06
+
+- **Issue #93** (closed): Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna
+- **Issue #199** (closed): Consolidate eight copies of the curated klt lvs request dict into one layout/klt.py builder
+- **Issue #304** (closed): Verify hosted Evidence behavior for housekeeping PRs, cancellation, and overlapping main pushes
+- **Issue #331** (closed): Use the shared structure-map reader in six verification tests
+- **Issue #345** (closed): Share build and stream-install code between repair_carrier_power and repair_carrier_antenna
+- **PR #371**: feat(flow): route the decoder on the carrier with the north dummy of MIM 452 cut back
+- **PR #370**: feat(flow): cut windows in the bank's Metal4 dummy and clear the isolated-FET antenna deck
+
 ### 2026-12-05
 
+- **Issue #368** (closed): Share the fixed-route blockage step between fixture_routes and trial_route
+- **PR #369**: refactor(flow): fixture_routes uses trial_route's BLOCKAGES rewrite
+- **PR #367**: feat(flow): break the antenna on eight isolated-FET gates with Metal4 jumpers
+- **PR #366**: feat(flow): route the isolated FETs on the opened carrier
+- **Issue #176** (closed): Consolidate the nine map_rows() copies behind a (lo, hi) parameter
+- **PR #364**: feat(flow): open the isolated-FET bank on the installed carrier
+- **PR #363**: feat(flow): trial both stage orders on two pairs of exit layers
+- **PR #362**: refactor(selection): replay route_verify's native DRC options through klt.native_options
+- **PR #360**: refactor(klt): route four flow/ record scripts through layout.klt
+- **PR #358**: feat(flow): trial the decoder and the isolated FETs with the MIM corridor closed
+- **PR #357**: refactor(klt): build the curated LVS requests through one builder
+- **PR #356**: test(flow): keep both isolated-FET exit layers on a measured route
+- **PR #147**: fix(selection): make Dropped the only map-row disposition and refuse Cut in the target column
+- **Issue #361** (closed): refactor: route_verify.native_drc inlines klt.native_options twice
+- **Issue #359** (closed): Route four flow/ klt record scripts through layout/klt.py run()
+- **Issue #142** (closed): A Cut-prefixed structure-map row is labelled dropped by the contract and refused by the meander generator
+- **PR #354**: refactor(klt): route the MIM verifier's klt calls through layout.klt
+- **PR #353**: docs(readme): state the promoted die's stage and measured area
+- **PR #351**: feat(flow): open Metal3 and Metal4 through the isolated-FET bank so its 64 terminals can route
+- **PR #352**: feat(layout): promote the repaired five-macro die and record its fill as a build stage
+- **PR #350**: feat(layout): check, stage and verify the tape-out delivery
+- **PR #348**: refactor(flow): share build and install between the carrier repair stages
+- **PR #347**: refactor(selection): use layout.klt's run, KLT and native_options
+- **PR #290**: fix(layout): detect oscillator supply shorts through shared wells
+- **PR #346**: refactor(gds): write MIM and trial-grid streams through layout.gds
+- **PR #344**: feat(diecheck): CUP census on the precheck's deck set
+- **PR #342**: refactor: consolidate the landing-window replay into landing.py
+- **PR #338**: Clear the antenna deck on the 428-signal carrier with a Metal4 jumper on F1_424
+- **PR #341**: fix(flow): write carrier power repair GDS via layout.gds.write_gds
+- **Issue #349** (closed): Replace layout/mim/verify.py's private klt run, KLT and native-deck list with layout.klt
+- **Issue #324** (closed): README status block and layout/die.json still describe the 2026-11-26 template build
+- **Issue #189** (closed): Remove duplicate klt KLT/run/NATIVE copies in layout/selection and design/bank (finish #137)
+- **Issue #343** (closed): Migrate layout/mim and trial_grid deterministic GDS options to layout.gds (finish #217)
+- **Issue #91** (closed): Run die-level DRC and LVS on the populated chip_top and keep both clean at every integration
+- **Issue #226** (closed): Consolidate six duplicated committed-stream landing-window test suites and switch_banks.over_pins into layout/selection/landing.py
+- **Issue #334** (closed): Antenna deck reports 13 Metal3 markers on net F1_424 of the routed carrier
+- **Issue #339** (closed): flow/shuttle-stream/repair_carrier_power.py calls removed layout.selection.route.options()
+- **Issue #235** (closed): Replay layout/selection/route.py against the pinned PDK once the route_verify split lands
 - **PR #216**: refactor(klt): consolidate socket-check and lef-abstract callers
 - **PR #236**: refactor: extract the selection routing's post-build checks into layout/selection/route_verify.py
 - **PR #283**: Close the 428-signal carrier’s native metal and via checks

@@ -1,0 +1,260 @@
+{
+  "schema": "gf180-cryo-char.flow/carrier-isofet-exits/1",
+  "parent_def_sha256": "4ef611159231426b614641293c962533206a6f92e2947ca806565f7d19ac0750",
+  "parent_gds_sha256": "890d389d92cca115a129e1aab600c0980dcd986f213e981993678c804ff81858",
+  "def_sha256": "f02ac327d208e488c8bedc047e869213ef8ac471ac5f5563d70d17eb0b25cfcc",
+  "gds_sha256": "813b2c12d5887e5572eaac419095d6221649f4eac12d86cf30f9e0c83fa7232b",
+  "exits": [
+    36,
+    42
+  ],
+  "bank_origin_nm": [
+    1370000,
+    3310000
+  ],
+  "keepouts_removed": {
+    "Metal2": 3,
+    "Metal3": 4
+  },
+  "dummy_dropped_nm2": {
+    "Metal2": 3742000000,
+    "Metal3": 7353496200
+  },
+  "dummy_cut_at_pins_in_parent_nm2": {
+    "Metal3": 48893800
+  },
+  "exit_view_sha256": "2310432532f920b8bbf00ae7dc7fa89afcb6cf90328f0f535cbfdaca1a2e582f",
+  "exit_lef_sha256": "5fd631d6f42f6ea3a6f88739e328bcd0c93be2ec3bcaa3101da88b5e8ceb270e",
+  "blockages": {
+    "before": 6262,
+    "after": 6255
+  },
+  "fixed_nets": 428,
+  "signal_nets": 1638,
+  "native_drc": {
+    "version": "KLayout 0.30.12",
+    "pdk": "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "variant": "D",
+    "mode": "deep",
+    "decks": [
+      "metal1",
+      "metal2",
+      "metal3",
+      "metal4",
+      "metal5",
+      "via1",
+      "via2",
+      "via3",
+      "via4"
+    ],
+    "opened": {
+      "gds_sha256": "813b2c12d5887e5572eaac419095d6221649f4eac12d86cf30f9e0c83fa7232b",
+      "categories": 52,
+      "markers": {}
+    }
+  },
+  "physical_interfaces": {
+    "gds_sha256": "813b2c12d5887e5572eaac419095d6221649f4eac12d86cf30f9e0c83fa7232b",
+    "placed_instances": 1490,
+    "power_bonds": {
+      "VDD": 8,
+      "VSS": 10
+    },
+    "bank_supply_contacts": 87,
+    "analog_pads": 9,
+    "bank_bus_contacts": 184,
+    "isolated_capacitor_plates": 8,
+    "capacitor_contacts": 16,
+    "placement_preview": true,
+    "receiver_mode": {
+      "package_input": "bidir_PAD[2]",
+      "pad": "pad802",
+      "static_controls": {
+        "IE": 1,
+        "PD": 1,
+        "OE": 0,
+        "PU": 0,
+        "A": 0,
+        "CS": 0,
+        "SL": 0
+      },
+      "isolated_routed_nets": [
+        "ro_read",
+        "ro_read_b",
+        "static_pad802_A",
+        "static_pad802_CS",
+        "static_pad802_IE",
+        "static_pad802_OE",
+        "static_pad802_PD",
+        "static_pad802_PU",
+        "static_pad802_SL"
+      ],
+      "powered_standard_cells": 8
+    },
+    "oscillator_supply": {
+      "oscillator_addresses": [
+        482,
+        483,
+        484,
+        487,
+        994,
+        995,
+        996,
+        999
+      ],
+      "terminals": {
+        "ring_vro": 9,
+        "ring_vss": 9
+      },
+      "distinct_conductors": 2
+    },
+    "kelvin_meanders": {
+      "intrinsic_four_terminal_conductors": 12,
+      "distinct_port_windows": 48,
+      "independently_routed_ports": 48,
+      "sites_with_four_separate_conductors": 12,
+      "unrouted_sites": []
+    },
+    "oscillator_return": {
+      "substrate_paths": {
+        "package_nets": [],
+        "grounded_specimen_contacts": []
+      },
+      "grounded_specimen_contacts_checked": 7,
+      "without_isolation_wells": {
+        "package_nets": [
+          "VSS"
+        ],
+        "grounded_specimen_contacts": [
+          "dut_area_diode_bank.VSS",
+          "dut_array_nnative.VSS",
+          "dut_array_nthick.VSS",
+          "dut_array_nthin.VSS",
+          "dut_isofet_bank.VSS",
+          "dut_moscap_bank.VSS",
+          "dut_pres_bank.VSS"
+        ]
+      },
+      "bank_pickups": {
+        "intact": {
+          "return_isolated": true,
+          "local_pickups": 1188,
+          "substrate_pickups": 4208,
+          "has_guard_pin": true
+        },
+        "without_isolation_wells": {
+          "return_isolated": false,
+          "local_pickups": 0,
+          "substrate_pickups": 5396,
+          "has_guard_pin": true
+        }
+      }
+    },
+    "signal_nets": 1638,
+    "signal_nets_physically_connected": 428,
+    "specimen_banks": 11,
+    "specimen_contacts": 1287,
+    "specimen_bias_contacts": 12,
+    "grounded_diode_selection_contacts": 2
+  },
+  "isolated_fets_trial": {
+    "router_image": "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b",
+    "openroad": "26Q3-1510-g6cb3f2b704",
+    "driver_sha256": "a03571aa3fec182b79e75b5b80631b8841f24ac9958f3dd24bbbb6777d7be6f8",
+    "route_script_sha256": "d03c85d323a1a8914a3e9098864ab0c5db4d6341c46cae79fc7d7c4be297c8af",
+    "order_driver_sha256": "e7862faf616e35f6919478391b73d6709b6c6414f019393099763f5d579f5d18",
+    "order_script_sha256": "aea71c16f1fe8bb8d84edcdee2c3d0a190cd6165f143d1de686fb4f099193144",
+    "stage": "isolated-fets",
+    "nets": 64,
+    "fixed_nets_before": 428,
+    "router_input_sha256": "87dcb39c9b56cf1e686732d9de24dd23ec4a6a293b4cae0cac705c04e9fbbd39",
+    "global_route_overflow_h_v_total": [
+      14,
+      3,
+      1128
+    ],
+    "detailed_routed": true,
+    "detailed_route_iterations": 5,
+    "router_drc_findings": 0,
+    "findings_by_type_and_layer": {},
+    "routed": [
+      "F1_401",
+      "F1_402",
+      "F1_403",
+      "F1_404",
+      "F1_405",
+      "F1_406",
+      "F1_407",
+      "F1_408",
+      "F1_409",
+      "F1_410",
+      "F1_411",
+      "F1_412",
+      "F1_413",
+      "F1_414",
+      "F1_415",
+      "F1_416",
+      "F2_401",
+      "F2_402",
+      "F2_403",
+      "F2_404",
+      "F2_405",
+      "F2_406",
+      "F2_407",
+      "F2_408",
+      "F2_409",
+      "F2_410",
+      "F2_411",
+      "F2_412",
+      "F2_413",
+      "F2_414",
+      "F2_415",
+      "F2_416",
+      "F3_401",
+      "F3_402",
+      "F3_403",
+      "F3_404",
+      "F3_405",
+      "F3_406",
+      "F3_407",
+      "F3_408",
+      "F3_409",
+      "F3_410",
+      "F3_411",
+      "F3_412",
+      "F3_413",
+      "F3_414",
+      "F3_415",
+      "F3_416",
+      "F4_401",
+      "F4_402",
+      "F4_403",
+      "F4_404",
+      "F4_405",
+      "F4_406",
+      "F4_407",
+      "F4_408",
+      "F4_409",
+      "F4_410",
+      "F4_411",
+      "F4_412",
+      "F4_413",
+      "F4_414",
+      "F4_415",
+      "F4_416"
+    ],
+    "left_open": [],
+    "first_findings": [],
+    "runtime_s": 135,
+    "threads": 2,
+    "iteration_limit": 64,
+    "corridor_adjustment": 1.0,
+    "through_corridor": [],
+    "keepout_um": [
+      490.0,
+      3419.8,
+      3376.8,
+      4459.8
+    ]
+  }
+}

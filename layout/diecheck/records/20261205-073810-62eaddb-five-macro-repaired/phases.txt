@@ -1,0 +1,18 @@
+2026-12-05T05:30:40Z 1796448640 install nix 2.28.4
+2026-12-05T05:30:52Z 1796448652 fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+2026-12-05T05:32:07Z 1796448727 check the PDK revision
+2026-12-05T05:32:07Z 1796448727 record the toolchain
+2026-12-05T05:32:10Z 1796448730 install the pinned klt (git+https://github.com/2AMLogic/klayout-tools@7ccd868794371c038f08a74a40a7c06de809e774)
+2026-12-05T05:32:36Z 1796448756 installed klt git commit 7ccd868794371c038f08a74a40a7c06de809e774
+2026-12-05T05:32:36Z 1796448756 netlist: pins
+2026-12-05T05:32:37Z 1796448757 netlist: reference
+2026-12-05T05:32:37Z 1796448757 klt lvs (budget 900s)
+2026-12-05T05:41:49Z 1796449309 netlist: open control ctrl.clk
+2026-12-05T05:41:49Z 1796449309 klt lvs: open control (budget 900s)
+2026-12-05T05:51:42Z 1796449902 klt drc (drc): /var/tmp/eda-job-cryo91-diecheck-five-macro-repaired-20261205T0540Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=all,-antenna,-density,-cup), in the flake's dev shell for its klayout
+2026-12-05T06:16:46Z 1796451406 klt drc (density): /var/tmp/eda-job-cryo91-diecheck-five-macro-repaired-20261205T0540Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=density), in the flake's dev shell for its klayout
+2026-12-05T06:22:45Z 1796451765 klt drc (antenna): /var/tmp/eda-job-cryo91-diecheck-five-macro-repaired-20261205T0540Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=antenna), in the flake's dev shell for its klayout
+2026-12-05T06:23:23Z 1796451803 klt drc (cup): /var/tmp/eda-job-cryo91-diecheck-five-macro-repaired-20261205T0540Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=cup), in the flake's dev shell for its klayout
+2026-12-05T06:23:41Z 1796451821 klt lvs --check on both reports
+2026-12-05T06:23:43Z 1796451823 CUP census: the CUP deck's markers against the pad hierarchy and the pin
+2026-12-05T06:23:45Z 1796451825 summary: lvs exit 0, open control exit 3, decks exit 0/0/0/3, check exits 0/0

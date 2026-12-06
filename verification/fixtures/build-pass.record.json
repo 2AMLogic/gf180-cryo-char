@@ -116,6 +116,20 @@
       "top": "chip_top",
       "width_um": 3932
     },
+    "diecheck": {
+      "cup_census": {
+        "flat_markers": 6438,
+        "flat_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "report_items": 696,
+        "rule": "CUP.3"
+      },
+      "decks": {
+        "antenna": "antenna",
+        "cup": "cup",
+        "density": "density",
+        "drc": "all,-antenna,-density,-cup"
+      }
+    },
     "klt_install": "git+https://github.com/2AMLogic/klayout-tools@0000000000000000000000000000000000000000"
   },
   "record_id": "20261126-093000-ab12cd3-template",

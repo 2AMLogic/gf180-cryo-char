@@ -21,8 +21,8 @@ gf180mcuD), and the work was requested by a member of the wafer.space community.
 ## Status
 
 ```
-Area (measured, post-layout): not yet measured
-Design stage: spec
+Area (measured, post-layout): 20.140 mm²
+Design stage: layout-DRC-LVS-clean
 ```
 
 <!-- The two fields above are correct as they stand for a repo where nothing is

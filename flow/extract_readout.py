@@ -3,13 +3,13 @@
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 
 MACRO = Path(__file__).resolve().parent / "readout"
 ROOT = MACRO.parents[1]
 sys.path.insert(0, str(ROOT))
+from layout import klt  # noqa: E402
 from layout.records import sha256_file  # noqa: E402
 
 TOP = "cryo_char_ctrl"
@@ -38,23 +38,19 @@ def slim(report, spef, def_file):
 
 
 def record():
-    klt = os.environ.get("KLT", "klt")
     macro = f"flow/readout/{TOP}"
     spef, def_file = MACRO / f"{TOP}.spef", MACRO / f"{TOP}.def"
-    result = subprocess.run(
+    report = klt.run(
         [
-            klt, "extract", f"{macro}.gds",
+            "extract", f"{macro}.gds",
             "--pdk", "gf180mcuD", "--deck", "gf180mcu", "--top", TOP,
             "--deck-option", "metal_top=11K", "--parasitics",
             "--def-net-names", "--def-net-connections", f"{macro}.def",
             "--def-pins", f"{macro}.def", "--spef", f"{macro}.spef",
-            "--no-netlist", "--format", "json",
+            "--no-netlist",
         ],
-        cwd=ROOT, capture_output=True, text=True,
+        klt=os.environ.get("KLT", "klt"), codes=(0, 3), cwd=ROOT
     )
-    if result.returncode not in (0, 3):
-        raise RuntimeError(result.stderr or result.stdout[-1800:])
-    report = json.loads(result.stdout)
     if report.get("status") != "extracted":
         raise ValueError(f"Extraction did not complete: {report.get('status')}")
     with tempfile.NamedTemporaryFile(mode="w", dir=MACRO, delete=False) as output:

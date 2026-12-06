@@ -261,6 +261,43 @@ def add_keepouts(definition, rows):
     )
 
 
+def drop_keepouts(definition, rows):
+    """Remove blockages this placement appended, as a rebuild without them carries it."""
+    block = BLOCKAGES.search(definition)
+    if not block:
+        raise ValueError("The parent routing blockages must be preserved")
+    body = block[2]
+    for row in rows:
+        if body.count(row + "\n") != 1:
+            raise ValueError(f"Expected the appended blockage {row!r} exactly once")
+        body = body.replace(row + "\n", "", 1)
+    return definition.replace(
+        block[0],
+        f"BLOCKAGES {int(block[1]) - len(rows)} ;\n{body}END BLOCKAGES",
+        1,
+    )
+
+
+def exits_placement(definition, name, views, opened, origin):
+    """The placement DEF as a rebuild with this bank's `--exits` view carries it.
+
+    `views` and `opened` are the bank's committed and exit pin records and
+    `origin` its placement origin in nanometres. The rebuild appends the keepouts
+    of every layer but those whose dummy the exits drop. Returns the DEF and,
+    by dropped layer, the number of keepouts it does not carry."""
+    keep = {
+        metal: rects
+        for metal, rects in views["exterior_keepouts_nm"].items()
+        if metal in opened["dummy_dropped_for_exits_nm2"]
+    }
+    x, y = origin
+    masters = {name: {"exterior_keepouts_nm": keep}}
+    rows = specimen_keepouts(masters, {name: db.Box(x, y, x, y)})
+    return drop_keepouts(definition, rows), {
+        metal: len(rects) for metal, rects in keep.items()
+    }
+
+
 def build(parent, physical, views, records, lefs, tech, output, gds, report):
     if digest(parent) != json.loads(PARENT.read_text())["carrier_input_def_sha256"]:
         raise ValueError("Expected the committed selection-carrier routing input")
