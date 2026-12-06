@@ -143,6 +143,11 @@ class RepairTests(unittest.TestCase):
         self.assertTrue(all(a[1] < b[0] for a, b in zip(repair.DROPS, repair.DROPS[1:])))
         self.assertLess(repair.DROPS[-1][1] / 2000, 1370.0)
 
+    def test_empty_drop_table_keeps_the_wire_and_all_mask_areas(self):
+        self.assertEqual(repair.drop_lines(drops=[]), [RUN_WIRE])
+        self.assertEqual(repair.detoured(ENTRY, drops=[]), ENTRY)
+        self.assertEqual(repair.drop_change([]), {"Metal4": (0, 0), "Via4": (0, 0), "Metal5": (0, 0)})
+
     def test_refuses_a_route_without_the_run_or_already_repaired(self):
         wire = (X1, Y, X2)
         with self.assertRaisesRegex(ValueError, "already carries a jumper"):
