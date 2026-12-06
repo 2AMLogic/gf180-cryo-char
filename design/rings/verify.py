@@ -8,7 +8,6 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 
@@ -16,7 +15,9 @@ import klayout.db as db
 from generate import HERE, LIBRARIES, PUBLIC, inputs
 
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.klt import KLT, extract, lvs_request, native_options, run, sha  # noqa: E402
+from layout.klt import (  # noqa: E402
+    curated_drc, extract, lvs_request, native_drc, rule_categories, run, sha,
+)
 
 
 def lvs(family, gds, fault=False):
@@ -74,11 +75,7 @@ def library_curated_control(pdk):
     source = inputs(pdk, "12t")["gds"]
     counts = Counter()
     for name, qty in (("inv_1", 142), ("nand2_1", 1), ("buf_1", 1)):
-        r = run(
-            ["drc", source, "--deck", "gf180mcu", "--top", library + "__" + name],
-            codes=(3,),
-            cwd=HERE,
-        )
+        r = curated_drc(source, library + "__" + name, codes=(3,), cwd=HERE)
         for rule in ("nplus.enclosing.comp.1", "pplus.space.ncomp.1"):
             counts[rule] += qty * r["rule_counts"][rule]
     return dict(counts)
@@ -152,35 +149,10 @@ def check(family, pdk, categories, scratch, library_control):
     bodies = Counter((d["class"], d["nets"]["b"]) for d in ext["devices"])
     if bodies != {("nfet", "vss"): 146, ("pfet", "vro"): 146}:
         raise ValueError(f"{name}: unexpected transistor bodies: {bodies}")
-    curated = run(
-        ["drc", gds, "--deck", "gf180mcu", "--top", name],
-        codes=(3,) if family == "12t" else (0,),
-        cwd=HERE,
-    )
+    curated = curated_drc(gds, name, codes=(3,) if family == "12t" else (0,), cwd=HERE)
     if curated["rule_counts"] != (library_control if family == "12t" else {}):
         raise ValueError(f"{name}: the curated deck reported additional findings")
-    native = run(
-        [
-            "drc",
-            gds,
-            "--deck",
-            "gf180mcu",
-            "--top",
-            name,
-            *native_options(pdk),
-            "--expect-rule-categories-file",
-            categories,
-        ],
-        cwd=HERE
-    )
-    declared = set(categories.read_text().splitlines())
-    if (
-        native["status"] != "clean"
-        or native["violation_count"] != 0
-        or set(native["coverage"]["rules_checked"]) != declared
-        or len(declared) != 763
-    ):
-        raise ValueError(f"{name}: incomplete native DRC")
+    native = native_drc(gds, name, categories, pdk=pdk, cwd=HERE)
     layout = db.Layout()
     layout.read(str(gds))
     ports = {}
@@ -213,7 +185,7 @@ def check(family, pdk, categories, scratch, library_control):
         "native": {
             "status": native["status"],
             "violations": 0,
-            "checked_categories": len(declared),
+            "checked_categories": len(native["coverage"]["rules_checked"]),
             "deck": native["provenance"]["deck"],
         },
         "curated": {"status": curated["status"], "rules": curated["rule_counts"]},
@@ -228,19 +200,7 @@ def main():
     pdk = args.pdk.resolve()
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
-        categories = scratch / "categories.txt"
-        cats = subprocess.check_output(
-            [
-                KLT,
-                "drc",
-                "--deck",
-                "gf180mcu",
-                *native_options(pdk),
-                "--list-rule-categories",
-            ],
-            text=True,
-        )
-        categories.write_text(cats)
+        categories, _ = rule_categories(scratch / "categories.txt", pdk)
         control = library_curated_control(pdk)
         results = {f: check(f, pdk, categories, scratch, control) for f in LIBRARIES}
     report = HERE / "verification.json"

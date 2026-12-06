@@ -33,7 +33,7 @@ from generate import (  # noqa: E402
 
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.gds import write_gds  # noqa: E402
-from layout.klt import KLT, native_options, run, sha  # noqa: E402
+from layout.klt import KLT, curated_drc, native_drc, rule_categories, run, sha  # noqa: E402
 from layout.selection import landing  # noqa: E402
 
 LVS_RUNSET = "libs.tech/klayout/tech/lvs/gf180mcu.lvs"
@@ -69,33 +69,6 @@ BUS_PAIR = {"d": 1, "g": 2, "s": 3, "b": 4}
 def parse_box(text):
     """The box a generator record stored as its KLayout string."""
     return db.Box(*map(int, re.findall(r"-?\d+", text)))
-
-
-def native_drc(top, pdk, categories, path):
-    report = run(
-        [
-            "drc",
-            path,
-            "--deck",
-            "gf180mcu",
-            "--top",
-            top,
-            *native_options(pdk),
-            "--expect-rule-categories-file",
-            categories,
-        ],
-        cwd=HERE
-    )
-    checked = report["coverage"]["rules_checked"]
-    if (
-        report["status"] != "clean"
-        or report["violation_count"] != 0
-        or len(checked) != 763
-    ):
-        raise ValueError(
-            f"{top}: native DRC {report['status']} {report['rule_counts']}"
-        )
-    return report
 
 
 def solo_filled(code, cell_gds, isolated, fill_script, scratch):
@@ -142,12 +115,9 @@ def check_drc(
 ):
     """Both decks on one stream: full native deck clean, curated at primitive control only."""
     native = native_drc(
-        native_top or name, pdk, categories, native_path or f"{name}.gds"
+        native_path or f"{name}.gds", native_top or name, categories, pdk=pdk, cwd=HERE
     )
-    curated = run(
-        ["drc", f"{name}.gds", "--deck", "gf180mcu", "--top", name], codes=(3,),
-        cwd=HERE
-    )
+    curated = curated_drc(f"{name}.gds", name, codes=(3,), cwd=HERE)
     if curated["rule_counts"] != {rule: fets for rule in INHERENT}:
         raise ValueError(
             f"{name}: the integration added curated findings: {curated['rule_counts']}"
@@ -180,10 +150,7 @@ def control(pdk, scratch):
         cell.name = f"primitive_{model}"
         path = scratch / f"{cell.name}.gds"
         write_gds(layout, path, dbu=0.001)
-        report = run(
-            ["drc", str(path), "--deck", "gf180mcu", "--top", cell.name], codes=(3,),
-            cwd=HERE
-        )
+        report = curated_drc(path, cell.name, codes=(3,), cwd=HERE)
         if report["rule_counts"] != {rule: 1 for rule in INHERENT}:
             raise ValueError(
                 f"{model}: unexpected primitive control {report['rule_counts']}"
@@ -341,22 +308,7 @@ def landing_evidence(untrimmed, pads, track, limits):
 def verify(pdk, scratch, fill_script, record, placed, rails, reports, untrimmed):
     """Every check on the regenerated views, `untrimmed` being the `--no-trim` control's
     bank stream; returns the verification record."""
-    categories = scratch / "categories.txt"
-    categories.write_text(
-        subprocess.check_output(
-            [
-                KLT,
-                "drc",
-                "--deck",
-                "gf180mcu",
-                *native_options(pdk),
-                "--list-rule-categories",
-            ],
-            text=True,
-        )
-    )
-    if len(categories.read_text().splitlines()) != 763:
-        raise ValueError("Expected 763 GF180D native DRC rule categories")
+    categories, _ = rule_categories(scratch / "categories.txt", pdk)
     built = sorted(record["cells"])
     checks = {}
     for code in built:

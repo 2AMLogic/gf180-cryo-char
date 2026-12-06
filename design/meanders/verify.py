@@ -9,7 +9,6 @@ import argparse
 import json
 from pathlib import Path
 import re
-import subprocess
 import sys
 import tempfile
 
@@ -19,7 +18,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import generate  # noqa: E402
 from layout.gds import write_gds  # noqa: E402
-from layout.klt import KLT, lvs_request, native_options, run, sha  # noqa: E402
+from layout.klt import (  # noqa: E402
+    curated_drc, lvs_request, native_drc, rule_categories, run, sha,
+)
 from layout.selection import landing  # noqa: E402
 
 BANK = generate.BANK
@@ -33,54 +34,30 @@ DECK_VARS = {
     "run_mode": "flat",
     "top_lvl_pins": "true",
 }
-CATEGORIES = 763
 
 
 def drc(stream, pdk, categories, scratch):
-    native = run(
-        [
-            "drc",
-            f"{stream}.gds",
-            "--deck",
-            "gf180mcu",
-            "--top",
-            stream,
-            *native_options(pdk),
-            "--expect-rule-categories-file",
-            str(categories),
-            "-o",
-            str(scratch / f"drc-native-{stream}.json"),
-        ],
-        cwd=HERE
+    native = native_drc(
+        f"{stream}.gds",
+        stream,
+        categories,
+        pdk=pdk,
+        cwd=HERE,
+        output=scratch / f"drc-native-{stream}.json",
     )
-    curated = run(
-        [
-            "drc",
-            f"{stream}.gds",
-            "--deck",
-            "gf180mcu",
-            "--top",
-            stream,
-            "-o",
-            str(scratch / f"drc-curated-{stream}.json"),
-        ],
-        cwd=HERE
+    curated = curated_drc(
+        f"{stream}.gds",
+        stream,
+        cwd=HERE,
+        output=scratch / f"drc-curated-{stream}.json",
     )
-    declared = set(categories.read_text().splitlines())
-    if (
-        native["status"] != "clean"
-        or native["violation_count"] != 0
-        or set(native["coverage"]["rules_checked"]) != declared
-        or len(declared) != CATEGORIES
-    ):
-        raise ValueError(f"{stream}: incomplete or failing native DRC")
     if curated["status"] != "clean" or curated["rule_counts"]:
         raise ValueError(f"{stream}: the curated deck reported findings")
     return {
         "native": {
             "status": native["status"],
             "violations": 0,
-            "checked_categories": len(declared),
+            "checked_categories": len(native["coverage"]["rules_checked"]),
             "deck": native["provenance"]["deck"],
         },
         "curated": {"status": curated["status"], "rules": curated["rule_counts"]},
@@ -469,20 +446,7 @@ def main():
         control = scratch / "control"
         control.mkdir()
         generate.generate(control, trim=False)
-        categories = scratch / "categories.txt"
-        categories.write_text(
-            subprocess.check_output(
-                [
-                    KLT,
-                    "drc",
-                    "--deck",
-                    "gf180mcu",
-                    *native_options(pdk),
-                    "--list-rule-categories",
-                ],
-                text=True,
-            )
-        )
+        categories, _ = rule_categories(scratch / "categories.txt", pdk)
         results = check(pdk, scratch, control, categories)
         results["sha256"] = {
             path.name: sha(path)
