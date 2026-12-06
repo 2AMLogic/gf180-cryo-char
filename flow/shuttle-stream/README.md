@@ -1211,3 +1211,69 @@ cmp /tmp/decoder-antenna-record.json "$d/device-carrier/decoder-antenna.json"
 `build` reads the parent stream before the DEF masks, as the stages before it do, and refuses a mask that changes anywhere but its jumpers, drops and run move or by any other area, a new via or Metal3 or Metal4 shape within one wire spacing of the metal that was there, metal inside a blockage and a stream that differs from its parent beyond the top's route masks. `record` reads the stage directory, not a fetched pair, and refuses a marker on the metal, via, antenna or dummy metal decks, a parent deck that no longer reports what the decoder-routed carrier's record keeps, a reader result for another stream and a survey of another stream or of fewer than ten rules.
 
 `verification/test_decoder_antenna.py` needs no stream: it draws the jumpers, the drops and the run move on a one-cell stand-in, writes and reads back the stream, and requires the record's refusals and the committed record against the tables and both surveys. With `DECODER_ANTENNA_PARENT` set to a directory holding the decoder-routed carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also runs `build` on the real parent and requires the recorded GDS and DEF digests.
+
+## The transistor arrays on the installed carrier
+
+The five array stages are the stages [issue #330](https://github.com/2AMLogic/gf180-cryo-char/issues/330) still has open: on the committed trial each was cut off at 16 iterations on the placement, with 707 of their 1,040 nets open. `array_trial.py` measures them where the two stages before them now stand, on the repaired carrier above with its 582 fixed nets and the `spec_452` cut. Each stage runs alone on that parent, with the committed trial driver's own input and readback (`trial_route.py`), on the committed trial script and in the image the routing stages pin, on two threads: once to its global route alone (`--global-only`, no net drawn) and once to the detailed router's cap. It installs nothing and runs no native deck, because it changes nothing on the stream. [Record](device-carrier/array-trial.json)
+
+Every array net runs from its array bank, in the specimen row south of the two large MIM specimens, to one contact on the north edge of a selector bank. The record reads the place of each contact from the placement. A bank in the corridor between `spec_454` and `spec_455` is reached through the corridor; the banks of the lower row north of the band keep their contacts on the edge that has the upper row's bank 4 µm above it.
+
+| Stage | Nets | Bank open above | Bank with another bank 4 µm above its contacts | Bank in the corridor |
+| --- | ---: | ---: | ---: | ---: |
+| Native NMOS array | 120 | 24 | 96 | 0 |
+| Thick-oxide NMOS array | 168 | 0 | 117 | 51 |
+| Thick-oxide PMOS array | 224 | 100 | 0 | 124 |
+| Thin-oxide NMOS array | 240 | 3 | 93 | 144 |
+| Thin-oxide PMOS array | 288 | 224 | 0 | 64 |
+| All five | 1,040 | 351 | 306 | 383 |
+
+The global router ends four stages in overflow and the fifth with none. The overflow is by metal, and the last column is where the overflow that persisted through its last congestion iterations lies, by the regions the record names: the corridor is the one between `spec_454` and `spec_452`, the channel the one between `spec_453` and `spec_455`, and the strip the one above the band and below the selector banks. [Global routes](device-carrier/array-trial.json)
+
+| Stage | Max H / Max V / total overflow | Metal2 | Metal3 | Metal4 | Metal5 | Persistent overflow, in cells |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Native NMOS array | 9 / 3 / 1,543 | 228 | 1,046 | 4 | 265 | selector banks 280, strip 1 |
+| Thick-oxide NMOS array | 9 / 3 / 1,754 | 181 | 1,377 | 14 | 182 | selector banks 260 |
+| Thick-oxide PMOS array | 18 / 1 / 4,257 | 1 | 3,237 | 0 | 1,019 | north of `spec_452` 4, selector banks 3 |
+| Thin-oxide NMOS array | 15 / 5 / 3,285 | 263 | 2,495 | 12 | 515 | selector banks 211, north of `spec_452` 90, under `spec_454` 14, corridor 5, under `spec_452` and `spec_453` 5, strip 1, channel 1 |
+| Thin-oxide PMOS array | 0 / 0 / 0 | 0 | 0 | 0 | 0 | none |
+
+The global route alone does not separate the stages: it finds a path for every net of the thin-oxide PMOS array, where the committed trial's detailed route left 244 of its 288 open. Where the persistent overflow lies follows where the nets end. The three stages with contacts under another bank keep most of it at the selector banks (280, 260 and 211 cells). The thin-oxide NMOS array, which also has 144 nets on the corridor banks, keeps 90 more north of `spec_452`, between the corridor and `spec_455`; the thick-oxide PMOS array, with 124 there and none under another bank, ends with seven.
+
+The detailed control ran on the native NMOS array, the smallest stage, to the cap the routing stages use. On OpenROAD `26Q3-1510-g6cb3f2b704` on two threads it ended at 64 iterations in 2,279 s with 80 of the 120 nets routed and 40 left open on 267 findings, 212 of them shorts. The committed trial stood at 81 routed and 39 open on 308 findings when it stopped that stage at 16 iterations on the placement, so the cap does not change the outcome. The open nets are 13 of the 21 that end on `sw_bank_22`, 18 of the 48 on `sw_bank_23`, 8 of the 48 on `sw_bank_24` and 1 of the 3 on `sw_bank_25`. The findings lie in the ways north out of the specimen row: 109 west of `spec_454`, where the isolated FETs' 64 routes run, and 68 in the channel between `spec_453` and `spec_455`, with the decoder's escapes in the corridor between; then 32 north of `spec_452`, 28 at the selector banks, 25 south of the band and 5 in the strip above it.
+
+| Check on the native NMOS array alone | Result |
+|---|---|
+| Global route, no net drawn | 120 of 120 routed; overflow 9 / 3 / 1,543, as the committed trial's 8 / 2 / 1,456 |
+| Detailed route to the cap of 64 | 80 of 120 routed, 40 open, 267 findings, 64 iterations, 2,279 s |
+| The same stage on the committed trial, 16 iterations on the placement | 81 of 120 routed, 39 open, 308 findings |
+
+The detailed controls of the other four stages are not run: on a shared worker at two threads the smallest took 38 minutes, and the committed trial took 658 to 4,046 s for 16 iterations of each of them on 16 threads. No route is installed, no spec row or bound changes, and nothing is cut.
+
+### Reproduction
+
+Start from the repaired carrier: either build it as above, or fetch its GDS and DEF from the broker. `/tmp/exit-lefs` is the carrier LEFs with the isolated-FET bank's exit abstract. Each global route takes about a minute, the detailed control 2,279 s and `record` under a minute.
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+m=$d/device-carrier/decoder-antenna.artifacts.json
+parent=/tmp/cryo-array-trial-parent
+work=/tmp/cryo-array-trial
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+mkdir -p "$parent" "$work"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.gds" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.gds"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.def" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.def"
+for stage in array-nnative array-nthick array-pthick array-nthin array-pthin; do
+    python "$d/array_trial.py" stage "$parent/candidate.def" "$stage" "$work/$stage-global" \
+        /tmp/exit-lefs "$tech" --threads 2 --global-only
+done
+python "$d/array_trial.py" stage "$parent/candidate.def" array-nnative "$work/array-nnative" \
+    /tmp/exit-lefs "$tech" --threads 2 --iterations 64
+python "$d/array_trial.py" record "$parent/candidate.def" "$parent/candidate.gds" "$work" \
+    /tmp/exit-lefs "$tech" /tmp/array-trial.json
+cmp /tmp/array-trial.json "$d/device-carrier/array-trial.json"
+```
+
+`stage` needs Docker and refuses a parent other than the repaired carrier and a directory that is not fresh. `record` reads the run folders, not a fetched pair: it prepares each stage's input again from the parent and refuses a run that read another, a run without its `run.json` and log, two runs of one mode, runs of one stage that were not given the same nets and runs made on more than one OpenROAD build. A run named for the stage is its detailed control and one named `<stage>-global` its global route.
+
+`verification/test_array_trial.py` needs no stream: it reads the places of a contact and the regions off a stand-in floorplan, the record's refusals, and the committed record against the repaired carrier, the committed trial, the exit and decoder-trial records and the placement. With `ARRAY_TRIAL_PARENT` set to a directory holding the repaired carrier as `candidate.def`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also prepares the five inputs from the real parent and requires the digests the runs read.
