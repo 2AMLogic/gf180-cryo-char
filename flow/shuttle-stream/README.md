@@ -1031,3 +1031,85 @@ cmp /tmp/isofet-windows-record.json "$d/device-carrier/isofet-windows.json"
 `record` reads the stage directory, not a fetched pair, and refuses a marker on the metal, via, antenna or dummy metal decks, a parent deck that no longer reports what the jumpered carrier's record keeps, and a reader result for another stream.
 
 `verification/test_isofet_windows.py` needs no stream: it draws the jumpers and the drops on a one-cell stand-in under the bank's hierarchy of cells, cuts the windows, writes and reads back the stream, and requires the record's refusals and the committed record against the tables. With `ISOFET_WINDOWS_PARENT` set to a directory holding the jumpered carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also runs `build` on the real parent and requires the recorded GDS and DEF digests.
+
+## Decoder routes with the north dummy of MIM 452 cut back
+
+The stage after the windows routes the decoder's 90 nets and fixes them into the carrier. Its parent is the repaired carrier above, GDS SHA-256 `16d44738…` and DEF `1e750bcd…`, and `decoder_routes.py` refuses another. Its GDS is `1af49dc1…` and its DEF `fa450719…`. [Record](device-carrier/decoder-routes-carrier.json) · [Routes](device-carrier/decoder-routes.def.gz)
+
+The decoder's escapes to the selector banks above `spec_452` pass through the 3.2 µm between that specimen and selector bank 02. The specimen's dummy Metal2 and Metal3 reach its north outline, and the 2 µm of clearance the placement keeps around them ends 1.2 µm below the bank, which closes the channel. On this carrier, as on the [decoder trial](#decoder-before-the-isolated-fets-with-the-mim-corridor-closed), the decoder closes only with the two north keepouts cut back 2 µm. Its control is the committed trial driver's decoder stage on the carrier as placed (`decoder_routes.py control`, [record](device-carrier/decoder-uncut-control.json)): in 60 iterations it closes 86 of the 90 nets and leaves `member_enable[7]`, `member_enable[8]`, `member_enable[9]` and `member_enable_b[7]` open with 16 Metal2 shorts, four of them through `spec_452` itself. The stage makes the cut on the installed carrier. In the stream it takes the last 2 µm off the specimen's dummy Metal2 and Metal3 at its north edge: 573.60 µm² of the Metal2 slab and 434.00 µm² of Metal3, a row of 3 µm tiles that remain as 3 × 1 µm pieces and a wider piece at the east end. The dummy that remains keeps its 2 µm of clearance to the outline, and the two keepouts end there, as `decoder_first.py cut` writes them and the [decoder trial](device-carrier/decoder-first-trial.json) recorded them. The stage refuses a cut that leaves the clearance past the keepouts, and a stream that differs from its parent beyond the specimen's two dummy layers and the route masks the routes change.
+
+The router input is the committed trial driver's own for the decoder: the 90 open nets with the 492 fixed before them and a blockage on the exact metal of each, SHA-256 `efa7d472…`, prepared from the cut carrier. The stage routes in passes, each with the committed routing stages' flow (`device-carrier/decoder-route.tcl`). On OpenROAD `26Q3-1510-g6cb3f2b704` on two threads the first pass closed 89 nets in 60 iterations and left `member_enable[11]` open with two Metal2 spacing findings against `F4_416` and the obstructions beside it at x = 677 µm, far from the cut. Routed once more on the state the first pass ended on, with the other 581 nets fixed, it closed in 6 iterations with no finding, and the router's report on the whole design is then empty. The archive holds each decoder net as the pass that closed it drew it, and each pass's `routed.def` is the trial driver's on the same input, byte for byte.
+
+The routes use Metal1 to Metal5 and Via1 to Via4, about 590 mm of wire for the 90 nets, and add 171,472.34 µm² (0.1715 mm²) of metal and cuts to the top level. Nineteen of the nets run through the band the cut opened above `spec_452`: 139.36 µm² of Metal3 and 9.30 µm² of Metal2 lie inside the keepouts as the placement carried them, `member_enable[7]`, `member_enable[8]` and `member_enable[11]` among them. No added metal lies inside a blockage of the cut carrier, which keeps its 6,255. 582 of its 1,638 signal nets are fixed.
+
+| Check on the routed carrier | Result |
+|---|---|
+| Carrier probe | 582 of 1,638 regular nets connected; every other count equals the windowed carrier's |
+| Native Metal1–Metal5 and Via1–Via4 decks, 52 rules in deep mode | no marker |
+| Native antenna deck, 24 rules | 108 markers on 12 nets; none on the windowed carrier |
+| Native dummy metal decks, 15 rules in deep mode | no marker, as on the windowed carrier |
+
+### Antenna on the enable gates of the selector banks
+
+The antenna markers are the stage's own: the windowed carrier passed the same deck as this stage's parent control, and the repair above left its stream with none. Every marker lies on a net that drives a selector bank's enable input, `bank_enable[k]` or `bank_enable_b[k]` to its `ben` or `ben_b` pin, and the deck measures each against the gates behind that pin. No measured gate carries a diode: the three nets behind thin-oxide gates read at Metal3 in `ANT.16_i_ANT.4` and the four behind thick-oxide gates in `ANT.16_ii_ANT.4`, where the rules ask for 400.
+
+| Rule | Nets | Markers | Gate (µm²) | Sidewall (µm²) | Ratio |
+|---|---|---:|---:|---:|---:|
+| `ANT.16_i_ANT.4` | `bank_enable[17]`, `bank_enable_b[60]`, `bank_enable_b[62]` | 21 | 4.0 to 6.0 | 1,865.76 to 2,882.22 | 466.44 to 569.89 |
+| `ANT.16_ii_ANT.4` | `bank_enable[22]`, `bank_enable[27]`, `bank_enable[28]`, `bank_enable_b[8]` | 31 | 0.552 to 1.724 | 1,333.34 to 1,932.42 | 947.73 to 3,337.83 |
+| `ANT.16_i_ANT.5` | `bank_enable[60]` | 5 | 4.0 | 2,792.56 | 698.14 |
+| `ANT.16_i_ANT.6` | `bank_enable[5]`, `bank_enable[60]`, `bank_enable_b[23]`, `bank_enable_b[28]`, `bank_enable_b[29]` | 51 | 4.0 to 8.0 | 2,979.81 to 5,171.17 | 480.99 to 711.71 |
+
+`bank_enable[60]` is reported at Metal4 and at Metal5. The deck's measured values and the nets of each rule are in the record.
+
+The stage is routed with zero router findings and is not clean on the native deck. The seven nets the deck reports at Metal3 carry their run to the bank on that layer, and would read as the [eight jumpers](#metal4-jumpers-on-the-isolated-fet-gates) left the isolated-FET gates if each met its run from Metal4 up; the five it reports at Metal5 carry long runs on the top metal, which no jumper shortens, and `F2_403` was repaired by carrying part of such a run on Metal4. That is an inference from the deck's reports and not a measured repair: no jumper is drawn here, and the repair is the next item for this stage on [issue #330](https://github.com/2AMLogic/gf180-cryo-char/issues/330).
+
+MetalTop, density and the full 763-rule decks and LVS were not run on this stream, and die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91).
+
+The routed carrier is in the KLT artifact broker, its [GDS and DEF](device-carrier/decoder-routes.artifacts.json), so the repair and the array stages start from these bytes on any host.
+
+### Reproduction
+
+Start from the windowed carrier: either build it as above, or fetch its GDS and DEF from the broker as in the section above. `/tmp/exit-lefs` is the carrier LEFs with the bank's exit abstract. The control and the route take about twenty minutes each in the pinned image, the stream under a minute, a few minutes each for the metal and via decks and for each antenna deck, seconds for the dummy metal decks and the probe from half an hour to three quarters of an hour on a shared worker. The native runs used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`.
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+m=$d/device-carrier/isofet-windows.artifacts.json
+parent=/tmp/cryo-decoder-routes-parent
+out=/tmp/cryo-decoder-routes
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+deck="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+mkdir -p "$parent" "$out"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.gds" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.gds"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.def" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.def"
+python "$d/decoder_routes.py" control "$parent/candidate.def" /tmp/exit-lefs "$tech" \
+    /tmp/cryo-decoder-uncut /tmp/decoder-uncut-control.json > /tmp/decoder-uncut-control.stdout
+python "$d/decoder_routes.py" route "$parent/candidate.def" /tmp/exit-lefs "$tech" "$out" > "$out/route.stdout"
+python "$d/decoder_routes.py" apply "$parent/candidate.def" "$parent/candidate.gds" /tmp/exit-lefs "$tech" \
+    "$out/routes.def.gz" "$out/route.json" "$out/candidate.def" "$out/candidate.gds" > "$out/apply.stdout"
+cmp "$out/routes.def.gz" "$d/device-carrier/decoder-routes.def.gz"
+python "$d/probe_carrier.py" "$out/candidate.gds" "$out/candidate.def" /tmp/exit-lefs \
+    "$out/interfaces.json" --placement-preview
+native() {  # input, report, decks
+    klayout -b -r "$deck" -rd "input=$1" -rd "report=$2" -rd variant=D -rd run_mode=deep \
+        -rd threads=2 -rd "decks=$3"
+}
+dummy=dummy_metal1,dummy_metal2,dummy_metal3,dummy_metal4,dummy_metal5
+native "$out/candidate.gds" "$out/metal-via.lyrdb" metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
+native "$out/candidate.gds" "$out/antenna.lyrdb" antenna
+native "$out/candidate.gds" "$out/dummy.lyrdb" "$dummy"
+native "$parent/candidate.gds" "$out/parent-antenna.lyrdb" antenna
+native "$parent/candidate.gds" "$out/parent-dummy.lyrdb" "$dummy"
+python "$d/read_antenna.py" --contained "$out/antenna.lyrdb" "$out/candidate.gds" "$out/candidate.def" \
+    /tmp/exit-lefs "$tech" > "$out/antenna-read.json"
+python "$d/decoder_routes.py" record "$out" "$out/interfaces.json" "$out/metal-via.lyrdb" \
+    "$out/antenna.lyrdb" "$out/antenna-read.json" "$parent/candidate.gds" "$out/parent-antenna.lyrdb" \
+    "$out/dummy.lyrdb" "$out/parent-dummy.lyrdb" /tmp/decoder-routes-record.json \
+    --klayout "KLayout 0.30.12" --pdk "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+cmp /tmp/decoder-routes-record.json "$d/device-carrier/decoder-routes-carrier.json"
+```
+
+`control` needs Docker too: its record carries the host's run time beside the row the committed driver reads, so its counts are compared with the committed one and not its bytes. `route` needs Docker and writes nothing into the stage directory but each pass's run folder, the routes archive and its record. `apply` reads the parent stream before the DEF masks, as the stages before it do. `record` reads the stage directory, not a fetched pair, and refuses a marker on the metal, via and dummy metal decks, a parent deck that no longer reports what the windowed carrier's record keeps, and a reader result for another stream.
+
+`verification/test_decoder_routes.py` needs no stream: it reads two stand-in passes back, requires the archive, the record's refusals and the committed archive, record, control and broker manifest against the windowed carrier and the decoder trial, cuts the specimen's dummy on a stand-in under its hierarchy of cells and installs added route metal into a stream. With `DECODER_ROUTES_PARENT` set to a directory holding the windowed carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also runs `apply` on the real parent with the committed archive and requires the recorded GDS and DEF digests.
