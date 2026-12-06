@@ -27,7 +27,7 @@ import klayout.db as db  # noqa: E402
 from assemble import stream  # noqa: E402
 from place_specimens import pins_to_route, source_points  # noqa: E402
 from probe_carrier import probe  # noqa: E402
-from specimen_banks import write_views  # noqa: E402
+from specimen_banks import mask_path, write_views  # noqa: E402
 from test_compact_carrier import CompactCarrierGeometry  # noqa: E402
 
 RESTORED = {"418", "427", "428", "429"}
@@ -69,7 +69,7 @@ class EarlierSelection(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             here = Path(tmp)
             trial = write_views(here / "trial.gds", here / "trial-lef", masks=earlier_selection.mask_path)
-            current = write_views(here / "current.gds", here / "current-lef")
+            current = write_views(here / "current.gds", here / "current-lef", masks=mask_path)
             self.assertEqual(digest(here / "trial.gds"), placement["specimen_views_sha256"])
         self.assertEqual({name for name in trial if trial[name] != current[name]}, {"dut_moscap_bank"})
         self.assertEqual(sum(len(v["pins"]) for v in trial.values()), 1287)

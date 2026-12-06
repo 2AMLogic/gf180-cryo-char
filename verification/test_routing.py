@@ -102,8 +102,9 @@ class RecordTest(unittest.TestCase):
         for i, (a, na) in enumerate(boxes):
             for b, nb in boxes[i + 1:]:
                 self.assertFalse(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3], (na, nb))
-                self.assertGreaterEqual(max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]), route.BANK_GAP, (na, nb))
-        self.assertLessEqual(max(at["x"] + at["w"] for at in PLACED.values()), route.X_END)
+                gap_nm = max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3])
+                self.assertGreaterEqual(gap_nm, 4_000, (na, nb))
+        self.assertLessEqual(max(at["x"] + at["w"] for at in PLACED.values()), 3_480_000)
         self.assertEqual(PLACED["28"]["row"], 0)
         self.assertEqual(PLACED["28"]["x"], min(at["x"] for at in PLACED.values()))
 
