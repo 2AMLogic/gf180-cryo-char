@@ -29,6 +29,7 @@ from decoder_first import (
 )
 from place_specimens import blockages, exits_placement
 from specimen_banks import EXITS, write_views
+import earlier_selection
 from trial_route import router_input
 
 DEVICE = FLOW / "device-carrier"
@@ -188,8 +189,13 @@ class DecoderFirst(unittest.TestCase):
         (bank, _), layers = next(iter(EXITS.items())), next(iter(EXITS.values()))
         with tempfile.TemporaryDirectory() as tmp:
             here = Path(tmp)
-            views = write_views(here / "views.gds", here / "lef")
-            opened = write_views(here / "exits.gds", here / "exit-lef", exits=True)
+            views = write_views(
+                here / "views.gds", here / "lef", masks=earlier_selection.mask_path
+            )
+            opened = write_views(
+                here / "exits.gds", here / "exit-lef", exits=True,
+                masks=earlier_selection.mask_path,
+            )
             state, removed = exits_placement(
                 self.committed,
                 bank,

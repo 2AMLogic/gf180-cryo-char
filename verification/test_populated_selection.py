@@ -15,6 +15,8 @@ from layout.gds import write_gds
 from layout.selection import route
 
 FLOW = route.ROOT / "flow/shuttle-stream"
+sys.path.insert(0, str(FLOW))
+import earlier_selection
 GDS = FLOW / "populated-selection.gds.gz"
 RECORD = FLOW / "populated-selection.json"
 
@@ -44,7 +46,9 @@ class PopulatedSelection(unittest.TestCase):
             )
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            result = self.replay(route.GDS, out)
+            selection = out / "routing.gds"
+            selection.write_bytes(gzip.decompress(earlier_selection.path("layout/selection/routing.gds").read_bytes()))
+            result = self.replay(selection, out)
             self.assertEqual(result.returncode, 0, result.stderr)
             replayed = json.loads((out / "report.json").read_text())
             # The committed output carries the four original physical masters.

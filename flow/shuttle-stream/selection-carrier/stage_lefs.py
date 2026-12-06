@@ -3,9 +3,15 @@
 import argparse
 import hashlib
 from pathlib import Path
+import re
 import shutil
+import sys
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT), str(ROOT / "flow/shuttle-stream")]
+import earlier_selection  # noqa: E402
+
+BANK = "layout/selection/banks/sw_bank_26.lef"
 LIB = "gf180mcu_fd_sc_mcu7t5v0"
 MIM = "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0"
 
@@ -32,8 +38,33 @@ def main():
         (ROOT / "layout/selection/banks", "sw_bank_*.lef"),
     ):
         files.update({f.name: f for f in directory.glob(pattern)})
+    # The carrier records were made on the earlier selection: with
+    # CRYO_EARLIER_SELECTION=1, sw_bank_26 is the abstract of the 187 um bank the
+    # saved selection block holds, not the rebuilt one.
+    if earlier_selection.enabled():
+        files["sw_bank_26.lef"] = earlier_selection.path(BANK)
     for name, source in files.items():
         shutil.copyfile(source, args.output / name)
+    check_bank(args.output / "sw_bank_26.lef")
+
+
+def check_bank(lef):
+    """Refuse a staged `sw_bank_26` abstract whose SIZE is not that of the cell in the
+    saved selection block."""
+    import klayout.db as db
+
+    layout = db.Layout()
+    layout.read(str(earlier_selection.KEPT.parent / "populated-selection.gds.gz"))
+    box = layout.cell("sw_bank_26").bbox()
+    size = re.search(r"^\s*SIZE\s+(\S+)\s+BY\s+(\S+)\s*;", lef.read_text(), re.M)
+    if size is None or (round(float(size[1]) / layout.dbu), round(float(size[2]) / layout.dbu)) != (
+        box.width(),
+        box.height(),
+    ):
+        raise ValueError(
+            "The staged sw_bank_26 abstract is not the saved block's bank; "
+            f"set {earlier_selection.ENV}=1 to stage the one the carrier records used"
+        )
 
 
 if __name__ == "__main__":

@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
 from assemble import stream
+import earlier_selection
 from place_specimens import (
     add_keepouts,
     blockages,
@@ -364,7 +365,7 @@ class SpecimenCarrier(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             here = Path(tmp)
             gds = here / "devices.gds"
-            views = write_views(gds, here / "lef")
+            views = write_views(gds, here / "lef", masks=earlier_selection.mask_path)
             self.assertEqual(len(views), 11)
             ro_lef = (here / "lef/dut_ro_bank.lef").read_text()
             for pin, use in (
@@ -585,7 +586,9 @@ class SpecimenCarrier(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as tmp:
             here = Path(tmp)
-            views = write_views(here / "devices.gds", here / "lef")
+            views = write_views(
+                here / "devices.gds", here / "lef", masks=earlier_selection.mask_path
+            )
             layout = stream(here / "devices.gds")
             sealed = sealed_pins(
                 layout.cell("dut_isofet_bank"), views["dut_isofet_bank"]
@@ -594,7 +597,10 @@ class SpecimenCarrier(unittest.TestCase):
                 {k: len(v) for k, v in views["dut_isofet_bank"]["exterior_keepouts_nm"].items()},
                 {"Metal1": 4, "Metal2": 3, "Metal3": 4, "Metal4": 4, "Metal5": 4},
             )
-            write_views(here / "exits.gds", here / "exit-lef", exits=True)
+            write_views(
+                here / "exits.gds", here / "exit-lef", exits=True,
+                masks=earlier_selection.mask_path,
+            )
             with (here / "exits.gds").open("rb") as f:
                 digest = hashlib.file_digest(f, "sha256").hexdigest()
             self.assertEqual(digest, record["specimen_views_sha256"])
@@ -673,7 +679,9 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertEqual((alone["exits"], both["exits"]), ([46], [42, 46]))
         with tempfile.TemporaryDirectory() as tmp:
             here = Path(tmp)
-            views = write_views(here / "devices.gds", here / "lef")
+            views = write_views(
+                here / "devices.gds", here / "lef", masks=earlier_selection.mask_path
+            )
             layout = stream(here / "devices.gds")
             sealed = sealed_pins(
                 layout.cell("dut_isofet_bank"),
@@ -689,7 +697,8 @@ class SpecimenCarrier(unittest.TestCase):
                         "specimen_banks.EXITS", {"dut_isofet_bank": layers}
                     ):
                         view = write_views(
-                            here / f"{name}.gds", here / f"{name}-lef", exits=True
+                            here / f"{name}.gds", here / f"{name}-lef", exits=True,
+                            masks=earlier_selection.mask_path,
                         )["dut_isofet_bank"]
                     with (here / f"{name}.gds").open("rb") as f:
                         digest = hashlib.file_digest(f, "sha256").hexdigest()
@@ -1108,7 +1117,7 @@ class SpecimenCarrier(unittest.TestCase):
         overhanging = set()
         with tempfile.TemporaryDirectory() as tmp:
             here = Path(tmp)
-            write_views(here / "devices.gds", here / "lef")
+            write_views(here / "devices.gds", here / "lef", masks=earlier_selection.mask_path)
             layout = stream(here / "devices.gds")
             for name, box in record["placements_nm"].items():
                 cell = layout.cell(name)

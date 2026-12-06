@@ -57,6 +57,63 @@
       },
       "curated_control": 20
     },
+    "418": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 2,
+            "reference": 2,
+            "matched": 2
+          },
+          "devices": {
+            "layout": 5,
+            "reference": 5,
+            "matched": 5
+          },
+          "pins": {
+            "layout": 2,
+            "reference": 2,
+            "matched": 2
+          }
+        },
+        "bodies": {
+          "pfet": [
+            "s418_sdb"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 40.0,
+          "l_um": 40.0,
+          "model": "pfet_03v3",
+          "fingers": 1,
+          "devices": 5,
+          "finger_span_um": 39.65,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 20,
+          "rules": {
+            "nplus.enclosing.comp.1": 5,
+            "nplus.space.pcomp.1": 5,
+            "pplus.enclosing.comp.1": 5,
+            "pplus.space.ncomp.1": 5
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 20
+    },
     "421": {
       "lvs": {
         "status": "match",
@@ -381,6 +438,177 @@
             "nplus.enclosing.comp.1": 1,
             "nplus.space.pcomp.far.1": 1,
             "pplus.enclosing.comp.far.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "427": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "pfet": [
+            "s427_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 0.42,
+          "l_um": 0.38,
+          "model": "pfet_03v3",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 29.62,
+          "ld_um": 2.8689
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "428": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "pfet": [
+            "s428_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 30.0,
+          "l_um": 0.38,
+          "model": "pfet_03v3",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 8.48,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
+            "pplus.space.ncomp.1": 1
+          }
+        },
+        "native": {
+          "status": "clean",
+          "violations": 0,
+          "checked_categories": 763,
+          "deck": "gf180mcu.drc",
+          "klayout": "0.30.14"
+        }
+      },
+      "curated_control": 4
+    },
+    "429": {
+      "lvs": {
+        "status": "match",
+        "counts": {
+          "nets": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          },
+          "devices": {
+            "layout": 10,
+            "reference": 10,
+            "matched": 10
+          },
+          "pins": {
+            "layout": 3,
+            "reference": 3,
+            "matched": 3
+          }
+        },
+        "bodies": {
+          "pfet": [
+            "s429_b"
+          ]
+        },
+        "klayout": "0.30.12",
+        "drawn": {
+          "w_um": 30.0,
+          "l_um": 0.28,
+          "model": "pfet_03v3",
+          "fingers": 10,
+          "devices": 1,
+          "finger_span_um": 7.58,
+          "ld_um": 0.52
+        }
+      },
+      "drc": {
+        "curated": {
+          "status": "violations",
+          "violations": 4,
+          "rules": {
+            "nplus.enclosing.comp.1": 1,
+            "nplus.space.pcomp.1": 1,
+            "pplus.enclosing.comp.1": 1,
             "pplus.space.ncomp.1": 1
           }
         },
@@ -913,24 +1141,28 @@
       "status": "match",
       "counts": {
         "nets": {
-          "layout": 34,
-          "reference": 34,
-          "matched": 34
+          "layout": 45,
+          "reference": 45,
+          "matched": 45
         },
         "devices": {
-          "layout": 140,
-          "reference": 140,
-          "matched": 140
+          "layout": 175,
+          "reference": 175,
+          "matched": 175
         },
         "pins": {
-          "layout": 34,
-          "reference": 34,
-          "matched": 34
+          "layout": 45,
+          "reference": 45,
+          "matched": 45
         }
       },
       "bodies": {
         "pfet": [
+          "s418_sdb",
           "s422_b",
+          "s427_b",
+          "s428_b",
+          "s429_b",
           "s439_b",
           "s440_b",
           "s441_b"
@@ -944,14 +1176,14 @@
     "drc": {
       "curated": {
         "status": "violations",
-        "violations": 124,
+        "violations": 156,
         "rules": {
-          "nplus.enclosing.comp.1": 31,
-          "nplus.space.pcomp.1": 8,
+          "nplus.enclosing.comp.1": 39,
+          "nplus.space.pcomp.1": 16,
           "nplus.space.pcomp.far.1": 23,
-          "pplus.enclosing.comp.1": 8,
+          "pplus.enclosing.comp.1": 16,
           "pplus.enclosing.comp.far.1": 23,
-          "pplus.space.ncomp.1": 31
+          "pplus.space.ncomp.1": 39
         }
       },
       "native": {
@@ -962,7 +1194,7 @@
         "klayout": "0.30.14"
       }
     },
-    "curated_control": 124
+    "curated_control": 156
   },
   "controls": {
     "native_vt_model_swapped_for_6v": {
@@ -995,13 +1227,13 @@
     }
   },
   "pdk_open_pdks_commit": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
-  "npfet_review_recorded": false,
+  "npfet_review_recorded": true,
   "sha256": {
-    "moscap_cells.gds": "65969be9a86756806b57f7c5c9071f63a7d39934b469a100cd5cc9470fe9ec10",
-    "moscap_bank.gds": "d57760289b3b67fbef8ea7a263e83ffe601041efad82ff438971fcd5e8be400a",
-    "moscap_cells.spice": "82ff8b593d4de173750da63edfb28470ec4dbba07bfcaeab9951d03450f1c0fe",
-    "moscap_bank.spice": "1aae713f7c05040d5696e06d7f53fd71827c8bebf6904bca73874d30aeda3a55",
-    "geometry.json": "2c0d1e6d1e469b381804b3b21fda7b06758cc2b16bc867e1ee8fb4fe6d8ddfbc",
-    "moscap_bank.fill.json": "b3b1d895c87366781b8b1026748ab05394045a9287b9c488458a3f023b5219eb"
+    "moscap_cells.gds": "dba2294116be552a8ed070fe938b38fc22939703e33dd468ec808adbed6c739c",
+    "moscap_bank.gds": "3daae31abe4d41a117036ebc916949582f5df5f6ebbb76d9b586e9ee01896f01",
+    "moscap_cells.spice": "9d9c6b21b3893e64c1659f5956d9f5d861dca89d1a81fd139ff4d574a9edd161",
+    "moscap_bank.spice": "d5f8f2c492cb5e266eb00d711450b8ce2a2ac70876c29d75d2356bf664542af3",
+    "geometry.json": "72df00aade484b604e67d6c3ae298b5329098eaec1563f9fcdb266378a9035df",
+    "moscap_bank.fill.json": "5d2ee03f45511ceba34c75e59f1e53509f1dc7ccda130f8c9d34b36409ef4823"
   }
 }

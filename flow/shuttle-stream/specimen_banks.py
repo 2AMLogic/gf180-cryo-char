@@ -327,13 +327,20 @@ def contacts(path, cell, labels):
     return pins
 
 
-def build_views(exits=False, layers=None):
+def build_views(exits=False, layers=None, masks=None):
     """Serialize the eleven specimen masters into one layout. Returns the layout,
     the source stream every view was cut from, and each view's pin record.
 
     With `exits`, the banks named in `EXITS` give up the dummy metal of the
     layers their terminals leave on, and a view that still seals a pin is refused.
-    `layers` stands in for those layers, for a measurement of another pair."""
+    `layers` stands in for those layers, for a measurement of another pair.
+    `masks` locates each bank's mask (`mask_path` of this module by default, the
+    kept masters under `CRYO_EARLIER_SELECTION=1`); a replay of a committed
+    trial's record reads the masters that trial consumed."""
+    if masks is None:
+        import earlier_selection
+
+        masks = earlier_selection.mask_path if earlier_selection.enabled() else mask_path
     opened_layers = (
         {bank: tuple(layers) for bank in EXITS} if layers is not None else EXITS
     )
@@ -346,7 +353,7 @@ def build_views(exits=False, layers=None):
     chosen = {}
     record = {}
     for relative in BANKS:
-        path = mask_path(relative)
+        path = masks(relative)
         src = stream(path)
         cell = src.top_cell()
         bounds = cell.bbox()
@@ -501,8 +508,8 @@ def check_placed(saved, name, original, data):
             raise ValueError(f"{name}.{pin} lost its serialized contact label")
 
 
-def write_views(destination, directory, exits=False, layers=None):
-    layout, chosen, record = build_views(exits, layers)
+def write_views(destination, directory, exits=False, layers=None, masks=None):
+    layout, chosen, record = build_views(exits, layers, masks)
     write_gds(layout, destination)
     saved = stream(destination)
     for name, original in chosen.items():

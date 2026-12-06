@@ -86,9 +86,11 @@ its destination:
 - Ring, code 482: `F1_482` is VRO, `F2_482` the local ground return. `en` and
   `out` are not bus pins (#89).
 - MOS capacitor, code 417: `F1_417` is the gate; the strapped S/D/B is the
-  p-substrate at VSS and has no pin. Overlap cell 424: `F1_424` the gate,
-  `F2_424` the common S/D, its body the substrate. 422: `F1_422`, `F2_422`
-  and `F3_422`, the last its isolated N-well.
+  p-substrate at VSS and has no pin. P-channel plate 418: `F1_418` the gate,
+  `F2_418` the strapped S/D/B on an N-well of its own. Overlap cell 424:
+  `F1_424` the gate, `F2_424` the common S/D, its body the substrate. 422 and
+  the p-channel overlap cells 427-429: `F1`, `F2` and `F3` of the code, the
+  last its isolated N-well.
 - Code 511: the DUT-side `F{k}_511` and `S{k}_511` are joined by the short
   strap, on purpose. Code 510 leaves them open.
 
@@ -104,8 +106,10 @@ D, G and S alone, and the MOS-capacitor bank's three n-channel plates
 (`moscap_substrate`: 417, 421, 423) carry a bus pin for the gate alone and
 its nine n-channel overlap cells (`moscap_substrate_body`) for the gate and
 the common S/D. The array banks' 128 p-channel codes (`fet`, each body in an
-N-well of its own) keep pair 4, as the four p-channel N-well bodies of the
-capacitor bank (422, 439-441, `moscap_body`) keep pair 3. The map forbids a
+N-well of its own) keep pair 4, as the seven p-channel N-well bodies of the
+capacitor bank (422, 427-429, 439-441, `moscap_body`) keep pair 3; its
+p-channel plate 418 (`moscap`) keeps its strapped S/D/B, on an N-well of its
+own, on pair 2. The map forbids a
 selection switch on the substrate, and `test_bus_interface.py` checks the
 twelve tied landings against `design/moscap/geometry.json` and the array
 split against `design/array-banks/interface.json` and the banks'
@@ -119,9 +123,10 @@ split against `design/array-banks/interface.json` and the banks'
 from the build is listed in `CUT` in `bus_interface.py` with its reason, which
 makes it `cut` with no pins: the address stays reserved and the selector's
 `CUT_PATHS` synthesis mask is set to match when the controller is rebuilt.
-`CUT` holds 418 and 427-429, the four `npfet_01v8` codes the MOS-capacitor
-bank withholds pending the map's source review, and `test_bus_interface.py`
-checks the set and its reasons against `design/moscap/geometry.json`. A
+`CUT` is empty. It held 418 and 427-429, the four `npfet_01v8` codes, until
+Decision 0003 confirmed them as `pfet_03v3` and #191 built them, and
+`test_bus_interface.py` checks the set and its reasons against
+`design/moscap/geometry.json`. A
 dropped, cut or reserved address has no pin anywhere in the design.
 
 A cut is recorded only in `CUT`, never in the map: the target column of a cut
@@ -257,7 +262,7 @@ extract` reads every transistor at the reference card's W, L, AD, AS, PD and
 PS, every NMOS body on `vss` and every PMOS body on `vdd`; the extracted
 netlist passes the probe against the interface narrowed to that bank; the
 abstract covers every pin. The complete path, assembled from the 29
-extractions joined on the pins the die shares, is 2,642 switches and 5,284
+extractions joined on the pins the die shares, is 2,664 switches and 5,328
 transistors and passes the probe whole. Two faults drawn on bank 00's real
 layout are caught by both the probe and LVS: a Metal3 strap between the
 `F1_B00` and `S1_B00` tracks (a force/sense short) and a Metal2 wire from a
@@ -269,7 +274,7 @@ interface reaches a pin with one Via2 stub from a 1.0 µm trunk on Metal3, and
 the decks merge dummy metal into drawn metal, so dummy fill over a pin is
 metal the stub lands on: `DM.n.3` keeps dummy 2.0 µm from drawn metal on its
 own layer. The pinned fill kept Metal2 dummy off the pins but covered all
-**2,353** pads the 29 abstracts declare with Metal4 and Metal5 dummy at
+**2,372** pads the 29 abstracts declare with Metal4 and Metal5 dummy at
 100 %, all but the 29 west `vss` pads with Metal1 dummy, and the 58 supply
 pads with Metal3 dummy.
 `switch_banks.py` records the Metal2 pad under every pin label and, once the
@@ -283,11 +288,11 @@ the generator refuses a bank whose abstract declares any other rectangle; the
 east `vss` pad, which the descriptor does not name, stays as drawn. On the
 0.8 µm exit pitch the pads of a column merge into one strip, so the cut takes
 a 3.3 µm-deep band out of the fill along the top and bottom edges of every
-column rather than 2,353 holes: 29,869.8 µm² over the 29 banks, 4.41 % of
-their 676,987 µm². The
-untrimmed fill is the control: 2,353 of 2,353 pads under dummy; the committed
-stream has **0 of 2,353** on all four layers and every window clear. The cut
-takes Metal1 from at least 52.06 % to at least 47.56 %, Metal3 at its
+column rather than 2,372 holes: 30,106.1 µm² over the 29 banks, 4.41 % of
+their 683,047 µm². The
+untrimmed fill is the control: 2,372 of 2,372 pads under dummy; the committed
+stream has **0 of 2,372** on all four layers and every window clear. The cut
+takes Metal1 from at least 50.44 % to at least 46.98 %, Metal3 at its
 tightest on `sw_bank_28` from 31.45 to 30.60 %, and Metal4 and Metal5 from at
 least 87.01 % to at least 82.94 %, every metal above the fill script's 30 %
 bound, which the generator checks after the cut; Metal2 is untouched, its
@@ -318,7 +323,7 @@ stream checks in CI.
 | 23 | 368–383 | 16 | 3 | 6 | 102 | 307 × 87 | 96 / 204 / 90 |
 | 24 | 384–399 | 16 | 3 | 6 | 102 | 307 × 87 | 96 / 204 / 90 |
 | 25 | 400–415 | 16 | 4 | 8 | 134 | 307 × 101 | 115 / 268 / 107 |
-| 26 | 416–417, 421–426 | 8 | 4 | 8 | 40 | 187 × 101 | 52 / 80 / 44 |
+| 26 | 416–418, 421–429 | 12 | 4 | 8 | 62 | 247 × 101 | 71 / 124 / 63 |
 | 27 | 436–446 | 11 | 3 | 6 | 56 | 232 × 87 | 63 / 112 / 57 |
 | 28 | 450–463 | 14 | 2 | 4 | 60 | 263 × 59 | 84 / 120 / 80 |
 | 29 | 465–468, 471–474, 478–479 | 10 | 2 | 4 | 44 | 203 × 59 | 72 / 88 / 68 |
@@ -328,7 +333,7 @@ stream checks in CI.
 | 62 | 994–996, 999 | 4 | 2 | 4 | 20 | 113 × 59 | 28 / 40 / 24 |
 
 
-The 29 macros take 676,987 µm², 0.68 mm², about 5.2 % of the 3,047 × 4,233
+The 29 macros take 683,047 µm², 0.68 mm², about 5.3 % of the 3,047 × 4,233
 µm core; the density-fill band that lets a standalone macro clear the deck's
 density rules is about half of each outline.
 
@@ -367,7 +372,7 @@ pad, trim on by default and `--no-trim` the untrimmed control, in the
 `isofet_bank` (`design/isolated-fets`, #171; its 2 Metal2 supply pads at the
 perimeter corners, trim on by default and `--no-trim` the untrimmed control, in
 the [isolated-FET README](../../design/isolated-fets/README.md#physical-verification))
-and the 29 switch banks above (at their 2,353 declared pads on 0.8 µm pitch,
+and the 29 switch banks above (at their 2,372 declared pads on 0.8 µm pitch,
 where the pads of a column merge into one strip) apply it.
 
 ## Routing to the pads
@@ -396,36 +401,51 @@ The carrier's Metal5 package labels assign the first two analog pads in reverse 
 |---|---|
 | Trunk | 13 Metal3 tracks at 5 µm pitch, starting at y = 4679. The five GUARD tracks span x = 488 to 3483. Each force and sense track ends 0.5 µm beyond its outermost via centres. |
 | Pad landings | a Metal2 bar across the eight ASIG5V fingers of each pad, 0.5 µm into the pad cell at y = 4746; one Metal2 stub per pad with a Via2 where it meets its tracks (GUARD's stub takes all five) |
-| Bank rows | Two rows span the north edge, with their pin edges at y = 4660 and 4555. Seven more banks extend the column at x = 1777–2084 down to y = 3709. Bank 28 sits at the west end of the north row. |
+| Bank rows | Two rows span the north edge, with their pin edges at y = 4660 and 4555. Seven more banks extend the column at x = 1777–2084 down to y = 3709. Bank 28 sits at the west end of the north row. The 247 µm bank 26 sits at the east end of the north row, x = 3138–3385, above bank 27; bank 60 sits at x = 1592–1765 above bank 30. |
 | West margin | The eight MIM routes leave bank 28 through the channel at x = 442–490. |
 | MIM specimens | Codes 454 and 455 flank the central bank column at x = 490 and 2096. Their south edges align at y = 3419.8. The 12 µm routing channel above 454 carries eight Metal3 tracks at 1 µm pitch. The taller 455 extends 3.8 µm into the channel below its top-plate route. Codes 452 and 453 sit below the central column at x = 1787 with a 26 µm gap between them. |
 
 The tight rectangle around all 29 banks and four MIM specimens measures
-**2886.8 × 1240.2 µm**. The bank outlines and full MIM LEF footprints occupy
-3.4068144 mm². The tighter channels and common south edge of the large
-capacitors reduce the empty area from 0.2421008 to **0.17339496 mm²**, or **4.84%** of the new
+**2896.0 × 1240.2 µm**. The bank outlines and full MIM LEF footprints occupy
+3.4128744 mm². The tighter channels and common south edge of the large
+capacitors reduce the empty area from 0.2421008 to **0.1775046 mm²**, or **4.94%** of the
 rectangle. The regression test reads the instance placements from `routing.gds`
 and checks the unrounded fraction against 5%.
 
-![The 29 switch banks and four capacitor footprints occupy 95.16% of their bounding rectangle along the north edge of the shuttle floorplan.](figures/compact-selection.png)
+![The 29 switch banks and four capacitor footprints occupy 95.06% of their bounding rectangle along the north edge of the shuttle floorplan.](figures/compact-selection.png)
+
+The drawing shows the placement before #191 moved bank 26 to the east column.
+
+Bank 26 is the one bank that changed size when codes 418 and 427-429 were
+built: 247 µm wide instead of 187 µm. At its former F1 axis it started at
+x = 1525 µm, 56 µm into bank 25, and the 188 µm that the two 4 µm gaps leave
+between banks 25 and 06 holds neither it nor the 232 µm bank 27. It therefore takes the 342 µm slot at the
+east end of the north row, the only one that fits it. Bank 27 drops to the
+second row beneath it and bank 60 (173 × 59 µm) takes bank 26's former slot
+above bank 30. The east column's F1 axis moves 15 µm east, to x = 3356 µm,
+which keeps the 4 µm gap from bank 62 and leaves 95 µm to `X_END`. No row
+changes height, so the central column, the seven rows below it and the four
+MIM positions are untouched.
 
 The 29 banks form eleven columns. Each bank makes a short Metal2 connection to
 a Via2/Via3 stack above its north edge. Banks in the same column align their
 F1 pins, so each bus needs one vertical Metal4 wire and one trunk via per
-column that uses it. The 184 bank connections reach the trunks on 78 shared
+column that uses it. The 184 bank connections reach the trunks on 76 shared
 wires. The central column shares nine banks' risers. Bank 28 breaks out to
 the west above the north row. The two northern rows use a 4 µm gap for their
 bus vias. The seven banks between the large capacitors retain 16 µm between rows.
 
-| Routed signal geometry | Original placement (`6b9e217`) | First shared columns (`c808ad5`) | 6.63% open | 4.84% open |
-|---|---:|---:|---:|---:|
-| Eight horizontal Metal3 trunks | 20.203 mm | 15.921 mm | 19.197 mm | 19.197 mm |
-| Vertical Metal4 bus wiring, coincident shapes counted once | 31.177 mm | 16.876 mm | 16.429 mm | 15.177 mm |
-| Longest F4 path from pad landing to bank pin | 1926.7 µm | 888.7 µm | 1474.7 µm | 1468.7 µm |
-| Longest S4 path from pad landing to bank pin | 1747.5 µm | 709.5 µm | 1295.5 µm | 1289.5 µm |
-| Sum of extracted bus-to-ground capacitances | 3.407 pF | 2.248 pF | 2.451 pF | 2.375 pF |
+| Routed signal geometry | Original placement (`6b9e217`) | First shared columns (`c808ad5`) | 6.63% open | 4.84% open | 4.94% open |
+|---|---:|---:|---:|---:|---:|
+| Eight horizontal Metal3 trunks | 20.203 mm | 15.921 mm | 19.197 mm | 19.197 mm | 20.023 mm |
+| Vertical Metal4 bus wiring, coincident shapes counted once | 31.177 mm | 16.876 mm | 16.429 mm | 15.177 mm | 15.274 mm |
+| Longest F4 path from pad landing to bank pin | 1926.7 µm | 888.7 µm | 1474.7 µm | 1468.7 µm | 1836.7 µm |
+| Longest S4 path from pad landing to bank pin | 1747.5 µm | 709.5 µm | 1295.5 µm | 1289.5 µm | 1657.5 µm |
+| Sum of extracted bus-to-ground capacitances | 3.407 pF | 2.248 pF | 2.451 pF | 2.375 pF | 2.439 pF |
 
-The capacitance figures use the same KLT 0.9.2 GF180 lumped extraction on
+The last column is longer on F4 and S4 because bank 26, which carries pair 4,
+now sits at the east end, 368 µm beyond the outermost pair-4 riser of the
+placement before it. The capacitance figures use the same KLT 0.9.2 GF180 lumped extraction on
 the pin-only routing view with `metal_top=11K`. `pin_only_bus_capacitance` records each bus's effective
 ground capacitance and modeled vertical-overlap coupling in fF. Device, powered
 pad and fixture loading require separate measurements.
@@ -475,7 +495,7 @@ extracts in two seconds; and every windowed bank of `routing.gds` is extracted
 in place as its own top. In the combined model a bank's global bus, `vdd` and
 `vss` pins carry the bank number (`F1@05`), so the complete path joins banks
 through the routed metal only and never through a shared name. The probe
-passes on it: 2,207 top nets, 5,284 devices, 2,642 switches.
+passes on it: 2,226 top nets, 5,328 devices, 2,664 switches.
 
 | Evidence | Result |
 |---|---|
@@ -504,8 +524,9 @@ that simulation with mismatch Monte Carlo is the remaining step.
 | FET drain, gate or body (array n-channel) | 16 | 01 | 246 | 10.4 nA | 5 fA | ×2.1e6 | miss |
 | FET drain, gate or body (p-channel, isolated) | 96 | 06 | 296 | 12.5 nA | 5 fA | ×2.5e6 | miss |
 | Area diode I–V | 450 | 28 | 164 | 6.9 nA | 5 fA | ×1.4e6 | miss |
-| Area MOS C–V | 417 | 26 | 70 | 840 pA | 3.5 pA | ×240 | miss |
-| Overlap MOS C–V | 439 | 27 | 200 | 2.4 nA | 18 pA | ×133 | miss |
+| Area MOS C–V | 417 | 26 | 78 | 936 pA | 3.5 pA | ×267 | miss |
+| Area MOS C–V | 418 | 26 | 150 | 1.80 nA | 3.5 pA | ×514 | miss |
+| Overlap MOS C–V | 422 | 26 | 202 | 2.42 nA | 18 pA | ×135 | miss |
 | MIM C–V | 452 | 28 | 164 | 1.97 nA | 4.1 pA | ×480 | miss |
 | Precision poly R | 456 | 28 | 164 | 1.97 nA | 4.9 pA | ×402 | miss |
 | Metal line R | 465 | 29 | 148 | 1.78 nA | 13 pA | ×137 | miss |
@@ -519,7 +540,7 @@ sign in `routing.json` and is not waived: the per-branch current is the
 reference switch's at the reference geometry, which the issue forbids
 changing here, and the die's matched-blank calibration is what the spec
 says closes the gap. The record also carries the drawn length of every net
-by layer (`F1` uses 2,650.5 µm of Metal3 and 2,178 µm of Metal4) for the resistance
+by layer (`F1` uses 2,665.5 µm of Metal3 and 2,178 µm of Metal4) for the resistance
 extraction.
 
 ### What is name-joined, and what is open
@@ -553,3 +574,8 @@ themselves (#83-#88), oscillator banks (#89), the decoder and supply routing,
 die-level DRC and LVS (#91).
 
 The corrected package landing build and a full second extraction and DRC replay both completed in project runner job `cryo90-selection-package-replay-20261204a-s00`. The resulting selection GDS has SHA-256 `264e61b39e66361f98258e46529c4d110eafef627c284579b6299de8753f2d01`.
+That stream, with the 8-member bank 26 at its former column, is the selection
+the committed carrier trials consumed and keep a copy of
+(`flow/shuttle-stream/earlier-selection/`). #191 re-recorded the routing with
+the 12-member bank 26 at the east column: selection GDS SHA-256
+`89ea25b6e3cc98632905b4b3974653ea17680152459375f2760c4bcf54f797eb`.

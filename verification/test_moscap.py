@@ -35,8 +35,8 @@ def netlist_functions():
     return scope
 
 
-CUT = {418, 427, 428, 429}
 DROPPED = {419, 420, 430, 431, 432, 433, 434, 435}
+PFET_PLATES = {418, 427, 428, 429}
 
 
 def map_rows():
@@ -69,15 +69,13 @@ class MoscapBank(unittest.TestCase):
                 "moscap_bank.fill.json",
             },
         )
-        self.assertFalse(self.record["npfet_review_recorded"])
+        self.assertTrue(self.record["npfet_review_recorded"])
 
-    def test_every_code_is_built_cut_or_dropped(self):
+    def test_every_code_is_built_or_dropped(self):
         cells = self.geometry["cells"]
         self.assertEqual(set(cells), {str(c) for c in range(417, 445)})
         built = {int(c) for c, v in cells.items() if v["status"] == "built"}
-        self.assertEqual(built, set(range(417, 445)) - CUT - DROPPED)
-        for code in CUT:
-            self.assertIn("source review", cells[str(code)]["reason"])
+        self.assertEqual(built, set(range(417, 445)) - DROPPED)
         for code in DROPPED:
             self.assertTrue(self.rows[code].startswith("Dropped"))
             self.assertIn("threshold-implant", cells[str(code)]["reason"])
@@ -86,6 +84,18 @@ class MoscapBank(unittest.TestCase):
                 self.assertRegex(
                     (CELL / "README.md").read_text(), rf"(?m)^\| {code} \|"
                 )
+
+    def test_the_npfet_codes_are_built_as_the_p_channel_plate(self):
+        cells = self.geometry["cells"]
+        for code in sorted(PFET_PLATES):
+            with self.subTest(code=code):
+                self.assertEqual((cells[str(code)]["status"], cells[str(code)]["device"]), ("built", "pfet_03v3"))
+                self.assertIn(f"s{code}_g", self.geometry["bank"]["pins_nm"])
+                self.assertRegex(self.rows[code], r"^pfet_03v3, ")
+        self.assertEqual(
+            self.record["bank"]["lvs"]["bodies"]["pfet"],
+            ["s418_sdb", "s422_b", "s427_b", "s428_b", "s429_b", "s439_b", "s440_b", "s441_b"],
+        )
 
     def test_drawn_dimensions_come_from_the_map(self):
         for code, cell in self.geometry["cells"].items():
@@ -151,17 +161,15 @@ class MoscapBank(unittest.TestCase):
     def test_bank_matches_its_netlist_and_passes_the_native_deck(self):
         bank, geometry = self.record["bank"], self.geometry["bank"]
         self.assertEqual(bank["lvs"]["status"], "match")
-        for kind, count in (("devices", 140), ("nets", 34), ("pins", 34)):
+        for kind, count in (("devices", 175), ("nets", 45), ("pins", 45)):
             self.assertEqual(set(bank["lvs"]["counts"][kind].values()), {count})
-        self.assertEqual(
-            bank["lvs"]["bodies"],
-            {"nfet": ["sub"], "pfet": ["s422_b", "s439_b", "s440_b", "s441_b"]},
-        )
+        self.assertEqual(bank["lvs"]["bodies"]["nfet"], ["sub"])
         self.assertEqual(bank["drc"]["native"]["violations"], 0)
         self.assertEqual(bank["drc"]["native"]["checked_categories"], 763)
         self.assertEqual(bank["drc"]["curated"]["violations"], bank["curated_control"])
-        self.assertEqual(bank["curated_control"], 124)
-        self.assertEqual(len(geometry["pins_nm"]), 34)
+        self.assertEqual(bank["curated_control"], 156)
+        self.assertEqual(len(geometry["pins_nm"]), 45)
+        self.assertEqual(geometry["outline_um"], [-10.0, -10.0, 296.24, 423.2])
         self.assertEqual(
             sorted(geometry["substrate_landings"]),
             sorted(
@@ -231,8 +239,8 @@ class MoscapBank(unittest.TestCase):
             with mock.patch.object(generate, "MAP", edited):
                 return generate.rows()
 
-    def test_a_held_code_with_an_empty_source_device_is_refused(self):
-        for code in sorted(CUT):
+    def test_a_restored_code_with_an_empty_source_device_is_refused(self):
+        for code in sorted(PFET_PLATES):
             line = next(l for l in MAP.read_text().splitlines() if l.startswith(f"| {code} |"))
             cells = line.split("|")
             cells[4] = "  "
@@ -242,10 +250,10 @@ class MoscapBank(unittest.TestCase):
     def test_netlists_are_generated_from_the_map_rows(self):
         cells = (CELL / "moscap_cells.spice").read_text()
         bank = (CELL / "moscap_bank.spice").read_text()
-        self.assertEqual(len(re.findall(r"(?m)^\.subckt s\d+ ", cells)), 16)
+        self.assertEqual(len(re.findall(r"(?m)^\.subckt s\d+ ", cells)), 20)
         self.assertRegex(bank, r"(?m)^\.subckt moscap_bank sub ")
-        self.assertEqual(len(re.findall(r"(?m)^M\d+_\d+ ", bank)), 140)
-        self.assertEqual(len(re.findall(r"(?m)^M\d+ ", cells)), 140)
+        self.assertEqual(len(re.findall(r"(?m)^M\d+_\d+ ", bank)), 175)
+        self.assertEqual(len(re.findall(r"(?m)^M\d+ ", cells)), 175)
         for line in bank.splitlines():
             if line.startswith("M"):
                 card = line.split()

@@ -3,9 +3,11 @@
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 import unittest
+import unittest.mock
 
 ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
@@ -14,6 +16,7 @@ from decoder_first import BEFORE, CLOSED, ORDER
 from exit_layers import AGAIN, CHAINS, FIRST, chain_of, named, placed, run_of
 from place_specimens import blockages
 from specimen_banks import EXITS
+import earlier_selection
 from trial_route import digest
 
 DEVICE = FLOW / "device-carrier"
@@ -73,7 +76,8 @@ class ExitLayers(unittest.TestCase):
             with self.subTest(layers=name):
                 layers = row["exits"]
                 self.assertEqual(named(Path(f"{layers[0]}-{layers[1]}")), name)
-                state, facts = placed(self.committed, layers)
+                with unittest.mock.patch.dict(os.environ, {earlier_selection.ENV: "1"}):
+                    state, facts = placed(self.committed, layers)
                 self.assertEqual(sha(state), row["exits_placement_def_sha256"])
                 for key, value in facts.items():
                     self.assertEqual(row[key], value)

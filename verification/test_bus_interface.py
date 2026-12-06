@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from layout.selection import bus_interface, probe
 from spec import structure_map
@@ -255,7 +256,12 @@ class CutTest(unittest.TestCase):
     def test_cut_matches_the_moscap_record(self):
         cut = {int(code): cell["reason"] for code, cell in MOSCAP_GEOMETRY["cells"].items() if cell["status"] == "cut"}
         self.assertEqual(bus_interface.CUT, cut)
-        self.assertEqual(set(cut), {418, 427, 428, 429})
+        self.assertEqual(cut, {})
+        for code, pins in ((418, ["F1_418", "F2_418"]), (427, ["F1_427", "F2_427", "F3_427"]),
+                           (428, ["F1_428", "F2_428", "F3_428"]), (429, ["F1_429", "F2_429", "F3_429"])):
+            with self.subTest(code=code):
+                self.assertEqual(INTERFACE["codes"][str(code)]["pins"], {str(code): pins})
+                self.assertEqual(MOSCAP_GEOMETRY["cells"][str(code)]["device"], "pfet_03v3")
 
     def test_a_cut_code_keeps_its_address_reserved_without_pins(self):
         for code, reason in bus_interface.CUT.items():
@@ -265,6 +271,9 @@ class CutTest(unittest.TestCase):
                 self.assertNotIn("pins", INTERFACE["codes"][str(code)])
                 self.assertNotIn(code, CONNECTED)
                 self.assertNotIn(code, bus_interface.replica_codes(INTERFACE))
+        with mock.patch.object(bus_interface, "CUT", {418: "held for the test"}):
+            codes = bus_interface.build()["codes"]
+        self.assertEqual(codes["418"], {"status": "cut", "class": "moscap", "reason": "held for the test"})
 
 
 class SubstrateTest(unittest.TestCase):
@@ -306,9 +315,13 @@ class SubstrateTest(unittest.TestCase):
         for code in (424, 425, 426, 436, 437, 438, 442, 443, 444):
             self.assertEqual(INTERFACE["codes"][str(code)]["pins"], {str(code): [f"F1_{code:03d}", f"F2_{code:03d}"]})
 
-    def test_the_four_isolated_n_well_bodies_keep_pair_3(self):
-        for code in (422, 439, 440, 441):
+    def test_the_seven_isolated_n_well_bodies_keep_pair_3(self):
+        for code in (422, 427, 428, 429, 439, 440, 441):
             self.assertEqual(INTERFACE["codes"][str(code)]["pins"], {str(code): [f"F1_{code:03d}", f"F2_{code:03d}", f"F3_{code:03d}"]})
+
+    def test_the_strapped_p_channel_plate_keeps_its_own_well_on_pair_2(self):
+        self.assertEqual(INTERFACE["codes"]["418"]["pins"], {"418": ["F1_418", "F2_418"]})
+        self.assertEqual(INTERFACE["classes"][INTERFACE["codes"]["418"]["class"]].get("vss_roles"), None)
 
 
 class ArraySubstrateTest(unittest.TestCase):
@@ -410,13 +423,13 @@ class MoscapSocketTest(unittest.TestCase):
     def test_every_built_moscap_code_is_pinned_by_its_contract_pins(self):
         contract = {pin for code in range(417, 445) for pins in INTERFACE["codes"][str(code)].get("pins", {}).values() for pin in pins}
         self.assertEqual(set(self.pins) - {"VSS"}, contract)
-        self.assertEqual(len(contract), 33)
+        self.assertEqual(len(contract), 44)
 
     def test_the_socket_pins_sit_on_the_measured_landings_on_the_metal3_pin_layer(self):
         self.assertEqual((self.socket["schema"], self.socket["name"]), ("klt.socket/1", "moscap_bank"))
         self.assertEqual(self.socket["outline"], dict(zip(("x0", "y0", "x1", "y1"), self.bank["outline_um"], strict=True)))
         self.assertEqual({self.label(name) for name in self.pins}, set(self.bank["pins_nm"]))
-        self.assertEqual(len(self.pins), 34)
+        self.assertEqual(len(self.pins), 45)
         for name, pin in self.pins.items():
             x, y = self.bank["pins_nm"][self.label(name)]
             # The bank lands every pin on Metal3 (the contract's trunk layer), labels on 42/10.

@@ -129,12 +129,14 @@ def banks():
 
 # F1 riser x coordinate and bank numbers from north to south. The 2055 µm
 # column runs between the large MIMs. All risers clear the vertical supply stripes.
+# The 247 µm bank 26 fits only in the east slot: bank 27 takes the row beneath it
+# and bank 60 bank 26's former slot, which fits above bank 30 (#191).
 BANK_COLUMNS = (
     (731000, (28, 29)), (1035000, (22, 0)), (1241000, (9, 15)),
-    (1552000, (25, 18)), (1743000, (26, 30)),
+    (1552000, (25, 18)), (1743000, (60, 30)),
     (2055000, (6, 1, 19, 7, 21, 3, 4, 16, 2)),
     (2366000, (20, 17)), (2677000, (8, 23)), (2988000, (5, 24)),
-    (3112000, (62, 31)), (3341000, (27, 60)),
+    (3112000, (62, 31)), (3356000, (26, 27)),
 )
 
 

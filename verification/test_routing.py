@@ -102,6 +102,9 @@ class RecordTest(unittest.TestCase):
         for i, (a, na) in enumerate(boxes):
             for b, nb in boxes[i + 1:]:
                 self.assertFalse(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3], (na, nb))
+                gap_nm = max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3])
+                self.assertGreaterEqual(gap_nm, 4_000, (na, nb))
+        self.assertLessEqual(max(at["x"] + at["w"] for at in PLACED.values()), 3_480_000)
         self.assertEqual(PLACED["28"]["row"], 0)
         self.assertEqual(PLACED["28"]["x"], min(at["x"] for at in PLACED.values()))
 
@@ -149,7 +152,7 @@ class RecordTest(unittest.TestCase):
 
     def test_the_record_is_honest_about_what_is_name_joined(self):
         self.assertEqual(RECORD["name_joined"]["nets"], ["vdd", "vss", "men<m>", "men_b<m>"])
-        self.assertEqual(RECORD["extraction"]["switches"], 2642)
+        self.assertEqual(RECORD["extraction"]["switches"], 2664)
         self.assertEqual(RECORD["extraction"]["devices"], 2 * RECORD["extraction"]["switches"])
         self.assertEqual(RECORD["routing"]["risers"], sum(1 for bank in BANKS.values() for pin, _, _ in bank["pins_nm"]
                                                           if pin in BUSES and pin != "GUARD"))
