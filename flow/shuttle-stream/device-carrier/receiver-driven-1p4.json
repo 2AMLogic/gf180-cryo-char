@@ -1,0 +1,80 @@
+{
+  "source_bank_sha256": "e79ebbda010fb8c945b82f03e800c4e9d8c5d226e9d8fa293e417ebc8866bcb5",
+  "bank_gds_sha256": "87600d0f01b1a5d967e80f646d3e3603740c70f1446db3bd63e6e28fa9e4abca",
+  "bank_pex_sha256": "b0255f3f22724a6d16f13e11e0c961b6f4ec44e549ede654183e9dc9e4722698",
+  "reference_sha256": "f46b02b841ab289f72ddefcc80a31d78d896326b6863f8483d1b436792c0680c",
+  "spef_sha256": "bba5a9ad516aba9b2fd295717f2475b0364ff6d8d3b253f1b673b97be699af9c",
+  "family": "7T",
+  "selected_code": 482,
+  "idle_rings": 7,
+  "process": "typical",
+  "temperature_c": 25,
+  "logic_v": 3.3,
+  "vro_v": 1.4,
+  "enable_high_v": 3.3,
+  "step_ns": 0.05,
+  "duration_ns": 1100,
+  "ngspice": 47,
+  "states": {
+    "low": {
+      "rising_edges": 7,
+      "period_min_ns": 141.60378466462737,
+      "period_max_ns": 141.6038407210118,
+      "frequency_mhz": 7.061956425743294,
+      "average_vro_current_ua": 9.54354411950888,
+      "output_low_v": -0.060109772793,
+      "output_high_v": 1.4699743472,
+      "capture_windows": 5,
+      "windows_with_one_toggle": 0,
+      "divider_transitions": 0,
+      "control_extrema_v": {
+        "package": [
+          0.0,
+          0.0
+        ],
+        "read": [
+          -0.00024344715877,
+          0.0010641918983
+        ],
+        "read_b": [
+          3.2996959907,
+          3.3012216069
+        ]
+      },
+      "translated_low_v": -8.6007910069e-05,
+      "translated_high_v": 5.0155559388e-05,
+      "rx_min": -0.00020885231916,
+      "rx_max": 9.5615901406e-05
+    },
+    "high": {
+      "rising_edges": 7,
+      "period_min_ns": 141.60194785019695,
+      "period_max_ns": 141.602127889449,
+      "frequency_mhz": 7.062046134456801,
+      "average_vro_current_ua": 10.000867444308462,
+      "output_low_v": -0.019065847233,
+      "output_high_v": 1.4191925461,
+      "capture_windows": 5,
+      "windows_with_one_toggle": 5,
+      "divider_transitions": 5,
+      "control_extrema_v": {
+        "package": [
+          3.3,
+          3.3
+        ],
+        "read": [
+          3.2989551623,
+          3.3011412292
+        ],
+        "read_b": [
+          -0.0009873663572,
+          0.0012239536318
+        ]
+      },
+      "translated_low_v": -0.079388682691,
+      "translated_high_v": 3.3104092023,
+      "rx_min": -0.017043437078,
+      "rx_max": 1.4161059328
+    }
+  }
+}

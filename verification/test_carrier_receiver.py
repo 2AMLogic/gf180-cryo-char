@@ -17,6 +17,7 @@ import klayout.db as db
 FLOW = Path(__file__).resolve().parents[1] / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
 import measure_bank_release as release
+import measure_pad_drive as drive
 import measure_receiver_mode as single
 from place_specimens import blockages
 from probe_carrier import check_receiver_signal, extract, receiver_bond
@@ -393,6 +394,7 @@ class RegeneratedReceiver(unittest.TestCase):
         references = set()
         for name, key in (
             ("receiver-measurements.json", "reference_sha256"),
+            ("receiver-driven-1p4.json", "reference_sha256"),
             ("fixture-release.json", "reference_sha256"),
             ("bank-receiver-measurements.json", "reference_sha256"),
             ("bank-current-spectrum.json", "reference_sha256"),
@@ -403,6 +405,26 @@ class RegeneratedReceiver(unittest.TestCase):
                 self.assertEqual(evidence["spef_sha256"], spef)
                 references.add(evidence[key])
         self.assertEqual(len(references), 1)
+
+    def test_driven_screen_covers_all_corners_and_tied_adverse_cases(self):
+        pad = CARRIER / "fixture-drive.csv"
+        expected = drive.adverse_points(pad)
+        with (CARRIER / "bank-fixture-drive-1p4.csv").open() as source:
+            bank = list(csv.DictReader(source))
+        self.assertEqual(sorted(tuple(row[k] for k in drive.FIELDS[:6]) for row in bank), expected)
+        with tempfile.TemporaryDirectory() as tmp:
+            partial = Path(tmp) / "partial.csv"
+            partial.write_text("\n".join(pad.read_text().splitlines()[:-1]) + "\n")
+            with self.assertRaisesRegex(ValueError, "complete"):
+                drive.adverse_points(partial)
+
+    def test_settling_requires_the_last_gate_to_stay_valid(self):
+        valid = [0] * 8 + [3.3] * 8
+        late_clamp = [*valid[:-1], 0.0]
+        trace = [(t * 1e-9, 0, *gates) for t, gates in
+                 [(1, late_clamp), (2, valid), (3, late_clamp), (4, valid), (5, valid)]]
+        self.assertEqual(drive.settle(trace, 1, drive.low), 3)
+        self.assertFalse(drive.high((0, 3.3, *([3.3] * 7 + [0.0] * 9))))
 
     def test_bank_release_bench_extracts_the_placed_isolated_mask(self):
         evidence = record("bank-fixture-release.json")

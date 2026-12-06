@@ -19,7 +19,15 @@ tran 20n 151u
 wrdata release.dat v(pkg) v(read) v(readb)"""
 
 
-def pad_deck(corner, temperature, pdk, cards, analysis=PAD_ANALYSIS):
+RELEASE_FIXTURE = """VSET ext 0 3.3
+VEN ena 0 PWL(0 3.3 1u 3.3 1.001u 0)
+Sdrive ext pkg ena 0 fixture
+.model fixture SW(Ron=10 Roff=1e15 Vt=1.65 Vh=0.01)
+Cfixture pkg 0 100p
+Ileak 0 pkg 100n"""
+
+
+def pad_deck(corner, temperature, pdk, cards, analysis=PAD_ANALYSIS, fixture=RELEASE_FIXTURE):
     models = pdk / "libs.tech/ngspice"
     cells = pdk / "libs.ref/gf180mcu_fd_sc_mcu7t5v0/spice/gf180mcu_fd_sc_mcu7t5v0.spice"
     return f"""GF180 RO_READ pad transfer and release
@@ -29,12 +37,7 @@ def pad_deck(corner, temperature, pdk, cards, analysis=PAD_ANALYSIS):
 .param sw_stat_global=0
 .temp {temperature}
 VLOGIC vc 0 3.3
-VSET ext 0 3.3
-VEN ena 0 PWL(0 3.3 1u 3.3 1.001u 0)
-Sdrive ext pkg ena 0 fixture
-.model fixture SW(Ron=10 Roff=1e15 Vt=1.65 Vh=0.01)
-Cfixture pkg 0 100p
-Ileak 0 pkg 100n
+{fixture}
 {cards}
 .control
 set wr_vecnames

@@ -92,14 +92,15 @@ def routing_cards(spef, cells):
     return cards
 
 
-def receiver_cards(pdk, reference, spef):
+def receiver_cards(pdk, reference, spef, *, diode="typical", resistor="typical", moscap="typical"):
     cells = read_reference(reference)
     library = routed_ring.LIBRARY
     sc = (pdk / ring_clock.cell_path(library)).read_text()
     pad = (pdk / "libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice").read_text()
     block = re.search(r"^\.SUBCKT " + IO + r" .*?^\.ENDS$", pad, re.M | re.S)[0]
     model = pdk / "libs.tech/ngspice/sm141064.ngspice"
-    cards = [f'.lib "{model}" {kind}_typical' for kind in ("diode", "res", "moscap")]
+    sections = (f"diode_{diode}", f"res_{resistor}", f"moscap_{moscap}")
+    cards = [f'.lib "{model}" {section}' for section in sections]
     # Bin multi-finger pad transistors by the width of one finger.
     cards += [".options wnflag=1", block, *routing_cards(spef, cells)]
     if cells["pad802"][1].get("PAD") != "bidir_PAD[2]":
@@ -265,7 +266,7 @@ def bank_cards(pex, state):
     return pex.replace(".ENDS ro_bank", "\n".join(probes) + "\n.ENDS ro_bank")
 
 
-def bank_deck(state, pex, cards, pdk):
+def bank_deck(state, pex, cards, pdk, vro=VRO_V, duration_ns=500):
     pins = re.search(r"^\.SUBCKT ro_bank ([^\n]+(?:\n\+ [^\n]+)*)", pex, re.M)
     nodes = {f"en_{code}": "en" if code == 482 else "0" for code in CODES}
     nodes.update({f"ro_clk_{code}": f"clk{code}" for code in CODES})
@@ -283,7 +284,7 @@ def bank_deck(state, pex, cards, pdk):
         f'.include "{pdk}/{ring_clock.cell_path(lib)}"',
         ".param sw_stat_global=0",
         ".temp 25",
-        f"VRO vv 0 {VRO_V}",
+        f"VRO vv 0 {vro}",
         f"VCTRL vc 0 {LOGIC_V}",
         f"VEN en 0 {enable}",
         f"VRST rst 0 PWL(0 0 4n 0 4.1n {LOGIC_V})",
@@ -306,7 +307,7 @@ def bank_deck(state, pex, cards, pdk):
         "set wr_singlescale",
         "set numdgt=10",
         "save " + vectors,
-        "tran 0.05n 500n",
+        f"tran 0.05n {duration_ns}n",
         "wrdata wave.dat " + vectors,
         "quit",
         ".endc",
@@ -315,8 +316,8 @@ def bank_deck(state, pex, cards, pdk):
     return "\n".join(lines) + "\n"
 
 
-def run(state, pex, cards, pdk, engine):
-    deck = bank_deck(state, pex, cards, pdk)
+def run(state, pex, cards, pdk, engine, vro=VRO_V, duration_ns=500):
+    deck = bank_deck(state, pex, cards, pdk, vro, duration_ns)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         (work / "bench.cir").write_text(deck)
@@ -329,9 +330,14 @@ def run(state, pex, cards, pdk, engine):
         rows = [
             tuple(map(float, line.split())) for line in output.read_text().splitlines()
         ]
+    return measure_run(rows, state, vro, duration_ns)
+
+
+def measure_run(rows, state, vro, duration_ns):
+    end_time = duration_ns / 1e9
     if (
         not rows
-        or rows[-1][0] < 500e-9 * 0.99999
+        or rows[-1][0] < end_time * 0.99999
         or any(len(row) != 9 or not all(map(math.isfinite, row)) for row in rows)
         or any(a[0] >= b[0] for a, b in zip(rows, rows[1:]))
     ):
@@ -346,28 +352,28 @@ def run(state, pex, cards, pdk, engine):
             raise ValueError(f"Unexpected {pin} level in {state} mode")
     waveform = [(row[0], -1e6 * row[3]) for row in rows]
     if state in {"stopped", "feedback_stalled"}:
-        tail = [row[1] for row in rows if row[0] > 250e-9]
-        if rows[-1][0] < 500e-9 or max(tail) - min(tail) > 0.01:
+        tail = [row[1] for row in rows if row[0] > end_time / 2]
+        if rows[-1][0] < end_time or max(tail) - min(tail) > 0.01:
             raise ValueError(
                 "Expected a complete quiet waveform from the stopped or faulted ring"
             )
         transitions = ring_clock.crossings(rows, 2, LOGIC_V / 2, False)
-        count = sum(250e-9 <= t < 500e-9 for t in transitions)
+        count = sum(end_time / 2 <= t < end_time for t in transitions)
         if count:
             raise ValueError(f"Unexpected divider activity in {state} control")
         return {
             "divider_transitions": count,
             "average_vro_current_ua": -ring_clock.mean_current_ua(
-                rows, 3, 250e-9, 500e-9
+                rows, 3, end_time / 2, end_time
             ),
             "raw_min_v": min(tail),
             "raw_max_v": max(tail),
         }, waveform
     args = SimpleNamespace(
-        voltage=VRO_V, logic_supply=LOGIC_V, duration_ns=500, disabled=False
+        voltage=vro, logic_supply=LOGIC_V, duration_ns=duration_ns, disabled=False
     )
     result = ring_clock.measure([r[:4] for r in rows], args)
-    rising = [t for t in ring_clock.crossings(rows, 1, VRO_V / 2, True) if t > 10.2e-9]
+    rising = [t for t in ring_clock.crossings(rows, 1, vro / 2, True) if t > 10.2e-9]
     toggles = ring_clock.crossings(rows, 2, LOGIC_V / 2, False)
     count = sum(rising[1] <= t < rising[-1] for t in toggles)
     expected = result["capture_windows"] if state == "high" else 0
@@ -396,7 +402,7 @@ def bench_arguments(parser):
     )
 
 
-def measure_states(args, states):
+def measure_states(args, states, vro=VRO_V, duration_ns=500):
     version = subprocess.check_output([args.ngspice, "--version"], text=True)
     match = re.search(r"ngspice-(46|47) ", version)
     if not match:
@@ -414,7 +420,7 @@ def measure_states(args, states):
         runs = dict(
             zip(
                 states,
-                pool.map(lambda s: run(s, pex, cards, pdk, args.ngspice), states),
+                pool.map(lambda s: run(s, pex, cards, pdk, args.ngspice, vro, duration_ns), states),
             )
         )
     common = {
@@ -429,10 +435,10 @@ def measure_states(args, states):
         "process": "typical",
         "temperature_c": 25,
         "logic_v": LOGIC_V,
-        "vro_v": VRO_V,
+        "vro_v": vro,
         "enable_high_v": LOGIC_V,
         "step_ns": 0.05,
-        "duration_ns": 500,
+        "duration_ns": duration_ns,
         "ngspice": int(match[1]),
     }
 
@@ -451,7 +457,13 @@ def nominal_report(common, points):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     bench_arguments(parser)
+    parser.add_argument("--driven-1p4", action="store_true",
+                        help="Check driven high and low at 1.4 V over 1,100 ns")
     args = parser.parse_args()
-    common, runs = measure_states(args, NOMINAL)
-    report = nominal_report(common, {s: point for s, (point, _) in runs.items()})
+    if args.driven_1p4:
+        common, runs = measure_states(args, ("low", "high"), vro=1.4, duration_ns=1100)
+        report = {**common, "states": {s: point for s, (point, _) in runs.items()}}
+    else:
+        common, runs = measure_states(args, NOMINAL)
+        report = nominal_report(common, {s: point for s, (point, _) in runs.items()})
     args.report.write_text(json.dumps(report, indent=2) + "\n")
