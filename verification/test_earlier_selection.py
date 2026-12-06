@@ -24,11 +24,11 @@ FLOW = ROOT / "flow/shuttle-stream"
 sys.path[:0] = [str(FLOW), str(ROOT / "verification")]
 import earlier_selection  # noqa: E402
 import klayout.db as db  # noqa: E402
+import test_compact_carrier  # noqa: E402
 from assemble import stream  # noqa: E402
 from place_specimens import pins_to_route, source_points  # noqa: E402
 from probe_carrier import probe  # noqa: E402
 from specimen_banks import mask_path, write_views  # noqa: E402
-from test_compact_carrier import CompactCarrierGeometry  # noqa: E402
 
 RESTORED = {"418", "427", "428", "429"}
 MOSCAP = "design/moscap/moscap_bank.gds"
@@ -107,9 +107,9 @@ class EntryPoints(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # The compact-carrier fixture, without that class's own tests.
-        CompactCarrierGeometry.setUpClass.__func__(cls)
+        test_compact_carrier.CompactCarrierGeometry.setUpClass.__func__(cls)
 
-    core_preview = CompactCarrierGeometry.core_preview
+    core_preview = test_compact_carrier.CompactCarrierGeometry.core_preview
 
     def test_lef_staging_takes_the_bank_the_saved_block_holds(self):
         sys.path.insert(0, str(FLOW / "selection-carrier"))
