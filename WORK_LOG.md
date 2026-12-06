@@ -11,6 +11,9 @@ _None yet._
 
 ### 2026-12-06
 
+- **Issue #202** (closed): Consolidate duplicated klt drc rule-category and native/curated DRC wrappers in design/*/verify.py into layout/klt.py
+- **PR #377**: refactor(klt): share the design verifiers' rule-category and DRC calls
+- **PR #372**: feat(flow): repair the antenna on the twelve bank_enable nets of the decoder-routed carrier
 - **Issue #190** (closed): Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate
 - **PR #275**: docs(spec): confirm the p-channel MOSCAP source mapping
 - **Issue #93** (closed): Five-macro filled die fails the wafer.space precheck: 418 KLayout DRC errors, 12 antenna
