@@ -145,7 +145,7 @@ def contacts(nets, new, plan):
 def ends(nets, new, lefs, plan):
     """Where the stage's nets end: the place of each one's selector-bank contact."""
     macros, places, banks = {}, Counter(), {}
-    for name, bank, pin in contacts(nets, new, plan):
+    for _, bank, pin in contacts(nets, new, plan):
         if bank not in macros:
             macros[bank] = parse_macro(Path(lefs) / f"{bank}.lef", bank)
         ports = macros[bank]["pins"][pin]

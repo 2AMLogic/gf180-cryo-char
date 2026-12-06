@@ -1251,7 +1251,7 @@ The detailed controls of the other four stages are not run: on a shared worker a
 
 ### Reproduction
 
-Start from the repaired carrier: either build it as above, or fetch its GDS and DEF from the broker. `/tmp/exit-lefs` is the carrier LEFs with the isolated-FET bank's exit abstract. Each global route takes about a minute, the detailed control 2,279 s and `record` under a minute.
+Start from the repaired carrier: either build it as above, or fetch its GDS and DEF from the broker. `/tmp/exit-lefs` is the carrier LEFs with the isolated-FET bank's exit abstract. Each global route takes one to three minutes, the detailed control 2,279 s and `record` under a minute. The five global routes were run twice; the record keeps the second run, and the first gave the same inputs, overflow and hot spots.
 
 ```sh
 export PYTHONPATH="$PWD"

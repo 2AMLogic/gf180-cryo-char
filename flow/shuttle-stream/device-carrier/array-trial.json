@@ -8,7 +8,7 @@
  "openroad": "26Q3-1510-g6cb3f2b704",
  "driver_sha256": "a03571aa3fec182b79e75b5b80631b8841f24ac9958f3dd24bbbb6777d7be6f8",
  "route_script_sha256": "d03c85d323a1a8914a3e9098864ab0c5db4d6341c46cae79fc7d7c4be297c8af",
- "trial_driver_sha256": "ba74e00a3222d4f71759ebfa16ca18cfb04ea3e2c502aa75574cde15584cc83a",
+ "trial_driver_sha256": "5ec362196ef269ac6eea677ea94093ea68ef80502badb441d3233179e4889c04",
  "lef_sha256": {
   "mim.lef": "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0",
   "dut_isofet_bank.lef": "5fd631d6f42f6ea3a6f88739e328bcd0c93be2ec3bcaa3101da88b5e8ceb270e"
@@ -810,7 +810,7 @@
      1543
     ],
     "detailed_routed": false,
-    "runtime_s": 73,
+    "runtime_s": 204,
     "threads": 2,
     "iteration_limit": 64,
     "global_only": true,
@@ -918,7 +918,7 @@
      1754
     ],
     "detailed_routed": false,
-    "runtime_s": 87,
+    "runtime_s": 115,
     "threads": 2,
     "iteration_limit": 64,
     "global_only": true,
@@ -1030,7 +1030,7 @@
      4257
     ],
     "detailed_routed": false,
-    "runtime_s": 63,
+    "runtime_s": 80,
     "threads": 2,
     "iteration_limit": 64,
     "global_only": true,
@@ -1138,7 +1138,7 @@
      3285
     ],
     "detailed_routed": false,
-    "runtime_s": 153,
+    "runtime_s": 191,
     "threads": 2,
     "iteration_limit": 64,
     "global_only": true,
@@ -1282,7 +1282,7 @@
      0
     ],
     "detailed_routed": false,
-    "runtime_s": 47,
+    "runtime_s": 62,
     "threads": 2,
     "iteration_limit": 64,
     "global_only": true,

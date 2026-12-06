@@ -279,7 +279,10 @@ class ArrayTrial(unittest.TestCase):
             [24, 96, 0],
         )
         committed = self.trial["array-nnative"]
-        self.assertEqual((len(committed["routed"]), len(committed["left_open"]), committed["iteration_limit"]), (81, 39, 16))
+        self.assertEqual(
+            (len(committed["routed"]), len(committed["left_open"]), committed["iteration_limit"]),
+            (81, 39, 16),
+        )
 
     def test_the_detailed_control_is_read_as_the_committed_driver_reads_it(self):
         for stage, runs in self.record["stages"].items():
