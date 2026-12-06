@@ -1,0 +1,457 @@
+{
+  "schema": "gf180-cryo-char.flow/carrier-decoder-routes/1",
+  "parent_def_sha256": "1e750bcd3979fffda1032cf1dd14896b628821770fcf1ff06120d4265f56e848",
+  "parent_gds_sha256": "16d4473897572c27c6a7e809bfb8518333972613c6843b79a8e9c39925d9519b",
+  "def_sha256": "fa4507191ae6f8db03ebeba8561a543ee5af3f018d794224159a5932a2c98708",
+  "gds_sha256": "1af49dc1452ff3686bb85e87c1d100ed78a71b49a2caf852bc915edd1f5c4003",
+  "routes_sha256": "54924d9f6031f77912ff095109f3febc828db64aeaafa38c108c2b7ecfaddc90",
+  "cut_keepouts_um": {
+    "Metal2": [
+      [
+        1785.0,
+        3665.8,
+        2075.8,
+        3707.8
+      ],
+      [
+        1785.0,
+        3665.8,
+        2075.8,
+        3705.8
+      ]
+    ],
+    "Metal3": [
+      [
+        1787.8,
+        3664.8,
+        2075.8,
+        3707.8
+      ],
+      [
+        1787.8,
+        3664.8,
+        2075.8,
+        3705.8
+      ]
+    ]
+  },
+  "dummy_removed_nm2": {
+    "36/4": 573600000,
+    "42/4": 434000000
+  },
+  "dummy_clearance_edge_um": {
+    "Metal2": 3705.8,
+    "Metal3": 3705.8
+  },
+  "new_fixed_nets": 90,
+  "total_fixed_nets": 582,
+  "total_signal_nets": 1638,
+  "added_mask_area_nm2": {
+    "Metal1": 10846710850,
+    "Metal2": 60407272400,
+    "Metal3": 56521872100,
+    "Metal4": 25373073600,
+    "Metal5": 17516602400,
+    "Via1": 135673200,
+    "Via2": 509501200,
+    "Via3": 108160000,
+    "Via4": 53471600
+  },
+  "removed_mask_area_nm2": {
+    "Metal1": 0,
+    "Metal2": 0,
+    "Metal3": 0,
+    "Metal4": 0,
+    "Metal5": 0,
+    "Via1": 0,
+    "Via2": 0,
+    "Via3": 0,
+    "Via4": 0
+  },
+  "blockages": 6255,
+  "added_metal_inside_blockages": {
+    "Metal1": 0,
+    "Metal2": 0,
+    "Metal3": 0,
+    "Metal4": 0,
+    "Metal5": 0,
+    "MetalTop": 0
+  },
+  "added_metal_in_the_cut_keepouts_um2": {
+    "Metal1": 0.0,
+    "Metal2": 9.3016,
+    "Metal3": 139.364,
+    "Metal4": 0.0,
+    "Metal5": 0.0,
+    "MetalTop": 0.0
+  },
+  "route": {
+    "parent_def_sha256": "1e750bcd3979fffda1032cf1dd14896b628821770fcf1ff06120d4265f56e848",
+    "cut_keepouts_um": {
+      "Metal2": [
+        [
+          1785.0,
+          3665.8,
+          2075.8,
+          3707.8
+        ],
+        [
+          1785.0,
+          3665.8,
+          2075.8,
+          3705.8
+        ]
+      ],
+      "Metal3": [
+        [
+          1787.8,
+          3664.8,
+          2075.8,
+          3707.8
+        ],
+        [
+          1787.8,
+          3664.8,
+          2075.8,
+          3705.8
+        ]
+      ]
+    },
+    "router_image": "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b",
+    "route_script_sha256": "2a3408c8baee4ead91ba6655d01d295dee4f142acf8b9f4a00070cfc6f12c96e",
+    "threads": 2,
+    "blockages": 6255,
+    "routed_nets": 90,
+    "fixed_nets_kept": 492,
+    "router_drc_findings": 0,
+    "openroad": "26Q3-1510-g6cb3f2b704",
+    "passes": [
+      {
+        "stage": "decoder",
+        "nets": 90,
+        "fixed_nets_before": 492,
+        "router_input_sha256": "efa7d4727663484dfc34b60a21c7a66ac349672417513c0ac9dbfc275c8b0da0",
+        "detailed_routed": true,
+        "detailed_route_iterations": 60,
+        "router_drc_findings": 2,
+        "findings_by_type_and_layer": {
+          "Metal Spacing Metal2": 2
+        },
+        "left_open": [
+          "member_enable[11]"
+        ],
+        "openroad": "26Q3-1510-g6cb3f2b704",
+        "threads": 2,
+        "pass": 1,
+        "closed": 89,
+        "routed_def_sha256": "b2cf41e7b741f2b82e6f2e45d6b4b14cb34e6f58289d1020d565c9b350239280",
+        "detail_drc_sha256": "59806519f61034f80ffc68f972d5bdc5b7c0ca6aa971be92d3576b8883f6c319"
+      },
+      {
+        "stage": "decoder",
+        "nets": 1,
+        "fixed_nets_before": 581,
+        "router_input_sha256": "ca1f3fc255e10f6a0b955ac319047a875421481f5b93df6c2ef2f0772a665ad5",
+        "detailed_routed": true,
+        "detailed_route_iterations": 6,
+        "router_drc_findings": 0,
+        "findings_by_type_and_layer": {},
+        "left_open": [],
+        "openroad": "26Q3-1510-g6cb3f2b704",
+        "threads": 2,
+        "pass": 2,
+        "closed": 1,
+        "routed_def_sha256": "8f55988100ed000bea06962637dbd28db866983b3dcf6955c8f9d6abda91729f",
+        "detail_drc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "routing_layers": [
+      "Metal1",
+      "Metal2",
+      "Metal3",
+      "Metal4",
+      "Metal5"
+    ],
+    "vias": [
+      "Via1_HV",
+      "Via2_VH",
+      "Via3_HV",
+      "Via4_VH"
+    ],
+    "routes_sha256": "54924d9f6031f77912ff095109f3febc828db64aeaafa38c108c2b7ecfaddc90",
+    "driver_sha256": "46659b0e818ae7634010359ad27d4d703f1eb5de2d6d589682f7849c6bb61a7c"
+  },
+  "native_drc": {
+    "version": "KLayout 0.30.12",
+    "pdk": "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "variant": "D",
+    "mode": "deep",
+    "decks": [
+      "metal1",
+      "metal2",
+      "metal3",
+      "metal4",
+      "metal5",
+      "via1",
+      "via2",
+      "via3",
+      "via4",
+      "antenna",
+      "dummy_metal1",
+      "dummy_metal2",
+      "dummy_metal3",
+      "dummy_metal4",
+      "dummy_metal5"
+    ],
+    "metal_and_via": {
+      "gds_sha256": "1af49dc1452ff3686bb85e87c1d100ed78a71b49a2caf852bc915edd1f5c4003",
+      "categories": 52,
+      "markers": {}
+    },
+    "antenna": {
+      "parent": {
+        "gds_sha256": "16d4473897572c27c6a7e809bfb8518333972613c6843b79a8e9c39925d9519b",
+        "categories": 24,
+        "markers": {},
+        "nets": {}
+      },
+      "routed": {
+        "gds_sha256": "1af49dc1452ff3686bb85e87c1d100ed78a71b49a2caf852bc915edd1f5c4003",
+        "categories": 24,
+        "markers": {
+          "ANT.16_i_ANT.4": 21,
+          "ANT.16_ii_ANT.4": 31,
+          "ANT.16_i_ANT.5": 5,
+          "ANT.16_i_ANT.6": 51
+        },
+        "measured": {
+          "ANT.16_i_ANT.4": [
+            {
+              "ant_perimeter": 1865.7648,
+              "diodes_area": 0.0,
+              "gate_area": 4.0,
+              "ratio": 466.4412
+            },
+            {
+              "ant_perimeter": 2279.556,
+              "diodes_area": 0.0,
+              "gate_area": 4.0,
+              "ratio": 569.889
+            },
+            {
+              "ant_perimeter": 2882.2176,
+              "diodes_area": 0.0,
+              "gate_area": 6.0,
+              "ratio": 480.3696
+            }
+          ],
+          "ANT.16_ii_ANT.4": [
+            {
+              "ant_perimeter": 1333.3356,
+              "diodes_area": 0.0,
+              "gate_area": 0.898,
+              "ratio": 1484.78351893
+            },
+            {
+              "ant_perimeter": 1633.8888,
+              "diodes_area": 0.0,
+              "gate_area": 1.724,
+              "ratio": 947.731322506
+            },
+            {
+              "ant_perimeter": 1842.48,
+              "diodes_area": 0.0,
+              "gate_area": 0.552,
+              "ratio": 3337.82608696
+            },
+            {
+              "ant_perimeter": 1932.4224,
+              "diodes_area": 0.0,
+              "gate_area": 0.826,
+              "ratio": 2339.49443099
+            }
+          ],
+          "ANT.16_i_ANT.5": [
+            {
+              "ant_perimeter": 2792.556,
+              "diodes_area": 0.0,
+              "gate_area": 4.0,
+              "ratio": 698.139
+            }
+          ],
+          "ANT.16_i_ANT.6": [
+            {
+              "ant_perimeter": 2979.8076,
+              "diodes_area": 0.748,
+              "gate_area": 4.0,
+              "ratio": 542.177510917
+            },
+            {
+              "ant_perimeter": 3245.2252,
+              "diodes_area": 0.748,
+              "gate_area": 4.0,
+              "ratio": 590.470378457
+            },
+            {
+              "ant_perimeter": 4118.2568,
+              "diodes_area": 0.8932,
+              "gate_area": 4.0,
+              "ratio": 711.71312042
+            },
+            {
+              "ant_perimeter": 4707.1164,
+              "diodes_area": 0.8932,
+              "gate_area": 8.0,
+              "ratio": 480.985490068
+            },
+            {
+              "ant_perimeter": 5171.1688,
+              "diodes_area": 0.748,
+              "gate_area": 6.0,
+              "ratio": 689.857097118
+            }
+          ]
+        },
+        "nets": {
+          "ANT.16_i_ANT.4": [
+            "bank_enable[17]",
+            "bank_enable_b[60]",
+            "bank_enable_b[62]"
+          ],
+          "ANT.16_ii_ANT.4": [
+            "bank_enable[22]",
+            "bank_enable[27]",
+            "bank_enable[28]",
+            "bank_enable_b[8]"
+          ],
+          "ANT.16_i_ANT.5": [
+            "bank_enable[60]"
+          ],
+          "ANT.16_i_ANT.6": [
+            "bank_enable[5]",
+            "bank_enable[60]",
+            "bank_enable_b[23]",
+            "bank_enable_b[28]",
+            "bank_enable_b[29]"
+          ]
+        }
+      }
+    },
+    "dummy_metal": {
+      "parent": {
+        "gds_sha256": "16d4473897572c27c6a7e809bfb8518333972613c6843b79a8e9c39925d9519b",
+        "categories": 15,
+        "markers": {}
+      },
+      "routed": {
+        "gds_sha256": "1af49dc1452ff3686bb85e87c1d100ed78a71b49a2caf852bc915edd1f5c4003",
+        "categories": 15,
+        "markers": {}
+      }
+    }
+  },
+  "physical_interfaces": {
+    "gds_sha256": "1af49dc1452ff3686bb85e87c1d100ed78a71b49a2caf852bc915edd1f5c4003",
+    "placed_instances": 1490,
+    "power_bonds": {
+      "VDD": 8,
+      "VSS": 10
+    },
+    "bank_supply_contacts": 87,
+    "analog_pads": 9,
+    "bank_bus_contacts": 184,
+    "isolated_capacitor_plates": 8,
+    "capacitor_contacts": 16,
+    "placement_preview": true,
+    "receiver_mode": {
+      "package_input": "bidir_PAD[2]",
+      "pad": "pad802",
+      "static_controls": {
+        "IE": 1,
+        "PD": 1,
+        "OE": 0,
+        "PU": 0,
+        "A": 0,
+        "CS": 0,
+        "SL": 0
+      },
+      "isolated_routed_nets": [
+        "ro_read",
+        "ro_read_b",
+        "static_pad802_A",
+        "static_pad802_CS",
+        "static_pad802_IE",
+        "static_pad802_OE",
+        "static_pad802_PD",
+        "static_pad802_PU",
+        "static_pad802_SL"
+      ],
+      "powered_standard_cells": 8
+    },
+    "oscillator_supply": {
+      "oscillator_addresses": [
+        482,
+        483,
+        484,
+        487,
+        994,
+        995,
+        996,
+        999
+      ],
+      "terminals": {
+        "ring_vro": 9,
+        "ring_vss": 9
+      },
+      "distinct_conductors": 2
+    },
+    "kelvin_meanders": {
+      "intrinsic_four_terminal_conductors": 12,
+      "distinct_port_windows": 48,
+      "independently_routed_ports": 48,
+      "sites_with_four_separate_conductors": 12,
+      "unrouted_sites": []
+    },
+    "oscillator_return": {
+      "substrate_paths": {
+        "package_nets": [],
+        "grounded_specimen_contacts": []
+      },
+      "grounded_specimen_contacts_checked": 7,
+      "without_isolation_wells": {
+        "package_nets": [
+          "VSS"
+        ],
+        "grounded_specimen_contacts": [
+          "dut_area_diode_bank.VSS",
+          "dut_array_nnative.VSS",
+          "dut_array_nthick.VSS",
+          "dut_array_nthin.VSS",
+          "dut_isofet_bank.VSS",
+          "dut_moscap_bank.VSS",
+          "dut_pres_bank.VSS"
+        ]
+      },
+      "bank_pickups": {
+        "intact": {
+          "return_isolated": true,
+          "local_pickups": 1188,
+          "substrate_pickups": 4208,
+          "has_guard_pin": true
+        },
+        "without_isolation_wells": {
+          "return_isolated": false,
+          "local_pickups": 0,
+          "substrate_pickups": 5396,
+          "has_guard_pin": true
+        }
+      }
+    },
+    "signal_nets": 1638,
+    "signal_nets_physically_connected": 582,
+    "specimen_banks": 11,
+    "specimen_contacts": 1287,
+    "specimen_bias_contacts": 12,
+    "grounded_diode_selection_contacts": 2
+  }
+}
