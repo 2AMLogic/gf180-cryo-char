@@ -22,6 +22,7 @@ sys.path.insert(0, str(FLOW))
 from assemble import stream
 from prepare_carrier import dummy_keepouts, section, write_section
 from probe_carrier import probe
+import earlier_selection
 from selection_power import build
 
 
@@ -159,6 +160,7 @@ class CompactCarrierGeometry(unittest.TestCase):
         cls.addClassCleanup(temp.cleanup)
         cls.work = Path(temp.name)
         cls.powered = cls.work / "powered.gds"
+        cls.interface = earlier_selection.interface()
         build(
             FLOW / "populated-selection.gds.gz",
             FLOW.parent / "readout/cryo_char_ctrl.gds",
@@ -254,7 +256,7 @@ class CompactCarrierGeometry(unittest.TestCase):
         top = layout.top_cell()
         gds = self.work / "preview.gds"
         write_gds(layout, gds)
-        clean = probe(gds, routed, self.work, preview=True)
+        clean = probe(gds, routed, self.work, preview=True, interface=self.interface)
         self.assertEqual(clean["digital_nets"], 90)
         self.assertEqual(clean["digital_nets_physically_connected"], 0)
         self.assertEqual(clean["isolated_capacitor_plates"], 8)
@@ -294,7 +296,7 @@ class CompactCarrierGeometry(unittest.TestCase):
                 write_gds(layout, gds)
                 shape.delete()
                 with self.assertRaisesRegex(ValueError, error):
-                    probe(gds, routed, self.work, preview=True)
+                    probe(gds, routed, self.work, preview=True, interface=self.interface)
 
     def test_preview_rejects_dut_bridge_to_an_isolated_standard_cell_input(self):
         layout, routed = self.core_preview()
@@ -319,7 +321,10 @@ class CompactCarrierGeometry(unittest.TestCase):
         gds = self.work / "standard-cell.gds"
         write_gds(layout, gds)
         self.assertEqual(
-            probe(gds, routed, self.work, preview=True)["digital_nets"], 90
+            probe(
+                gds, routed, self.work, preview=True, interface=self.interface
+            )["digital_nets"],
+            90,
         )
         top.shapes(layout.layer(36, 0)).insert(
             db.Path([db.Point(536000, 4659600), port], 280)
@@ -328,7 +333,7 @@ class CompactCarrierGeometry(unittest.TestCase):
         with self.assertRaisesRegex(
             ValueError, r"bank_enable\[0\] reaches DUT contact sw_bank_28\.F1_451"
         ):
-            probe(gds, routed, self.work, preview=True)
+            probe(gds, routed, self.work, preview=True, interface=self.interface)
 
     def test_preview_requires_the_short_standard_strap(self):
         layout, routed = self.core_preview()
@@ -351,4 +356,4 @@ class CompactCarrierGeometry(unittest.TestCase):
             ValueError,
             r"expects sw_bank_31\.F1_511, sw_bank_31\.S1_511 .*found sw_bank_31\.F1_511$",
         ):
-            probe(gds, routed, self.work, preview=True)
+            probe(gds, routed, self.work, preview=True, interface=self.interface)

@@ -2395,7 +2395,7 @@ Xiso_S2 S2_B25 S2 ben ben_b sw_tg
 Xiso_S3 S3_B25 S3 ben ben_b sw_tg
 Xiso_S4 S4_B25 S4 ben ben_b sw_tg
 .ends sw_bank_25
-.subckt sw_bank_26 F1_416 F2_416 F3_416 F4_416 F1_417 F1_421 F1_422 F2_422 F3_422 F1_423 F1_424 F2_424 F1_425 F2_425 F1_426 F2_426 F1 F2 F3 F4 S1 S2 S3 S4 men00 men_b00 men01 men_b01 men05 men_b05 men06 men_b06 men07 men_b07 men08 men_b08 men09 men_b09 men10 men_b10 ben ben_b vdd vss
+.subckt sw_bank_26 F1_416 F2_416 F3_416 F4_416 F1_417 F1_418 F2_418 F1_421 F1_422 F2_422 F3_422 F1_423 F1_424 F2_424 F1_425 F2_425 F1_426 F2_426 F1_427 F2_427 F3_427 F1_428 F2_428 F3_428 F1_429 F2_429 F3_429 F1 F2 F3 F4 S1 S2 S3 S4 men00 men_b00 men01 men_b01 men02 men_b02 men05 men_b05 men06 men_b06 men07 men_b07 men08 men_b08 men09 men_b09 men10 men_b10 men11 men_b11 men12 men_b12 men13 men_b13 ben ben_b vdd vss
 Xm00_f1 F1_B26 F1_416 men00 men_b00 sw_tg
 Xm00_s1 S1_B26 F1_416 men00 men_b00 sw_tg
 Xm00_f2 F2_B26 F2_416 men00 men_b00 sw_tg
@@ -2406,6 +2406,10 @@ Xm00_f4 F4_B26 F4_416 men00 men_b00 sw_tg
 Xm00_s4 S4_B26 F4_416 men00 men_b00 sw_tg
 Xm01_f1 F1_B26 F1_417 men01 men_b01 sw_tg
 Xm01_s1 S1_B26 F1_417 men01 men_b01 sw_tg
+Xm02_f1 F1_B26 F1_418 men02 men_b02 sw_tg
+Xm02_s1 S1_B26 F1_418 men02 men_b02 sw_tg
+Xm02_f2 F2_B26 F2_418 men02 men_b02 sw_tg
+Xm02_s2 S2_B26 F2_418 men02 men_b02 sw_tg
 Xm05_f1 F1_B26 F1_421 men05 men_b05 sw_tg
 Xm05_s1 S1_B26 F1_421 men05 men_b05 sw_tg
 Xm06_f1 F1_B26 F1_422 men06 men_b06 sw_tg
@@ -2428,6 +2432,24 @@ Xm10_f1 F1_B26 F1_426 men10 men_b10 sw_tg
 Xm10_s1 S1_B26 F1_426 men10 men_b10 sw_tg
 Xm10_f2 F2_B26 F2_426 men10 men_b10 sw_tg
 Xm10_s2 S2_B26 F2_426 men10 men_b10 sw_tg
+Xm11_f1 F1_B26 F1_427 men11 men_b11 sw_tg
+Xm11_s1 S1_B26 F1_427 men11 men_b11 sw_tg
+Xm11_f2 F2_B26 F2_427 men11 men_b11 sw_tg
+Xm11_s2 S2_B26 F2_427 men11 men_b11 sw_tg
+Xm11_f3 F3_B26 F3_427 men11 men_b11 sw_tg
+Xm11_s3 S3_B26 F3_427 men11 men_b11 sw_tg
+Xm12_f1 F1_B26 F1_428 men12 men_b12 sw_tg
+Xm12_s1 S1_B26 F1_428 men12 men_b12 sw_tg
+Xm12_f2 F2_B26 F2_428 men12 men_b12 sw_tg
+Xm12_s2 S2_B26 F2_428 men12 men_b12 sw_tg
+Xm12_f3 F3_B26 F3_428 men12 men_b12 sw_tg
+Xm12_s3 S3_B26 F3_428 men12 men_b12 sw_tg
+Xm13_f1 F1_B26 F1_429 men13 men_b13 sw_tg
+Xm13_s1 S1_B26 F1_429 men13 men_b13 sw_tg
+Xm13_f2 F2_B26 F2_429 men13 men_b13 sw_tg
+Xm13_s2 S2_B26 F2_429 men13 men_b13 sw_tg
+Xm13_f3 F3_B26 F3_429 men13 men_b13 sw_tg
+Xm13_s3 S3_B26 F3_429 men13 men_b13 sw_tg
 Xiso_F1 F1_B26 F1 ben ben_b sw_tg
 Xiso_F2 F2_B26 F2 ben ben_b sw_tg
 Xiso_F3 F3_B26 F3 ben ben_b sw_tg

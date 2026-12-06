@@ -27,9 +27,9 @@ ADDRESS_WIDTH = 10
 BANK_SHIFT = 4
 PIN_ADDRESS_MAX = 999
 # Codes removed from the build, each with the reason the family's README
-# records. A cut code keeps its address reserved and has no pins.
-NPFET_01V8_UNCONFIRMED = "npfet_01v8 reading unconfirmed; the map forbids generating it before the source review"
-CUT = {code: NPFET_01V8_UNCONFIRMED for code in (418, 427, 428, 429)}
+# records. A cut code keeps its address reserved and has no pins. Empty since
+# Decision 0003 confirmed the `npfet_01v8` MOS-capacitor codes as `pfet_03v3`.
+CUT = {}
 RESERVED = {0: "Low-bank code 0 opens every branch.",
             **{code: "Codes 494-509 are reserved." for code in range(494, 510)}}
 CALIBRATION = {510: "open", 511: "short"}

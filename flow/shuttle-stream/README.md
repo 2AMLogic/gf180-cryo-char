@@ -65,10 +65,13 @@ The repaired GDS (`b7d9956a…`, 169,841,162 bytes) passed the official wafer.sp
 
 The saved selection block contains all 29 switch banks and the four physical MIM capacitor masters. Its top cell is `selection_top`. Read the block and its measured plate contacts directly. [Compressed GDS](populated-selection.gds.gz) · [Readback record](populated-selection.json)
 
+**Earlier selection.** #191 rebuilt the selection path after the carrier records in this directory were made: codes 418 and 427–429 are built, `sw_bank_26` has twelve members and sits at the east column, and the MOS-capacitor master has twenty cells. Every record here still describes the earlier selection and is left as recorded, with its pins and hashes. The three selection outputs the trials consumed that the rebuild replaced are kept under [earlier-selection/](earlier-selection/inputs.json) with the digests the records cite: the bus interface, the routing stream and the sixteen-cell MOS-capacitor master with its socket. `earlier_selection.py` resolves them, so a replay of a saved record reads those copies and never the current tree; [the boundary test](../../verification/test_earlier_selection.py) shows that the kept masters differ from the current ones in that bank alone. Regenerating the carrier on the rebuilt selection remains [#90](https://github.com/2AMLogic/gf180-cryo-char/issues/90)'s integration.
+
 For a replay from the original masks, use the unfilled carrier supplied as `input.gds` in the source archive of project runner job `cryo93-fill-m23-20261203T054004Z-s00`. Its SHA-256 is `fb05be24ebf03255545a5cebf3b7f456ae85864df4f221178fa3cbc9f407c106`. Run the builder with the pinned KLayout Python package at version 0.30.14.
 
 ```sh
-python flow/shuttle-stream/populate_selection.py layout/selection/routing.gds \
+gzip -dc flow/shuttle-stream/earlier-selection/layout/selection/routing.gds.gz > /tmp/earlier-routing.gds
+python flow/shuttle-stream/populate_selection.py /tmp/earlier-routing.gds \
     /path/to/input.gds /tmp/selection-populated.gds /tmp/selection-populated.json
 cmp /tmp/selection-populated.json flow/shuttle-stream/populated-selection.json
 ```
