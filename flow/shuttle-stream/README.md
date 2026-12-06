@@ -1128,3 +1128,101 @@ cmp /tmp/decoder-routes-record.json "$d/device-carrier/decoder-routes-carrier.js
 `control` needs Docker too: its record carries the host's run time beside the row the committed driver reads, so its counts are compared with the committed one and not its bytes. `route` needs Docker and writes nothing into the stage directory but each pass's run folder, the routes archive and its record. `apply` reads the parent stream before the DEF masks, as the stages before it do. `record` reads the stage directory, not a fetched pair, and refuses a marker on the metal, via and dummy metal decks, a parent deck that no longer reports what the windowed carrier's record keeps, and a reader result for another stream.
 
 `verification/test_decoder_routes.py` needs no stream: it reads two stand-in passes back, requires the archive, the record's refusals and the committed archive, record, control and broker manifest against the windowed carrier and the decoder trial, cuts the specimen's dummy on a stand-in under its hierarchy of cells and installs added route metal into a stream. With `DECODER_ROUTES_PARENT` set to a directory holding the windowed carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also runs `apply` on the real parent with the committed archive and requires the recorded GDS and DEF digests.
+
+## Antenna repair on the twelve `bank_enable` nets
+
+The stage after the decoder routes repairs the twelve nets its antenna deck reports, and the deck then reports nothing on the stream. Its parent is the decoder-routed carrier above, GDS SHA-256 `1af49dc1…` and DEF `fa450719…`, and `decoder_antenna.py` refuses another. Its GDS is `e729bf65…` and its DEF `5942c43792b4…`. [Record](device-carrier/decoder-antenna.json)
+
+### Cause
+
+The deck evaluates a net once at each metal, against every gate that metal connects, and reads the perimeter of that metal alone. Each of the twelve nets fails on one run the router drew on a single layer, and the gates it fails are not all behind the bank's enable pin. Read with `antenna_ratios.py` and the deck's own measured values, the nets fall into three groups:
+
+- **Metal3, thin oxide, three nets.** `bank_enable[17]`, `bank_enable_b[60]` and `bank_enable_b[62]` carry their route from the controller to the bank on Metal3, through a path that stays on Metal1 to Metal3, so the thin-oxide gates behind the bank's `ben` pin read 2.7 to 5.3 mm of Metal3 perimeter at 466.44 to 569.89.
+- **Metal3, thick oxide, four nets.** `bank_enable[22]`, `bank_enable[27]`, `bank_enable_b[8]` and `bank_enable[28]` fail on the controller's side: their output pin carries thick-oxide gates of 0.552 to 1.724 µm² that read 2.5 to 3.6 mm of Metal3 at 947.73 to 3,337.83, and on three of them the cluster that fails does not reach the bank at all. The bank's thin-oxide gates on these nets pass at Metal3 throughout.
+- **Metal5, five nets.** `bank_enable[60]`, `bank_enable[5]`, `bank_enable_b[23]`, `bank_enable_b[28]` and `bank_enable_b[29]` carry a trunk of 1.1 to 1.6 mm on the top metal south of the controller, where the rule reads the whole net: 480.99 to 711.71. `bank_enable[60]` also fails at Metal4 on a 2.6 mm vertical run east of `spec_455`, at 698.14.
+
+### Repair
+
+Three repairs, each the smallest change that separates a gate from its run. Every site was chosen where the new metal keeps one wire spacing from every shape that was there, the nets' own included, and 2 µm from dummy metal; no dummy changes and no gate gains a diode.
+
+| Repair | Nets | What is drawn |
+|---|---|---|
+| Jumpers | the seven Metal3 nets | A 1 µm cut in the net's Metal3 where its route is one wire, two `Via3_HV` and a 1.28 × 0.38 µm rectangle of Metal4, as the isolated-FET stages drew theirs |
+| Drops | the five Metal5 nets | 62 stretches of the trunk carried on Metal4 between two `Via4_VH`, each in one free stretch between the supply stripes that cross under it every 75 µm: 10, 19, 10, 8 and 15 drops of 38 to 63 µm |
+| Run move | `bank_enable[60]` | The lower 1,323.8 µm of its vertical Metal4 run carried on Metal3 between two `Via3_HV`, from y = 1,898.2 to 3,222.0 µm; the channel leaves Metal3 free beside the run |
+
+| Net | Gates the deck measured | Rule | Before | After |
+|---|---|---|---:|---:|
+| `bank_enable[17]` | 6.0 µm² thin, `sw_bank_17` | `ANT.16_i_ANT.4` | 480.37 | 250.56 |
+| `bank_enable_b[60]` | 4.0 µm² thin, `sw_bank_60` | `ANT.16_i_ANT.4` | 466.44 | below the survey's twelfth |
+| `bank_enable_b[62]` | 4.0 µm² thin, `sw_bank_62` | `ANT.16_i_ANT.4` | 569.89 | below the survey's twelfth |
+| `bank_enable[22]` | 0.898 µm² thick, controller | `ANT.16_ii_ANT.4` | 1,484.78 | below the survey's twelfth |
+| `bank_enable[27]` | 0.826 µm² thick, controller | `ANT.16_ii_ANT.4` | 2,339.49 | below the survey's twelfth; its 6.0 µm² thin gates at the bank read 312.94 at Metal3, as 322.07 before |
+| `bank_enable[28]` | 1.724 µm² thick, controller | `ANT.16_ii_ANT.4` | 947.73 | 109.67 |
+| `bank_enable_b[8]` | 0.552 µm² thick, controller | `ANT.16_ii_ANT.4` | 3,337.83 | 146.15 |
+| `bank_enable[60]` | 4.0 µm² thin, `sw_bank_60` | `ANT.16_i_ANT.5`, `ANT.16_i_ANT.6` | 698.14, 711.71 | 340.89, 327.78 |
+| `bank_enable[5]` | 8.0 µm² thin, `sw_bank_05` | `ANT.16_i_ANT.6` | 480.99 | 329.65 |
+| `bank_enable_b[23]` | 6.0 µm² thin, `sw_bank_23` | `ANT.16_i_ANT.6` | 689.86 | 322.49 |
+| `bank_enable_b[28]` | 4.0 µm² thin, `sw_bank_28` | `ANT.16_i_ANT.6` | 590.47 | 320.99 |
+| `bank_enable_b[29]` | 4.0 µm² thin, `sw_bank_29` | `ANT.16_i_ANT.6` | 542.18 | 326.59 |
+
+The "after" column is the whole-die survey of the repaired stream, which keeps the twelve largest ratios under each rule; a net below the twelfth is under 175.60 in the thin-oxide rules and under 96.39 in the thick-oxide ones. The jumpers of the three thin-oxide nets lie where each route is one wire: 1,168 µm east along `bank_enable[17]`'s long run at y = 2,339.12 µm, under `sw_bank_60` on `bank_enable_b[60]` and between `sw_bank_60` and `sw_bank_27` on `bank_enable_b[62]`; the bank's own Metal4 dummy closes the wires inside its outline, and the long-run site leaves 2,784 µm of Metal3 on the bank's side, under the limit at 250.56. The four thick-oxide nets take theirs on the first Metal3 wire of the controller pin. `bank_enable[60]` keeps 1,260.24 µm of Metal4 above the moved part, which its gate reads at 340.89: the narrowest margin of the stage.
+
+The stage changes twelve nets and nothing else among the stream's cells: it adds 370.80 µm² of Metal3, 1,100.23 µm² of Metal4, 1.08 µm² of Via3 and 8.38 µm² of Via4, and removes 1.22 µm² of Metal3, 370.56 µm² of Metal4 and 1,698.49 µm² of Metal5. No device, placement or label changes. Three other decoder nets read 387.37 to 395.24 on the repaired stream, under the limit and unchanged by this stage.
+
+| Check on the repaired carrier | Result |
+|---|---|
+| Added routing metal inside the 6,255 DEF blockages | 0 µm² on each of Metal1–Metal5, measured independently from the decoder-routed and repaired DEFs after verifying both SHA-256 digests |
+| Carrier probe | 582 of 1,638 regular nets connected; every other count equals the decoder-routed carrier's |
+| Native Metal1–Metal5 and Via1–Via4 decks, 52 rules in deep mode | no marker |
+| Native antenna deck, 24 rules | no marker; 108 on 12 nets on the decoder-routed carrier |
+| Native dummy metal decks, 15 rules in deep mode | no marker, as on the decoder-routed carrier |
+| Ratio survey of the whole die, ten rules | no gate at or over 400; 13 on the decoder-routed carrier |
+
+The decoder stage is routed with zero router findings and clean on the native decks run on its stream: antenna, the five thin metals, the four vias between them and dummy metal. MetalTop, density and the full 763-rule decks and LVS were not run on this stream, and die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91).
+
+The repaired carrier is in the KLT artifact broker, its [GDS and DEF](device-carrier/decoder-antenna.artifacts.json), so the array stages start from these bytes on any host.
+
+### Reproduction
+
+Start from the decoder-routed carrier: either build it as above, or fetch its GDS and DEF from the broker as in the section above. `/tmp/exit-lefs` is the carrier LEFs with the bank's exit abstract. The stage takes about twenty seconds, the metal and via decks about three minutes, each antenna deck about a minute, the dummy metal decks seconds, each ratio survey under a minute and the probe from half an hour to three quarters of an hour on a shared worker. The native runs used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`.
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+m=$d/device-carrier/decoder-routes.artifacts.json
+parent=/tmp/cryo-decoder-antenna-parent
+out=/tmp/cryo-decoder-antenna
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+deck="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+mkdir -p "$parent" "$out"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.gds" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.gds"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.def" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.def"
+python "$d/decoder_antenna.py" build "$parent/candidate.def" "$parent/candidate.gds" /tmp/exit-lefs "$tech" "$out" > "$out/build.stdout"
+python "$d/probe_carrier.py" "$out/candidate.gds" "$out/candidate.def" /tmp/exit-lefs \
+    "$out/interfaces.json" --placement-preview
+native() {  # input, report, decks
+    klayout -b -r "$deck" -rd "input=$1" -rd "report=$2" -rd variant=D -rd run_mode=deep \
+        -rd threads=2 -rd "decks=$3"
+}
+dummy=dummy_metal1,dummy_metal2,dummy_metal3,dummy_metal4,dummy_metal5
+native "$out/candidate.gds" "$out/metal-via.lyrdb" metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
+native "$out/candidate.gds" "$out/antenna.lyrdb" antenna
+native "$out/candidate.gds" "$out/dummy.lyrdb" "$dummy"
+native "$parent/candidate.gds" "$out/parent-antenna.lyrdb" antenna
+native "$parent/candidate.gds" "$out/parent-dummy.lyrdb" "$dummy"
+python "$d/read_antenna.py" --contained "$out/antenna.lyrdb" "$out/candidate.gds" "$out/candidate.def" \
+    /tmp/exit-lefs "$tech" > "$out/antenna-read.json"
+python "$d/antenna_ratios.py" "$out/candidate.gds" --worst 12 > "$out/ratios.json"
+python "$d/antenna_ratios.py" "$parent/candidate.gds" --worst 12 > "$out/ratios-parent.json"
+python "$d/decoder_antenna.py" record "$out" "$out/interfaces.json" "$out/metal-via.lyrdb" \
+    "$out/antenna.lyrdb" "$out/antenna-read.json" "$parent/candidate.gds" "$out/parent-antenna.lyrdb" \
+    "$out/dummy.lyrdb" "$out/parent-dummy.lyrdb" "$out/ratios.json" "$out/ratios-parent.json" \
+    /tmp/decoder-antenna-record.json --klayout "KLayout 0.30.12" \
+    --pdk "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+cmp /tmp/decoder-antenna-record.json "$d/device-carrier/decoder-antenna.json"
+```
+
+`build` reads the parent stream before the DEF masks, as the stages before it do, and refuses a mask that changes anywhere but its jumpers, drops and run move or by any other area, a new via or Metal3 or Metal4 shape within one wire spacing of the metal that was there, metal inside a blockage and a stream that differs from its parent beyond the top's route masks. `record` reads the stage directory, not a fetched pair, and refuses a marker on the metal, via, antenna or dummy metal decks, a parent deck that no longer reports what the decoder-routed carrier's record keeps, a reader result for another stream and a survey of another stream or of fewer than ten rules.
+
+`verification/test_decoder_antenna.py` needs no stream: it draws the jumpers, the drops and the run move on a one-cell stand-in, writes and reads back the stream, and requires the record's refusals and the committed record against the tables and both surveys. With `DECODER_ANTENNA_PARENT` set to a directory holding the decoder-routed carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also runs `build` on the real parent and requires the recorded GDS and DEF digests.

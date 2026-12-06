@@ -22,7 +22,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 from layout import lef  # noqa: E402
-from layout.klt import KLT, extract, lvs_request, native_options, run, sha  # noqa: E402
+from layout.klt import (  # noqa: E402
+    curated_drc, extract, lvs_request, native_drc, rule_categories, run, sha,
+)
 from layout.selection import landing  # noqa: E402
 
 
@@ -39,7 +41,6 @@ LABEL, M2, M3, TOP = GENERATOR.LABEL, GENERATOR.M2, GENERATOR.M3, GENERATOR.TOP
 inputs, map_rows, specimens = GENERATOR.inputs, GENERATOR.map_rows, GENERATOR.specimens
 
 VIEWS = ("gds", "spice", "lef", "socket.json", "fill.json", "codes.json")
-CATEGORIES = 763
 CORE_UM = ((442.40, 442.96), (3489.92, 4676.56))
 TRIAL_DBU_UM = 2000
 ANALOG_Y_UM = 3000.0
@@ -149,17 +150,8 @@ def physical(pdk, categories, scratch, inherited):
         raise ValueError(f"{TOP}: unexpected transistor bodies: {bodies}")
     if ext["unbiased_pmos_body_nets"]:
         raise ValueError("A PMOS body did not resolve to a named supply")
-    native = run(
-        ["drc", str(gds), "--deck", "gf180mcu", "--top", TOP, *native_options(pdk),
-         "--expect-rule-categories-file", str(categories)],
-        cwd=HERE
-    )
-    checked = set(native["coverage"]["rules_checked"])
-    declared = set(categories.read_text().splitlines())
-    if (native["status"] != "clean" or native["violation_count"] != 0
-            or checked != declared or len(declared) != CATEGORIES):
-        raise ValueError(f"{TOP}: incomplete or failing native DRC")
-    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", TOP], codes=(3,), cwd=HERE)
+    native = native_drc(gds, TOP, categories, pdk=pdk, cwd=HERE)
+    curated = curated_drc(gds, TOP, codes=(3,), cwd=HERE)
     if curated["rule_counts"] != inherited:
         raise ValueError(f"{TOP}: the curated deck findings differ from the inherited ones")
     layout = db.Layout()
@@ -177,7 +169,8 @@ def physical(pdk, categories, scratch, inherited):
         "pex_sha256": sha(scratch / "bank.pex.spice"),
         "body_connections": {f"{kind}_{net}": n for (kind, net), n in sorted(bodies.items())},
         "native": {
-            "status": native["status"], "violations": 0, "checked_categories": len(declared),
+            "status": native["status"], "violations": 0,
+            "checked_categories": len(native["coverage"]["rules_checked"]),
             "deck": native["provenance"]["deck"],
         },
         "curated": {"status": curated["status"], "rules": curated["rule_counts"]},
@@ -309,11 +302,7 @@ def main():
         fill.write_bytes(code)
         regenerated = regenerate(pdk, scratch, fill)
         compare(regenerated, args.record)
-        categories = scratch / "categories.txt"
-        categories.write_text(subprocess.check_output(
-            [KLT, "drc", "--deck", "gf180mcu", *native_options(pdk), "--list-rule-categories"],
-            text=True,
-        ))
+        categories, _ = rule_categories(scratch / "categories.txt", pdk)
         result = physical(pdk, categories, scratch, inherited)
         result["cut_control"] = cut_control(pdk, scratch, fill)
         _, _, pins = GENERATOR.assemble(db.Layout(), cores, shifter, built, {})

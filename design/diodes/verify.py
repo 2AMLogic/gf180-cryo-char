@@ -29,8 +29,8 @@ from generate import (
 
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.klt import (  # noqa: E402
-    KLT, envelope, extract, lef_abstract, lvs_request, native_options, run, sha, socket_check,
-    store_envelopes,
+    curated_drc, envelope, extract, lef_abstract, lvs_request, native_drc, rule_categories, run,
+    sha, socket_check, store_envelopes,
 )
 from layout.selection import landing  # noqa: E402
 
@@ -42,20 +42,6 @@ CLASSES = {"diode_nd2ps_06v0": (445, 450), "diode_pd2nw_06v0": (446, 451)}
 STREAMS = ("gds", "spice", "fill.json")
 LABELS = (34, 36, 42, 46, 81)
 JUNCTION = {"area_um2": 1600.0, "perimeter_um": 160.0}
-
-
-def categories(scratch):
-    listed = subprocess.check_output(
-        [KLT, "drc", "--deck", "gf180mcu", *native_options(), "--list-rule-categories"],
-        text=True,
-        env=PDK_ENV,
-    )
-    path = scratch / "categories.txt"
-    path.write_text(listed)
-    names = listed.splitlines()
-    if len(names) != 763 or len(set(names)) != 763:
-        raise ValueError(f"The native deck lists {len(names)} rule categories")
-    return path, names
 
 
 def regenerate(pdk, scratch, fill, cut=(), bank_only=False, trim=True):
@@ -162,24 +148,9 @@ def lvs(gds, top, reference, pins, classes, codes=(0,)):
     return report, anchored, request
 
 
-def both_decks(gds, top, pdk, categories_file, declared):
-    curated = run(["drc", gds, "--deck", "gf180mcu", "--top", top], codes=(0, 3), cwd=HERE, env=PDK_ENV)
-    native = run(
-        [
-            "drc",
-            gds,
-            "--deck",
-            "gf180mcu",
-            "--top",
-            top,
-            *native_options(),
-            "--expect-rule-categories-file",
-            categories_file,
-        ],
-        codes=(0, 3),
-        cwd=HERE,
-        env=PDK_ENV,
-    )
+def both_decks(gds, top, categories_file):
+    curated = curated_drc(gds, top, codes=(0, 3), cwd=HERE, env=PDK_ENV)
+    native = native_drc(gds, top, categories_file, codes=(0, 3), cwd=HERE, env=PDK_ENV)
     if (
         curated["status"] != "clean"
         or curated["violation_count"] != 0
@@ -187,13 +158,6 @@ def both_decks(gds, top, pdk, categories_file, declared):
     ):
         raise ValueError(f"{top}: the curated deck reported {curated['rule_counts']}")
     checked = native["coverage"]["rules_checked"]
-    if (
-        native["status"] != "clean"
-        or native["violation_count"] != 0
-        or len(checked) != len(declared)
-        or set(checked) != set(declared)
-    ):
-        raise ValueError(f"{top}: the native deck reported {native['rule_counts']}")
     return {
         "curated": {"status": curated["status"], "rules": curated["rule_counts"]},
         "native": {
@@ -253,7 +217,7 @@ def matched(report, anchored, nets, devices, pins):
     return counts
 
 
-def check_cell(code, summary, pdk, categories_file, declared, scratch):
+def check_cell(code, summary, categories_file, scratch):
     name = f"area_diode_{code}"
     gds = HERE / f"{name}.gds"
     classes = device_classes([code])
@@ -278,7 +242,7 @@ def check_cell(code, summary, pdk, categories_file, declared, scratch):
         or labels(layout, top) != expected
     ):
         raise ValueError(f"{name}: outline or pins differ from the generator")
-    decks, native = both_decks(gds, name, pdk, categories_file, declared)
+    decks, native = both_decks(gds, name, categories_file)
     fill = json.loads((HERE / f"{name}.fill.json").read_text())
     if not fill["all_pass"]:
         raise ValueError(f"{name}: density fill misses a bound")
@@ -305,7 +269,7 @@ def check_cell(code, summary, pdk, categories_file, declared, scratch):
     }, native
 
 
-def check_bank(summary, specs, pdk, categories_file, declared, scratch):
+def check_bank(summary, specs, categories_file, scratch):
     bank, gds = summary["bank"], HERE / f"{BANK}.gds"
     ports = bank_ports(specs)
     buses = sorted(set(bank["pins"]) - set(ports))
@@ -374,7 +338,7 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
         committed.write_bytes(lef.read_bytes())
     if lef.read_bytes() != committed.read_bytes():
         raise ValueError("the committed abstract differs from a fresh one")
-    decks, native = both_decks(gds, BANK, pdk, categories_file, declared)
+    decks, native = both_decks(gds, BANK, categories_file)
     fill = json.loads((HERE / f"{BANK}.fill.json").read_text())
     if not fill["all_pass"]:
         raise ValueError(f"{BANK}: density fill misses a bound")
@@ -408,7 +372,7 @@ def check_bank(summary, specs, pdk, categories_file, declared, scratch):
     )
 
 
-def check_cut(code, specs, pdk, categories_file, declared, scratch, fill):
+def check_cut(code, specs, pdk, categories_file, scratch, fill):
     """A cut code removes its own placement and leaves the bank clean and matched."""
     replay, summary = regenerate(pdk, scratch, fill, cut=(code,), bank_only=True)
     summary = summary["bank"]
@@ -422,7 +386,7 @@ def check_cut(code, specs, pdk, categories_file, declared, scratch, fill):
         f"_{code}" in pin for pin in pins
     ):
         raise ValueError(f"{BANK} without {code}: {sorted(pins)}")
-    decks, _ = both_decks(replay / f"{BANK}.gds", BANK, pdk, categories_file, declared)
+    decks, _ = both_decks(replay / f"{BANK}.gds", BANK, categories_file)
     return {
         "outline_nm": summary["outline_nm"],
         "area_um2": summary["area_um2"],
@@ -492,7 +456,7 @@ def main():
             raise ValueError(
                 "The GF180 density-fill script differs from the pinned revision"
             )
-        categories_file, declared = categories(scratch)
+        categories_file, _ = rule_categories(scratch / "categories.txt", env=PDK_ENV)
         replay, summary = regenerate(pdk, scratch, fill)
         control, _ = regenerate(pdk, scratch, fill, trim=False)
         compared = compare_streams(replay)
@@ -501,27 +465,20 @@ def main():
         for code in CODES:
             name = f"area_diode_{code}"
             cells[str(code)], _ = check_cell(
-                code,
-                summary["cells"][str(code)],
-                pdk,
-                categories_file,
-                declared,
-                scratch,
+                code, summary["cells"][str(code)], categories_file, scratch
             )
             cells[str(code)]["landing"] = landing_evidence(
                 control / f"{name}.gds", name, summary["cells"][str(code)]["pads_nm"],
                 track, bounds(name),
             )
         bank, native, drawn, matched_report, request = check_bank(
-            summary, specs, pdk, categories_file, declared, scratch
+            summary, specs, categories_file, scratch
         )
         bank["landing"] = landing_evidence(
             control / f"{BANK}.gds", BANK, summary["bank"]["pads_nm"], track, bounds(BANK)
         )
         cuts = {
-            str(code): check_cut(
-                code, specs, pdk, categories_file, declared, scratch, fill
-            )
+            str(code): check_cut(code, specs, pdk, categories_file, scratch, fill)
             for code in CODES
         }
         severed = severed_strap(scratch, bank["terminals"])

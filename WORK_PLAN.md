@@ -7,13 +7,12 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-06T04:38:43Z (snapshot; compare against live labels)_
+_Generated: 2026-12-06T08:01:43Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#259**: Assign south bidir[2] to oscillator receiver mode with a default pull-down *(held: champion ratification hold)*
-- **#275**: docs(spec): confirm the p-channel MOSCAP source mapping *(held: champion ratification hold)*
+_None._
 
 ## Very Important
 
@@ -28,8 +27,7 @@ _None._
 - **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(held)*
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads
 - **#118**: Nothing tracks the four npfet_01v8 codes (418, 427-429) once #85 closes: decide build-or-cut at the 2026-12-09 freeze *(held)*
-- **#190**: Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate
-- **#191**: Build MOSCAP codes 418, 427-429: un-cut bus_interface, rebuild 20-cell moscap_bank, and reconcile selection banks/routing *(held)*
+- **#191**: Build MOSCAP codes 418, 427-429: un-cut bus_interface, rebuild 20-cell moscap_bank, and reconcile selection banks/routing
 - **#269**: Isolate the oscillator Kelvin return from the shared substrate *(held)*
 - **#274**: Record the December 9 design freeze so post-freeze work can start *(held)*
 - **#307**: Route the full metal RC loading sweep for PR #223 to a Spot-enabled worker *(held)*
@@ -40,7 +38,7 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#191**: Build MOSCAP codes 418, 427-429: un-cut bus_interface, rebuild 20-cell moscap_bank, and reconcile selection banks/routing
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -52,26 +50,25 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#190**: Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate
 - **#330**: Route the isolated FETs and transistor arrays by 2026-12-08 or cut them
+- **#375**: Share the stream, probe and metal/via checks in the two isolated-FET repair records
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
+- **#259**: Assign south bidir[2] to select oscillator receiver mode *(held)*
 - **#286**: Check the oscillator Kelvin paths, start-up and antenna rules on the package-power stream
 - **#292**: Remove six isolated Metal5 slivers from the populated die power grid
 - **#293**: Clear 1,185 dummy-metal findings and close global density on the full carrier
 - **#299**: Measure global routing congestion in the compact CryoChar core
 - **#301**: Verify the current and frequency modes through the real package receiver
-- **#372**: feat(flow): repair the antenna on the twelve bank_enable nets of the decoder-routed carrier
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#259**: Assign south bidir[2] to oscillator receiver mode with a default pull-down *(held: champion ratification hold)*
-- **#275**: docs(spec): confirm the p-channel MOSCAP source mapping — closes #190 *(held: champion ratification hold)*
+- **#376**: refactor(flow): share the stage checks of both isolated-FET records — closes #375
 
 ## Proposed
 
@@ -80,7 +77,7 @@ Issues carrying `loom:curated`.
 - **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(curated)* *(held)*
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads *(curated)*
 - **#173**: Consolidate FILL_SHA256 / FILL_SOURCE / pinned_fill across the generators *(curated)* *(held)*
-- **#190**: Ratify npfet_01v8 -> pfet_03v3 source review for MOSCAP codes 418, 427-429 and remove spec/structure-map.md:22 gate *(curated)*
+- **#191**: Build MOSCAP codes 418, 427-429: un-cut bus_interface, rebuild 20-cell moscap_bank, and reconcile selection banks/routing *(curated)*
 - **#221**: Consolidate duplicated ngspice runner, reading parser, and CSV replay boilerplate across sim/switch-loading and sim/pad-loading *(curated)* *(held)*
 - **#269**: Isolate the oscillator Kelvin return from the shared substrate *(curated)* *(held)*
 - **#312**: Add a generator for the isolated-return oscillator bank before tape-out *(curated)* *(held)*
@@ -90,10 +87,9 @@ Issues carrying `loom:curated`.
 
 - **#55**: Simplify sim/: generic sim/harness has no consumer besides its own synthetic test *(hermit)* *(held)*
 - **#170**: Consolidate the three overlapping PDK digest registries (qualification_pdk.py, ring_inputs.json, cold_start.py) *(hermit)* *(held)*
-- **#202**: Consolidate duplicated klt drc rule-category and native/curated DRC wrappers in design/*/verify.py into layout/klt.py *(hermit)*
 - **#203**: Factor six fill_partitions.py + density_fill + landing.trim pipelines into layout/selection/landing.py *(hermit)* *(held)*
 - **#225**: Split layout.spot shard-recording tests out of verification/test_layout_toolchain.py *(hermit)* *(held)*
-- **#228**: Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py *(hermit)* *(held)*
+- **#228**: Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py *(hermit)*
 
 ## Epics
 
@@ -103,15 +99,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 10 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Important | 9 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
 | In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 9 |
 | PRs awaiting review | 6 |
-| Approved PRs awaiting merge | 2 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 8 |
-| Architect / Hermit proposals | 6 |
+| Architect / Hermit proposals | 5 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

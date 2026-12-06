@@ -28,7 +28,9 @@ from generate import classify, read_map
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.klt import KLT, envelope, lvs_request, native_options, run, sha, store_envelopes  # noqa: E402
+from layout.klt import (  # noqa: E402
+    curated_drc, envelope, lvs_request, native_drc, rule_categories, run, sha, store_envelopes,
+)
 
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
 WORKERS = 2
@@ -57,23 +59,13 @@ def differing(recorded, fresh, path=""):
     return [] if recorded == fresh else [path]
 
 
-def categories(pdk, scratch):
-    listing = subprocess.run(
-        [KLT, "drc", "--deck", "gf180mcu", *native_options(decks="all,-density"), "--list-rule-categories"],
-        capture_output=True, text=True, check=True,
+def drc(gds, top, manifest):
+    """Both decks on one stream. The cells' native reports come back unread: `check_cells` names
+    every cell the foundry deck failed, not the first."""
+    curated = curated_drc(gds, top, codes=(0, 3), cwd=HERE)
+    native = native_drc(
+        gds, top, manifest, decks="all,-density", codes=(0, 3), cwd=HERE, clean=False
     )
-    path = scratch / "categories.txt"
-    path.write_text(listing.stdout)
-    names = listing.stdout.split()
-    if len(names) != len(set(names)):
-        raise ValueError("duplicate rule categories")
-    return path, names
-
-
-def drc(gds, top, pdk, manifest):
-    curated = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top], codes=(0, 3), cwd=HERE)
-    native = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top, *native_options(decks="all,-density"),
-                  "--expect-rule-categories-file", str(manifest)], codes=(0, 3), cwd=HERE)
     if native["violation_count"] != len(native["violations"]):
         raise ValueError(f"{top}: truncated native report")
     return curated, native
@@ -159,9 +151,9 @@ TAP_RULES = {"nplus.enclosing.comp.1", "nplus.space.pcomp.1", "nplus.space.pcomp
              "pplus.enclosing.comp.1", "pplus.enclosing.comp.far.1", "pplus.space.ncomp.1"}
 
 
-def check_cells(cells, gds, pdk, manifest):
+def check_cells(cells, gds, manifest):
     def one(cell):
-        curated, native = drc(gds, cell, pdk, manifest)
+        curated, native = drc(gds, cell, manifest)
         return cell, curated["rule_counts"], native["status"], native["violation_count"]
     with ThreadPoolExecutor(WORKERS) as pool:
         results = list(pool.map(one, cells))
@@ -182,8 +174,8 @@ def check_cells(cells, gds, pdk, manifest):
 def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
     bank = interface["banks"][family]
     cells = sorted(bank["cells"])
-    cell_results = check_cells(cells, gds, pdk, manifest)
-    curated, native = drc(gds, "array_" + family, pdk, manifest)
+    cell_results = check_cells(cells, gds, manifest)
+    curated, native = drc(gds, "array_" + family, manifest)
     if native["status"] != "clean" or native["violation_count"]:
         raise ValueError(f"{family}: the foundry deck reported {native['rule_counts']}")
     envelopes = {f"array_{family}.{name}.json": envelope(report, pdk.parent)
@@ -296,7 +288,9 @@ def main():
     results, envelopes = {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
-        manifest, names = categories(pdk, scratch)
+        manifest, names = rule_categories(
+            scratch / "categories.txt", decks="all,-density", expected=None
+        )
         for family, bank in interface["banks"].items():
             results[family], found = check_bank(family, HERE / bank["gds"], HERE / bank["reference"], pdk, manifest,
                                                 scratch, interface)

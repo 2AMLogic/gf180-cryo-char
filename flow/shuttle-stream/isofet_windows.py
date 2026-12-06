@@ -30,7 +30,7 @@ import klayout.db as db
 
 import carrier_repair
 from assemble import STACK, digest, route_masks, stream
-from isofet_antenna import jumper, survey, with_nets
+from isofet_antenna import checked_stage, jumper, survey, with_nets
 from isofet_exits import changes
 from isofet_routes import deck_report
 from layout.carrier import lef_files_in
@@ -74,11 +74,9 @@ CUT = 260
 LANDING = {"Metal4": (280, 380), "Metal5": (380, 280)}
 SPACE = 280
 DECKS = [f"{kind}{n}" for kind, last in (("metal", 5), ("via", 4)) for n in range(1, last + 1)]
-CATEGORIES = 52
 ANTENNA = 24
 DUMMY_DECKS = [f"dummy_metal{n}" for n in range(1, 6)]
 DUMMY_CATEGORIES = 15
-FIXED = 492
 BANK_BOX = (1370.0, 3310.0, 1491.8, 3400.89)
 # The top cell's route masks the stream takes from the repaired DEF, as GDS layers.
 MASKS = {f"{STACK[layer]}/0" for layer in ("Via3", "Metal3", "Via4", "Metal4", "Metal5")}
@@ -110,11 +108,13 @@ def corridor():
     return db.Box(west // 2 - 500, y // 2 - 500, east // 2 + 500, y // 2 + 500)
 
 
-def drop_lines():
+def drop_lines(run=None, drops=None):
     """The DEF lines that replace the run: Metal5 between the drops and Metal4 within each."""
-    _, west, y, east = RUN
+    run = RUN if run is None else run
+    drops = DROPS if drops is None else drops
+    _, west, y, east = run
     lines, x = [], west
-    for low, high in DROPS:
+    for low, high in drops:
         if not x < low < high < east:
             raise ValueError("A drop overlaps another or leaves the run")
         lines += [f"NEW Metal5 ( {x} {y} ) ( {low} * )",
@@ -126,22 +126,24 @@ def drop_lines():
     return lines
 
 
-def detoured(entry):
+def detoured(entry, run=None, drops=None):
     """The net's DEF entry with a stretch of its Metal5 run carried on Metal4.
 
     The run keeps both of its ends and drops to Metal4 between each pair of Via4
     the table names, as the router itself carries a Metal5 run over a Metal4 stretch."""
-    net, west, y, east = RUN
+    run = RUN if run is None else run
+    drops = DROPS if drops is None else drops
+    net, west, y, east = run
     line = re.compile(rf"^(\s+)NEW Metal5 \( {west} {y} \) \( {east} \* \)$", re.M)
     found = list(line.finditer(entry))
     if len(found) != 1:
         raise ValueError(f"Missing the Metal5 run of {net} at y = {y / 2000} µm")
-    for low, high in DROPS:
+    for low, high in drops:
         for x in (low, high):
             if f"Metal4 ( {x} {y} ) Via4_VH" in entry:
                 raise ValueError(f"The run of {net} already drops to Metal4 at x = {x / 2000} µm")
     space = found[0].group(1)
-    body = ("\n" + space).join(drop_lines())
+    body = ("\n" + space).join(drop_lines(run, drops))
     return entry[:found[0].start()] + space + body + entry[found[0].end():]
 
 
@@ -159,18 +161,19 @@ def repaired(definition):
     return write_section(definition, "NETS", nets)
 
 
-def drop_change():
+def drop_change(drops=None):
     """What the drops add to and remove from each layer, in nm² of mask.
 
     A wire ends half its width beyond its last point, as the DEF draws it. Each
     landing stands 0.05 µm proud of its Metal4 wire on either side, and lies
     within the end of the Metal5 wire it cuts."""
-    length = sum((high - low) // 2 for low, high in DROPS)
+    drops = DROPS if drops is None else drops
+    length = sum((high - low) // 2 for low, high in drops)
     return {
-        "Metal4": (sum((high - low) // 2 + WIDTH["Metal4"] for low, high in DROPS) * WIDTH["Metal4"]
-                   + 2 * len(DROPS) * LANDING["Metal4"][0] * (LANDING["Metal4"][1] - WIDTH["Metal4"]), 0),
-        "Via4": (2 * len(DROPS) * CUT**2, 0),
-        "Metal5": (0, (length - len(DROPS) * WIDTH["Metal5"]) * WIDTH["Metal5"]),
+        "Metal4": (sum((high - low) // 2 + WIDTH["Metal4"] for low, high in drops) * WIDTH["Metal4"]
+                   + 2 * len(drops) * LANDING["Metal4"][0] * (LANDING["Metal4"][1] - WIDTH["Metal4"]), 0),
+        "Via4": (2 * len(drops) * CUT**2, 0),
+        "Metal5": (0, (length - len(drops) * WIDTH["Metal5"]) * WIDTH["Metal5"]),
     }
 
 
@@ -296,20 +299,7 @@ def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_anten
     reader's reading of the deck on the repaired stream, `dummy` and
     `parent_dummy` the dummy metal decks on the repaired and the parent stream,
     and `ratios` and `ratios_parent` the ratio surveys of the bank on each."""
-    built = json.loads((out / "build.json").read_text())
-    gds, definition = out / "candidate.gds", out / "candidate.def"
-    if digest(gds) != built["gds_sha256"] or digest(definition) != built["def_sha256"]:
-        raise ValueError("The stage directory does not hold the streams of its build record")
-    probe = json.loads(Path(interfaces).read_text())
-    if probe["gds_sha256"] != built["gds_sha256"]:
-        raise ValueError("The probe describes another stream")
-    if probe["signal_nets_physically_connected"] != FIXED:
-        raise ValueError(
-            f"The probe connects {probe['signal_nets_physically_connected']} of the {FIXED} fixed nets"
-        )
-    metal = deck_report(decks, gds)
-    if metal["categories"] != CATEGORIES or metal["markers"]:
-        raise ValueError(f"The native metal and via decks report {metal['markers']} on the repaired carrier")
+    built, gds, probe, metal = checked_stage(out, interfaces, decks)
     ant, before = deck_report(antenna, gds, "ANT."), deck_report(parent_antenna, parent_gds, "ANT.")
     if ant["categories"] != ANTENNA or before["categories"] != ANTENNA:
         raise ValueError(f"Expected the {ANTENNA}-rule antenna deck on both streams")
