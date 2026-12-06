@@ -294,7 +294,7 @@ class StreamTest(unittest.TestCase):
                     self.assertEqual(evidence["untrimmed"]["pin_coverage_pct"][label], [100.0, 100.0], label)
                 for metal, pct in evidence["untrimmed"]["density_percent"].items():
                     self.assertEqual(pct, bank["fill"]["layers"][metal], metal)
-        self.assertEqual(total, 2353)
+        self.assertEqual(total, 2372)
 
     def interface_gap(self, name, member, slot):
         """The strip between a member's force and sense switches in one slot."""

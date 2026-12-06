@@ -1,9 +1,9 @@
 {
  "schema_version": 1,
  "sources": {
-  "interface_sha256": "96a6cca38519609e2a0ab043c871242ca76082b33e9cec8095c3847a1ddf1cb4",
-  "banks_gds_sha256": "9bdc810d0b6108fda2fe65d40eccd3212bb750bd520ddf5fd4e899c64c5ab9c0",
-  "banks_record_sha256": "2c50408909183d776278bf05a8deb83e9955fa460a53856287b7d94093450935",
+  "interface_sha256": "6d8158a755c88335e8f9d145998ab828ac4557296da384759e269670c2f34004",
+  "banks_gds_sha256": "3f1cf4a802b8ccf3d54da666edaedc2d2633a6564a7e4c2ef4ad877f43487eb8",
+  "banks_record_sha256": "5d5bc19d5c85606395b77fffc74534dbd858ac7dcb09ec9de660e498d3c505bc",
   "mim_abstract_sha256": "c1c78cfde6edbfdf14900eb30d338fde7a6baa4473b15c9eb51d5a22380fcbdf",
   "open_pdks_commit": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
   "klt": "0.9.2",
@@ -26,12 +26,12 @@
    "bounds_nm": [
     490000,
     3419800,
-    3376800,
+    3385000,
     4660000
    ],
-   "footprint_area_nm2": 3406814400000,
-   "empty_area_nm2": 173394960000,
-   "empty_percent": 4.843151
+   "footprint_area_nm2": 3412874400000,
+   "empty_area_nm2": 177504600000,
+   "empty_percent": 4.943896
   },
   "pads": [
    {
@@ -185,35 +185,35 @@
    "bus_x_nm": {
     "F1": [
      705500,
-     3341500
+     3356500
     ],
     "S1": [
      525500,
-     3342300
+     3357300
     ],
     "F2": [
      732100,
-     3343100
+     3358100
     ],
     "S2": [
      732900,
-     3343900
+     3358900
     ],
     "F3": [
      1037700,
-     3344700
+     3359700
     ],
     "S3": [
      1038500,
-     3345500
+     3360500
     ],
     "F4": [
      1039300,
-     2993300
+     3361300
     ],
     "S4": [
      1040100,
-     2994100
+     3362100
     ],
     "GUARD": [
      488000,
@@ -254,8 +254,8 @@
      22,
      25,
      26,
-     27,
      28,
+     60,
      62
     ],
     "y_nm": 4559000,
@@ -275,10 +275,10 @@
      18,
      23,
      24,
+     27,
      29,
      30,
-     31,
-     60
+     31
     ],
     "y_nm": 4468000,
     "height_nm": 87000,
@@ -752,43 +752,36 @@
    },
    "26": {
     "number": 26,
-    "x": 1585000,
+    "x": 3138000,
     "y": 4559000,
     "row": 0,
-    "w": 187000,
+    "w": 247000,
     "h": 101000,
     "riser_column_nm": [
-     1740750,
-     1750850
+     3353750,
+     3363850
     ],
     "fill_windows_nm": [
      [
-      1740750,
+      3353750,
       4558000,
-      1747650,
+      3362250,
       4661000
      ]
     ]
    },
    "27": {
     "number": 27,
-    "x": 3138000,
-    "y": 4573000,
-    "row": 0,
+    "x": 3153000,
+    "y": 4468000,
+    "row": 1,
     "w": 232000,
     "h": 87000,
     "riser_column_nm": [
-     3338750,
-     3347250
+     3353750,
+     3362250
     ],
-    "fill_windows_nm": [
-     [
-      3338750,
-      4572000,
-      3345650,
-      4661000
-     ]
-    ]
+    "fill_windows_nm": []
    },
    "28": {
     "number": 28,
@@ -851,16 +844,23 @@
    },
    "60": {
     "number": 60,
-    "x": 3190000,
-    "y": 4496000,
-    "row": 1,
+    "x": 1592000,
+    "y": 4601000,
+    "row": 0,
     "w": 173000,
     "h": 59000,
     "riser_column_nm": [
-     3338750,
-     3345650
+     1740750,
+     1747650
     ],
-    "fill_windows_nm": []
+    "fill_windows_nm": [
+     [
+      1740750,
+      4600000,
+      1747650,
+      4661000
+     ]
+    ]
    },
    "62": {
     "number": 62,
@@ -1055,7 +1055,7 @@
   "length_um": {
    "F1": {
     "36/0": 147.7,
-    "42/0": 2650.5,
+    "42/0": 2665.5,
     "46/0": 2178.0
    },
    "F1_452": {
@@ -1084,7 +1084,7 @@
    },
    "F2": {
     "36/0": 132.7,
-    "42/0": 2625.5,
+    "42/0": 2640.5,
     "46/0": 2343.0
    },
    "F2_452": {
@@ -1105,12 +1105,12 @@
    },
    "F3": {
     "36/0": 108.4,
-    "42/0": 2318.5,
-    "46/0": 1980.0
+    "42/0": 2333.5,
+    "46/0": 2031.0
    },
    "F4": {
     "36/0": 74.8,
-    "42/0": 1959.5,
+    "42/0": 2327.5,
     "46/0": 990.0
    },
    "GUARD": {
@@ -1119,22 +1119,22 @@
    },
    "S1": {
     "36/0": 142.7,
-    "42/0": 2831.3,
+    "42/0": 2846.3,
     "46/0": 2233.0
    },
    "S2": {
     "36/0": 127.7,
-    "42/0": 2625.5,
+    "42/0": 2640.5,
     "46/0": 2398.0
    },
    "S3": {
     "36/0": 103.4,
-    "42/0": 2318.5,
-    "46/0": 2025.0
+    "42/0": 2333.5,
+    "46/0": 2071.0
    },
    "S4": {
     "36/0": 69.8,
-    "42/0": 1959.5,
+    "42/0": 2327.5,
     "46/0": 1030.0
    }
   }
@@ -1147,44 +1147,44 @@
  },
  "pin_only_bus_capacitance": {
   "F1": {
-   "ground_ff": 333.523487,
-   "vertical_coupling_ff": 2.390595
+   "ground_ff": 334.595715,
+   "vertical_coupling_ff": 2.272543
   },
   "F2": {
-   "ground_ff": 340.566799,
-   "vertical_coupling_ff": 2.68573
+   "ground_ff": 341.639027,
+   "vertical_coupling_ff": 2.567678
   },
   "F3": {
-   "ground_ff": 295.008074,
-   "vertical_coupling_ff": 2.715245
+   "ground_ff": 299.139166,
+   "vertical_coupling_ff": 2.42011
   },
   "F4": {
-   "ground_ff": 207.094135,
-   "vertical_coupling_ff": 2.803785
+   "ground_ff": 232.926989,
+   "vertical_coupling_ff": 2.626704
   },
   "S1": {
-   "ground_ff": 349.154362,
-   "vertical_coupling_ff": 2.390595
+   "ground_ff": 350.22659,
+   "vertical_coupling_ff": 2.272543
   },
   "S2": {
-   "ground_ff": 343.487053,
-   "vertical_coupling_ff": 2.803786
+   "ground_ff": 344.559281,
+   "vertical_coupling_ff": 2.68573
   },
   "S3": {
-   "ground_ff": 297.357826,
-   "vertical_coupling_ff": 2.715245
+   "ground_ff": 301.187137,
+   "vertical_coupling_ff": 2.42011
   },
   "S4": {
-   "ground_ff": 209.139078,
-   "vertical_coupling_ff": 2.803785
+   "ground_ff": 234.971932,
+   "vertical_coupling_ff": 2.626704
   }
  },
  "extraction": {
   "mode": "the pin-only sibling (each bank its recorded pin pads and labels) extracted as selection_top, plus every windowed bank of routing.gds extracted in place; a bank's global bus, vdd and vss pins carry the bank number in the model, so the path joins through metal only",
-  "sibling_sha256": "afe8510fb51a2647d1fb219753fa57354ec4e004ea06fe39eddb1aec60826ec4",
+  "sibling_sha256": "59596fee28d8d0e702e4a0397977f22bdd6d229c14cd83c37e5992d1dbbcf516",
   "top": {
-   "nets": 2207,
-   "pins": 2207
+   "nets": 2226,
+   "pins": 2226
   },
   "banks": {
    "00": {
@@ -1293,9 +1293,9 @@
     "devices": 268
    },
    "26": {
-    "nets": 52,
-    "switches": 40,
-    "devices": 80
+    "nets": 71,
+    "switches": 62,
+    "devices": 124
    },
    "27": {
     "nets": 63,
@@ -1333,8 +1333,8 @@
     "devices": 40
    }
   },
-  "devices": 5284,
-  "switches": 2642,
+  "devices": 5328,
+  "switches": 2664,
   "tool_gaps": [
    "2AMLogic/klayout-tools#8419: the transistor extraction of the filled banks does not finish on this host, with or without --abstract-cells"
   ]
@@ -1905,20 +1905,57 @@
      "pins": [
       "F1_417"
      ],
-     "off_branches": 70,
+     "off_branches": 78,
      "by_bus": {
       "F1": {
        "isolation_off": 28,
-       "member_off": 7
+       "member_off": 11
       },
       "S1": {
        "isolation_off": 28,
-       "member_off": 7
+       "member_off": 11
       }
      }
     },
-    "loading_pa": 839.6972,
-    "ratio": 239.9,
+    "loading_pa": 935.6626,
+    "ratio": 267.3,
+    "verdict": "miss",
+    "sign": "out of the instrument"
+   },
+   "moscap": {
+    "class": "moscap",
+    "measurement": "Area MOS C-V",
+    "allocation_pa": 3.5,
+    "kind": "ac",
+    "worst": {
+     "code": 418,
+     "bank": "26",
+     "pins": [
+      "F1_418",
+      "F2_418"
+     ],
+     "off_branches": 150,
+     "by_bus": {
+      "F1": {
+       "isolation_off": 28,
+       "member_off": 11
+      },
+      "S1": {
+       "isolation_off": 28,
+       "member_off": 11
+      },
+      "F2": {
+       "isolation_off": 28,
+       "member_off": 8
+      },
+      "S2": {
+       "isolation_off": 28,
+       "member_off": 8
+      }
+     }
+    },
+    "loading_pa": 1799.3511,
+    "ratio": 514.1,
     "verdict": "miss",
     "sign": "out of the instrument"
    },
@@ -1928,43 +1965,43 @@
     "allocation_pa": 18,
     "kind": "ac",
     "worst": {
-     "code": 439,
-     "bank": "27",
+     "code": 422,
+     "bank": "26",
      "pins": [
-      "F1_439",
-      "F2_439",
-      "F3_439"
+      "F1_422",
+      "F2_422",
+      "F3_422"
      ],
-     "off_branches": 200,
+     "off_branches": 202,
      "by_bus": {
       "F1": {
        "isolation_off": 28,
-       "member_off": 10
+       "member_off": 11
       },
       "S1": {
        "isolation_off": 28,
-       "member_off": 10
+       "member_off": 11
       },
       "F2": {
        "isolation_off": 28,
-       "member_off": 10
+       "member_off": 8
       },
       "S2": {
        "isolation_off": 28,
-       "member_off": 10
+       "member_off": 8
       },
       "F3": {
        "isolation_off": 22,
-       "member_off": 2
+       "member_off": 4
       },
       "S3": {
        "isolation_off": 22,
-       "member_off": 2
+       "member_off": 4
       }
      }
     },
-    "loading_pa": 2399.1348,
-    "ratio": 133.3,
+    "loading_pa": 2423.1262,
+    "ratio": 134.6,
     "verdict": "miss",
     "sign": "out of the instrument"
    },
@@ -2304,7 +2341,7 @@
   "reason": "the supplies and the decoder controls are not routed here: the supply grid is #91's integration and the complements come from the decoder (#119, #124)"
  },
  "files": {
-  "gds_sha256": "264e61b39e66361f98258e46529c4d110eafef627c284579b6299de8753f2d01"
+  "gds_sha256": "89ea25b6e3cc98632905b4b3974653ea17680152459375f2760c4bcf54f797eb"
  },
  "drc": {
   "native": {
