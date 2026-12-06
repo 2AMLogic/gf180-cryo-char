@@ -110,11 +110,12 @@ def corridor():
     return db.Box(west // 2 - 500, y // 2 - 500, east // 2 + 500, y // 2 + 500)
 
 
-def drop_lines():
+def drop_lines(run=None, drops=None):
     """The DEF lines that replace the run: Metal5 between the drops and Metal4 within each."""
-    _, west, y, east = RUN
+    run, drops = run or RUN, drops or DROPS
+    _, west, y, east = run
     lines, x = [], west
-    for low, high in DROPS:
+    for low, high in drops:
         if not x < low < high < east:
             raise ValueError("A drop overlaps another or leaves the run")
         lines += [f"NEW Metal5 ( {x} {y} ) ( {low} * )",
@@ -126,22 +127,23 @@ def drop_lines():
     return lines
 
 
-def detoured(entry):
+def detoured(entry, run=None, drops=None):
     """The net's DEF entry with a stretch of its Metal5 run carried on Metal4.
 
     The run keeps both of its ends and drops to Metal4 between each pair of Via4
     the table names, as the router itself carries a Metal5 run over a Metal4 stretch."""
-    net, west, y, east = RUN
+    run, drops = run or RUN, drops or DROPS
+    net, west, y, east = run
     line = re.compile(rf"^(\s+)NEW Metal5 \( {west} {y} \) \( {east} \* \)$", re.M)
     found = list(line.finditer(entry))
     if len(found) != 1:
         raise ValueError(f"Missing the Metal5 run of {net} at y = {y / 2000} µm")
-    for low, high in DROPS:
+    for low, high in drops:
         for x in (low, high):
             if f"Metal4 ( {x} {y} ) Via4_VH" in entry:
                 raise ValueError(f"The run of {net} already drops to Metal4 at x = {x / 2000} µm")
     space = found[0].group(1)
-    body = ("\n" + space).join(drop_lines())
+    body = ("\n" + space).join(drop_lines(run, drops))
     return entry[:found[0].start()] + space + body + entry[found[0].end():]
 
 
@@ -159,18 +161,19 @@ def repaired(definition):
     return write_section(definition, "NETS", nets)
 
 
-def drop_change():
+def drop_change(drops=None):
     """What the drops add to and remove from each layer, in nm² of mask.
 
     A wire ends half its width beyond its last point, as the DEF draws it. Each
     landing stands 0.05 µm proud of its Metal4 wire on either side, and lies
     within the end of the Metal5 wire it cuts."""
-    length = sum((high - low) // 2 for low, high in DROPS)
+    drops = drops or DROPS
+    length = sum((high - low) // 2 for low, high in drops)
     return {
-        "Metal4": (sum((high - low) // 2 + WIDTH["Metal4"] for low, high in DROPS) * WIDTH["Metal4"]
-                   + 2 * len(DROPS) * LANDING["Metal4"][0] * (LANDING["Metal4"][1] - WIDTH["Metal4"]), 0),
-        "Via4": (2 * len(DROPS) * CUT**2, 0),
-        "Metal5": (0, (length - len(DROPS) * WIDTH["Metal5"]) * WIDTH["Metal5"]),
+        "Metal4": (sum((high - low) // 2 + WIDTH["Metal4"] for low, high in drops) * WIDTH["Metal4"]
+                   + 2 * len(drops) * LANDING["Metal4"][0] * (LANDING["Metal4"][1] - WIDTH["Metal4"]), 0),
+        "Via4": (2 * len(drops) * CUT**2, 0),
+        "Metal5": (0, (length - len(drops) * WIDTH["Metal5"]) * WIDTH["Metal5"]),
     }
 
 
