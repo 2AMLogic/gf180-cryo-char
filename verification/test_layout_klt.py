@@ -1366,14 +1366,15 @@ class DrcCallSites(unittest.TestCase):
     def test_every_call_still_hands_run_the_call_it_assembled(self):
         self.assertEqual(sorted(self.BEFORE), sorted(self.SITES))
         for site, (path, on_path, drive) in sorted(self.SITES.items()):
-            with self.subTest(site=site), loaded(path, on_path) as module:
-                for name in ("native_drc", "curated_drc", "rule_categories"):
-                    self.assertIs(getattr(module, name, None), getattr(klt, name), name)
-                self.taken = []
+            with self.subTest(site=site):
                 curated = self.CURATED_ANSWERS.get(site, self.CURATED_REPORT)
-                with mock.patch.object(klt, "run", side_effect=self.answer(curated)):
-                    getattr(self, drive)(module)
-            self.assertEqual(self.taken, self.BEFORE[site])
+                with loaded(path, on_path) as module:
+                    for name in ("native_drc", "curated_drc", "rule_categories"):
+                        self.assertIs(getattr(module, name, None), getattr(klt, name), name)
+                    self.taken = []
+                    with mock.patch.object(klt, "run", side_effect=self.answer(curated)):
+                        getattr(self, drive)(module)
+                self.assertEqual(self.taken, self.BEFORE[site])
 
 
 class Envelope(unittest.TestCase):
