@@ -37,7 +37,9 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+from shutil import copyfile
 import subprocess
+from tempfile import TemporaryDirectory
 import time
 
 import klayout.db as db
@@ -333,7 +335,13 @@ FINISHED = {array_trial.GLOBAL: "TRIAL_GLOBAL_ONLY done", array_trial.DETAILED: 
 EVIDENCE = ("exit_status", "mim_lef_sha256")
 
 
-def read_back(text, stage, folder, lefs, tech, abstract, subset=None, new=None):
+def require_finished(folder, mode):
+    output = "route.guide" if mode == array_trial.GLOBAL else "routed.def"
+    if FINISHED[mode] not in (folder / "route.log").read_text() or not (folder / output).is_file():
+        raise ValueError(f"The run under {folder.name} did not finish its {mode} route")
+
+
+def read_back(text, stage, folder, lefs, tech, abstract, subset=None, new=None, *, expected_mode=None):
     """`array_trial.read_run` of a run folder of this module, which also refuses a
     run that read another abstract than `abstract`, the digest of the opened
     `mim.lef`, a run whose router exited with a failure and a run without the
@@ -341,7 +349,8 @@ def read_back(text, stage, folder, lefs, tech, abstract, subset=None, new=None):
     detailed run's routed DEF and last line. A completed detailed run with router
     findings is a result. The evidence is checked here and is not part of the row."""
     row, nets = array_trial.read_run(text, stage, folder, lefs, tech, subset, new)
-    name = Path(folder).name
+    folder = Path(folder)
+    name = folder.name
     if any(key not in row for key in EVIDENCE):
         raise ValueError(f"The run under {name} does not record its abstract and its exit status")
     if row["mim_lef_sha256"] != abstract:
@@ -349,11 +358,9 @@ def read_back(text, stage, folder, lefs, tech, abstract, subset=None, new=None):
     if row["exit_status"] != 0:
         raise ValueError(f"The router exited with status {row['exit_status']} in the run under {name}")
     mode = row["mode"]
-    folder = Path(folder)
-    if FINISHED[mode] not in (folder / "route.log").read_text():
-        raise ValueError(f"The run under {name} did not finish its {mode} route")
-    if not (folder / ("route.guide" if mode == array_trial.GLOBAL else "routed.def")).is_file():
-        raise ValueError(f"The run under {name} did not finish its {mode} route")
+    if expected_mode is not None and mode != expected_mode:
+        raise ValueError(f"The run under {name} is not a {expected_mode} route")
+    require_finished(folder, mode)
     for key in EVIDENCE:
         del row[key]
     return row, nets
@@ -371,7 +378,7 @@ def after_state(text, stage, folder, lefs, tech, abstract):
     the DEF it started from. Refuses a run that is not the committed driver's own
     on that DEF."""
     subset, new = router_input(text, stage, lefs, tech)
-    read_back(text, stage, folder, lefs, tech, abstract, subset, new)
+    read_back(text, stage, folder, lefs, tech, abstract, subset, new, expected_mode=array_trial.DETAILED)
     return write_section(text, "NETS", collect(text, stage, folder, new)[1])
 
 
@@ -428,69 +435,86 @@ def trial_stage(state, stage, out, lefs, tech, opened, threads=array_trial.THREA
     With `again`, a detailed run folder of this stage on the opened carrier, the
     nets that run closed are fixed and the rest are routed once more on the state
     it ended on; that state is saved beside the run as `<stage>-after.def`."""
+    if again is not None and global_only:
+        raise ValueError("The second pass requires a detailed route; omit --global-only")
+
     expected = check_parent(state, record=opened)
-    abstract = digest(Path(lefs) / ABSTRACT)
-    if abstract != expected["mim_lef_sha256"]:
-        raise ValueError("The abstract in the LEF directory is not the opened one this carrier names")
-    text = state.read_text()
-    if again is not None:
-        text = after_state(text, stage, Path(again), lefs, tech, abstract)
-        Path(again).with_name(f"{stage}-after.def").write_text(text)
-    subset, new = router_input(text, stage, lefs, tech)
-    if not new:
-        raise ValueError(f"No {stage} net is open")
-    out.mkdir(parents=True, exist_ok=True)
-    if any(out.iterdir()):
-        raise ValueError("Use a fresh stage directory for each route")
-    (out / "input.def").write_text(subset)
-    environment = {
-        "CARRIER_INPUT": f"{out.resolve()}/input.def",
-        "CARRIER_LEFS": str(Path(lefs).resolve()),
-        "CARRIER_OUTPUT": str(out.resolve()),
-        "TRIAL_THREADS": str(threads),
-        "TRIAL_ITERS": str(iterations),
-    }
-    if global_only:
-        environment["TRIAL_GLOBAL_ONLY"] = "1"
-    mounts = []
-    for path in (out, Path(lefs), SCRIPT.parent):
-        mounts += ["-v", f"{path.resolve()}:{path.resolve()}"]
-    command = [
-        "docker",
-        "run",
-        "--rm",
-        "-i",
-        "--platform",
-        "linux/amd64",
-        *mounts,
-        *(part for name, value in environment.items() for part in ("-e", f"{name}={value}")),
-        array_trial.IMAGE,
-        OPENROAD,
-        "-no_init",
-        "-exit",
-        str(SCRIPT.resolve()),
-    ]
-    start = time.time()
-    with (out / "route.log").open("w") as log:
-        status = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=False).returncode
-    (out / "run.json").write_text(
-        json.dumps(
-            {
-                "runtime_s": round(time.time() - start),
-                "threads": threads,
-                "iteration_limit": iterations,
-                "global_only": global_only,
-                "nets": len(new),
-                "exit_status": status,
-                "mim_lef_sha256": abstract,
-            }
-        )
-    )
-    if status:
-        raise ValueError(f"The router exited with status {status}; see {out / 'route.log'}")
-    if digest(Path(lefs) / ABSTRACT) != abstract:
-        raise ValueError("The abstract changed while the router ran")
-    return read_back(text, stage, out, lefs, tech, abstract, subset, new)
+    lefs = Path(lefs)
+    with TemporaryDirectory(prefix="mim-exits-") as directory:
+        snapshot = Path(directory).resolve() / "lefs"
+        snapshot.mkdir()
+        for path in lefs.glob("*.lef"):
+            copyfile(path, snapshot / path.name)
+        abstract = digest(snapshot / ABSTRACT)
+        if abstract != expected["mim_lef_sha256"]:
+            raise ValueError("The abstract in the LEF directory is not the opened one this carrier names")
+
+        text = state.read_text()
+        if again is not None:
+            text = after_state(text, stage, Path(again), snapshot, tech, abstract)
+        subset, new = router_input(text, stage, snapshot, tech)
+        if not new:
+            raise ValueError(f"No {stage} net is open")
+        out.mkdir(parents=True, exist_ok=True)
+        if any(out.iterdir()):
+            raise ValueError("Use a fresh stage directory for each route")
+        if again is not None:
+            Path(again).with_name(f"{stage}-after.def").write_text(text)
+        (out / "input.def").write_text(subset)
+
+        environment = {
+            "CARRIER_INPUT": f"{out.resolve()}/input.def",
+            "CARRIER_LEFS": str(snapshot),
+            "CARRIER_OUTPUT": str(out.resolve()),
+            "TRIAL_THREADS": str(threads),
+            "TRIAL_ITERS": str(iterations),
+        }
+        if global_only:
+            environment["TRIAL_GLOBAL_ONLY"] = "1"
+        command = [
+            "docker",
+            "run",
+            "--rm",
+            "-i",
+            "--platform",
+            "linux/amd64",
+            "-v", f"{out.resolve()}:{out.resolve()}",
+            "-v", f"{snapshot}:{snapshot}:ro",
+            "-v", f"{SCRIPT.parent.resolve()}:{SCRIPT.parent.resolve()}",
+            *(part for name, value in environment.items() for part in ("-e", f"{name}={value}")),
+            array_trial.IMAGE,
+            OPENROAD,
+            "-no_init",
+            "-exit",
+            str(SCRIPT.resolve()),
+        ]
+        start = time.time()
+        with (out / "route.log").open("w") as log:
+            status = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=False).returncode
+        runtime = round(time.time() - start)
+        if status:
+            raise ValueError(f"The router exited with status {status}; see {out / 'route.log'}")
+        if digest(snapshot / ABSTRACT) != abstract or digest(lefs / ABSTRACT) != abstract:
+            raise ValueError("The abstract changed while the router ran")
+        mode = array_trial.GLOBAL if global_only else array_trial.DETAILED
+        require_finished(out, mode)
+
+        # The array reader needs the settings file. Publish the evidence that
+        # makes it a recordable MIM run only after that reader validates it.
+        settings = {
+            "runtime_s": runtime,
+            "threads": threads,
+            "iteration_limit": iterations,
+            "global_only": global_only,
+            "nets": len(new),
+        }
+        metadata = out / "run.json"
+        metadata.write_text(json.dumps(settings))
+        result = array_trial.read_run(text, stage, out, snapshot, tech, subset, new)
+        validated = metadata.with_suffix(".tmp")
+        validated.write_text(json.dumps({**settings, "exit_status": status, "mim_lef_sha256": abstract}))
+        validated.replace(metadata)
+        return result
 
 
 def record(out, interfaces, decks, antenna, parent_gds, parent_antenna, dummy, parent_dummy,
@@ -522,9 +546,7 @@ def record(out, interfaces, decks, antenna, parent_gds, parent_antenna, dummy, p
             folder = work / name
             if not folder.is_dir():
                 continue
-            one, _ = read_back(text, stage, folder, lefs, tech, abstract)
-            if one["mode"] != mode:
-                raise ValueError(f"The run under {name} is not a {mode} route")
+            one, _ = read_back(text, stage, folder, lefs, tech, abstract, expected_mode=mode)
             if mode == array_trial.DETAILED:
                 after[stage] = (folder, after_state(text, stage, folder, lefs, tech, abstract))
             found.append(one)
@@ -537,7 +559,9 @@ def record(out, interfaces, decks, antenna, parent_gds, parent_antenna, dummy, p
             raise ValueError(f"The second run of {stage} has no detailed route to follow")
         if not state.is_file() or state.read_text() != after[stage][1]:
             raise ValueError(f"{state.name} is not the state the detailed route of {stage} ended on")
-        row, _ = read_back(after[stage][1], stage, folder, lefs, tech, abstract)
+        row, _ = read_back(
+            after[stage][1], stage, folder, lefs, tech, abstract, expected_mode=array_trial.DETAILED,
+        )
         again[stage] = (folder, {"state_def_sha256": digest(state), **row})
     plan = array_trial.floorplan(text, lefs)
     boxes = {name: [2000 * v for v in plan["mim"]["spec_" + name[-3:]]] for name in SPECIMENS}

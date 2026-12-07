@@ -1447,13 +1447,41 @@ for stage in array-nnative array-nthick array-pthick; do
     python "$d/mim_exits.py" stage "$out/candidate.def" "$stage" "$work/$stage-again" "$lefs" "$tech" \
         --opened "$out/build.json" --again "$work/$stage"
 done
-python "$d/mim_exits.py" record "$out" "$out/interfaces.json" "$out/metal-via.lyrdb" "$out/antenna.lyrdb" \
-    "$parent/candidate.gds" "$out/parent-antenna.lyrdb" "$out/dummy.lyrdb" "$out/parent-dummy.lyrdb" \
-    "$lefs" "$tech" "$work" /tmp/mim-exits-record.json array-nnative array-nthick array-pthick \
-    --klayout "KLayout 0.30.12" --pdk "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
-cmp /tmp/mim-exits-record.json "$d/device-carrier/mim-exits-carrier.json"
+record_mim_exits() (
+    cd "$1" || exit
+    export PYTHONPATH="$PWD"
+    python flow/shuttle-stream/mim_exits.py record \
+        "$out" "$out/interfaces.json" "$out/metal-via.lyrdb" "$out/antenna.lyrdb" \
+        "$parent/candidate.gds" "$out/parent-antenna.lyrdb" "$out/dummy.lyrdb" "$out/parent-dummy.lyrdb" \
+        "$lefs" "$tech" "$work" "$2" array-nnative array-nthick array-pthick \
+        --klayout "KLayout 0.30.12" --pdk "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+)
+record_mim_exits "$PWD" /tmp/mim-exits-record.json
 ```
 
-`stage` needs Docker, refuses a parent other than the opened carrier and a directory that is not fresh, and writes the DEF a second pass starts from beside the run it follows, as `<stage>-after.def`; `record` rebuilds that state and refuses another. `record` reads the run folders, not a fetched pair: it prepares each run's input again from the opened carrier and refuses a run that read another, a run of another mode under a stage's name, two runs of one mode and runs made on more than one OpenROAD build.
+`stage` needs Docker, refuses a parent other than the opened carrier and uses a fresh directory for each run. It reads the carrier LEFs from a private copy, mounted read-only for OpenROAD, and publishes successful metadata after readback. A second pass requires a detailed run and writes its starting DEF beside the run it follows, as `<stage>-after.def`. `record` rebuilds that state, verifies each router input, checks the modes and requires the same OpenROAD build across the runs.
+
+#### Compare a fresh measurement
+
+The committed record retains the exit driver's digest and all nine measured wall times. For a comparison against a fresh run, exclude the exit-driver digest and the `runtime_s` fields from the three global, three first-pass detailed and three second-pass rows. The comparison still checks the carrier, the other driver and script digests, the router inputs and the routing results.
+
+```sh
+compare_fields='del(.array_trial.exit_driver_sha256)
+    | (.array_trial.stages[][], .array_trial.second_passes[]) |= del(.runtime_s)'
+jq -S "$compare_fields" "$d/device-carrier/mim-exits-carrier.json" > "$work/committed-results.json" &&
+jq -S "$compare_fields" /tmp/mim-exits-record.json > "$work/fresh-results.json" &&
+diff -u "$work/committed-results.json" "$work/fresh-results.json"
+```
+
+#### Rebuild the historical JSON from the original runs
+
+With the original build, reports, opened LEFs and nine saved run folders, use the producer from revision `f7fd6fcc198d69f3eed69b77f293e9af7d08b0e0`. Its copy of `mim_exits.py` has the digest in the committed record and reads the original metadata format. In the same shell, point `parent`, `out`, `work`, `lefs` and `tech` at the original inputs and runs using absolute paths. Then use the `record_mim_exits` function defined above with that checkout. The byte comparison includes the original timings and producer digest.
+
+```sh
+producer=/tmp/cryo-mim-exits-producer
+git worktree add --detach "$producer" f7fd6fcc198d69f3eed69b77f293e9af7d08b0e0 &&
+record_mim_exits "$producer" /tmp/mim-exits-historical.json &&
+cmp /tmp/mim-exits-historical.json "$d/device-carrier/mim-exits-carrier.json"
+```
 
 `verification/test_mim_exits.py` needs no stream: it reads the keepouts the specimens' dummy casts off a stand-in carrier, the opened abstract, the wire a route draws inside a specimen, the record's refusals and the committed record against the repaired carrier and the committed array trial. With `MIM_EXITS_PARENT` set to a directory holding the repaired carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the carrier LEFs with the committed `mim.lef` and `PDK_ROOT` set, it also runs `open` on the real parent and requires the recorded GDS and DEF digests, the abstract and the three router inputs.

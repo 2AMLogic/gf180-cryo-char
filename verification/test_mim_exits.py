@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "flow/shuttle-stream"))
 import array_trial  # noqa: E402
 import mim_exits as exits  # noqa: E402
+import trial_route  # noqa: E402
 from assemble import digest  # noqa: E402
 from place_specimens import blockages  # noqa: E402
 from specimen_banks import drop_dummy  # noqa: E402
@@ -339,6 +340,130 @@ class Record(unittest.TestCase):
                 exits.open_carrier(root / "parent.def", root / "parent.gds", root, root / "out",
                                    record=record)
             self.assertFalse((root / "out").exists())
+
+
+    def trial_fixture(self, root):
+        (root / "parent.gds").write_bytes(b"parent")
+        args = self.fixture(root)
+        args["stages"] = (RULED[0],)
+        state = root / "candidate.def"
+        text = state.read_text()
+        nets = exits.section(text, "NETS")
+        for name in ("one", "two"):
+            nets[name] = f"{name} ( dut_array_nnative p ) ( sw_bank_00 p ) + USE SIGNAL"
+        state.write_text(exits.write_section(text, "NETS", nets) + "BLOCKAGES 0 ;\nEND BLOCKAGES\n")
+        built = root / exits.BUILD
+        built.write_text(json.dumps({**json.loads(built.read_text()), "def_sha256": digest(state)}))
+        args["interfaces"].write_text(json.dumps({
+            "gds_sha256": digest(root / "candidate.gds"),
+            "signal_nets_physically_connected": exits.FIXED,
+        }))
+        (args["lefs"] / "dut_isofet_bank.lef").touch()
+        self.shared_abstract = args["lefs"] / exits.ABSTRACT
+        self.replace_abstract = False
+        self.router_abstracts = []
+        self.enterContext(mock.patch.object(trial_route, "fixed_metal", return_value={}))
+        plan = json.loads(array_trial.RECORD.read_text())["floorplan_um"]
+        self.enterContext(mock.patch.object(array_trial, "floorplan", return_value=plan))
+        macro = {"pins": {"p": [("Metal1", "RECT", (0, 0, 100, 100))]}}
+        self.enterContext(mock.patch.object(array_trial, "parse_macro", return_value=macro))
+        self.router = self.enterContext(mock.patch.object(exits.subprocess, "run", side_effect=self.fake_route))
+        return args
+
+    def stage(self, args, suffix="", **options):
+        stage = args["stages"][0]
+        return exits.trial_stage(
+            args["out"] / "candidate.def", stage, args["work"] / f"{stage}{suffix}",
+            args["lefs"], args["tech"], args["out"] / exits.BUILD, **options,
+        )
+
+    def fake_route(self, command, *, stdout, stderr, check):
+        env = dict(command[i + 1].split("=", 1) for i, arg in enumerate(command) if arg == "-e")
+        snapshot = Path(env["CARRIER_LEFS"])
+        if self.replace_abstract:
+            self.shared_abstract.write_text("closed")
+        self.router_abstracts.append((snapshot / exits.ABSTRACT).read_text())
+        out = Path(env["CARRIER_OUTPUT"])
+        stdout.write("OpenROAD build-A\nFinal congestion report:\n")
+        for metal in range(1, 6):
+            stdout.write(f"Metal{metal} 10 0 0.0% 0 / 0 / 0\n")
+        if env.get("TRIAL_GLOBAL_ONLY"):
+            (out / "route.guide").touch()
+            stdout.write(exits.FINISHED[array_trial.GLOBAL] + "\n")
+        else:
+            text = (out / "input.def").read_text()
+            nets = exits.section(text, "NETS")
+            if "+ FIXED " not in nets["one"]:
+                nets["one"] += "\n      + ROUTED Metal2 ( 0 0 ) ( 100 0 )"
+            (out / "routed.def").write_text(exits.write_section(text, "NETS", nets))
+            (out / "detail.drc").touch()
+            stdout.write(exits.FINISHED[array_trial.DETAILED] + "\n")
+        return subprocess.CompletedProcess(command, 0)
+
+    def test_record_refuses_a_rejected_route_after_the_shared_abstract_is_restored(self):
+        for suffix in ("", "-global", "-again"):
+            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as directory:
+                args = self.trial_fixture(Path(directory))
+                stage = args["stages"][0]
+                options = {"global_only": suffix == "-global"}
+                if suffix == "-again":
+                    self.stage(args)
+                    options["again"] = args["work"] / stage
+                self.replace_abstract = True
+                with self.assertRaisesRegex(ValueError, "The abstract changed while the router ran"):
+                    self.stage(args, suffix, **options)
+                self.shared_abstract.write_text("opened")
+                with self.assertRaisesRegex(ValueError, "run left no run.json"):
+                    exits.record(**args)
+                self.assertEqual(self.router_abstracts[-1], "opened")
+                folder = args["work"] / f"{stage}{suffix}"
+                self.assertFalse((folder / "run.json").exists())
+
+    def test_record_refuses_a_run_whose_router_output_failed_readback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            args = self.trial_fixture(Path(directory))
+            with mock.patch.object(array_trial, "read_run", side_effect=ValueError("unreadable output")):
+                with self.assertRaisesRegex(ValueError, "unreadable output"):
+                    self.stage(args)
+            with self.assertRaisesRegex(ValueError, "does not record its abstract and its exit status"):
+                exits.record(**args)
+
+    def test_retry_rejects_global_modes_before_writing_state_or_launching_router(self):
+        with tempfile.TemporaryDirectory() as directory:
+            args = self.trial_fixture(Path(directory))
+            stage = args["stages"][0]
+            work = args["work"]
+            self.stage(args, "-global", global_only=True)
+            self.stage(args)
+            self.router.reset_mock()
+            with self.assertRaisesRegex(ValueError, "not a detailed route"):
+                self.stage(args, "-again", again=work / f"{stage}-global")
+            with self.assertRaisesRegex(ValueError, "second pass requires a detailed route"):
+                self.stage(args, "-again", again=work / stage, global_only=True)
+            self.router.assert_not_called()
+            self.assertFalse((work / f"{stage}-after.def").exists())
+            self.assertFalse((work / f"{stage}-again").exists())
+
+    def test_record_refuses_a_global_run_on_the_detailed_routes_retry_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            args = self.trial_fixture(Path(directory))
+            stage = args["stages"][0]
+            self.stage(args)
+            self.stage(args, "-again", again=args["work"] / stage)
+            row = exits.record(**args)["array_trial"]["second_passes"][stage]
+            self.assertEqual(row["left_open"], ["two"])
+
+            retry = args["work"] / f"{stage}-again"
+            metadata = retry / "run.json"
+            metadata.write_text(json.dumps({**json.loads(metadata.read_text()), "global_only": True}))
+            log = retry / "route.log"
+            log.write_text(log.read_text().replace(
+                exits.FINISHED[array_trial.DETAILED], exits.FINISHED[array_trial.GLOBAL],
+            ))
+            (retry / "routed.def").unlink()
+            (retry / "route.guide").touch()
+            with self.assertRaisesRegex(ValueError, "not a detailed route"):
+                exits.record(**args)
 
 
 class ReadBack(unittest.TestCase):
