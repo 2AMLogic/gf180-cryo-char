@@ -24,7 +24,6 @@ masks into the parent stream. `record` assembles the committed record from the
 stage's directory, the native metal, via and antenna decks, the ratio survey of
 the bank on both streams and the carrier probe."""
 
-import argparse
 import json
 from pathlib import Path
 import re
@@ -33,7 +32,7 @@ import klayout.db as db
 
 import carrier_repair
 from assemble import digest, stream
-from isofet_routes import deck_report
+from carrier_record import antenna_decks, checked_stage, command_line
 from prepare_carrier import section, write_section
 
 HERE = Path(__file__).parent
@@ -60,8 +59,6 @@ SPAN = 2000
 # their 1.28 × 0.38 µm landing on Metal4.
 CHANGE = {"Metal3": (0, 173600), "Via3": (135200, 0), "Metal4": (486400, 0)}
 DECKS = [f"{kind}{n}" for kind, last in (("metal", 5), ("via", 4)) for n in range(1, last + 1)]
-CATEGORIES = 52
-ANTENNA = 24
 FIXED = 492
 BANK = (1370.0, 3310.0, 1491.8, 3400.89)
 POINT = re.compile(r"\( (\d+) (\d+)(?: \d+)? \)")
@@ -170,29 +167,6 @@ def survey(path, gds):
     return found["limit"], {rule: entry["gates_in_box"] for rule, entry in found["rules"].items()}
 
 
-def checked_stage(out, interfaces, decks):
-    """The stage's build record, candidate GDS, carrier probe and native metal and via report.
-
-    Refuses a stage directory that holds other streams than its build record, a
-    probe of another stream or one that connects fewer than the fixed nets, and a
-    metal or via deck with another rule count or a marker."""
-    built = json.loads((out / "build.json").read_text())
-    gds, definition = out / "candidate.gds", out / "candidate.def"
-    if digest(gds) != built["gds_sha256"] or digest(definition) != built["def_sha256"]:
-        raise ValueError("The stage directory does not hold the streams of its build record")
-    probe = json.loads(Path(interfaces).read_text())
-    if probe["gds_sha256"] != built["gds_sha256"]:
-        raise ValueError("The probe describes another stream")
-    if probe["signal_nets_physically_connected"] != FIXED:
-        raise ValueError(
-            f"The probe connects {probe['signal_nets_physically_connected']} of the {FIXED} fixed nets"
-        )
-    metal = deck_report(decks, gds)
-    if metal["categories"] != CATEGORIES or metal["markers"]:
-        raise ValueError(f"The native metal and via decks report {metal['markers']} on the repaired carrier")
-    return built, gds, probe, metal
-
-
 def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_antenna, ratios, ratios_parent,
            klayout, pdk):
     """Assemble the committed record from the stage's directory and the checks on its stream.
@@ -201,16 +175,8 @@ def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_anten
     reader's reading of the deck on the repaired stream, and `ratios` and
     `ratios_parent` the ratio surveys of the bank on the repaired and the parent
     stream."""
-    built, gds, probe, metal = checked_stage(out, interfaces, decks)
-    ant, before = deck_report(antenna, gds, "ANT."), deck_report(parent_antenna, parent_gds, "ANT.")
-    if ant["categories"] != ANTENNA or before["categories"] != ANTENNA:
-        raise ValueError(f"Expected the {ANTENNA}-rule antenna deck on both streams")
-    if before["gds_sha256"] != built["parent_gds_sha256"]:
-        raise ValueError("The parent's antenna report was not read on the routed carrier")
-    routed = json.loads(PARENT.read_text())["native_drc"]["antenna"]["routed"]
-    if before["markers"] != routed["markers"]:
-        raise ValueError("The parent's antenna deck no longer reports what its record keeps")
-    before["nets"] = routed["nets"]
+    built, gds, probe, metal = checked_stage(out, interfaces, decks, FIXED)
+    ant, before = antenna_decks(antenna, parent_antenna, gds, parent_gds, built, PARENT, "routed", clean=False)
     limit, repaired = survey(ratios, gds)
     parent_limit, parent_rows = survey(ratios_parent, parent_gds)
     if limit != parent_limit:
@@ -234,23 +200,5 @@ def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_anten
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    subs = parser.add_subparsers(dest="command", required=True)
-    make = subs.add_parser("build")
-    for name in ("parent_def", "parent_gds", "lefs", "tech", "out"):
-        make.add_argument(name, type=Path)
-    write = subs.add_parser("record")
-    for name in ("out", "interfaces", "decks", "antenna", "attributed", "parent_gds", "parent_antenna",
-                 "ratios", "ratios_parent", "output"):
-        write.add_argument(name, type=Path)
-    for name in ("--klayout", "--pdk"):
-        write.add_argument(name, required=True)
-    args = vars(parser.parse_args())
-    command = args.pop("command")
-    if command == "build":
-        result = build(**args)
-        (args["out"] / "build.json").write_text(json.dumps(result, indent=2) + "\n")
-        print(json.dumps(result, indent=2))
-    else:
-        output = args.pop("output")
-        output.write_text(json.dumps(record(**args), indent=2) + "\n")
+    command_line(build, record, ("out", "interfaces", "decks", "antenna", "attributed", "parent_gds", "parent_antenna",
+                                 "ratios", "ratios_parent"), __doc__)
