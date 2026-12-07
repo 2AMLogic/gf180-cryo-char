@@ -23,10 +23,12 @@ from pathlib import Path
 
 from layout.gds import write_gds
 
-# The deck's border is 26.0 µm for the metals, 26.9 for poly2 and 27.2 for
-# COMP (measured on the filled die and on the block). Padding by a little more
-# than the largest brings every fill to the block's edge and keeps it inside.
-PAD_NM = 27_500
+# The deck's border, measured on the filled die, on the block and on the block
+# under a wrapper: 26.0 µm for Metal1 to Metal3, 27.2 for poly2 and 27.5 for
+# COMP, each to the deck's grid of about 0.3 µm. Padding by a little more than
+# the largest brings every fill to within half a micrometre of the block's
+# edge and keeps it inside.
+PAD_NM = 28_000
 BOUNDARY = (0, 0)
 WRAPPER = "cryo_char_block_fill_wrap"
 FILL_LAYERS = {
