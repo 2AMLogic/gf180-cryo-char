@@ -4,8 +4,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
@@ -18,6 +21,8 @@ from trial_route import digest, router_input  # noqa: E402
 DEVICE = FLOW / "device-carrier"
 IMAGE = "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b"
 BUILD = "26Q3-1510-g6cb3f2b704"
+# The original measurement used the driver at adc5d06c86ec3917dbc290f304f291c6230ccbfc.
+MEASUREMENT_DRIVER_SHA256 = "9ac8731eeb9ecd8c4028db2fde68b77e84cd7316bebab0109fa1182fe114b5f2"
 EMPTY = "DESIGN chip_top ;\nUNITS DISTANCE MICRONS 2000 ;\nNETS 0 ;\nEND NETS\n\nEND DESIGN\n"
 
 
@@ -133,7 +138,7 @@ class ArrayMembers(unittest.TestCase):
                "ends": {}, "stage_routed": ["a"], "member_routed": [], "member_wire_by_region_um": {}}
         self.assertEqual(json.loads(members.brief(row)), {"stage": "array-nnative", "nets": 152})
 
-    def test_the_record_is_bound_to_the_opened_carrier_and_the_committed_drivers(self):
+    def test_the_record_is_bound_to_the_opened_carrier_and_its_producing_drivers(self):
         record = json.loads((DEVICE / "array-members.json").read_text())
         opened = self.opened
         self.assertEqual(record["schema"], members.SCHEMA)
@@ -147,12 +152,12 @@ class ArrayMembers(unittest.TestCase):
                 record["route_script_sha256"],
                 record["trial_driver_sha256"],
                 record["exit_driver_sha256"],
-                record["member_driver_sha256"],
             ),
             tuple(digest(path) for path in (
                 FLOW / "trial_route.py", DEVICE / "trial-route.tcl", FLOW / "array_trial.py",
-                FLOW / "mim_exits.py", FLOW / "array_members.py")),
+                FLOW / "mim_exits.py")),
         )
+        self.assertEqual(record["member_driver_sha256"], MEASUREMENT_DRIVER_SHA256)
         self.assertEqual(record["lef_sha256"], opened["array_trial"]["lef_sha256"])
         self.assertEqual(
             (record["driver_sha256"], record["route_script_sha256"], record["trial_driver_sha256"]),
@@ -221,6 +226,99 @@ class ArrayMembers(unittest.TestCase):
             self.assertEqual((finding["obstructions"], finding["layer"]), (0, "Metal2"))
             self.assertTrue(3226.0195 <= finding["box_um"][1] <= 3226.86)
 
+
+
+class ArrayMemberRunReadback(unittest.TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        self.work = root / "runs"
+        self.lefs = root / "lefs"
+        self.lefs.mkdir()
+        self.parent = root / "parent.def"
+        self.tech = root / "tech.lyt"
+        self.stage = "array-nthick"
+        self.folder = self.work / self.stage
+        self.parent.write_text(write_section(EMPTY, "NETS", NETS).replace(
+            "NETS ", "BLOCKAGES 0 ;\nEND BLOCKAGES\n\nNETS ", 1))
+        abstract = self.lefs / members.ABSTRACT
+        abstract.write_text("END LIBRARY\n")
+        (self.lefs / members.BANK).write_text("MACRO dut_isofet_bank\n  SIZE 3 BY 3 ;\nEND dut_isofet_bank\n")
+        self.array = self.lefs / "dut_array_nthick.lef"
+        self.obstruction = "    RECT 0.9 1.0 1.0 2.0 ;\n"
+        self.array.write_text(
+            "MACRO dut_array_nthick\n  SIZE 3 BY 3 ;\n  PIN F1_256\n    PORT\n"
+            "      LAYER Metal2 ;\n      RECT 1.0 1.0 2.0 2.0 ;\n    END\n  END F1_256\n"
+            f"  OBS\n    LAYER Metal2 ;\n{self.obstruction}  END\nEND dut_array_nthick\n"
+        )
+        selector = self.lefs / "sw_bank_16.lef"
+        selector.write_text(
+            "MACRO sw_bank_16\n  SIZE 3 BY 3 ;\n  PIN F1_256\n    PORT\n"
+            "      LAYER Metal2 ;\n      RECT 1.0 1.0 2.0 2.0 ;\n    END\n  END F1_256\nEND sw_bank_16\n"
+        )
+        parent_record = root / "parent.json"
+        parent_record.write_text(json.dumps({
+            "def_sha256": digest(self.parent), "gds_sha256": "0" * 64, "mim_lef_sha256": digest(abstract),
+        }))
+        self.enterContext(mock.patch.object(members, "PARENT", parent_record))
+        self.enterContext(mock.patch.object(members, "FIXED", sum("+ FIXED " in entry for entry in NETS.values())))
+        self.enterContext(mock.patch.object(members, "fixed_metal", return_value={}))
+        record = json.loads((DEVICE / "array-members.json").read_text())
+        self.enterContext(mock.patch.object(members.array_trial, "floorplan", return_value=record["floorplan_um"]))
+        self.router = self.enterContext(mock.patch.object(members.subprocess, "run", side_effect=self.fake_route))
+
+    @staticmethod
+    def fake_route(command, *, stdout, stderr, check):
+        output = next(Path(arg.split("=", 1)[1]) for arg in command if arg.startswith("CARRIER_OUTPUT="))
+        (output / "routed.def").write_text((output / "input.def").read_text())
+        (output / "detail.drc").touch()
+        stdout.write(f"OpenROAD {BUILD}\nFinal congestion report:\n")
+        for metal in range(1, 6):
+            stdout.write(f"Metal{metal} 10 0 0.0% 0 / 0 / 0\n")
+        stdout.write("TRIAL_DETAILED_ROUTED 0\n")
+        return subprocess.CompletedProcess(command, 0)
+
+    def test_readback_refuses_a_changed_array_obstruction(self):
+        members.trial_stage(self.parent, self.stage, self.folder, self.lefs, self.tech)
+        args = (self.parent, self.work, self.lefs, self.tech)
+        record = members.record(*args, stages=[self.stage])
+        original = self.array.read_text()
+        self.array.write_text(original.replace(self.obstruction, ""))
+        with self.assertRaisesRegex(ValueError, "array-nthick has different routing LEF digests"):
+            members.record(*args, stages=[self.stage])
+        with self.assertRaisesRegex(ValueError, "array-nthick has different routing LEF digests"):
+            members.trial_stage(self.parent, self.stage, self.work / "array-nthick-again",
+                                self.lefs, self.tech, after=self.folder)
+        self.router.assert_called_once()
+        self.array.write_text(original)
+        metadata = json.loads((self.folder / "run.json").read_text())
+        expected = {path.name: digest(path) for path in self.lefs.iterdir()}
+        self.assertEqual(metadata["lef_sha256"], expected)
+        self.assertEqual(record["lef_sha256"], expected)
+        self.assertEqual(record["member_driver_sha256"], digest(FLOW / "array_members.py"))
+        self.assertEqual(members.record(*args, stages=[self.stage]), record)
+        retry = self.work / "array-nthick-again"
+        members.trial_stage(self.parent, self.stage, retry, self.lefs, self.tech, after=self.folder)
+        self.assertEqual(members.record(*args, stages=[self.stage])["chain"], [self.stage, retry.name])
+
+    def test_record_requires_the_first_pass_of_every_requested_stage(self):
+        members.trial_stage(self.parent, self.stage, self.folder, self.lefs, self.tech)
+        args = (self.parent, self.work, self.lefs, self.tech)
+        self.assertEqual(members.record(*args, stages=[self.stage])["chain"], [self.stage])
+        with self.assertRaisesRegex(ValueError, "Missing first-pass run for array-pthick"):
+            members.record(*args, stages=[self.stage, "array-pthick"])
+        (self.work / "array-nnative-again").mkdir()
+        with self.assertRaisesRegex(ValueError, "Missing first-pass run for array-nnative"):
+            members.record(*args)
+
+    def test_record_requires_lef_digests_from_the_run(self):
+        members.trial_stage(self.parent, self.stage, self.folder, self.lefs, self.tech)
+        metadata = self.folder / "run.json"
+        settings = json.loads(metadata.read_text())
+        lef_hashes = settings.pop("lef_sha256")
+        settings.update(mim_lef_sha256=lef_hashes[members.ABSTRACT], bank_lef_sha256=lef_hashes[members.BANK])
+        metadata.write_text(json.dumps(settings))
+        with self.assertRaisesRegex(ValueError, "lacks routing LEF digests or exit status; rerun it"):
+            members.record(self.parent, self.work, self.lefs, self.tech, stages=[self.stage])
 
 
 @unittest.skipUnless(

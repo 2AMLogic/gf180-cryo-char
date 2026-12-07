@@ -1396,7 +1396,7 @@ Each of the three stages ran alone on the opened carrier with the committed arra
 
 The exits are used, and they clear the ways north. Of the native array's 105 routed nets 95 cross `spec_455` on Metal2 and 68 on Metal1, 94.2 mm and 11.3 mm of wire, and 14 cross `spec_454` on Metal2, 12.9 mm; of the thick-oxide NMOS array's 157, 123 cross `spec_454` on Metal2, 103.0 mm; of the thick-oxide PMOS array's 214, 155 cross `spec_455` on Metal2, 133.0 mm, and 149 on Metal1, 11.7 mm. On the parent the native array's detailed control left 40 open on 267 findings, 109 of them west of `spec_454` and 68 in the channel between `spec_453` and `spec_455` ([above](#the-transistor-arrays-on-the-installed-carrier)); on the opened carrier the stage has no finding in either region.
 
-None of the stages closes, and a second pass closes no net the first left open. What remains sits where the decoder's routes, fixed before the arrays, already run: every `member_enable` net fans out from the controller to its pin on each of the 32 selector banks, and the decoder drew them on Metal2 along the banks' north edges, where the array nets' contacts are too.
+None of the stages closes, and a second pass closes no net the first left open. What remains sits where the decoder's routes, fixed before the arrays, already run. The decoder drew the 32 member-enable nets on Metal2 along the banks' north edges, where the array nets' contacts are too. Each member enable connects the controller to 21–26 of the 29 selector banks.
 
 - **Native NMOS array.** All 22 findings lie on the north contact rows of `sw_bank_23` and `sw_bank_24`, between y = 4,554.20 and 4,555.74 µm, 21 on Metal2 and one on Metal3. Five short against `member_enable[11]` and `member_enable_b[13]`; the others against the obstructions beside the rows. Each of the two banks has another 4 µm above it, `sw_bank_08` over `sw_bank_23` and `sw_bank_05` over `sw_bank_24`.
 - **Thick-oxide NMOS array.** 20 of the 24 findings lie on the north contact rows of `sw_bank_17` and `sw_bank_18`, under `sw_bank_20` and `sw_bank_25`, and name `member_enable[7]`, `member_enable_b[4]` and `member_enable_b[13]` on the first bank and `member_enable_b[9]` and `member_enable_b[14]` on the second. The other four are Metal2 shorts of `F1_256` and `F3_256` against `dut_array_nthick` itself, at y = 3,226 µm inside the array bank; both nets end on `sw_bank_16` in the corridor.
@@ -1488,7 +1488,7 @@ cmp /tmp/mim-exits-historical.json "$d/device-carrier/mim-exits-carrier.json"
 
 ## The three ruled stages with the decoder's member enables
 
-On the opened carrier each ruled stage leaves nets open where the decoder's member enables run ([above](#the-three-ruled-stages-on-the-opened-carrier)). Every `member_enable` net fans out from the controller to a pin on each of the 32 selector banks, and the decoder, routed before the arrays, drew their trunks on Metal2 and Metal3 through the rows the array nets' contacts sit in: the lower row's north contact rows and the 4 µm above them, where the upper row keeps its own decoder controls. The nets the exits leave open are the ones these trunks enclose. `array_members.py` therefore routes each ruled stage on the opened carrier with every member enable ripped up and routed in the same run: the committed array trial's own input, script and readback (`array_trial.py`), with the 32 nets among those it opens, on OpenROAD `26Q3-1510-g6cb3f2b704` on two threads. It installs nothing and runs no native deck, because it changes nothing on the stream. [Record](device-carrier/array-members.json)
+On the opened carrier each ruled stage leaves nets open where the decoder's member enables run ([above](#the-three-ruled-stages-on-the-opened-carrier)). Each of the 32 member-enable nets connects the controller to 21–26 of the 29 selector banks. The decoder drew their trunks on Metal2 and Metal3 along those banks' north contact rows and in the 4 µm above them, where the upper row keeps its own decoder controls. The nets the exits leave open are the ones these trunks enclose. `array_members.py` therefore routes each ruled stage on the opened carrier with every member enable ripped up and routed in the same run: the committed array trial's own input, script and readback (`array_trial.py`), with the 32 nets among those it opens, on OpenROAD `26Q3-1510-g6cb3f2b704` on two threads. It installs nothing and runs no native deck, because it changes nothing on the stream. [Record](device-carrier/array-members.json)
 
 The native NMOS array runs from the opened carrier, and each of the other two from the state that run ended on, with the member enables ripped up again. Each ran once.
 
@@ -1527,13 +1527,16 @@ python "$d/array_members.py" stage "$parent/candidate.def" array-pthick "$work/a
 python "$d/array_members.py" record "$parent/candidate.def" "$work" "$lefs" "$tech" /tmp/array-members.json
 ```
 
-`stage` needs Docker and refuses a parent other than the opened carrier and a directory that is not fresh. With `--after` it names the run whose ended state this one starts from; it saves the DEF the run starts from beside the router input as `start.def`, and `record` rebuilds it from the run it follows. It reads the carrier LEFs from a private copy, mounted read-only for OpenROAD, and publishes its evidence after readback. `record` refuses a run that saved another starting DEF, one that follows no run read before it and a second pass that does not follow its own stage's run.
+`stage` needs Docker and refuses a parent other than the opened carrier and a directory that is not fresh. It writes the starting DEF as `start.def` beside the router input. With `--after`, that state comes from the previous run's readback. `stage` mounts its private LEF snapshot read-only for OpenROAD and saves the SHA-256 of every `.lef` in that snapshot in `run.json` after readback. `record` requires a first-pass folder for every requested stage, rebuilds each starting DEF from the run it follows and verifies the saved LEF digests against the supplied LEFs. A second pass must follow the first pass of its own stage.
 
-The committed record keeps the three wall times. For a comparison against a fresh run, exclude the `runtime_s` field of each run; the comparison still checks the carrier, the driver and script digests, the router inputs and the routing results.
+The committed record preserves the original measurements from `adc5d06c86ec3917dbc290f304f291c6230ccbfc`. Those runs saved digests for `mim.lef` and `dut_isofet_bank.lef`. To rebuild with the current driver, run the stages again to capture the full LEF digests. The comparison below checks the shared evidence, including the original two LEF digests, router inputs and results.
 
 ```sh
-jq -S '(.stages[]) |= del(.runtime_s)' "$d/device-carrier/array-members.json" > "$work/committed.json" &&
-jq -S '(.stages[]) |= del(.runtime_s)' /tmp/array-members.json > "$work/fresh.json" &&
+compare_fields='del(.member_driver_sha256)
+  | .lef_sha256 |= { "mim.lef": .["mim.lef"], "dut_isofet_bank.lef": .["dut_isofet_bank.lef"] }
+  | (.stages[]) |= del(.runtime_s)'
+jq -S "$compare_fields" "$d/device-carrier/array-members.json" > "$work/committed.json" &&
+jq -S "$compare_fields" /tmp/array-members.json > "$work/fresh.json" &&
 diff -u "$work/committed.json" "$work/fresh.json"
 ```
 

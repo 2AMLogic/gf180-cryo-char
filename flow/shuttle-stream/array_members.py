@@ -8,8 +8,8 @@ nets, the thick-oxide NMOS array 157 of 168 and the thick-oxide PMOS array 214 o
 224, and a second pass closes none of the rest. What stays open ends on the north
 contact rows of selector banks where the decoder, routed before, drew its member
 enables on Metal2 and Metal3. Each of the 32 (`member_enable[0..15]` and
-`member_enable_b[0..15]`) fans out from the controller to a pin on every selector
-bank, and the decoder drew their trunks along those rows, around the contacts.
+`member_enable_b[0..15]`) connects the controller to 21–26 of the 29 selector
+banks, and the decoder drew their trunks along those rows, around the contacts.
 
 `stage` is the committed array trial's own run of one stage (`array_trial.py`) on
 the opened carrier with every member enable ripped up and routed in the same run.
@@ -19,15 +19,16 @@ blockage on its metal, the committed trial script and the image the routing stag
 pin. With `--after`, a run folder of this driver, the run starts from the state
 that run ended on: its closed nets fixed, the member enables ripped up again. So
 the ruled stages chain on one another, and a second pass of a stage follows its
-own run. Each run saves the DEF it started from beside its router input.
-`record` walks the chain from the opened carrier, checks each run against the
-state rebuilt for it and writes the record.
+own run. Each run saves the DEF it started from and the digests of the LEFs in
+its routing snapshot beside its router input. `record` checks those digests and
+rebuilds the chain from the opened carrier.
 
 The runs are evidence about the stream and not routes to install: a routing stage
 builds on this parent."""
 
 import argparse
 from collections import Counter
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import re
@@ -39,7 +40,7 @@ import time
 import array_trial
 from fixture_routes import check_parent
 from isofet_exits import build
-from mim_exits import ABSTRACT, BANK, EVIDENCE, inside, require_finished
+from mim_exits import ABSTRACT, BANK, inside, require_finished
 from prepare_carrier import section, write_section
 from trial_route import OPENROAD, ROUTING, SCRIPT, STAGES, collect, digest, fixed_metal, findings, protect_fixed
 
@@ -57,6 +58,7 @@ THREADS = array_trial.THREADS
 ITERATIONS = array_trial.ITERATIONS
 AGAIN = "-again"
 START = "start.def"
+EVIDENCE = ("exit_status", "lef_sha256")
 KEPT = ("routed", "left_open", "first_findings", "ends", "stage_routed", "member_routed",
         "member_wire_by_region_um")
 
@@ -185,39 +187,48 @@ def read_result(text, stage, out, lefs, family, subset, new):
     return row, nets
 
 
-def read_run(text, stage, out, lefs, tech, abstract, bank, family, subset=None, new=None):
-    """A finished run of this driver: `read_result` of a run that read the abstracts
-    `abstract` and `bank`, the digests of the opened `mim.lef` and the bank abstract,
-    whose router exited with success and left the evidence of having completed its
-    route. A completed run with router findings is a result.
-
-    Given neither `subset` nor `new`, both are prepared here and the saved input has
-    to equal the one prepared."""
+def read_run(text, stage, out, lefs, tech, lef_hashes, family):
+    """Verify a completed run against its routing LEFs and re-create its router input."""
     out = Path(out)
-    if subset is None:
-        subset, new = router_input(text, stage, family, lefs, tech)
     if not (out / "run.json").is_file():
         raise ValueError(f"The {stage} run left no run.json and route.log")
     settings = json.loads((out / "run.json").read_text())
     if any(key not in settings for key in EVIDENCE):
-        raise ValueError(f"The run under {out.name} does not record its abstract and its exit status")
-    if settings["mim_lef_sha256"] != abstract:
-        raise ValueError(f"The run under {out.name} did not read the opened abstract")
-    if settings["bank_lef_sha256"] != bank:
-        raise ValueError(f"The run under {out.name} did not read the bank abstract the record names")
+        raise ValueError(f"The run under {out.name} lacks routing LEF digests or exit status; rerun it")
+    if settings["lef_sha256"] != lef_hashes:
+        raise ValueError(f"The run under {out.name} has different routing LEF digests")
     if settings["exit_status"] != 0:
         raise ValueError(f"The router exited with status {settings['exit_status']} in the run under {out.name}")
     require_finished(out, array_trial.DETAILED)
-    row, nets = read_result(text, stage, out, lefs, family, subset, new)
-    return {key: value for key, value in row.items() if key not in EVIDENCE}, nets
+    subset, new = router_input(text, stage, family, lefs, tech)
+    return read_result(text, stage, out, lefs, family, subset, new)
 
 
-def ended(text, stage, out, lefs, tech, abstract, bank, family):
+def ended(text, stage, out, lefs, tech, lef_hashes, family):
     """The DEF a detailed run of `stage` ended on, and its row: the nets it closed are
     fixed in the DEF it started from. Refuses a run that is not this driver's own on that DEF."""
-    subset, new = router_input(text, stage, family, lefs, tech)
-    row, nets = read_run(text, stage, out, lefs, tech, abstract, bank, family, subset, new)
+    row, nets = read_run(text, stage, out, lefs, tech, lef_hashes, family)
     return write_section(text, "NETS", nets), row
+
+
+def lef_digests(lefs):
+    """Digest every LEF available to OpenROAD and fixed-metal extraction."""
+    return {path.name: digest(path) for path in sorted(lefs.glob("*.lef"))}
+
+
+@contextmanager
+def snapshot_lefs(lefs, expected_abstract):
+    """Use the same LEF bytes for geometry and digest verification."""
+    with TemporaryDirectory(prefix="array-members-") as directory:
+        snapshot = Path(directory).resolve()
+        for path in Path(lefs).glob("*.lef"):
+            copyfile(path, snapshot / path.name)
+        lef_hashes = lef_digests(snapshot)
+        if lef_hashes.get(ABSTRACT) != expected_abstract:
+            raise ValueError("The LEF directory does not hold the opened abstract this carrier names")
+        if BANK not in lef_hashes:
+            raise ValueError(f"The LEF directory is missing {BANK}")
+        yield snapshot, lef_hashes
 
 
 def stage_of(folder):
@@ -234,27 +245,18 @@ def trial_stage(state, stage, out, lefs, tech, threads=THREADS, iterations=ITERA
     carrier. The DEF the run starts from is saved beside its router input."""
     expected = check_parent(state, record=PARENT)
     lefs = Path(lefs)
-    with TemporaryDirectory(prefix="array-members-") as directory:
-        snapshot = Path(directory).resolve() / "lefs"
-        snapshot.mkdir()
-        for path in lefs.glob("*.lef"):
-            copyfile(path, snapshot / path.name)
-        abstract = digest(snapshot / ABSTRACT)
-        if abstract != expected["mim_lef_sha256"]:
-            raise ValueError("The abstract in the LEF directory is not the opened one this carrier names")
-        bank = digest(snapshot / BANK)
+    with snapshot_lefs(lefs, expected["mim_lef_sha256"]) as (snapshot, lef_hashes):
         if after is None:
             start = state.read_text()
-            start = ripped(start, members(section(start, "NETS")))
+            family = members(section(start, "NETS"))
         else:
             before = Path(after)
             if not (before / START).is_file():
                 raise ValueError(f"The run under {before.name} saved no {START}")
-            family = members(section((before / START).read_text(), "NETS"))
-            start, _ = ended((before / START).read_text(), stage_of(before), before, snapshot, tech, abstract,
-                             bank, family)
-            start = ripped(start, family)
-        family = members(section(start, "NETS"))
+            start = (before / START).read_text()
+            family = members(section(start, "NETS"))
+            start, _ = ended(start, stage_of(before), before, snapshot, tech, lef_hashes, family)
+        start = ripped(start, family)
         subset, new = router_input(start, stage, family, snapshot, tech)
         if not new:
             raise ValueError(f"No {stage} net and no member enable is open")
@@ -284,10 +286,8 @@ def trial_stage(state, stage, out, lefs, tech, threads=THREADS, iterations=ITERA
         runtime = round(time.time() - begin)
         if status:
             raise ValueError(f"The router exited with status {status}; see {out / 'route.log'}")
-        if digest(snapshot / ABSTRACT) != abstract or digest(lefs / ABSTRACT) != abstract:
-            raise ValueError("The abstract changed while the router ran")
-        if digest(snapshot / BANK) != bank:
-            raise ValueError("The bank abstract changed while the router ran")
+        if lef_digests(snapshot) != lef_hashes or lef_digests(lefs) != lef_hashes:
+            raise ValueError("The routing LEFs changed while the router ran")
         require_finished(out, array_trial.DETAILED)
 
         # The reader needs the settings file. Publish the evidence that makes it
@@ -298,8 +298,7 @@ def trial_stage(state, stage, out, lefs, tech, threads=THREADS, iterations=ITERA
         metadata.write_text(json.dumps(settings))
         result, _ = read_result(start, stage, out, snapshot, family, subset, new)
         validated = metadata.with_suffix(".tmp")
-        validated.write_text(json.dumps({**settings, "exit_status": status, "mim_lef_sha256": abstract,
-                                    "bank_lef_sha256": bank}))
+        validated.write_text(json.dumps({**settings, "exit_status": status, "lef_sha256": lef_hashes}))
         validated.replace(metadata)
         return result
 
@@ -315,43 +314,43 @@ def one_build(runs, again):
 def record(parent, work, lefs, tech, stages=RULED):
     """Read the runs back from the opened carrier, check them and write the record.
 
-    A folder named for a stage is its run and one named `<stage>-again` a second
-    pass of the nets the first left open. Each run is read against the state rebuilt
+    Each requested stage needs its first-pass folder. A `<stage>-again` folder holds
+    an optional second pass. Each run is read against the state rebuilt
     for it: the opened carrier, or the state the run it names in its `run.json`
     ended on with the member enables ripped up again. That state must equal the
     `start.def` the run saved, and the run it follows must come before it here."""
     expected = check_parent(parent, record=PARENT)
     text = parent.read_text()
-    if sum("+ FIXED " in entry for entry in section(text, "NETS").values()) != FIXED:
+    parent_nets = section(text, "NETS")
+    if sum("+ FIXED " in entry for entry in parent_nets.values()) != FIXED:
         raise ValueError(f"Expected the {FIXED} fixed nets of the opened carrier")
-    lefs = Path(lefs)
-    abstract, bank = digest(lefs / ABSTRACT), digest(lefs / BANK)
-    if abstract != expected["mim_lef_sha256"]:
-        raise ValueError("The LEF directory does not hold the opened abstract this carrier names")
+    family = members(parent_nets)
+    work = Path(work)
     runs, again, chain, ended_states = {}, {}, [], {None: text}
-    for stage in stages:
-        for suffix, kept in (("", runs), (AGAIN, again)):
-            folder = Path(work) / f"{stage}{suffix}"
-            if not folder.is_dir():
-                if suffix and stage not in runs:
-                    raise ValueError(f"The second pass of {stage} has no run to follow")
-                break
-            if not (folder / "run.json").is_file():
-                raise ValueError(f"The run under {folder.name} left no run.json and route.log")
-            follows = json.loads((folder / "run.json").read_text()).get("after")
-            if follows not in ended_states:
-                raise ValueError(f"The run under {folder.name} follows no run read before it")
-            if follows != folder.name.removesuffix(AGAIN) and suffix:
-                raise ValueError(f"The second pass under {folder.name} does not follow the run of its stage")
-            family = members(section(text, "NETS"))
-            start = ripped(ended_states[follows], family)
-            if not (folder / START).is_file() or (folder / START).read_text() != start:
-                raise ValueError(f"{folder.name} did not start from the state rebuilt for it")
-            state, row = ended(start, stage, folder, lefs, tech, abstract, bank, family)
-            ended_states[folder.name] = state
-            kept[stage] = row
-            chain.append(folder.name)
-    plan = array_trial.floorplan(text, lefs)
+    with snapshot_lefs(lefs, expected["mim_lef_sha256"]) as (snapshot, lef_hashes):
+        for stage in stages:
+            for suffix, kept in (("", runs), (AGAIN, again)):
+                folder = work / f"{stage}{suffix}"
+                if not folder.is_dir():
+                    if suffix:
+                        continue
+                    raise ValueError(f"Missing first-pass run for {stage}")
+                if not (folder / "run.json").is_file():
+                    raise ValueError(f"The run under {folder.name} left no run.json and route.log")
+                follows = json.loads((folder / "run.json").read_text()).get("after")
+                if follows not in ended_states:
+                    raise ValueError(f"The run under {folder.name} follows no run read before it")
+                if suffix and follows != stage:
+                    raise ValueError(f"The second pass under {folder.name} does not follow the run of its stage")
+                start = ripped(ended_states[follows], family)
+                if not (folder / START).is_file() or (folder / START).read_text() != start:
+                    raise ValueError(f"{folder.name} did not start from the state rebuilt for it")
+                state, row = ended(start, stage, folder, snapshot, tech, lef_hashes, family)
+                ended_states[folder.name] = state
+                kept[stage] = row
+                chain.append(folder.name)
+        plan = array_trial.floorplan(text, snapshot)
+    regions = array_trial.regions(plan)
     return {
         "schema": SCHEMA,
         "parent_def_sha256": digest(parent),
@@ -365,15 +364,12 @@ def record(parent, work, lefs, tech, stages=RULED):
         "trial_driver_sha256": digest(HERE / "array_trial.py"),
         "exit_driver_sha256": digest(HERE / "mim_exits.py"),
         "member_driver_sha256": digest(__file__),
-        "lef_sha256": {name: digest(lefs / name) for name in (ABSTRACT, BANK)},
-        "members": list(members(section(text, "NETS"))),
+        "lef_sha256": lef_hashes,
+        "members": list(family),
         # The member enables as the decoder routed them, for the runs to be read against.
-        "member_wire_on_parent_um": {
-            name: member_wire(entry, array_trial.regions(plan))
-            for name, entry in section(text, "NETS").items() if name in members(section(text, "NETS"))
-        },
+        "member_wire_on_parent_um": {name: member_wire(parent_nets[name], regions) for name in family},
         "floorplan_um": plan,
-        "regions_um": array_trial.regions(plan),
+        "regions_um": regions,
         "chain": chain,
         "stages": runs,
         "second_passes": again,
