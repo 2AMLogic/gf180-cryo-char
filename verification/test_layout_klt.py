@@ -742,10 +742,25 @@ class LvsMatched(unittest.TestCase):
             self.refused(report, ["F2_468"], multi_label=True), r"missing \['f2_468'\], extra \['f1_468'\]"
         )
 
-    def test_a_report_without_counts_or_correspondence_is_refused(self):
-        report = lvs_report(self.PINS)
-        report["net_correspondence"] = None
-        self.assertRegex(self.refused(report), r"pairs 0 of 3 pins, missing \['en', 'out', 'vss'\], extra \[\]")
+    def test_a_report_without_a_correspondence_list_or_not_an_object_is_refused_labeled(self):
+        for value in ("gone", None, False, 1, "x", {}):
+            report = lvs_report(self.PINS)
+            if value == "gone":
+                del report["net_correspondence"]
+            else:
+                report["net_correspondence"] = value
+            with self.subTest(value=value):
+                self.assertRegex(self.refused(report, label="bank"), r"^bank: LVS report has no net_correspondence list")
+        for report in (None, [], "match", 1):
+            with self.subTest(report=report):
+                self.assertRegex(self.refused(report, label="bank"), r"^bank: LVS report is not a JSON object")
+
+    def test_a_valid_zero_pin_report_is_kept(self):
+        report = lvs_report([])
+        self.assertEqual(len(report["net_correspondence"]), 1)
+        self.assertIs(klt.lvs_matched(report, []), report["counts"])
+        report["net_correspondence"] = []
+        self.assertIs(klt.lvs_matched(report, []), report["counts"])
 
     def committed(self):
         """Every committed matching LVS report with the pins and bounds its verifier hands over."""
@@ -867,6 +882,17 @@ class LvsMatchedCallSites(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "array_x: .*missing \\['wrong_d'\\]"):
                     m.lvs("array_x", Path("x.gds"), reference, nets=2, devices=2,
                           expected=["a", "wrong_D"])
+
+    @unittest.skipIf(db is None, "the verifiers import klayout.db")
+    def test_array_banks_honor_an_explicitly_empty_expected_interface(self):
+        with loaded(*self.SITES["array-banks"][:2]) as m:
+            report = lvs_report(["a", "B"], rows={"nets": 2, "devices": 2})
+            reference = self.scratch / "ref.spice"
+            reference.write_text(".SUBCKT ARRAY_X a B\n.ENDS\n")
+            with mock.patch.object(m, "run", return_value=report):
+                self.assertIs(m.lvs("array_x", Path("x.gds"), reference, nets=2, devices=2), report)
+                with self.assertRaisesRegex(ValueError, "array_x: incomplete LVS"):
+                    m.lvs("array_x", Path("x.gds"), reference, nets=2, devices=2, expected=[])
 
     def bank(self, m, report):
         reference = self.scratch / "ref.spice"
