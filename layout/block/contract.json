@@ -347,8 +347,17 @@
     ],
     "standalone_pad": "bidir[2]",
     "shared_die": "bidir[2] is SPI_SCLK (docs/pad-table.md); no pad drives the receiver controls",
-    "status": "unbound",
+    "intended_source": "SEL1[4] (ro_read_o from sel_reg.sv), named by spec/0005-oscillator-receiver-mode.md",
+    "source_decision_status": "proposed",
+    "status": "source-named-unratified",
+    "open": [
+      "Decision 0005 ratification",
+      "the ro_read_o block-boundary port (not on this block's pin list)",
+      "the complement driver that makes read_b from read",
+      "the read and read_b routes to dut_ro_bank",
+      "verification of divided-frequency readout at RO_OUT"
+    ],
     "divided_frequency_readout": "pending",
-    "_comment": "The target uses pair 1 for VRO and pair 2 for local return. The specimen and supply routes are open. RO_EN alone cannot enable the path from the selected ring to RO_OUT. Divided-frequency readout requires an operator binding for read and read_b and verification of the routed path."
+    "_comment": "The target uses pair 1 for VRO and pair 2 for local return. The specimen and supply routes are open. RO_EN alone cannot enable the path from the selected ring to RO_OUT. Decision 0005 (status: proposed) names SEL1[4] as the source of read; until it is ratified and the port, the complement driver and the routes exist, divided-frequency readout is unverified."
   }
 }

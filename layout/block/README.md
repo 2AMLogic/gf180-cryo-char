@@ -75,7 +75,7 @@ klt extract layout/_work/boundary.gds --deck gf180mcu --parasitics --top-cell-pi
 
 **Oscillator mode control.** The standalone package drove the ring bank's
 receiver controls (`read`, `read_b`) from `bidir[2]`. On the shared die that
-pad is SPI_SCLK, so they have no binding. Divided-frequency readout is pending. The target uses pair 1 for VRO and pair 2 for local return. A working path to `RO_OUT` requires specimen and supply routing, a binding for `read` and `read_b`, and verification of the selected receiver state. The operator’s choice of receiver mode is open in `contract.json`.
+pad is SPI_SCLK, so no pad drives them. [Decision 0005](../../spec/0005-oscillator-receiver-mode.md) (status: proposed) names the intended source: select-register bit `SEL1[4]`, the `ro_read_o` output of the shared die's `sel_reg.sv`, with `read_b` made by one on-die inverter. Divided-frequency readout is pending. The target uses pair 1 for VRO and pair 2 for local return. A working path to `RO_OUT` requires specimen and supply routing, a binding for `read` and `read_b`, and verification of the selected receiver state. `contract.json` records the source as named but unratified (`status: source-named-unratified`) and lists what is still open: Decision 0005's ratification, the `ro_read_o` block-boundary port (not on this block's pin list), the complement driver, the `read` and `read_b` routes, and the divided-frequency verification.
 
 ## What fits, and what the full set needs
 

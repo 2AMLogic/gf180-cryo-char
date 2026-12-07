@@ -44,7 +44,8 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(contract["pins"]["VSS"]["use"], "GROUND")
         self.assertEqual(contract["scenarios"]["region"]["cut"], [454, 455])
         self.assertEqual(contract["scenarios"]["full"]["cut"], [])
-        self.assertEqual(contract["oscillator_mode"]["status"], "unbound")
+        self.assertEqual(contract["oscillator_mode"]["status"], "source-named-unratified")
+        self.assertEqual(contract["oscillator_mode"]["source_decision_status"], "proposed")
 
     def test_the_north_pins_stand_under_the_shared_die_pads_in_pad_order(self):
         contract = interface.load()
