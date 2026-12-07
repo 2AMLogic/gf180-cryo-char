@@ -18,10 +18,12 @@ then drops the wrapper, so the filled stream is the block and nothing else:
 the same readback as the die's fill (``flow/shuttle-stream/check_fill.py``)
 applies to it.
 
-The deck's poly2 fill does not see dummy COMP the block already carries
-inside its macros: over the oscillator bank's own fill it lands on dummy COMP,
-which DPF.1 forbids. The transplant drops every poly2 fill shape that touches
-the block's own dummy COMP, for the same reason.
+The deck's poly2 fill and its COMP fill disagree in one place: inside the
+oscillator bank two poly2 fill shapes sit where the deck placed no dummy COMP,
+and DPF.1 requires every dummy poly2 shape to be covered by dummy COMP (the
+deck's rule is ``poly2_dummy.not_covering(comp_dummy)``). The transplant
+drops every poly2 fill shape that the dummy COMP of the filled block does not
+cover.
 """
 
 from __future__ import annotations
@@ -87,7 +89,10 @@ def transplant(source: Path, dest: Path) -> dict:
     # The dummy COMP the block carries before the deck runs.
     own_dummy_comp = db.Region(top.begin_shapes_rec(layout.layer(FILL_LAYERS["COMP_FILL"], 4))).merged()
     counts = {}
-    for instance in list(wrapper.each_inst()):
+    dummy_comp = own_dummy_comp
+    # COMP first, so the poly2 fill is judged against the dummy COMP it lands on.
+    placements = sorted(wrapper.each_inst(), key=lambda i: (i.cell.name != "COMP_FILL", i.cell.name))
+    for instance in placements:
         cell = instance.cell
         if cell.name == "cryo_char_block":
             instance.delete()
@@ -99,22 +104,24 @@ def transplant(source: Path, dest: Path) -> dict:
         cell.flatten(-1, True)
         layer = layout.layer(FILL_LAYERS[cell.name], 4)
         shapes = cell.shapes(layer)
-        kept = dropped = over_comp = 0
+        kept = dropped = uncovered = 0
         for shape in list(shapes.each()):
             if not shape.bbox().inside(outline):
                 shapes.erase(shape)
                 dropped += 1
-            elif cell.name == "POLY2_FILL" and not db.Region(shape.polygon).interacting(own_dummy_comp).is_empty():
+            elif cell.name == "POLY2_FILL" and db.Region(shape.polygon).outside(dummy_comp).area() != 0:
                 shapes.erase(shape)
-                over_comp += 1
+                uncovered += 1
             else:
                 kept += 1
+        if cell.name == "COMP_FILL":
+            dummy_comp = (dummy_comp + db.Region(cell.begin_shapes_rec(layer))).merged()
         for index in layout.layer_indices():
             if index != layer and not cell.begin_shapes_rec(index).at_end():
                 raise ValueError(f"{cell.name} draws on {layout.get_info(index)}")
         if kept == 0:
             raise ValueError(f"{cell.name} is empty inside the block")
-        counts[cell.name] = {"kept": kept, "dropped_at_edge": dropped, "dropped_on_dummy_comp": over_comp}
+        counts[cell.name] = {"kept": kept, "dropped_at_edge": dropped, "dropped_uncovered": uncovered}
         top.insert(db.CellInstArray(cell.cell_index(), instance.trans))
         instance.delete()
     if sorted(counts) != sorted(FILL_LAYERS):

@@ -220,8 +220,10 @@ class FillTests(unittest.TestCase):
             comp.insert(db.CellInstArray(unit.cell_index(), db.Trans(-200, 500)))
             comp.shapes(layout.layer(22, 4)).insert(db.Box(3_000_000, 500_000, 3_000_400, 500_400))
             wrapper.insert(db.CellInstArray(comp.cell_index(), db.Trans()))
-            # The block's own dummy COMP inside a macro, and the deck's poly2 fill
-            # landing on it.
+            # DPF.1: the deck's own COMP fill covers one poly2 fill shape, the
+            # block's dummy COMP inside a macro covers another, and a third is
+            # covered by neither.
+            comp.shapes(layout.layer(22, 4)).insert(db.Box(3_000, 3_000, 3_200, 3_200))
             bank = layout.cell("dut_ro_bank")
             bank.shapes(layout.layer(22, 4)).insert(db.Box(9_000, 9_000, 9_400, 9_400))
             for name, layer in fill.FILL_LAYERS.items():
@@ -229,18 +231,18 @@ class FillTests(unittest.TestCase):
                     cell = layout.create_cell(name)
                     cell.shapes(layout.layer(layer, 4)).insert(db.Box(3_000, 3_000, 3_200, 3_200))
                     if name == "POLY2_FILL":
-                        # Over the bank's dummy COMP, where the bank sits in the block.
                         x, y = self.placement_of(layout, "dut_ro_bank")
                         cell.shapes(layout.layer(layer, 4)).insert(db.Box(x + 9_100, y + 9_100, x + 9_300, y + 9_300))
+                        cell.shapes(layout.layer(layer, 4)).insert(db.Box(5_000, 5_000, 5_200, 5_200))
                     wrapper.insert(db.CellInstArray(cell.cell_index(), db.Trans()))
             filled_wrap = Path(tmp) / "wrap.filled.gds"
             layout.write(str(filled_wrap))
             filled = Path(tmp) / "filled.gds"
             counts = fill.transplant(filled_wrap, filled)
             self.assertEqual(sorted(counts), sorted(fill.FILL_LAYERS))
-            self.assertEqual(counts["COMP_FILL"], {"kept": 2, "dropped_at_edge": 1, "dropped_on_dummy_comp": 0})
-            self.assertEqual(counts["METAL1_FILL"], {"kept": 1, "dropped_at_edge": 0, "dropped_on_dummy_comp": 0})
-            self.assertEqual(counts["POLY2_FILL"], {"kept": 1, "dropped_at_edge": 0, "dropped_on_dummy_comp": 1})
+            self.assertEqual(counts["COMP_FILL"], {"kept": 3, "dropped_at_edge": 1, "dropped_uncovered": 0})
+            self.assertEqual(counts["METAL1_FILL"], {"kept": 1, "dropped_at_edge": 0, "dropped_uncovered": 0})
+            self.assertEqual(counts["POLY2_FILL"], {"kept": 2, "dropped_at_edge": 0, "dropped_uncovered": 1})
             layout = db.Layout()
             layout.read(str(filled))
             self.assertEqual([c.name for c in layout.top_cells()], ["cryo_char_block"])
