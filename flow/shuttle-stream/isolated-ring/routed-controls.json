@@ -1,0 +1,62 @@
+{
+  "routes_sha256": "54924d9f6031f77912ff095109f3febc828db64aeaafa38c108c2b7ecfaddc90",
+  "def_sha256": "fa4507191ae6f8db03ebeba8561a543ee5af3f018d794224159a5932a2c98708",
+  "gds_sha256": "1af49dc1452ff3686bb85e87c1d100ed78a71b49a2caf852bc915edd1f5c4003",
+  "nets": 582,
+  "controls": {
+    "482": {
+      "ben": "bank_enable[30]",
+      "ben_b": "bank_enable_b[30]",
+      "men02": "member_enable[2]",
+      "men_b02": "member_enable_b[2]"
+    },
+    "483": {
+      "ben": "bank_enable[30]",
+      "ben_b": "bank_enable_b[30]",
+      "men03": "member_enable[3]",
+      "men_b03": "member_enable_b[3]"
+    },
+    "484": {
+      "ben": "bank_enable[30]",
+      "ben_b": "bank_enable_b[30]",
+      "men04": "member_enable[4]",
+      "men_b04": "member_enable_b[4]"
+    },
+    "487": {
+      "ben": "bank_enable[30]",
+      "ben_b": "bank_enable_b[30]",
+      "men07": "member_enable[7]",
+      "men_b07": "member_enable_b[7]"
+    },
+    "994": {
+      "ben": "bank_enable[62]",
+      "ben_b": "bank_enable_b[62]",
+      "men02": "member_enable[2]",
+      "men_b02": "member_enable_b[2]"
+    },
+    "995": {
+      "ben": "bank_enable[62]",
+      "ben_b": "bank_enable_b[62]",
+      "men03": "member_enable[3]",
+      "men_b03": "member_enable_b[3]"
+    },
+    "996": {
+      "ben": "bank_enable[62]",
+      "ben_b": "bank_enable_b[62]",
+      "men04": "member_enable[4]",
+      "men_b04": "member_enable_b[4]"
+    },
+    "999": {
+      "ben": "bank_enable[62]",
+      "ben_b": "bank_enable_b[62]",
+      "men07": "member_enable[7]",
+      "men_b07": "member_enable_b[7]"
+    }
+  },
+  "refused_controls": {
+    "sw_bank_30 men07 dropped from member_enable[7]": "member_enable[7] does not reach sw_bank_30.men07 for address 487",
+    "route removed from bank_enable_b[62]": "bank_enable_b[62] carries no route for address 994",
+    "controller terminal dropped from member_enable[2]": "member_enable[2] does not leave the controller for address 482",
+    "member_enable[3] retargeted from sw_bank_30 to sw_bank_31": "member_enable[3] does not reach sw_bank_30.men03 for address 483"
+  }
+}
