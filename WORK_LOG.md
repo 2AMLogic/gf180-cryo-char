@@ -11,6 +11,29 @@ _None yet._
 
 ### 2026-12-07
 
+- **PR #395**: feat(flow): check the routed enable nets of the eight oscillator Kelvin addresses
+- **Issue #417** (closed): test(verification): carrier stage-selection failure diff is slow when net order differs
+- **PR #418**: test(verification): check carrier net order before comparing route entries
+- **Issue #403** (closed): Guard carrier stage net selection against drift
+- **PR #414**: test(verification): one net selection for router input and validators
+- **Issue #399** (closed): Read the carrier GDS once in the oscillator-return probe
+- **PR #412**: perf(flow): open the carrier GDS once in the oscillator-return probe
+- **Issue #390** (closed): Reuse the validated GDS readback in two carrier repairs
+- **Issue #409** (closed): Correct the middle VDD fragment coordinate in the shuttle-stream README
+- **PR #411**: docs(flow): correct the middle VDD fragment coordinate in the shuttle-stream README
+- **Issue #407** (closed): verification/test_shard_runner.py cannot be selected by its dotted name: bare `import run_sharded`
+- **PR #410**: fix: import run_sharded by package name in test_shard_runner
+- **Issue #289** (closed): Clear subminimum Metal5 mesh islands on the routed carrier
+- **PR #406**: feat(flow): remove subminimum Metal5 grid fragments from the carrier
+- **Issue #392** (closed): Share the replay stand-ins and the carrier_record refusals of the three repair-stage test modules
+- **PR #404**: test(verification): share repair-stage record fixtures and refusals
+- **Issue #381** (closed): Share the DEF-to-stream read preamble across the carrier repair stages
+- **Issue #118** (closed): Nothing tracks the four npfet_01v8 codes (418, 427-429) once #85 closes: decide build-or-cut at the 2026-12-09 freeze
+- **Issue #387** (closed): Share the record checks and the build/record command line across isofet_antenna, isofet_windows and decoder_antenna
+- **PR #400**: refactor(flow): reuse the installer's saved-stream readback in two carrier repairs
+- **Issue #382** (closed): Avoid running four compact-carrier geometry tests twice during discovery
+- **Issue #191** (closed): Build MOSCAP codes 418, 427-429: un-cut bus_interface, rebuild 20-cell moscap_bank, and reconcile selection banks/routing
+- **Issue #398** (closed): CI never runs the Python verification suite, so a test-only change merges on an all-green status with zero tests executed
 - **PR #389**: refactor(flow): share record checks and command line of repair stages
 - **PR #286**: Check the oscillator Kelvin paths, start-up and antenna rules on the package-power stream
 - **PR #385**: refactor(flow): share DEF mask reads across three carrier repair stages
