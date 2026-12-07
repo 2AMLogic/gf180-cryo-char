@@ -1,0 +1,3378 @@
+{
+  "schema": "gf180-cryo-char.flow/carrier-mim-exits/1",
+  "parent_def_sha256": "0c9836cf80770c5cb75bdd029cc0ea6577a00d1fae7ed85580ed12a5a0e38ea9",
+  "parent_gds_sha256": "d44e0430f50a1f35495e6d5554f949a9583b961dcf6096e307d617d51c4637a2",
+  "def_sha256": "ff404eccbd73c9488317e8ebe719d5a3ac37dd2bdcc2629f6e15c9b6a0eeb056",
+  "gds_sha256": "bea4d28cf8e9a26614e8eb2738f6020e7e48988072c1a04ea86ab5383a304559",
+  "exits": [
+    34,
+    36
+  ],
+  "committed_mim_lef_sha256": "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0",
+  "mim_lef_sha256": "995dc0424ab36a22f404678822fbeaee9c154c8af6c3f44634e5037b4be75940",
+  "obstructions_dropped_um": {
+    "mim_454_kelvin": {
+      "Metal1": [
+        0.0,
+        0.0,
+        1277.0,
+        1036.2
+      ],
+      "Via1": [
+        0.0,
+        0.0,
+        1277.0,
+        1036.2
+      ],
+      "Metal2": [
+        0.0,
+        0.0,
+        1277.0,
+        1036.2
+      ]
+    },
+    "mim_455_kelvin": {
+      "Metal1": [
+        0.0,
+        0.0,
+        1280.8,
+        1040.0
+      ],
+      "Via1": [
+        0.0,
+        0.0,
+        1280.8,
+        1040.0
+      ],
+      "Metal2": [
+        0.0,
+        0.0,
+        1280.8,
+        1040.0
+      ]
+    }
+  },
+  "specimens": {
+    "mim_454": {
+      "abstract": "mim_454_kelvin",
+      "outline_nm": [
+        490000,
+        3419800,
+        1767000,
+        4456000
+      ],
+      "dummy_dropped_nm2": {
+        "Metal1": 507296000000,
+        "Metal2": 513240000000
+      },
+      "keepouts_removed": {
+        "Metal1": 32,
+        "Metal2": 29
+      }
+    },
+    "mim_455": {
+      "abstract": "mim_455_kelvin",
+      "outline_nm": [
+        2096000,
+        3419800,
+        3376800,
+        4459800
+      ],
+      "dummy_dropped_nm2": {
+        "Metal1": 503257000000,
+        "Metal2": 504233000000
+      },
+      "keepouts_removed": {
+        "Metal1": 32,
+        "Metal2": 32
+      }
+    }
+  },
+  "keepouts_removed": {
+    "Metal1": 64,
+    "Metal2": 61
+  },
+  "dummy_dropped_nm2": {
+    "Metal1": 1010553000000,
+    "Metal2": 1017473000000
+  },
+  "die_metal": {
+    "parent": {
+      "Metal1": {
+        "drawn": 0.18781010992311506,
+        "dummy": 0.07462859672614851,
+        "metal": 0.26243870664926355
+      },
+      "Metal2": {
+        "drawn": 0.17625758367590705,
+        "dummy": 0.061769471368596084,
+        "metal": 0.23802705504450314
+      }
+    },
+    "opened": {
+      "Metal1": {
+        "drawn": 0.18781010992311506,
+        "dummy": 0.024451444172168567,
+        "metal": 0.21226155409528363
+      },
+      "Metal2": {
+        "drawn": 0.17625758367590705,
+        "dummy": 0.01124871892854036,
+        "metal": 0.18750630260444742
+      }
+    }
+  },
+  "blockages": {
+    "before": 6255,
+    "after": 6130
+  },
+  "fixed_nets": 582,
+  "signal_nets": 1638,
+  "native_drc": {
+    "version": "KLayout 0.30.12",
+    "pdk": "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "variant": "D",
+    "mode": "deep",
+    "decks": [
+      "metal1",
+      "metal2",
+      "metal3",
+      "metal4",
+      "metal5",
+      "via1",
+      "via2",
+      "via3",
+      "via4",
+      "antenna",
+      "dummy_metal1",
+      "dummy_metal2",
+      "dummy_metal3",
+      "dummy_metal4",
+      "dummy_metal5"
+    ],
+    "metal_and_via": {
+      "gds_sha256": "bea4d28cf8e9a26614e8eb2738f6020e7e48988072c1a04ea86ab5383a304559",
+      "categories": 52,
+      "markers": {}
+    },
+    "antenna": {
+      "parent": {
+        "gds_sha256": "d44e0430f50a1f35495e6d5554f949a9583b961dcf6096e307d617d51c4637a2",
+        "categories": 24,
+        "markers": {}
+      },
+      "opened": {
+        "gds_sha256": "bea4d28cf8e9a26614e8eb2738f6020e7e48988072c1a04ea86ab5383a304559",
+        "categories": 24,
+        "markers": {}
+      }
+    },
+    "dummy_metal": {
+      "parent": {
+        "gds_sha256": "d44e0430f50a1f35495e6d5554f949a9583b961dcf6096e307d617d51c4637a2",
+        "categories": 15,
+        "markers": {}
+      },
+      "opened": {
+        "gds_sha256": "bea4d28cf8e9a26614e8eb2738f6020e7e48988072c1a04ea86ab5383a304559",
+        "categories": 15,
+        "markers": {}
+      }
+    }
+  },
+  "physical_interfaces": {
+    "gds_sha256": "bea4d28cf8e9a26614e8eb2738f6020e7e48988072c1a04ea86ab5383a304559",
+    "placed_instances": 1490,
+    "power_bonds": {
+      "VDD": 8,
+      "VSS": 10
+    },
+    "bank_supply_contacts": 87,
+    "analog_pads": 9,
+    "bank_bus_contacts": 184,
+    "isolated_capacitor_plates": 8,
+    "capacitor_contacts": 16,
+    "placement_preview": true,
+    "receiver_mode": {
+      "package_input": "bidir_PAD[2]",
+      "pad": "pad802",
+      "static_controls": {
+        "IE": 1,
+        "PD": 1,
+        "OE": 0,
+        "PU": 0,
+        "A": 0,
+        "CS": 0,
+        "SL": 0
+      },
+      "isolated_routed_nets": [
+        "ro_read",
+        "ro_read_b",
+        "static_pad802_A",
+        "static_pad802_CS",
+        "static_pad802_IE",
+        "static_pad802_OE",
+        "static_pad802_PD",
+        "static_pad802_PU",
+        "static_pad802_SL"
+      ],
+      "powered_standard_cells": 8
+    },
+    "oscillator_supply": {
+      "oscillator_addresses": [
+        482,
+        483,
+        484,
+        487,
+        994,
+        995,
+        996,
+        999
+      ],
+      "terminals": {
+        "ring_vro": 9,
+        "ring_vss": 9
+      },
+      "distinct_conductors": 2
+    },
+    "kelvin_meanders": {
+      "intrinsic_four_terminal_conductors": 12,
+      "distinct_port_windows": 48,
+      "independently_routed_ports": 48,
+      "sites_with_four_separate_conductors": 12,
+      "unrouted_sites": []
+    },
+    "oscillator_return": {
+      "substrate_paths": {
+        "package_nets": [],
+        "grounded_specimen_contacts": []
+      },
+      "grounded_specimen_contacts_checked": 7,
+      "without_isolation_wells": {
+        "package_nets": [
+          "VSS"
+        ],
+        "grounded_specimen_contacts": [
+          "dut_area_diode_bank.VSS",
+          "dut_array_nnative.VSS",
+          "dut_array_nthick.VSS",
+          "dut_array_nthin.VSS",
+          "dut_isofet_bank.VSS",
+          "dut_moscap_bank.VSS",
+          "dut_pres_bank.VSS"
+        ]
+      },
+      "bank_pickups": {
+        "intact": {
+          "return_isolated": true,
+          "local_pickups": 1188,
+          "substrate_pickups": 4208,
+          "has_guard_pin": true
+        },
+        "without_isolation_wells": {
+          "return_isolated": false,
+          "local_pickups": 0,
+          "substrate_pickups": 5396,
+          "has_guard_pin": true
+        }
+      }
+    },
+    "signal_nets": 1638,
+    "signal_nets_physically_connected": 582,
+    "specimen_banks": 11,
+    "specimen_contacts": 1287,
+    "specimen_bias_contacts": 12,
+    "grounded_diode_selection_contacts": 2
+  },
+  "array_trial": {
+    "router_image": "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b",
+    "openroad": "26Q3-1510-g6cb3f2b704",
+    "driver_sha256": "a03571aa3fec182b79e75b5b80631b8841f24ac9958f3dd24bbbb6777d7be6f8",
+    "route_script_sha256": "d03c85d323a1a8914a3e9098864ab0c5db4d6341c46cae79fc7d7c4be297c8af",
+    "trial_driver_sha256": "5ec362196ef269ac6eea677ea94093ea68ef80502badb441d3233179e4889c04",
+    "exit_driver_sha256": "1bd484bbaac1191dd8649b86371e5dcadf3cc3ffa58b6896fd0ef8fb429cd199",
+    "lef_sha256": {
+      "mim.lef": "995dc0424ab36a22f404678822fbeaee9c154c8af6c3f44634e5037b4be75940",
+      "dut_isofet_bank.lef": "5fd631d6f42f6ea3a6f88739e328bcd0c93be2ec3bcaa3101da88b5e8ceb270e"
+    },
+    "floorplan_um": {
+      "mim": {
+        "spec_452": [
+          1787.0,
+          3575.8,
+          2073.8,
+          3705.8
+        ],
+        "spec_453": [
+          1787.0,
+          3419.8,
+          2073.8,
+          3549.8
+        ],
+        "spec_454": [
+          490.0,
+          3419.8,
+          1767.0,
+          4456.0
+        ],
+        "spec_455": [
+          2096.0,
+          3419.8,
+          3376.8,
+          4459.8
+        ]
+      },
+      "banks": {
+        "sw_bank_00": [
+          772.0,
+          4468.0,
+          1064.0,
+          4555.0
+        ],
+        "sw_bank_01": [
+          1777.0,
+          4468.0,
+          2084.0,
+          4555.0
+        ],
+        "sw_bank_02": [
+          1777.0,
+          3709.0,
+          2084.0,
+          3796.0
+        ],
+        "sw_bank_03": [
+          1777.0,
+          4018.0,
+          2084.0,
+          4105.0
+        ],
+        "sw_bank_04": [
+          1777.0,
+          3915.0,
+          2084.0,
+          4002.0
+        ],
+        "sw_bank_05": [
+          2710.0,
+          4559.0,
+          3017.0,
+          4660.0
+        ],
+        "sw_bank_06": [
+          1777.0,
+          4559.0,
+          2084.0,
+          4660.0
+        ],
+        "sw_bank_07": [
+          1777.0,
+          4238.0,
+          2084.0,
+          4339.0
+        ],
+        "sw_bank_08": [
+          2399.0,
+          4559.0,
+          2706.0,
+          4660.0
+        ],
+        "sw_bank_09": [
+          1068.0,
+          4559.0,
+          1270.0,
+          4660.0
+        ],
+        "sw_bank_15": [
+          1098.0,
+          4468.0,
+          1270.0,
+          4555.0
+        ],
+        "sw_bank_16": [
+          1777.0,
+          3812.0,
+          2084.0,
+          3899.0
+        ],
+        "sw_bank_17": [
+          2088.0,
+          4468.0,
+          2395.0,
+          4555.0
+        ],
+        "sw_bank_18": [
+          1274.0,
+          4468.0,
+          1581.0,
+          4555.0
+        ],
+        "sw_bank_19": [
+          1777.0,
+          4355.0,
+          2084.0,
+          4456.0
+        ],
+        "sw_bank_20": [
+          2088.0,
+          4559.0,
+          2395.0,
+          4660.0
+        ],
+        "sw_bank_21": [
+          1777.0,
+          4121.0,
+          2084.0,
+          4222.0
+        ],
+        "sw_bank_22": [
+          757.0,
+          4559.0,
+          1064.0,
+          4660.0
+        ],
+        "sw_bank_23": [
+          2399.0,
+          4468.0,
+          2706.0,
+          4555.0
+        ],
+        "sw_bank_24": [
+          2710.0,
+          4468.0,
+          3017.0,
+          4555.0
+        ],
+        "sw_bank_25": [
+          1274.0,
+          4559.0,
+          1581.0,
+          4660.0
+        ],
+        "sw_bank_26": [
+          1585.0,
+          4559.0,
+          1772.0,
+          4660.0
+        ],
+        "sw_bank_27": [
+          3138.0,
+          4573.0,
+          3370.0,
+          4660.0
+        ],
+        "sw_bank_28": [
+          490.0,
+          4601.0,
+          753.0,
+          4660.0
+        ],
+        "sw_bank_29": [
+          550.0,
+          4496.0,
+          753.0,
+          4555.0
+        ],
+        "sw_bank_30": [
+          1622.0,
+          4496.0,
+          1765.0,
+          4555.0
+        ],
+        "sw_bank_31": [
+          3051.0,
+          4496.0,
+          3134.0,
+          4555.0
+        ],
+        "sw_bank_60": [
+          3190.0,
+          4496.0,
+          3363.0,
+          4555.0
+        ],
+        "sw_bank_62": [
+          3021.0,
+          4601.0,
+          3134.0,
+          4660.0
+        ]
+      },
+      "band": [
+        0.0,
+        3419.8,
+        0.0,
+        4459.8
+      ],
+      "selector_top": 4660.0,
+      "die": [
+        3932.0,
+        5122.0
+      ]
+    },
+    "regions_um": [
+      [
+        "south of the MIM band",
+        [
+          0.0,
+          0.0,
+          3932.0,
+          3419.8
+        ]
+      ],
+      [
+        "west of spec_454",
+        [
+          0.0,
+          3419.8,
+          490.0,
+          4459.8
+        ]
+      ],
+      [
+        "under spec_454",
+        [
+          490.0,
+          3419.8,
+          1767.0,
+          4459.8
+        ]
+      ],
+      [
+        "corridor between spec_454 and spec_452",
+        [
+          1767.0,
+          3419.8,
+          1787.0,
+          4459.8
+        ]
+      ],
+      [
+        "under spec_452 and spec_453",
+        [
+          1787.0,
+          3419.8,
+          2073.8,
+          3705.8
+        ]
+      ],
+      [
+        "channel between spec_453 and spec_455",
+        [
+          2073.8,
+          3419.8,
+          2096.0,
+          3705.8
+        ]
+      ],
+      [
+        "north of spec_452, to spec_455",
+        [
+          1787.0,
+          3705.8,
+          2096.0,
+          4459.8
+        ]
+      ],
+      [
+        "under spec_455",
+        [
+          2096.0,
+          3419.8,
+          3376.8,
+          4459.8
+        ]
+      ],
+      [
+        "east of spec_455",
+        [
+          3376.8,
+          3419.8,
+          3932.0,
+          4459.8
+        ]
+      ],
+      [
+        "above the band, below the selector banks",
+        [
+          0.0,
+          4459.8,
+          3932.0,
+          4468.0
+        ]
+      ],
+      [
+        "selector banks",
+        [
+          0.0,
+          4468.0,
+          3932.0,
+          4660.0
+        ]
+      ],
+      [
+        "north of the selector banks",
+        [
+          0.0,
+          4660.0,
+          3932.0,
+          5122.0
+        ]
+      ]
+    ],
+    "stage_order": [
+      "array-nnative",
+      "array-nthick",
+      "array-pthick"
+    ],
+    "stages": {
+      "array-nnative": {
+        "detailed": {
+          "stage": "array-nnative",
+          "nets": 120,
+          "fixed_nets_before": 582,
+          "router_input_sha256": "355899b287abd77c781519face5ee08eea42a4a8dd9774d1fb353609434ec2a6",
+          "global_route_overflow_h_v_total": [
+            7,
+            3,
+            2079
+          ],
+          "detailed_routed": true,
+          "detailed_route_iterations": 64,
+          "router_drc_findings": 22,
+          "findings_by_type_and_layer": {
+            "Metal Spacing Metal3": 1,
+            "Short Metal2": 21
+          },
+          "routed": [
+            "F1_361",
+            "F1_362",
+            "F1_363",
+            "F1_364",
+            "F1_365",
+            "F1_366",
+            "F1_367",
+            "F1_369",
+            "F1_371",
+            "F1_372",
+            "F1_373",
+            "F1_374",
+            "F1_375",
+            "F1_376",
+            "F1_377",
+            "F1_378",
+            "F1_379",
+            "F1_380",
+            "F1_381",
+            "F1_382",
+            "F1_384",
+            "F1_386",
+            "F1_388",
+            "F1_389",
+            "F1_390",
+            "F1_391",
+            "F1_392",
+            "F1_393",
+            "F1_394",
+            "F1_395",
+            "F1_396",
+            "F1_397",
+            "F1_398",
+            "F1_399",
+            "F1_400",
+            "F2_361",
+            "F2_362",
+            "F2_363",
+            "F2_364",
+            "F2_365",
+            "F2_366",
+            "F2_367",
+            "F2_368",
+            "F2_369",
+            "F2_371",
+            "F2_372",
+            "F2_375",
+            "F2_376",
+            "F2_377",
+            "F2_378",
+            "F2_379",
+            "F2_380",
+            "F2_381",
+            "F2_382",
+            "F2_384",
+            "F2_388",
+            "F2_389",
+            "F2_390",
+            "F2_391",
+            "F2_392",
+            "F2_393",
+            "F2_394",
+            "F2_395",
+            "F2_396",
+            "F2_397",
+            "F2_398",
+            "F2_399",
+            "F2_400",
+            "F3_361",
+            "F3_362",
+            "F3_363",
+            "F3_364",
+            "F3_365",
+            "F3_366",
+            "F3_367",
+            "F3_369",
+            "F3_370",
+            "F3_371",
+            "F3_372",
+            "F3_373",
+            "F3_374",
+            "F3_375",
+            "F3_376",
+            "F3_377",
+            "F3_378",
+            "F3_379",
+            "F3_380",
+            "F3_381",
+            "F3_382",
+            "F3_383",
+            "F3_384",
+            "F3_387",
+            "F3_388",
+            "F3_389",
+            "F3_390",
+            "F3_391",
+            "F3_392",
+            "F3_393",
+            "F3_394",
+            "F3_395",
+            "F3_396",
+            "F3_397",
+            "F3_398",
+            "F3_399",
+            "F3_400"
+          ],
+          "left_open": [
+            "F1_368",
+            "F1_370",
+            "F1_383",
+            "F1_385",
+            "F1_387",
+            "F2_370",
+            "F2_373",
+            "F2_374",
+            "F2_383",
+            "F2_385",
+            "F2_386",
+            "F2_387",
+            "F3_368",
+            "F3_385",
+            "F3_386"
+          ],
+          "first_findings": [
+            {
+              "type": "Short",
+              "nets": [
+                "F3_368"
+              ],
+              "obstructions": 7,
+              "layer": "Metal2",
+              "box_um": [
+                2439.22,
+                4554.29,
+                2439.5,
+                4554.34
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F3_368",
+                "member_enable[11]"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                2439.22,
+                4554.29,
+                2439.5,
+                4554.34
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F3_368"
+              ],
+              "obstructions": 7,
+              "layer": "Metal2",
+              "box_um": [
+                2439.22,
+                4554.3395,
+                2439.5,
+                4554.3405
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_370"
+              ],
+              "obstructions": 2,
+              "layer": "Metal2",
+              "box_um": [
+                2466.86,
+                4555.46,
+                2467.14,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_370"
+              ],
+              "obstructions": 2,
+              "layer": "Metal2",
+              "box_um": [
+                2467.66,
+                4555.46,
+                2467.94,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_370"
+              ],
+              "obstructions": 2,
+              "layer": "Metal2",
+              "box_um": [
+                2467.78,
+                4555.46,
+                2467.94,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_373"
+              ],
+              "obstructions": 2,
+              "layer": "Metal2",
+              "box_um": [
+                2512.66,
+                4555.46,
+                2512.94,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_374"
+              ],
+              "obstructions": 2,
+              "layer": "Metal2",
+              "box_um": [
+                2527.66,
+                4555.46,
+                2527.94,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_383"
+              ],
+              "obstructions": 2,
+              "layer": "Metal2",
+              "box_um": [
+                2661.86,
+                4555.46,
+                2662.14,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_383",
+                "member_enable_b[13]"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                2661.86,
+                4555.46,
+                2662.14,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_383"
+              ],
+              "obstructions": 2,
+              "layer": "Metal2",
+              "box_um": [
+                2662.66,
+                4555.46,
+                2662.94,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_383",
+                "member_enable_b[13]"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                2662.66,
+                4555.46,
+                2662.94,
+                4555.74
+              ]
+            }
+          ],
+          "runtime_s": 538,
+          "threads": 2,
+          "iteration_limit": 64,
+          "global_only": false,
+          "openroad": "26Q3-1510-g6cb3f2b704",
+          "mode": "detailed",
+          "ends": {
+            "nets": {
+              "open": 24,
+              "covered": 96,
+              "column": 0
+            },
+            "banks": {
+              "sw_bank_22": {
+                "place": "open",
+                "nets": 21,
+                "at_um": [
+                  757.0,
+                  4559.0
+                ]
+              },
+              "sw_bank_23": {
+                "place": "covered",
+                "nets": 48,
+                "at_um": [
+                  2399.0,
+                  4468.0
+                ]
+              },
+              "sw_bank_24": {
+                "place": "covered",
+                "nets": 48,
+                "at_um": [
+                  2710.0,
+                  4468.0
+                ]
+              },
+              "sw_bank_25": {
+                "place": "open",
+                "nets": 3,
+                "at_um": [
+                  1274.0,
+                  4559.0
+                ]
+              }
+            }
+          },
+          "global_route_congestion": {
+            "Metal1": {
+              "resource": 2994426,
+              "demand": 0,
+              "max_h": 0,
+              "max_v": 0,
+              "total": 0
+            },
+            "Metal2": {
+              "resource": 2981182,
+              "demand": 18548,
+              "max_h": 0,
+              "max_v": 2,
+              "total": 214
+            },
+            "Metal3": {
+              "resource": 2415731,
+              "demand": 6958,
+              "max_h": 5,
+              "max_v": 0,
+              "total": 1789
+            },
+            "Metal4": {
+              "resource": 2024105,
+              "demand": 983,
+              "max_h": 0,
+              "max_v": 1,
+              "total": 7
+            },
+            "Metal5": {
+              "resource": 1285239,
+              "demand": 1543,
+              "max_h": 2,
+              "max_v": 0,
+              "total": 69
+            }
+          },
+          "global_route_hot_spots": {
+            "selector banks": {
+              "findings": 295,
+              "congestion": 304
+            },
+            "above the band, below the selector banks": {
+              "findings": 1,
+              "congestion": 1
+            }
+          },
+          "left_open_by_bank": {
+            "sw_bank_23": 8,
+            "sw_bank_24": 7
+          },
+          "detail_findings_by_region": {
+            "selector banks": {
+              "findings": 22,
+              "congestion": 22
+            }
+          },
+          "under_specimens": {
+            "mim_454": {
+              "nets": {
+                "Metal1": 6,
+                "Metal2": 14
+              },
+              "wire_um": {
+                "Metal1": 762.56,
+                "Metal2": 12943.68
+              }
+            },
+            "mim_455": {
+              "nets": {
+                "Metal1": 68,
+                "Metal2": 95
+              },
+              "wire_um": {
+                "Metal1": 11278.92,
+                "Metal2": 94243.68
+              }
+            }
+          }
+        },
+        "global": {
+          "stage": "array-nnative",
+          "nets": 120,
+          "fixed_nets_before": 582,
+          "router_input_sha256": "355899b287abd77c781519face5ee08eea42a4a8dd9774d1fb353609434ec2a6",
+          "global_route_overflow_h_v_total": [
+            7,
+            3,
+            2079
+          ],
+          "detailed_routed": false,
+          "runtime_s": 33,
+          "threads": 2,
+          "iteration_limit": 64,
+          "global_only": true,
+          "openroad": "26Q3-1510-g6cb3f2b704",
+          "mode": "global",
+          "ends": {
+            "nets": {
+              "open": 24,
+              "covered": 96,
+              "column": 0
+            },
+            "banks": {
+              "sw_bank_22": {
+                "place": "open",
+                "nets": 21,
+                "at_um": [
+                  757.0,
+                  4559.0
+                ]
+              },
+              "sw_bank_23": {
+                "place": "covered",
+                "nets": 48,
+                "at_um": [
+                  2399.0,
+                  4468.0
+                ]
+              },
+              "sw_bank_24": {
+                "place": "covered",
+                "nets": 48,
+                "at_um": [
+                  2710.0,
+                  4468.0
+                ]
+              },
+              "sw_bank_25": {
+                "place": "open",
+                "nets": 3,
+                "at_um": [
+                  1274.0,
+                  4559.0
+                ]
+              }
+            }
+          },
+          "global_route_congestion": {
+            "Metal1": {
+              "resource": 2994426,
+              "demand": 0,
+              "max_h": 0,
+              "max_v": 0,
+              "total": 0
+            },
+            "Metal2": {
+              "resource": 2981182,
+              "demand": 18548,
+              "max_h": 0,
+              "max_v": 2,
+              "total": 214
+            },
+            "Metal3": {
+              "resource": 2415731,
+              "demand": 6958,
+              "max_h": 5,
+              "max_v": 0,
+              "total": 1789
+            },
+            "Metal4": {
+              "resource": 2024105,
+              "demand": 983,
+              "max_h": 0,
+              "max_v": 1,
+              "total": 7
+            },
+            "Metal5": {
+              "resource": 1285239,
+              "demand": 1543,
+              "max_h": 2,
+              "max_v": 0,
+              "total": 69
+            }
+          },
+          "global_route_hot_spots": {
+            "selector banks": {
+              "findings": 295,
+              "congestion": 304
+            },
+            "above the band, below the selector banks": {
+              "findings": 1,
+              "congestion": 1
+            }
+          }
+        }
+      },
+      "array-nthick": {
+        "detailed": {
+          "stage": "array-nthick",
+          "nets": 168,
+          "fixed_nets_before": 582,
+          "router_input_sha256": "f3816b8a479d3961cd954099cfcabcb9c8d14cf40fac512cee8ce2f88e578b52",
+          "global_route_overflow_h_v_total": [
+            13,
+            3,
+            914
+          ],
+          "detailed_routed": true,
+          "detailed_route_iterations": 64,
+          "router_drc_findings": 24,
+          "findings_by_type_and_layer": {
+            "Metal Spacing Metal2": 3,
+            "Short Metal2": 20,
+            "Short Metal3": 1
+          },
+          "routed": [
+            "F1_249",
+            "F1_250",
+            "F1_251",
+            "F1_252",
+            "F1_253",
+            "F1_254",
+            "F1_255",
+            "F1_257",
+            "F1_258",
+            "F1_259",
+            "F1_260",
+            "F1_261",
+            "F1_262",
+            "F1_263",
+            "F1_264",
+            "F1_265",
+            "F1_266",
+            "F1_267",
+            "F1_268",
+            "F1_269",
+            "F1_270",
+            "F1_271",
+            "F1_272",
+            "F1_274",
+            "F1_275",
+            "F1_276",
+            "F1_277",
+            "F1_278",
+            "F1_279",
+            "F1_280",
+            "F1_281",
+            "F1_282",
+            "F1_283",
+            "F1_284",
+            "F1_285",
+            "F1_286",
+            "F1_288",
+            "F1_289",
+            "F1_290",
+            "F1_291",
+            "F1_292",
+            "F1_293",
+            "F1_294",
+            "F1_295",
+            "F1_296",
+            "F1_297",
+            "F1_298",
+            "F1_299",
+            "F1_300",
+            "F1_301",
+            "F1_302",
+            "F1_303",
+            "F1_304",
+            "F2_249",
+            "F2_250",
+            "F2_251",
+            "F2_252",
+            "F2_253",
+            "F2_254",
+            "F2_255",
+            "F2_256",
+            "F2_257",
+            "F2_258",
+            "F2_259",
+            "F2_260",
+            "F2_261",
+            "F2_262",
+            "F2_263",
+            "F2_264",
+            "F2_265",
+            "F2_266",
+            "F2_267",
+            "F2_268",
+            "F2_269",
+            "F2_270",
+            "F2_271",
+            "F2_272",
+            "F2_274",
+            "F2_275",
+            "F2_276",
+            "F2_277",
+            "F2_278",
+            "F2_279",
+            "F2_280",
+            "F2_281",
+            "F2_282",
+            "F2_283",
+            "F2_284",
+            "F2_286",
+            "F2_288",
+            "F2_290",
+            "F2_291",
+            "F2_292",
+            "F2_293",
+            "F2_294",
+            "F2_295",
+            "F2_296",
+            "F2_297",
+            "F2_298",
+            "F2_299",
+            "F2_300",
+            "F2_301",
+            "F2_302",
+            "F2_304",
+            "F3_249",
+            "F3_250",
+            "F3_251",
+            "F3_252",
+            "F3_253",
+            "F3_254",
+            "F3_255",
+            "F3_257",
+            "F3_258",
+            "F3_259",
+            "F3_260",
+            "F3_261",
+            "F3_262",
+            "F3_263",
+            "F3_264",
+            "F3_265",
+            "F3_266",
+            "F3_267",
+            "F3_268",
+            "F3_269",
+            "F3_270",
+            "F3_271",
+            "F3_272",
+            "F3_273",
+            "F3_274",
+            "F3_275",
+            "F3_276",
+            "F3_277",
+            "F3_278",
+            "F3_279",
+            "F3_280",
+            "F3_281",
+            "F3_282",
+            "F3_283",
+            "F3_284",
+            "F3_286",
+            "F3_287",
+            "F3_288",
+            "F3_289",
+            "F3_290",
+            "F3_291",
+            "F3_292",
+            "F3_293",
+            "F3_294",
+            "F3_295",
+            "F3_296",
+            "F3_297",
+            "F3_298",
+            "F3_299",
+            "F3_300",
+            "F3_301",
+            "F3_302",
+            "F3_304"
+          ],
+          "left_open": [
+            "F1_256",
+            "F1_273",
+            "F1_287",
+            "F2_273",
+            "F2_285",
+            "F2_287",
+            "F2_289",
+            "F2_303",
+            "F3_256",
+            "F3_285",
+            "F3_303"
+          ],
+          "first_findings": [
+            {
+              "type": "Short",
+              "nets": [
+                "F2_289"
+              ],
+              "obstructions": 2,
+              "layer": "Metal2",
+              "box_um": [
+                1327.66,
+                4555.46,
+                1327.94,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_303"
+              ],
+              "obstructions": 1,
+              "layer": "Metal2",
+              "box_um": [
+                1537.66,
+                4555.46,
+                1537.9,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_303",
+                "member_enable_b[9]"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                1537.66,
+                4555.46,
+                1537.9,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_303"
+              ],
+              "obstructions": 1,
+              "layer": "Metal2",
+              "box_um": [
+                1537.66,
+                4555.46,
+                1537.94,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_303",
+                "member_enable_b[9]"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                1537.66,
+                4555.46,
+                1537.94,
+                4555.74
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_256"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                1674.89,
+                3226.0195,
+                1674.99,
+                3226.0205
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_256"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                1674.89,
+                3226.02,
+                1674.99,
+                3226.3
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F3_256"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                1679.89,
+                3226.0195,
+                1679.99,
+                3226.0205
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F3_256"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                1679.89,
+                3226.02,
+                1679.99,
+                3226.3
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_273"
+              ],
+              "obstructions": 7,
+              "layer": "Metal2",
+              "box_um": [
+                2139.62,
+                4554.29,
+                2139.9,
+                4554.34
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_273",
+                "member_enable_b[4]"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                2139.62,
+                4554.29,
+                2139.9,
+                4554.34
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_273"
+              ],
+              "obstructions": 7,
+              "layer": "Metal2",
+              "box_um": [
+                2139.62,
+                4554.3395,
+                2139.9,
+                4554.3405
+              ]
+            }
+          ],
+          "runtime_s": 1266,
+          "threads": 2,
+          "iteration_limit": 64,
+          "global_only": false,
+          "openroad": "26Q3-1510-g6cb3f2b704",
+          "mode": "detailed",
+          "ends": {
+            "nets": {
+              "open": 0,
+              "covered": 117,
+              "column": 51
+            },
+            "banks": {
+              "sw_bank_15": {
+                "place": "covered",
+                "nets": 21,
+                "at_um": [
+                  1098.0,
+                  4468.0
+                ]
+              },
+              "sw_bank_16": {
+                "place": "column",
+                "nets": 48,
+                "at_um": [
+                  1777.0,
+                  3812.0
+                ]
+              },
+              "sw_bank_17": {
+                "place": "covered",
+                "nets": 48,
+                "at_um": [
+                  2088.0,
+                  4468.0
+                ]
+              },
+              "sw_bank_18": {
+                "place": "covered",
+                "nets": 48,
+                "at_um": [
+                  1274.0,
+                  4468.0
+                ]
+              },
+              "sw_bank_19": {
+                "place": "column",
+                "nets": 3,
+                "at_um": [
+                  1777.0,
+                  4355.0
+                ]
+              }
+            }
+          },
+          "global_route_congestion": {
+            "Metal1": {
+              "resource": 2994426,
+              "demand": 0,
+              "max_h": 0,
+              "max_v": 0,
+              "total": 0
+            },
+            "Metal2": {
+              "resource": 2981278,
+              "demand": 21129,
+              "max_h": 0,
+              "max_v": 2,
+              "total": 150
+            },
+            "Metal3": {
+              "resource": 2415731,
+              "demand": 7729,
+              "max_h": 9,
+              "max_v": 0,
+              "total": 706
+            },
+            "Metal4": {
+              "resource": 2024105,
+              "demand": 2458,
+              "max_h": 0,
+              "max_v": 1,
+              "total": 17
+            },
+            "Metal5": {
+              "resource": 1285239,
+              "demand": 484,
+              "max_h": 4,
+              "max_v": 0,
+              "total": 41
+            }
+          },
+          "global_route_hot_spots": {
+            "selector banks": {
+              "findings": 260,
+              "congestion": 262
+            },
+            "above the band, below the selector banks": {
+              "findings": 1,
+              "congestion": 1
+            }
+          },
+          "left_open_by_bank": {
+            "sw_bank_16": 2,
+            "sw_bank_17": 6,
+            "sw_bank_18": 3
+          },
+          "detail_findings_by_region": {
+            "selector banks": {
+              "findings": 20,
+              "congestion": 20
+            },
+            "south of the MIM band": {
+              "findings": 4,
+              "congestion": 4
+            }
+          },
+          "under_specimens": {
+            "mim_454": {
+              "nets": {
+                "Metal1": 57,
+                "Metal2": 123
+              },
+              "wire_um": {
+                "Metal1": 2079.4,
+                "Metal2": 103015.32
+              }
+            },
+            "mim_455": {
+              "nets": {
+                "Metal1": 17,
+                "Metal2": 27
+              },
+              "wire_um": {
+                "Metal1": 2214.4,
+                "Metal2": 24147.68
+              }
+            }
+          }
+        },
+        "global": {
+          "stage": "array-nthick",
+          "nets": 168,
+          "fixed_nets_before": 582,
+          "router_input_sha256": "f3816b8a479d3961cd954099cfcabcb9c8d14cf40fac512cee8ce2f88e578b52",
+          "global_route_overflow_h_v_total": [
+            13,
+            3,
+            914
+          ],
+          "detailed_routed": false,
+          "runtime_s": 40,
+          "threads": 2,
+          "iteration_limit": 64,
+          "global_only": true,
+          "openroad": "26Q3-1510-g6cb3f2b704",
+          "mode": "global",
+          "ends": {
+            "nets": {
+              "open": 0,
+              "covered": 117,
+              "column": 51
+            },
+            "banks": {
+              "sw_bank_15": {
+                "place": "covered",
+                "nets": 21,
+                "at_um": [
+                  1098.0,
+                  4468.0
+                ]
+              },
+              "sw_bank_16": {
+                "place": "column",
+                "nets": 48,
+                "at_um": [
+                  1777.0,
+                  3812.0
+                ]
+              },
+              "sw_bank_17": {
+                "place": "covered",
+                "nets": 48,
+                "at_um": [
+                  2088.0,
+                  4468.0
+                ]
+              },
+              "sw_bank_18": {
+                "place": "covered",
+                "nets": 48,
+                "at_um": [
+                  1274.0,
+                  4468.0
+                ]
+              },
+              "sw_bank_19": {
+                "place": "column",
+                "nets": 3,
+                "at_um": [
+                  1777.0,
+                  4355.0
+                ]
+              }
+            }
+          },
+          "global_route_congestion": {
+            "Metal1": {
+              "resource": 2994426,
+              "demand": 0,
+              "max_h": 0,
+              "max_v": 0,
+              "total": 0
+            },
+            "Metal2": {
+              "resource": 2981278,
+              "demand": 21129,
+              "max_h": 0,
+              "max_v": 2,
+              "total": 150
+            },
+            "Metal3": {
+              "resource": 2415731,
+              "demand": 7729,
+              "max_h": 9,
+              "max_v": 0,
+              "total": 706
+            },
+            "Metal4": {
+              "resource": 2024105,
+              "demand": 2458,
+              "max_h": 0,
+              "max_v": 1,
+              "total": 17
+            },
+            "Metal5": {
+              "resource": 1285239,
+              "demand": 484,
+              "max_h": 4,
+              "max_v": 0,
+              "total": 41
+            }
+          },
+          "global_route_hot_spots": {
+            "selector banks": {
+              "findings": 260,
+              "congestion": 262
+            },
+            "above the band, below the selector banks": {
+              "findings": 1,
+              "congestion": 1
+            }
+          }
+        }
+      },
+      "array-pthick": {
+        "detailed": {
+          "stage": "array-pthick",
+          "nets": 224,
+          "fixed_nets_before": 582,
+          "router_input_sha256": "bae6ca24905193b899682c7893f539b38b801ad05a5466781f54d9b8a6a596d4",
+          "global_route_overflow_h_v_total": [
+            19,
+            1,
+            1816
+          ],
+          "detailed_routed": true,
+          "detailed_route_iterations": 64,
+          "router_drc_findings": 26,
+          "findings_by_type_and_layer": {
+            "Metal Spacing Metal2": 7,
+            "Short Metal1": 1,
+            "Short Metal2": 14,
+            "Short Metal3": 3,
+            "Short Metal4": 1
+          },
+          "routed": [
+            "F1_305",
+            "F1_306",
+            "F1_308",
+            "F1_309",
+            "F1_310",
+            "F1_311",
+            "F1_312",
+            "F1_313",
+            "F1_314",
+            "F1_315",
+            "F1_316",
+            "F1_317",
+            "F1_318",
+            "F1_319",
+            "F1_320",
+            "F1_321",
+            "F1_322",
+            "F1_323",
+            "F1_324",
+            "F1_325",
+            "F1_326",
+            "F1_327",
+            "F1_328",
+            "F1_329",
+            "F1_330",
+            "F1_331",
+            "F1_332",
+            "F1_333",
+            "F1_334",
+            "F1_335",
+            "F1_336",
+            "F1_337",
+            "F1_338",
+            "F1_339",
+            "F1_340",
+            "F1_341",
+            "F1_342",
+            "F1_343",
+            "F1_344",
+            "F1_345",
+            "F1_346",
+            "F1_347",
+            "F1_348",
+            "F1_349",
+            "F1_350",
+            "F1_351",
+            "F1_352",
+            "F1_353",
+            "F1_354",
+            "F1_355",
+            "F1_356",
+            "F1_357",
+            "F1_358",
+            "F1_359",
+            "F1_360",
+            "F2_305",
+            "F2_309",
+            "F2_310",
+            "F2_311",
+            "F2_312",
+            "F2_313",
+            "F2_314",
+            "F2_315",
+            "F2_316",
+            "F2_317",
+            "F2_318",
+            "F2_319",
+            "F2_320",
+            "F2_321",
+            "F2_322",
+            "F2_323",
+            "F2_324",
+            "F2_325",
+            "F2_326",
+            "F2_327",
+            "F2_328",
+            "F2_329",
+            "F2_330",
+            "F2_331",
+            "F2_332",
+            "F2_333",
+            "F2_334",
+            "F2_335",
+            "F2_336",
+            "F2_337",
+            "F2_338",
+            "F2_339",
+            "F2_340",
+            "F2_341",
+            "F2_342",
+            "F2_343",
+            "F2_344",
+            "F2_345",
+            "F2_346",
+            "F2_347",
+            "F2_348",
+            "F2_349",
+            "F2_350",
+            "F2_351",
+            "F2_352",
+            "F2_353",
+            "F2_354",
+            "F2_355",
+            "F2_356",
+            "F2_357",
+            "F2_358",
+            "F2_359",
+            "F2_360",
+            "F3_305",
+            "F3_308",
+            "F3_309",
+            "F3_310",
+            "F3_311",
+            "F3_312",
+            "F3_313",
+            "F3_314",
+            "F3_315",
+            "F3_316",
+            "F3_317",
+            "F3_318",
+            "F3_320",
+            "F3_321",
+            "F3_322",
+            "F3_323",
+            "F3_324",
+            "F3_325",
+            "F3_326",
+            "F3_327",
+            "F3_328",
+            "F3_329",
+            "F3_330",
+            "F3_331",
+            "F3_332",
+            "F3_333",
+            "F3_334",
+            "F3_335",
+            "F3_336",
+            "F3_337",
+            "F3_338",
+            "F3_339",
+            "F3_340",
+            "F3_341",
+            "F3_342",
+            "F3_343",
+            "F3_344",
+            "F3_345",
+            "F3_346",
+            "F3_347",
+            "F3_349",
+            "F3_350",
+            "F3_351",
+            "F3_352",
+            "F3_353",
+            "F3_354",
+            "F3_355",
+            "F3_356",
+            "F3_357",
+            "F3_358",
+            "F3_359",
+            "F3_360",
+            "F4_305",
+            "F4_308",
+            "F4_309",
+            "F4_310",
+            "F4_311",
+            "F4_312",
+            "F4_313",
+            "F4_314",
+            "F4_315",
+            "F4_316",
+            "F4_317",
+            "F4_318",
+            "F4_319",
+            "F4_320",
+            "F4_321",
+            "F4_322",
+            "F4_323",
+            "F4_324",
+            "F4_325",
+            "F4_326",
+            "F4_327",
+            "F4_328",
+            "F4_329",
+            "F4_330",
+            "F4_331",
+            "F4_332",
+            "F4_333",
+            "F4_334",
+            "F4_335",
+            "F4_336",
+            "F4_337",
+            "F4_338",
+            "F4_339",
+            "F4_340",
+            "F4_341",
+            "F4_342",
+            "F4_343",
+            "F4_344",
+            "F4_345",
+            "F4_346",
+            "F4_347",
+            "F4_348",
+            "F4_349",
+            "F4_350",
+            "F4_351",
+            "F4_352",
+            "F4_353",
+            "F4_354",
+            "F4_355",
+            "F4_356",
+            "F4_357",
+            "F4_358",
+            "F4_359",
+            "F4_360"
+          ],
+          "left_open": [
+            "F1_307",
+            "F2_306",
+            "F2_307",
+            "F2_308",
+            "F3_306",
+            "F3_307",
+            "F3_319",
+            "F3_348",
+            "F4_306",
+            "F4_307"
+          ],
+          "first_findings": [
+            {
+              "type": "Short",
+              "nets": [
+                "F3_319"
+              ],
+              "obstructions": 0,
+              "layer": "Metal1",
+              "box_um": [
+                2061.245,
+                4425.85,
+                2061.475,
+                4426.15
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_307"
+              ],
+              "obstructions": 4,
+              "layer": "Metal2",
+              "box_um": [
+                1858.5,
+                4453.54,
+                1858.78,
+                4453.82
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_307",
+                "member_enable_b[10]"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                1858.5,
+                4453.54,
+                1858.78,
+                4453.82
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_307"
+              ],
+              "obstructions": 5,
+              "layer": "Metal2",
+              "box_um": [
+                1858.5,
+                4455.22,
+                1858.78,
+                4455.5
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_307",
+                "member_enable_b[10]"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                1858.5,
+                4455.22,
+                1858.78,
+                4455.5
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_307"
+              ],
+              "obstructions": 8,
+              "layer": "Metal2",
+              "box_um": [
+                1859.06,
+                4455.22,
+                1859.34,
+                4455.5
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_307"
+              ],
+              "obstructions": 8,
+              "layer": "Metal2",
+              "box_um": [
+                1859.06,
+                4455.22,
+                1859.34,
+                4455.5
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F1_307",
+                "member_enable_b[7]"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                1859.06,
+                4455.22,
+                1859.34,
+                4455.5
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_307"
+              ],
+              "obstructions": 4,
+              "layer": "Metal2",
+              "box_um": [
+                1860.74,
+                4454.1,
+                1861.02,
+                4454.38
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F2_307",
+                "member_enable_b[5]"
+              ],
+              "obstructions": 0,
+              "layer": "Metal2",
+              "box_um": [
+                1860.74,
+                4454.1,
+                1861.02,
+                4454.38
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F4_307"
+              ],
+              "obstructions": 7,
+              "layer": "Metal2",
+              "box_um": [
+                1862.98,
+                4455.5,
+                1863.26,
+                4455.55
+              ]
+            },
+            {
+              "type": "Short",
+              "nets": [
+                "F4_307"
+              ],
+              "obstructions": 7,
+              "layer": "Metal2",
+              "box_um": [
+                1862.98,
+                4455.5,
+                1863.26,
+                4455.78
+              ]
+            }
+          ],
+          "runtime_s": 1926,
+          "threads": 2,
+          "iteration_limit": 64,
+          "global_only": false,
+          "openroad": "26Q3-1510-g6cb3f2b704",
+          "mode": "detailed",
+          "ends": {
+            "nets": {
+              "open": 100,
+              "covered": 0,
+              "column": 124
+            },
+            "banks": {
+              "sw_bank_19": {
+                "place": "column",
+                "nets": 60,
+                "at_um": [
+                  1777.0,
+                  4355.0
+                ]
+              },
+              "sw_bank_20": {
+                "place": "open",
+                "nets": 64,
+                "at_um": [
+                  2088.0,
+                  4559.0
+                ]
+              },
+              "sw_bank_21": {
+                "place": "column",
+                "nets": 64,
+                "at_um": [
+                  1777.0,
+                  4121.0
+                ]
+              },
+              "sw_bank_22": {
+                "place": "open",
+                "nets": 36,
+                "at_um": [
+                  757.0,
+                  4559.0
+                ]
+              }
+            }
+          },
+          "global_route_congestion": {
+            "Metal1": {
+              "resource": 2994426,
+              "demand": 0,
+              "max_h": 0,
+              "max_v": 0,
+              "total": 0
+            },
+            "Metal2": {
+              "resource": 2981390,
+              "demand": 29518,
+              "max_h": 0,
+              "max_v": 1,
+              "total": 2
+            },
+            "Metal3": {
+              "resource": 2415731,
+              "demand": 11634,
+              "max_h": 10,
+              "max_v": 0,
+              "total": 1529
+            },
+            "Metal4": {
+              "resource": 2024105,
+              "demand": 4946,
+              "max_h": 0,
+              "max_v": 0,
+              "total": 0
+            },
+            "Metal5": {
+              "resource": 1285239,
+              "demand": 2016,
+              "max_h": 9,
+              "max_v": 0,
+              "total": 285
+            }
+          },
+          "global_route_hot_spots": {
+            "selector banks": {
+              "findings": 6,
+              "congestion": 6
+            },
+            "above the band, below the selector banks": {
+              "findings": 1,
+              "congestion": 1
+            }
+          },
+          "left_open_by_bank": {
+            "sw_bank_19": 9,
+            "sw_bank_21": 1
+          },
+          "detail_findings_by_region": {
+            "north of spec_452, to spec_455": {
+              "findings": 26,
+              "congestion": 26
+            }
+          },
+          "under_specimens": {
+            "mim_454": {
+              "nets": {
+                "Metal1": 40,
+                "Metal2": 66
+              },
+              "wire_um": {
+                "Metal1": 578.68,
+                "Metal2": 55686.4
+              }
+            },
+            "mim_455": {
+              "nets": {
+                "Metal1": 149,
+                "Metal2": 155
+              },
+              "wire_um": {
+                "Metal1": 11665.76,
+                "Metal2": 132970.0
+              }
+            }
+          }
+        },
+        "global": {
+          "stage": "array-pthick",
+          "nets": 224,
+          "fixed_nets_before": 582,
+          "router_input_sha256": "bae6ca24905193b899682c7893f539b38b801ad05a5466781f54d9b8a6a596d4",
+          "global_route_overflow_h_v_total": [
+            19,
+            1,
+            1816
+          ],
+          "detailed_routed": false,
+          "runtime_s": 24,
+          "threads": 2,
+          "iteration_limit": 64,
+          "global_only": true,
+          "openroad": "26Q3-1510-g6cb3f2b704",
+          "mode": "global",
+          "ends": {
+            "nets": {
+              "open": 100,
+              "covered": 0,
+              "column": 124
+            },
+            "banks": {
+              "sw_bank_19": {
+                "place": "column",
+                "nets": 60,
+                "at_um": [
+                  1777.0,
+                  4355.0
+                ]
+              },
+              "sw_bank_20": {
+                "place": "open",
+                "nets": 64,
+                "at_um": [
+                  2088.0,
+                  4559.0
+                ]
+              },
+              "sw_bank_21": {
+                "place": "column",
+                "nets": 64,
+                "at_um": [
+                  1777.0,
+                  4121.0
+                ]
+              },
+              "sw_bank_22": {
+                "place": "open",
+                "nets": 36,
+                "at_um": [
+                  757.0,
+                  4559.0
+                ]
+              }
+            }
+          },
+          "global_route_congestion": {
+            "Metal1": {
+              "resource": 2994426,
+              "demand": 0,
+              "max_h": 0,
+              "max_v": 0,
+              "total": 0
+            },
+            "Metal2": {
+              "resource": 2981390,
+              "demand": 29518,
+              "max_h": 0,
+              "max_v": 1,
+              "total": 2
+            },
+            "Metal3": {
+              "resource": 2415731,
+              "demand": 11634,
+              "max_h": 10,
+              "max_v": 0,
+              "total": 1529
+            },
+            "Metal4": {
+              "resource": 2024105,
+              "demand": 4946,
+              "max_h": 0,
+              "max_v": 0,
+              "total": 0
+            },
+            "Metal5": {
+              "resource": 1285239,
+              "demand": 2016,
+              "max_h": 9,
+              "max_v": 0,
+              "total": 285
+            }
+          },
+          "global_route_hot_spots": {
+            "selector banks": {
+              "findings": 6,
+              "congestion": 6
+            },
+            "above the band, below the selector banks": {
+              "findings": 1,
+              "congestion": 1
+            }
+          }
+        }
+      }
+    },
+    "second_passes": {
+      "array-nnative": {
+        "state_def_sha256": "896ae1d7197a0dcb513e2a5db97e1053686bff8fe59e0bf7411866486c8387f5",
+        "stage": "array-nnative",
+        "nets": 15,
+        "fixed_nets_before": 687,
+        "router_input_sha256": "87d3c5522f9a55b803ff591cd6e101159a20769704145f53a9aea2b388d308ab",
+        "global_route_overflow_h_v_total": [
+          2,
+          0,
+          155
+        ],
+        "detailed_routed": true,
+        "detailed_route_iterations": 62,
+        "router_drc_findings": 29,
+        "findings_by_type_and_layer": {
+          "Short Metal2": 29
+        },
+        "routed": [],
+        "left_open": [
+          "F1_368",
+          "F1_370",
+          "F1_383",
+          "F1_385",
+          "F1_387",
+          "F2_370",
+          "F2_373",
+          "F2_374",
+          "F2_383",
+          "F2_385",
+          "F2_386",
+          "F2_387",
+          "F3_368",
+          "F3_385",
+          "F3_386"
+        ],
+        "first_findings": [
+          {
+            "type": "Short",
+            "nets": [
+              "F1_368"
+            ],
+            "obstructions": 5,
+            "layer": "Metal2",
+            "box_um": [
+              2438.1,
+              4557.14,
+              2438.38,
+              4557.42
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F3_368"
+            ],
+            "obstructions": 7,
+            "layer": "Metal2",
+            "box_um": [
+              2439.22,
+              4554.29,
+              2439.5,
+              4554.34
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F3_368"
+            ],
+            "obstructions": 7,
+            "layer": "Metal2",
+            "box_um": [
+              2439.22,
+              4554.3395,
+              2439.5,
+              4554.3405
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F1_370"
+            ],
+            "obstructions": 7,
+            "layer": "Metal2",
+            "box_um": [
+              2466.1,
+              4554.29,
+              2466.38,
+              4554.34
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F1_370",
+              "member_enable[11]"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              2466.1,
+              4554.29,
+              2466.38,
+              4554.34
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F1_370"
+            ],
+            "obstructions": 7,
+            "layer": "Metal2",
+            "box_um": [
+              2466.1,
+              4554.3395,
+              2466.38,
+              4554.3405
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_370"
+            ],
+            "obstructions": 2,
+            "layer": "Metal2",
+            "box_um": [
+              2467.66,
+              4555.46,
+              2467.94,
+              4555.74
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_370",
+              "member_enable[11]"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              2467.66,
+              4555.46,
+              2467.94,
+              4555.74
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_373"
+            ],
+            "obstructions": 2,
+            "layer": "Metal2",
+            "box_um": [
+              2512.66,
+              4555.46,
+              2512.94,
+              4555.74
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_373",
+              "member_enable[11]"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              2512.66,
+              4555.46,
+              2512.94,
+              4555.74
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_374"
+            ],
+            "obstructions": 2,
+            "layer": "Metal2",
+            "box_um": [
+              2527.66,
+              4555.46,
+              2527.94,
+              4555.74
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_374",
+              "member_enable[11]"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              2527.66,
+              4555.46,
+              2527.94,
+              4555.74
+            ]
+          }
+        ],
+        "runtime_s": 482,
+        "threads": 2,
+        "iteration_limit": 64,
+        "global_only": false,
+        "openroad": "26Q3-1510-g6cb3f2b704",
+        "mode": "detailed",
+        "ends": {
+          "nets": {
+            "open": 0,
+            "covered": 15,
+            "column": 0
+          },
+          "banks": {
+            "sw_bank_23": {
+              "place": "covered",
+              "nets": 8,
+              "at_um": [
+                2399.0,
+                4468.0
+              ]
+            },
+            "sw_bank_24": {
+              "place": "covered",
+              "nets": 7,
+              "at_um": [
+                2710.0,
+                4468.0
+              ]
+            }
+          }
+        },
+        "global_route_congestion": {
+          "Metal1": {
+            "resource": 2991202,
+            "demand": 0,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          },
+          "Metal2": {
+            "resource": 2969077,
+            "demand": 2127,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          },
+          "Metal3": {
+            "resource": 2413788,
+            "demand": 401,
+            "max_h": 2,
+            "max_v": 0,
+            "total": 155
+          },
+          "Metal4": {
+            "resource": 2023424,
+            "demand": 88,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          },
+          "Metal5": {
+            "resource": 1284913,
+            "demand": 1,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          }
+        },
+        "global_route_hot_spots": {
+          "selector banks": {
+            "findings": 2,
+            "congestion": 2
+          }
+        },
+        "left_open_by_bank": {
+          "sw_bank_23": 8,
+          "sw_bank_24": 7
+        },
+        "detail_findings_by_region": {
+          "selector banks": {
+            "findings": 29,
+            "congestion": 29
+          }
+        },
+        "under_specimens": {
+          "mim_454": {
+            "nets": {},
+            "wire_um": {}
+          },
+          "mim_455": {
+            "nets": {},
+            "wire_um": {}
+          }
+        }
+      },
+      "array-nthick": {
+        "state_def_sha256": "af01009b78590046bf6acd92ef58ed8f6a04bd7a72fd39517b5321a746f1c1dc",
+        "stage": "array-nthick",
+        "nets": 11,
+        "fixed_nets_before": 739,
+        "router_input_sha256": "04ba9998a89b7829bb91700967d23e4355f5acda826579c9fa35607321e2c7cb",
+        "global_route_overflow_h_v_total": [
+          0,
+          0,
+          0
+        ],
+        "detailed_routed": true,
+        "detailed_route_iterations": 63,
+        "router_drc_findings": 24,
+        "findings_by_type_and_layer": {
+          "Metal Spacing Metal2": 3,
+          "Short Metal2": 20,
+          "Short Metal3": 1
+        },
+        "routed": [],
+        "left_open": [
+          "F1_256",
+          "F1_273",
+          "F1_287",
+          "F2_273",
+          "F2_285",
+          "F2_287",
+          "F2_289",
+          "F2_303",
+          "F3_256",
+          "F3_285",
+          "F3_303"
+        ],
+        "first_findings": [
+          {
+            "type": "Short",
+            "nets": [
+              "F2_289"
+            ],
+            "obstructions": 2,
+            "layer": "Metal2",
+            "box_um": [
+              1327.62,
+              4555.46,
+              1327.9,
+              4555.74
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_303"
+            ],
+            "obstructions": 1,
+            "layer": "Metal2",
+            "box_um": [
+              1537.62,
+              4555.46,
+              1537.9,
+              4555.74
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_303",
+              "member_enable_b[9]"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              1537.62,
+              4555.46,
+              1537.9,
+              4555.74
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F1_256"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              1675.99,
+              3226.0195,
+              1676.09,
+              3226.0205
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F1_256"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              1675.99,
+              3226.02,
+              1676.09,
+              3226.3
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F3_256"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              1679.89,
+              3226.0195,
+              1679.99,
+              3226.0205
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F3_256"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              1679.89,
+              3226.02,
+              1679.99,
+              3226.3
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F1_273"
+            ],
+            "obstructions": 7,
+            "layer": "Metal2",
+            "box_um": [
+              2139.62,
+              4554.29,
+              2139.9,
+              4554.34
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F1_273",
+              "member_enable_b[4]"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              2139.62,
+              4554.29,
+              2139.9,
+              4554.34
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F1_273"
+            ],
+            "obstructions": 7,
+            "layer": "Metal2",
+            "box_um": [
+              2139.62,
+              4554.3395,
+              2139.9,
+              4554.3405
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_273"
+            ],
+            "obstructions": 2,
+            "layer": "Metal2",
+            "box_um": [
+              2141.66,
+              4555.46,
+              2141.94,
+              4555.74
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_273",
+              "member_enable[7]"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              2141.66,
+              4555.46,
+              2141.94,
+              4555.74
+            ]
+          }
+        ],
+        "runtime_s": 485,
+        "threads": 2,
+        "iteration_limit": 64,
+        "global_only": false,
+        "openroad": "26Q3-1510-g6cb3f2b704",
+        "mode": "detailed",
+        "ends": {
+          "nets": {
+            "open": 0,
+            "covered": 9,
+            "column": 2
+          },
+          "banks": {
+            "sw_bank_16": {
+              "place": "column",
+              "nets": 2,
+              "at_um": [
+                1777.0,
+                3812.0
+              ]
+            },
+            "sw_bank_17": {
+              "place": "covered",
+              "nets": 6,
+              "at_um": [
+                2088.0,
+                4468.0
+              ]
+            },
+            "sw_bank_18": {
+              "place": "covered",
+              "nets": 3,
+              "at_um": [
+                1274.0,
+                4468.0
+              ]
+            }
+          }
+        },
+        "global_route_congestion": {
+          "Metal1": {
+            "resource": 2993299,
+            "demand": 240,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          },
+          "Metal2": {
+            "resource": 2966401,
+            "demand": 1431,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          },
+          "Metal3": {
+            "resource": 2411907,
+            "demand": 315,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          },
+          "Metal4": {
+            "resource": 2022753,
+            "demand": 114,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          },
+          "Metal5": {
+            "resource": 1285120,
+            "demand": 1,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          }
+        },
+        "left_open_by_bank": {
+          "sw_bank_16": 2,
+          "sw_bank_17": 6,
+          "sw_bank_18": 3
+        },
+        "detail_findings_by_region": {
+          "selector banks": {
+            "findings": 20,
+            "congestion": 20
+          },
+          "south of the MIM band": {
+            "findings": 4,
+            "congestion": 4
+          }
+        },
+        "under_specimens": {
+          "mim_454": {
+            "nets": {},
+            "wire_um": {}
+          },
+          "mim_455": {
+            "nets": {},
+            "wire_um": {}
+          }
+        }
+      },
+      "array-pthick": {
+        "state_def_sha256": "7dc60fdd658d33e2f622d7c8c707f2e31dde44110e47f6c78dd6320743ae44fa",
+        "stage": "array-pthick",
+        "nets": 10,
+        "fixed_nets_before": 796,
+        "router_input_sha256": "631dc1e250e1fcada51b21ff1bfb3fff98656815cba819d85db9bfc7da836c20",
+        "global_route_overflow_h_v_total": [
+          0,
+          0,
+          0
+        ],
+        "detailed_routed": true,
+        "detailed_route_iterations": 64,
+        "router_drc_findings": 48,
+        "findings_by_type_and_layer": {
+          "Metal Spacing Metal2": 11,
+          "Metal Spacing Metal3": 2,
+          "Metal Spacing Metal5": 3,
+          "Short Metal1": 8,
+          "Short Metal2": 16,
+          "Short Metal3": 8
+        },
+        "routed": [],
+        "left_open": [
+          "F1_307",
+          "F2_306",
+          "F2_307",
+          "F2_308",
+          "F3_306",
+          "F3_307",
+          "F3_319",
+          "F3_348",
+          "F4_306",
+          "F4_307"
+        ],
+        "first_findings": [
+          {
+            "type": "Short",
+            "nets": [
+              "F3_307"
+            ],
+            "obstructions": 3,
+            "layer": "Metal1",
+            "box_um": [
+              2053.33,
+              4455.79,
+              2053.71,
+              4456.05
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F3_307"
+            ],
+            "obstructions": 4,
+            "layer": "Metal1",
+            "box_um": [
+              2053.33,
+              4455.805,
+              2054.25,
+              4456.035
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F4_307"
+            ],
+            "obstructions": 0,
+            "layer": "Metal1",
+            "box_um": [
+              2061.805,
+              4425.85,
+              2061.95,
+              4426.15
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F4_307"
+            ],
+            "obstructions": 3,
+            "layer": "Metal1",
+            "box_um": [
+              2075.73,
+              3706.51,
+              2075.8,
+              3706.77
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F4_307"
+            ],
+            "obstructions": 3,
+            "layer": "Metal1",
+            "box_um": [
+              2075.73,
+              3706.525,
+              2075.8,
+              3706.755
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F4_307",
+              "member_enable_b[8]"
+            ],
+            "obstructions": 0,
+            "layer": "Metal1",
+            "box_um": [
+              2078.605,
+              3628.125,
+              2078.835,
+              3628.355
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F4_307"
+            ],
+            "obstructions": 2,
+            "layer": "Metal1",
+            "box_um": [
+              2090.925,
+              3635.965,
+              2091.155,
+              3636.195
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F1_307"
+            ],
+            "obstructions": 0,
+            "layer": "Metal1",
+            "box_um": [
+              2116.35,
+              4516.845,
+              2116.65,
+              4517.075
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_307",
+              "member_enable_b[5]"
+            ],
+            "obstructions": 0,
+            "layer": "Metal2",
+            "box_um": [
+              1857.94,
+              4453.54,
+              1858.22,
+              4453.82
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F2_307"
+            ],
+            "obstructions": 4,
+            "layer": "Metal2",
+            "box_um": [
+              1858.5,
+              4453.54,
+              1858.78,
+              4453.82
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F1_307"
+            ],
+            "obstructions": 5,
+            "layer": "Metal2",
+            "box_um": [
+              1858.5,
+              4455.22,
+              1858.78,
+              4455.5
+            ]
+          },
+          {
+            "type": "Short",
+            "nets": [
+              "F1_307"
+            ],
+            "obstructions": 8,
+            "layer": "Metal2",
+            "box_um": [
+              1859.06,
+              4455.22,
+              1859.34,
+              4455.5
+            ]
+          }
+        ],
+        "runtime_s": 1786,
+        "threads": 2,
+        "iteration_limit": 64,
+        "global_only": false,
+        "openroad": "26Q3-1510-g6cb3f2b704",
+        "mode": "detailed",
+        "ends": {
+          "nets": {
+            "open": 0,
+            "covered": 0,
+            "column": 10
+          },
+          "banks": {
+            "sw_bank_19": {
+              "place": "column",
+              "nets": 9,
+              "at_um": [
+                1777.0,
+                4355.0
+              ]
+            },
+            "sw_bank_21": {
+              "place": "column",
+              "nets": 1,
+              "at_um": [
+                1777.0,
+                4121.0
+              ]
+            }
+          }
+        },
+        "global_route_congestion": {
+          "Metal1": {
+            "resource": 2990437,
+            "demand": 8,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          },
+          "Metal2": {
+            "resource": 2962031,
+            "demand": 1285,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          },
+          "Metal3": {
+            "resource": 2410394,
+            "demand": 293,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          },
+          "Metal4": {
+            "resource": 2021409,
+            "demand": 245,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          },
+          "Metal5": {
+            "resource": 1284704,
+            "demand": 0,
+            "max_h": 0,
+            "max_v": 0,
+            "total": 0
+          }
+        },
+        "left_open_by_bank": {
+          "sw_bank_19": 9,
+          "sw_bank_21": 1
+        },
+        "detail_findings_by_region": {
+          "north of spec_452, to spec_455": {
+            "findings": 42,
+            "congestion": 42
+          },
+          "channel between spec_453 and spec_455": {
+            "findings": 4,
+            "congestion": 4
+          },
+          "above the band, below the selector banks": {
+            "findings": 1,
+            "congestion": 1
+          },
+          "selector banks": {
+            "findings": 1,
+            "congestion": 1
+          }
+        },
+        "under_specimens": {
+          "mim_454": {
+            "nets": {},
+            "wire_um": {}
+          },
+          "mim_455": {
+            "nets": {},
+            "wire_um": {}
+          }
+        }
+      }
+    }
+  }
+}
