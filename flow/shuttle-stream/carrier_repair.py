@@ -1,20 +1,38 @@
-"""The two steps every carrier repair stage shares: `build` and `install`.
+"""The three steps the carrier repair stages share: `read_masks`, `build` and `install`.
 
-A repair stage (`repair_carrier_power.py`, `repair_carrier_antenna.py`) refuses
-any parent but its committed one, edits the routed DEF and puts the edited
-route's masks into the parent stream. `build` is that sequence around the
-stage's own `stream_repair`; `install` is the stream half of it. Each stage
-passes in what it keeps apart: what a layer may gain and lose, and which layers
-the saved stream takes from the repaired DEF."""
+A repair stage (`repair_carrier_power.py`, `repair_carrier_antenna.py`,
+`isofet_antenna.py`, `isofet_windows.py`, `decoder_antenna.py`) refuses any
+parent but its committed one, edits the routed DEF and puts the edited route's
+masks into the parent stream. `isofet_antenna.py`, `isofet_windows.py` and
+`decoder_antenna.py`
+read their parent stream and make their
+cuts on it first; `read_masks` then reads the DEF masks. `build` is that
+sequence around the stage's own `stream_repair`; `install` is the stream half
+of it. Each stage passes in what it keeps apart: what a layer may gain and lose,
+and which layers the saved stream takes from the repaired DEF."""
 
 import tempfile
 from pathlib import Path
 
 import klayout.db as db
 
-from assemble import STACK, on_stream_grid, stream
+from assemble import STACK, on_stream_grid, route_masks, stream
 from fixture_routes import check_parent
+from layout.carrier import lef_files_in
 from layout.gds import write_gds
+
+
+def read_masks(parent_def, routed, lefs, tech):
+    """The DEF masks of the parent and of the repaired DEF, as `(before, after)` in DEF units.
+
+    Call it after the parent stream is read and after the cuts made on that stream. Read the
+    stream after the DEF masks instead, and the merged metal comes out as the same polygons in
+    another order, so the saved stream has another digest (observed: 5c1945d4… for 890d389d…)
+    on identical geometry."""
+    libraries = lef_files_in(Path(lefs).resolve())
+    before = route_masks(parent_def, Path(tech).resolve(), lefs=libraries)
+    after = route_masks(routed, Path(tech).resolve(), lefs=libraries)
+    return before, after
 
 
 def build(parent_def, parent_gds, lefs, tech, out, stream_repair, outputs, record):
