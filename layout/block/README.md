@@ -46,12 +46,14 @@ edge. VSS accepts a Metal5 stripe directly at the edge. A fixture extending
 2 µm wide stripes from outside both edges to all 16 published ports had
 zero violations on the pinned GF180D `all,-antenna,-density,-cup` selection.
 
-Each 3 µm wide north bus pin crosses both Metal5 rings. A boundary-only
-extraction from the delivered unfilled GDS gives 1.417 fF to VSS and
-0.472 fF to VDD on each of the nine pins. With both rails at AC ground,
-that is 1.19 pA at 10 kHz and 10 mV RMS, or 54% of the 2.2 pA area-diode
-allowance before the trunk, switches and pads. This first-order plate
-coupling must be included in the routed measurement budget. [C–V allocation](../../spec/selection-readout.md)
+Each 3 µm wide north bus pin crosses both Metal5 rings. The nominal plate
+terms are 1.417 fF to VSS and 0.472 fF to VDD. Their sum, 1.889 fF,
+gives a lower bound of 1.19 pA at 10 kHz and 10 mV RMS with both rails
+at AC ground. The extraction omits edge fringe. An additional 1.61 fF
+would consume the entire 2.2 pA area-diode allocation at the pin alone.
+The plate term plus one nominal open switch already draws about 2.82 pA.
+The area-diode C–V range awaits qualification on the complete routed path
+over process and temperature. [C–V allocation](../../spec/selection-readout.md)
 
 To reproduce the boundary contribution from the repository root with
 KLayout 0.30.14 and klayout-tools 0.9.2, extract the top's own metal and
@@ -109,10 +111,12 @@ The earlier routing trial left 773 of 1,194 nets open across seven stages.
 The 77.8 µm north margin measures clearance above the placed banks. Routing
 and power continuity still need verification. [Carrier and routing trial](../../flow/shuttle-stream/README.md#carrier-with-the-eleven-specimen-banks)
 
-The region plan loses the perimeter fit because the two remaining capacitors
-have the same perimeter-to-area ratio. The codes stay reserved while the
-operator considers the coverage loss. The current controller still raises READY
-for both empty addresses. Re-synthesis and a cut-code test are pending. [Decision 0004](../../spec/0004-run3-block-cuts.md)
+The operator accepted the loss of both perimeter C–V sweeps for Run 3.
+Codes 452 and 453 both have a perimeter-to-area ratio of 0.10 µm⁻¹, so
+their measurements cannot separate the area and perimeter coefficients.
+Codes 454 and 455 stay reserved. The delivered controller asserts `READY`
+for both. Acceptance of each cut requires re-synthesis with both mask bits
+set and a passing test of that address on the rebuilt controller. [Decision 0004](../../spec/0004-run3-block-cuts.md)
 
 Both outlines are placement estimates. The region plan leaves 1.672 mm²
 (54.84%) for routing, power and keepouts. The transistor-array routing of #330 is the open
@@ -215,9 +219,11 @@ this compare is about the wiring between macros and to the boundary.
   This stream contains the Metal4 VDD edge tabs in the delivered LEF.
   The current Spot record checks the delivered unfilled GDS `1735aafe…`, the
   delivered DEF with explicit physical ports (`2978c526…`) and the reference
-  SPICE. All 27 boundary pins matched, the `ctrl.clk` open control reported
-  `OPEN_CTRL_CLK`, and the DRC, density and antenna selections each reported
-  zero violations.
+  SPICE. LVS asserted all 27 boundary pin pairings by name and compared
+  the 16 connected nets with 43 abstract macros and zero extracted devices.
+  Independent identification of topologically identical nets and end-to-end
+  continuity remain open. The `ctrl.clk` open control reported `OPEN_CTRL_CLK`.
+  The DRC, density and antenna selections each reported zero violations.
   [Geometry signoff](records/20261207-211727-8568e73-cryo-char-block/record.md)
   The earlier record `20261207-125613-c0c9dcc` ran DEF `78d6a295…`, which has
   no port shapes, and no longer binds the delivered DEF.
@@ -232,5 +238,6 @@ this compare is about the wiring between macros and to the boundary.
   codes those nets serve are not selectable; the reference says so (every pin
   nothing connects is its own net). #330, #90, #295 and #300 track the
   routing.
-- Open in `spec/`: decision 0004, the cut of 454 and 455 for the shared die's
-  region, proposed and awaiting its reviews and the operator's ratification.
+- Decision 0004 ratifies the Run 3 allocation, delivery boundary and coverage
+  decision on merge of the independently reviewed, operator-approved revision.
+  Both electrical cut-code tests remain open. [Decision 0004](../../spec/0004-run3-block-cuts.md)
