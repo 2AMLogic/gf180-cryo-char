@@ -2,13 +2,35 @@
 
 import argparse
 import csv
+from fractions import Fraction
 from itertools import combinations
 from pathlib import Path
 
 import klayout.db as db
 
 
+def minimum_enclosure_area(boxes, gap):
+    """Lower bound in square grid units for fixed orientations and L-infinity clearance.
+
+    Growing every rectangle by half the clearance on each side gives disjoint
+    interiors inside (W + gap) by (H + gap). On the boundary of the resulting
+    area constraint, WH = W * (expanded / (W + gap) - gap) is concave in W.
+    Its minimum is at the widest block's width or the tallest block's height.
+    """
+    width = max(box.width() for box in boxes)
+    height = max(box.height() for box in boxes)
+    expanded = sum((box.width() + gap) * (box.height() + gap) for box in boxes)
+    if (width + gap) * (height + gap) >= expanded:
+        return width * height
+    at_width = width * (Fraction(expanded, width + gap) - gap)
+    at_height = height * (Fraction(expanded, height + gap) - gap)
+    # A grid enclosure has integral area, so the ceiling remains a lower bound.
+    return -(-min(at_width, at_height) // 1)
+
+
 def measure(gds, placement, gap_nm):
+    if gap_nm < 0:
+        raise ValueError("Clearance must be nonnegative")
     layout = db.Layout()
     layout.read(str(gds))
     if layout.dbu != 0.001 or layout.top_cell().name != "chip_top":
@@ -60,6 +82,7 @@ def measure(gds, placement, gap_nm):
         "minimum_gap_nm": gap,
         "current": metrics(source.values()),
         "packing": metrics(boxes.values()),
+        "minimum_enclosure_area_nm2": minimum_enclosure_area(source.values(), gap_nm),
     }
 
 

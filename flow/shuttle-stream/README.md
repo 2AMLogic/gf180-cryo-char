@@ -685,6 +685,10 @@ for gds in /tmp/passives.gds "$out/candidate.gds"; do
 done
 ```
 
+## Oscillator Kelvin checks on the package-power stream
+
+Three checks read the package-power stream and write no stream: the selected Kelvin paths through the two extracted selector masters of the oscillator addresses, an 18-run nominal start-up bench, and the native antenna deck. The first two pass with recorded refusals of their faults. The antenna deck fails with 13 `ANT.16_i_ANT.4` markers on net `F1_424`, which are already on the passive-bank stream. The parent of the next stage is still the package-power stream. [Records, controls and replay](isolated-ring/README.md)
+
 ## Antenna repair on the 428-signal carrier
 
 The stage after the package-power repair removes the one antenna finding of the routed carrier. Its parent is the committed package-power stream above, GDS SHA-256 `8aa79a57…` and DEF `a1f9c242…`, and `repair_carrier_antenna.py` refuses another. Its GDS is `890d389d…` and its DEF `4ef61115…`. [Measurements](device-carrier/antenna-repair.json) · [Fault controls](device-carrier/antenna-repair-fault-controls.json)

@@ -74,7 +74,7 @@ def drc(gds, top, manifest):
 
 def lvs(family, gds, reference, *, device_map=None, fault=False, nets=None, devices=None, expected=None):
     """Run one LVS compare, demand a complete match (or the swapped-geometry property fault) and return its report. A match must
-    pair the `expected` pins, the interface's own names, when given, else the reference header's."""
+    pair the `expected` pins, the interface's own names, when given (an empty list is a declaration), else the reference header's."""
     pins = re.search(r"^\.SUBCKT \S+ (.*)$", Path(reference).read_text(), re.M)[1].split()
     request = lvs_request(gds, family, reference, pins, device_map=device_map,
                           compare={"nfet": ["L", "W"], "pfet": ["L", "W"]})
@@ -83,7 +83,7 @@ def lvs(family, gds, reference, *, device_map=None, fault=False, nets=None, devi
         if report["status"] != "mismatch" or report["category_error_counts"].get("device.property", 0) < 2:
             raise ValueError(f"{family}: swapped geometry escaped LVS: {report['category_error_counts']}")
     else:
-        lvs_matched(report, expected or pins, nets=nets, devices=devices, label=family)
+        lvs_matched(report, pins if expected is None else expected, nets=nets, devices=devices, label=family)
     return report
 
 

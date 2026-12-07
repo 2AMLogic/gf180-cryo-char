@@ -125,7 +125,7 @@ def lvs_matched(report, pins, *, nets=None, devices=None, multi_label=False, las
     """Demand of a ``klt lvs`` ``report`` that it matched ``pins`` and return its ``counts``: the
     status is ``match``, the ``pins``, ``nets`` and ``devices`` rows are all there and each names
     one nonnegative whole number for the layout, the reference and the matched side, with every
-    other value in the row the same, each net correspondence entry has a boolean ``pin`` flag, the pin row numbers
+    other value in the row the same, the ``net_correspondence`` is a list (an empty or all-internal one is a valid zero-pin report) whose entries each have a boolean ``pin`` flag, the pin row numbers
     ``len(pins)`` and the ``nets`` and ``devices`` rows number ``nets`` and ``devices`` where given
     (the bounds are optional, the rows are not), and the pin correspondence pairs each of ``pins``,
     spelled case-insensitively, with the same-named layout pin. With ``multi_label`` a layout pin is
@@ -133,6 +133,8 @@ def lvs_matched(report, pins, *, nets=None, devices=None, multi_label=False, las
     ``last_label`` it must be the final one, the terminal itself. Any other report raises
     ``ValueError``, prefixed with ``label``."""
     where = f"{label}: " if label else ""
+    if not isinstance(report, dict):
+        raise ValueError(f"{where}LVS report is not a JSON object: {report!r}")
     counts = report.get("counts")
     counts = counts if isinstance(counts, dict) else {}
     sides = {"layout", "reference", "matched"}
@@ -155,8 +157,11 @@ def lvs_matched(report, pins, *, nets=None, devices=None, multi_label=False, las
     if report.get("status") != "match" or uneven or off:
         rows = list(dict.fromkeys(uneven + off))
         raise ValueError(f"{where}incomplete LVS {report.get('status')}, rows {rows}: {counts}")
+    correspondence = report.get("net_correspondence")
+    if not isinstance(correspondence, list):
+        raise ValueError(f"{where}LVS report has no net_correspondence list: {correspondence!r}")
     names = []
-    for entry in report.get("net_correspondence") or []:
+    for entry in correspondence:
         if not isinstance(entry, dict) or not isinstance(entry.get("pin"), bool):
             raise ValueError(f"{where}net correspondence entry {entry} has no boolean pin flag")
         if not entry["pin"]:
