@@ -222,9 +222,8 @@ def stream_repair(parent_def, parent_gds, lefs, tech, out):
     layout = stream(parent_gds)
     before, after = carrier_repair.read_masks(parent_def, routed, lefs, tech)
     gds = out / "candidate.gds"
-    added, removed = install(layout, before, after, gds)
+    added, removed, saved = carrier_repair.install_stream(layout, before, after, gds, changed, rewritten)
     parent = stream(parent_gds)
-    saved = stream(gds)
     # The saved stream differs from its parent in the top's route masks and in nothing else.
     expected_cells = sorted({(parent.top_cell().name, layer) for layer in MASKS})
     if changes(parent, saved) != expected_cells:

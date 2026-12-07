@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "flow/shuttle-stream"))
 import carrier_record  # noqa: E402
 import decoder_antenna as repair  # noqa: E402
 from assemble import STACK, digest  # noqa: E402
+from isofet_exits import changes  # noqa: E402
 from isofet_windows import drop_lines  # noqa: E402
 from prepare_carrier import section  # noqa: E402
 
@@ -276,6 +277,43 @@ class StreamTests(unittest.TestCase):
             with mock.patch.object(repair.carrier_repair, "route_masks", side_effect=[before, shapes(True)]):
                 with self.assertRaisesRegex(ValueError, r"inside a routing blockage: .*'Metal4': 400000\b"):
                     repair.stream_repair(parent_def, parent, root, root / "tech.lyt", root)
+
+    def test_parses_the_saved_stream_once_and_hands_it_to_the_hierarchy_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent, before = carrier(root, repaired=False)
+            after = shapes(True)
+            parent_def = root / "parent.def"
+            # The stage reads the DEF's routing blockages: none, so no added metal lies in one.
+            parent_def.write_text("BLOCKAGES 0 ;\nEND BLOCKAGES\n" + definition())
+            read = repair.stream
+            reads = []
+
+            def reader(path):
+                reads.append(Path(path).name)
+                return read(path)
+
+            with mock.patch.object(repair, "stream", side_effect=reader), \
+                    mock.patch.object(repair.carrier_repair, "stream", side_effect=reader), \
+                    mock.patch.object(repair.carrier_repair, "route_masks", side_effect=[before, after]):
+                built = repair.stream_repair(parent_def, parent, root, root / "tech.lyt", root)
+            self.assertEqual(reads.count("candidate.gds"), 1)
+            # The record names the streams on disk, the same bytes the two-value installer writes.
+            self.assertEqual((built["gds_sha256"], built["def_sha256"]),
+                             (digest(root / "candidate.gds"), digest(root / "candidate.def")))
+            repair.install(read(parent), before, after, root / "again.gds")
+            self.assertEqual(digest(root / "again.gds"), built["gds_sha256"])
+            # The fixture leaves its empty route layers out of both streams. The readback kept them
+            # out, so the hierarchy check found the parent's table where a lookup that creates
+            # the layer does not.
+            saved = read(root / "candidate.gds")
+            self.assertIsNone(saved.find_layer(STACK["Metal1"], 0))
+            pristine = read(parent)
+            self.assertEqual(changes(pristine, saved),
+                             sorted({("chip_top", layer) for layer in repair.MASKS}))
+            saved.layer(STACK["Metal1"], 0)
+            with self.assertRaisesRegex(ValueError, "The saved stream does not hold the parent's layer table"):
+                changes(pristine, saved)
 
 
 def replay(root, worst=12):
