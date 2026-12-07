@@ -236,6 +236,11 @@ if [ "${1:-}" = "-m" ] && [ "${2:-}" = "layout.netlist" ]; then
 	esac
 	exit 0
 fi
+if [ "${1:-}" = "-m" ] && [ "${2:-}" = "layout.block.fill" ]; then
+	# wrap and transplant: the stub passes the stream through and says which.
+	printf '%s %s\n' "$3" "$(sha256sum "$4" | cut -d' ' -f1)" > "$5"
+	exit 0
+fi
 if [ "${1:-}" = "flow/shuttle-stream/check_fill.py" ]; then
 	printf '{"sha256": {"unfilled": "%s", "filled": "%s"}, "fill": {"METAL1_FILL": {"polygons": 1}}}' \
 		"$(sha256sum "$2" | cut -d' ' -f1)" "$(sha256sum "$3" | cut -d' ' -f1)" > "$4"
@@ -1945,7 +1950,7 @@ class JobScriptTests(unittest.TestCase):
             self.assertFalse((out / name).exists(), name)
         self.assertIn(
             f"klayout -b -r {self.root}/layout/jobs/invoke-fill.rb -rd deck={scripts}/fill_all.rb "
-            f"-rd input={self.stub_gds} -rd output={out}/filled.gds",
+            f"-rd input={out}/wrap.gds -rd output={out}/wrap.filled.gds",
             self.log.read_text(),
         )
 

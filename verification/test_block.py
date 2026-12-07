@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from layout import netlist
-from layout.block import build, fit, floorplan, interface
+from layout.block import build, fill, fit, floorplan, interface
 from layout.block import macros as catalogue
 from layout.lef import parse_macro
 
@@ -182,6 +182,61 @@ class FitStudyTests(unittest.TestCase):
         self.assertEqual(committed["groups"]["mim"]["codes"], [452, 453, 454, 455])
         perimeter = committed["groups"]["mim"]["footprint_um2"] - 2 * 286_800 * 130_000 / 1e6
         self.assertAlmostEqual(perimeter / committed["footprint_um2"]["all_macros"], 0.5165, places=3)
+
+
+class FillTests(unittest.TestCase):
+    def test_wrap_pads_the_deck_s_border_and_transplant_brings_the_fill_back(self):
+        import klayout.db as db
+
+        with tempfile.TemporaryDirectory() as tmp:
+            stream = Path(tmp) / "block.gds"
+            stream.write_bytes(gzip.decompress((BLOCK / "cryo_char_block.gds.gz").read_bytes()))
+            wrapped = Path(tmp) / "wrap.gds"
+            fill.wrap(stream, wrapped)
+            layout = db.Layout()
+            layout.read(str(wrapped))
+            self.assertEqual([c.name for c in layout.top_cells()], [fill.WRAPPER])
+            wrapper = layout.cell(fill.WRAPPER)
+            boundary = db.Region(wrapper.shapes(layout.layer(*fill.BOUNDARY)))
+            self.assertEqual(boundary.bbox(), db.Box(-fill.PAD_NM, -fill.PAD_NM, 3_048_000 + fill.PAD_NM, 1_000_000 + fill.PAD_NM))
+            self.assertEqual([i.cell.name for i in wrapper.each_inst()], ["cryo_char_block"])
+
+            # A deck's fill: one fill cell inside the block, instanced in the wrapper.
+            comp = layout.create_cell("COMP_FILL")
+            comp.shapes(layout.layer(22, 4)).insert(db.Box(1_000, 1_000, 2_000, 2_000))
+            wrapper.insert(db.CellInstArray(comp.cell_index(), db.Trans()))
+            for name, layer in fill.FILL_LAYERS.items():
+                if name != "COMP_FILL":
+                    cell = layout.create_cell(name)
+                    cell.shapes(layout.layer(layer, 4)).insert(db.Box(3_000, 3_000, 3_200, 3_200))
+                    wrapper.insert(db.CellInstArray(cell.cell_index(), db.Trans()))
+            filled_wrap = Path(tmp) / "wrap.filled.gds"
+            layout.write(str(filled_wrap))
+            filled = Path(tmp) / "filled.gds"
+            counts = fill.transplant(filled_wrap, filled)
+            self.assertEqual(sorted(counts), sorted(fill.FILL_LAYERS))
+            self.assertEqual(counts["COMP_FILL"], 1)
+            layout = db.Layout()
+            layout.read(str(filled))
+            self.assertEqual([c.name for c in layout.top_cells()], ["cryo_char_block"])
+            top = layout.cell("cryo_char_block")
+            self.assertIsNone(layout.cell(fill.WRAPPER))
+            self.assertTrue(top.shapes(layout.layer(*fill.BOUNDARY)).is_empty())
+            self.assertEqual(sorted(i.cell.name for i in top.each_inst() if i.cell.name.endswith("_FILL")),
+                             sorted(fill.FILL_LAYERS))
+            self.assertEqual(top.bbox(), db.Box(0, 0, 3_048_000, 1_000_000))
+            self.assertEqual(len([i for i in top.each_inst() if not i.cell.name.endswith("_FILL")]), 43)
+
+            # Fill that draws outside the block is refused.
+            layout = db.Layout()
+            layout.read(str(filled_wrap))
+            layout.cell("COMP_FILL").shapes(layout.layer(22, 4)).insert(db.Box(-5_000, 500, -4_000, 600))
+            outside = Path(tmp) / "outside.gds"
+            layout.write(str(outside))
+            with self.assertRaises(ValueError):
+                fill.transplant(outside, Path(tmp) / "x.gds")
+            with self.assertRaises(ValueError):
+                fill.wrap(wrapped, Path(tmp) / "again.gds")
 
 
 class NetlistBlockTests(unittest.TestCase):

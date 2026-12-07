@@ -216,21 +216,31 @@ io_library="$pdk_root/$pdk_name/libs.ref/$pad_library/gds/$pad_library.gds"
 # A block fills itself before the decks run: density is judged after fill, and
 # a hard macro carries its own fill because the shared die's filler cannot
 # reach under it. The same deck and options as layout/fill.sh, and the same
-# readback (flow/shuttle-stream/check_fill.py); the filled stream is the one
-# under check from here on, and the record binds both by sha256.
+# readback (flow/shuttle-stream/check_fill.py). The deck leaves a border that
+# is the seal ring's on a die, so the block goes in under a wrapper whose
+# boundary is that much larger and the fill comes back into the block
+# (layout/block/fill.py); the filled stream is the one under check from here
+# on, and the record binds both by sha256.
 gds_under="$gds"
 if "$block_check"; then
 	klayout_bin="$(ws_nix_develop "$pdk_root/.." bash -c 'command -v klayout')"
 	fill_deck="$pdk_root/$pdk_name/libs.tech/klayout/tech/scripts/fill_all.rb"
 	[ -s "$fill_deck" ] || { ws_log "FATAL: no fill deck at $fill_deck"; exit 1; }
+	export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
+	ws_phase "fill: wrap the block for the deck"
+	"$klt_py" -m layout.block.fill wrap "$gds_given" "$WS_OUT/wrap.gds" >>"$WS_OUT/console.log" 2>&1
 	ws_phase "fill: the pinned GF180D dummy fill with eight worker threads"
 	ws_nix_develop "$pdk_root/.." klayout -b -r "$here/invoke-fill.rb" \
-		-rd "deck=$fill_deck" -rd "input=$gds_given" -rd "output=$WS_OUT/filled.gds" \
+		-rd "deck=$fill_deck" -rd "input=$WS_OUT/wrap.gds" -rd "output=$WS_OUT/wrap.filled.gds" \
 		>>"$WS_OUT/console.log" 2>&1
+	[ -s "$WS_OUT/wrap.filled.gds" ] || { ws_log "FATAL: the fill wrote no stream"; exit 1; }
+	ws_phase "fill: move the fill cells into the block"
+	"$klt_py" -m layout.block.fill transplant "$WS_OUT/wrap.filled.gds" "$WS_OUT/filled.gds" \
+		>>"$WS_OUT/console.log" 2>&1 || { ws_log "FATAL: the fill could not be moved into the block"; exit 1; }
 	[ -s "$WS_OUT/filled.gds" ] || { ws_log "FATAL: the fill wrote no stream"; exit 1; }
 	sha256sum "$gds_given" "$WS_OUT/filled.gds" >"$WS_OUT/fill.sha256"
 	ws_phase "fill: readback"
-	PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" "$klt_py" flow/shuttle-stream/check_fill.py \
+	"$klt_py" flow/shuttle-stream/check_fill.py \
 		"$gds_given" "$WS_OUT/filled.gds" "$WS_OUT/fill-readback.json" --top "$die_top" \
 		>>"$WS_OUT/console.log" 2>&1 || { ws_log "FATAL: the fill readback refused the filled stream"; exit 1; }
 	gds_under="$WS_OUT/filled.gds"

@@ -128,6 +128,12 @@ precheck deck selections on the filled stream and replays both reports. The
 record goes under `records/`; a passing record stores the filled stream in
 the artifact store as `block/<record>/cryo_char_block.gds`.
 
+The fill deck fills the top cell's bounding box less a border that is the
+seal ring's on a die (26 µm; the COMP-void rule exempts the seal ring there).
+A pad-free block has no seal ring, so the job gives the deck a wrapper whose
+boundary is that much larger and moves the seven fill cells back into the
+block (`layout/block/fill.py`), and the fill reaches the block's own edge.
+
 ```sh
 layout/blockcheck/run.sh check
 gzip -dc layout/block/cryo_char_block.gds.gz > layout/_work/block.gds
