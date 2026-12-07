@@ -1485,3 +1485,56 @@ cmp /tmp/mim-exits-historical.json "$d/device-carrier/mim-exits-carrier.json"
 ```
 
 `verification/test_mim_exits.py` needs no stream: it reads the keepouts the specimens' dummy casts off a stand-in carrier, the opened abstract, the wire a route draws inside a specimen, the record's refusals and the committed record against the repaired carrier and the committed array trial. With `MIM_EXITS_PARENT` set to a directory holding the repaired carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the carrier LEFs with the committed `mim.lef` and `PDK_ROOT` set, it also runs `open` on the real parent and requires the recorded GDS and DEF digests, the abstract and the three router inputs.
+
+## The three ruled stages with the decoder's member enables
+
+On the opened carrier each ruled stage leaves nets open where the decoder's member enables run ([above](#the-three-ruled-stages-on-the-opened-carrier)). Every `member_enable` net fans out from the controller to a pin on each of the 32 selector banks, and the decoder, routed before the arrays, drew their trunks on Metal2 and Metal3 through the rows the array nets' contacts sit in: the lower row's north contact rows and the 4 µm above them, where the upper row keeps its own decoder controls. The nets the exits leave open are the ones these trunks enclose. `array_members.py` therefore routes each ruled stage on the opened carrier with every member enable ripped up and routed in the same run: the committed array trial's own input, script and readback (`array_trial.py`), with the 32 nets among those it opens, on OpenROAD `26Q3-1510-g6cb3f2b704` on two threads. It installs nothing and runs no native deck, because it changes nothing on the stream. [Record](device-carrier/array-members.json)
+
+The native NMOS array runs from the opened carrier, and each of the other two from the state that run ended on, with the member enables ripped up again. Each ran once.
+
+| Run | Follows | Array nets | Member enables | Fixed before | Routed | Open | Router findings | Iterations | Wall time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Native NMOS array | the opened carrier | 120 | 32 | 550 | 152 | 0 | 0 | 9 | 644 s |
+| Thick-oxide NMOS array | the native array | 168 | 32 | 670 | 198 | 2 | 4 | 62 | 2,029 s |
+| Thick-oxide PMOS array | the native array | 224 | 32 | 670 | 256 | 0 | 0 | 39 | 1,089 s |
+
+The native array closes where the stage alone left 15 nets open on 22 findings and a second pass none, and the thick-oxide PMOS array where it left 10 on 26; in each all 32 member enables close with it. The thick-oxide NMOS array closes 166 of its 168 nets and all 32 member enables, where the stage alone left 11 open on 24. Its two, `F1_256` and `F3_256`, are not a member enable's doing: each shorts `dut_array_nthick` itself, at x = 1,674.89 and 1,679.89 µm between y = 3,226.02 and 3,227.02 µm, and the stage alone names both against the same instance at the same two places. Their pins are 1 µm squares on Metal2 that the bank's abstract encloses in a 0.1 µm ring of its own Metal2 obstruction, and the router enters each from the west, through the ring; `F2_256` between them, ringed the same way, closes through a Via1 on Metal1 under its pin. Every global route ends in overflow, 6,062, 5,103 and 6,026 cells, mostly Metal3 at the selector banks, as the stages alone do (2,079, 914 and 1,816); the detailed router reports nothing on a closed run.
+
+Routed with an array, the member enables leave the banks for the opened specimens. As the decoder drew them they hold 47,618 µm of Metal2 and 34,218 µm of Metal3 over the selector banks, 1,763 µm of Metal1 and 149 µm of Metal2 under `spec_454` and nothing under `spec_455`. Routed with the native array they hold 30,585 and 20,655 µm over the banks, and under `spec_454` 17,979 µm of Metal1 and 12,937 µm of Metal2 and under `spec_455` 24,144 and 2,959 µm; their wire falls from 311.5 mm to 263.2 mm.
+
+Not measured here: the thick-oxide PMOS array after the thick-oxide NMOS array, or the reverse, and any native deck on a stream that carries these routes. The member enables are the decoder's, routed again: the decoder-routed carrier carries no antenna marker, and its repair left three other decoder nets under the limit of 400 by little ([record](device-carrier/decoder-antenna.json)), so the routing stage holds the member enables to the antenna deck with the arrays. The two pins of `dut_array_nthick` are the array bank's to open.
+
+### Reproduction
+
+Start from the opened carrier: fetch its DEF from the broker as in the section above. `/tmp/exit-lefs` is the carrier LEFs with the isolated-FET bank's exit abstract and the committed `mim.lef`, as there, and `abstracts` opens a copy. The three runs took 644 s, 2,029 s and 1,089 s on a shared worker at two threads, each with other runs beside it, and `record` under ten seconds.
+
+```sh
+export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
+d=flow/shuttle-stream
+m=$d/device-carrier/mim-exits.artifacts.json
+parent=/tmp/cryo-array-members-parent
+work=/tmp/cryo-array-members
+lefs=/tmp/mim-lefs
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+mkdir -p "$parent" "$work"
+cp -r /tmp/exit-lefs "$lefs"
+python "$d/mim_exits.py" abstracts "$lefs"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.def" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.def"
+python "$d/array_members.py" stage "$parent/candidate.def" array-nnative "$work/array-nnative" "$lefs" "$tech"
+python "$d/array_members.py" stage "$parent/candidate.def" array-nthick "$work/array-nthick" "$lefs" "$tech" --after "$work/array-nnative"
+python "$d/array_members.py" stage "$parent/candidate.def" array-pthick "$work/array-pthick" "$lefs" "$tech" --after "$work/array-nnative"
+python "$d/array_members.py" record "$parent/candidate.def" "$work" "$lefs" "$tech" /tmp/array-members.json
+```
+
+`stage` needs Docker and refuses a parent other than the opened carrier and a directory that is not fresh. With `--after` it names the run whose ended state this one starts from; it saves the DEF the run starts from beside the router input as `start.def`, and `record` rebuilds it from the run it follows. It reads the carrier LEFs from a private copy, mounted read-only for OpenROAD, and publishes its evidence after readback. `record` refuses a run that saved another starting DEF, one that follows no run read before it and a second pass that does not follow its own stage's run.
+
+The committed record keeps the three wall times. For a comparison against a fresh run, exclude the `runtime_s` field of each run; the comparison still checks the carrier, the driver and script digests, the router inputs and the routing results.
+
+```sh
+jq -S '(.stages[]) |= del(.runtime_s)' "$d/device-carrier/array-members.json" > "$work/committed.json" &&
+jq -S '(.stages[]) |= del(.runtime_s)' /tmp/array-members.json > "$work/fresh.json" &&
+diff -u "$work/committed.json" "$work/fresh.json"
+```
+
+`verification/test_array_members.py` needs no stream: it reads the member enables off a stand-in carrier, the rip, the nets a run carries, a member enable's wire by region and the committed record against the opened carrier and the committed drivers. With `ARRAY_MEMBERS_PARENT` set to a directory holding the opened carrier as `candidate.def`, `CARRIER_LEFS` to the opened LEFs and `PDK_ROOT` set, it also prepares the inputs the runs read from the real carrier and requires the first one's digest.
