@@ -1,5 +1,5 @@
 """Check the shared-master dummy trim of `trim_carrier_dummy.py`, the two `landing` functions it
-extends, and the record of the repaired carrier that ships."""
+extends, and the record of the carrier that ships: the head of the committed chain."""
 
 import json
 import os
@@ -21,7 +21,7 @@ import klayout.db as db  # noqa: E402
 
 CARRIER = ROOT / "flow/shuttle-stream/device-carrier"
 RECORD = CARRIER / "trim-carrier-dummy.json"
-DELIVERED = json.loads((CARRIER / "mesh-islands.json").read_text())
+DELIVERED = json.loads((CARRIER / "mim-exits-carrier.json").read_text())
 FILL = "sw_bank_00__density_fill"
 GAP = round(landing.DUMMY_SPACE_UM / 0.001)
 MET1, MET1_DUMMY, MET2, MET2_DUMMY = (34, 0), (34, 4), (36, 0), (36, 4)
@@ -328,6 +328,25 @@ class SharedMasterTrim(unittest.TestCase):
                              {f"Metal{n}": {f"DM{n}.{rule}": 0 for rule in ("2b", "3", "8")}
                               for n in range(1, 6)})
         self.assertEqual(record["wafer_space_precheck"]["status"], "not run")
+
+    def test_the_pinned_stream_is_the_head_of_the_committed_chain(self):
+        """No record under `flow/` may take the pin as its parent and make a newer stream of it.
+
+        This reads every committed record rather than the pin, so it fails when a later stage
+        lands and the pin goes stale. A record that consumes the pin and makes no stream (the
+        array members) or keeps its bytes (this one) leaves it the head."""
+        head = DELIVERED["gds_sha256"]
+        consumers = []
+        for path in sorted((ROOT / "flow").rglob("*.json")):
+            try:
+                found = json.loads(path.read_text())
+            except ValueError:
+                continue
+            if isinstance(found, dict) and found.get("parent_gds_sha256") == head:
+                consumers.append(path)
+                self.assertIn(found.get("gds_sha256", head), (head,),
+                              f"{path.name} makes a stream from the pin: re-pin the stage to it")
+        self.assertIn(RECORD, consumers)
 
     @unittest.skipUnless(os.environ.get("TRIM_DUMMY_PARENT"),
                          "needs the repaired carrier as candidate.gds under TRIM_DUMMY_PARENT")

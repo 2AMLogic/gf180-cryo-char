@@ -1,7 +1,8 @@
 """Clear the dummy metal of every fill master around the carrier's drawn wiring, at every placement.
 
-Its parent is the repaired carrier of `mesh_islands.py`, GDS SHA-256 `d44e0430…`, and
-`build` refuses another. The 1,185 dummy-to-drawn spacing findings of issue #288 were counted
+Its parent is the carrier that ships, the stream `mim_exits.py` delivers, GDS SHA-256 `bea4d28c…`
+(the head of the committed chain: no other record takes it as its parent), and `build` refuses another.
+The 1,185 dummy-to-drawn spacing findings of issue #288 were counted
 on a carrier that no longer exists: the stages since cut the windows their routes needed and
 replayed the dummy metal deck clean on each. `build` measures the stream it is given rather
 than trusting that: it finds every cell that holds dummy metal, every placement of it below
@@ -37,7 +38,7 @@ from layout.selection import landing
 
 HERE = Path(__file__).parent
 DEVICE = HERE / "device-carrier"
-PARENT = DEVICE / "mesh-islands.json"
+PARENT = DEVICE / "mim-exits-carrier.json"
 SCHEMA = "gf180-cryo-char.flow/carrier-trim-dummy/1"
 OUTPUT = "candidate.gds"
 BUILD = "build.json"

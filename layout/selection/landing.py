@@ -308,7 +308,8 @@ def trim_shared(layout, cell, transforms, top=None, layers=METALS):
     The master is cut once, by the union of what its placements need: on each layer a dummy
     shape goes when drawn metal below `top` lies less than `DUMMY_SPACE_UM` from it at any
     placement, the distance the deck's DM.n.3 measures, and what the cut left under `sturdy`'s
-    minimums goes whole. `trim` takes one keepout for a cell at the top cell's origin; a cut
+    minimums goes whole. `layers` defaults to all five of `METALS`, Metal2's dummy included, where `trim`
+    defaults to `DUMMY_METALS`, which leaves it out: the two defaults are not equivalent. `trim` takes one keepout for a cell at the top cell's origin; a cut
     made for one instance of a shared master alone would foul the wiring at another. Refuses a
     dummy shape that carries a label or is no polygon, and a cut that adds to a layer or leaves
     dummy inside a clearance."""
