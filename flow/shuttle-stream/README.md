@@ -1236,6 +1236,66 @@ cmp /tmp/decoder-antenna-record.json "$d/device-carrier/decoder-antenna.json"
 
 `verification/test_decoder_antenna.py` needs no stream: it draws the jumpers, the drops and the run move on a one-cell stand-in, writes and reads back the stream, and requires the record's refusals and the committed record against the tables and both surveys. With `DECODER_ANTENNA_PARENT` set to a directory holding the decoder-routed carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also runs `build` on the real parent and requires the recorded GDS and DEF digests. With `DECODER_ANTENNA_STREAM` set to a directory holding the repaired carrier as `candidate.def` and `candidate.gds` and `CARRIER_LEFS` to the exit LEFs, it also runs the probe's command above on that stream in a process of its own through `verification/stream_reads.py`, and requires the stream to be read once and the interface report to be the recorded one.
 
+## Subminimum Metal5 grid fragments on the repaired carrier
+
+The stage after the antenna repair takes six subminimum fragments out of the Metal5 power grid. Its parent is the repaired carrier above, GDS SHA-256 `e729bf65…` and DEF `5942c437…`, and `mesh_islands.py` refuses another. Its GDS is `d44e0430…` and its DEF `0c9836cf…`. [Record](device-carrier/mesh-islands.json)
+
+### Cause
+
+`place_specimens.cut_mesh` clips the Metal5 grid around the placement's macro halos and keeps every remainder of a positive length. Between two neighbouring halos at x = 1,783.96 µm it left 80 DEF units of six horizontal stripes, 0.04 × 5 µm each: three on VDD at y = 3,232.11, 3,308.11 and 3,382.11 µm and three on VSS at y = 3,238.11, 3,313.11 and 3,388.11 µm, each a rectangle at the top level of the stream with its rail as its property. MetalTop's MT.1 asks 0.44 µm and MT.4 0.5625 µm², and the native `metaltop` deck on the parent reports one marker of each on every fragment and nothing else: 6 MT.1 and 6 MT.4. The Metal1–Metal5 and Via1–Via4 decks pass the same stream; the MetalTop rules are a deck of their own, which no stage before this one had run.
+
+### Repair
+
+Nothing is redrawn. The stage reads each stripe off the DEF and takes it out of the DEF and of the stream, each only where it is electrically isolated: the stream holds exactly one rectangle at the stripe's place, on its rail, and no Via4, no other drawn or dummy Metal5 and no label touches it through any cell. All six pass, and the stage refuses a stripe that fails any of these. The repaired DEF is the parent's with the six lines gone and no other byte changed, and the repaired stream the parent's with the six rectangles gone: 0.6 µm² of Metal5 on each rail and 1.2 µm² in all. The stage reads the DEF masks of the parent and of the repaired DEF, requires every layer but Metal5 unchanged and Metal5 shorter by exactly the six, checks the parent's stream against its own DEF and the saved stream against the repaired DEF on every route layer, and requires the two streams to differ in the top's Metal5 and nowhere else.
+
+| Check on the repaired carrier | Result |
+|---|---|
+| Native MetalTop deck, 4 rules in deep mode | no marker; 6 MT.1 and 6 MT.4 on the parent, each on a fragment the stage removed |
+| Native Metal1–Metal5 and Via1–Via4 decks, 52 rules in deep mode | no marker, as on the parent |
+| Carrier probe | 582 of 1,638 regular nets connected; 8 VDD and 10 VSS bonds; 9 analog buses; every count equals the parent's |
+
+`record` requires every MT.1 and MT.4 marker of the parent's deck to lie on a fragment the stage removed and each fragment to carry one of each, so the zero on the repaired stream is the fragments' and no other finding is new.
+
+The stage changes nothing the placement writes. `clean_mesh` is the hook for the carrier's next re-placement; `place_specimens.py` does not call it on this chain, where that would change the placement's output and invalidate every parent record after it, and until then the clipper still emits every remainder. Density, the full 763-rule decks and LVS were not run on this stream, and die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91).
+
+The repaired carrier is in the KLT artifact broker, its [GDS and DEF](device-carrier/mesh-islands.artifacts.json), so the stages after it start from these bytes on any host. The array trial below measured on the antenna-repaired carrier, this stage's parent, and installs nothing.
+
+### Reproduction
+
+Start from the antenna-repaired carrier: either build it as above, or fetch its GDS and DEF from the broker as in the section above. `/tmp/exit-lefs` is the carrier LEFs with the bank's exit abstract. The stage takes under a minute, each MetalTop deck about a minute, the metal and via decks a few minutes and the probe from half an hour to three quarters of an hour on a shared worker. The native runs used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`.
+
+```sh
+export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
+d=flow/shuttle-stream
+m=$d/device-carrier/decoder-antenna.artifacts.json
+parent=/tmp/cryo-mesh-islands-parent
+out=/tmp/cryo-mesh-islands
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+deck="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+mkdir -p "$parent" "$out"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.gds" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.gds"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.def" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.def"
+python "$d/mesh_islands.py" build "$parent/candidate.def" "$parent/candidate.gds" /tmp/exit-lefs "$tech" "$out" > "$out/build.stdout"
+python "$d/probe_carrier.py" "$out/candidate.gds" "$out/candidate.def" /tmp/exit-lefs \
+    "$out/interfaces.json" --placement-preview
+native() {  # input, report, decks
+    klayout -b -r "$deck" -rd "input=$1" -rd "report=$2" -rd variant=D -rd run_mode=deep \
+        -rd threads=2 -rd "decks=$3"
+}
+native "$out/candidate.gds" "$out/metaltop.lyrdb" metaltop
+native "$parent/candidate.gds" "$out/parent-metaltop.lyrdb" metaltop
+native "$out/candidate.gds" "$out/metal-via.lyrdb" metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
+python "$d/mesh_islands.py" record "$out" "$parent/candidate.gds" "$out/interfaces.json" "$out/metaltop.lyrdb" \
+    "$out/parent-metaltop.lyrdb" "$out/metal-via.lyrdb" /tmp/mesh-islands-record.json \
+    --klayout "KLayout 0.30.12" --pdk "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+cmp /tmp/mesh-islands-record.json "$d/device-carrier/mesh-islands.json"
+```
+
+`build` reads the parent stream before the DEF masks, as the stages before it do, and refuses a stripe whose shape in the stream is not unique or not isolated, a DEF whose SPECIALNETS section its writer would rewrite, a mask that changes on any layer but Metal5 or beyond the fragments, a parent whose DEF and stream disagree, and a saved stream that differs from the repaired DEF or from its parent beyond the top's Metal5. `record` reads the stage directory, not a fetched pair, and refuses a stream other than its build record's, a probe of another stream or with any count different from the parent's, a marker on the MetalTop or the metal and via decks of the repaired carrier, a parent deck read on another stream or whose MT.1 and MT.4 markers do not each lie on a removed fragment, and a MetalTop report of another rule set.
+
+`verification/test_mesh_islands.py` needs no stream: it exercises the guards on a one-cell stand-in, among them a Via4 and dummy metal in a child cell and a label, rewrites a stand-in DEF with and without a fragment, builds the pair on a stand-in with the DEF reader mocked and reads it back, and requires the record's refusals and the committed record and broker manifest against the antenna-repaired carrier. With `MESH_ISLANDS_PARENT` set to a directory holding the antenna-repaired carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also runs `build` on the real parent and requires the recorded GDS and DEF digests.
+
 ## The transistor arrays on the installed carrier
 
 The five array stages are the stages [issue #330](https://github.com/2AMLogic/gf180-cryo-char/issues/330) still has open: on the committed trial each was cut off at 16 iterations on the placement, with 707 of their 1,040 nets open. `array_trial.py` measures them where the two stages before them now stand, on the repaired carrier above with its 582 fixed nets and the `spec_452` cut. Each stage runs alone on that parent, with the committed trial driver's own input and readback (`trial_route.py`), on the committed trial script and in the image the routing stages pin, on two threads: once to its global route alone (`--global-only`, no net drawn) and once to the detailed router's cap. It installs nothing and runs no native deck, because it changes nothing on the stream. [Record](device-carrier/array-trial.json)
