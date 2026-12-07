@@ -1,10 +1,12 @@
-"""Check the oscillator Kelvin paths, the start-up bench and their recorded readback."""
+"""Check the oscillator Kelvin paths, their routed enable nets, the start-up bench and the readback."""
 
 import copy
 import csv
+import gzip
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 import klayout.db as db
@@ -13,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
 from check_packing import measure, minimum_enclosure_area
+from check_ring_controls import ARCHIVE, STAGE, check_controls, control_faults, nets, refusal, run
 from check_ring_return import check_paths, model_controls
 from layout.selection import switch_banks
 from measure_ring_kelvin import CODES, RECORD, accept, check_bodies, selector_pin
@@ -39,15 +42,40 @@ def committed_models():
 
 class CarrierKelvinStartup(unittest.TestCase):
     def test_only_the_addressed_complementary_gates_switch(self):
+        # The member enables are routed as one net to the same pin of both banks, so the
+        # addressed member (and its complement) takes the same level on both; only the
+        # bank enable selects a bank.
         for code in CODES:
             for bank in (30, 62):
                 for pin in ["ben", *(f"men{i:02d}" for i in range(16))]:
-                    selected = bank == code // 16 and (pin == "ben" or pin == f"men{code % 16:02d}")
+                    if pin == "ben":
+                        selected = bank == code // 16
+                    else:
+                        selected = pin == f"men{code % 16:02d}"
                     complement = "ben_b" if pin == "ben" else pin.replace("men", "men_b")
                     self.assertEqual(selector_pin(bank, code, pin, sequenced=True),
                                      "selection" if selected else "0")
                     self.assertEqual(selector_pin(bank, code, complement, sequenced=True),
                                      "selection_b" if selected else "vc")
+
+    def test_shared_member_nets_agree_on_both_banks_and_bank_enables_stay_independent(self):
+        for code in CODES:
+            for sequenced in (False, True):
+                for i in range(16):
+                    for pin in (f"men{i:02d}", f"men_b{i:02d}"):
+                        self.assertEqual(selector_pin(30, code, pin, sequenced=sequenced),
+                                         selector_pin(62, code, pin, sequenced=sequenced),
+                                         f"{pin} differs between banks at address {code}")
+            # The unaddressed bank's member pin follows the shared net, never a tie-off.
+            other = 62 if code // 16 == 30 else 30
+            member = f"men{code % 16:02d}"
+            self.assertEqual(selector_pin(other, code, member, sequenced=True), "selection")
+            self.assertEqual(selector_pin(other, code, member.replace("men", "men_b"),
+                                          sequenced=True), "selection_b")
+            # The bank enable still selects only the addressed bank.
+            self.assertEqual(selector_pin(other, code, "ben", sequenced=True), "0")
+            self.assertEqual(selector_pin(other, code, "ben_b", sequenced=True), "vc")
+            self.assertEqual(selector_pin(code // 16, code, "ben", sequenced=True), "selection")
 
     def test_records_describe_the_parent_stream(self):
         self.assertEqual(record("kelvin-injection.json")["carrier_sha256"], PARENT["gds_sha256"])
@@ -148,6 +176,58 @@ class OscillatorKelvinPaths(unittest.TestCase):
         from check_ring_return import refusal
         with self.assertRaisesRegex(ValueError, "A faulty selector passed the Kelvin path check"):
             refusal(check_paths, models)
+
+
+class RoutedSelectorControls(unittest.TestCase):
+    """The decoder stage's routed enable nets, tied to the masters whose gates the path check closed."""
+
+    def test_every_address_is_selected_by_four_enable_nets_routed_to_its_master(self):
+        saved = record("routed-controls.json")
+        decoder = json.loads(STAGE.read_text())
+        self.assertEqual(run(ARCHIVE, STAGE), saved)
+        self.assertEqual((saved["routes_sha256"], saved["def_sha256"], saved["gds_sha256"]),
+                         (decoder["routes_sha256"], decoder["def_sha256"], decoder["gds_sha256"]))
+        self.assertEqual(saved["nets"], 582)
+        models = committed_models()
+        self.assertEqual(sorted(map(int, saved["controls"])), sorted(CODES))
+        for code, row in saved["controls"].items():
+            bank, member = divmod(int(code), 16)
+            gates = {s["control"] for s in models[bank]}
+            # The pins the nets reach are the gates of the switches the path check closed, both polarities.
+            self.assertEqual(set(row), {"ben", "ben_b", f"men{member:02d}", f"men_b{member:02d}"})
+            self.assertLessEqual({"ben", f"men{member:02d}"}, gates)
+        self.assertEqual(saved["controls"]["482"], {
+            "ben": "bank_enable[30]", "ben_b": "bank_enable_b[30]",
+            "men02": "member_enable[2]", "men_b02": "member_enable_b[2]"})
+        self.assertEqual(saved["controls"]["999"]["ben"], "bank_enable[62]")
+        # The masters and the return conductor are the parent stream's on the decoder stage too.
+        self.assertEqual(decoder["physical_interfaces"]["oscillator_supply"],
+                         PARENT["physical_interfaces"]["oscillator_supply"])
+        self.assertEqual(decoder["physical_interfaces"]["oscillator_return"],
+                         PARENT["physical_interfaces"]["oscillator_return"])
+
+    def test_each_netlist_fault_is_refused_as_recorded(self):
+        saved = record("routed-controls.json")["refused_controls"]
+        self.assertEqual(control_faults(gzip.decompress(ARCHIVE.read_bytes()).decode()), saved)
+        self.assertEqual(sorted(saved.values()), [
+            "bank_enable_b[62] carries no route for address 994",
+            "member_enable[2] does not leave the controller for address 482",
+            "member_enable[3] does not reach sw_bank_30.men03 for address 483",
+            "member_enable[7] does not reach sw_bank_30.men07 for address 487",
+        ])
+
+    def test_a_sound_netlist_is_not_reported_as_a_refused_control(self):
+        found = nets(gzip.decompress(ARCHIVE.read_bytes()).decode())
+        self.assertEqual(check_controls(found), record("routed-controls.json")["controls"])
+        with self.assertRaisesRegex(ValueError, "A faulty netlist passed the routed-controls check"):
+            refusal(check_controls, found)
+
+    def test_another_archive_is_refused(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            other = Path(scratch) / ARCHIVE.name
+            other.write_bytes(ARCHIVE.read_bytes() + b"\n")
+            with self.assertRaisesRegex(ValueError, "Decoder route archive .* is not the recorded 54924d9f6031f779"):
+                run(other, STAGE)
 
 
 class AntennaRecord(unittest.TestCase):

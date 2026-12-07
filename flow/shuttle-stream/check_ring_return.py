@@ -16,10 +16,10 @@ import klayout.db as db
 
 from assemble import digest, stream
 from layout.selection import route, switch_banks
+from ring_codes import CODES
 
 BANK = "dut_ro_bank"
 
-CODES = (482, 483, 484, 487, 994, 995, 996, 999)
 BUSES = ("F1", "S1", "F2", "S2")
 
 

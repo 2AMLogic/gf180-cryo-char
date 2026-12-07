@@ -48,7 +48,10 @@ def selector_pin(bank, code, pin, *, sequenced=False):
         return "vc" if pin == "vdd" else "0"
     member = re.fullmatch(r"men(_b)?(\d+)", pin)
     if member or pin in ("ben", "ben_b"):
-        selected = bank == code // 16 and (member is None or int(member[2]) == code % 16)
+        # The decoder routes each member enable (and its complement) as one net to the same
+        # pin of every selector bank, so both banks see the addressed member's level. Only the
+        # bank enable is per bank.
+        selected = bank == code // 16 if member is None else int(member[2]) == code % 16
         inverted = "_b" in pin
         if selected and sequenced:
             return "selection_b" if inverted else "selection"
