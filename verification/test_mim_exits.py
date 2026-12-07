@@ -246,6 +246,7 @@ class Record(unittest.TestCase):
         definition.write_text(nets)
         lefs = root / "lefs"
         lefs.mkdir()
+        (lefs / exits.BANK).write_text("bank-a")
         abstract = lefs / exits.ABSTRACT
         abstract.write_text("opened")
         built = {"gds_sha256": digest(gds), "def_sha256": digest(definition),
@@ -358,7 +359,8 @@ class Record(unittest.TestCase):
             "gds_sha256": digest(root / "candidate.gds"),
             "signal_nets_physically_connected": exits.FIXED,
         }))
-        (args["lefs"] / "dut_isofet_bank.lef").touch()
+        self.bank = args["lefs"] / exits.BANK
+        self.bank.write_text("bank-a")
         self.shared_abstract = args["lefs"] / exits.ABSTRACT
         self.replace_abstract = False
         self.router_abstracts = []
@@ -419,6 +421,32 @@ class Record(unittest.TestCase):
                 folder = args["work"] / f"{stage}{suffix}"
                 self.assertFalse((folder / "run.json").exists())
 
+    def test_record_refuses_runs_that_read_different_bank_abstracts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            args = self.trial_fixture(Path(directory))
+            stage = args["stages"][0]
+            self.stage(args, "-global", global_only=True)
+            self.bank.write_text("bank-b")
+            self.stage(args)
+            self.stage(args, "-again", again=args["work"] / stage)
+            with self.assertRaisesRegex(ValueError, "did not read the bank abstract"):
+                exits.record(**args)
+            self.bank.write_text("bank-a")
+            with self.assertRaisesRegex(ValueError, "did not read the bank abstract"):
+                exits.record(**args)
+
+    def test_record_refuses_a_bank_abstract_replaced_after_the_runs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            args = self.trial_fixture(Path(directory))
+            self.stage(args)
+            self.assertIn(
+                digest(self.bank),
+                json.loads((args["work"] / args["stages"][0] / "run.json").read_text()).values(),
+            )
+            self.bank.write_text("bank-b")
+            with self.assertRaisesRegex(ValueError, "did not read the bank abstract"):
+                exits.record(**args)
+
     def test_record_refuses_a_run_whose_router_output_failed_readback(self):
         with tempfile.TemporaryDirectory() as directory:
             args = self.trial_fixture(Path(directory))
@@ -471,11 +499,11 @@ class ReadBack(unittest.TestCase):
 
     def row(self, **changes):
         return {"mode": array_trial.DETAILED, "openroad": "build-A", "exit_status": 0,
-                "mim_lef_sha256": "opened", **changes}
+                "mim_lef_sha256": "opened", "bank_lef_sha256": "bank", **changes}
 
-    def read(self, folder, row, abstract="opened"):
+    def read(self, folder, row, abstract="opened", bank="bank"):
         with mock.patch.object(array_trial, "read_run", return_value=(row, {})):
-            return exits.read_back("", "array-nnative", folder, folder, folder, abstract)
+            return exits.read_back("", "array-nnative", folder, folder, folder, abstract, bank)
 
     def folder(self, root, mode=array_trial.DETAILED, log=None):
         done = exits.FINISHED[mode] if log is None else log
@@ -494,10 +522,13 @@ class ReadBack(unittest.TestCase):
             folder = self.folder(Path(directory))
             with self.assertRaisesRegex(ValueError, "did not read the opened abstract"):
                 self.read(folder, self.row(mim_lef_sha256="closed"))
-            row = self.row()
-            del row["mim_lef_sha256"]
-            with self.assertRaisesRegex(ValueError, "does not record its abstract"):
-                self.read(folder, row)
+            with self.assertRaisesRegex(ValueError, "did not read the bank abstract"):
+                self.read(folder, self.row(bank_lef_sha256="other"))
+            for key in ("mim_lef_sha256", "bank_lef_sha256"):
+                row = self.row()
+                del row[key]
+                with self.assertRaisesRegex(ValueError, "does not record its abstract"):
+                    self.read(folder, row)
 
     def test_a_failed_router_or_a_run_without_its_completion_evidence_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:

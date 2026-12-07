@@ -73,6 +73,7 @@ LAYERS = (34, 36)
 # The abstract's obstructions on them, with the via between.
 OBSTRUCTED = ("Metal1", "Via1", "Metal2")
 ABSTRACT = "mim.lef"
+BANK = "dut_isofet_bank.lef"
 # The four Kelvin capacitor abstracts the carrier's routing input staged.
 COMMITTED = "885586bdedc93ed69ae53b7a75a382317edf2ce7d913fc5492858c5f505466a0"
 DUMMY = 4
@@ -332,7 +333,7 @@ def abstracts(directory, record=None):
 # What a finished run prints last, by mode: the committed script's own markers.
 FINISHED = {array_trial.GLOBAL: "TRIAL_GLOBAL_ONLY done", array_trial.DETAILED: "TRIAL_DETAILED_ROUTED"}
 # What `trial_stage` saves in run.json to bind a run to its abstract and its exit.
-EVIDENCE = ("exit_status", "mim_lef_sha256")
+EVIDENCE = ("exit_status", "mim_lef_sha256", "bank_lef_sha256")
 
 
 def require_finished(folder, mode):
@@ -341,10 +342,10 @@ def require_finished(folder, mode):
         raise ValueError(f"The run under {folder.name} did not finish its {mode} route")
 
 
-def read_back(text, stage, folder, lefs, tech, abstract, subset=None, new=None, *, expected_mode=None):
+def read_back(text, stage, folder, lefs, tech, abstract, bank, subset=None, new=None, *, expected_mode=None):
     """`array_trial.read_run` of a run folder of this module, which also refuses a
     run that read another abstract than `abstract`, the digest of the opened
-    `mim.lef`, a run whose router exited with a failure and a run without the
+    `mim.lef`, or than the isolated-FET bank abstract `bank`, a run whose router exited with a failure and a run without the
     evidence of having completed its mode: a global run's guide and last line, a
     detailed run's routed DEF and last line. A completed detailed run with router
     findings is a result. The evidence is checked here and is not part of the row."""
@@ -355,6 +356,8 @@ def read_back(text, stage, folder, lefs, tech, abstract, subset=None, new=None, 
         raise ValueError(f"The run under {name} does not record its abstract and its exit status")
     if row["mim_lef_sha256"] != abstract:
         raise ValueError(f"The run under {name} did not read the opened abstract")
+    if row["bank_lef_sha256"] != bank:
+        raise ValueError(f"The run under {name} did not read the bank abstract the record names")
     if row["exit_status"] != 0:
         raise ValueError(f"The router exited with status {row['exit_status']} in the run under {name}")
     mode = row["mode"]
@@ -373,12 +376,12 @@ def one_build(runs, again):
     )
 
 
-def after_state(text, stage, folder, lefs, tech, abstract):
+def after_state(text, stage, folder, lefs, tech, abstract, bank):
     """The DEF a detailed run of `stage` ended on: the nets it closed are fixed in
     the DEF it started from. Refuses a run that is not the committed driver's own
     on that DEF."""
     subset, new = router_input(text, stage, lefs, tech)
-    read_back(text, stage, folder, lefs, tech, abstract, subset, new, expected_mode=array_trial.DETAILED)
+    read_back(text, stage, folder, lefs, tech, abstract, bank, subset, new, expected_mode=array_trial.DETAILED)
     return write_section(text, "NETS", collect(text, stage, folder, new)[1])
 
 
@@ -449,9 +452,10 @@ def trial_stage(state, stage, out, lefs, tech, opened, threads=array_trial.THREA
         if abstract != expected["mim_lef_sha256"]:
             raise ValueError("The abstract in the LEF directory is not the opened one this carrier names")
 
+        bank = digest(snapshot / BANK)
         text = state.read_text()
         if again is not None:
-            text = after_state(text, stage, Path(again), snapshot, tech, abstract)
+            text = after_state(text, stage, Path(again), snapshot, tech, abstract, bank)
         subset, new = router_input(text, stage, snapshot, tech)
         if not new:
             raise ValueError(f"No {stage} net is open")
@@ -496,6 +500,8 @@ def trial_stage(state, stage, out, lefs, tech, opened, threads=array_trial.THREA
             raise ValueError(f"The router exited with status {status}; see {out / 'route.log'}")
         if digest(snapshot / ABSTRACT) != abstract or digest(lefs / ABSTRACT) != abstract:
             raise ValueError("The abstract changed while the router ran")
+        if digest(snapshot / BANK) != bank:
+            raise ValueError("The bank abstract changed while the router ran")
         mode = array_trial.GLOBAL if global_only else array_trial.DETAILED
         require_finished(out, mode)
 
@@ -512,7 +518,8 @@ def trial_stage(state, stage, out, lefs, tech, opened, threads=array_trial.THREA
         metadata.write_text(json.dumps(settings))
         result = array_trial.read_run(text, stage, out, snapshot, tech, subset, new)
         validated = metadata.with_suffix(".tmp")
-        validated.write_text(json.dumps({**settings, "exit_status": status, "mim_lef_sha256": abstract}))
+        validated.write_text(json.dumps({**settings, "exit_status": status, "mim_lef_sha256": abstract,
+                                    "bank_lef_sha256": bank}))
         validated.replace(metadata)
         return result
 
@@ -533,7 +540,7 @@ def record(out, interfaces, decks, antenna, parent_gds, parent_antenna, dummy, p
     ant, before = antenna_decks(antenna, parent_antenna, gds, parent_gds, built)
     now_dummy, before_dummy = dummy_decks(dummy, parent_dummy, gds, parent_gds, built, "repaired")
     lefs = Path(lefs)
-    abstract = digest(lefs / ABSTRACT)
+    abstract, bank = digest(lefs / ABSTRACT), digest(lefs / BANK)
     if abstract != built["mim_lef_sha256"]:
         raise ValueError("The trials did not read the specimens' abstract this record names")
     text = (out / "candidate.def").read_text()
@@ -546,9 +553,9 @@ def record(out, interfaces, decks, antenna, parent_gds, parent_antenna, dummy, p
             folder = work / name
             if not folder.is_dir():
                 continue
-            one, _ = read_back(text, stage, folder, lefs, tech, abstract, expected_mode=mode)
+            one, _ = read_back(text, stage, folder, lefs, tech, abstract, bank, expected_mode=mode)
             if mode == array_trial.DETAILED:
-                after[stage] = (folder, after_state(text, stage, folder, lefs, tech, abstract))
+                after[stage] = (folder, after_state(text, stage, folder, lefs, tech, abstract, bank))
             found.append(one)
         runs[stage] = array_trial.collected(found)
     for stage in stages:
@@ -560,7 +567,7 @@ def record(out, interfaces, decks, antenna, parent_gds, parent_antenna, dummy, p
         if not state.is_file() or state.read_text() != after[stage][1]:
             raise ValueError(f"{state.name} is not the state the detailed route of {stage} ended on")
         row, _ = read_back(
-            after[stage][1], stage, folder, lefs, tech, abstract, expected_mode=array_trial.DETAILED,
+            after[stage][1], stage, folder, lefs, tech, abstract, bank, expected_mode=array_trial.DETAILED,
         )
         again[stage] = (folder, {"state_def_sha256": digest(state), **row})
     plan = array_trial.floorplan(text, lefs)
@@ -590,7 +597,7 @@ def record(out, interfaces, decks, antenna, parent_gds, parent_antenna, dummy, p
             "route_script_sha256": digest(SCRIPT),
             "trial_driver_sha256": digest(HERE / "array_trial.py"),
             "exit_driver_sha256": digest(__file__),
-            "lef_sha256": {name: digest(lefs / name) for name in (ABSTRACT, "dut_isofet_bank.lef")},
+            "lef_sha256": {name: digest(lefs / name) for name in (ABSTRACT, BANK)},
             "floorplan_um": plan,
             "regions_um": array_trial.regions(plan),
             "stage_order": list(runs),
