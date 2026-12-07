@@ -655,7 +655,7 @@ def probe(path, routed, lef_dir, preview=False, interface=None):
             ),
         }
     if devices:
-        report["oscillator_return"] = ring_return(layout, top)
+        report["oscillator_return"] = ring_return(layout, layout.top_cell())
         report["signal_nets"] = report.pop("digital_nets")
         report["signal_nets_physically_connected"] = report.pop(
             "digital_nets_physically_connected"
