@@ -97,7 +97,9 @@ footprint is the master's LEF abstract size.
 The perimeter MIMs measure 937 × 781 µm (454) and 941 × 785 µm (455).
 Keeping either one requires a dedicated band in the current plan. The
 `keep_454`, `keep_455` and `full` placements each measure 3,048 × 1,830 µm
-with the specified channels. Restoring both moves the 23 upper switch banks
+with the specified channels. The fit study's occupancy-scaled density
+estimates are 1,377.6 µm for `keep_454` and 1,381.9 µm for `keep_455`; both
+exceed the 1,000 µm region. Restoring both moves the 23 upper switch banks
 north by 865 µm and requires rerouting their connections.
 
 The earlier carrier placed 4.000445 mm² of masters at 50.21% occupancy.
@@ -207,16 +209,18 @@ this compare is about the wiring between macros and to the boundary.
 
 - Built and committed: the contract, the fit study, the GDS, the LEF, the
   DEF and the reference, bound by `manifest.json`.
-- Integrate the filled GDS `block/20261207-125613-c0c9dcc-cryo-char-block/cryo_char_block.gds`
+- Integrate the filled GDS `block/20261207-211727-8568e73-cryo-char-block/cryo_char_block.gds`
   from `layout/artifacts.json`, SHA-256
-  `dd173ef1f96fbec031378f7fcf5c3db229699d2e252500594f9f0fd402396c42`.
+  `e93c58377849a46d7da7f07dd5db8263ca24487ec17236411a5676a1cd600b86`.
   This stream contains the Metal4 VDD edge tabs in the delivered LEF.
-  The Spot run checked unfilled GDS `1735aafe…` and reference SPICE
-  `f781fc56…`. All 27 boundary pins matched, the `ctrl.clk` open control
-  reported `OPEN_CTRL_CLK`, and the DRC, density and antenna selections
-  each reported zero violations. The run used DEF `78d6a295…`. The DEF
-  with explicit physical ports (`2978c526…`) needs its own Spot record.
-  [Geometry signoff](records/20261207-125613-c0c9dcc-cryo-char-block/record.md)
+  The current Spot record checks the delivered unfilled GDS `1735aafe…`, the
+  delivered DEF with explicit physical ports (`2978c526…`) and the reference
+  SPICE. All 27 boundary pins matched, the `ctrl.clk` open control reported
+  `OPEN_CTRL_CLK`, and the DRC, density and antenna selections each reported
+  zero violations.
+  [Geometry signoff](records/20261207-211727-8568e73-cryo-char-block/record.md)
+  The earlier record `20261207-125613-c0c9dcc` ran DEF `78d6a295…`, which has
+  no port shapes, and no longer binds the delivered DEF.
 - Three things the deck needed to fill a pad-free block cleanly, all in the
   job: the wrapper that cancels the seal-ring border, poly2 fill dropped
   where no dummy COMP covers it (DPF.1, two shapes in the oscillator bank),
