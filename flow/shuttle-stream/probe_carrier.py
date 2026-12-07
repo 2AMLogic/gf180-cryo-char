@@ -171,10 +171,11 @@ def ring_pickups(layout, top, scratch):
     return {"intact": intact, "without_isolation_wells": fault}
 
 
-def ring_return(path):
-    """Check the saved die's oscillator return and prove the check sees a bypass."""
-    layout = stream(path)
-    top = layout.top_cell()
+def ring_return(layout, top):
+    """Check the opened die's oscillator return and prove the check sees a bypass.
+
+    The fault control removes the bank's isolation wells from `layout` in
+    place, so the caller must have finished every other check on it."""
     intact, grounded = ring_return_paths(layout, top)
     if intact["package_nets"] or intact["grounded_specimen_contacts"]:
         raise ValueError(
@@ -654,7 +655,7 @@ def probe(path, routed, lef_dir, preview=False, interface=None):
             ),
         }
     if devices:
-        report["oscillator_return"] = ring_return(path)
+        report["oscillator_return"] = ring_return(layout, top)
         report["signal_nets"] = report.pop("digital_nets")
         report["signal_nets_physically_connected"] = report.pop(
             "digital_nets_physically_connected"
