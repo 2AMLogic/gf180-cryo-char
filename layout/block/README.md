@@ -114,6 +114,7 @@ and power continuity still need verification. [Carrier and routing trial](../../
 The operator accepted the loss of both perimeter C–V sweeps for Run 3.
 Codes 452 and 453 both have a perimeter-to-area ratio of 0.10 µm⁻¹, so
 their measurements cannot separate the area and perimeter coefficients.
+The GF180 perimeter coefficient remains a model assumption for Run 3.
 Codes 454 and 455 stay reserved. The delivered controller asserts `READY`
 for both. Acceptance of each cut requires re-synthesis with both mask bits
 set and a passing test of that address on the rebuilt controller. [Decision 0004](../../spec/0004-run3-block-cuts.md)
