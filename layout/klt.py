@@ -124,7 +124,8 @@ def lvs_matched(report, pins, *, nets=None, devices=None, multi_label=False, las
                 label=""):
     """Demand of a ``klt lvs`` ``report`` that it matched ``pins`` and return its ``counts``: the
     status is ``match``, the ``pins``, ``nets`` and ``devices`` rows are all there and each names
-    one number for the layout, the reference and the matched side, the pin row numbers
+    one nonnegative whole number for the layout, the reference and the matched side, with every
+    other value in the row the same, each net correspondence entry has a boolean ``pin`` flag, the pin row numbers
     ``len(pins)`` and the ``nets`` and ``devices`` rows number ``nets`` and ``devices`` where given
     (the bounds are optional, the rows are not), and the pin correspondence pairs each of ``pins``,
     spelled case-insensitively, with the same-named layout pin. With ``multi_label`` a layout pin is
@@ -137,9 +138,11 @@ def lvs_matched(report, pins, *, nets=None, devices=None, multi_label=False, las
     sides = {"layout", "reference", "matched"}
 
     def whole(row):
-        """The row gives a number for each of the three sides, and the same one."""
+        """The row gives a nonnegative whole number for each of the three sides, and every value
+        it holds, a field beyond the three sides included, is that same number."""
         return (isinstance(row, dict) and set(row) >= sides
-                and len({row[side] for side in sides}) == 1)
+                and all(type(value) is int and value >= 0 for value in row.values())
+                and len(set(row.values())) == 1)
 
     def held(kind, size):
         """The ``kind`` row numbers ``size`` on every side."""
@@ -154,7 +157,9 @@ def lvs_matched(report, pins, *, nets=None, devices=None, multi_label=False, las
         raise ValueError(f"{where}incomplete LVS {report.get('status')}, rows {rows}: {counts}")
     names = []
     for entry in report.get("net_correspondence") or []:
-        if not entry.get("pin"):
+        if not isinstance(entry, dict) or not isinstance(entry.get("pin"), bool):
+            raise ValueError(f"{where}net correspondence entry {entry} has no boolean pin flag")
+        if not entry["pin"]:
             continue
         for field in ("layout", "reference"):
             if not isinstance(entry.get(field), str):

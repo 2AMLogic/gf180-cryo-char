@@ -658,6 +658,46 @@ class LvsMatched(unittest.TestCase):
                         self.assertRegex(self.refused(report, nets=3, devices=3), rf"rows \['{kind}'\]")
                         self.assertRegex(self.refused(report), rf"rows \['{kind}'\]")
 
+    def test_a_count_row_must_agree_in_every_value_and_hold_nonnegative_whole_numbers(self):
+        for kind in ("pins", "nets", "devices"):
+            for extra in ({"total": 2}, {"total": None}, {"total": "3"}):
+                report = lvs_report(self.PINS)
+                report["counts"][kind].update(extra)
+                with self.subTest(kind=kind, extra=extra):
+                    self.assertRegex(self.refused(report, nets=3, devices=3), rf"rows \['{kind}'\]")
+                    self.assertRegex(self.refused(report), rf"rows \['{kind}'\]")
+            report = lvs_report(self.PINS)
+            report["counts"][kind]["total"] = 3
+            with self.subTest(kind=kind, agreeing="total"):
+                self.assertIs(klt.lvs_matched(report, self.PINS), report["counts"])
+            for bad in (-1, True, 3.0, "3"):
+                report = lvs_report(self.PINS)
+                report["counts"][kind] = {side: bad for side in ("layout", "reference", "matched")}
+                with self.subTest(kind=kind, bad=bad):
+                    self.assertRegex(self.refused(report), rf"rows \['{kind}'\]")
+        report = lvs_report(self.PINS)
+        for kind in ("pins", "nets", "devices"):
+            report["counts"][kind] = {side: None for side in ("layout", "reference", "matched")}
+        self.assertRegex(self.refused(report), r"rows \['pins', 'nets', 'devices'\]")
+
+    def test_a_correspondence_entry_needs_a_boolean_pin_flag_and_false_is_an_internal_net(self):
+        for flag in ("gone", None, "false", 0, 1):
+            for index in (0, -1):
+                report = lvs_report(self.PINS)
+                if flag == "gone":
+                    del report["net_correspondence"][index]["pin"]
+                else:
+                    report["net_correspondence"][index]["pin"] = flag
+                with self.subTest(flag=flag, index=index):
+                    self.assertRegex(self.refused(report, label="bank"),
+                                     r"^bank: net correspondence entry .* has no boolean pin flag")
+        report = lvs_report(self.PINS)
+        report["net_correspondence"].append("inb")
+        self.assertRegex(self.refused(report), r"no boolean pin flag")
+        report = lvs_report(self.PINS)
+        self.assertIs(report["net_correspondence"][-1]["pin"], False)
+        self.assertIs(klt.lvs_matched(report, self.PINS), report["counts"])
+
     def test_a_pin_entry_without_a_layout_or_reference_name_is_refused_naming_the_field(self):
         for field in ("layout", "reference"):
             for gone in (True, False):
