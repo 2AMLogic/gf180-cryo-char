@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import tempfile
+from types import SimpleNamespace
 
 import klayout.db as db
 
@@ -349,7 +350,11 @@ def dut_owners(interface, bank_components, signals, grounded=()):
     return owners
 
 
-def probe(path, routed, lef_dir, preview=False, interface=None):
+def trace(path, routed, lef_dir, interface=None):
+    """Place and extract the saved carrier and trace its bonds, banks and every signal.
+
+    Returns what `probe` reports on and what `isofet_readback.py` lists per terminal:
+    the conductors each signal's declared terminals touch, as the metal draws them."""
     layout = stream(path)
     top = layout.top_cell()
     if top.name != "chip_top":
@@ -529,6 +534,43 @@ def probe(path, routed, lef_dir, preview=False, interface=None):
             connected += 1
         else:
             incomplete.append(name)
+    return SimpleNamespace(
+        layout=layout,
+        placed=placed,
+        labels=labels,
+        component=component,
+        receiver=receiver,
+        bonds=bonds,
+        ids=ids,
+        interface=interface,
+        fixed=fixed,
+        signals=signals,
+        entries=entries,
+        plates=plates,
+        signal_groups=signal_groups,
+        connected=connected,
+        incomplete=incomplete,
+        power_count=power_count,
+        buses=buses,
+        analog_count=analog_count,
+        devices=devices,
+        terminals_checked=terminals_checked,
+        bias_contacts=bias_contacts,
+        diode_returns=diode_returns,
+    )
+
+
+def probe(path, routed, lef_dir, preview=False, interface=None):
+    traced = trace(path, routed, lef_dir, interface)
+    receiver, bonds, fixed, ids = traced.receiver, traced.bonds, traced.fixed, traced.ids
+    placed, labels, component = traced.placed, traced.labels, traced.component
+    interface, signals, entries = traced.interface, traced.signals, traced.entries
+    plates, signal_groups = traced.plates, traced.signal_groups
+    connected, incomplete, layout = traced.connected, traced.incomplete, traced.layout
+    power_count, buses = traced.power_count, traced.buses
+    analog_count, devices = traced.analog_count, traced.devices
+    terminals_checked, bias_contacts = traced.terminals_checked, traced.bias_contacts
+    diode_returns = traced.diode_returns
     if receiver:
         fixed_signals(fixed, signal_groups)
 

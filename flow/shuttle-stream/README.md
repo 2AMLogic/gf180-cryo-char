@@ -1362,3 +1362,48 @@ cmp /tmp/array-trial.json "$d/device-carrier/array-trial.json"
 `stage` needs Docker and refuses a parent other than the repaired carrier and a directory that is not fresh. `record` reads the run folders, not a fetched pair: it prepares each stage's input again from the parent and refuses a run that read another, a run without its `run.json` and log, two runs of one mode, runs of one stage that were not given the same nets and runs made on more than one OpenROAD build. A run named for the stage is its detailed control and one named `<stage>-global` its global route.
 
 `verification/test_array_trial.py` needs no stream: it reads the places of a contact and the regions off a stand-in floorplan, the record's refusals, and the committed record against the repaired carrier, the committed trial, the exit and decoder-trial records and the placement. With `ARRAY_TRIAL_PARENT` set to a directory holding the repaired carrier as `candidate.def`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also prepares the five inputs from the real parent and requires the digests the runs read.
+
+## Per-terminal readback of the isolated FETs on the repaired carrier
+
+The carrier probe counts the signals that are one conductor and names the first five that are open. It does not say which terminal of which isolated FET reached which selector pin. `isofet_readback.py` reads that list off the saved GDS with the probe's own trace: `probe_carrier.trace` places the carrier, extracts its metal and follows every declared signal, and `probe` and the readback both report from what it returns. No route is drawn, no instance moves and no deck is run. The carrier is the antenna-repaired one, GDS SHA-256 `e729bf65…` and DEF `5942c437…`, whose probe record counts 582 of 1,638. [Record](device-carrier/isofet-readback.json)
+
+Each of the sixteen devices, codes 401 to 416, has four nets: pair 1 its drain, 2 its gate, 3 its source and 4 its body, each declared from `dut_isofet_bank` to the pin of the selector bank that addresses its code, `sw_bank_25` for 401 to 415 and `sw_bank_26` for 416. The readback lists the code, the terminal, the net, the bank pin and the selector pin of each of the 64 paths, and counts a DUT complete when its four paths are each one conductor.
+
+| Check on the unfaulted carrier | Result |
+|---|---|
+| Signals one conductor, counted as the carrier probe counts them | 582 of 1,638, the count `decoder-antenna.json` keeps |
+| Isolated-FET paths one conductor from the bank pin to their selector pin | 64 of 64 |
+| Complete four-terminal DUTs | 16 of 16; no gap to name |
+
+### The open branch
+
+The fault control follows `route_faults.py`. `open` takes one rectangle out of the top cell of a copy: 0.56 × 0.8 µm of Metal2 at x = 446.04 to 446.60 µm and y = 3,912.88 to 3,913.68 µm, on the 1.13 mm Metal2 trunk of `F1_401`, the drain of specimen 401, which runs alone at x = 446.32 µm from y = 3,346.0 to 4,480.6 µm west of every specimen. The cut lies at the middle of that run. `open` refuses a box that touches another conductor of its layer through any cell, one that is not one straight wire of one width, one over a via and one that is not on a wire of the top cell, and rewrites only the wire's own shapes, so the copy differs from the carrier by the 0.224 µm² it removes.
+
+| Check on the copy with the branch open | Result |
+|---|---|
+| Signals one conductor | 581 of 1,638, one fewer than the carrier |
+| The terminal the readback names as lost | `401 D F1_401`, from `dut_isofet_bank.F1_401` to `sw_bank_25.F1_401` |
+| Every other isolated-FET path | 63 of 63 still one conductor; 15 of 16 DUTs complete, 401 alone incomplete |
+
+The copy is not kept: the record holds its digest, `30010d9c…`, and what the readback showed on it. `record` refuses a carrier other than the committed antenna-repaired one, a readback that counts other signals than its probe record, and a copy that loses any net but `F1_401` or loses it without a signal. No route is installed and no saved stream changes. MetalTop, density and the full 763-rule decks and LVS were not run here, and die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91).
+
+### Reproduction
+
+Start from the antenna-repaired carrier: either build it as in the antenna-repair section above, or fetch its GDS and DEF from the broker as that section does. `/tmp/exit-lefs` is the carrier LEFs with the bank's exit abstract. The cut takes under a minute and each readback about five minutes, so `record` takes about ten. On 2026-12-07 the record was written from the broker's copy on a cloud worker, and the test module's replay on the same pair reproduced it.
+
+```sh
+export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
+d=flow/shuttle-stream
+m=$d/device-carrier/decoder-antenna.artifacts.json
+parent=/tmp/cryo-isofet-readback-parent
+mkdir -p "$parent"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.gds" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.gds"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.def" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.def"
+python "$d/isofet_readback.py" record "$parent/candidate.gds" "$parent/candidate.def" /tmp/exit-lefs /tmp/isofet-readback.json
+cmp /tmp/isofet-readback.json "$d/device-carrier/isofet-readback.json"
+```
+
+The copy alone, for a deck or a probe of the fault: `python "$d/isofet_readback.py" open "$parent/candidate.gds" /tmp/open-isofet-401-drain.gds`. One readback without the control: `readback` with the same four arguments writes the `intact` half of the record.
+
+`verification/test_isofet_readback.py` needs no stream: it reads the 64 paths and the counts off the declaration the interface addresses, an open terminal among them by its code and the DUTs left complete, cuts one wire on a one-cell stand-in and requires the four refusals, and runs `record` on two stand-in readbacks and requires its refusals. It also requires the committed record against the antenna-repaired carrier's record, the interface and the committed route archive. With `ISOFET_READBACK_PARENT` set to a directory holding the antenna-repaired carrier as `candidate.def` and `candidate.gds` and `CARRIER_LEFS` to the exit LEFs, it also runs `record` on the real carrier and requires the committed record.
