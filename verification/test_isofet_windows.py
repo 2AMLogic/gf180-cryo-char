@@ -11,6 +11,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "flow/shuttle-stream"))
+import carrier_record  # noqa: E402
 import isofet_windows as repair  # noqa: E402
 from assemble import STACK, digest  # noqa: E402
 from prepare_carrier import section  # noqa: E402
@@ -271,7 +272,7 @@ def replay(root):
     (root / "parent.gds").write_bytes(b"parent")
     new, old = digest(out / "candidate.gds"), digest(root / "parent.gds")
     marked = dict(PARENT["native_drc"]["antenna"]["routed"]["markers"])
-    antenna_rules = [*marked, *[f"ANT.f{n}" for n in range(repair.ANTENNA - len(marked))]]
+    antenna_rules = [*marked, *[f"ANT.f{n}" for n in range(carrier_record.ANTENNA - len(marked))]]
     files = {
         "build.json": {"parent_gds_sha256": old, "gds_sha256": new, "parent_def_sha256": "1" * 64,
                        "def_sha256": digest(out / "candidate.def"),
@@ -352,6 +353,17 @@ class RecordTests(unittest.TestCase):
             root = Path(directory)
             with self.assertRaisesRegex(ValueError, "Expected the 15-rule dummy metal deck on both streams"):
                 self.record(root, lambda out: report(out / "parent/dummy.lyrdb", DUMMY_RULES[:14]))
+
+    def test_refuses_a_parent_deck_read_on_another_stream(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            out, _ = replay(root)
+            (root / "another.gds").write_bytes(b"another stream")
+            with self.assertRaisesRegex(ValueError, "The parent's antenna report was not read on the jumpered carrier"):
+                repair.record(out, out / "interfaces.json", out / "metal-via.lyrdb", out / "antenna.lyrdb",
+                              out / "antenna-read.json", root / "another.gds", out / "parent/antenna.lyrdb",
+                              out / "dummy.lyrdb", out / "parent/dummy.lyrdb", out / "ratios.json",
+                              out / "ratios-parent.json", "KLayout 0.30.12", "gf180mcuD")
 
     def test_the_committed_record_names_the_stream_it_was_read_on(self):
         record = json.loads(RECORD.read_text())

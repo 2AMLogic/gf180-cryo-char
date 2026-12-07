@@ -21,7 +21,6 @@ repaired route's masks into the parent stream. `record` assembles the committed
 record from the stage's directory, the native metal, via, antenna and dummy
 metal decks, the ratio survey of the bank on both streams and the carrier probe."""
 
-import argparse
 import json
 from pathlib import Path
 import re
@@ -30,9 +29,9 @@ import klayout.db as db
 
 import carrier_repair
 from assemble import STACK, digest, stream
-from isofet_antenna import checked_stage, jumper, survey, with_nets
+from carrier_record import antenna_decks, checked_stage, command_line, dummy_decks
+from isofet_antenna import FIXED, jumper, survey, with_nets
 from isofet_exits import changes
-from isofet_routes import deck_report
 from layout.selection import landing
 from prepare_carrier import section, write_section
 from specimen_banks import CLEARANCE
@@ -73,9 +72,7 @@ CUT = 260
 LANDING = {"Metal4": (280, 380), "Metal5": (380, 280)}
 SPACE = 280
 DECKS = [f"{kind}{n}" for kind, last in (("metal", 5), ("via", 4)) for n in range(1, last + 1)]
-ANTENNA = 24
 DUMMY_DECKS = [f"dummy_metal{n}" for n in range(1, 6)]
-DUMMY_CATEGORIES = 15
 BANK_BOX = (1370.0, 3310.0, 1491.8, 3400.89)
 # The top cell's route masks the stream takes from the repaired DEF, as GDS layers.
 MASKS = {f"{STACK[layer]}/0" for layer in ("Via3", "Metal3", "Via4", "Metal4", "Metal5")}
@@ -280,12 +277,6 @@ def build(parent_def, parent_gds, lefs, tech, out, record=PARENT):
     return carrier_repair.build(parent_def, parent_gds, lefs, tech, out, stream_repair, OUTPUTS, record)
 
 
-def dummy_report(decks, gds):
-    """One dummy metal deck's categories and markers."""
-    found = deck_report(decks, gds, "DM")
-    return {key: found[key] for key in ("gds_sha256", "categories", "markers")}
-
-
 def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_antenna, dummy, parent_dummy,
            ratios, ratios_parent, klayout, pdk):
     """Assemble the committed record from the stage's directory and the checks on its stream.
@@ -294,25 +285,9 @@ def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_anten
     reader's reading of the deck on the repaired stream, `dummy` and
     `parent_dummy` the dummy metal decks on the repaired and the parent stream,
     and `ratios` and `ratios_parent` the ratio surveys of the bank on each."""
-    built, gds, probe, metal = checked_stage(out, interfaces, decks)
-    ant, before = deck_report(antenna, gds, "ANT."), deck_report(parent_antenna, parent_gds, "ANT.")
-    if ant["categories"] != ANTENNA or before["categories"] != ANTENNA:
-        raise ValueError(f"Expected the {ANTENNA}-rule antenna deck on both streams")
-    if before["gds_sha256"] != built["parent_gds_sha256"]:
-        raise ValueError("The parent's antenna report was not read on the jumpered carrier")
-    kept = json.loads(PARENT.read_text())["native_drc"]["antenna"]["routed"]
-    if before["markers"] != kept["markers"]:
-        raise ValueError("The parent's antenna deck no longer reports what its record keeps")
-    before["nets"] = kept["nets"]
-    if ant["markers"]:
-        raise ValueError(f"The native antenna deck reports {ant['markers']} on the repaired carrier")
-    dummy_now, dummy_before = dummy_report(dummy, gds), dummy_report(parent_dummy, parent_gds)
-    if dummy_now["categories"] != DUMMY_CATEGORIES or dummy_before["categories"] != DUMMY_CATEGORIES:
-        raise ValueError(f"Expected the {DUMMY_CATEGORIES}-rule dummy metal deck on both streams")
-    if dummy_before["gds_sha256"] != built["parent_gds_sha256"]:
-        raise ValueError("The parent's dummy metal report was not read on the jumpered carrier")
-    if dummy_now["markers"]:
-        raise ValueError(f"The native dummy metal deck reports {dummy_now['markers']} on the repaired carrier")
+    built, gds, probe, metal = checked_stage(out, interfaces, decks, FIXED)
+    ant, before = antenna_decks(antenna, parent_antenna, gds, parent_gds, built, PARENT, "jumpered", clean=True)
+    dummy_now, dummy_before = dummy_decks(dummy, parent_dummy, gds, parent_gds, built, "jumpered")
     limit, repaired = survey(ratios, gds)
     parent_limit, parent_rows = survey(ratios_parent, parent_gds)
     if limit != parent_limit:
@@ -337,23 +312,5 @@ def record(out, interfaces, decks, antenna, attributed, parent_gds, parent_anten
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    subs = parser.add_subparsers(dest="command", required=True)
-    make = subs.add_parser("build")
-    for name in ("parent_def", "parent_gds", "lefs", "tech", "out"):
-        make.add_argument(name, type=Path)
-    write = subs.add_parser("record")
-    for name in ("out", "interfaces", "decks", "antenna", "attributed", "parent_gds", "parent_antenna",
-                 "dummy", "parent_dummy", "ratios", "ratios_parent", "output"):
-        write.add_argument(name, type=Path)
-    for name in ("--klayout", "--pdk"):
-        write.add_argument(name, required=True)
-    args = vars(parser.parse_args())
-    command = args.pop("command")
-    if command == "build":
-        result = build(**args)
-        (args["out"] / "build.json").write_text(json.dumps(result, indent=2) + "\n")
-        print(json.dumps(result, indent=2))
-    else:
-        output = args.pop("output")
-        output.write_text(json.dumps(record(**args), indent=2) + "\n")
+    command_line(build, record, ("out", "interfaces", "decks", "antenna", "attributed", "parent_gds", "parent_antenna",
+                                 "dummy", "parent_dummy", "ratios", "ratios_parent"), __doc__)
