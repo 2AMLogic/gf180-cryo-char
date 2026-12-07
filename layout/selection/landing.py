@@ -11,7 +11,10 @@ through at each pin and `trim` cuts every dummy-metal layer to it once the fill
 has run, so the structure families trim alike instead of each deriving their own;
 `over_cell` measures a cell's dummy metal, `clearance_evidence` records the cut and checks
 the window from the same two views for each, and `verify_committed` replays a record on the
-committed stream.
+committed stream. `trim` serves a fill cell at the top cell's origin; `placements` finds
+every transform of a fill master a carrier shares, arrays and turned instances included,
+and `trim_shared` cuts that master once by the union of the clearances its placements need
+around drawn metal (issue #288).
 The deck measures MetalTop's MT.1 and MT.4 on Metal5 dummy, and `sturdy` applies
 that 0.44 um / 0.5625 um² floor across all four dummy layers so a cut piece left
 under either goes whole rather than staying as a sliver (conservative on the
@@ -260,4 +263,82 @@ def trim(layout, cell, keepout, layers=DUMMY_METALS):
         if removed[name(layer)]:
             shapes.clear()
             shapes.insert(after)
+    return removed
+
+
+def placements(layout, cells, top=None):
+    """Every transform that places each cell of `cells` below `top`, the top cell unless given.
+
+    Returns, by cell index, the transforms from the cell to `top` in the order the instances
+    are met: an array is one placement per element and an instance at any Manhattan angle or
+    mirror is one too. A cell of `cells` not below `top` has no entry. Refuses a cell of
+    `cells` placed at another angle than a multiple of 90°."""
+    top = layout.top_cell() if top is None else top
+    wanted = {cell.cell_index() for cell in cells}
+    pending, holds = list(wanted), set(wanted)
+    while pending:
+        for parent in layout.cell(pending.pop()).each_parent_cell():
+            if parent not in holds:
+                holds.add(parent)
+                pending.append(parent)
+    found = {index: [] for index in wanted}
+
+    def visit(cell, transform):
+        for inst in cell.each_inst():
+            if inst.cell_index not in holds:
+                continue
+            if inst.is_complex():
+                raise ValueError(f"{inst.cell.name} is placed at another angle than a multiple of 90°")
+            for local in inst.cell_inst.each_trans():
+                here = transform * local
+                if inst.cell_index in wanted:
+                    found[inst.cell_index].append(here)
+                visit(inst.cell, here)
+
+    visit(top, db.Trans())
+    return {index: found[index] for index in wanted if found[index]}
+
+
+def trim_shared(layout, cell, transforms, top=None, layers=METALS):
+    """Cut the drawn metal of its own layer out of every dummy-metal layer of the shared fill
+    master `cell`, at every placement of `transforms`, the transforms from `cell` to `top` (the
+    top cell unless given) that `placements` found. Returns the area each layer lost, in square
+    database units, by layer name.
+
+    The master is cut once, by the union of what its placements need: on each layer a dummy
+    shape goes when drawn metal below `top` lies less than `DUMMY_SPACE_UM` from it at any
+    placement, the distance the deck's DM.n.3 measures, and what the cut left under `sturdy`'s
+    minimums goes whole. `trim` takes one keepout for a cell at the top cell's origin; a cut
+    made for one instance of a shared master alone would foul the wiring at another. Refuses a
+    dummy shape that carries a label or is no polygon, and a cut that adds to a layer or leaves
+    dummy inside a clearance."""
+    top = layout.top_cell() if top is None else top
+    gap = round(DUMMY_SPACE_UM / layout.dbu)
+    removed = {}
+    for drawn, dummy in layers.values():
+        drawn_index, dummy_index = layout.find_layer(*drawn), layout.find_layer(*dummy)
+        if drawn_index is None or dummy_index is None:
+            continue
+        shapes = cell.shapes(dummy_index)
+        if shapes.is_empty():
+            continue
+        if any(s.prop_id or not (s.is_box() or s.is_polygon() or s.is_simple_polygon())
+               for s in shapes.each()):
+            raise ValueError(f"{cell.name} {name(dummy)}: a dummy shape is labelled or no polygon")
+        original, clearance = db.Region(shapes), db.Region()
+        bounds = original.bbox()
+        for transform in transforms:
+            window = bounds.transformed(transform).enlarged(gap)
+            metal = db.Region(top.begin_shapes_rec_touching(drawn_index, window)) & db.Region(window)
+            clearance += metal.transformed(transform.inverted()).sized(gap)
+        clearance.merge()
+        cut = original.not_overlapping(clearance) + sturdy(original.overlapping(clearance) - clearance,
+                                                          layout.dbu)
+        if not (cut - original).is_empty() or not (cut & clearance).is_empty():
+            raise ValueError(f"{cell.name} {name(dummy)}: the cut adds dummy or leaves it inside a clearance")
+        lost = (original - cut).area()
+        if lost:
+            shapes.clear()
+            shapes.insert(cut)
+            removed[name(dummy)] = lost
     return removed
