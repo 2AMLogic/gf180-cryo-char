@@ -47,6 +47,12 @@ def prepared(text, stage):
         return trial_route.router_input(text, stage, None, None)
 
 
+def assert_net_entries_equal(case, selected, expected):
+    """Compare entries by name without asking unittest to diff route geometry."""
+    for name, entry in expected.items():
+        case.assertTrue(selected[name] == entry, f"Router entry differs for net {name}")
+
+
 def open_nets(carried):
     """The nets of a validator's selection that the stage has not fixed, in its order."""
     return [name for name, entry in carried.items() if "+ FIXED " not in entry]
@@ -73,8 +79,14 @@ class StageSelection(unittest.TestCase):
             for source, nets in (("carrier input", placed), ("route archive", ARCHIVES[stage])):
                 with self.subTest(stage=stage, source=source):
                     subset, new = prepared(carrier(nets), stage)
+                    selected = section(subset, "NETS")
                     carried = driver.carried(nets)
-                    self.assertEqual(list(section(subset, "NETS").items()), list(carried.items()))
+                    self.assertEqual(
+                        list(selected),
+                        list(carried),
+                        "Router net order differs from validator",
+                    )
+                    assert_net_entries_equal(self, selected, carried)
                     self.assertEqual(new, open_nets(carried))
 
     def test_the_carrier_input_covers_the_stages_own_nets_and_the_archive_the_nets_fixed_before_it(self):
@@ -96,8 +108,13 @@ class ArchiveInstallation(unittest.TestCase):
                 archive = ARCHIVES[stage]
                 before = parent_of(archive)
                 subset, new = prepared(carrier(before), stage)
-                self.assertEqual(list(section(subset, "NETS")), list(archive))
-                self.assertEqual(section(subset, "NETS"), before)
+                selected = section(subset, "NETS")
+                self.assertEqual(
+                    list(selected),
+                    list(archive),
+                    "Router net order differs from archive",
+                )
+                assert_net_entries_equal(self, selected, before)
                 self.assertEqual(new, drawn(archive))
                 self.assertEqual(len(new), routed)
                 nets = dict(before)
