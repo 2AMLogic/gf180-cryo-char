@@ -1,4 +1,4 @@
-"""Measure the routed RO_READ input and loaded divider on the placed oscillator bank."""
+"""Measure the register-driven oscillator receiver and loaded divider on the placed bank."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -14,7 +14,7 @@ import tempfile
 from types import SimpleNamespace
 
 from assemble import digest
-from check_receiver_mode import read_reference
+from check_receiver_mode import CODES
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "sim/readout"))
@@ -23,112 +23,12 @@ import routed_ring
 
 LOGIC_V = 3.3
 VRO_V = 1.8
-IO = "gf180mcu_fd_io__bi_24t"
-SUPPLY_NETS = {"VDD": "VDD", "DVDD": "VDD", "VSS": "VSS", "DVSS": "VSS"}
 
 
-def routing_cards(spef, cells):
-    text = spef.read_text()
-    if "*C_UNIT 1 PF\n" not in text or "*R_UNIT 1 OHM\n" not in text:
-        raise ValueError("Expected nominal OpenRCX pF and ohm units")
-    names = dict(re.findall(r"^\*(\d+) (\S+)$", text, re.M))
-    caps = {}
-    cards = []
-    routed = set()
-
-    def node(terminal):
-        index, pin = terminal.removeprefix("*").split(":")
-        if names[index] == "dut_ro_bank":
-            return {"read": "read", "read_b": "readb"}[pin]
-        return f"{names[index]}_{pin}"
-
-    for index, block in re.findall(
-        r"^\*D_NET \*(\d+) [^\n]+\n(.*?)^\*END$", text, re.M | re.S
-    ):
-        net = names[index]
-        routed.add(net)
-        conn, rc = block.split("*CAP\n")
-        endpoints = {}
-        for line in conn.removeprefix("*CONN\n").splitlines():
-            kind, terminal, _, marker, master = line.split()
-            owner, pin = terminal.removeprefix("*").split(":")
-            if (kind, marker) != ("*I", "*D"):
-                raise ValueError(f"Unexpected SPEF connection on {net}: {line}")
-            endpoints[terminal] = (names[owner], pin, master)
-        reference = {
-            (inst, pin, master)
-            for inst, (master, pins) in cells.items()
-            for pin, signal in pins.items()
-            if signal == net
-        }
-        if not endpoints or reference != set(endpoints.values()):
-            raise ValueError(f"Reference endpoints differ from SPEF on {net}")
-        capacitance, resistance = rc.split("*RES\n")
-        reached = set()
-        for line in resistance.splitlines():
-            ordinal, start, end, ohms = line.split()
-            for terminal in (start, end):
-                if not terminal.startswith(f"*{index}:"):
-                    reached.add(terminal)
-            cards.append(f"Rrc{index}_{ordinal} {node(start)} {node(end)} {ohms}")
-        if reached != endpoints.keys():
-            raise ValueError(f"Resistive endpoints differ from SPEF connections on {net}")
-        for line in capacitance.splitlines():
-            ordinal, start, *rest = line.split()
-            end = node(rest[0]) if len(rest) == 2 else "0"
-            pair = tuple(sorted([node(start), end]))
-            # OpenRCX lists the same coupling capacitor in both net sections.
-            value = rest[-1]
-            if caps.setdefault(pair, value) != value:
-                raise ValueError(f"Inconsistent mutual capacitance for {pair}")
-    expect = {"ro_read", "ro_read_b"} | {
-        f"static_pad802_{p}" for p in ("A", "CS", "IE", "OE", "PD", "PU", "SL")
-    }
-    if routed != expect:
-        raise ValueError("SPEF does not contain the nine isolated receiver nets")
-    for i, ((start, end), value) in enumerate(caps.items()):
-        if float(value):
-            cards.append(f"Crc{i} {start} {end} {value}p")
-    return cards
-
-
-def receiver_cards(pdk, reference, spef):
-    cells = read_reference(reference)
-    library = routed_ring.LIBRARY
-    sc = (pdk / ring_clock.cell_path(library)).read_text()
-    pad = (pdk / "libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice").read_text()
-    block = re.search(r"^\.SUBCKT " + IO + r" .*?^\.ENDS$", pad, re.M | re.S)[0]
+def receiver_cards(pdk):
+    """Passive model sections; the MOS corner is the deck's own `.lib` line."""
     model = pdk / "libs.tech/ngspice/sm141064.ngspice"
-    cards = [f'.lib "{model}" {kind}_typical' for kind in ("diode", "res", "moscap")]
-    # Bin multi-finger pad transistors by the width of one finger.
-    cards += [".options wnflag=1", block, *routing_cards(spef, cells)]
-    if cells["pad802"][1].get("PAD") != "bidir_PAD[2]":
-        raise ValueError("The reference must connect pad802.PAD to bidir_PAD[2]")
-    for inst, (master, pins) in cells.items():
-        if inst not in {"pad802", "ro_mode_inv"} and not inst.startswith("tie_pad802_"):
-            continue
-        port_order = re.search(
-            r"^\.subckt " + master + r" ([^\n]+)",
-            block if inst == "pad802" else sc,
-            re.I | re.M,
-        )[1].split()
-        nodes = []
-        for pin in port_order:
-            # Well pins occur only in the transistor models of the standard cells.
-            ref_pin = {"VNW": "VDD", "VPW": "VSS"}.get(pin, pin)
-            if ref_pin in SUPPLY_NETS:
-                supply = SUPPLY_NETS[ref_pin]
-                if pins.get(ref_pin) != supply or pins.get(pin, supply) != supply:
-                    raise ValueError(f"Reference {inst}.{pin} must connect to {supply}")
-                nodes.append("vc" if supply == "VDD" else "0")
-            elif inst == "pad802" and pin == "PAD":
-                nodes.append("pkg")
-            else:
-                if pin not in pins:
-                    raise ValueError(f"Missing reference pin {inst}.{pin}")
-                nodes.append(f"{inst}_{pin}")
-        cards.append(f"Xchip_{inst} {' '.join(nodes)} {master}")
-    return "\n".join(cards)
+    return [f'.lib "{model}" {kind}_typical' for kind in ("diode", "res", "moscap")]
 
 
 # The carrier places the isolated-return bank. Its recorded mask adds the
@@ -185,26 +85,8 @@ def extract_bank(mask, output, pdk, engine, *, receiver_parasitics_only=False):
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
 
 
-CODES = (482, 483, 484, 487, 994, 995, 996, 999)
-NOMINAL = ("released", "low", "high", "bare")
+NOMINAL = ("low", "high", "bare", "stopped")
 CONTROLS = ("stopped", "feedback_stalled")
-
-
-def check_bank_reference(pins):
-    expected = {f"en_{code}": f"ring_enable[{i}]" for i, code in enumerate(CODES)}
-    expected.update({f"ro_clk_{code}": f"ro_clk[{i}]" for i, code in enumerate(CODES)})
-    expected.update(
-        read="ro_read",
-        read_b="ro_read_b",
-        vprog="VDD",
-        vro="ring_vro",
-        vss="ring_vss",
-        vsub="VSS",
-    )
-    if pins != expected:
-        raise ValueError(
-            "The placed-bank reference differs from the oscillator bench connections"
-        )
 
 
 def bank_cards(pex, state):
@@ -285,6 +167,10 @@ def bank_deck(state, pex, cards, pdk):
         ".temp 25",
         f"VRO vv 0 {VRO_V}",
         f"VCTRL vc 0 {LOGIC_V}",
+        # The select-register bit drives read as a logic input; one
+        # controller-powered inverter makes the complement.
+        f"VREAD read 0 {LOGIC_V if state == 'high' else 0}",
+        f"XCOMP read readb vc vc 0 0 {lib}__inv_1",
         f"VEN en 0 {enable}",
         f"VRST rst 0 PWL(0 0 4n 0 4.1n {LOGIC_V})",
         cards,
@@ -294,12 +180,10 @@ def bank_deck(state, pex, cards, pdk):
         *tree,
         f"CL clk482 0 {load}f",
     ]
-    if state in ("high", "low"):
-        lines.append(f"VPIN pkg 0 {LOGIC_V if state == 'high' else 0}")
     for port, code in enumerate(CODES[1:], 1):
         load, _ = routed_ring.tree(port)
         lines.append(f"Cidle{code} clk{code} 0 {load}f")
-    vectors = "v(xbank.observed_raw) v(q) i(VRO) v(clk482) v(xbank.observed_rx) v(pkg) v(read) v(readb)"
+    vectors = "v(xbank.observed_raw) v(q) i(VRO) v(clk482) v(xbank.observed_rx) v(read) v(readb)"
     lines += [
         ".control",
         "set num_threads=1",
@@ -332,13 +216,13 @@ def run(state, pex, cards, pdk, engine):
     if (
         not rows
         or rows[-1][0] < 500e-9 * 0.99999
-        or any(len(row) != 9 or not all(map(math.isfinite, row)) for row in rows)
+        or any(len(row) != 8 or not all(map(math.isfinite, row)) for row in rows)
         or any(a[0] >= b[0] for a, b in zip(rows, rows[1:]))
     ):
         raise ValueError("Invalid placed-bank transient")
     levels = {
         pin: [min(vals), max(vals)]
-        for pin, vals in zip(("package", "read", "read_b"), list(zip(*rows))[6:])
+        for pin, vals in zip(("read", "read_b"), list(zip(*rows))[6:])
     }
     for pin, (lo, hi) in levels.items():
         high = (state == "high") != (pin == "read_b")
@@ -386,31 +270,27 @@ def run(state, pex, cards, pdk, engine):
 
 
 def bench_arguments(parser):
-    parser.add_argument("reference", type=Path)
     parser.add_argument("report", type=Path)
     parser.add_argument("--pdk", type=Path, required=True)
     parser.add_argument("--ngspice", default="ngspice")
     parser.add_argument("--klt", default="klt")
-    parser.add_argument(
-        "--spef", type=Path, default=HERE / "device-carrier/receiver.spef"
-    )
+    parser.add_argument("--workers", type=int, default=2, help="parallel simulations")
 
 
 def measure_states(args, states):
     version = subprocess.check_output([args.ngspice, "--version"], text=True)
     match = re.search(r"ngspice-(46|47) ", version)
     if not match:
-        raise ValueError("Use ngspice 46 or 47 for the GF180 pad model")
+        raise ValueError("Use ngspice 46 or 47 for the GF180 models")
     pdk = args.pdk.resolve()
-    check_bank_reference(read_reference(args.reference)["dut_ro_bank"][1])
-    cards = receiver_cards(pdk, args.reference, args.spef)
+    cards = "\n".join(receiver_cards(pdk))
     with tempfile.TemporaryDirectory() as tmp:
         mask, netlist = (Path(tmp) / n for n in ("ro_bank.gds", "bank.pex.spi"))
         bank_digest = placed_bank(mask)
         extract_bank(mask, netlist, pdk, args.klt)
         netlist_digest = digest(netlist)
         pex = netlist.read_text()
-    with ThreadPoolExecutor(max_workers=len(states)) as pool:
+    with ThreadPoolExecutor(max_workers=min(len(states), args.workers)) as pool:
         runs = dict(
             zip(
                 states,
@@ -421,8 +301,10 @@ def measure_states(args, states):
         "source_bank_sha256": digest(REFERENCE),
         "bank_gds_sha256": bank_digest,
         "bank_pex_sha256": netlist_digest,
-        "reference_sha256": digest(args.reference),
-        "spef_sha256": digest(args.spef),
+        "mos_model_sha256": digest(pdk / "libs.tech/ngspice/sm141064.ngspice"),
+        "inverter_model_sha256": digest(pdk / ring_clock.cell_path(routed_ring.LIBRARY)),
+        "read_drive": "ideal logic source at the bank terminal read; read_b from a "
+        "controller-supply 7-track inv_1 at the bank terminal",
         "family": "7T",
         "selected_code": 482,
         "idle_rings": 7,
@@ -443,7 +325,9 @@ def nominal_report(common, points):
     return {
         **common,
         "states": {s: points[s] for s in NOMINAL},
-        "released_minus_bare_ua": points["released"]["average_vro_current_ua"]
+        "low_minus_stopped_ua": points["low"]["average_vro_current_ua"]
+        - points["stopped"]["average_vro_current_ua"],
+        "low_minus_bare_ua": points["low"]["average_vro_current_ua"]
         - points["bare"]["average_vro_current_ua"],
     }
 

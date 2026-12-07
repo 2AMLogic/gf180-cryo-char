@@ -1,9 +1,16 @@
-"""Simulate the receiver pad, its seven ties and inverter from chip_top.spice."""
+"""Check the register-driven oscillator receiver from chip_top.spice and simulate it."""
 
 import argparse
 from pathlib import Path
 import subprocess
 import tempfile
+
+SC = "gf180mcu_fd_sc_mcu7t5v0__"
+IO = "gf180mcu_fd_io__bi_24t"
+PAD = "pad802"
+INVERTER = "ro_mode_inv"
+CONTROLS = ("A", "CS", "IE", "OE", "PD", "PU", "SL")
+CODES = (482, 483, 484, 487, 994, 995, 996, 999)
 
 
 def read_reference(reference):
@@ -20,68 +27,87 @@ def read_reference(reference):
     return devices
 
 
+def check_bank_reference(pins):
+    expected = {f"en_{code}": f"ring_enable[{i}]" for i, code in enumerate(CODES)}
+    expected.update({f"ro_clk_{code}": f"ro_clk[{i}]" for i, code in enumerate(CODES)})
+    expected.update(
+        read="read",
+        read_b="read_b",
+        vprog="VDD",
+        vro="ring_vro",
+        vss="ring_vss",
+        vsub="VSS",
+    )
+    if pins != expected:
+        raise ValueError(
+            "The placed-bank reference differs from the oscillator bench connections"
+        )
+
+
+def receiver_binding(devices):
+    """Return (read, read_b) after checking that only the register drives the receiver."""
+    check_bank_reference(devices["dut_ro_bank"][1])
+    read, read_b = "read", "read_b"
+    master, inverter = devices[INVERTER]
+    if master != SC + "inv_1" or (inverter["I"], inverter["ZN"]) != (read, read_b):
+        raise ValueError("Expected the 7-track inverter to make read_b from read")
+    if (inverter["VDD"], inverter["VSS"]) != ("VDD", "VSS"):
+        raise ValueError("The read_b inverter must connect to the controller supply")
+    terminals = {}
+    for name, (cell, pins) in devices.items():
+        for pin, net in pins.items():
+            if net in (read, read_b):
+                terminals.setdefault(net, []).append((name, pin))
+    for net, expected in ((read, {("dut_ro_bank", "read"), (INVERTER, "I")}),
+                          (read_b, {("dut_ro_bank", "read_b"), (INVERTER, "ZN")})):
+        if set(terminals.get(net, ())) != expected or len(terminals.get(net, ())) != 2:
+            raise ValueError(f"{net} must be a block input from the select register")
+    if any(cell.startswith("gf180mcu_fd_io__") for cell, _ in devices.values()):
+        master, pad = devices[PAD]
+        if master != IO or pad["PAD"] != "bidir_PAD[2]":
+            raise ValueError("Expected the south bidirectional pad 2 at pad802")
+        for pin in CONTROLS:
+            cell, tie = devices[f"tie_{PAD}_{pin}"]
+            net = pad[pin]
+            on_net = [
+                (name, port)
+                for name, (_, pins) in devices.items()
+                for port, signal in pins.items()
+                if signal == net
+            ]
+            if cell != SC + "tiel" or tie["ZN"] != net or sorted(on_net) != sorted([(PAD, pin), (f"tie_{PAD}_{pin}", "ZN")]):
+                raise ValueError(f"bidir[2] must stay unconnected: pad802.{pin} is not tied low")
+    return read, read_b
+
+
 def simulate(reference, pdk):
     devices = read_reference(reference)
-    pad_master, pad = devices["pad802"]
-    bank = devices["dut_ro_bank"][1]
-    enables = [bank[f"en_{code}"] for code in (482, 483, 484, 487, 994, 995, 996, 999)]
-    if (
-        enables != [f"ring_enable[{i}]" for i in range(8)]
-        or pad["PAD"] != "bidir_PAD[2]"
-        or len(set(enables) | {bank["read"], bank["read_b"]}) != 10
-    ):
-        raise ValueError("Unexpected oscillator enable, receiver or package assignment")
+    receiver_binding(devices)
 
-    def node(signal):
-        return "pad" if signal == "bidir_PAD[2]" else signal
-
-    statements = []
-    for inst in [
-        "pad802",
-        "ro_mode_inv",
-        *(f"tie_pad802_{p}" for p in ["IE", "PD", "OE", "PU", "A", "CS", "SL"]),
-    ]:
-        master, nets = devices[inst]
-        # Foundry standard-cell logic models omit power pins in functional mode.
-        pins = [
-            f".{pin}({node(net)})"
-            for pin, net in nets.items()
-            if master == pad_master or pin not in ("VDD", "VSS")
-        ]
-        statements.append(f"{master} {inst}({', '.join(pins)});")
-    source = (
-        """`timescale 1ns/1ps
+    source = f"""`timescale 1ns/1ps
 module test;
-supply1 VDD;
-supply0 VSS;
-tri pad;
-reg drive = 0;
-reg value = 0;
-assign pad = drive ? value : 1'bz;
-"""
-        + "\n".join(statements)
-        + f"""
+reg read = 0;
+wire read_b;
+// The foundry's functional logic models carry no supply pins.
+{SC}inv_1 {INVERTER}(read, read_b);
 task check(input expected);
   begin
     #10;
-    if ({{{bank["read"]}, {bank["read_b"]}}} !== {{expected, ~expected}})
-      $fatal(1, "Receiver mismatch with drive=%b, value=%b", drive, value);
-    $display("drive=%b value=%b read=%b read_b=%b", drive, value, {bank["read"]}, {bank["read_b"]});
+    if ({{read, read_b}} !== {{expected, ~expected}})
+      $fatal(1, "Receiver mismatch with read=%b", read);
+    $display("read=%b read_b=%b", read, read_b);
   end
 endtask
 initial begin
   check(0);
-  drive=1; value=1; check(1);
-  drive=0; check(0);
-  drive=1; value=0; check(0);
+  read=1; check(1);
+  read=0; check(0);
   $finish;
 end
 endmodule
 """
-    )
     libs = pdk / "libs.ref"
     sc = libs / "gf180mcu_fd_sc_mcu7t5v0/verilog"
-    io = libs / "gf180mcu_fd_io/verilog/gf180mcu_fd_io.v"
     with tempfile.TemporaryDirectory() as temp:
         bench = Path(temp) / "test.v"
         bench.write_text(source)
@@ -97,7 +123,6 @@ endmodule
                 program,
                 sc / "primitives.v",
                 sc / "gf180mcu_fd_sc_mcu7t5v0.v",
-                io,
                 bench,
             ],
             check=True,
