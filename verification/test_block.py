@@ -10,6 +10,7 @@ from pathlib import Path
 from layout import netlist
 from layout.block import build, fill, fit, floorplan, interface
 from layout.block import macros as catalogue
+from layout import records
 from layout.lef import parse_macro
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -481,6 +482,58 @@ class CommittedBlockTests(unittest.TestCase):
         request = json.loads((BLOCK / "lvs.req.json").read_text())
         self.assertEqual(request, netlist.request(pins, "cryo_char_block.spice", "cryo_char_block.gds"))
         self.assertEqual(request["layout"]["abstract_cells"], pins["abstract_cells"])
+
+
+class BlockRecordTests(unittest.TestCase):
+    """The committed block check: a passing record on the Spot pool that names
+    the committed stream and DEF, under the pinned klt and the precheck's decks."""
+
+    def test_the_block_check_record_passes_for_the_committed_block(self):
+        bundles = sorted((BLOCK / "records").glob("*/record.json"))
+        self.assertTrue(bundles, "no block check record under layout/block/records")
+        passing = []
+        for path in bundles:
+            self.assertEqual(records.check_intact(path.parent), [], path)
+            record = records.load_record(path.parent)
+            if record.get("status") == "pass":
+                passing.append(record)
+        self.assertEqual(len(passing), 1)
+        record = passing[0]
+        self.assertEqual(record["schema"], records.SCHEMA_BLOCKCHECK)
+        self.assertEqual(record["top"], "cryo_char_block")
+        self.assertEqual(record["input"]["unfilled"]["sha256"], self.manifest_gds())
+        self.assertEqual(record["input"]["def"]["sha256"], _sha(BLOCK / "cryo_char_block.def"))
+        self.assertEqual(record["open_control"]["break"], "ctrl.clk")
+        pins = json.loads((BLOCK / "pins.json").read_text())
+        self.assertEqual(record["pins"]["joined"], pins["joined"])
+        self.assertEqual(record["pins"]["boundary"], len(pins["boundary"]))
+        self.assertEqual(record["lvs"]["status"], "match")
+        self.assertEqual(record["lvs"]["counts"]["pins"], {"layout": 27, "reference": 27, "matched": 4079})
+        self.assertEqual(record["open_control"]["status"], "mismatch")
+        self.assertEqual([e["net"]["reference"] for e in record["open_control"]["opened_net_entries"]], ["OPEN_CTRL_CLK"])
+        self.assertEqual(record["drc"]["status"], "clean")
+        self.assertEqual(
+            [(s["stage"], s["violation_count"], s["clean"]) for s in record["drc"]["stages"]],
+            [("drc", 0, True), ("density", 0, True), ("antenna", 0, True)],
+        )
+        self.assertEqual(record["check"]["status"], "match")
+        toolchain = json.loads((ROOT / "layout/toolchain.json").read_text())
+        klt = "g" + toolchain["klt_last_verified_commit"][:12]
+        self.assertIn(klt, record["lvs"]["provenance"]["klt_version"])
+        for stage in record["drc"]["stages"]:
+            self.assertIn(klt, stage["provenance"]["klt_version"])
+            self.assertEqual(stage["provenance"]["pdk"], "open_pdks " + toolchain["wafer_space"]["pdk"]["open_pdks_commit"])
+        self.assertEqual(record["gds"]["sha256"], record["input"]["gds"]["sha256"])
+        self.assertEqual(record["gds"]["artifact"]["sha256"], record["gds"]["sha256"])
+        artifacts = json.loads((ROOT / "layout/artifacts.json").read_text())["entries"]
+        self.assertIn(record["gds"]["artifact"]["sha256"], {e["sha256"] for e in artifacts})
+
+    @staticmethod
+    def manifest_gds():
+        with tempfile.TemporaryDirectory() as tmp:
+            stream = Path(tmp) / "block.gds"
+            stream.write_bytes(gzip.decompress((BLOCK / "cryo_char_block.gds.gz").read_bytes()))
+            return _sha(stream)
 
 
 if __name__ == "__main__":

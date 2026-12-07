@@ -171,9 +171,24 @@ this compare is about the wiring between macros and to the boundary.
 ## Status
 
 - Built and committed: the contract, the fit study, the GDS, the LEF, the
-  DEF and the reference, bound by `manifest.json`. The committed block
-  matches its reference on a host compare (27 pins anchored, `ctrl.clk`
-  opened: mismatch naming `OPEN_CTRL_CLK`).
+  DEF and the reference, bound by `manifest.json`.
+- Checked on the Spot pool: record
+  [`20261207-104052-7cfb2b4-cryo-char-block`](records/20261207-104052-7cfb2b4-cryo-char-block/record.md),
+  `pass`. On the filled stream (SHA-256 `597f4645…`, stored as
+  `block/20261207-104052-7cfb2b4-cryo-char-block/cryo_char_block.gds` in
+  `layout/artifacts.json`), under the pinned klt `7ccd868` and the
+  Ciel-delivered `gf180mcu.drc` at open_pdks `792ef67`: the compare matched
+  with all 27 boundary pins anchored by name; the control with `ctrl.clk`
+  opened mismatched, naming `OPEN_CTRL_CLK`; the three precheck deck
+  selections found nothing (`all,-antenna,-density,-cup` over 737
+  categories, `density`, `antenna` over 24); both reports replayed. The
+  record binds the committed unfilled stream (`a24ca847…`), the DEF, the
+  pin groups and the fill readback, and CI checks it against the committed
+  files (`verification/test_block.py`).
+- Three things the deck needed to fill a pad-free block cleanly, all in the
+  job: the wrapper that cancels the seal-ring border, poly2 fill dropped
+  where no dummy COMP covers it (DPF.1, two shapes in the oscillator bank),
+  and the fill readback on the block's own top cell.
 - Open inside the block: the bus trunk and the bank risers, the decoder
   routes from the controller to the banks, the specimen nets from the banks
   to the selection banks, the supply straps from the rings to every macro,
