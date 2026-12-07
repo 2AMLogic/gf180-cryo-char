@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 import re
 
-from check_ring_return import CODES
+from ring_codes import CODES
 
 FLOW = Path(__file__).resolve().parent
 ARCHIVE = FLOW / "device-carrier/decoder-routes.def.gz"

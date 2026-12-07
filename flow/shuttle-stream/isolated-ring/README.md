@@ -50,6 +50,8 @@ When 3.3 V logic and the fixture bias ramp together with the address already sel
 
 Every measured value equals the earlier record on the superseded stream, to the last digit. Only the stream digest in the file changed.
 
+**Control wiring changed after this record.** [kelvin-injection.json](kelvin-injection.json) was measured with the unaddressed bank's member pins tied off. On the die each member enable and its complement is one net shared by both selector banks (see [Routed enable nets](#routed-enable-nets)), so `measure_ring_kelvin.py` now drives `men` and `men_b` of the addressed member to the same level on both banks and keeps only `ben` and `ben_b` per bank. The record has not been regenerated with that wiring, so its currents and the 0.81505 V result are as measured with the earlier tie-off and their effect is unmeasured. The routed-control replay of the eight addresses remains open on #269.
+
 | Control | Observed |
 |---|---|
 | Acceptance applied to the simultaneous-ramp runs | `Address 994 settles at 0.81505 V, not the 1.4 V fixture bias` |
@@ -85,7 +87,7 @@ On the current stream `check_packing.py` refuses the file with `Incorrect or dup
 
 ## Replay
 
-Build the package-power stage first; its two `candidate` files are the inputs of the three checks on that stream. Use KLayout's Python binding 0.30.14 and KLayout Tools at `bf6a337c59b674a192977a218853bed5d01715f2` or later for the extraction. The antenna run used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`. The path check takes a few seconds, the bench about 40 seconds on four workers and the antenna run about 50 seconds on three threads. `check_ring_controls.py` needs none of that: it reads the committed decoder archive and takes under a second. Run from the repository root.
+Build the package-power stage first; its two `candidate` files are the inputs of the three checks on that stream. Use KLayout's Python binding 0.30.14 and KLayout Tools at `bf6a337c59b674a192977a218853bed5d01715f2` or later for the extraction. The antenna run used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`. The path check takes a few seconds, the bench about 40 seconds on four workers and the antenna run about 50 seconds on three threads. `check_ring_controls.py` needs none of that and runs on stock Python (it imports only `ring_codes.py`): it reads the committed decoder archive and takes under a second. Run from the repository root.
 
 ```sh
 export PYTHONPATH="$PWD:$PWD/flow/shuttle-stream"

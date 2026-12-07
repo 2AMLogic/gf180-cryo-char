@@ -42,15 +42,40 @@ def committed_models():
 
 class CarrierKelvinStartup(unittest.TestCase):
     def test_only_the_addressed_complementary_gates_switch(self):
+        # The member enables are routed as one net to the same pin of both banks, so the
+        # addressed member (and its complement) takes the same level on both; only the
+        # bank enable selects a bank.
         for code in CODES:
             for bank in (30, 62):
                 for pin in ["ben", *(f"men{i:02d}" for i in range(16))]:
-                    selected = bank == code // 16 and (pin == "ben" or pin == f"men{code % 16:02d}")
+                    if pin == "ben":
+                        selected = bank == code // 16
+                    else:
+                        selected = pin == f"men{code % 16:02d}"
                     complement = "ben_b" if pin == "ben" else pin.replace("men", "men_b")
                     self.assertEqual(selector_pin(bank, code, pin, sequenced=True),
                                      "selection" if selected else "0")
                     self.assertEqual(selector_pin(bank, code, complement, sequenced=True),
                                      "selection_b" if selected else "vc")
+
+    def test_shared_member_nets_agree_on_both_banks_and_bank_enables_stay_independent(self):
+        for code in CODES:
+            for sequenced in (False, True):
+                for i in range(16):
+                    for pin in (f"men{i:02d}", f"men_b{i:02d}"):
+                        self.assertEqual(selector_pin(30, code, pin, sequenced=sequenced),
+                                         selector_pin(62, code, pin, sequenced=sequenced),
+                                         f"{pin} differs between banks at address {code}")
+            # The unaddressed bank's member pin follows the shared net, never a tie-off.
+            other = 62 if code // 16 == 30 else 30
+            member = f"men{code % 16:02d}"
+            self.assertEqual(selector_pin(other, code, member, sequenced=True), "selection")
+            self.assertEqual(selector_pin(other, code, member.replace("men", "men_b"),
+                                          sequenced=True), "selection_b")
+            # The bank enable still selects only the addressed bank.
+            self.assertEqual(selector_pin(other, code, "ben", sequenced=True), "0")
+            self.assertEqual(selector_pin(other, code, "ben_b", sequenced=True), "vc")
+            self.assertEqual(selector_pin(code // 16, code, "ben", sequenced=True), "selection")
 
     def test_records_describe_the_parent_stream(self):
         self.assertEqual(record("kelvin-injection.json")["carrier_sha256"], PARENT["gds_sha256"])
