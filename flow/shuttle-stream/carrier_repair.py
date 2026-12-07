@@ -7,9 +7,11 @@ masks into the parent stream. `isofet_antenna.py`, `isofet_windows.py` and
 `decoder_antenna.py`
 read their parent stream and make their
 cuts on it first; `read_masks` then reads the DEF masks. `build` is that
-sequence around the stage's own `stream_repair`; `install` is the stream half
-of it. Each stage passes in what it keeps apart: what a layer may gain and lose,
-and which layers the saved stream takes from the repaired DEF."""
+sequence around the stage's own `stream_repair`; `install_stream` is the stream
+half of it and hands the stage the saved stream it read back, and `install` is
+its mask areas alone. Each stage passes in what it keeps apart: what a layer
+may gain and lose, and which layers the saved stream takes from the repaired
+DEF."""
 
 import tempfile
 from pathlib import Path
@@ -52,14 +54,17 @@ def build(parent_def, parent_gds, lefs, tech, out, stream_repair, outputs, recor
     return hashes
 
 
-def install(layout, before, after, gds, changed, rewritten):
+def install_stream(layout, before, after, gds, changed, rewritten):
     """Replace the parent's route masks on the rewritten layers, save the stream and read it back.
 
     `before` and `after` are the DEF masks per layer in DEF units. `changed(layer, old, new)` is
     the stage's policy on one layer: the mask area, in nm², that the repair adds to and removes
     from it, as `(added, removed)`, refusing any other change. `rewritten(layer)` says whether
     the saved stream takes that layer from the repaired DEF or keeps the parent's shapes as read.
-    Returns the mask area added to and removed from each layer."""
+    Returns the mask area added to and removed from each layer, and the saved stream as read
+    back for its check, for the stage's own checks on it: the file is parsed once. The readback
+    leaves the saved layer table as the file has it, without a route layer the repair left
+    empty, so the stage finds the parent's table when it compares the two."""
     top = layout.top_cell()
     if set(before) != set(after):
         raise ValueError("Repaired DEF changed the foundry layer stack")
@@ -75,8 +80,16 @@ def install(layout, before, after, gds, changed, rewritten):
             shapes.insert(new.merged() if layer == "Metal4" else new)
     write_gds(layout, gds, cell=top)
     saved = stream(gds)
+    saved_top = saved.top_cell()
     for layer in sorted(after):
-        actual = db.Region(saved.top_cell().shapes(saved.layer(STACK[layer], 0)))
+        index = saved.find_layer(STACK[layer], 0)
+        actual = db.Region() if index is None else db.Region(saved_top.shapes(index))
         if not (actual ^ on_stream_grid(layer, after[layer])).is_empty():
             raise ValueError(f"Repaired DEF and saved GDS disagree on {layer}")
+    return added, removed, saved
+
+
+def install(layout, before, after, gds, changed, rewritten):
+    """The mask area added to and removed from each layer: `install_stream` without its stream."""
+    added, removed, _ = install_stream(layout, before, after, gds, changed, rewritten)
     return added, removed
