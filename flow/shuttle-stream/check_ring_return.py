@@ -15,6 +15,7 @@ import tempfile
 import klayout.db as db
 
 from assemble import digest, stream
+from layout import klt
 from layout.selection import route, switch_banks
 
 BANK = "dut_ro_bank"
@@ -35,7 +36,8 @@ def extract_selectors(layout, scratch, pdk):
         opts.select_cell(layout.cell(name).cell_index())
         path = scratch / (name + ".gds")
         layout.write(str(path), opts)
-        report = switch_banks.extract(path, name, pins, scratch / (name + ".spi"), pdk)
+        report = klt.extract(path, name, scratch / (name + ".spi"), pdk=pdk, pins=pins,
+                             cwd=switch_banks.HERE)
         result = switch_banks.lvs(path, name, pins, reference)
         switch_banks.matched(result, pins, len(report["devices"]))
         models[bank] = switch_banks.model_of(report)["switches"]
@@ -165,7 +167,7 @@ def strap_control(layout, scratch, pdk):
     opts.select_cell(cell.cell_index())
     path = scratch / "strapped.gds"
     copy.write(str(path), opts)
-    report = switch_banks.extract(path, name, pins, scratch / "strapped.spi", pdk)
+    report = klt.extract(path, name, scratch / "strapped.spi", pdk=pdk, pins=pins, cwd=switch_banks.HERE)
     result = switch_banks.lvs(path, name, pins, switch_banks.REFERENCE, codes=(0, 3))
     return {"master": name, "metal2_bar_nm": [bar.left, bar.bottom, bar.right, bar.top],
             "lvs": refusal(switch_banks.matched, result, pins, len(report["devices"]))}
