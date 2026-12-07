@@ -102,6 +102,14 @@ includes the controller, 29 selection banks, four MIM capacitors and eleven devi
 banks. The [die artifact record](layout/die.json) identifies the GDS used for
 the recorded precheck.
 
+The [device characterization block for the shared Run 3 die](layout/block/README.md)
+is one pad-free macro, `cryo_char_block`, 3,048 × 1,000 µm: the controller, the
+29 selection banks, MIM specimens 452 and 453 and the eleven specimen banks,
+with its contract, fit study, GDS, LEF abstract, DEF and reference netlist bound
+by [layout/block/manifest.json](layout/block/manifest.json). The full set with
+MIM specimens 454 and 455 needs about 3,048 × 1,850 µm; [decision 0004](spec/0004-run3-block-cuts.md)
+records their cut, proposed.
+
 When the GDS changes on `main`, the preview is rendered again. The
 [rolling release](https://github.com/2AMLogic/gf180-cryo-char/releases/tag/layout-latest)
 identifies the pictured commit, the GDS checksum and the curated GF180MCU DRC
