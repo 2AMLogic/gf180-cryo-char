@@ -4,15 +4,19 @@
     python3 -m layout.block.fill transplant FILLED_WRAP.gds OUT.gds
 
 The deck (open_pdks ``fill_all.rb``, as ``layout/fill.sh`` runs it) fills the
-top cell's bounding box less a border: on the die that border is the 26 µm
-seal ring, which the deck leaves to it and the COMP-void rule exempts. A
-pad-free block has no seal ring, so ``wrap`` gives the deck a top cell whose
-bounding box is ``PAD_NM`` larger on every side, drawn as a boundary on the
-layer the frame uses for its die area, with the block instanced inside it.
-The deck then fills to the block's own edge. ``transplant`` moves the seven
-fill cells into the block's top cell at their places and drops the wrapper,
-so the filled stream is the block and nothing else: the same readback as the
-die's fill (``flow/shuttle-stream/check_fill.py``) applies to it.
+top cell's bounding box less a border of about 26 µm, snapped to each fill's
+own grid: on the die that border is the seal ring, which the deck leaves to
+it and the COMP-void rule exempts. A pad-free block has no seal ring, so
+``wrap`` gives the deck a top cell whose bounding box is ``PAD_NM`` larger on
+every side, drawn as a boundary on the layer the frame uses for its die area,
+with the block instanced inside it. The deck then fills past the block's edge
+by up to a couple of micrometres. ``transplant`` moves the seven fill cells
+into the block's top cell at their places, flattens each and drops every fill
+shape that is not wholly inside the block (a shape cut at the edge could be a
+sliver; one dropped leaves a void narrower than the deck's own fill pitch),
+then drops the wrapper, so the filled stream is the block and nothing else:
+the same readback as the die's fill (``flow/shuttle-stream/check_fill.py``)
+applies to it.
 """
 
 from __future__ import annotations
@@ -23,12 +27,10 @@ from pathlib import Path
 
 from layout.gds import write_gds
 
-# The deck's border, measured on the filled die, on the block and on the block
-# under a wrapper: 26.0 µm for Metal1 to Metal3, 27.2 for poly2 and 27.5 for
-# COMP, each to the deck's grid of about 0.3 µm. Padding by a little more than
-# the largest brings every fill to within half a micrometre of the block's
-# edge and keeps it inside.
-PAD_NM = 28_000
+# The deck's border is 26 µm for Metal1 to Metal3 and up to about 27.5 µm for
+# poly2 and COMP, each snapped to its grid. Padding by the smallest brings
+# every fill to the block's edge and at most about two micrometres past it.
+PAD_NM = 26_000
 BOUNDARY = (0, 0)
 WRAPPER = "cryo_char_block_fill_wrap"
 FILL_LAYERS = {
@@ -76,7 +78,7 @@ def transplant(source: Path, dest: Path) -> dict:
     blocks = [i for i in wrapper.each_inst() if i.cell.name == "cryo_char_block"]
     if top is None or len(blocks) != 1 or blocks[0].trans != db.Trans():
         raise ValueError(f"{source} does not hold the block once, untransformed")
-    outline = db.Region(db.Box(top.bbox()))
+    outline = top.bbox()
     counts = {}
     for instance in list(wrapper.each_inst()):
         cell = instance.cell
@@ -85,11 +87,25 @@ def transplant(source: Path, dest: Path) -> dict:
             continue
         if cell.name not in FILL_LAYERS:
             raise ValueError(f"the wrapper holds a {cell.name}, which is no fill cell")
-        drawn = db.Region(cell.begin_shapes_rec(layout.layer(FILL_LAYERS[cell.name], 4)))
-        if (drawn - outline).area() != 0:
-            raise ValueError(f"{cell.name} draws outside the block")
+        if instance.trans != db.Trans():
+            raise ValueError(f"{cell.name} is not placed untransformed in the wrapper")
+        cell.flatten(-1, True)
+        layer = layout.layer(FILL_LAYERS[cell.name], 4)
+        shapes = cell.shapes(layer)
+        kept = dropped = 0
+        for shape in list(shapes.each()):
+            if shape.bbox().inside(outline):
+                kept += 1
+            else:
+                shapes.erase(shape)
+                dropped += 1
+        for index in layout.layer_indices():
+            if index != layer and not cell.begin_shapes_rec(index).at_end():
+                raise ValueError(f"{cell.name} draws on {layout.get_info(index)}")
+        if kept == 0:
+            raise ValueError(f"{cell.name} is empty inside the block")
+        counts[cell.name] = {"kept": kept, "dropped_at_edge": dropped}
         top.insert(db.CellInstArray(cell.cell_index(), instance.trans))
-        counts[cell.name] = sum(1 for _ in cell.begin_shapes_rec(layout.layer(FILL_LAYERS[cell.name], 4)).each())
         instance.delete()
     if sorted(counts) != sorted(FILL_LAYERS):
         raise ValueError(f"the wrapper holds the fill cells {sorted(counts)}")

@@ -201,9 +201,14 @@ class FillTests(unittest.TestCase):
             self.assertEqual(boundary.bbox(), db.Box(-fill.PAD_NM, -fill.PAD_NM, 3_048_000 + fill.PAD_NM, 1_000_000 + fill.PAD_NM))
             self.assertEqual([i.cell.name for i in wrapper.each_inst()], ["cryo_char_block"])
 
-            # A deck's fill: one fill cell inside the block, instanced in the wrapper.
+            # A deck's fill: fill cells instanced in the wrapper, one through a
+            # child cell, one of whose shapes reaches past the block's edge.
+            unit = layout.create_cell("COMP_fill_cell")
+            unit.shapes(layout.layer(22, 4)).insert(db.Box(0, 0, 400, 400))
             comp = layout.create_cell("COMP_FILL")
-            comp.shapes(layout.layer(22, 4)).insert(db.Box(1_000, 1_000, 2_000, 2_000))
+            comp.insert(db.CellInstArray(unit.cell_index(), db.Trans(1_000, 1_000)))
+            comp.insert(db.CellInstArray(unit.cell_index(), db.Trans(-200, 500)))
+            comp.shapes(layout.layer(22, 4)).insert(db.Box(3_000_000, 500_000, 3_000_400, 500_400))
             wrapper.insert(db.CellInstArray(comp.cell_index(), db.Trans()))
             for name, layer in fill.FILL_LAYERS.items():
                 if name != "COMP_FILL":
@@ -215,7 +220,8 @@ class FillTests(unittest.TestCase):
             filled = Path(tmp) / "filled.gds"
             counts = fill.transplant(filled_wrap, filled)
             self.assertEqual(sorted(counts), sorted(fill.FILL_LAYERS))
-            self.assertEqual(counts["COMP_FILL"], 1)
+            self.assertEqual(counts["COMP_FILL"], {"kept": 2, "dropped_at_edge": 1})
+            self.assertEqual(counts["METAL1_FILL"], {"kept": 1, "dropped_at_edge": 0})
             layout = db.Layout()
             layout.read(str(filled))
             self.assertEqual([c.name for c in layout.top_cells()], ["cryo_char_block"])
@@ -227,14 +233,14 @@ class FillTests(unittest.TestCase):
             self.assertEqual(top.bbox(), db.Box(0, 0, 3_048_000, 1_000_000))
             self.assertEqual(len([i for i in top.each_inst() if not i.cell.name.endswith("_FILL")]), 43)
 
-            # Fill that draws outside the block is refused.
+            # A fill cell emptied at the edge, and a stream that is no wrapper, are refused.
             layout = db.Layout()
             layout.read(str(filled_wrap))
-            layout.cell("COMP_FILL").shapes(layout.layer(22, 4)).insert(db.Box(-5_000, 500, -4_000, 600))
-            outside = Path(tmp) / "outside.gds"
-            layout.write(str(outside))
+            layout.cell("COMP_FILL").clear()
+            empty = Path(tmp) / "empty.gds"
+            layout.write(str(empty))
             with self.assertRaises(ValueError):
-                fill.transplant(outside, Path(tmp) / "x.gds")
+                fill.transplant(empty, Path(tmp) / "x.gds")
             with self.assertRaises(ValueError):
                 fill.wrap(wrapped, Path(tmp) / "again.gds")
 
