@@ -9,8 +9,15 @@ _None yet._
 
 ## Entries
 
+### 2026-12-07
+
+- **PR #389**: refactor(flow): share record checks and command line of repair stages
+- **PR #286**: Check the oscillator Kelvin paths, start-up and antenna rules on the package-power stream
+- **PR #385**: refactor(flow): share DEF mask reads across three carrier repair stages
+
 ### 2026-12-06
 
+- **PR #384**: test: collect compact-carrier geometry tests only once
 - **PR #380**: feat: build MOSCAP codes 418 and 427-429, re-place bank 26
 - **PR #379**: feat(flow): trial-route the transistor arrays on the installed carrier
 - **PR #376**: refactor(flow): share the stage checks of both isolated-FET records
