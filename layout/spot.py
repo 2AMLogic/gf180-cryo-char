@@ -142,6 +142,10 @@ STAGES = {
         "schema": records.SCHEMA_BLOCKCHECK,
         "upstream": "precheck",
         "label": "blockcheck",
+        # The job fills the stream and reads the fill back with the stream
+        # builder's own readback, so that one flow script travels too.
+        "paths": ("layout", "flow/shuttle-stream/check_fill.py"),
+        "clean": ("layout", "verification", "flow/shuttle-stream/check_fill.py"),
         "evidence": (
             "console.log",
             "blockcheck.json",
