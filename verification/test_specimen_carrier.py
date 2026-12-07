@@ -163,11 +163,11 @@ class SpecimenCarrier(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Router terminals differ"):
             fix_receiver_routes(dict.fromkeys(nets, ""), routes)
 
-    def test_nominal_receiver_measurements_bind_the_parasitics_and_both_fixture_modes(
+    def test_superseded_pad_receiver_measurements_bind_the_parasitics_and_both_fixture_modes(
         self,
     ):
         carrier = FLOW / "device-carrier"
-        record = json.loads((carrier / "receiver-measurements.json").read_text())
+        record = json.loads((carrier / "receiver-measurements-superseded.json").read_text())
         self.assertEqual(
             record["spef_sha256"],
             hashlib.sha256((carrier / "receiver.spef").read_bytes()).hexdigest(),
@@ -189,10 +189,10 @@ class SpecimenCarrier(unittest.TestCase):
         )
         self.assertLess(abs(record["released_minus_bare_ua"]), 0.100)
 
-    def test_eight_ring_fixture_compares_matched_currents_and_periodic_activity(self):
+    def test_superseded_pad_eight_ring_fixture_compares_matched_currents_and_periodic_activity(self):
         carrier = FLOW / "device-carrier"
-        record = json.loads((carrier / "bank-receiver-measurements.json").read_text())
-        nominal = json.loads((carrier / "receiver-measurements.json").read_text())
+        record = json.loads((carrier / "bank-receiver-measurements-superseded.json").read_text())
+        nominal = json.loads((carrier / "receiver-measurements-superseded.json").read_text())
         self.assertEqual(record["reference_sha256"], nominal["reference_sha256"])
         self.assertEqual(record["spef_sha256"], nominal["spef_sha256"])
         bank = ROOT / "design/bank/ro_bank.spice"
@@ -206,7 +206,7 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertEqual(record["enable_high_v"], record["logic_v"])
         points = record["states"]
         self.assertEqual(set(points), {"released", "bare", "high", "stopped"})
-        witness_record = json.loads((carrier / "bank-current-spectrum.json").read_text())
+        witness_record = json.loads((carrier / "bank-current-spectrum-superseded.json").read_text())
         self.assertEqual(points, {k: witness_record["states"][k] for k in points})
         self.assertEqual(record["reference_sha256"], witness_record["reference_sha256"])
         for key in ("bank_gds_sha256", "bank_pex_sha256"):
@@ -247,10 +247,10 @@ class SpecimenCarrier(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cover three reference cycles"):
             current_harmonics(rows[:1000], frequency)
 
-    def test_fixture_release_measures_all_sixteen_bank_gates_on_the_placed_sources(self):
+    def test_superseded_pad_fixture_release_measures_all_sixteen_bank_gates_on_the_placed_sources(self):
         carrier = FLOW / "device-carrier"
-        record = json.loads((carrier / "bank-fixture-release.json").read_text())
-        reference = json.loads((carrier / "fixture-release.json").read_text())
+        record = json.loads((carrier / "bank-fixture-release-superseded.json").read_text())
+        reference = json.loads((carrier / "fixture-release-superseded.json").read_text())
         self.assertEqual(record["receiver_reference_sha256"], reference["reference_sha256"])
         self.assertEqual(record["spef_sha256"], reference["spef_sha256"])
         # The placed bank is the isolated-return mask, not design/bank/ro_bank.gds.
