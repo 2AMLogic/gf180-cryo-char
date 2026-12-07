@@ -17,6 +17,7 @@ import decoder_first  # noqa: E402
 import decoder_routes as routes  # noqa: E402
 from assemble import STACK, digest  # noqa: E402
 from prepare_carrier import section, write_section  # noqa: E402
+from trial_route import selected  # noqa: E402
 
 FLOW = ROOT / "flow/shuttle-stream"
 DEVICE = FLOW / "device-carrier"
@@ -152,7 +153,7 @@ def cut_input():
     """The cut DEF of the stand-in and the router input prepared from it: the two decoder nets
     unrouted and the nets fixed before them."""
     text = cut(definition(stage()))
-    return text, write_section(text, "NETS", routes.carried(section(text, "NETS")))
+    return text, write_section(text, "NETS", selected(section(text, "NETS"), routes.STAGE))
 
 
 def first_pass(root, given=None, routed=None, findings=FINDING):
@@ -166,11 +167,11 @@ def first_pass(root, given=None, routed=None, findings=FINDING):
 
 class RouterOutput(unittest.TestCase):
     def test_the_stage_takes_the_open_decoder_nets_and_every_net_fixed_before_it(self):
-        carried = routes.carried(section(definition(stage()), "NETS"))
+        carried = selected(section(definition(stage()), "NETS"), routes.STAGE)
         self.assertEqual(sorted(carried), ["F2_452", "bank_enable_3", "member_enable_7", "static_pad802_A"])
         self.assertEqual(sorted(name for name, entry in carried.items() if "+ FIXED " not in entry), sorted(DECODER))
         later = definition(stage() | {"F1_401": net("F1_401")})
-        self.assertEqual(routes.carried(section(later, "NETS")), carried)
+        self.assertEqual(selected(section(later, "NETS"), routes.STAGE), carried)
 
     def test_every_routed_net_is_fixed_and_the_fixed_nets_stand_still(self):
         subset, output = definition(stage()), definition(stage(DRAWN))

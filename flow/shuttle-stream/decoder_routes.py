@@ -49,7 +49,7 @@ from layout.carrier import lef_files_in
 from layout.selection import landing
 from prepare_carrier import section, write_section
 from route_receiver import blockage_block
-from trial_route import OPENROAD, STAGES, collect, router_input
+from trial_route import OPENROAD, collect, router_input, selected
 
 HERE = Path(__file__).resolve().parent
 DEVICE = HERE / "device-carrier"
@@ -98,14 +98,9 @@ def cut_definition(definition, lefs):
     return text, cut
 
 
-def carried(nets):
-    """The nets the stage's router is given: those it opens and every net fixed before it."""
-    return {name: entry for name, entry in nets.items() if "+ FIXED " in entry or STAGES[STAGE](name, entry)}
-
-
 def install(nets, routes):
     """Fix the stage's routed nets into `nets`, refusing any other change the router made."""
-    return fixture_routes.install(nets, routes, expected=carried(nets))
+    return fixture_routes.install(nets, routes, expected=selected(nets, STAGE))
 
 
 def read_log(log):

@@ -65,6 +65,13 @@ STAGES = {
     "decoder": between("ctrl", "sw_bank_"),
     **{f"array-{kind}": touches(f"dut_array_{kind}") for kind in ARRAYS},
 }
+
+
+def selected(nets, stage):
+    """The nets the stage's router is given, in DEF order: those it opens and every net fixed before it."""
+    return {name: entry for name, entry in nets.items() if "+ FIXED " in entry or STAGES[stage](name, entry)}
+
+
 # The trial blocks the exact metal of the routes already fixed in every stage,
 # as the routing stages do from the passive banks on.
 
@@ -163,12 +170,7 @@ def protect_fixed(text, boxes):
 
 def router_input(text, stage, lefs, tech):
     """The stage's open nets with every fixed net, and the nets it opens."""
-    nets = section(text, "NETS")
-    chosen = {
-        name: entry
-        for name, entry in nets.items()
-        if "+ FIXED " in entry or STAGES[stage](name, entry)
-    }
+    chosen = selected(section(text, "NETS"), stage)
     new = [name for name, entry in chosen.items() if "+ FIXED " not in entry]
     subset = write_section(text, "NETS", chosen)
     subset = protect_fixed(subset, fixed_metal(subset, lefs, tech))

@@ -42,7 +42,7 @@ from isofet_exits import BANK, CATEGORIES, DECKS, RECORD
 from prepare_carrier import section
 from repair_carrier_antenna import native_report
 from route_receiver import blockage_block
-from trial_route import OPENROAD, STAGES, router_input
+from trial_route import OPENROAD, router_input, selected
 
 HERE = Path(__file__).resolve().parent
 DEVICE = HERE / "device-carrier"
@@ -63,14 +63,9 @@ def kept(box):
     return " ".join(str(v) for v in box)
 
 
-def carried(nets):
-    """The nets the stage's router is given: those it opens and every net fixed before it."""
-    return {name: entry for name, entry in nets.items() if "+ FIXED " in entry or STAGES[STAGE](name, entry)}
-
-
 def install(nets, routes):
     """Fix the stage's routed nets into `nets`, refusing any other change the router made."""
-    return fixture_routes.install(nets, routes, expected=carried(nets))
+    return fixture_routes.install(nets, routes, expected=selected(nets, STAGE))
 
 
 def check_opened(definition, lefs, record=OPENED):
@@ -260,7 +255,7 @@ def apply(source_def, source_gds, lefs, tech, routes, recorded, output_def, outp
         output_gds=output_gds,
         report=output_def.with_name(BUILD),
     )
-    fixture_routes.build(args, record=OPENED, expected=carried(section(source_def.read_text(), "NETS")))
+    fixture_routes.build(args, record=OPENED, expected=selected(section(source_def.read_text(), "NETS"), STAGE))
     return json.loads(args.report.read_text())
 
 

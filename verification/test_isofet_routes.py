@@ -17,6 +17,7 @@ import decoder_first  # noqa: E402
 import isofet_routes as routes  # noqa: E402
 from assemble import digest  # noqa: E402
 from prepare_carrier import section, write_section  # noqa: E402
+from trial_route import selected  # noqa: E402
 
 FLOW = ROOT / "flow/shuttle-stream"
 DEVICE = FLOW / "device-carrier"
@@ -129,10 +130,10 @@ def save(root, subset, output, given=None):
 
 class RouterOutput(unittest.TestCase):
     def test_the_stage_takes_its_open_nets_and_every_net_fixed_before_it(self):
-        carried = routes.carried(section(definition(stage()), "NETS"))
+        carried = selected(section(definition(stage()), "NETS"), routes.STAGE)
         self.assertEqual(sorted(carried), ["F1_401", "F1_402", "F2_452", "static_pad802_A"])
         later = definition(stage() | {"member_enable_7": net("member_enable_7")})
-        self.assertEqual(routes.carried(section(later, "NETS")), carried)
+        self.assertEqual(selected(section(later, "NETS"), routes.STAGE), carried)
 
     def test_every_routed_net_is_fixed_and_the_fixed_nets_stand_still(self):
         subset, output = definition(stage()), definition(stage(DRAWN))
@@ -505,7 +506,7 @@ class OnTheOpenedCarrier(unittest.TestCase):
         trial = opened["isolated_fets_trial"]
         self.assertEqual(hashlib.sha256(subset.encode()).hexdigest(), trial["router_input_sha256"])
         self.assertEqual(routes.keepout(text, Path(self.lefs)), KEEPOUT)
-        self.assertEqual(routes.carried(section(text, "NETS")).keys(), section(subset, "NETS").keys())
+        self.assertEqual(selected(section(text, "NETS"), routes.STAGE).keys(), section(subset, "NETS").keys())
 
     def test_apply_on_the_recorded_parent(self):
         if not (self.parent and self.lefs and self.tech and os.environ.get("ISOFET_ROUTES_APPLY")):
