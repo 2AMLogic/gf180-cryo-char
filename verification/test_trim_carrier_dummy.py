@@ -1,5 +1,5 @@
 """Check the shared-master dummy trim of `trim_carrier_dummy.py`, the two `landing` functions it
-extends, and the record of the delivered stream."""
+extends, and the record of the repaired carrier that ships."""
 
 import json
 import os
@@ -21,7 +21,7 @@ import klayout.db as db  # noqa: E402
 
 CARRIER = ROOT / "flow/shuttle-stream/device-carrier"
 RECORD = CARRIER / "trim-carrier-dummy.json"
-DELIVERED = json.loads((CARRIER / "decoder-antenna.json").read_text())
+DELIVERED = json.loads((CARRIER / "mesh-islands.json").read_text())
 FILL = "sw_bank_00__density_fill"
 GAP = round(landing.DUMMY_SPACE_UM / 0.001)
 MET1, MET1_DUMMY, MET2, MET2_DUMMY = (34, 0), (34, 4), (36, 0), (36, 4)
@@ -187,21 +187,81 @@ class SharedMasterTrim(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "changed on readback at " + FILL + " 34/4"):
             trim.readback(parent, extra, built["changed_fill_cells"])
 
-    def test_the_record_keeps_the_census_of_both_streams_apart_from_the_precheck(self):
+    def test_refuses_a_readback_that_moves_resizes_or_rescales_a_placement_or_label(self):
+        built, _ = self.build()
+        parent = reopened(self.parent)[0]
+        path = self.out / "out" / trim.OUTPUT
+
+        def edited(change):
+            layout = reopened(path)[0]
+            change(layout)
+            write_gds(layout, self.out / "edited.gds", cell=layout.top_cell())
+            return reopened(self.out / "edited.gds")[0]
+
+        def array(layout):
+            return next(i for i in layout.top_cell().each_inst() if i.is_regular_array())
+
+        def moved(layout):
+            i = array(layout)
+            i.cell_inst = db.CellInstArray(i.cell_index, i.cplx_trans, db.Vector(31000, 1000),
+                                           db.Vector(0, 0), 2, 1)
+
+        def grown(layout):
+            i = array(layout)
+            i.cell_inst = db.CellInstArray(i.cell_index, i.cplx_trans, i.a, i.b, 3, 1)
+
+        def turned(layout):
+            top = layout.top_cell()
+            index = layout.layer(36, 10)
+            text = next(s for s in top.shapes(index).each() if s.is_text())
+            top.shapes(index).erase(text)
+            top.shapes(index).insert(db.Text("F2_403", db.Trans(1, False, 100000, 5000)))
+
+        def rescaled(layout):
+            layout.dbu = 0.002
+
+        for change, message in ((moved, "instance placement"), (grown, "instance placement"),
+                                (turned, "label"), (rescaled, "database unit")):
+            with self.subTest(change.__name__), self.assertRaisesRegex(ValueError, message):
+                trim.readback(parent, edited(change), built["changed_fill_cells"])
+
+    def test_dummy_the_top_cell_owns_is_cut_at_the_identity_transform(self):
+        layout = db.Layout()
+        layout.dbu = 0.001
+        top = layout.create_cell("chip_top")
+        top.shapes(layout.layer(*MET1_DUMMY)).insert(db.Box(0, 0, 3000, 3000))
+        top.shapes(layout.layer(*MET1_DUMMY)).insert(db.Box(20000, 0, 23000, 3000))
+        top.shapes(layout.layer(*MET1)).insert(db.Box(3500, 0, 4500, 3000))
+        built = trim.trim(layout)
+        self.assertEqual(built["fill_masters"], ["chip_top"])
+        self.assertEqual(built["changed_fill_cells"], {"chip_top": {"34/4": 4500000}})
+        self.assertEqual(findings(top, MET1_DUMMY, MET1), 0)
+
+    def runner(self, markers=None, rules=RULES, seen=None):
+        """A native deck stand-in: its report is a function of the stream it is given."""
+        def run(gds, path):
+            if seen is not None:
+                seen.append(digest(gds))
+            report(path, rules=rules, items=(markers or {}).get(digest(gds), ()))
+        return run
+
+    def test_the_record_runs_the_decks_on_verified_copies_apart_from_the_precheck(self):
         built, _ = self.build()
         out = self.out / "out"
-        decks = (self.out / "parent.lyrdb", out / "dummy.lyrdb")
-        report(decks[0], items=["DM1.3", "DM1.3", "DM3.3"])
-        report(decks[1])
         (out / trim.BUILD).write_text(json.dumps(built))
         kwargs = {"klayout": "KLayout 0.30.12", "pdk": "gf180mcuD at f6eeac7"}
-        record = trim.record(out, self.parent, decks[0], decks[1], **kwargs)
+        seen = []
+        run = self.runner({built["parent_gds_sha256"]: ["DM1.3", "DM1.3", "DM3.3"]}, seen=seen)
+        record = trim.record(out, self.parent, run, **kwargs)
+        self.assertEqual(seen, [built["parent_gds_sha256"], built["gds_sha256"]])
         deck = record["foundry_deck"]
         self.assertEqual(deck["parent"]["dummy_to_drawn_spacing"],
                          {"Metal1": 2, "Metal2": 0, "Metal3": 1, "Metal4": 0, "Metal5": 0})
         self.assertEqual(deck["parent"]["per_layer"]["Metal1"], {"DM1.2b": 0, "DM1.3": 2, "DM1.8": 0})
         self.assertEqual((deck["parent"]["categories"], deck["parent"]["markers"]),
                          (15, {"DM1.3": 2, "DM3.3": 1}))
+        self.assertEqual((deck["parent"]["gds_sha256"], deck["trimmed"]["gds_sha256"]),
+                         (built["parent_gds_sha256"], built["gds_sha256"]))
         self.assertEqual((deck["trimmed"]["categories"], deck["trimmed"]["markers"]), (15, {}))
         self.assertEqual(deck["trimmed"]["dummy_to_drawn_spacing"], {metal: 0 for metal in landing.METALS})
         self.assertEqual((record["gds_sha256"], record["trimmed"]), (built["gds_sha256"], True))
@@ -209,22 +269,43 @@ class SharedMasterTrim(unittest.TestCase):
                          ("KLayout 0.30.12", "gf180mcuD at f6eeac7"))
         self.assertEqual(record["wafer_space_precheck"], {"status": "not run",
                          "kept_by": "the shared die of gf180-ws-run3, apart from this record"})
-        report(decks[1], items=["DM4.3"])
+
+    def test_the_record_refuses_a_dirty_stream_whatever_report_is_lying_about(self):
+        built, _ = self.build()
+        out = self.out / "out"
+        (out / trim.BUILD).write_text(json.dumps(built))
+        kwargs = {"klayout": "KLayout 0.30.12", "pdk": "gf180mcuD at f6eeac7"}
+        # a stale clean report left beside the stage must not stand for a dirty stream
+        report(out / "dummy.lyrdb")
+        dirty = self.runner({built["gds_sha256"]: ["DM4.3"]})
         with self.assertRaisesRegex(ValueError, "reports {'DM4.3': 1} on the trimmed carrier"):
-            trim.record(out, self.parent, decks[0], decks[1], **kwargs)
-        report(decks[0], rules=RULES[:14])
+            trim.record(out, self.parent, dirty, **kwargs)
         with self.assertRaisesRegex(ValueError, "15-rule dummy metal deck"):
-            trim.record(out, self.parent, decks[0], decks[1], **kwargs)
+            trim.record(out, self.parent, self.runner(rules=RULES[:14]), **kwargs)
         other = reopened(self.parent)[0]
         other.top_cell().shapes(other.layer(*MET1)).insert(db.Box(0, 0, 1000, 1000))
         write_gds(other, self.out / "another.gds", cell=other.top_cell())
         saved = (out / trim.OUTPUT).read_bytes()
         (out / trim.OUTPUT).write_bytes((self.out / "another.gds").read_bytes())
         with self.assertRaisesRegex(ValueError, "does not hold the streams of its build record"):
-            trim.record(out, self.parent, decks[0], decks[1], **kwargs)
+            trim.record(out, self.parent, self.runner(), **kwargs)
         (out / trim.OUTPUT).write_bytes(saved)
         with self.assertRaisesRegex(ValueError, "does not hold the streams of its build record"):
-            trim.record(out, self.out / "another.gds", decks[0], decks[1], **kwargs)
+            trim.record(out, self.out / "another.gds", self.runner(), **kwargs)
+
+    def test_the_record_refuses_a_deck_that_leaves_no_report_or_alters_its_input(self):
+        built, _ = self.build()
+        out = self.out / "out"
+        (out / trim.BUILD).write_text(json.dumps(built))
+        kwargs = {"klayout": "KLayout 0.30.12", "pdk": "gf180mcuD at f6eeac7"}
+        with self.assertRaises(FileNotFoundError):
+            trim.record(out, self.parent, lambda gds, path: None, **kwargs)
+
+        def alters(gds, path):
+            Path(gds).write_bytes(b"x")
+            report(path)
+        with self.assertRaisesRegex(ValueError, "changed the stream it read"):
+            trim.record(out, self.parent, alters, **kwargs)
 
     def test_the_committed_record_names_the_delivered_stream_and_a_clean_census(self):
         record = json.loads(RECORD.read_text())
@@ -249,7 +330,7 @@ class SharedMasterTrim(unittest.TestCase):
         self.assertEqual(record["wafer_space_precheck"]["status"], "not run")
 
     @unittest.skipUnless(os.environ.get("TRIM_DUMMY_PARENT"),
-                         "needs the delivered carrier as candidate.gds under TRIM_DUMMY_PARENT")
+                         "needs the repaired carrier as candidate.gds under TRIM_DUMMY_PARENT")
     def test_build_reproduces_the_recorded_stream(self):
         parent = Path(os.environ["TRIM_DUMMY_PARENT"]) / "candidate.gds"
         with tempfile.TemporaryDirectory() as directory:

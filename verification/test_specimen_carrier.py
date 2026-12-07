@@ -34,6 +34,7 @@ from probe_carrier import (
     dut_owners,
     extract,
     remove_ring_isolation,
+    ring_return,
     ring_return_paths,
 )
 from specimen_banks import (
@@ -97,6 +98,37 @@ def lef_obstructions(path):
     return blocked
 
 
+def bypass_fixture():
+    """A die whose oscillator return reaches a grounded specimen tap and package VSS
+    once the oscillator's isolation wells are gone, and nothing while they remain."""
+    layout = db.Layout()
+    layout.dbu = 0.001
+    top = layout.create_cell("chip_top")
+    stack = (34, 35, 36, 38, 42, 40, 46, 41, 81)
+
+    def tap(cell, upto):
+        for n, d in ((22, 0), (31, 0)):
+            cell.shapes(layout.layer(n, d)).insert(db.Box(0, 0, 1000, 1000))
+        cell.shapes(layout.layer(33, 0)).insert(db.Box(300, 300, 700, 700))
+        for n in stack[: stack.index(upto) + 1]:
+            cell.shapes(layout.layer(n, 0)).insert(db.Box(0, 0, 1000, 1000))
+
+    ring = layout.create_cell("dut_ro_bank")
+    core = layout.create_cell("isolated_core")
+    tap(core, 36)
+    for well in ((12, 0), (204, 0)):
+        core.shapes(layout.layer(*well)).insert(db.Box(-500, -500, 1500, 1500))
+    ring.insert(db.CellInstArray(core.cell_index(), db.Trans()))
+    ring.shapes(layout.layer(36, 10)).insert(db.Text("vss", 500, 500))
+    bank = layout.create_cell("dut_moscap_bank")
+    tap(bank, 81)
+    bank.shapes(layout.layer(36, 10)).insert(db.Text("VSS", 500, 500))
+    top.insert(db.CellInstArray(ring.cell_index(), db.Trans()))
+    top.insert(db.CellInstArray(bank.cell_index(), db.Trans(10000, 0)))
+    top.shapes(layout.layer(81, 10)).insert(db.Text("VSS", 10500, 500))
+    return layout, top
+
+
 class SpecimenCarrier(unittest.TestCase):
     def test_receiver_routes_and_measured_revision(self):
         carrier = FLOW / "device-carrier"
@@ -131,11 +163,11 @@ class SpecimenCarrier(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Router terminals differ"):
             fix_receiver_routes(dict.fromkeys(nets, ""), routes)
 
-    def test_nominal_receiver_measurements_bind_the_parasitics_and_both_fixture_modes(
+    def test_superseded_pad_receiver_measurements_bind_the_parasitics_and_both_fixture_modes(
         self,
     ):
         carrier = FLOW / "device-carrier"
-        record = json.loads((carrier / "receiver-measurements.json").read_text())
+        record = json.loads((carrier / "receiver-measurements-superseded.json").read_text())
         self.assertEqual(
             record["spef_sha256"],
             hashlib.sha256((carrier / "receiver.spef").read_bytes()).hexdigest(),
@@ -157,10 +189,10 @@ class SpecimenCarrier(unittest.TestCase):
         )
         self.assertLess(abs(record["released_minus_bare_ua"]), 0.100)
 
-    def test_eight_ring_fixture_compares_matched_currents_and_periodic_activity(self):
+    def test_superseded_pad_eight_ring_fixture_compares_matched_currents_and_periodic_activity(self):
         carrier = FLOW / "device-carrier"
-        record = json.loads((carrier / "bank-receiver-measurements.json").read_text())
-        nominal = json.loads((carrier / "receiver-measurements.json").read_text())
+        record = json.loads((carrier / "bank-receiver-measurements-superseded.json").read_text())
+        nominal = json.loads((carrier / "receiver-measurements-superseded.json").read_text())
         self.assertEqual(record["reference_sha256"], nominal["reference_sha256"])
         self.assertEqual(record["spef_sha256"], nominal["spef_sha256"])
         bank = ROOT / "design/bank/ro_bank.spice"
@@ -174,7 +206,7 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertEqual(record["enable_high_v"], record["logic_v"])
         points = record["states"]
         self.assertEqual(set(points), {"released", "bare", "high", "stopped"})
-        witness_record = json.loads((carrier / "bank-current-spectrum.json").read_text())
+        witness_record = json.loads((carrier / "bank-current-spectrum-superseded.json").read_text())
         self.assertEqual(points, {k: witness_record["states"][k] for k in points})
         self.assertEqual(record["reference_sha256"], witness_record["reference_sha256"])
         for key in ("bank_gds_sha256", "bank_pex_sha256"):
@@ -215,10 +247,10 @@ class SpecimenCarrier(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cover three reference cycles"):
             current_harmonics(rows[:1000], frequency)
 
-    def test_fixture_release_measures_all_sixteen_bank_gates_on_the_placed_sources(self):
+    def test_superseded_pad_fixture_release_measures_all_sixteen_bank_gates_on_the_placed_sources(self):
         carrier = FLOW / "device-carrier"
-        record = json.loads((carrier / "bank-fixture-release.json").read_text())
-        reference = json.loads((carrier / "fixture-release.json").read_text())
+        record = json.loads((carrier / "bank-fixture-release-superseded.json").read_text())
+        reference = json.loads((carrier / "fixture-release-superseded.json").read_text())
         self.assertEqual(record["receiver_reference_sha256"], reference["reference_sha256"])
         self.assertEqual(record["spef_sha256"], reference["spef_sha256"])
         # The placed bank is the isolated-return mask, not design/bank/ro_bank.gds.
@@ -317,31 +349,7 @@ class SpecimenCarrier(unittest.TestCase):
         self.assertEqual(bank["removed_wells"]["substrate_pickups"], 5396)
 
     def test_substrate_trace_reports_a_return_bypass_once_the_wells_are_removed(self):
-        layout = db.Layout()
-        layout.dbu = 0.001
-        top = layout.create_cell("chip_top")
-        stack = (34, 35, 36, 38, 42, 40, 46, 41, 81)
-
-        def tap(cell, upto):
-            for n, d in ((22, 0), (31, 0)):
-                cell.shapes(layout.layer(n, d)).insert(db.Box(0, 0, 1000, 1000))
-            cell.shapes(layout.layer(33, 0)).insert(db.Box(300, 300, 700, 700))
-            for n in stack[: stack.index(upto) + 1]:
-                cell.shapes(layout.layer(n, 0)).insert(db.Box(0, 0, 1000, 1000))
-
-        ring = layout.create_cell("dut_ro_bank")
-        core = layout.create_cell("isolated_core")
-        tap(core, 36)
-        for well in ((12, 0), (204, 0)):
-            core.shapes(layout.layer(*well)).insert(db.Box(-500, -500, 1500, 1500))
-        ring.insert(db.CellInstArray(core.cell_index(), db.Trans()))
-        ring.shapes(layout.layer(36, 10)).insert(db.Text("vss", 500, 500))
-        bank = layout.create_cell("dut_moscap_bank")
-        tap(bank, 81)
-        bank.shapes(layout.layer(36, 10)).insert(db.Text("VSS", 500, 500))
-        top.insert(db.CellInstArray(ring.cell_index(), db.Trans()))
-        top.insert(db.CellInstArray(bank.cell_index(), db.Trans(10000, 0)))
-        top.shapes(layout.layer(81, 10)).insert(db.Text("VSS", 10500, 500))
+        layout, top = bypass_fixture()
 
         clear = {"grounded_specimen_contacts": [], "package_nets": []}
         self.assertEqual(
@@ -358,6 +366,39 @@ class SpecimenCarrier(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "no isolation wells"):
             remove_ring_isolation(layout, top)
+
+    def test_oscillator_return_check_traces_the_opened_layout_without_reading_a_stream(self):
+        layout, top = bypass_fixture()
+        pickups = {"intact": "kept", "without_isolation_wells": "removed"}
+        with unittest.mock.patch.object(
+            db.Layout, "read", side_effect=AssertionError("the carrier stream was read again")
+        ), unittest.mock.patch("probe_carrier.ring_pickups", return_value=pickups) as window:
+            check = ring_return(layout, top)
+        self.assertEqual(
+            check,
+            {
+                "substrate_paths": {"grounded_specimen_contacts": [], "package_nets": []},
+                "grounded_specimen_contacts_checked": 1,
+                "without_isolation_wells": {
+                    "grounded_specimen_contacts": ["dut_moscap_bank.VSS"],
+                    "package_nets": ["VSS"],
+                },
+                "bank_pickups": pickups,
+            },
+        )
+        window.assert_called_once()
+        self.assertIs(window.call_args.args[0], layout)
+        self.assertIs(window.call_args.args[1], top)
+        with self.assertRaisesRegex(ValueError, "no isolation wells"):
+            remove_ring_isolation(layout, top)
+
+    def test_oscillator_return_check_refuses_a_bypass_before_cutting_the_pickup_window(self):
+        layout, top = bypass_fixture()
+        remove_ring_isolation(layout, top)
+        with unittest.mock.patch("probe_carrier.ring_pickups") as window:
+            with self.assertRaisesRegex(ValueError, "bypasses the pair-2 selector"):
+                ring_return(layout, top)
+        window.assert_not_called()
 
     def test_routing_views_preserve_all_eleven_source_masters_and_expose_their_contacts(
         self,
