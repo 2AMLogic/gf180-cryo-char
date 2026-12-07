@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-07T13:49:45Z (snapshot; compare against live labels)_
+_Generated: 2026-12-07T15:51:14Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -27,7 +27,6 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 - **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(held)*
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads
-- **#269**: Isolate the oscillator Kelvin return from the shared substrate
 - **#274**: Record the December 9 design freeze so post-freeze work can start *(held)*
 - **#288**: Clear inherited dummy metal around routed carrier signals and verify die-level fill
 - **#295**: Route and read back the isolated and native MOS specimen contacts on the full carrier
@@ -40,7 +39,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#396**: Record a selector bench with the controller driving the routed enable nets, and qualify the switched F2/S2 package current on it
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -53,21 +52,21 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#228**: Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py
-- **#269**: Isolate the oscillator Kelvin return from the shared substrate
+- **#257**: Assign and route the oscillator receiver mode control for frequency and current measurements
 - **#288**: Clear inherited dummy metal around routed carrier signals and verify die-level fill
 - **#295**: Route and read back the isolated and native MOS specimen contacts on the full carrier
 - **#330**: Route the isolated FETs and transistor arrays by 2026-12-08 or cut them
 - **#388**: Remove the private klt DRC, extract and rule-category copies in layout/selection (finish #189, #202, #208)
 - **#391**: Drop the 14 analog-bench entries from the item 10 hygiene inventory so bench edits stop staling the attestation
-- **#396**: Record a selector bench with the controller driving the routed enable nets, and qualify the switched F2/S2 package current on it
 - **#405**: Deliver the device characterization structures as one clean, compact block for the shared Run 3 die
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#415**: feat(flow): open Metal1 and Metal2 under the perimeter MIMs and measure the three ruled array stages on it
 - **#416**: feat(layout): deliver cryo_char_block, the device characterization block for the shared Run 3 die
+- **#422**: feat(receiver): propose Decision 0005 for the register-driven oscillator receiver mode and rework the benches
+- **#423**: feat(flow): route the ruled array stages with the decoder's member enables
 
 ## Approved (Awaiting Merge)
 
@@ -87,7 +86,7 @@ Issues carrying `loom:curated`.
 - **#203**: Factor six fill_partitions.py + density_fill + landing.trim pipelines into layout/selection/landing.py *(curated)* *(held)*
 - **#221**: Consolidate duplicated ngspice runner, reading parser, and CSV replay boilerplate across sim/switch-loading and sim/pad-loading *(curated)* *(held)*
 - **#228**: Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py *(curated)*
-- **#269**: Isolate the oscillator Kelvin return from the shared substrate *(curated)*
+- **#257**: Assign and route the oscillator receiver mode control for frequency and current measurements *(curated)*
 - **#288**: Clear inherited dummy metal around routed carrier signals and verify die-level fill *(curated)*
 - **#295**: Route and read back the isolated and native MOS specimen contacts on the full carrier *(curated)*
 - **#312**: Add a generator for the isolated-return oscillator bank before tape-out *(curated)* *(held)*
@@ -111,11 +110,11 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 2 |
 | Very important | 1 |
-| Important | 10 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 9 |
+| Important | 9 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
+| In Progress (`loom:building`) | 8 |
 | Held, no other bucket | 5 |
-| PRs awaiting review | 2 |
+| PRs awaiting review | 3 |
 | Approved PRs awaiting merge | 3 |
 | Curated | 13 |
 | Architect / Hermit proposals | 3 |

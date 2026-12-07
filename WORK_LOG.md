@@ -11,6 +11,10 @@ _None yet._
 
 ### 2026-12-07
 
+- **Issue #269** (closed): Isolate the oscillator Kelvin return from the shared substrate
+- **PR #421**: fix(flow): replay the oscillator Kelvin bench with the selector controls as routed
+- **PR #415**: feat(flow): open Metal1 and Metal2 under the perimeter MIMs and measure the three ruled array stages on it
+- **Issue #397** (closed): check_ring_controls.py pulls in KLayout only for the CODES constant, so the documented replay needs the extraction stack it says it does not
 - **PR #395**: feat(flow): check the routed enable nets of the eight oscillator Kelvin addresses
 - **Issue #417** (closed): test(verification): carrier stage-selection failure diff is slow when net order differs
 - **PR #418**: test(verification): check carrier net order before comparing route entries
