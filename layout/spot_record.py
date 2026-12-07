@@ -537,11 +537,13 @@ def _diecheck_fields(
         # large for git and goes to the artifact store, as a built die does.
         gds = out / "filled.gds"
         tools = spot.load_json(out / "tools.json", {}) or {}
-        filled = {
-            "name": "filled.gds",
-            **{key: job["input"]["gds"][key] for key in ("sha256", "bytes")},
-            "artifact": artifact_put(gds, f"block/{bundle.name}/cryo_char_block.gds", tools.get("klayout", "klayout")),
-        }
+        checked = job["input"]["gds"]
+        if not gds.is_file() or gds.stat().st_size != checked["bytes"] or records.sha256_file(gds) != checked["sha256"]:
+            raise spot.DriverError("collected filled.gds differs from the checked GDS")
+        artifact = artifact_put(gds, f"block/{bundle.name}/cryo_char_block.gds", tools.get("klayout", "klayout"))
+        if artifact.get("sha256") != checked["sha256"] or artifact.get("size") != checked["bytes"]:
+            raise spot.DriverError("artifact entry differs from the checked GDS")
+        filled = {**checked, "artifact": artifact}
     return {
         "status": "pass" if passed else "fail",
         "input": job["input"],
@@ -847,15 +849,18 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
         out_dir = shard / "files" / spot.STAGES[stage]["output"]
         job = spot.load_json(out_dir / ("diecheck.json" if stage == "diecheck" else "blockcheck.json"))
         if job:
+            original = job["input"].get("unfilled" if stage == "blockcheck" else "gds")
+            if not original or not original.get("name") or not original.get("sha256"):
+                raise spot.DriverError(f"{stage} summary is missing the staged GDS identity")
             staged["input"] = {
-                "label": Path(job["input"]["gds"]["name"]).stem,
-                "gds": job["input"]["gds"],
+                "label": Path(original["name"]).stem,
+                "gds": original,
                 "def": job["input"]["def"],
                 "break": (job.get("open_control") or {}).get("break"),
                 "budget": (job.get("options") or {}).get("budget", {}),
                 **({} if stage == "diecheck" else {"top": (job.get("pins") or {}).get("top")}),
             }
-        else:
+        elif stage == "diecheck":
             partial = _partial_diecheck_input(out_dir)
             if partial:
                 staged["input"] = partial

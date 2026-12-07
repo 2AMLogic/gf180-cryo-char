@@ -26,7 +26,7 @@ commit it was read against (`c23f4003`, `floorplan/regions.csv` and
 | CLK, RST_N | S | Metal2 | INPUT | `clk_pad`, `rst_n_pad` | yes, to `ctrl.clk`, `ctrl.rst_n` |
 | ADDR[0:9], MEAS_EN, RO_EN | S | Metal2 | INPUT | the select register, on die | yes, to the controller's own pins |
 | VSS | ring flush with the boundary; pin segments on the east and west sides | Metal5 | GROUND | the template's ground pads | the ring only: the macros' VSS is not strapped yet |
-| VDD | inner ring; pin segments on the east and west sides | Metal5 | POWER | the template's supply pads | the ring only |
+| VDD | four edge tabs per east and west side, connected by Via4 to the inner ring | Metal4 | POWER | the template's supply pads | the ring only |
 
 The south pins sit where the controller's own pins are: each is a Metal2 stub
 from the controller pin it is bound to (`contract.json`, `bound`) straight
@@ -40,13 +40,15 @@ DVSS are not its pins; the shared die ties them to VDD and VSS at the pads.
 the oscillator bank's `vprog` is VDD and its `vsub` is VSS, while its `vss` is
 the isolated local return that selection pair 2 measures, not the block's VSS.
 
+Each VDD tab is 4 µm wide on Metal4. It passes under the Metal5 VSS ring
+and reaches the VDD ring through four Via4 cuts, centered 22 µm inside the
+edge. VSS accepts a Metal5 stripe directly at the edge. A fixture extending
+2 µm wide stripes from outside both edges to all 16 published ports had
+zero violations on the pinned GF180D `all,-antenna,-density,-cup` selection.
+
 **Oscillator mode control.** The standalone package drove the ring bank's
 receiver controls (`read`, `read_b`) from `bidir[2]`. On the shared die that
-pad is SPI_SCLK, so they have no binding. The retained oscillator measurement
-is the spec's (pair 1 forces and senses VRO, pair 2 returns the local ground,
-`RO_EN` enables the selected ring, `RO_OUT` carries the divided output). The
-two controls are left unconnected until an operator ruling binds them or cuts
-the receiver-mode readout; `contract.json` says so under `oscillator_mode`.
+pad is SPI_SCLK, so they have no binding. Divided-frequency readout is pending. The target uses pair 1 for VRO and pair 2 for local return. A working path to `RO_OUT` requires specimen and supply routing, a binding for `read` and `read_b`, and verification of the selected receiver state. The operator’s choice of receiver mode is open in `contract.json`.
 
 ## What fits, and what the full set needs
 
@@ -72,14 +74,16 @@ they are 1.9 mm wide and 0.8 mm tall, and neither fits beside the core band's
 columns, so the full set needs a band of its own. At the occupancy of the
 45-macro carrier the array routes were trial-routed on (50.2%) the same
 footprint asks for 1,860 µm of height, which agrees with the plan's 1,830 µm.
-So the full set needs the region to grow from 1,000 to about 1,850 µm; without
-that, 454 and 455 are the specimens that do not fit. The cut is recorded under
-its codes in [decision 0004](../../spec/0004-run3-block-cuts.md), which stays
-`proposed` until its reviews and the operator's ratification; the codes stay
-reserved.
+These estimates compare the two fixed plans. Restoring both perimeter MIMs moves
+the 23 upper switch banks north by 865 µm and requires routing to their new
+locations. The study did not evaluate a single perimeter MIM or a different placement.
+The region plan loses the perimeter fit because the two remaining capacitors
+have the same perimeter-to-area ratio. The codes stay reserved while the
+operator considers the coverage loss. The current controller still raises READY
+for both empty addresses. Re-synthesis and a cut-code test are pending. [Decision 0004](../../spec/0004-run3-block-cuts.md)
 
-Both outlines are placement estimates. The 45% the footprints leave is for
-routing, power and keepouts; the transistor-array routing of #330 is the open
+Both outlines are placement estimates. The region plan leaves 1.672 mm²
+(54.84%) for routing, power and keepouts. The transistor-array routing of #330 is the open
 risk, and neither outline includes the shared die's own straps around the
 block.
 
@@ -136,6 +140,7 @@ block (`layout/block/fill.py`), and the fill reaches the block's own edge.
 
 ```sh
 layout/blockcheck/run.sh check
+mkdir -p layout/_work
 gzip -dc layout/block/cryo_char_block.gds.gz > layout/_work/block.gds
 layout/blockcheck/run.sh submit --gds layout/_work/block.gds --def layout/block/cryo_char_block.def \
     --label cryo-char-block --top cryo_char_block --break ctrl.clk \
@@ -172,7 +177,7 @@ this compare is about the wiring between macros and to the boundary.
 
 - Built and committed: the contract, the fit study, the GDS, the LEF, the
   DEF and the reference, bound by `manifest.json`.
-- Checked on the Spot pool: record
+- The previous geometry passed on the Spot pool in record
   [`20261207-104052-7cfb2b4-cryo-char-block`](records/20261207-104052-7cfb2b4-cryo-char-block/record.md),
   `pass`. On the filled stream (SHA-256 `597f4645…`, stored as
   `block/20261207-104052-7cfb2b4-cryo-char-block/cryo_char_block.gds` in
@@ -182,9 +187,8 @@ this compare is about the wiring between macros and to the boundary.
   opened mismatched, naming `OPEN_CTRL_CLK`; the three precheck deck
   selections found nothing (`all,-antenna,-density,-cup` over 737
   categories, `density`, `antenna` over 24); both reports replayed. The
-  record binds the committed unfilled stream (`a24ca847…`), the DEF, the
-  pin groups and the fill readback, and CI checks it against the committed
-  files (`verification/test_block.py`).
+  record binds its unfilled stream (`a24ca847…`), DEF, pin groups and fill readback.
+  The revised supply geometry and DEF await a new Spot record.
 - Three things the deck needed to fill a pad-free block cleanly, all in the
   job: the wrapper that cancels the seal-ring border, poly2 fill dropped
   where no dummy COMP covers it (DPF.1, two shapes in the oscillator bank),

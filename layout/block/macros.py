@@ -73,6 +73,7 @@ class Macro:
     codes: tuple[int, ...]
     gds: Path
     lef: Path
+    lef_master: str
     gds_sha256: str
     by_origin: bool = False
 
@@ -156,7 +157,7 @@ def catalogue(work: Path | None = None) -> dict[str, Macro]:
         elif (box.width(), box.height()) != (width, height):
             raise ValueError(f"{cell.name} draws {box.width()} by {box.height()} nm; its abstract says {width} by {height}")
         macros[cell.name] = Macro(
-            cell.name, group, width, height, tuple(_labels(layout, cell)), codes, gds, lef,
+            cell.name, group, width, height, tuple(_labels(layout, cell)), codes, gds, lef, lef_name,
             sha256_file(gds), by_origin,
         )
 

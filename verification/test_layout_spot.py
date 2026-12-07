@@ -1920,6 +1920,34 @@ class JobScriptTests(unittest.TestCase):
         )
         return result, self.root / "diecheck" / "out", scripts
 
+    def test_record_recovers_original_block_and_publishes_only_the_checked_bytes(self):
+        result, out, _ = self.block_check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        shard = self.root / "s00"
+        (shard / "files").mkdir(parents=True)
+        (shard / "files/diecheck").symlink_to(out.parent)
+        (shard / "run.json").write_text(json.dumps({"commit": "stub", "input_sha256": {"source_tarball": "tar"}}))
+        with mock.patch.object(spot_record, "pins_at", return_value=PINS):
+            staged = spot_record.recovered_submit_record("test", "blockcheck", shard)
+        checked = self.out("diecheck", "out", "blockcheck.json")["input"]
+        self.assertEqual(staged["input"]["label"], self.stub_gds.stem)
+        self.assertEqual(staged["input"]["gds"], checked["unfilled"])
+
+        entry = {"sha256": checked["gds"]["sha256"], "size": checked["gds"]["bytes"]}
+        record = spot_record._FIELDS["blockcheck"]
+        with mock.patch.object(spot_record, "artifact_put", return_value=entry) as put:
+            fields = record(out, staged, {"ok": True}, self.root, None)
+            self.assertEqual(fields["status"], "pass")
+            self.assertEqual(fields["gds"]["artifact"], entry)
+            put.return_value = {**entry, "sha256": "0" * 64}
+            with self.assertRaisesRegex(spot.DriverError, "artifact entry"):
+                record(out, staged, {"ok": True}, self.root, None)
+            put.reset_mock()
+            (out / "filled.gds").write_bytes(b"x" * entry["size"])
+            with self.assertRaisesRegex(spot.DriverError, "collected filled.gds"):
+                record(out, staged, {"ok": True}, self.root, None)
+            put.assert_not_called()
+
     def test_a_block_check_fills_first_runs_three_decks_and_no_census(self):
         """``--top`` turns the die check into a block check (issue #405): the
         stream is filled before the decks run, the reference takes the block's

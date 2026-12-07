@@ -56,18 +56,18 @@ class ContractTests(unittest.TestCase):
             self.assertTrue(0 < at < 3_048_000, bus)
         self.assertEqual(x["GUARD"] - x["S1"], 1_620_000)
 
-    def test_the_supply_pins_are_both_rings_east_and_west_sides(self):
+    def test_the_supply_pins_reach_both_edges_and_overlap_their_rings(self):
         import klayout.db as db
 
         width, height = 3_048_000, 1_000_000
         segments = interface.supply_segments(width, height)
         self.assertEqual(len(segments), 16)
-        for net, box in segments:
-            self.assertEqual(box.width(), interface.RING_WIDTH_NM)
-            inset = 0 if net == "VSS" else interface.RING_WIDTH_NM + interface.RING_SPACE_NM
-            self.assertIn(box.left, (inset, width - inset - interface.RING_WIDTH_NM), (net, box))
-            self.assertGreater(box.top, box.bottom)
         rings = interface.rings(width, height)
+        metal = {net: ring for net, ring, _ in rings}
+        for net, box in segments:
+            self.assertTrue(box.left == 0 or box.right == width, (net, box))
+            self.assertFalse((metal[net] & db.Region(box)).is_empty())
+            self.assertGreater(box.top, box.bottom)
         self.assertEqual([net for net, _, _ in rings], ["VSS", "VDD"])
         ring_width = interface.RING_WIDTH_NM
         for net, ring, inset in rings:
@@ -113,6 +113,30 @@ class FloorplanTests(unittest.TestCase):
             macro = self.macros[name]
             boxes[name] = db.Box(x, y, x + macro.width_nm, y + macro.height_nm)
         return boxes
+
+    def test_def_import_resolves_every_placed_instance_against_its_lef(self):
+        import klayout.db as db
+
+        for scenario in ("region", "full"):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as tmp:
+                plan = floorplan.place(scenario, self.macros, self.contract)
+                path = BLOCK / "cryo_char_block.def"
+                if scenario == "full":
+                    path = Path(tmp) / "full.def"
+                    build.write_def(path, plan, self.macros, self.contract, {})
+                options = db.LoadLayoutOptions()
+                config = options.lefdef_config
+                config.read_lef_with_def = False
+                config.macro_resolution_mode = 1  # use the LEF shapes, including macros with FOREIGN
+                config.lef_files = sorted({str(self.macros[name].lef) for name in plan.kept})
+                options.lefdef_config = config
+                layout = db.Layout()
+                layout.read(str(path), options)
+                cells = [i.cell for i in layout.cell(self.contract["top"]).each_inst()]
+                self.assertCountEqual([cell.name for cell in cells],
+                                      [self.macros[name].lef_master for name in plan.kept])
+                for cell in cells:
+                    self.assertFalse(cell.is_ghost_cell() or cell.is_empty(), cell.name)
 
     def test_the_region_scenario_fits_every_macro_it_keeps_inside_the_outline(self):
         placed = floorplan.place("region", self.macros, self.contract)
@@ -304,13 +328,25 @@ class NetlistBlockTests(unittest.TestCase):
         defn = netlist.read_def(self._def(" - N ( PIN N ) ( u1 p ) + USE SIGNAL ;\n"))
         joined = {"leaf": [["p", "q"]], "cryo_char_ctrl": [["a", "b"]]}
         text = netlist.emit(defn, self.PINS_CTRL, [], joined=joined, top="cryo_char_block")
-        self.assertIn("Xctrl n1 n2 n3 joined_cryo_char_ctrl_1 joined_cryo_char_ctrl_1 n4 cryo_char_ctrl", text)
+        self.assertIn("Xctrl n1 n2 n3 joined_ctrl_1 joined_ctrl_1 n4 cryo_char_ctrl", text)
         self.assertIn("Xu1 N N leaf", text)
         self.assertIn("pins joined inside a master 2", text)
         with self.assertRaises(netlist.NetlistError):
             netlist.emit(defn, self.PINS_CTRL, [], joined={"cryo_char_ctrl": [["clk", "nope"]]}, top="t")
         with self.assertRaises(netlist.NetlistError):
             netlist.emit(defn, self.PINS_CTRL, [], joined={"absent": [["a", "b"]]}, top="t")
+
+    def test_two_instances_have_independent_joined_nets_and_open_controls(self):
+        defn = netlist.read_def(self._def("").replace("ctrl cryo_char_ctrl", "a leaf"))
+        pins = {"leaf": ["p", "q"]}
+        joined = {"leaf": [["p", "q"]]}
+        text = netlist.emit(defn, pins, [], joined=joined)
+        self.assertIn("Xa joined_a_1 joined_a_1 leaf", text)
+        self.assertIn("Xu1 joined_u1_1 joined_u1_1 leaf", text)
+        defn["nets"] = {"N": [("a", "p")]}
+        text = netlist.emit(defn, pins, [], joined=joined, break_pin=("a", "p"))
+        self.assertIn("Xa open_a_p N leaf", text)
+        self.assertIn("Xu1 joined_u1_1 joined_u1_1 leaf", text)
 
     def test_a_declared_group_must_be_backed_by_one_conductor(self):
         cells = {"m": ["a", "b", "c", "d"]}
@@ -428,6 +464,42 @@ class CommittedBlockTests(unittest.TestCase):
         self.assertEqual(len(abstract["pins"]["VDD"]), 8)
         self.assertEqual(len(abstract["pins"]["VSS"]), 8)
 
+    def test_external_supply_routes_follow_the_published_ports_to_separate_rings(self):
+        import klayout.db as db
+
+        lef = parse_macro(BLOCK / "cryo_char_block.lef")
+        width = lef["size_nm"][0]
+        metal5 = db.Region(self.top.shapes(self.layout.layer(81, 0))).merged()
+        rings = sorted(metal5.each(), key=lambda poly: poly.bbox().left)
+        self.assertEqual(len(rings), 2)
+        via4 = db.Region(self.top.shapes(self.layout.layer(41, 0)))
+        for net, number in (("VSS", 81), ("VDD", 46)):
+            layer = "Metal5" if net == "VSS" else "Metal4"
+            obs = db.Region()
+            for _, coords in lef["obs"][layer]:
+                obs.insert(db.Box(*coords))
+            drawn = db.Region(self.top.begin_shapes_rec(self.layout.layer(number, 0))).merged()
+            for _, _, coords in lef["pins"][net]:
+                port = db.Box(*coords)
+                west = port.left == 0
+                self.assertTrue(west or port.right == width)
+                y = port.center().y
+                # A 2 µm wide host stripe crossing the outline into this port.
+                route = db.Region(db.Box(-5_000 if west else width - 2_000, y - 1_000,
+                                         2_000 if west else width + 5_000, y + 1_000))
+                self.assertTrue((route.sized(500) & obs).is_empty(), (net, port))
+                self.assertTrue((db.Region(port) - drawn).is_empty())
+                conductor = drawn.interacting(route)
+                self.assertEqual(conductor.count(), 1)
+                if net == "VSS":
+                    self.assertEqual(conductor.bbox(), rings[0].bbox())
+                else:
+                    cuts = via4 & conductor
+                    self.assertEqual(cuts.count(), 4)
+                    self.assertTrue((cuts.sized(200) - conductor).is_empty())
+                    self.assertTrue((cuts.sized(200) - db.Region(rings[1])).is_empty())
+                    self.assertTrue((cuts & db.Region(rings[0])).is_empty())
+
     def test_every_south_pin_reaches_the_controller_pin_it_is_bound_to(self):
         import klayout.db as db
 
@@ -463,6 +535,10 @@ class CommittedBlockTests(unittest.TestCase):
 
     def test_the_def_the_reference_and_the_request_describe_the_same_block(self):
         defn = netlist.read_def((BLOCK / "cryo_char_block.def").read_text())
+        for name, entry in self.manifest["macros"].items():
+            component = "ctrl" if name == catalogue.CONTROLLER else name
+            master = defn["components"][component]
+            self.assertEqual(master, entry["lef"]["master"])
         self.assertEqual(len(defn["components"]), 43)
         self.assertEqual(sorted(defn["ports"]), sorted(interface.pin_names(self.contract)))
         self.assertEqual(len(defn["nets"]), 16)
@@ -491,14 +567,19 @@ class BlockRecordTests(unittest.TestCase):
     def test_the_block_check_record_passes_for_the_committed_block(self):
         bundles = sorted((BLOCK / "records").glob("*/record.json"))
         self.assertTrue(bundles, "no block check record under layout/block/records")
-        passing = []
+        manifest = json.loads((BLOCK / "manifest.json").read_text())
+        files = manifest["files"]
+        matches = []
         for path in bundles:
             self.assertEqual(records.check_intact(path.parent), [], path)
             record = records.load_record(path.parent)
-            if record.get("status") == "pass":
-                passing.append(record)
-        self.assertEqual(len(passing), 1)
-        record = passing[0]
+            if (record.get("status") == "pass"
+                    and record["input"]["unfilled"]["sha256"] == files["gds"]["sha256"]
+                    and record["input"]["def"]["sha256"] == files["def"]["sha256"]
+                    and _sha(path.parent / files["reference"]["name"]) == files["reference"]["sha256"]):
+                matches.append(record)
+        self.assertTrue(matches, "no passing Spot record for the delivered GDS, DEF and reference")
+        record = matches[-1]
         self.assertEqual(record["schema"], records.SCHEMA_BLOCKCHECK)
         self.assertEqual(record["top"], "cryo_char_block")
         self.assertEqual(record["input"]["unfilled"]["sha256"], self.manifest_gds())

@@ -10,6 +10,6 @@
 #   layout/blockcheck/run.sh record SHARD_DIR
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 exec python3 -m layout.spot blockcheck "$@"

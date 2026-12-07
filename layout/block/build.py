@@ -9,7 +9,7 @@ top cell and adds the boundary pins of ``contract.json``:
 * the nine north bus pins are Metal4 stubs at the north edge, each under the
   shared die's pad it runs to;
 * VSS and VDD are two closed Metal5 rings, flush with the boundary and one
-  spacing inside it; their east and west sides are the supply pins;
+  spacing inside it. VSS lands on Metal5 and VDD reaches the edges on Metal4;
 * the south pins extend the controller's own pins: each is a Metal2 stub from
   the controller pin the contract binds it to, straight down to the south
   edge, so the pin is connected to the controller in the GDS as delivered.
@@ -88,10 +88,22 @@ def assemble(placement, macros: dict[str, Macro], contract: dict):
         top.shapes(text4).insert(db.Text(bus, db.Trans(x, height - interface.BUS_PIN_LENGTH_NM // 2)))
         pins[bus] = [box]
     metal5, text5 = layout.layer(*interface.METAL5), layout.layer(*interface.METAL5_TEXT)
-    for net, ring, inset in interface.rings(width, height):
+    for net, ring, _ in interface.rings(width, height):
         top.shapes(metal5).insert(ring)
-        top.shapes(text5).insert(db.Text(net, db.Trans(width // 2, inset + interface.RING_WIDTH_NM // 2)))
+        if net == "VSS":
+            top.shapes(text5).insert(db.Text(net, db.Trans(width // 2, interface.RING_WIDTH_NM // 2)))
+    via4 = layout.layer(41, 0)
     for net, box in interface.supply_segments(width, height):
+        if net == "VDD":
+            top.shapes(metal4).insert(box)
+            # Four 0.26 µm Via4 cuts at the tab's inboard end, on VDD only.
+            x = box.right - box.height() // 2 if box.left == 0 else box.left + box.height() // 2
+            y = box.center().y
+            for dx in (-400, 400):
+                for dy in (-400, 400):
+                    top.shapes(via4).insert(db.Box(-130, -130, 130, 130).moved(x + dx, y + dy))
+            if net not in pins:
+                top.shapes(text4).insert(db.Text(net, db.Trans(x, y)))
         pins.setdefault(net, []).append(box)
 
     metal2, text2 = layout.layer(*interface.METAL2), layout.layer(*interface.METAL2_TEXT)
@@ -146,7 +158,7 @@ def write_def(path: Path, placement, macros: dict[str, Macro], contract: dict, b
     for name in placement.kept:
         x, y = placement.macros[name]
         instance = CONTROLLER_INSTANCE if name == CONTROLLER else name
-        lines.append(f"   - {instance} {name} + FIXED ( {x} {y} ) N ;")
+        lines.append(f"   - {instance} {macros[name].lef_master} + FIXED ( {x} {y} ) N ;")
     lines.append("END COMPONENTS")
     uses = {name: ("POWER" if name == "VDD" else "GROUND" if name == "VSS" else "SIGNAL") for name in order}
     nets = []
@@ -276,7 +288,7 @@ def build(out: Path, scenario: str = "region", work: Path | None = None) -> dict
                 "codes": list(macro.codes),
                 "supplies": macro.supplies(),
                 "source": {"path": _relative(macro.gds), "sha256": macro.gds_sha256},
-                "lef": {"path": _relative(macro.lef), "sha256": sha256_file(macro.lef)},
+                "lef": {"master": macro.lef_master, "path": _relative(macro.lef), "sha256": sha256_file(macro.lef)},
             }
             for name, macro in ((name, macros[name]) for name in placement.kept)
         },

@@ -279,12 +279,12 @@
     },
     "VDD": {
       "side": "E",
-      "layer": "Metal5",
+      "layer": "Metal4",
       "direction": "INOUT",
       "use": "POWER",
       "shared": "template supply pads",
       "bound": null,
-      "note": "the inner Metal5 ring; its east and west sides are four pin segments each"
+      "note": "four Metal4 tabs on each east and west edge connect through Via4 to the inner Metal5 ring"
     },
     "VSS": {
       "side": "E",
@@ -340,6 +340,7 @@
     "standalone_pad": "bidir[2]",
     "shared_die": "bidir[2] is SPI_SCLK (docs/pad-table.md); no pad drives the receiver controls",
     "status": "unbound",
-    "_comment": "The retained oscillator measurement is the spec's: pair 1 forces and senses VRO, pair 2 returns the local ground, RO_EN enables the selected ring, and RO_OUT carries the divided output. The receiver-mode readout that the standalone package drove from bidir[2] has no on-die binding on the shared die. `read` and `read_b` are left unconnected in this block until an operator ruling binds them or cuts the receiver-mode readout."
+    "divided_frequency_readout": "pending",
+    "_comment": "The target uses pair 1 for VRO and pair 2 for local return. The specimen and supply routes are open. RO_EN alone cannot enable the path from the selected ring to RO_OUT. Divided-frequency readout requires an operator binding for read and read_b and verification of the routed path."
   }
 }

@@ -35,9 +35,9 @@ BUS_PIN_LENGTH_NM = 20_000
 # Two closed Metal5 rings: VSS flush with the boundary, VDD inside it.
 RING_WIDTH_NM = 12_000
 RING_SPACE_NM = 4_000
-# The supply pins are each ring's east and west sides, cut into segments so
-# the shared die has several landing places on each edge.
+# Each east and west edge has four VSS segments and four VDD tabs.
 SUPPLY_SEGMENTS_PER_EDGE = 4
+VDD_TAB_HALF_WIDTH_NM = 2_000
 SUPPLY_GAP_NM = 4_000
 SUPPLY_INSET_NM = 30_000
 
@@ -74,9 +74,8 @@ def north_pin_x(contract: dict, routing: Path = ROUTING) -> dict[str, int]:
 
 
 def supply_segments(width_nm: int, height_nm: int) -> list[tuple[str, "db.Box"]]:
-    """The supply pins' rectangles: both rings' east and west sides, each cut
-    into ``SUPPLY_SEGMENTS_PER_EDGE`` segments inset from the block's south and
-    north corners by ``SUPPLY_INSET_NM``."""
+    """Four landing sites per side. VSS is on the outer Metal5 ring. Each
+    VDD Metal4 tab reaches the edge beneath VSS and ends over the inner ring."""
     import klayout.db as db
 
     span = height_nm - 2 * SUPPLY_INSET_NM
@@ -85,12 +84,18 @@ def supply_segments(width_nm: int, height_nm: int) -> list[tuple[str, "db.Box"]]
     used = count * length + (count - 1) * SUPPLY_GAP_NM
     bottom = SUPPLY_INSET_NM + (span - used) // 2
     segments = []
-    for net, inset in (("VSS", 0), ("VDD", RING_WIDTH_NM + RING_SPACE_NM)):
-        for side in ("W", "E"):
-            x0 = inset if side == "W" else width_nm - inset - RING_WIDTH_NM
-            for index in range(count):
-                y0 = bottom + index * (length + SUPPLY_GAP_NM)
-                segments.append((net, db.Box(x0, y0, x0 + RING_WIDTH_NM, y0 + length)))
+    inner_center = RING_WIDTH_NM + RING_SPACE_NM + RING_WIDTH_NM // 2
+    for side in ("W", "E"):
+        for index in range(count):
+            y0 = bottom + index * (length + SUPPLY_GAP_NM)
+            mid = y0 + length // 2
+            vss = db.Box(0, y0, RING_WIDTH_NM, y0 + length)
+            vdd = db.Box(0, mid - VDD_TAB_HALF_WIDTH_NM, inner_center + VDD_TAB_HALF_WIDTH_NM,
+                         mid + VDD_TAB_HALF_WIDTH_NM)
+            if side == "E":
+                vss = db.Box(width_nm - vss.right, vss.bottom, width_nm, vss.top)
+                vdd = db.Box(width_nm - vdd.right, vdd.bottom, width_nm, vdd.top)
+            segments.extend((("VSS", vss), ("VDD", vdd)))
     return segments
 
 

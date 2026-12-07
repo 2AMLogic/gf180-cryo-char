@@ -302,14 +302,14 @@ def emit(
         for instance, master in defn["components"].items()
     }
     where = connections(defn, pins)
-    group_of: dict[tuple[str, str], tuple[str, int]] = {}
+    group_of: dict[tuple[str, str], int] = {}
     for master, groups in (joined or {}).items():
         for index, group in enumerate(groups):
             for pin in group:
                 if pin not in pins.get(master, ()):
                     raise NetlistError(f"{master} joins {pin}, which it does not expose")
-                group_of[master, pin] = (master, index)
-    own_group_nets: dict[tuple[str, str, int], str] = {}
+                group_of[master, pin] = index
+    own_group_nets: dict[tuple[str, int], str] = {}
     joined_pins = 0
     for instance, master in masters.items():
         for group in {group_of[master, pin] for pin in pins[master] if (master, pin) in group_of}:
@@ -374,19 +374,21 @@ def emit(
         if net is not None:
             return net
         group = group_of.get((masters[instance], pin))
-        if group is not None:
+        if group is not None and break_pin != (instance, pin):
             joined_pins += 1
-            if group not in own_group_nets:
-                name = f"joined_{group[0]}_{group[1] + 1}"
+            key = (instance, group)
+            if key not in own_group_nets:
+                name = f"joined_{instance}_{group + 1}"
                 while name in taken:
                     name += "_"
                 taken.add(name)
-                own_group_nets[group] = name
-            return own_group_nets[group]
+                own_group_nets[key] = name
+            return own_group_nets[key]
         floating += 1
         if break_pin == (instance, pin):
-            return f"open_{instance}_{pin}"
-        name = f"n{floating}"
+            name = f"open_{instance}_{pin}"
+        else:
+            name = f"n{floating}"
         while name in taken:
             name += "_"
         taken.add(name)

@@ -150,30 +150,30 @@
   "dbu_um": 0.001,
   "files": {
     "def": {
-      "bytes": 4100,
+      "bytes": 4114,
       "name": "cryo_char_block.def",
       "path": "cryo_char_block.def",
-      "sha256": "f11dcce346a7f7b76089071691dc41ceffe917d820a8aab58183368fcaa05b17"
+      "sha256": "78d6a2956e41b3a57861f5285c9094ed22dcc19c6acab09b0f3da9c7d56da91c"
     },
     "gds": {
-      "bytes": 12943318,
-      "gzip_bytes": 2264150,
-      "gzip_sha256": "cd20b8e51fc24f162ba2b82ccafeef802dd8f27fe06f78c8a5a8f0656d9f762f",
+      "bytes": 12945878,
+      "gzip_bytes": 2264713,
+      "gzip_sha256": "95fec1632429259cd86ce5a8f8521818d598ad3ecee5c9587bdd8c3cc596d2a8",
       "name": "cryo_char_block.gds",
       "path": "cryo_char_block.gds.gz",
-      "sha256": "a24ca847c40d4c790d65ca409de7625dba2e538be37111b5c215f7d06ca86bba"
+      "sha256": "1735aafede272e0d031d2cc1f6467a42c65fba84fdf2ccb95896f799960d682d"
     },
     "lef": {
-      "bytes": 7129,
+      "bytes": 7125,
       "name": "cryo_char_block.lef",
       "path": "cryo_char_block.lef",
-      "sha256": "4b02ccdedac1d4be67b213481b9d502ea50f9619fbbd7ead9d3481b2234e0659"
+      "sha256": "0f320249a942498f86d78a58d2140eab87af16a7a277496cc2aab60d28cc5024"
     },
     "pins": {
       "bytes": 76354,
       "name": "pins.json",
       "path": "pins.json",
-      "sha256": "5709ee0089b82d9ba0857fc5ff8c339d5eec6339ebb7e2e4ca65a4cddefb2806"
+      "sha256": "e3625dd27ad67d94317c4c9007277c96309a8fcb37e98d64ce16d5b02b986d90"
     },
     "reference": {
       "bytes": 56160,
@@ -193,6 +193,7 @@
       "codes": [],
       "group": "controller",
       "lef": {
+        "master": "cryo_char_ctrl",
         "path": "flow/readout/cryo_char_ctrl.lef",
         "sha256": "d732df72173f26e7f6d3182520342acc3666e7467dc19a959075341c1fd4f2c5"
       },
@@ -223,6 +224,7 @@
       ],
       "group": "specimen",
       "lef": {
+        "master": "dut_area_diode_bank",
         "path": "layout/_work/block/views/lefs/dut_area_diode_bank.lef",
         "sha256": "47ef7f191b0bcad3aae9852fd8e0b4dddb0dc02c82ccc1a12bffd6229e18cee9"
       },
@@ -288,6 +290,7 @@
       ],
       "group": "specimen",
       "lef": {
+        "master": "dut_array_nnative",
         "path": "layout/_work/block/views/lefs/dut_array_nnative.lef",
         "sha256": "69a31cfbe9b82cda518c94bdfc25d6e41fef2fe124383db20937e79692b39803"
       },
@@ -369,6 +372,7 @@
       ],
       "group": "specimen",
       "lef": {
+        "master": "dut_array_nthick",
         "path": "layout/_work/block/views/lefs/dut_array_nthick.lef",
         "sha256": "f4be27c2d34f6ed186b7583d3e8f5fcc5ea9f22f5b45a69bca5967ff289814f2"
       },
@@ -474,6 +478,7 @@
       ],
       "group": "specimen",
       "lef": {
+        "master": "dut_array_nthin",
         "path": "layout/_work/block/views/lefs/dut_array_nthin.lef",
         "sha256": "9a314fad7d7f5cf2c955b8a83ced706e3c257ce3b92ed9316f003459a8f6cc14"
       },
@@ -555,6 +560,7 @@
       ],
       "group": "specimen",
       "lef": {
+        "master": "dut_array_pthick",
         "path": "layout/_work/block/views/lefs/dut_array_pthick.lef",
         "sha256": "faec496b148518b476642560f4b17155ef6749adf07fe9b4227c4cd05754d7b7"
       },
@@ -650,6 +656,7 @@
       ],
       "group": "specimen",
       "lef": {
+        "master": "dut_array_pthin",
         "path": "layout/_work/block/views/lefs/dut_array_pthin.lef",
         "sha256": "c90e7560a3760a7603b029d950369bcdffcb999fdae613eedab6e7a0a0f4dfb6"
       },
@@ -689,6 +696,7 @@
       ],
       "group": "specimen",
       "lef": {
+        "master": "dut_isofet_bank",
         "path": "layout/_work/block/views/lefs/dut_isofet_bank.lef",
         "sha256": "fe0e097ef4df1ab55082ceef68bcc7811be7724f87837ca27cc278e1fbde8900"
       },
@@ -727,6 +735,7 @@
       ],
       "group": "specimen",
       "lef": {
+        "master": "dut_meander_via_bank",
         "path": "layout/_work/block/views/lefs/dut_meander_via_bank.lef",
         "sha256": "f4f508f019857c1fd8e846434d4a19d8ca3e36d953ffbb4303e8ed5f342bb295"
       },
@@ -770,6 +779,7 @@
       ],
       "group": "specimen",
       "lef": {
+        "master": "dut_moscap_bank",
         "path": "layout/_work/block/views/lefs/dut_moscap_bank.lef",
         "sha256": "dd9cdb2edac10ad6dca353731387e7c3c87ad29ea657e8b99e59c3aad5e60064"
       },
@@ -811,6 +821,7 @@
       ],
       "group": "specimen",
       "lef": {
+        "master": "dut_pres_bank",
         "path": "layout/_work/block/views/lefs/dut_pres_bank.lef",
         "sha256": "db9f36c68ddbc4c2334509064826e9edd7323bcc3a1b20dd8a1e6b1e1b50cfb7"
       },
@@ -844,6 +855,7 @@
       ],
       "group": "specimen",
       "lef": {
+        "master": "dut_ro_bank",
         "path": "layout/_work/block/views/lefs/dut_ro_bank.lef",
         "sha256": "fb1eaaa0b714ff13cb42f8995cfaba0fb9623f94b81e346c8352e82817f63a18"
       },
@@ -871,6 +883,7 @@
       ],
       "group": "mim",
       "lef": {
+        "master": "mim_452_kelvin",
         "path": "layout/mim/mim_kelvin.lef",
         "sha256": "04a1945bdfb742bf7352a43ee46d46fe480b03315157e5bbaba72a59b19d50bc"
       },
@@ -895,6 +908,7 @@
       ],
       "group": "mim",
       "lef": {
+        "master": "mim_453_kelvin",
         "path": "layout/mim/mim_kelvin.lef",
         "sha256": "04a1945bdfb742bf7352a43ee46d46fe480b03315157e5bbaba72a59b19d50bc"
       },
@@ -917,6 +931,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_00",
         "path": "layout/selection/banks/sw_bank_00.lef",
         "sha256": "e384585da99883edd128de6c574c5967e5426a1d3e1e71eaa1c31c10d717f662"
       },
@@ -942,6 +957,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_01",
         "path": "layout/selection/banks/sw_bank_01.lef",
         "sha256": "a0e6dfa339b8d7c0e6ec86ae27f5d20c4661df21cd2f07ca9c4b04bb63e74b19"
       },
@@ -967,6 +983,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_02",
         "path": "layout/selection/banks/sw_bank_02.lef",
         "sha256": "5b9479f88816f4057deb8ea1558a6a288f1451bd544a571d7e6a83cffe914cf9"
       },
@@ -992,6 +1009,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_03",
         "path": "layout/selection/banks/sw_bank_03.lef",
         "sha256": "f165b06d6422af0ea52db8299c1a325cb4448ade7dba6442374a96d0ff10bf85"
       },
@@ -1017,6 +1035,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_04",
         "path": "layout/selection/banks/sw_bank_04.lef",
         "sha256": "1a12318edef2549ab0825070bcbb28db8027883f7cb62bfa0013c9e18aa82d31"
       },
@@ -1042,6 +1061,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_05",
         "path": "layout/selection/banks/sw_bank_05.lef",
         "sha256": "5965ca999bf717035ac86feb8660c9f71e5773bae39e4fb257aec39f906de433"
       },
@@ -1067,6 +1087,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_06",
         "path": "layout/selection/banks/sw_bank_06.lef",
         "sha256": "ec77f1687f6473dba627e8d0a87bdcb8eb089d5fb6a125c17f4712311c29cee5"
       },
@@ -1092,6 +1113,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_07",
         "path": "layout/selection/banks/sw_bank_07.lef",
         "sha256": "0e53000894a0893bb1ac5929a4a5a434f37bab4ec097eff816e4f9cc343d8351"
       },
@@ -1117,6 +1139,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_08",
         "path": "layout/selection/banks/sw_bank_08.lef",
         "sha256": "2594b87e10e464a8f4bc157eb590387bbf418bd924d59f9125e1d08b67f42416"
       },
@@ -1142,6 +1165,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_09",
         "path": "layout/selection/banks/sw_bank_09.lef",
         "sha256": "a5dc76641122e5d2ea9f2ba6cb341789dc0e6e56fe887b43686eb624c4692b7d"
       },
@@ -1167,6 +1191,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_15",
         "path": "layout/selection/banks/sw_bank_15.lef",
         "sha256": "6239e0c3214ce07bcd13241e4596b0a6f48cc648a0c9288dc3511659e75bf144"
       },
@@ -1192,6 +1217,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_16",
         "path": "layout/selection/banks/sw_bank_16.lef",
         "sha256": "a7e6e8d51b7d39cfc885f02cdce3b51ecd9e580a7649a49bedcf76054b2508d7"
       },
@@ -1217,6 +1243,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_17",
         "path": "layout/selection/banks/sw_bank_17.lef",
         "sha256": "3bceec16266d5a059a8afe2ae8f979b303148b0cdc2bcf6324c3719728048004"
       },
@@ -1242,6 +1269,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_18",
         "path": "layout/selection/banks/sw_bank_18.lef",
         "sha256": "1f03a12a2d2a6e54e1478ca3f878f42db44da4553d732f954aa9dd6013fc87ed"
       },
@@ -1267,6 +1295,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_19",
         "path": "layout/selection/banks/sw_bank_19.lef",
         "sha256": "bf0694a71dc335c25486e859f3ac970b6a41bbf6fa188a238736d5de04090c6d"
       },
@@ -1292,6 +1321,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_20",
         "path": "layout/selection/banks/sw_bank_20.lef",
         "sha256": "7020a30f3ca8b9a373f92ee511c471b9ae4472bd1cabdb5d6cc9e40ab213c68a"
       },
@@ -1317,6 +1347,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_21",
         "path": "layout/selection/banks/sw_bank_21.lef",
         "sha256": "402aba8c49c1aaa0f385f4ceb791b345eaed250a52f854a0e8c2070ade2fd744"
       },
@@ -1342,6 +1373,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_22",
         "path": "layout/selection/banks/sw_bank_22.lef",
         "sha256": "efd749978fc36a156314466e76797258aa6160dffb106ea3adc538878f2bb415"
       },
@@ -1367,6 +1399,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_23",
         "path": "layout/selection/banks/sw_bank_23.lef",
         "sha256": "d83ecc5319ba41d9ae972e8bba9d1f08b8354b88a091f19e1ed9a9d7cc0e546c"
       },
@@ -1392,6 +1425,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_24",
         "path": "layout/selection/banks/sw_bank_24.lef",
         "sha256": "ab5e5f026a8b65214bef39db1f7c36e74f07eb0755cd89fcfb516e129661f12e"
       },
@@ -1417,6 +1451,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_25",
         "path": "layout/selection/banks/sw_bank_25.lef",
         "sha256": "23d49e540e3ff1e122676cbe3234f69d42003504c8549fca23ac0b1eea77b806"
       },
@@ -1442,6 +1477,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_26",
         "path": "layout/selection/banks/sw_bank_26.lef",
         "sha256": "92908e8d42e4764e9936bee4f94b164be15239ffb178462d17d788d137f516d6"
       },
@@ -1467,6 +1503,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_27",
         "path": "layout/selection/banks/sw_bank_27.lef",
         "sha256": "b273b00c65e95a48f1c80fccde5e0c1aa47b03818bf9e2dc2cc1e00f568b3d50"
       },
@@ -1492,6 +1529,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_28",
         "path": "layout/selection/banks/sw_bank_28.lef",
         "sha256": "11758c5a99f32a4a02c0e46fd3980b8aa7fe58219776d726e56a4006b3a04057"
       },
@@ -1517,6 +1555,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_29",
         "path": "layout/selection/banks/sw_bank_29.lef",
         "sha256": "62c343a25ba7574c3a98a89042912a82dc86786de901dc35e3aa2e4d16cd8d3f"
       },
@@ -1542,6 +1581,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_30",
         "path": "layout/selection/banks/sw_bank_30.lef",
         "sha256": "ce9dac8511280a790d956feb4177269d44124b531526c5e941b89475fcd430a8"
       },
@@ -1567,6 +1607,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_31",
         "path": "layout/selection/banks/sw_bank_31.lef",
         "sha256": "3ae28e5128cf3865ef8f5f56741730c3f5adfecaed2781f8fd4eb6e205856e85"
       },
@@ -1592,6 +1633,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_60",
         "path": "layout/selection/banks/sw_bank_60.lef",
         "sha256": "d31250075d3b1b80c367b5257fb187fbd444eecf21135f623a6064f40557fc80"
       },
@@ -1617,6 +1659,7 @@
       "codes": [],
       "group": "selection",
       "lef": {
+        "master": "sw_bank_62",
         "path": "layout/selection/banks/sw_bank_62.lef",
         "sha256": "e454014d509719989b4f63d87a3d23f2f860380d1d24892a363bc7c63bbec3f2"
       },
@@ -2028,55 +2071,55 @@
     "VDD": {
       "bound": null,
       "direction": "INOUT",
-      "layer": "Metal5",
+      "layer": "Metal4",
       "rects_nm": [
         [
-          16000,
-          30000,
-          28000,
-          262000
+          0,
+          144000,
+          24000,
+          148000
         ],
         [
-          16000,
-          266000,
-          28000,
-          498000
+          0,
+          380000,
+          24000,
+          384000
         ],
         [
-          16000,
-          502000,
-          28000,
-          734000
+          0,
+          616000,
+          24000,
+          620000
         ],
         [
-          16000,
-          738000,
-          28000,
-          970000
+          0,
+          852000,
+          24000,
+          856000
         ],
         [
-          3020000,
-          30000,
-          3032000,
-          262000
+          3024000,
+          144000,
+          3048000,
+          148000
         ],
         [
-          3020000,
-          266000,
-          3032000,
-          498000
+          3024000,
+          380000,
+          3048000,
+          384000
         ],
         [
-          3020000,
-          502000,
-          3032000,
-          734000
+          3024000,
+          616000,
+          3048000,
+          620000
         ],
         [
-          3020000,
-          738000,
-          3032000,
-          970000
+          3024000,
+          852000,
+          3048000,
+          856000
         ]
       ],
       "side": "E",
@@ -2145,7 +2188,7 @@
   "sources": {
     "contract": {
       "name": "contract.json",
-      "sha256": "879edacc47a76f5bf589426df86e54f9cf67a519fa8620072bfafb6bb6b56618"
+      "sha256": "2f9a7b0a9dfab69e0205ef68a2facbbe7035cb0e817590b56a36f7f7314e0b01"
     },
     "pin_groups": {
       "name": "pin-groups.json",
