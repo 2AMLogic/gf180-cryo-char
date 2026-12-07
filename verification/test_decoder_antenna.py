@@ -272,7 +272,7 @@ class StreamTests(unittest.TestCase):
             parent_def.write_text(f"BLOCKAGES 1 ;\n- LAYER Metal4\n"
                                   f"  RECT ( {x} {y - 200} ) ( {x + 1000} {y + 200} ) ;\n"
                                   "END BLOCKAGES\n" + definition())
-            with mock.patch.object(repair, "route_masks", side_effect=[before, shapes(True)]):
+            with mock.patch.object(repair.carrier_repair, "route_masks", side_effect=[before, shapes(True)]):
                 with self.assertRaisesRegex(ValueError, r"inside a routing blockage: .*'Metal4': 400000\b"):
                     repair.stream_repair(parent_def, parent, root, root / "tech.lyt", root)
 
