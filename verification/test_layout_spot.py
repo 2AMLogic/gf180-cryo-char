@@ -219,18 +219,26 @@ if [ "${1:-}" = "-m" ] && [ "${2:-}" = "layout.netlist" ]; then
 	cmd="$3"
 	shift 3
 	out=""
+	top=chip_top
+	boundary=
 	while [ $# -gt 0 ]; do
-		case "$1" in --out) out="$2"; shift ;; esac
+		case "$1" in --out) out="$2"; shift ;; --top) top="$2"; shift ;; --boundary-pins) boundary=1 ;; esac
 		shift
 	done
 	case "$cmd" in
 	pins)
-		printf '{"gds_sha256": "%s", "abstract_cells": ["stub_master"], "unlabelled": [], "terminals": [1, 2]}' \\
-			"$(sha256sum "$STUB_GDS" | cut -d' ' -f1)" > "$out" ;;
+		printf '{"gds_sha256": "%s", "top": "%s", "abstract_cells": ["stub_master"], "unlabelled": [], "terminals": [1, 2]%s}' \
+			"$(sha256sum "$STUB_GDS" | cut -d' ' -f1)" "$top" \
+			"${boundary:+, \\"boundary\\": [\\"CLK\\"]}" > "$out" ;;
 	emit) printf 'Xctrl VDD VSS clk stub_master\\n' > "$out" ;;
 	request) printf '{"schema_version": 3}\\n' > "$out" ;;
 	*) echo "stub layout.netlist: $cmd" >&2; exit 99 ;;
 	esac
+	exit 0
+fi
+if [ "${1:-}" = "flow/shuttle-stream/check_fill.py" ]; then
+	printf '{"sha256": {"unfilled": "%s", "filled": "%s"}, "fill": {"METAL1_FILL": {"polygons": 1}}}' \
+		"$(sha256sum "$2" | cut -d' ' -f1)" "$(sha256sum "$3" | cut -d' ' -f1)" > "$4"
 	exit 0
 fi
 if [ "${1:-}" = "-m" ] && [ "${2:-}" = "layout.cup_census" ]; then
@@ -1885,6 +1893,67 @@ class JobScriptTests(unittest.TestCase):
             / "libs.tech" / "klayout" / "tech" / "drc" / "gf180mcu.drc"
         )
         return f"klt drc ({stage}): {deck} (decks={PINS['diecheck']['decks'][stage]}), in the flake's dev shell for its klayout"
+
+    def block_check(self, **env):
+        """The die check's stubs, a klayout that fills, the stub fill deck and
+        a stub pin-group file: what ``--top`` needs beyond the die check."""
+        routed = self.diecheck_stubs()
+        klayout = self.root / "stub-bin" / "klayout"
+        klayout.write_text(KLAYOUT_FILL)
+        scripts = (
+            self.root / "layout" / "vendor" / "precheck" / "gf180mcu" / "gf180mcuD"
+            / "libs.tech" / "klayout" / "tech" / "scripts"
+        )
+        scripts.mkdir(parents=True)
+        (scripts / "fill_all.rb").write_text("# stub fill deck\n")
+        groups = self.root / "groups.json"
+        groups.write_text('{"_comment": "stub", "stub_master": [["a", "b"]]}\n')
+        result = self.run_job(
+            "diecheck.sh", "stub.gds", "diecheck/out", str(routed),
+            "--break", "ctrl.clk", "--top", "cryo_char_block", "--join", str(groups),
+            WS_KLT_HOME=str(self.root / "klt-home"), **env,
+        )
+        return result, self.root / "diecheck" / "out", scripts
+
+    def test_a_block_check_fills_first_runs_three_decks_and_no_census(self):
+        """``--top`` turns the die check into a block check (issue #405): the
+        stream is filled before the decks run, the reference takes the block's
+        name, the CUP deck and census do not run, and the summary is
+        blockcheck.json binding the filled and the given stream."""
+        result, out, scripts = self.block_check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((out / "diecheck.json").exists())
+        verdict = self.out("diecheck", "out", "blockcheck.json")
+        self.assertTrue(verdict["pass"], verdict)
+        self.assertEqual([s["stage"] for s in verdict["drc"]["stages"]], ["drc", "density", "antenna"])
+        self.assertIsNone(verdict["drc"]["cup_census"]["pass"])
+        self.assertEqual(verdict["pins"]["top"], "cryo_char_block")
+        self.assertEqual(verdict["pins"]["boundary"], 1)
+        given = hashlib.sha256(self.stub_gds.read_bytes()).hexdigest()
+        self.assertEqual(verdict["input"]["unfilled"]["sha256"], given)
+        self.assertEqual(
+            verdict["input"]["gds"]["sha256"],
+            hashlib.sha256((out / "filled.gds").read_bytes()).hexdigest(),
+        )
+        self.assertEqual(verdict["input"]["fill"]["sha256"]["unfilled"], given)
+        self.assertEqual((out / "fill.sha256").read_text().split()[0], given)
+        for name in ("cryo_char_block.spice", "cryo_char_block.open.spice", "lvs.json",
+                     "lvs-open.json", "drc.json", "drc-density.json", "drc-antenna.json",
+                     "filled.gds", "fill-readback.json"):
+            self.assertTrue((out / name).is_file(), name)
+        for name in ("chip_top.spice", "drc-cup.json", "cup-census.json"):
+            self.assertFalse((out / name).exists(), name)
+        self.assertIn(
+            f"klayout -b -r {self.root}/layout/jobs/invoke-fill.rb -rd deck={scripts}/fill_all.rb "
+            f"-rd input={self.stub_gds} -rd output={out}/filled.gds",
+            self.log.read_text(),
+        )
+
+    def test_a_block_check_whose_fill_writes_no_stream_is_a_failed_shard(self):
+        result, out, _ = self.block_check(STUB_FILL_SILENT="1")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("the fill wrote no stream", result.stderr)
+        self.assertFalse((out / "blockcheck.json").exists())
 
     def test_a_diecheck_without_a_budget_passes_with_its_control(self):
         result, verdict, out, phases = self.diecheck()
