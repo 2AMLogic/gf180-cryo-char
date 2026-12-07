@@ -541,3 +541,36 @@ class RegeneratedReceiver(unittest.TestCase):
             self.assertEqual(packed, (201320, 403860))
             self.assertGreater(right - left, packed[0])
             self.assertGreater(top - bottom, packed[1])
+
+
+class ReceiverModeSpec(unittest.TestCase):
+    def test_decision_record_names_the_register_bit_and_the_unconnected_bond(self):
+        record = (ROOT / "spec/0005-oscillator-receiver-mode.md").read_text()
+        self.assertIn("Status: proposed", record)
+        for text in (
+            "SEL1[4]", "Reset default", "0 = isolated supply-current measurement",
+            "One GF180 7-track inverter", "Unconnected on the standalone package",
+            "Change the mode with `RO_EN` low", "Terminal ripple", "Bank spread",
+            "Unqualified pending fixture or silicon",
+            "b7d9956a6028427a4d05a774179bfd4df812e250bf9fabf51ecbcfc21eeae125",
+        ):
+            with self.subTest(text=text):
+                self.assertIn(text, record)
+        self.assertNotIn("0004-oscillator-receiver-mode", record)
+        plan = (ROOT / "spec/die-plan.md").read_text()
+        self.assertIn("| Remaining bidir[2:32] | NC |", plan)
+        self.assertNotIn("| RO_READ |", plan)
+        self.assertIn("SEL1[4]", plan)
+        self.assertIn("(0005-oscillator-receiver-mode.md)", (ROOT / "spec/README.md").read_text())
+        readout = (ROOT / "spec/selection-readout.md").read_text()
+        self.assertIn("before claiming a frequency point", readout)
+        self.assertIn("receiver output below the divider threshold", readout)
+
+    def test_flow_text_no_longer_assigns_the_bond_to_the_receiver(self):
+        flow = (FLOW / "README.md").read_text()
+        self.assertNotIn("The south `bidir_PAD[2]` bond drives RO_READ.", flow)
+        self.assertIn("select register, bit `SEL1[4]`", flow)
+        for name in ("measure_pad_release.py", "measure_bank_release.py"):
+            self.assertFalse((FLOW / name).exists())
+        check = (FLOW / "check_receiver_mode.py").read_text()
+        self.assertNotIn("bidir_PAD[2]\", else signal", check)
