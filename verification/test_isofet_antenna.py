@@ -1,7 +1,6 @@
 """Check the Metal4 jumpers on the isolated-FET gate nets and that their record describes the repaired stream."""
 
 import json
-import os
 from pathlib import Path
 import sys
 import tempfile
@@ -13,6 +12,8 @@ sys.path.insert(0, str(ROOT / "flow/shuttle-stream"))
 import carrier_record  # noqa: E402
 import isofet_antenna as repair  # noqa: E402
 from assemble import STACK, digest  # noqa: E402
+from carrier_record_fixture import (  # noqa: E402
+    ANTENNA_RULES, METAL_RULES, StageRecordTests, report, stand_ins, write_results)
 from prepare_carrier import section  # noqa: E402
 
 CARRIER = ROOT / "flow/shuttle-stream/device-carrier"
@@ -40,19 +41,6 @@ JUMPED = [
     f"NEW Metal2 ( 2814560 {Y} ) ( * 6648320 )",
     "NEW Metal2 ( 2814560 6648320 ) Via2_VH",
 ]
-REPORT = "<report-database><categories>{categories}</categories><items>{items}</items></report-database>"
-# The metal and via decks declare one category per rule, 52 between them.
-METAL_RULES = [f"R{n}" for n in range(52)]
-ANTENNA_RULES = [f"ANT.f{n}" for n in range(24)]
-ITEM = ("<item><category>{rule}</category><values><value>polygon: (0,0;0,1;1,1;1,0)</value>"
-        "<value>[#GATE_AREA] float: 0.4746</value><value>[#RATIO] float: 1.5</value></values></item>")
-
-
-def report(path, rules, items=()):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(REPORT.format(
-        categories="".join(f"<category><name>{rule}</name></category>" for rule in rules),
-        items="".join(ITEM.format(rule=rule) for rule in items)))
 
 
 def carrier(root, jumper):
@@ -82,28 +70,21 @@ def carrier(root, jumper):
 
 def replay(root):
     """A replay directory whose every result names its two small stand-in streams."""
-    out = root / "out"
-    out.mkdir(exist_ok=True)
-    (out / "candidate.gds").write_bytes(b"repaired")
-    (out / "candidate.def").write_bytes(b"repaired def")
-    (root / "parent.gds").write_bytes(b"parent")
-    new, old = digest(out / "candidate.gds"), digest(root / "parent.gds")
+    out, built = stand_ins(root, {}, {net: list(wire) for net, wire in repair.JUMPERS.items()})
+    new, old = built["gds_sha256"], built["parent_gds_sha256"]
     marked = {rule: n for rule, n in PARENT["native_drc"]["antenna"]["routed"]["markers"].items()}
     antenna_rules = [*marked, *[f"ANT.f{n}" for n in range(carrier_record.ANTENNA - len(marked))]]
     files = {
-        "build.json": {"parent_gds_sha256": old, "gds_sha256": new,
-                       "def_sha256": digest(out / "candidate.def"),
-                       "jumpers": {net: list(wire) for net, wire in repair.JUMPERS.items()}},
-        "interfaces.json": {"gds_sha256": new, "signal_nets_physically_connected": 492},
-        "antenna-read.json": {"gds_sha256": new, "markers": {RULE: 2},
-                              "locations": [{"rule": RULE, "nets": ["F2_403"]},
-                                            {"rule": RULE, "nets": ["F2_404", "F1_401"]}]},
-        "ratios.json": {"gds_sha256": new, "limit": 400, "rules": {RULE: {"gates_in_box": [{"ratio": 1.0}]}}},
-        "ratios-parent.json": {"gds_sha256": old, "limit": 400,
-                               "rules": {RULE: {"gates_in_box": [{"ratio": 2.0}]}}},
+        "build": built,
+        "interfaces": {"gds_sha256": new, "signal_nets_physically_connected": 492},
+        "antenna-read": {"gds_sha256": new, "markers": {RULE: 2},
+                         "locations": [{"rule": RULE, "nets": ["F2_403"]},
+                                       {"rule": RULE, "nets": ["F2_404", "F1_401"]}]},
+        "ratios": {"gds_sha256": new, "limit": 400, "rules": {RULE: {"gates_in_box": [{"ratio": 1.0}]}}},
+        "ratios-parent": {"gds_sha256": old, "limit": 400,
+                          "rules": {RULE: {"gates_in_box": [{"ratio": 2.0}]}}},
     }
-    for name, content in files.items():
-        (out / name).write_text(json.dumps(content))
+    write_results(out, files)
     report(out / "parent/antenna.lyrdb", antenna_rules, [rule for rule, n in marked.items() for _ in range(n)])
     report(out / "antenna.lyrdb", antenna_rules, [RULE, RULE])
     report(out / "metal-via.lyrdb", METAL_RULES)
@@ -164,21 +145,6 @@ class JumperTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "The repair changed Metal3 away from the jumpers"):
             repair.changed("Metal3", cuts.moved(6000, 0), db.Region())
 
-    def test_refuses_a_parent_other_than_the_routed_carrier(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "parent.def").write_text("DESIGN chip_top ;\n")
-            (root / "parent.gds").write_bytes(b"")
-            with self.assertRaisesRegex(ValueError, "Stale parent DEF: not the committed parent stage"):
-                repair.build(root / "parent.def", root / "parent.gds", root, root / "tech.lyt", root / "out")
-            self.assertFalse((root / "out").exists())
-            record = root / "record.json"
-            record.write_text(json.dumps({"def_sha256": digest(root / "parent.def"), "gds_sha256": "0" * 64}))
-            with self.assertRaisesRegex(ValueError, "Stale parent GDS: not the committed parent stage"):
-                repair.build(root / "parent.def", root / "parent.gds", root, root / "tech.lyt", root / "out",
-                             record=record)
-            self.assertFalse((root / "out").exists())
-
 
 class StreamTests(unittest.TestCase):
     def test_writes_the_jumpers_into_the_stream_and_reads_it_back(self):
@@ -212,16 +178,11 @@ class StreamTests(unittest.TestCase):
                                root / "out.gds")
 
 
-class RecordTests(unittest.TestCase):
-    def record(self, root, **changes):
-        out, files = replay(root)
-        for name, value in changes.items():
-            files[name] = value
-            (out / f"{name}.json").write_text(json.dumps(value))
-        return repair.record(
-            out, out / "interfaces.json", out / "metal-via.lyrdb", out / "antenna.lyrdb",
-            out / "antenna-read.json", root / "parent.gds", out / "parent/antenna.lyrdb",
-            out / "ratios.json", out / "ratios-parent.json", "KLayout 0.30.12", "gf180mcuD"), out
+class RecordTests(StageRecordTests, unittest.TestCase):
+    repair = repair
+    DUMMY = False
+    PARENT_CARRIER = "routed"
+    REBUILD_VARIABLE = "ISOFET_ANTENNA_PARENT"
 
     def test_keeps_the_nets_under_each_rule_and_both_surveys(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -248,63 +209,27 @@ class RecordTests(unittest.TestCase):
             self.assertEqual(repair.with_nets({"markers": {}}, {"gds_sha256": digest(out / "candidate.gds"),
                                                                 "markers": {}, "locations": []},
                                               out / "candidate.gds")["nets"], {})
-            (out / "candidate.gds").write_bytes(b"another stream")
             with self.assertRaisesRegex(ValueError, "The stage directory does not hold the streams of its build record"):
-                repair.record(out, out / "interfaces.json", out / "metal-via.lyrdb", out / "antenna.lyrdb",
-                              out / "antenna-read.json", root / "parent.gds", out / "parent/antenna.lyrdb",
-                              out / "ratios.json", out / "ratios-parent.json", "KLayout 0.30.12", "gf180mcuD")
-            (out / "candidate.gds").write_bytes(b"repaired")
+                self.record(root, lambda out: (out / "candidate.gds").write_bytes(b"another stream"))
+            def few(out):
+                (out / "interfaces.json").write_text(json.dumps(
+                    {"gds_sha256": digest(out / "candidate.gds"), "signal_nets_physically_connected": 491}))
             with self.assertRaisesRegex(ValueError, "The probe connects 491 of the 492 fixed nets"):
-                self.record(root, interfaces={"gds_sha256": digest(out / "candidate.gds"),
-                                              "signal_nets_physically_connected": 491})
+                self.record(root, few)
             with self.assertRaisesRegex(ValueError, "The ratio survey describes another stream"):
                 self.record(root, ratios={"gds_sha256": "0" * 64, "limit": 400, "rules": {}})
             with self.assertRaisesRegex(ValueError, "The parent's antenna deck no longer reports"):
-                report(out / "parent/antenna.lyrdb", ANTENNA_RULES, [RULE])
-                repair.record(out, out / "interfaces.json", out / "metal-via.lyrdb", out / "antenna.lyrdb",
-                              out / "antenna-read.json", root / "parent.gds", out / "parent/antenna.lyrdb",
-                              out / "ratios.json", out / "ratios-parent.json", "KLayout 0.30.12", "gf180mcuD")
+                self.record(root, lambda out: report(out / "parent/antenna.lyrdb", ANTENNA_RULES, [RULE]))
 
     def test_refuses_a_marker_on_the_metal_and_via_decks(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            out, _ = replay(root)
-            (out / "candidate.gds").write_bytes(b"repaired")
-            report(out / "metal-via.lyrdb", METAL_RULES, ["M4.2a"])
             with self.assertRaisesRegex(ValueError, r"The native metal and via decks report \{'M4.2a': 1\}"):
-                repair.record(out, out / "interfaces.json", out / "metal-via.lyrdb", out / "antenna.lyrdb",
-                              out / "antenna-read.json", root / "parent.gds", out / "parent/antenna.lyrdb",
-                              out / "ratios.json", out / "ratios-parent.json", "KLayout 0.30.12", "gf180mcuD")
-
-    def test_refuses_a_parent_deck_read_on_another_stream(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            out, _ = replay(root)
-            (root / "another.gds").write_bytes(b"another stream")
-            with self.assertRaisesRegex(ValueError, "The parent's antenna report was not read on the routed carrier"):
-                repair.record(out, out / "interfaces.json", out / "metal-via.lyrdb", out / "antenna.lyrdb",
-                              out / "antenna-read.json", root / "another.gds", out / "parent/antenna.lyrdb",
-                              out / "ratios.json", out / "ratios-parent.json", "KLayout 0.30.12", "gf180mcuD")
-
-    def test_reads_the_stage_and_refuses_a_probe_of_another_stream(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            out, files = replay(root)
-            built, gds, probe, metal = carrier_record.checked_stage(
-                out, out / "interfaces.json", out / "metal-via.lyrdb", repair.FIXED)
-            self.assertEqual((built, gds, probe), (files["build.json"], out / "candidate.gds", files["interfaces.json"]))
-            self.assertEqual((metal["gds_sha256"], metal["categories"], metal["markers"]), (digest(gds), 52, {}))
-            (out / "another.json").write_text(json.dumps(
-                {"gds_sha256": "0" * 64, "signal_nets_physically_connected": 492}))
-            with self.assertRaisesRegex(ValueError, "The probe describes another stream"):
-                carrier_record.checked_stage(out, out / "another.json", out / "metal-via.lyrdb", repair.FIXED)
+                self.record(root, lambda out: report(out / "metal-via.lyrdb", METAL_RULES, ["M4.2a"]))
 
     def test_the_committed_record_names_the_stream_it_was_read_on(self):
         record = json.loads(RECORD.read_text())
-        self.assertEqual(record["schema"], repair.SCHEMA)
-        self.assertEqual(record["parent_gds_sha256"], PARENT["gds_sha256"])
-        self.assertEqual(record["parent_def_sha256"], PARENT["def_sha256"])
-        self.assertEqual(record["jumpers"], {net: list(wire) for net, wire in repair.JUMPERS.items()})
+        self.assert_record_bound_to_its_parent(record, {net: list(wire) for net, wire in repair.JUMPERS.items()})
         for layer, area in repair.CHANGE.items():
             self.assertEqual(record["added_mask_area_nm2"][layer], area[0] * len(repair.JUMPERS))
             self.assertEqual(record["removed_mask_area_nm2"][layer], area[1] * len(repair.JUMPERS))
@@ -314,20 +239,6 @@ class RecordTests(unittest.TestCase):
         jumped = set(repair.JUMPERS)
         for rule, nets in record["native_drc"]["antenna"]["routed"]["nets"].items():
             self.assertFalse(jumped & set(nets), rule)
-
-    @unittest.skipUnless(os.environ.get("ISOFET_ANTENNA_PARENT"),
-                         "set ISOFET_ANTENNA_PARENT, CARRIER_LEFS and PDK_ROOT to rebuild the recorded stream")
-    def test_build_reproduces_the_recorded_stream(self):
-        parent = Path(os.environ["ISOFET_ANTENNA_PARENT"])
-        tech = Path(os.environ["PDK_ROOT"]) / "gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
-        record = json.loads(RECORD.read_text())
-        with tempfile.TemporaryDirectory() as directory:
-            built = repair.build(parent / "candidate.def", parent / "candidate.gds",
-                                 Path(os.environ["CARRIER_LEFS"]), tech, Path(directory) / "out")
-            self.assertEqual(digest(Path(directory) / "out/candidate.gds"), record["gds_sha256"])
-            self.assertEqual(digest(Path(directory) / "out/candidate.def"), record["def_sha256"])
-        self.assertEqual({key: built[key] for key in built}, built)
-        self.assertEqual(built["gds_sha256"], record["gds_sha256"])
 
 
 if __name__ == "__main__":
