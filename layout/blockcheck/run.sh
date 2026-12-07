@@ -5,7 +5,7 @@
 # layout/block/README.md.
 #
 #   layout/blockcheck/run.sh check
-#   layout/blockcheck/run.sh submit --gds FILE --def FILE --label NAME --top CELL [--break INST.PIN] [--join FILE] [--budget lvs=S,drc=S,density=S,antenna=S]
+#   layout/blockcheck/run.sh submit --gds FILE --def FILE --label NAME --top cryo_char_block [--break INST.PIN] [--join FILE] [--budget lvs=S,drc=S,density=S,antenna=S]
 #   layout/blockcheck/run.sh collect GROUP [--wait SECONDS]
 #   layout/blockcheck/run.sh record SHARD_DIR
 set -euo pipefail

@@ -33,6 +33,14 @@
       "cut": [],
       "outline_um": null
     },
+    "keep_454": {
+      "cut": [455],
+      "outline_um": null
+    },
+    "keep_455": {
+      "cut": [454],
+      "outline_um": null
+    },
     "_comment": "The delivered block is the `region` scenario: it fits the shared die's allocation. `full` keeps every specimen; fit-study.json states the outline it needs."
   },
   "pin_order": {

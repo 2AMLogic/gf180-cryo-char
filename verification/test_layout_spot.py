@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
@@ -545,6 +546,54 @@ class DiecheckSubmitTests(unittest.TestCase):
                 ])
             self.assertEqual(rc, 1)
             self.assertIn("error: --budget wants lvs=SECONDS", err.getvalue())
+
+
+class BlockcheckSubmitTests(unittest.TestCase):
+    def test_requested_groups_travel_as_the_bytes_pinned_in_the_submit_record(self):
+        import klayout.db as db
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(spot, "REPO_ROOT", Path(tmp)):
+            root = Path(tmp)
+            groups = root / "spec/groups.json"
+            groups.parent.mkdir()
+            groups.write_text('{"cell": [["a", "b"]]}\n')
+            (root / "layout").mkdir()
+            (root / "layout/macro.def").write_text("END DESIGN\n")
+            layout = db.Layout()
+            top = layout.create_cell("cryo_char_block")
+            top.shapes(layout.layer(46, 0)).insert(db.Box(0, 0, 100, 100))
+            layout.write(str(root / "macro.gds"))
+            spot.git("init", "-q")
+            spot.git("add", ".")
+            spot.git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "fixture")
+            staged = {"commit": spot.git("rev-parse", "HEAD")}
+            args = spot.build_parser().parse_args([
+                "blockcheck", "submit", "--gds", str(root / "macro.gds"), "--def", str(root / "layout/macro.def"),
+                "--label", "block", "--top", "cryo_char_block", "--join", "spec/groups.json",
+            ])
+            extra = {}
+            job = spot._stage_diecheck(args, extra, staged, "blockcheck")
+            path = root / "source.tar.gz"
+            spot.stage_tarball(staged["commit"], {}, extra, path)
+            with tarfile.open(path) as tar:
+                archived = tar.extractfile(job[job.index("--join") + 1]).read()
+            self.assertEqual(archived, groups.read_bytes())
+            self.assertEqual(staged["input"]["join"], {
+                "name": "spec/groups.json", "sha256": hashlib.sha256(archived).hexdigest(),
+            })
+            groups.write_text("{}")
+            with self.assertRaisesRegex(spot.DriverError, "uncommitted pin groups"):
+                spot._stage_diecheck(args, {}, staged, "blockcheck")
+            top.name = "other_block"
+            layout.write(str(root / "macro.gds"))
+            with self.assertRaisesRegex(spot.DriverError, "only GDS top cell"):
+                spot._stage_diecheck(args, {}, staged, "blockcheck")
+
+    def test_other_block_tops_are_rejected_before_submit(self):
+        with mock.patch.object(spot, "cmd_submit") as submit, redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            spot.main(["blockcheck", "submit", "--gds", "other.gds", "--def", "other.def",
+                       "--label", "other", "--top", "other_block"])
+        submit.assert_not_called()
 
 
 class FillSubmitTests(unittest.TestCase):

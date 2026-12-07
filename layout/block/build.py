@@ -144,9 +144,11 @@ def assemble(placement, macros: dict[str, Macro], contract: dict):
     return layout, top, pins, bound
 
 
-def write_def(path: Path, placement, macros: dict[str, Macro], contract: dict, bound: dict) -> None:
+def write_def(
+    path: Path, placement, macros: dict[str, Macro], contract: dict, pins: dict[str, list], bound: dict
+) -> None:
     """The DEF the reference netlist is generated from: the placements and the
-    top-level wiring, every boundary pin a ``( PIN name )`` entry."""
+    top-level wiring, including the physical terminals of every boundary net."""
     order = interface.pin_names(contract)
     lines = [
         "VERSION 5.8 ;",
@@ -160,13 +162,22 @@ def write_def(path: Path, placement, macros: dict[str, Macro], contract: dict, b
         instance = CONTROLLER_INSTANCE if name == CONTROLLER else name
         lines.append(f"   - {instance} {macros[name].lef_master} + FIXED ( {x} {y} ) N ;")
     lines.append("END COMPONENTS")
-    uses = {name: ("POWER" if name == "VDD" else "GROUND" if name == "VSS" else "SIGNAL") for name in order}
+    lines.append(f"PINS {len(order)} ;")
+    for name in order:
+        pin = contract["pins"][name]
+        lines.append(f"   - {name} + NET {name} + DIRECTION {pin['direction']} + USE {pin['use']}")
+        for box in pins[name]:
+            lines.append(f"     + PORT + LAYER {pin['layer']} ( 0 0 ) ( {box.width()} {box.height()} )")
+            lines.append(f"       + FIXED ( {box.left} {box.bottom} ) N")
+        lines[-1] += " ;"
+    lines.append("END PINS")
     nets = []
     for name in order:
+        use = contract["pins"][name]["use"]
         if name in bound:
-            nets.append(f"   - {name} ( PIN {name} ) ( {CONTROLLER_INSTANCE} {bound[name]} ) + USE {uses[name]} ;")
+            nets.append(f"   - {name} ( PIN {name} ) ( {CONTROLLER_INSTANCE} {bound[name]} ) + USE {use} ;")
         else:
-            nets.append(f"   - {name} ( PIN {name} ) + USE {uses[name]} ;")
+            nets.append(f"   - {name} ( PIN {name} ) + USE {use} ;")
     lines.append(f"NETS {len(nets)} ;")
     lines.extend(nets)
     lines.append("END NETS")
@@ -248,7 +259,7 @@ def build(out: Path, scenario: str = "region", work: Path | None = None) -> dict
     lef = out / f"{contract['top']}.lef"
     write_lef(lef, placement, top, pins, contract)
     def_file = out / f"{contract['top']}.def"
-    write_def(def_file, placement, macros, contract, bound)
+    write_def(def_file, placement, macros, contract, pins, bound)
 
     pins_doc = out / "pins.json"
     netlist.cmd_pins(

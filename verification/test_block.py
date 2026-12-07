@@ -114,7 +114,7 @@ class FloorplanTests(unittest.TestCase):
             boxes[name] = db.Box(x, y, x + macro.width_nm, y + macro.height_nm)
         return boxes
 
-    def test_def_import_resolves_every_placed_instance_against_its_lef(self):
+    def test_def_import_resolves_every_instance_and_physical_port(self):
         import klayout.db as db
 
         for scenario in ("region", "full"):
@@ -123,20 +123,47 @@ class FloorplanTests(unittest.TestCase):
                 path = BLOCK / "cryo_char_block.def"
                 if scenario == "full":
                     path = Path(tmp) / "full.def"
-                    build.write_def(path, plan, self.macros, self.contract, {})
+                    _, _, pins, bound = build.assemble(plan, self.macros, self.contract)
+                    build.write_def(path, plan, self.macros, self.contract, pins, bound)
+                else:
+                    abstract = parse_macro(BLOCK / "cryo_char_block.lef")
+                    pins = {name: [db.Box(*rect) for _, _, rect in ports]
+                            for name, ports in abstract["pins"].items()}
                 options = db.LoadLayoutOptions()
                 config = options.lefdef_config
                 config.read_lef_with_def = False
                 config.macro_resolution_mode = 1  # use the LEF shapes, including macros with FOREIGN
                 config.lef_files = sorted({str(self.macros[name].lef) for name in plan.kept})
+                config.produce_pins = True
+                config.produce_labels = True
+                config.pin_property_name = "pin"
                 options.lefdef_config = config
                 layout = db.Layout()
                 layout.read(str(path), options)
-                cells = [i.cell for i in layout.cell(self.contract["top"]).each_inst()]
+                top = layout.cell(self.contract["top"])
+                cells = [i.cell for i in top.each_inst()]
                 self.assertCountEqual([cell.name for cell in cells],
                                       [self.macros[name].lef_master for name in plan.kept])
                 for cell in cells:
                     self.assertFalse(cell.is_ghost_cell() or cell.is_empty(), cell.name)
+
+                labels = set()
+                shapes = []
+                for index in layout.layer_indices():
+                    layer = layout.get_info(index).name
+                    for shape in top.shapes(index).each():
+                        if layer.endswith(".PIN"):
+                            shapes.append((shape.property("pin"), layer.removesuffix(".PIN"), shape.bbox()))
+                        if layer.endswith(".LABEL") and shape.is_text():
+                            labels.add((shape.text.string, layer.removesuffix(".LABEL")))
+                expected = [(name, self.contract["pins"][name]["layer"], box)
+                            for name, boxes in pins.items() for box in boxes]
+                self.assertCountEqual(shapes, expected)
+                self.assertEqual(labels, {(name, layer) for name, layer, _ in expected})
+                declarations = path.read_text().split("END PINS")[0]
+                for name, spec in self.contract["pins"].items():
+                    self.assertIn(f"- {name} + NET {name} + DIRECTION {spec['direction']} + USE {spec['use']}\n",
+                                  declarations)
 
     def test_the_region_scenario_fits_every_macro_it_keeps_inside_the_outline(self):
         placed = floorplan.place("region", self.macros, self.contract)
@@ -204,6 +231,11 @@ class FitStudyTests(unittest.TestCase):
         full = committed["scenarios"]["full"]
         self.assertFalse(full["fits_region"])
         self.assertGreater(full["outline_um"]["height"], 1_500)
+        for retained, cut in ((454, 455), (455, 454)):
+            single = committed["scenarios"][f"keep_{retained}"]
+            self.assertEqual(single["cut_codes"], [cut])
+            self.assertEqual(single["macros"], 44)
+            self.assertEqual(single["outline_um"], {"width": 3048, "height": 1830})
         self.assertEqual(committed["groups"]["mim"]["codes"], [452, 453, 454, 455])
         perimeter = committed["groups"]["mim"]["footprint_um2"] - 2 * 286_800 * 130_000 / 1e6
         self.assertAlmostEqual(perimeter / committed["footprint_um2"]["all_macros"], 0.5165, places=3)

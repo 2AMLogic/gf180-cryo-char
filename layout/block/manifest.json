@@ -150,10 +150,10 @@
   "dbu_um": 0.001,
   "files": {
     "def": {
-      "bytes": 4114,
+      "bytes": 9017,
       "name": "cryo_char_block.def",
       "path": "cryo_char_block.def",
-      "sha256": "78d6a2956e41b3a57861f5285c9094ed22dcc19c6acab09b0f3da9c7d56da91c"
+      "sha256": "2978c526c98581f5c9b030e610515c423d2a5277452eda7c97da4ae0470690ef"
     },
     "gds": {
       "bytes": 12945878,
@@ -2188,7 +2188,7 @@
   "sources": {
     "contract": {
       "name": "contract.json",
-      "sha256": "2f9a7b0a9dfab69e0205ef68a2facbbe7035cb0e817590b56a36f7f7314e0b01"
+      "sha256": "bf4cda5b613119700ab365bc859ebb411fb36db02defdd6d2d2202f9388e6f55"
     },
     "pin_groups": {
       "name": "pin-groups.json",

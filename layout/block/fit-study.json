@@ -498,17 +498,97 @@
           "free_width_um": 145.0
         }
       ]
+    },
+    "keep_454": {
+      "cut_codes": [
+        455
+      ],
+      "macros": 44,
+      "outline_um": {
+        "width": 3048.0,
+        "height": 1830.0
+      },
+      "footprint_um2": 2108329.3973,
+      "outline_area_um2": 5577840.0,
+      "footprint_share": 0.378,
+      "open_share": 0.622,
+      "fits_region": false,
+      "scaled_height_um_at_carrier_occupancy": 1377.6,
+      "north_margin_um": 46.6,
+      "bands": [
+        {
+          "name": "core",
+          "bottom_um": 40.0,
+          "height_um": 433.2,
+          "used_width_um": 2408.64,
+          "free_width_um": 579.36
+        },
+        {
+          "name": "perimeter-mim",
+          "bottom_um": 613.2,
+          "height_um": 781.2,
+          "used_width_um": 937.0,
+          "free_width_um": 2051.0
+        },
+        {
+          "name": "banks",
+          "bottom_um": 1474.4,
+          "height_um": 309.0,
+          "used_width_um": 2843.0,
+          "free_width_um": 145.0
+        }
+      ]
+    },
+    "keep_455": {
+      "cut_codes": [
+        454
+      ],
+      "macros": 44,
+      "outline_um": {
+        "width": 3048.0,
+        "height": 1830.0
+      },
+      "footprint_um2": 2114872.9973,
+      "outline_area_um2": 5577840.0,
+      "footprint_share": 0.3792,
+      "open_share": 0.6208,
+      "fits_region": false,
+      "scaled_height_um_at_carrier_occupancy": 1381.9,
+      "north_margin_um": 42.8,
+      "bands": [
+        {
+          "name": "core",
+          "bottom_um": 40.0,
+          "height_um": 433.2,
+          "used_width_um": 2408.64,
+          "free_width_um": 579.36
+        },
+        {
+          "name": "perimeter-mim",
+          "bottom_um": 613.2,
+          "height_um": 785.0,
+          "used_width_um": 940.8,
+          "free_width_um": 2047.2
+        },
+        {
+          "name": "banks",
+          "bottom_um": 1478.2,
+          "height_um": 309.0,
+          "used_width_um": 2843.0,
+          "free_width_um": 145.0
+        }
+      ]
     }
   },
   "sources": {
     "contract": {
       "name": "contract.json",
-      "sha256": "2f9a7b0a9dfab69e0205ef68a2facbbe7035cb0e817590b56a36f7f7314e0b01"
+      "sha256": "bf4cda5b613119700ab365bc859ebb411fb36db02defdd6d2d2202f9388e6f55"
     },
     "selection_routing": {
       "name": "layout/selection/routing.json",
       "sha256": "a0ca435ddd492c1bf399547dbb597a91d71264abd96a05df4f0f6ef1cf9afcb2"
     }
   },
-  "_reading": "The `region` scenario is the delivered block: it sheds the two perimeter MIM specimens and fits the shared die's allocation. The `full` scenario keeps every specimen and states the outline it needs at this plan's channels; `scaled_height_um_at_carrier_occupancy` is the same footprint at the occupancy of the carrier the routes were attempted on. Both are placement estimates: the array routing of #330 is the open risk, and neither includes the shared die's own straps around the block."
+  "_reading": "The `region` scenario is the delivered block: it sheds the two perimeter MIM specimens and fits the shared die's allocation. The `full` scenario keeps every specimen and states the outline it needs with the chosen channels. The single-perimeter scenarios use the same channels. Scaled heights extrapolate from the older carrier (4.000445 mm\u00b2, 50.21% occupied), whose seven routing stages left 773 of 1,194 nets open. These are placement estimates: the array routing of #330 is the open risk, and neither includes the shared die's own straps around the block."
 }

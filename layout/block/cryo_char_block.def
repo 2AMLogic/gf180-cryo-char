@@ -47,6 +47,117 @@ COMPONENTS 43 ;
    - sw_bank_60 sw_bank_60 + FIXED ( 2252640 339490 ) N ;
    - sw_bank_62 sw_bank_62 + FIXED ( 2012640 408490 ) N ;
 END COMPONENTS
+PINS 27 ;
+   - S1 + NET S1 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 82100 980000 ) N ;
+   - F1 + NET F1 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 262100 980000 ) N ;
+   - F2 + NET F2 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 442100 980000 ) N ;
+   - S2 + NET S2 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 622100 980000 ) N ;
+   - F3 + NET F3 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 802100 980000 ) N ;
+   - S3 + NET S3 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 982100 980000 ) N ;
+   - F4 + NET F4 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 1162100 980000 ) N ;
+   - S4 + NET S4 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 1342100 980000 ) N ;
+   - GUARD + NET GUARD + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 1702100 980000 ) N ;
+   - RO_OUT + NET RO_OUT + DIRECTION OUTPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 928750 0 ) N ;
+   - ADDR[0] + NET ADDR[0] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 927630 0 ) N ;
+   - READY + NET READY + DIRECTION OUTPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 932110 0 ) N ;
+   - CLK + NET CLK + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 945550 0 ) N ;
+   - ADDR[8] + NET ADDR[8] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1035150 0 ) N ;
+   - ADDR[4] + NET ADDR[4] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1038510 0 ) N ;
+   - ADDR[5] + NET ADDR[5] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1042990 0 ) N ;
+   - ADDR[9] + NET ADDR[9] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1044110 0 ) N ;
+   - ADDR[3] + NET ADDR[3] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1048590 0 ) N ;
+   - MEAS_EN + NET MEAS_EN + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1057550 0 ) N ;
+   - RO_EN + NET RO_EN + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1094510 0 ) N ;
+   - ADDR[1] + NET ADDR[1] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1095630 0 ) N ;
+   - ADDR[2] + NET ADDR[2] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1096750 0 ) N ;
+   - ADDR[7] + NET ADDR[7] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1102350 0 ) N ;
+   - RST_N + NET RST_N + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1124750 0 ) N ;
+   - ADDR[6] + NET ADDR[6] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1138190 0 ) N ;
+   - VDD + NET VDD + DIRECTION INOUT + USE POWER
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 0 144000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 0 380000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 0 616000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 0 852000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 3024000 144000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 3024000 380000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 3024000 616000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 3024000 852000 ) N ;
+   - VSS + NET VSS + DIRECTION INOUT + USE GROUND
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 0 30000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 0 266000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 0 502000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 0 738000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 3036000 30000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 3036000 266000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 3036000 502000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 3036000 738000 ) N ;
+END PINS
 NETS 27 ;
    - S1 ( PIN S1 ) + USE SIGNAL ;
    - F1 ( PIN F1 ) + USE SIGNAL ;

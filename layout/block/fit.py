@@ -8,9 +8,8 @@ macros with ``floorplan.place`` in each scenario the contract names and
 measures the placement against the region the shared die's floorplan gives
 the block (``contract.json``, pinned to the shared-die commit): the outline
 it needs, the share of the outline the footprints take, and what is left for
-routing, power and keepouts. For the scenario that keeps every specimen it
-also scales the footprint by the occupancy of the carrier the routes were
-attempted on, as a second estimate of the outline the full set needs.
+routing, power and keepouts. The scaled heights apply the occupancy of an older
+carrier to the current LEF footprints. They estimate density only.
 """
 
 from __future__ import annotations
@@ -90,7 +89,7 @@ def study(work: Path | None = None) -> dict:
         "carrier": {"rectangle_um": list(CARRIER_RECTANGLE_UM), "occupancy": CARRIER_OCCUPANCY},
         "scenarios": scenarios,
         "sources": interface.sources(contract),
-        "_reading": "The `region` scenario is the delivered block: it sheds the two perimeter MIM specimens and fits the shared die's allocation. The `full` scenario keeps every specimen and states the outline it needs at this plan's channels; `scaled_height_um_at_carrier_occupancy` is the same footprint at the occupancy of the carrier the routes were attempted on. Both are placement estimates: the array routing of #330 is the open risk, and neither includes the shared die's own straps around the block.",
+        "_reading": "The `region` scenario is the delivered block: it sheds the two perimeter MIM specimens and fits the shared die's allocation. The `full` scenario keeps every specimen and states the outline it needs with the chosen channels. The single-perimeter scenarios use the same channels. Scaled heights extrapolate from the older carrier (4.000445 mm², 50.21% occupied), whose seven routing stages left 773 of 1,194 nets open. These are placement estimates: the array routing of #330 is the open risk, and neither includes the shared die's own straps around the block.",
     }
 
 

@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -299,7 +300,7 @@ def stage_tarball(
     commit: str, vendors: dict, extra: dict, dest: Path, paths: tuple[str, ...] = ARCHIVE_PATHS
 ) -> str:
     """HEAD's ``paths`` plus ``vendors`` (prefix -> (clone, sha)) and ``extra``
-    (archive name -> path), gzipped to ``dest``; returns its sha256."""
+    (archive name -> path or bytes), gzipped to ``dest``; returns its sha256."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         bare = Path(tmp) / "source.tar"
@@ -316,8 +317,13 @@ def stage_tarball(
                         member.name = f"{prefix}/{member.name}"
                         stream = source.extractfile(member) if member.isfile() else None
                         tar.addfile(member, stream)
-            for name, path in extra.items():
-                tar.add(path, arcname=name)
+            for name, source in extra.items():
+                if isinstance(source, bytes):
+                    member = tarfile.TarInfo(name)
+                    member.size = len(source)
+                    tar.addfile(member, io.BytesIO(source))
+                else:
+                    tar.add(source, arcname=name)
         with (
             open(bare, "rb") as source,
             open(dest, "wb") as raw,
@@ -451,13 +457,26 @@ def _stage_diecheck(args, extra: dict, staged: dict, stage: str = "diecheck") ->
         job_args += ["--break", args.break_pin]
         staged["input"]["break"] = args.break_pin
     if block:
+        hierarchy = subprocess.run(
+            ["klt", "cells", "--top", "--format", "json", str(gds)], capture_output=True, text=True
+        )
+        if hierarchy.returncode:
+            raise DriverError(f"cannot read the block GDS: {hierarchy.stderr.strip()}")
+        tops = [cell["name"] for cell in json.loads(hierarchy.stdout)["cells"]]
+        if tops != [args.top]:
+            raise DriverError(f"expected {args.top} as the only GDS top cell, found {tops}")
         join = (REPO_ROOT / args.join).resolve()
-        join.relative_to(REPO_ROOT)
-        if not join.is_file():
-            raise DriverError(f"no pin groups at {join}")
-        job_args += ["--top", args.top, "--join", join.relative_to(REPO_ROOT).as_posix()]
+        if not join.is_relative_to(REPO_ROOT) or not join.is_file():
+            raise DriverError("--join must name a committed file in this repository")
+        relative = join.relative_to(REPO_ROOT).as_posix()
+        groups = git_bytes("cat-file", "blob", f"{staged['commit']}:{relative}")
+        if groups != join.read_bytes():
+            raise DriverError(f"uncommitted pin groups at {relative}")
+        archive_name = "layout/blockcheck/in/pin-groups.json"
+        extra[archive_name] = groups
+        job_args += ["--top", args.top, "--join", archive_name]
         staged["input"]["top"] = args.top
-        staged["input"]["join"] = {"name": join.relative_to(REPO_ROOT).as_posix(), "sha256": records.sha256_file(join)}
+        staged["input"]["join"] = {"name": relative, "sha256": hashlib.sha256(groups).hexdigest()}
     return job_args
 
 
@@ -690,7 +709,7 @@ def build_parser() -> argparse.ArgumentParser:
                 "its evidence instead of at the cap",
             )
         if stage == "blockcheck":
-            submit_p.add_argument("--top", required=True, help="the block's top cell")
+            submit_p.add_argument("--top", required=True, choices=("cryo_char_block",), help="the block's top cell")
             submit_p.add_argument(
                 "--join",
                 default="layout/block/pin-groups.json",

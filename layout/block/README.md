@@ -46,6 +46,31 @@ edge. VSS accepts a Metal5 stripe directly at the edge. A fixture extending
 2 µm wide stripes from outside both edges to all 16 published ports had
 zero violations on the pinned GF180D `all,-antenna,-density,-cup` selection.
 
+Each 3 µm wide north bus pin crosses both Metal5 rings. A boundary-only
+extraction from the delivered unfilled GDS gives 1.417 fF to VSS and
+0.472 fF to VDD on each of the nine pins. With both rails at AC ground,
+that is 1.19 pA at 10 kHz and 10 mV RMS, or 54% of the 2.2 pA area-diode
+allowance before the trunk, switches and pads. This first-order plate
+coupling must be included in the routed measurement budget. [C–V allocation](../../spec/selection-readout.md)
+
+To reproduce the boundary contribution from the repository root with
+KLayout 0.30.14 and klayout-tools 0.9.2, extract the top's own metal and
+read the bus-to-supply `Ccc_` elements in the SPICE output.
+
+```sh
+mkdir -p layout/_work
+python - <<'PYTHON'
+import klayout.db as db
+layout = db.Layout()
+layout.read("layout/block/cryo_char_block.gds.gz")
+block = layout.cell("cryo_char_block")
+block.clear_insts()
+block.write("layout/_work/boundary.gds")
+PYTHON
+klt extract layout/_work/boundary.gds --deck gf180mcu --parasitics --top-cell-pins \
+    -o layout/_work/boundary.spice
+```
+
 **Oscillator mode control.** The standalone package drove the ring bank's
 receiver controls (`read`, `read_b`) from `bidir[2]`. On the shared die that
 pad is SPI_SCLK, so they have no binding. Divided-frequency readout is pending. The target uses pair 1 for VRO and pair 2 for local return. A working path to `RO_OUT` requires specimen and supply routing, a binding for `read` and `read_b`, and verification of the selected receiver state. The operator’s choice of receiver mode is open in `contract.json`.
@@ -69,14 +94,19 @@ footprint is the master's LEF abstract size.
 | `region` (the delivered block) | 43, codes 454 and 455 cut | 1.376 mm² | 3,048 × 1,000 µm | 45% | yes, 77.8 µm north margin |
 | `full` | 45 | 2.847 mm² | 3,048 × 1,830 µm | 51% | no |
 
-The perimeter MIMs 454 and 455 are 937 × 781 and 941 × 785 µm: side by side
-they are 1.9 mm wide and 0.8 mm tall, and neither fits beside the core band's
-columns, so the full set needs a band of its own. At the occupancy of the
-45-macro carrier the array routes were trial-routed on (50.2%) the same
-footprint asks for 1,860 µm of height, which agrees with the plan's 1,830 µm.
-These estimates compare the two fixed plans. Restoring both perimeter MIMs moves
-the 23 upper switch banks north by 865 µm and requires routing to their new
-locations. The study did not evaluate a single perimeter MIM or a different placement.
+The perimeter MIMs measure 937 × 781 µm (454) and 941 × 785 µm (455).
+Keeping either one requires a dedicated band in the current plan. The
+`keep_454`, `keep_455` and `full` placements each measure 3,048 × 1,830 µm
+with the specified channels. Restoring both moves the 23 upper switch banks
+north by 865 µm and requires rerouting their connections.
+
+The earlier carrier placed 4.000445 mm² of masters at 50.21% occupancy.
+Applying that density to the current 2.846857 mm² full population gives an
+estimated height of 1,860 µm. For the retained population it gives 899.3 µm.
+The earlier routing trial left 773 of 1,194 nets open across seven stages.
+The 77.8 µm north margin measures clearance above the placed banks. Routing
+and power continuity still need verification. [Carrier and routing trial](../../flow/shuttle-stream/README.md#carrier-with-the-eleven-specimen-banks)
+
 The region plan loses the perimeter fit because the two remaining capacitors
 have the same perimeter-to-area ratio. The codes stay reserved while the
 operator considers the coverage loss. The current controller still raises READY
@@ -177,18 +207,16 @@ this compare is about the wiring between macros and to the boundary.
 
 - Built and committed: the contract, the fit study, the GDS, the LEF, the
   DEF and the reference, bound by `manifest.json`.
-- The previous geometry passed on the Spot pool in record
-  [`20261207-104052-7cfb2b4-cryo-char-block`](records/20261207-104052-7cfb2b4-cryo-char-block/record.md),
-  `pass`. On the filled stream (SHA-256 `597f4645…`, stored as
-  `block/20261207-104052-7cfb2b4-cryo-char-block/cryo_char_block.gds` in
-  `layout/artifacts.json`), under the pinned klt `7ccd868` and the
-  Ciel-delivered `gf180mcu.drc` at open_pdks `792ef67`: the compare matched
-  with all 27 boundary pins anchored by name; the control with `ctrl.clk`
-  opened mismatched, naming `OPEN_CTRL_CLK`; the three precheck deck
-  selections found nothing (`all,-antenna,-density,-cup` over 737
-  categories, `density`, `antenna` over 24); both reports replayed. The
-  record binds its unfilled stream (`a24ca847…`), DEF, pin groups and fill readback.
-  The revised supply geometry and DEF await a new Spot record.
+- Integrate the filled GDS `block/20261207-125613-c0c9dcc-cryo-char-block/cryo_char_block.gds`
+  from `layout/artifacts.json`, SHA-256
+  `dd173ef1f96fbec031378f7fcf5c3db229699d2e252500594f9f0fd402396c42`.
+  This stream contains the Metal4 VDD edge tabs in the delivered LEF.
+  The Spot run checked unfilled GDS `1735aafe…` and reference SPICE
+  `f781fc56…`. All 27 boundary pins matched, the `ctrl.clk` open control
+  reported `OPEN_CTRL_CLK`, and the DRC, density and antenna selections
+  each reported zero violations. The run used DEF `78d6a295…`. The DEF
+  with explicit physical ports (`2978c526…`) needs its own Spot record.
+  [Geometry signoff](records/20261207-125613-c0c9dcc-cryo-char-block/record.md)
 - Three things the deck needed to fill a pad-free block cleanly, all in the
   job: the wrapper that cancels the seal-ring border, poly2 fill dropped
   where no dummy COMP covers it (DPF.1, two shapes in the oscillator bank),
