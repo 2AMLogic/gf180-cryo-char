@@ -4,6 +4,7 @@ import copy
 import csv
 import gzip
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -15,14 +16,18 @@ ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
 import measure_ring_kelvin  # noqa: E402
+import driven_controls  # noqa: E402
 import specimen_banks  # noqa: E402
-from assemble import stream  # noqa: E402
+from assemble import digest, stream  # noqa: E402
 from check_packing import measure, minimum_enclosure_area
 from check_ring_controls import ARCHIVE, STAGE, check_controls, control_faults, nets, refusal, run
 from check_ring_return import check_paths, cut, model_controls
+from driven_controls import CONTROL_NETS, MASTERS, asbuilt, canon, die_rc, port_node  # noqa: E402
 from layout.gds import write_gds
 from layout.selection import switch_banks
-from measure_ring_kelvin import CODES, RECORD, accept, check_bodies, placed_bank, selector_pin
+from measure_ring_kelvin import (ALLOCATION, CODES, FAULTS, RECORD, accept, accept_driven, bank_pin,
+                                 check_bodies, check_levels, check_tracking, compare, driven_bank_pin,
+                                 driven_pin, placed_bank, selector_pin)
 
 WHERE = FLOW / "isolated-ring"
 PARENT = json.loads((FLOW / "device-carrier/package-power.json").read_text())
@@ -343,6 +348,251 @@ class RoutedSelectorControls(unittest.TestCase):
             other.write_bytes(ARCHIVE.read_bytes() + b"\n")
             with self.assertRaisesRegex(ValueError, "Decoder route archive .* is not the recorded 54924d9f6031f779"):
                 run(other, STAGE)
+
+
+SMALL_SPEF = """*SPEF "ieee 1481-1999"
+*C_UNIT 1 PF
+*R_UNIT 1 OHM
+
+*NAME_MAP
+*1 ctrl
+*2 sw_bank_30
+*3 bank_enable[30]
+*4 bank_enable_b[30]
+*5 another_net
+*9 another_master
+
+*D_NET *3 0.5
+*CONN
+*I *1:bank_enable[30] O *D cryo_char_ctrl
+*I *2:ben I *D sw_bank_30
+*CAP
+1 *2:ben 0.01
+2 *3:7 0.02
+3 *2:ben *2:ben_b 0.03
+4 *3:7 *5:9 0.04
+5 *3:8 0
+*RES
+1 *1:bank_enable[30] *3:7 10
+2 *3:7 *3:8 20
+3 *3:8 *2:ben 30
+*END
+
+*D_NET *4 0.6
+*CONN
+*I *1:bank_enable_b[30] O *D cryo_char_ctrl
+*I *2:ben_b I *D sw_bank_30
+*CAP
+1 *2:ben_b 0.05
+2 *2:ben_b *2:ben 0.03
+*RES
+1 *1:bank_enable_b[30] *2:ben_b 5
+*END
+
+*D_NET *5 0.1
+*CONN
+*I *9:x I *D another_master
+*CAP
+1 *5:9 0.1
+*RES
+*END
+"""
+
+
+class DrivenSelectorControls(unittest.TestCase):
+    """The controller's outputs through the decoder stage's extracted wiring, and the bench that drives them."""
+
+    def wiring(self):
+        text = gzip.decompress((WHERE / "driven-controls.spef.gz").read_bytes()).decode()
+        alias = {("ctrl", net): port_node(net) for net in CONTROL_NETS}
+        return text, die_rc(text, CONTROL_NETS, alias)
+
+    def test_a_small_extraction_becomes_resistances_and_capacitances(self):
+        alias = {("ctrl", "bank_enable[30]"): "be30", ("ctrl", "bank_enable_b[30]"): "beb30"}
+        rc = die_rc(SMALL_SPEF, ["bank_enable[30]", "bank_enable_b[30]"], alias)
+        # The controller's port is aliased to its own node; the selector pin keeps one. The
+        # coupling the two nets list twice is kept once, and the one to another net is grounded.
+        self.assertEqual(rc["cards"], [
+            "Rw3_1 be30 n3_7 10", "Rw3_2 n3_7 n3_8 20", "Rw3_3 n3_8 t2_ben 30",
+            "Cw3_1 t2_ben 0 0.01p", "Cw3_2 n3_7 0 0.02p",
+            "Rw4_1 beb30 t2_ben_b 5", "Cw4_1 t2_ben_b 0 0.05p",
+            "Cw_c0 t2_ben t2_ben_b 0.03p", "Cw_f0 n3_7 0 0.04p"])
+        self.assertEqual(rc["terminals"], {
+            ("ctrl", "bank_enable[30]"): ("be30", "bank_enable[30]"),
+            ("sw_bank_30", "ben"): ("t2_ben", "bank_enable[30]"),
+            ("ctrl", "bank_enable_b[30]"): ("beb30", "bank_enable_b[30]"),
+            ("sw_bank_30", "ben_b"): ("t2_ben_b", "bank_enable_b[30]")})
+        self.assertEqual(rc["nets"]["bank_enable[30]"], {
+            "index": 3, "capacitance_pf": 0.5, "resistance_segments": 3, "ground_capacitances": 2,
+            "couplings_kept": 1, "couplings_to_other_nets": 1})
+        alone = die_rc(SMALL_SPEF, ["bank_enable[30]"], alias)
+        self.assertEqual([c for c in alone["cards"] if c.startswith("Cw_")],
+                         ["Cw_f0 n3_7 0 0.04p", "Cw_f1 t2_ben 0 0.03p"])
+        with self.assertRaisesRegex(ValueError, "The die extraction has no member_enable\\[2\\] net"):
+            die_rc(SMALL_SPEF, ["member_enable[2]"], alias)
+        with self.assertRaisesRegex(ValueError, "Expected nominal OpenRCX pF and ohm units"):
+            die_rc(SMALL_SPEF.replace("*C_UNIT 1 PF", "*C_UNIT 1 FF"), ["bank_enable[30]"], alias)
+
+    def test_control_wiring_derives_from_the_committed_extraction(self):
+        saved = record("driven-kelvin.json")["control_rc"]
+        self.assertEqual(digest(WHERE / "driven-controls.spef.gz"), saved["spef_sha256"])
+        text, rc = self.wiring()
+        self.assertEqual(rc["nets"], saved["nets"])
+        self.assertEqual(len(rc["cards"]), saved["cards"])
+        self.assertEqual(len(rc["nets"]), 36)
+        self.assertEqual((saved["openroad"], saved["design"]), ("26Q3-1510-g6cb3f2b704", "cryo_grid_trial"))
+        # Every control pin of the two masters is a terminal of the net the netlist check named.
+        routed = record("routed-controls.json")["controls"]
+        for code, row in routed.items():
+            master = f"sw_bank_{int(code) // 16}"
+            for pin, net in row.items():
+                self.assertEqual(rc["terminals"][master, pin][1], net, f"{master}.{pin}")
+                self.assertEqual(rc["terminals"]["ctrl", net][1], net)
+        shared = [len([m for m in range(16) if rc["terminals"].get((master, f"men{m:02d}"))]) for master in MASTERS]
+        self.assertEqual(shared, [6, 4])
+        for (master, pin), (node, net) in rc["terminals"].items():
+            if pin.startswith("men"):
+                self.assertEqual(net, f"member_enable{'_b' if '_b' in pin else ''}[{int(pin[-2:])}]")
+                self.assertEqual(rc["terminals"]["ctrl", net][1], net)
+        self.assertEqual(rc["terminals"]["ctrl", "bank_enable[30]"], ("be30", "bank_enable[30]"))
+        self.assertEqual(rc["terminals"]["sw_bank_62", "ben"][1], "bank_enable[62]")
+        # A wire of about a millimetre: hundreds of ohms and half a picofarad for one bank enable.
+        self.assertGreater(rc["nets"]["bank_enable[30]"]["resistance_segments"], 10)
+        self.assertTrue(0.3 < rc["nets"]["bank_enable[30]"]["capacitance_pf"] < 1)
+        self.assertTrue(1 < rc["nets"]["member_enable[2]"]["capacitance_pf"] < 3)
+
+    def test_asbuilt_netlist_and_port_nodes(self):
+        saved = record("driven-kelvin.json")["controller"]
+        ports, instances = asbuilt(driven_controls.ASBUILT.read_text())
+        self.assertEqual((len(ports), len(instances), len({c for c, _, _ in instances})), (192, 690, 55))
+        self.assertEqual((saved["instances"], saved["cells"], saved["nets"]), (690, 55, 701))
+        self.assertEqual(saved["netlist_sha256"], digest(driven_controls.ASBUILT))
+        self.assertEqual(saved["macro_spef_sha256"], digest(driven_controls.MACRO_SPEF))
+        for net, node in (("bank_enable[30]", "be30"), ("bank_enable_b[62]", "beb62"),
+                          ("member_enable[2]", "me02"), ("member_enable_b[7]", "meb07"),
+                          ("ring_enable[5]", "re5"), ("ro_clk[3]", "roc3"), ("addr[9]", "a9"), ("clk", "clk")):
+            self.assertEqual(port_node(net), node)
+        self.assertEqual(canon("\\ring[4].count [9]"), "ring[4].count[9]")
+        driver = [pins for cell, name, pins in instances if pins.get("Q") == "bank_enable[30]"]
+        self.assertEqual(len(driver), 1)
+        self.assertEqual(driver[0]["CLK"], "clknet_3_5__leaf_clk")
+        complement = [pins for _, _, pins in instances if pins.get("ZN") == "bank_enable_b[30]"]
+        self.assertEqual(complement, [{"I": "bank_enable[30]", "ZN": "bank_enable_b[30]"}])
+        # A clock-tree dummy load leaves its output unconnected.
+        self.assertIn({"I": "clknet_3_0__leaf_clk"}, [pins for _, name, pins in instances if name == "clkload0"])
+
+    def test_driven_pins_join_the_masters_and_the_bank_to_the_wiring(self):
+        terminals = self.wiring()[1]["terminals"]
+        for pin in ("ben", "ben_b", "men02", "men_b07"):
+            self.assertEqual(driven_pin(terminals, 30, pin), terminals["sw_bank_30", pin][0])
+            self.assertEqual(driven_pin(terminals, 62, pin), terminals["sw_bank_62", pin][0])
+        self.assertEqual([driven_pin(terminals, 30, p) for p in ("vdd", "vss", "F1", "F1_482", "F2_483", "F1_480")],
+                         ["vc", "0", "F1", "local_vro", "local_vss", "unused_30_F1_480"])
+        self.assertEqual(driven_pin(terminals, 30, "S2", direct=True), "direct_30_S2")
+        # The ring enables and clocks reach the controller; the ideal bench holds both at zero.
+        self.assertEqual([driven_bank_pin(p) for p in ("en_482", "en_999", "ro_clk_487", "vro", "vsub", "vprog")],
+                         ["re0", "re7", "roc3", "local_vro", "0", "vc"])
+        self.assertEqual([bank_pin(p) for p in ("en_482", "ro_clk_487")], ["0", "ro_clk_487"])
+        self.assertEqual(selector_pin(30, 482, "ben", sequenced=True), "selection")
+
+    def test_driven_record_is_accepted_and_refuses_each_altered_reading(self):
+        saved = record("driven-kelvin.json")
+        self.assertEqual((saved["carrier_sha256"], saved["def_sha256"]), (DECODER["gds_sha256"], DECODER["def_sha256"]))
+        self.assertEqual(saved["bank_gds_sha256"], BANK_RECORD["gds_sha256"])
+        self.assertEqual(saved["selector_lvs"], record("return-paths.json")["selector_lvs"])
+        self.assertEqual(saved["allocation_a"], 100e-9)
+        self.assertEqual(saved["return_conductor"], {"net": "ring_vss", "ring_vro": 9, "ring_vss": 9})
+        self.assertEqual(saved["loads"]["selector_masters"], ["sw_bank_30", "sw_bank_62"])
+        selected = saved["driven"]["selected"]
+        accept_driven(selected)
+        self.assertEqual(saved["driven"]["not_settled"], {})
+        self.assertEqual(saved["numerical_tolerance"]["settling_tolerance_a"], 0.5e-9)
+        ideal = record("kelvin-injection.json")["startup"]["select_then_bias"]["selected"]
+        for code, rows in selected.items():
+            for driven, level in zip(rows["phases"], ideal[code]):
+                for pin in ("force_high_a", "force_return_a"):
+                    self.assertLess(abs(driven[pin] - level[pin]), ALLOCATION, f"{code} {pin}")
+                self.assertLess(abs(driven["sense_return_error_v"] - level["sense_return_error_v"]), 1e-6)
+                self.assertLess(abs(driven["dut_voltage_v"] - level["dut_voltage_v"]), 1e-3)
+        altered = copy.deepcopy(selected)
+        altered["482"]["phases"][0]["levels_v"]["sw_bank_30_ben"] = 0.0
+        with self.assertRaisesRegex(ValueError, r"Address 482: sw_bank_30 ben at 0\.000 V, not the selected level"):
+            accept_driven(altered)
+        altered = copy.deepcopy(selected)
+        altered["994"]["phases"][0]["levels_v"]["sw_bank_30_ben"] = 3.3
+        with self.assertRaisesRegex(ValueError, r"Address 994: sw_bank_30 ben at 3\.300 V, not the unselected level"):
+            accept_driven(altered)
+        altered = copy.deepcopy(selected)
+        altered["483"]["phases"][0]["levels_v"]["sw_bank_30_men_b03"] = 2.0
+        with self.assertRaisesRegex(ValueError, r"Address 483: sw_bank_30 men_b03 at 2\.000 V, not the unselected level"):
+            accept_driven(altered)
+        altered = copy.deepcopy(selected)
+        altered["487"]["phases"][0]["levels_v"]["ready"] = 0.1
+        with self.assertRaisesRegex(ValueError, "Address 487: READY stays low"):
+            accept_driven(altered)
+        altered = copy.deepcopy(selected)
+        altered["999"]["phases"][0]["levels_v"]["ring_enable_sum"] = 3.3
+        with self.assertRaisesRegex(ValueError, "Address 999: a ring enable is high"):
+            accept_driven(altered)
+        altered = copy.deepcopy(selected)
+        altered["484"]["phases"][1]["force_return_a"] += 3e-8
+        with self.assertRaisesRegex(ValueError, r"Address 484 force_return_a misses the injected current by [23]\.\d+e-08 A"):
+            accept_driven(altered)
+        altered = copy.deepcopy(selected)
+        for row in altered["484"]["direct"]:
+            row["force_return_a"] -= 2 * ALLOCATION
+        with self.assertRaisesRegex(ValueError, r"Address 484 return_difference_a is 2\.00\de-07 A, over the 100 nA allocation"):
+            accept_driven(altered)
+        with self.assertRaisesRegex(ValueError, "Expected all eight oscillator addresses"):
+            accept_driven({code: rows for code, rows in selected.items() if code != "482"})
+
+    def test_each_open_control_route_is_flagged_as_recorded(self):
+        saved = record("driven-kelvin.json")["refused_opens"]
+        self.assertEqual(tuple(saved), tuple(name for name, *_ in FAULTS))
+        _, rc = self.wiring()
+        for name, net, terminal, code in FAULTS:
+            node, _ = rc["terminals"][terminal]
+            index = rc["nets"][net]["index"]
+            cut = {card for card in rc["cards"] if card.split()[0].startswith(f"Rw{index}_") and node in card.split()[1:3]}
+            self.assertEqual(saved[name]["resistors_removed"], len(cut))
+            self.assertGreaterEqual(len(cut), 1)
+            self.assertEqual(saved[name]["address"], code)
+            self.assertIsNone(saved[name]["simulation"])
+            self.assertRegex(saved[name]["selection"], rf"Address {code}: sw_bank_30 {terminal[1]} at [-\d.]+ V, not the selected level")
+            self.assertRegex(saved[name]["current"], rf"Address {code} sense_high_error_v is -\d\.\d+e-0\d V")
+
+    def test_selection_reaches_each_master_after_the_selecting_clock_edge(self):
+        selected = record("driven-kelvin.json")["driven"]["selected"]
+        for code, row in selected.items():
+            bank, member = divmod(int(code), 16)
+            other = 62 if bank == 30 else 30
+            delays = row["selection"]["delays_from_selecting_edge_s"]
+            self.assertAlmostEqual(row["selection"]["timing_s"]["t_select_edge"], 0.8005e-6, places=13)
+            # Every control pin of both masters stands at its selected or unselected level.
+            levels = row["selection"]["levels_v"]
+            gates = {master: sorted({s["control"] for s in switches}) for master, switches in committed_models().items()}
+            for master, gates_ in gates.items():
+                here = master == bank
+                for gate in gates_:
+                    complement = "ben_b" if gate == "ben" else gate.replace("men", "men_b")
+                    selected = gate == f"men{member:02d}" or gate == "ben" and here
+                    for pin, high in ((gate, selected), (complement, not selected)):
+                        v = levels[f"sw_bank_{master}_{pin}"]
+                        if high:
+                            self.assertGreater(v, 0.9 * 3.3, f"{code} sw_bank_{master} {pin}")
+                        else:
+                            self.assertLess(v, 0.1 * 3.3, f"{code} sw_bank_{master} {pin}")
+            # The wire adds its delay to the controller's output; each complement follows its enable.
+            self.assertLess(delays["t_bank_enable"], delays[f"t_sw_bank_{bank}_ben"])
+            self.assertLess(delays["t_member_enable"], delays[f"t_sw_bank_{bank}_men{member:02d}"])
+            self.assertLess(delays[f"t_sw_bank_{bank}_ben"], delays[f"t_sw_bank_{bank}_ben_b"])
+            self.assertLess(delays[f"t_sw_bank_{bank}_men{member:02d}"], delays[f"t_sw_bank_{bank}_men_b{member:02d}"])
+            # Every control has settled long before the fixture bias begins to rise at 1.2 µs.
+            for pin, delay in delays.items():
+                self.assertTrue(0 < delay < 0.4e-6, f"{code} {pin}")
+            self.assertLess(abs(delays[f"t_sw_bank_{bank}_men{member:02d}"] - delays[f"t_sw_bank_{other}_men{member:02d}"]), 5e-9)
+            # The other bank's enable never moves, so it has no crossing to time.
+            self.assertNotIn(f"t_sw_bank_{other}_ben", row["selection"]["timing_s"])
 
 
 class AntennaRecord(unittest.TestCase):
