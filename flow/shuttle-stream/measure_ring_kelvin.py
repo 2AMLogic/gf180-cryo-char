@@ -7,15 +7,20 @@ from functools import partial
 import json
 from pathlib import Path
 import re
+import resource
+import signal
 from statistics import median
 import subprocess
 import tempfile
 
+import specimen_banks
 from assemble import digest, stream
-from check_ring_return import BANK, BUSES, CODES, extract_selectors
-from layout.selection import route, switch_banks
+from check_ring_return import BANK, BUSES, CODES, cut, extract_selectors
+from layout.selection import switch_banks
 
 RECORD = Path(__file__).resolve().parents[2] / "design/ro-isolation/return-trial/bank/evidence.json"
+NGSPICE = "ngspice-47"
+CPU_SECONDS = 3600
 
 
 def pins(path, name):
@@ -63,6 +68,10 @@ def selector_pin(bank, code, pin, *, sequenced=False):
 
 
 def measure(case, *, work, pdk, executable):
+    """Simulate one case. Returns its three settled phases, or None and the simulator's reason.
+
+    The simulator runs on one thread and is cut off at `CPU_SECONDS` of CPU time, a
+    budget that measures its work and not the host's speed or load."""
     mode, code = case
     sequenced = mode == "select_then_bias"
     output = work / (mode + ("-direct" if code is None else f"-{code}"))
@@ -88,12 +97,21 @@ def measure(case, *, work, pdk, executable):
     vectors = "i(Vfixture) i(Vreturn) i(Vlogic) v(S1) v(local_vro) v(S2) v(local_vss)"
     deck.extend(["Cbound_vro local_vro 0 50f", "Cbound_vss local_vss 0 50f",
                  ".options method=gear num_threads=1", ".control", "set wr_singlescale",
-                 "set numdgt=14", "save " + vectors, "tran 25n 18u 0 60n uic",
+                 "set numdgt=14", "set num_threads=1", "save " + vectors, "tran 25n 18u 0 60n uic",
                  "wrdata measurement.dat " + vectors, "quit", ".endc", ".end"])
     (output / "check.cir").write_text("\n".join(deck) + "\n")
     with (output / "ngspice.log").open("w") as log:
-        subprocess.run([executable, "-b", "check.cir"], cwd=output, stdout=log,
-                       stderr=subprocess.STDOUT, check=True)
+        proc = subprocess.run([executable, "-b", "check.cir"], cwd=output, stdout=log,
+                              stderr=subprocess.STDOUT, preexec_fn=lambda: resource.setrlimit(
+                                  resource.RLIMIT_CPU, (CPU_SECONDS, CPU_SECONDS + 1)))
+    log = (output / "ngspice.log").read_text()
+    if proc.returncode in (-signal.SIGXCPU, -signal.SIGKILL):
+        return None, f"unfinished after {CPU_SECONDS} CPU-seconds"
+    if proc.returncode != 0:
+        raise ValueError(f"ngspice ended with status {proc.returncode} for {code}")
+    if "tran simulation(s) aborted" in log:
+        cause = re.search(r"doAnalyses: TRAN: *(.*)", log)
+        return None, "tran aborted: " + (cause[1].strip() if cause else "no cause recorded")
     rows = [list(map(float, row.split())) for row in (output / "measurement.dat").read_text().splitlines()]
     phases = []
     for start, stimulus in [(5.3, 0), (11.3, 1e-6), (17.3, -1e-6)]:
@@ -106,7 +124,7 @@ def measure(case, *, work, pdk, executable):
                        "dut_voltage_v": vhi - vlo, "sense_high_error_v": s1 - vhi,
                        "sense_return_error_v": s2 - vlo,
                        "force_high_span_a": max(row[1] for row in window) - min(row[1] for row in window)})
-    return phases
+    return phases, None
 
 
 def check_bodies(devices):
@@ -128,6 +146,8 @@ def accept(selected):
     if set(map(int, selected)) != set(CODES):
         raise ValueError("Expected all eight oscillator addresses")
     for code, rows in sorted(selected.items(), key=lambda item: int(item[0])):
+        if rows is None:
+            raise ValueError(f"Address {code} did not settle")
         if [r["injected_a"] for r in rows] != [0, 1e-6, -1e-6]:
             raise ValueError(f"Address {code} lacks the 0, +1 and -1 µA phases")
         bias = rows[0]["dut_voltage_v"]
@@ -143,14 +163,31 @@ def accept(selected):
                     raise ValueError(f"Address {code} {pin} is {r[pin]:.3e} V")
 
 
+def placed_bank(layout):
+    """Require the stream's oscillator bank to be the committed isolated mask, leads and contacts.
+
+    The placement's own readback, `specimen_banks.check_placed`, compares the
+    serialized view with the mask beside `RECORD`, whose digest that module
+    checks, so a bench run on any stream names the bank revision it measured."""
+    if layout.cell(BANK) is None:
+        raise ValueError(f"The stream has no {BANK} cell")
+    _, views, pins = specimen_banks.build_views()
+    specimen_banks.check_placed(layout, BANK, views[BANK], pins[BANK])
+    return json.loads(RECORD.read_text())["gds_sha256"]
+
+
 def run(gds, pdk, work, executable, workers):
+    """Bench every case on one stream, naming the bank, the masters and the tools it used.
+
+    A simulator other than `NGSPICE` is refused: the refused start-up order ends
+    differently under another version."""
+    version = re.search(r"ngspice-\d+", subprocess.check_output([executable, "--version"], text=True))[0]
+    if version != NGSPICE:
+        raise ValueError(f"The recorded start-up bench uses {NGSPICE}, not {version}")
     layout = stream(gds)
-    extract_selectors(layout, work, pdk)
-    view = work / "bank.gds"
-    opts = route.options()
-    cell = layout.cell(BANK)
-    opts.select_cell(cell.cell_index())
-    layout.write(str(view), opts)
+    bank = placed_bank(layout)
+    _, selector_lvs = extract_selectors(layout, work, pdk)
+    view = cut(layout, BANK, work / "bank.gds")
     reference = [*(f"en_{code}" for code in CODES), *(f"ro_clk_{code}" for code in CODES),
                  "read", "read_b", "vro", "vss", "vsub", "vprog"]
     result = switch_banks.extract(view, BANK, reference, work / (BANK + ".spi"), pdk)
@@ -162,9 +199,21 @@ def run(gds, pdk, work, executable, workers):
     with ThreadPoolExecutor(workers) as pool:
         results = list(pool.map(partial(measure, work=work, pdk=pdk, executable=executable), cases))
     runs = dict(zip(cases, results))
-    startup = {mode: {"direct": runs[mode, None],
-                      "selected": {code: runs[mode, code] for code in CODES}} for mode in modes}
-    return {"carrier_sha256": digest(gds), "process": "typical", "temperature_c": 25,
+    startup = {}
+    for mode in modes:
+        direct, why = runs[mode, None]
+        if why:
+            raise ValueError(f"The direct connection did not settle: {why}")
+        startup[mode] = {"direct": direct,
+                         "selected": {code: runs[mode, code][0] for code in CODES},
+                         "not_settled": {code: runs[mode, code][1] for code in CODES if runs[mode, code][1]}}
+    return {"carrier_sha256": digest(gds), "bank_gds_sha256": bank, "selector_lvs": selector_lvs,
+            "ngspice": NGSPICE,
+            "klayout_tools": switch_banks.klt_version(),
+            "simulator_cpu_limit_s": CPU_SECONDS,
+            "selector_controls": "ideal complementary levels; member enables shared by both "
+                                 "selector banks, bank enables per bank",
+            "process": "typical", "temperature_c": 25,
             "fixture_v": 1.4, "logic_v": 3.3, "dwell_us": 6, "sense_input_ohm": 1e12,
             "assumed_terminal_capacitance_f": 50e-15, "ro_en": 0, "read": 0,
             "startup": startup}
