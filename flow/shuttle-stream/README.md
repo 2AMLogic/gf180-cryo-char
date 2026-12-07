@@ -1242,7 +1242,7 @@ The stage after the antenna repair takes six subminimum fragments out of the Met
 
 ### Cause
 
-`place_specimens.cut_mesh` clips the Metal5 grid around the placement's macro halos and keeps every remainder of a positive length. Between two neighbouring halos at x = 1,783.96 µm it left 80 DEF units of six horizontal stripes, 0.04 × 5 µm each: three on VDD at y = 3,232.11, 3,308.11 and 3,382.11 µm and three on VSS at y = 3,238.11, 3,313.11 and 3,388.11 µm, each a rectangle at the top level of the stream with its rail as its property. MetalTop's MT.1 asks 0.44 µm and MT.4 0.5625 µm², and the native `metaltop` deck on the parent reports one marker of each on every fragment and nothing else: 6 MT.1 and 6 MT.4. The Metal1–Metal5 and Via1–Via4 decks pass the same stream; the MetalTop rules are a deck of their own, which no stage before this one had run.
+`place_specimens.cut_mesh` clips the Metal5 grid around the placement's macro halos and keeps every remainder of a positive length. Between two neighbouring halos at x = 1,783.96 µm it left 80 DEF units of six horizontal stripes, 0.04 × 5 µm each: three on VDD at y = 3,232.11, 3,307.11 and 3,382.11 µm and three on VSS at y = 3,238.11, 3,313.11 and 3,388.11 µm, each a rectangle at the top level of the stream with its rail as its property. MetalTop's MT.1 asks 0.44 µm and MT.4 0.5625 µm², and the native `metaltop` deck on the parent reports one marker of each on every fragment and nothing else: 6 MT.1 and 6 MT.4. The Metal1–Metal5 and Via1–Via4 decks pass the same stream; the MetalTop rules are a deck of their own, which no stage before this one had run.
 
 ### Repair
 
