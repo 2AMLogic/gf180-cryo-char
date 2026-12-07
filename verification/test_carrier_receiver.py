@@ -255,8 +255,10 @@ Rfeedback feedback__t0 feedback 3
         nets += [f"ro_clk[{i}]" for i in range(8)] + ["VDD", "ring_vro", "ring_vss", "VSS"]
 
         def reference(inverter_vdd="VDD", inverter_input="read", ie_tie="tiel",
-                      pad_output="open", buffer=False):
-            lines = [pad, sc, ".subckt dut_ro_bank " + " ".join(ports)]
+                      pad_output="open", buffer=False, tie_vss="VSS", top_read=True):
+            top = ["read"] * top_read + ["VDD", "VSS", "bidir_PAD[2]"]
+            lines = [pad, sc, ".subckt dut_ro_bank " + " ".join(ports),
+                     f".subckt {digital.TOP} " + " ".join(top)]
             lines.append("Xdut_ro_bank " + " ".join(nets) + " dut_ro_bank")
             if buffer:
                 lines.append(f"Xro_mode_buf read buffered VDD VSS {lib}__buf_1")
@@ -270,8 +272,9 @@ Rfeedback feedback__t0 feedback 3
             )
             for pin in controls:
                 master = ie_tie if pin == "IE" else "tiel"
+                supply = tie_vss if pin == "OE" else "VSS"
                 lines.append(
-                    f"Xtie_pad802_{pin} static_pad802_{pin} VDD VSS {lib}__{master}"
+                    f"Xtie_pad802_{pin} static_pad802_{pin} VDD {supply} {lib}__{master}"
                 )
             return "\n".join(lines)
 
@@ -288,6 +291,10 @@ Rfeedback feedback__t0 feedback 3
                 ({"ie_tie": "tieh"}, "stay unconnected"),
                 ({"buffer": True}, "block input"),
                 ({"inverter_input": "VDD"}, "make read_b from read"),
+                # Floating mode input: read on the bank and inverter only.
+                ({"top_read": False}, "not a chip_top port"),
+                # Both supply pins of the pad802.OE tie-low cell on VDD.
+                ({"tie_vss": "VDD"}, "VDD and VSS rails"),
             ):
                 with self.subTest(fault=fault):
                     ref.write_text(reference(**fault))
@@ -443,7 +450,8 @@ class RegeneratedReceiver(unittest.TestCase):
             self.assertLess(case["to_frequency_settled_by_ns"], frame_ns)
             self.assertLess(case["to_current_settled_by_ns"], frame_ns)
 
-    def test_frequency_mode_toggles_the_divider_and_current_mode_keeps_it_quiet(self):
+    def test_frequency_mode_toggles_the_bench_flip_flop_and_current_mode_keeps_it_quiet(self):
+        # divider_transitions counts a bench toggle flip-flop, not the cryo_char_ctrl divider.
         nominal = record("receiver-measurements.json")
         states = nominal["states"]
         self.assertEqual(tuple(states), single.NOMINAL)
@@ -546,11 +554,14 @@ class RegeneratedReceiver(unittest.TestCase):
 class ReceiverModeSpec(unittest.TestCase):
     def test_decision_record_names_the_register_bit_and_the_unconnected_bond(self):
         record = (ROOT / "spec/0005-oscillator-receiver-mode.md").read_text()
-        self.assertIn("Status: proposed", record)
+        # The ratifying PR changes the status line; both valid states pass.
+        self.assertRegex(record, r"(?m)^Status: (proposed|RATIFIED)$")
         for text in (
             "SEL1[4]", "Reset default", "0 = isolated supply-current measurement",
             "One GF180 7-track inverter", "Unconnected on the standalone package",
-            "Change the mode with `RO_EN` low", "Terminal ripple", "Bank spread",
+            "Stop the oscillator first, change the mode while it is stopped",
+            "with `RO_EN` = 0 and the **old** `RO_READ`", "**two-sided** normal tolerance factor",
+            "bench toggle flip-flop", "Terminal ripple", "Bank spread",
             "Unqualified pending fixture or silicon",
             "b7d9956a6028427a4d05a774179bfd4df812e250bf9fabf51ecbcfc21eeae125",
         ):

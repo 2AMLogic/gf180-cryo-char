@@ -118,12 +118,16 @@ def simulate(point, pdk, engine, cards, gates, instance):
             "to_frequency_settled_by_ns": frequency, "to_current_settled_by_ns": current}
 
 
+DEFAULT_POINTS = ["typical:25", "ss:125"]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     bench_arguments(parser)
     parser.add_argument(
-        "--point", action="append", default=["typical:25", "ss:125"], metavar="CORNER:C",
-        help="MOS corner and temperature to simulate; repeatable, run one at a time",
+        "--point", action="append", metavar="CORNER:C",
+        help="MOS corner and temperature to simulate; repeatable, run one at a time "
+        "(default: typical:25 and ss:125)",
     )
     args = parser.parse_args()
     version = subprocess.check_output([args.ngspice, "--version"], text=True)
@@ -132,7 +136,7 @@ if __name__ == "__main__":
         raise ValueError("Use ngspice 46 or 47 for the GF180 models")
     pdk = args.pdk.resolve()
     points = [(corner, int(temperature)) for corner, temperature in
-              (point.split(":") for point in args.point)]
+              (point.split(":") for point in args.point or DEFAULT_POINTS)]
     if len(set(points)) != len(points) or any(corner not in ("typical", "ss", "ff") for corner, _ in points):
         raise ValueError("Points are distinct CORNER:TEMPERATURE_C with corner typical, ss or ff")
     with tempfile.TemporaryDirectory() as tmp:

@@ -9,11 +9,13 @@ SC = "gf180mcu_fd_sc_mcu7t5v0__"
 IO = "gf180mcu_fd_io__bi_24t"
 PAD = "pad802"
 INVERTER = "ro_mode_inv"
+TOP = "chip_top"
 CONTROLS = ("A", "CS", "IE", "OE", "PD", "PU", "SL")
 CODES = (482, 483, 484, 487, 994, 995, 996, 999)
 
 
 def read_reference(reference):
+    """Return (devices, top_ports): the chip_top instances and its own port list."""
     ports = {}
     devices = {}
     for line in reference.read_text().splitlines():
@@ -24,7 +26,7 @@ def read_reference(reference):
             name, *nodes, master = fields
             devices[name[1:]] = master, dict(zip(ports[master], nodes, strict=True))
 
-    return devices
+    return devices, ports.get(TOP, [])
 
 
 def check_bank_reference(pins):
@@ -44,10 +46,13 @@ def check_bank_reference(pins):
         )
 
 
-def receiver_binding(devices):
+def receiver_binding(reference):
     """Return (read, read_b) after checking that only the register drives the receiver."""
+    devices, top_ports = reference
     check_bank_reference(devices["dut_ro_bank"][1])
     read, read_b = "read", "read_b"
+    if read not in top_ports:
+        raise ValueError(f"read must be a block input: it is not a {TOP} port")
     master, inverter = devices[INVERTER]
     if master != SC + "inv_1" or (inverter["I"], inverter["ZN"]) != (read, read_b):
         raise ValueError("Expected the 7-track inverter to make read_b from read")
@@ -75,14 +80,15 @@ def receiver_binding(devices):
                 for port, signal in pins.items()
                 if signal == net
             ]
+            if (tie["VDD"], tie["VSS"]) != ("VDD", "VSS"):
+                raise ValueError(f"pad802.{pin} tie must connect to the VDD and VSS rails")
             if cell != SC + "tiel" or tie["ZN"] != net or sorted(on_net) != sorted([(PAD, pin), (f"tie_{PAD}_{pin}", "ZN")]):
                 raise ValueError(f"bidir[2] must stay unconnected: pad802.{pin} is not tied low")
     return read, read_b
 
 
 def simulate(reference, pdk):
-    devices = read_reference(reference)
-    receiver_binding(devices)
+    receiver_binding(read_reference(reference))
 
     source = f"""`timescale 1ns/1ps
 module test;

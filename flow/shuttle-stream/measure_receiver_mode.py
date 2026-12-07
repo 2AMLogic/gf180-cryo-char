@@ -1,4 +1,10 @@
-"""Measure the register-driven oscillator receiver and loaded divider on the placed bank."""
+"""Measure the register-driven oscillator receiver and loaded divider clock tree on the placed bank.
+
+The ``divider_*`` report fields count transitions of one bench toggle flip-flop (XINV
+feeds the inverted output back to D; the placed tree supplies twelve flip-flop loads,
+one on ``d`` and eleven on zero, all reset by the bench reset). They are not the
+``cryo_char_ctrl`` divider, whose ``armed[1]`` release and counter are not simulated.
+"""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
