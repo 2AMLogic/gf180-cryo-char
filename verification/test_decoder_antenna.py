@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "flow/shuttle-stream"))
 import carrier_record  # noqa: E402
 import decoder_antenna as repair  # noqa: E402
 from assemble import STACK, digest  # noqa: E402
-from carrier_record_fixture import (  # noqa: E402
+from verification.carrier_record_fixture import (  # noqa: E402
     ANTENNA_RULES, DUMMY_RULES, METAL_RULES, StageRecordTests, report, stand_ins, write_results)
 from isofet_exits import changes  # noqa: E402
 from isofet_windows import drop_lines  # noqa: E402
