@@ -1,0 +1,179 @@
+# The device characterization block for the shared Run 3 die
+
+Issue #405. One pad-free hard macro, `cryo_char_block`, that the shared die
+([2AMLogic/gf180-ws-run3](https://github.com/2AMLogic/gf180-ws-run3), issue #3
+there) places in the `cryo-char` region of its floorplan: x 0–3,048 µm and
+y 3,238–4,238 µm from the core origin, 3,048 × 1,000 µm, provisional. The
+block's origin is its south-west corner.
+
+## The contract
+
+`contract.json` is the interface the shared die reads; it pins the shared-die
+commit it was read against (`c23f4003`, `floorplan/regions.csv` and
+`docs/pad-table.md`).
+
+| | |
+|---|---|
+| Top cell | `cryo_char_block` |
+| Outline | 3,048 × 1,000 µm, origin (0, 0), 1 nm database |
+| Macros | 43: the readout controller, the 29 selection switch banks, MIM specimens 452 and 453, the eleven specimen banks |
+| Pins | 27: 9 on the north edge, 16 on the south, VSS and VDD as rings |
+
+| Pin | Side | Layer | Direction | Goes to | Connected inside the block |
+|---|---|---|---|---|---|
+| S1, F1, F2, S2, F3, S3, F4, S4, GUARD | N, west to east under the shared die's north pads | Metal4 | INOUT | the shared measurement bus | not yet: the bus trunk and the bank risers are not routed |
+| RO_OUT, READY | S | Metal2 | OUTPUT | `bidir[0]`, `bidir[1]` | yes, to `ctrl.ro_out`, `ctrl.ready` |
+| CLK, RST_N | S | Metal2 | INPUT | `clk_pad`, `rst_n_pad` | yes, to `ctrl.clk`, `ctrl.rst_n` |
+| ADDR[0:9], MEAS_EN, RO_EN | S | Metal2 | INPUT | the select register, on die | yes, to the controller's own pins |
+| VSS | ring flush with the boundary; pin segments on the east and west sides | Metal5 | GROUND | the template's ground pads | the ring only: the macros' VSS is not strapped yet |
+| VDD | inner ring; pin segments on the east and west sides | Metal5 | POWER | the template's supply pads | the ring only |
+
+The south pins sit where the controller's own pins are: each is a Metal2 stub
+from the controller pin it is bound to (`contract.json`, `bound`) straight
+down to the south edge, 0.28 µm wide at the controller's 1.1 µm pitch. The
+shared die continues each one on Metal2 from below.
+
+Supplies: VDD is the 3.3 V nominal core supply and the isolated-NMOS deep-Nwell
+pickup potential; VSS is the common return. The block is pad-free, so DVDD and
+DVSS are not its pins; the shared die ties them to VDD and VSS at the pads.
+`contract.json` records how each macro's supply pins bind to the two rails;
+the oscillator bank's `vprog` is VDD and its `vsub` is VSS, while its `vss` is
+the isolated local return that selection pair 2 measures, not the block's VSS.
+
+**Oscillator mode control.** The standalone package drove the ring bank's
+receiver controls (`read`, `read_b`) from `bidir[2]`. On the shared die that
+pad is SPI_SCLK, so they have no binding. The retained oscillator measurement
+is the spec's (pair 1 forces and senses VRO, pair 2 returns the local ground,
+`RO_EN` enables the selected ring, `RO_OUT` carries the divided output). The
+two controls are left unconnected until an operator ruling binds them or cuts
+the receiver-mode readout; `contract.json` says so under `oscillator_mode`.
+
+## What fits, and what the full set needs
+
+`fit.py` rebuilds `fit-study.json` from the catalogue and the contract; every
+footprint is the master's LEF abstract size.
+
+| Group | Macros | Footprint |
+|---|---:|---:|
+| Selection banks | 29 | 0.683 mm² |
+| MIM 452, 453 | 2 | 0.075 mm² |
+| MIM 454, 455 | 2 | 1.471 mm² |
+| Readout controller | 1 | 0.062 mm² |
+| Specimen banks | 11 | 0.556 mm² |
+| All | 45 | 2.847 mm² |
+
+| Scenario | Macros | Footprint | Outline | Footprint share | Fits the region |
+|---|---:|---:|---|---:|---|
+| `region` (the delivered block) | 43, codes 454 and 455 cut | 1.376 mm² | 3,048 × 1,000 µm | 45% | yes, 77.8 µm north margin |
+| `full` | 45 | 2.847 mm² | 3,048 × 1,830 µm | 51% | no |
+
+The perimeter MIMs 454 and 455 are 937 × 781 and 941 × 785 µm: side by side
+they are 1.9 mm wide and 0.8 mm tall, and neither fits beside the core band's
+columns, so the full set needs a band of its own. At the occupancy of the
+45-macro carrier the array routes were trial-routed on (50.2%) the same
+footprint asks for 1,860 µm of height, which agrees with the plan's 1,830 µm.
+So the full set needs the region to grow from 1,000 to about 1,850 µm; without
+that, 454 and 455 are the specimens that do not fit. The cut is recorded under
+its codes in [decision 0004](../../spec/0004-run3-block-cuts.md), which stays
+`proposed` until its reviews and the operator's ratification; the codes stay
+reserved.
+
+Both outlines are placement estimates. The 45% the footprints leave is for
+routing, power and keepouts; the transistor-array routing of #330 is the open
+risk, and neither outline includes the shared die's own straps around the
+block.
+
+## The floorplan
+
+`floorplan.py` is a fixed plan, not a search. South to north: the **core
+band** (controller, the two small MIMs and the specimen banks; the controller
+at the south of its column so its pins reach the south edge; the wide meander
+bank's column stacks the second MIM, the isolated FETs and the six short
+switch banks), a **140 µm channel** for the decoder routes and the power
+straps, then the **banks band**: the other 23 switch banks in three rows,
+tallest and widest first. The `full` scenario adds a **perimeter-MIM band**
+between the two.
+
+## Build, check, replay
+
+Rebuild everything from the committed masters with KLayout Python 0.30.14,
+from the repository root:
+
+```sh
+PYTHONPATH=$PWD uv run --no-project --python 3.12 --with klayout==0.30.14 \
+    python -m layout.block.fit                                   # fit-study.json
+PYTHONPATH=$PWD uv run --no-project --python 3.12 --with klayout==0.30.14 \
+    python -m layout.block.build --install                       # GDS, LEF, DEF, reference, manifest
+```
+
+`build` reads the switch banks, the controller and the MIM specimens from
+their committed GDS and rebuilds the eleven specimen banks' routing views
+from `design/` (`flow/shuttle-stream/specimen_banks.py`), places them, draws
+the boundary pins and writes, under `layout/block/`: `cryo_char_block.gds.gz`
+(the stream, written without a timestamp), `cryo_char_block.lef`,
+`cryo_char_block.def`, `cryo_char_block.spice`, `pins.json`, `lvs.req.json`
+and `manifest.json`. The manifest binds every file by SHA-256, records the
+outline, every macro's place and source digest, the pins and what the block
+connects. `verification/test_block.py` replays the study and the reference,
+and checks the committed GDS, LEF and DEF against each other and the contract.
+
+The block-level check runs on the Spot pool as one job
+(`layout/blockcheck/run.sh`, the die check's job with `--top`): the job fills
+the stream with the pinned GF180D dummy fill (density is judged after fill,
+and a hard macro carries its own fill because the shared die's filler cannot
+reach under it), reads the fill back, generates the reference from the DEF
+and the GDS's labels, compares (`klt lvs`, every boundary and supply pin
+anchored by name), runs the open control on `ctrl.clk`, runs the three
+precheck deck selections on the filled stream and replays both reports. The
+record goes under `records/`; a passing record stores the filled stream in
+the artifact store as `block/<record>/cryo_char_block.gds`.
+
+```sh
+layout/blockcheck/run.sh check
+gzip -dc layout/block/cryo_char_block.gds.gz > layout/_work/block.gds
+layout/blockcheck/run.sh submit --gds layout/_work/block.gds --def layout/block/cryo_char_block.def \
+    --label cryo-char-block --top cryo_char_block --break ctrl.clk \
+    --budget lvs=900,drc=2400,density=800,antenna=900
+layout/blockcheck/run.sh collect GROUP --wait 540
+layout/blockcheck/run.sh record layout/_work/runs/GROUP/s00
+```
+
+A compare on a host takes seconds and needs only `klt` and the committed
+request (the pinned release for a verdict; any release for a look):
+
+```sh
+mkdir -p /tmp/block && cd /tmp/block && git init -q .
+gzip -dc "$REPO/layout/block/cryo_char_block.gds.gz" > cryo_char_block.gds
+cp "$REPO"/layout/block/{cryo_char_block.spice,lvs.req.json} .
+klt lvs lvs.req.json --format json -o lvs.json
+```
+
+### How the reference models a macro
+
+Every macro is a black box whose pins are the labels in its own GDS. A
+black box says one thing about its interior: which of its labels share metal.
+The layout extraction joins those pins, so the reference joins them too:
+`pin-groups.json` declares the groups (`pins --join`), `pins.json` records
+both the declaration and the conductors the GDS shows, and `emit` puts a
+group on one net. Three masters carry such groups, each part of the master's
+own verified design: the diode bank shorts the anodes of 445 and 450 to its
+substrate rail, the meander bank's force and sense pads share the ends of
+one metal run, and calibration code 511 joins its force and sense contacts.
+Everything else about a macro's interior is its own LVS record's business;
+this compare is about the wiring between macros and to the boundary.
+
+## Status
+
+- Built and committed: the contract, the fit study, the GDS, the LEF, the
+  DEF and the reference, bound by `manifest.json`. The committed block
+  matches its reference on a host compare (27 pins anchored, `ctrl.clk`
+  opened: mismatch naming `OPEN_CTRL_CLK`).
+- Open inside the block: the bus trunk and the bank risers, the decoder
+  routes from the controller to the banks, the specimen nets from the banks
+  to the selection banks, the supply straps from the rings to every macro,
+  and the oscillator receiver controls' binding. Until they are routed the
+  codes those nets serve are not selectable; the reference says so (every pin
+  nothing connects is its own net). #330, #90, #295 and #300 track the
+  routing.
+- Open in `spec/`: decision 0004, the cut of 454 and 455 for the shared die's
+  region, proposed and awaiting its reviews and the operator's ratification.

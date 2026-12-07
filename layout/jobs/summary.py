@@ -295,12 +295,12 @@ def selection_clean(report: dict) -> bool:
     )
 
 
-def deck_stages(out: Path, rc: dict, budgets: dict, decks: dict) -> list[dict]:
+def deck_stages(out: Path, rc: dict, budgets: dict, decks: dict, stages_to_read=DRC_STAGES) -> list[dict]:
     """Each deck invocation's verdict, read back from its own report. A
     stage is ``clean`` by :func:`selection_clean`; ``status`` stays what klt
     called it, so a selection's ``clean_partial`` is on the record."""
     stages = []
-    for stage in DRC_STAGES:
+    for stage in stages_to_read:
         report = _read_report(out, drc_report(stage), rc[stage], budgets[stage])
         entry = {"stage": stage, "decks": decks[stage], "report": drc_report(stage)}
         if report is None:
@@ -358,7 +358,8 @@ def drc_verdict(stages: list[dict], decks: dict, census: dict) -> dict:
     verdict a timeout, since a deck that did not finish cannot be called
     clean. The three selections together are the precheck's whole deck set,
     so their verdict is the die check's and is not itself partial. The CUP
-    deck's markers are the census's and are not counted.
+    deck's markers are the census's and are not counted; a pad-free block
+    runs no CUP deck and carries no census.
     """
     verdicts = stages[: len(DRC_STAGES) - 1]
     timed = [s for s in verdicts if s["status"] == "timeout"]
@@ -383,7 +384,7 @@ def drc_verdict(stages: list[dict], decks: dict, census: dict) -> dict:
 
 
 def diecheck_verdicts(
-    out: Path, gds: Path, def_path: Path, rc: dict, budgets: dict, break_pin: str
+    out: Path, gds: Path, def_path: Path, rc: dict, budgets: dict, break_pin: str, cup: bool = True
 ) -> dict:
     """The die check's verdicts, each read back from its own report.
 
@@ -393,7 +394,8 @@ def diecheck_verdicts(
     control mismatched with at least one entry the clean compare did not
     have, naming the opened pin's net, each of the precheck's three deck
     selections found no violation, the CUP census held, and both reports
-    replayed.
+    replayed. A pad-free block (``cup`` false, the ``blockcheck`` action) has
+    no pads, so the CUP deck and its census are not part of its verdict.
 
     Exit 124 without a report, or a budgeted SIGKILL (137) before the
     writer finished, is recorded as a timeout. Completed reports keep
@@ -406,8 +408,11 @@ def diecheck_verdicts(
         _read_report(out, "lvs-open.json", rc["open"], budgets["lvs"]) if rc["open"] >= 0 else None
     )
     decks = load_json(LAYOUT_DIR / "toolchain.json")["diecheck"]["decks"]
-    stages = deck_stages(out, rc, budgets, decks)
-    census = cup_census(out, stages)
+    stages = deck_stages(out, rc, budgets, decks, DRC_STAGES if cup else DRC_STAGES[:-1])
+    if cup:
+        census = cup_census(out, stages)
+    else:
+        census = {"pass": None, "skipped": "a pad-free block has no pad cells to census"}
     pins = load_json(out / "pins.json")
 
     lvs_match = rc["lvs"] == 0 and lvs["status"] == "match" and not lvs["error_count"]
@@ -439,7 +444,7 @@ def diecheck_verdicts(
     elif rc["open"] >= 0 and control is None:
         open_control.update(status="timeout", budget_s=budgets["lvs"])
     return {
-        "pass": lvs_match and control_failed and drc_clean and replayed and census.get("pass") is True,
+        "pass": lvs_match and control_failed and drc_clean and replayed and (not cup or census.get("pass") is True),
         "check": {
             "exit_code": rc["check"],
             "open_exit_code": rc["check_open"],
@@ -466,9 +471,11 @@ def diecheck_verdicts(
         "input": {"gds": gds_descriptor(gds), "def": gds_descriptor(def_path)},
         "pins": {
             "gds_sha256": pins["gds_sha256"],
+            "top": pins.get("top"),
             "abstract_cells": pins["abstract_cells"],
             "unlabelled": pins["unlabelled"],
             "terminals": len(pins["terminals"]),
+            **({"boundary": len(pins["boundary"]), "joined": pins.get("joined")} if "boundary" in pins else {}),
         },
         "options": {
             "drc": {"decks": decks, "variant": pinned_name(), "workers": 8},
@@ -632,18 +639,40 @@ def _named(text: str, names: tuple[str, ...], what: str) -> dict[str, int]:
     return {name: int(found[name]) for name in names}
 
 
-def cmd_diecheck(argv: list[str]) -> None:
+BLOCK_RC_NAMES = tuple(name for name in RC_NAMES if name != "cup")
+BLOCK_BUDGET_NAMES = tuple(name for name in BUDGET_NAMES if name != "cup")
+
+
+def cmd_diecheck(argv: list[str], cup: bool = True) -> None:
+    """The die check's summary, or a pad-free block's (``cup`` false).
+
+    A block check fills the stream in the job before the decks run (density
+    is judged after fill, and a hard macro carries its own fill): ``--gds``
+    is then the filled stream, ``--unfilled`` the one the job was given and
+    ``--fill-readback`` the readback of the fill (flow/shuttle-stream/
+    check_fill.py). All three go on the record.
+    """
     out_arg, gds_arg, def_arg, *flags = argv
     out = Path(out_arg)
+    rc = _named(_flag(flags, "--rc"), RC_NAMES if cup else BLOCK_RC_NAMES, "--rc")
+    budgets = _named(_flag(flags, "--budget"), BUDGET_NAMES if cup else BLOCK_BUDGET_NAMES, "--budget")
+    if not cup:
+        rc = {**rc, "cup": SKIPPED_RC}
+        budgets = {**budgets, "cup": 0}
     verdicts = diecheck_verdicts(
         out,
         Path(gds_arg),
         Path(def_arg),
-        _named(_flag(flags, "--rc"), RC_NAMES, "--rc"),
-        _named(_flag(flags, "--budget"), BUDGET_NAMES, "--budget"),
+        rc,
+        budgets,
         _flag(flags, "--break"),
+        cup,
     )
-    write_summary(out, "diecheck.json", verdicts, f"diecheck pass={verdicts['pass']}")
+    if _flag(flags, "--unfilled"):
+        verdicts["input"]["unfilled"] = gds_descriptor(Path(_flag(flags, "--unfilled")))
+        verdicts["input"]["fill"] = load_json(Path(_flag(flags, "--fill-readback"))) or {}
+    name = "diecheck" if cup else "blockcheck"
+    write_summary(out, f"{name}.json", verdicts, f"{name} pass={verdicts['pass']}")
 
 
 def main(argv: list[str]) -> int:
@@ -662,11 +691,13 @@ def main(argv: list[str]) -> int:
         return int(read_interrupted_report(Path(rest[0])) is None)
     elif action == "diecheck" and len(rest) >= 3:
         cmd_diecheck(rest)
+    elif action == "blockcheck" and len(rest) >= 3:
+        cmd_diecheck(rest, cup=False)
     elif action == "reroute" and len(rest) == 10:
         cmd_reroute(rest)
     else:
         raise SystemExit(
-            f"usage: summary.py {{pin|verify-klt|tools|build|precheck|report-complete|diecheck|reroute}} ... ({argv!r})"
+            f"usage: summary.py {{pin|verify-klt|tools|build|precheck|report-complete|diecheck|blockcheck|reroute}} ... ({argv!r})"
         )
     return 0
 

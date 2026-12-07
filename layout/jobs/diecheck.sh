@@ -3,13 +3,20 @@
 # Spot job: die-level LVS and DRC on one GDS (issue #91).
 #
 # usage, from the source root:
-#   layout/jobs/diecheck.sh GDS OUTDIR DEF [--break INST.PIN] [--budget STAGE=SECONDS]...
+#   layout/jobs/diecheck.sh GDS OUTDIR DEF [--break INST.PIN] [--budget STAGE=SECONDS]... [--top CELL] [--join FILE]
 #
 # GDS is the die under check (density-filled: density is judged after fill),
 # DEF the routed DEF it was assembled from, and OUTDIR (diecheck/out) the
 # declared output. The reference netlist is generated here, in the job, from
 # that DEF and the GDS's own pin labels (layout/netlist.py); nothing of it is
 # shipped or hand-edited. The verdicts follow, each from the pinned klt:
+#
+# --top CELL checks a pad-free block instead of the die (layout/block/,
+# issue #405): its top-level labels are its boundary pins, the reference
+# netlist takes the block's name, --join names the pin groups one conductor
+# carries inside a master, the CUP deck and its census do not run (the block
+# has no pads) and the summary is blockcheck.json. The budget names are then
+# lvs, drc, density and antenna.
 #
 #   lvs.json          klt lvs of the die against the generated netlist
 #   lvs-open.json     the same compare with one pin opened in the netlist copy:
@@ -77,8 +84,20 @@ budget_drc=0
 budget_density=0
 budget_antenna=0
 budget_cup=0
+block_top=
+join_file=
 while [ $# -ne 0 ]; do
 	case "$1" in
+	--top)
+		[ $# -ge 2 ] && [ -n "$2" ] || usage
+		block_top="$2"
+		shift 2
+		;;
+	--join)
+		[ $# -ge 2 ] && [ -n "$2" ] || usage
+		join_file="$(readlink -f "$2")"
+		shift 2
+		;;
 	--break)
 		[ $# -ge 2 ] && [ -n "$2" ] || usage
 		break_pin="$2"
@@ -111,6 +130,11 @@ done
 for f in "$gds" "$def"; do
 	[ -s "$f" ] || { ws_log "FATAL: no input at $f"; exit 2; }
 done
+if [ -n "$block_top" ] && [ -n "$join_file" ] && [ ! -s "$join_file" ]; then
+	ws_log "FATAL: no pin groups at $join_file"
+	exit 2
+fi
+gds_given="$gds"
 
 # Run one verdict under its wall budget (0: none). A verdict that outlives it
 # is killed, process group included. Submit reserves the 60 s kill grace for
@@ -155,6 +179,17 @@ decks_antenna="$(ws_pin diecheck.decks.antenna)"
 decks_cup="$(ws_pin diecheck.decks.cup)"
 pad_library="$(ws_pin wafer_space.template.pad)"
 die_top="$(ws_pin die.top)"
+if [ -z "$block_top" ]; then
+	block_check=false
+	budget_cup="${budget_cup:-0}"
+else
+	block_check=true
+	die_top="$block_top"
+fi
+summary=diecheck
+if "$block_check"; then
+	summary=blockcheck
+fi
 ws_job_init "$out"
 ws_bootstrap "$precheck"
 pdk_root="$PWD/$precheck/gf180mcu"
@@ -178,18 +213,51 @@ ws_phase "installed klt git commit $installed_commit"
 io_library="$pdk_root/$pdk_name/libs.ref/$pad_library/gds/$pad_library.gds"
 [ -s "$io_library" ] || { ws_log "FATAL: no pad library GDS at $io_library"; exit 1; }
 
+# A block fills itself before the decks run: density is judged after fill, and
+# a hard macro carries its own fill because the shared die's filler cannot
+# reach under it. The same deck and options as layout/fill.sh, and the same
+# readback (flow/shuttle-stream/check_fill.py); the filled stream is the one
+# under check from here on, and the record binds both by sha256.
+gds_under="$gds"
+if "$block_check"; then
+	klayout_bin="$(ws_nix_develop "$pdk_root/.." bash -c 'command -v klayout')"
+	fill_deck="$pdk_root/$pdk_name/libs.tech/klayout/tech/scripts/fill_all.rb"
+	[ -s "$fill_deck" ] || { ws_log "FATAL: no fill deck at $fill_deck"; exit 1; }
+	ws_phase "fill: the pinned GF180D dummy fill with eight worker threads"
+	ws_nix_develop "$pdk_root/.." klayout -b -r "$here/invoke-fill.rb" \
+		-rd "deck=$fill_deck" -rd "input=$gds_given" -rd "output=$WS_OUT/filled.gds" \
+		>>"$WS_OUT/console.log" 2>&1
+	[ -s "$WS_OUT/filled.gds" ] || { ws_log "FATAL: the fill wrote no stream"; exit 1; }
+	sha256sum "$gds_given" "$WS_OUT/filled.gds" >"$WS_OUT/fill.sha256"
+	ws_phase "fill: readback"
+	PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" "$klt_py" flow/shuttle-stream/check_fill.py \
+		"$gds_given" "$WS_OUT/filled.gds" "$WS_OUT/fill-readback.json" --top "$die_top" \
+		>>"$WS_OUT/console.log" 2>&1 || { ws_log "FATAL: the fill readback refused the filled stream"; exit 1; }
+	gds_under="$WS_OUT/filled.gds"
+fi
+
 # The generator is the layout package; klt lvs records input paths relative
 # to a repository root (set above), so it runs from OUTDIR with the source
 # root on the path.
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
-# Relative to OUTDIR, where the request lives and klt runs: the staged GDS.
-gds_in_job="../../${gds#"$PWD"/}"
+# Relative to OUTDIR, where the request lives and klt runs: the staged GDS,
+# or the filled stream beside it.
+if "$block_check"; then
+	gds_in_job="filled.gds"
+else
+	gds_in_job="../../${gds#"$PWD"/}"
+fi
+gds="$gds_under"
 cd "$out"
 ws_phase "netlist: pins"
-"$klt_py" -m layout.netlist pins "$gds" --out pins.json >>"$WS_OUT/console.log" 2>&1
+if "$block_check"; then
+	"$klt_py" -m layout.netlist pins "$gds" --top "$die_top" --boundary-pins ${join_file:+--join "$join_file"} --out pins.json >>"$WS_OUT/console.log" 2>&1
+else
+	"$klt_py" -m layout.netlist pins "$gds" --out pins.json >>"$WS_OUT/console.log" 2>&1
+fi
 ws_phase "netlist: reference"
-"$klt_py" -m layout.netlist emit "$def" --pins pins.json --out chip_top.spice >>"$WS_OUT/console.log" 2>&1
-"$klt_py" -m layout.netlist request --pins pins.json --gds "$gds_in_job" --netlist chip_top.spice --out lvs.req.json >>"$WS_OUT/console.log" 2>&1
+"$klt_py" -m layout.netlist emit "$def" --pins pins.json --out "$die_top.spice" >>"$WS_OUT/console.log" 2>&1
+"$klt_py" -m layout.netlist request --pins pins.json --gds "$gds_in_job" --netlist "$die_top.spice" --out lvs.req.json >>"$WS_OUT/console.log" 2>&1
 
 ws_phase "klt lvs (budget ${budget_lvs}s)"
 set +e
@@ -205,8 +273,8 @@ if [ -z "$break_pin" ]; then
 	rc_open=-1
 elif "$lvs_ready"; then
 	ws_phase "netlist: open control $break_pin"
-	"$klt_py" -m layout.netlist emit "$def" --pins pins.json --break "$break_pin" --out chip_top.open.spice >>"$WS_OUT/console.log" 2>&1
-	"$klt_py" -m layout.netlist request --pins pins.json --gds "$gds_in_job" --netlist chip_top.open.spice --out lvs-open.req.json >>"$WS_OUT/console.log" 2>&1
+	"$klt_py" -m layout.netlist emit "$def" --pins pins.json --break "$break_pin" --out "$die_top.open.spice" >>"$WS_OUT/console.log" 2>&1
+	"$klt_py" -m layout.netlist request --pins pins.json --gds "$gds_in_job" --netlist "$die_top.open.spice" --out lvs-open.req.json >>"$WS_OUT/console.log" 2>&1
 	ws_phase "klt lvs: open control (budget ${budget_lvs}s)"
 	set +e
 	budgeted "$budget_lvs" "$klt_bin" lvs lvs-open.req.json --format json -o lvs-open.json >>"$WS_OUT/console.log" 2>&1
@@ -265,9 +333,13 @@ klt_drc density "$decks_density" "$budget_density"
 rc_density="$KLT_RC"
 klt_drc antenna "$decks_antenna" "$budget_antenna"
 rc_antenna="$KLT_RC"
-klt_drc cup "$decks_cup" "$budget_cup"
-rc_cup="$KLT_RC"
-[ -s drc-cup.json ] || ws_log "CUP census not run: the CUP deck produced no report (exit $rc_cup)"
+if "$block_check"; then
+	rc_cup=-2
+else
+	klt_drc cup "$decks_cup" "$budget_cup"
+	rc_cup="$KLT_RC"
+	[ -s drc-cup.json ] || ws_log "CUP census not run: the CUP deck produced no report (exit $rc_cup)"
+fi
 
 ws_phase "klt lvs --check on both reports"
 set +e
@@ -285,7 +357,7 @@ else
 fi
 set -e
 
-if [ -s drc-cup.json ]; then
+if [ -s drc-cup.json ] && ! "$block_check"; then
 	ws_phase "CUP census: the CUP deck's markers against the pad hierarchy and the pin"
 	"$klt_py" -m layout.cup_census "$gds" "$io_library" --report drc-cup.json --top "$die_top" \
 		--pdk-root "$pdk_root" --out cup-census.json >>"$WS_OUT/console.log" 2>&1 ||
@@ -293,8 +365,15 @@ if [ -s drc-cup.json ]; then
 fi
 
 ws_phase "summary: lvs exit $rc_lvs, open control exit $rc_open, decks exit $rc_drc/$rc_density/$rc_antenna/$rc_cup, check exits $rc_check/$rc_check_open"
-"$klt_py" "$LAYOUT_JOBS_HELPER" diecheck "$WS_OUT" "$gds" "$def" \
-	--rc "lvs=$rc_lvs,open=$rc_open,drc=$rc_drc,density=$rc_density,antenna=$rc_antenna,cup=$rc_cup,check=$rc_check,check_open=$rc_check_open" \
-	--budget "lvs=$budget_lvs,drc=$budget_drc,density=$budget_density,antenna=$budget_antenna,cup=$budget_cup" \
-	--break "${break_pin:-}"
+if "$block_check"; then
+	"$klt_py" "$LAYOUT_JOBS_HELPER" "$summary" "$WS_OUT" "$gds" "$def" \
+		--rc "lvs=$rc_lvs,open=$rc_open,drc=$rc_drc,density=$rc_density,antenna=$rc_antenna,cup=$rc_cup,check=$rc_check,check_open=$rc_check_open" \
+		--budget "lvs=$budget_lvs,drc=$budget_drc,density=$budget_density,antenna=$budget_antenna,cup=$budget_cup" \
+		--break "${break_pin:-}" --unfilled "$gds_given" --fill-readback "$WS_OUT/fill-readback.json"
+else
+	"$klt_py" "$LAYOUT_JOBS_HELPER" "$summary" "$WS_OUT" "$gds" "$def" \
+		--rc "lvs=$rc_lvs,open=$rc_open,drc=$rc_drc,density=$rc_density,antenna=$rc_antenna,cup=$rc_cup,check=$rc_check,check_open=$rc_check_open" \
+		--budget "lvs=$budget_lvs,drc=$budget_drc,density=$budget_density,antenna=$budget_antenna,cup=$budget_cup" \
+		--break "${break_pin:-}"
+fi
 exit "$rc_lvs"
