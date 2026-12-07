@@ -31,6 +31,13 @@ names, and a pin nothing connects gets a net of its own. Three fault controls
 produce the negative-control netlist the job also compares: ``--break
 INST.PIN`` leaves one pin off its net (an open), ``--short A,B`` joins two
 nets, and ``--unpair PIN`` gives a paired supply pin a net of its own.
+
+A pad-free block (``layout/block/``, issue #405) has no package terminals: its
+top-level labels are its boundary pins, and the DEF declares each as a ``( PIN
+name )`` entry on the net it belongs to. ``pins --boundary-pins`` records the
+labels as the block's boundary instead of resolving terminals, ``emit`` refuses
+a DEF whose ports are not exactly those labels, and the reference's top takes
+the name the pins document records (``--top``, ``chip_top`` by default).
 """
 
 from __future__ import annotations
@@ -78,9 +85,11 @@ def read_def(text: str) -> dict:
 
     Returns ``{"components": {instance: master}, "positions": {instance:
     (x, y)}, "orientations": {instance: orient}, "nets": {name: [(instance,
-    pin), ...]}, "wildcards": {name: [pin, ...]}}``; a ``( * PIN )`` entry
-    goes to ``wildcards``. Only the connection lists and the placements are
-    read; the routing itself is the layout's business.
+    pin), ...]}, "wildcards": {name: [pin, ...]}, "ports": [name, ...]}``; a
+    ``( * PIN )`` entry goes to ``wildcards`` and a ``( PIN name )`` entry, a
+    top-level port, to ``ports`` (once, in file order). Only the connection
+    lists and the placements are read; the routing itself is the layout's
+    business.
     """
 
     def section(name: str) -> tuple[int, str]:
@@ -105,6 +114,7 @@ def read_def(text: str) -> dict:
     orientations = {instance: orient for instance, (_, _, _, orient) in placed.items()}
     nets: dict[str, list[tuple[str, str]]] = {}
     wildcards: dict[str, list[str]] = {}
+    ports: list[str] = []
     for name in ("NETS", "SPECIALNETS"):
         _, body_section = section(name)
         for entry in re.finditer(
@@ -115,7 +125,12 @@ def read_def(text: str) -> dict:
             if not connections:
                 raise NetlistError(f"net {net} names no pin")
             for instance, pin in connections:
-                if instance == "*":
+                if instance == "PIN":
+                    if pin != net:
+                        raise NetlistError(f"net {net} declares the port {pin}, not its own name")
+                    if pin not in ports:
+                        ports.append(pin)
+                elif instance == "*":
                     wildcards.setdefault(net, []).append(pin)
                 else:
                     if instance not in components:
@@ -129,6 +144,7 @@ def read_def(text: str) -> dict:
         "orientations": orientations,
         "nets": nets,
         "wildcards": wildcards,
+        "ports": ports,
     }
 
 
@@ -266,18 +282,47 @@ def emit(
     break_pin: tuple[str, str] | None = None,
     short: tuple[str, str] | None = None,
     unpair: str | None = None,
+    ports: list[str] | None = None,
+    top: str = TOP,
+    joined: dict[str, list[list[str]]] | None = None,
 ) -> str:
-    """The reference SPICE for ``chip_top``.
+    """The reference SPICE for the top cell ``top`` names.
 
     ``pins`` maps a master to its pin list (the order of every ``X`` call);
     ``terminals`` are the package terminals, each with its DEF ``instance``
-    and the ``pin`` of that instance the terminal sits on.
+    and the ``pin`` of that instance the terminal sits on. ``ports`` are the
+    DEF's own ``( PIN name )`` entries, the boundary pins of a pad-free block;
+    they default to the ones ``read_def`` found. ``joined`` maps a master to
+    the groups of its pins that one conductor inside it carries
+    (:func:`shared_pins`): every pin of a group is on the net the DEF gives
+    any of them, or on one net of the group's own.
     """
     masters = {
         instance: gds_master(master, pins)
         for instance, master in defn["components"].items()
     }
     where = connections(defn, pins)
+    group_of: dict[tuple[str, str], tuple[str, int]] = {}
+    for master, groups in (joined or {}).items():
+        for index, group in enumerate(groups):
+            for pin in group:
+                if pin not in pins.get(master, ()):
+                    raise NetlistError(f"{master} joins {pin}, which it does not expose")
+                group_of[master, pin] = (master, index)
+    own_group_nets: dict[tuple[str, str, int], str] = {}
+    joined_pins = 0
+    for instance, master in masters.items():
+        for group in {group_of[master, pin] for pin in pins[master] if (master, pin) in group_of}:
+            members = [pin for pin in pins[master] if group_of.get((master, pin)) == group]
+            nets = {where[instance, pin] for pin in members if (instance, pin) in where}
+            if len(nets) > 1:
+                raise NetlistError(
+                    f"{instance}: {' and '.join(sorted(nets))} meet inside the master on {members}"
+                )
+            if nets:
+                net = nets.pop()
+                for pin in members:
+                    where[instance, pin] = net
     for terminal in terminals:
         instance, pin = terminal["instance"], terminal["pin"]
         master = masters.get(instance)
@@ -291,11 +336,22 @@ def emit(
     if short is not None and (len(short) != 2 or short[0] == short[1] or any(n not in defn["nets"] for n in short)):
         raise NetlistError(f"--short wants two DEF nets, got {','.join(short)}")
 
-    ports: list[str] = []
+    boundary = list(defn.get("ports", []) if ports is None else ports)
+    declared: list[str] = []
+    for name in boundary:
+        if name not in declared:
+            declared.append(name)
+    if len(declared) != len(boundary):
+        raise NetlistError(f"the DEF declares a port twice: {boundary}")
+    ports_out: list[str] = []
     for terminal in terminals:
-        if terminal["name"] not in ports:
-            ports.append(terminal["name"])
+        if terminal["name"] not in ports_out:
+            ports_out.append(terminal["name"])
         where[(terminal["instance"], terminal["pin"])] = terminal["name"]
+    for name in declared:
+        if name in ports_out:
+            raise NetlistError(f"{name} is both a package terminal and a DEF port")
+        ports_out.append(name)
     if short is not None:
         a, b = short
         where = {k: (a if v == b else v) for k, v in where.items()}
@@ -310,13 +366,23 @@ def emit(
         del where[break_pin]
 
     floating = 0
-    taken = set(defn["nets"]) | set(where.values()) | set(ports)
+    taken = set(defn["nets"]) | set(where.values()) | set(ports_out)
 
     def net_of(instance: str, pin: str) -> str:
-        nonlocal floating
+        nonlocal floating, joined_pins
         net = where.get((instance, pin))
         if net is not None:
             return net
+        group = group_of.get((masters[instance], pin))
+        if group is not None:
+            joined_pins += 1
+            if group not in own_group_nets:
+                name = f"joined_{group[0]}_{group[1] + 1}"
+                while name in taken:
+                    name += "_"
+                taken.add(name)
+                own_group_nets[group] = name
+            return own_group_nets[group]
         floating += 1
         if break_pin == (instance, pin):
             return f"open_{instance}_{pin}"
@@ -330,16 +396,17 @@ def emit(
     for master in sorted(set(masters.values())):
         body.append(f".subckt {master} {' '.join(pins[master])}")
         body.append(".ends")
-    body.append(f".subckt {TOP} {' '.join(sorted(ports))}")
+    body.append(f".subckt {top} {' '.join(sorted(ports_out))}")
     for instance in sorted(defn["components"]):
         master = masters[instance]
         nets = " ".join(net_of(instance, pin) for pin in pins[master])
         body.append(f"X{instance} {nets} {master}")
     body.append(".ends")
     header = [
-        "* chip_top reference netlist: generated by layout/netlist.py; do not edit.",
+        f"* {top} reference netlist: generated by layout/netlist.py; do not edit.",
         f"* instances {len(defn['components'])}, nets {len(defn['nets'])}, "
-        f"terminals {len(terminals)}, unconnected pins {floating}",
+        f"terminals {len(terminals)}, boundary pins {len(declared)}, unconnected pins {floating}, "
+        f"pins joined inside a master {joined_pins}",
     ]
     return "\n".join(header + body) + "\n"
 
@@ -351,6 +418,19 @@ def cmd_pins(argv: list[str]) -> int:
     parser.add_argument("gds", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--top", default=TOP)
+    parser.add_argument(
+        "--boundary-pins",
+        action="store_true",
+        help="the top's own labels are boundary pins (a pad-free block): "
+        "record them and resolve no package terminals",
+    )
+    parser.add_argument(
+        "--join",
+        type=Path,
+        help="with --boundary-pins: a JSON file {master: [[pin, ...], ...]} of "
+        "the pin groups one conductor carries inside a master; every group "
+        "must be one the GDS backs with metal",
+    )
     args = parser.parse_args(argv)
     layout = db.Layout()
     layout.read(str(args.gds))
@@ -374,7 +454,19 @@ def cmd_pins(argv: list[str]) -> int:
             cells[name] = texts
         else:
             unlabelled.append(name)
-    terminals = package_terminals(layout, top, cells)
+    boundary = []
+    if args.boundary_pins:
+        boundary = sorted(
+            {
+                shape.text.string
+                for li in label_layers
+                for shape in top.shapes(li).each()
+                if shape.is_text()
+            }
+        )
+        terminals = []
+    else:
+        terminals = package_terminals(layout, top, cells)
     report = {
         "schema": SCHEMA_PINS,
         "gds_sha256": _digest(args.gds),
@@ -386,11 +478,18 @@ def cmd_pins(argv: list[str]) -> int:
         "terminals": terminals,
         "instances": _instances(top, cells),
     }
+    if args.boundary_pins:
+        report["boundary"] = boundary
+        report["shared_conductors"] = shared_pins(layout, top, cells)
+        if args.join:
+            report["joined"] = declared_groups(args.join, report["shared_conductors"], cells)
+    elif args.join:
+        raise NetlistError("--join needs --boundary-pins")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(
         f"{len(cells)} labelled masters, {len(unlabelled)} without pins, "
-        f"{len(terminals)} package terminals -> {args.out}"
+        f"{len(terminals)} package terminals, {len(boundary)} boundary pins -> {args.out}"
     )
     return 0
 
@@ -459,6 +558,99 @@ def package_terminals(layout, top, masters) -> list[dict]:
     return sorted(found, key=lambda t: (t["name"], t["origin"]))
 
 
+# The GF180D metal stack as the abstract pins' conductors: each metal and the
+# via that joins it to the metal above.
+_METALS = (34, 36, 42, 46, 81)
+_VIAS = ((35, 34, 36), (38, 36, 42), (40, 42, 46), (41, 46, 81))
+
+
+def shared_pins(layout, top, cells: dict[str, list[str]]) -> dict[str, list[list[str]]]:
+    """``{master: [[pin, pin, ...], ...]}``: the groups of a master's pin names
+    that one conductor inside the master carries.
+
+    A cell abstracted to its pins is a black box whose only statement about
+    its interior is which of its labels share metal: the layout extraction
+    joins them, so the reference has to as well. The conductor is followed on
+    the five metals through the four via layers; a label that sits on no
+    metal of its own layer is a pin of its own.
+    """
+    import klayout.db as db
+
+    found: dict[str, list[list[str]]] = {}
+    for name, pins in cells.items():
+        cell = layout.cell(name)
+        metal = {n: db.Region(cell.begin_shapes_rec(layout.layer(n, 0))).merged() for n in _METALS}
+        parent = list(range(sum(m.count() for m in metal.values())))
+
+        def find(index):
+            while parent[index] != index:
+                parent[index] = parent[parent[index]]
+                index = parent[index]
+            return index
+
+        ids = {}
+        base = 0
+        for n in _METALS:
+            for polygon in metal[n].each():
+                ids[n, polygon.bbox()] = base
+                base += 1
+        for via, below, above in _VIAS:
+            for cut in db.Region(cell.begin_shapes_rec(layout.layer(via, 0))).merged().each():
+                probe = db.Region(cut)
+                ends = []
+                for n in (below, above):
+                    hits = [ids[n, p.bbox()] for p in metal[n].interacting(probe).each()]
+                    if len(hits) != 1:
+                        break
+                    ends.append(hits[0])
+                if len(ends) == 2:
+                    parent[find(ends[0])] = find(ends[1])
+        conductors: dict[int, set[str]] = {}
+        for n in _METALS:
+            for shape in cell.shapes(layout.layer(n, 10)).each():
+                if not shape.is_text():
+                    continue
+                at = shape.text
+                probe = db.Region(db.Box(at.x - 1, at.y - 1, at.x + 1, at.y + 1))
+                hits = [find(ids[n, p.bbox()]) for p in metal[n].interacting(probe).each()]
+                key = hits[0] if len(hits) == 1 else ("label", at.x, at.y, at.string)
+                conductors.setdefault(key, set()).add(at.string)
+        groups = sorted(sorted(names) for names in conductors.values() if len(names) > 1)
+        if groups:
+            found[name] = groups
+    return found
+
+
+def declared_groups(path: Path, conductors: dict[str, list[list[str]]], cells: dict[str, list[str]]) -> dict:
+    """The pin groups a ``--join`` file declares, each checked against the
+    conductors the GDS shows: a group must be one master's pins and all on one
+    conductor. The layout's extraction joins them; the declaration says which
+    joins the reference models, and leaves out those the deck's device rules
+    separate (a capacitor's plates through its dielectric)."""
+    document = json.loads(path.read_text())
+    declared = {}
+    for master, groups in document.items():
+        if master.startswith("_"):
+            continue
+        if master not in cells:
+            raise NetlistError(f"{path} joins pins of {master}, which the top does not place")
+        seen = set()
+        checked = []
+        for group in groups:
+            names = sorted(set(group))
+            if len(names) < 2 or any(name not in cells[master] for name in names) or seen & set(names):
+                raise NetlistError(
+                    f"{path}: {master}'s group {names} is not two distinct pins the master exposes, or a pin is in two groups"
+                )
+            seen.update(names)
+            backed = [set(c) for c in conductors.get(master, []) if set(names) <= set(c)]
+            if not backed:
+                raise NetlistError(f"{path}: no conductor of {master} carries {names} together")
+            checked.append(names)
+        declared[master] = checked
+    return declared
+
+
 def _instances(top, cells: dict[str, list[str]]) -> list[dict]:
     """Every instance on top of a labelled master: master, transform code and
     GDS origin, the population ``place_terminals`` recovers each class's DEF
@@ -489,7 +681,15 @@ def cmd_emit(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     defn = read_def(args.def_file.read_text())
     pins_doc = json.loads(args.pins.read_text())
-    terminals = place_terminals(defn, pins_doc["terminals"], pins_doc.get("instances"))
+    if "boundary" in pins_doc:
+        terminals = []
+        if sorted(defn["ports"]) != pins_doc["boundary"]:
+            raise NetlistError(
+                f"the DEF's ports {sorted(defn['ports'])} are not the "
+                f"{pins_doc['top']} labels {pins_doc['boundary']}"
+            )
+    else:
+        terminals = place_terminals(defn, pins_doc["terminals"], pins_doc.get("instances"))
     lines = emit(
         defn,
         pins_doc["cells"],
@@ -497,10 +697,15 @@ def cmd_emit(argv: list[str]) -> int:
         break_pin=tuple(args.break_pin.rsplit(".", 1)) if args.break_pin else None,
         short=tuple(args.short.split(",")) if args.short else None,
         unpair=args.unpair or None,
+        top=pins_doc.get("top", TOP),
+        joined=pins_doc.get("joined"),
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(lines)
-    print(f"{args.out}: {len(defn['components'])} instances, {len(terminals)} terminals")
+    print(
+        f"{args.out}: {len(defn['components'])} instances, "
+        f"{len(terminals)} terminals, {len(defn['ports'])} boundary pins"
+    )
     return 0
 
 
@@ -515,23 +720,25 @@ REQUEST_OPTIONS = {
 def request(pins: dict, netlist: str, gds: str = "chip_top.gds") -> dict:
     """The ``klt lvs`` request for one reference netlist.
 
-    ``pins`` is a ``pins`` document. The well label purpose is turned off
-    (see :data:`LABEL_LAYERS`); the layout side abstracts exactly the
-    labelled masters, and a master without pins is left to extract as plain
-    geometry (the sealring and the shuttle marks draw no device).
+    ``pins`` is a ``pins`` document; its ``top`` names the circuit compared
+    (``chip_top`` unless the document says otherwise). The well label purpose
+    is turned off (see :data:`LABEL_LAYERS`); the layout side abstracts
+    exactly the labelled masters, and a master without pins is left to extract
+    as plain geometry (the sealring and the shuttle marks draw no device).
     """
+    top = pins.get("top", TOP)
     return {
         "schema_version": 3,
         "engine": "klayout",
         "layout": {
             "file": gds,
-            "top": TOP,
+            "top": top,
             "deck": DECK,
             "abstract_cells": pins["abstract_cells"],
             "label_layers": {"well": None},
             "deck_options": {"metal_top": "11K"},
         },
-        "reference": {"netlist": netlist, "top": TOP},
+        "reference": {"netlist": netlist, "top": top},
         "options": dict(REQUEST_OPTIONS),
     }
 
