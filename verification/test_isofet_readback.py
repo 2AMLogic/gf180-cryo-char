@@ -164,6 +164,70 @@ class OpenBranch(unittest.TestCase):
         self.assertEqual((readback.FAULT_LAYER, readback.FAULT_NET), ((36, 0), "F1_401"))
 
 
+class Commands(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.here = Path(tmp.name)
+        self.gds = self.here / "source.gds"
+        self.routed = self.here / "source.def"
+        self.routed.write_text("stand-in DEF")
+        self.write_trunk()
+        record = self.here / "readback.json"
+        record.write_text(json.dumps({"parent_gds_sha256": digest(self.gds)}))
+        self.enterContext(patch.object(readback, "READBACK_RECORD", record))
+
+    def write_trunk(self, width=280, child_wire=False):
+        layout = db.Layout()
+        layout.dbu = 0.001
+        top = layout.create_cell("chip_top")
+        layer = layout.layer(*readback.FAULT_LAYER)
+        left, bottom, right, high = readback.FAULT_BOX
+        x = (left + right) // 2
+        trunk = db.Box(x - width // 2, bottom - 1000, x + width // 2, high + 1000)
+        top.shapes(layer).insert(trunk)
+        if child_wire:
+            child = layout.create_cell("child")
+            child.shapes(layer).insert(trunk)
+            top.insert(db.CellInstArray(child.cell_index(), db.Trans()))
+        write_gds(layout, self.gds, cell=top)
+
+    def test_open_only_cuts_the_verified_parent(self):
+        output = self.here / "copy.gds"
+        args = ["open", str(self.gds), str(output)]
+        readback.main(args)
+        copy = stream(output)
+        metal = db.Region(copy.top_cell().begin_shapes_rec(copy.layer(*readback.FAULT_LAYER)))
+        self.assertEqual(metal.merged().count(), 2)
+        good_copy = digest(output)
+
+        # Both layouts would still conduct if only the top-cell cut box were removed.
+        for width, child_wire in ((800, False), (280, True)):
+            with self.subTest(width=width, child_wire=child_wire):
+                self.write_trunk(width, child_wire)
+                with self.assertRaisesRegex(ValueError, "requires the verified carrier GDS"):
+                    readback.main(args)
+                self.assertEqual(digest(output), good_copy)
+
+    def test_commands_preserve_inputs_when_the_output_aliases_them(self):
+        inputs = [str(self.gds), str(self.routed), str(self.here)]
+        for source in (self.gds, self.routed):
+            before = digest(source)
+            symlink = source.with_suffix(".symlink" + source.suffix)
+            symlink.symlink_to(source)
+            hardlink = source.with_suffix(".hardlink" + source.suffix)
+            hardlink.hardlink_to(source)
+            commands = [["readback", *inputs], ["record", *inputs]]
+            if source == self.gds:
+                commands.append(["open", str(source)])
+            for command in commands:
+                for output in (source, symlink, hardlink):
+                    with self.subTest(command=command[0], output=output.name):
+                        with self.assertRaisesRegex(ValueError, "identifies input"):
+                            readback.main([*command, str(output)])
+                        self.assertEqual(digest(source), before)
+
+
 class Record(unittest.TestCase):
     def record(self, intact, faulted, counted=(1638, 582)):
         """Run `record` on two stand-in readbacks, with the cut and the parent check standing in."""

@@ -22,6 +22,7 @@ from probe_carrier import trace
 HERE = Path(__file__).resolve().parent
 DEVICE = HERE / "device-carrier"
 PARENT = DEVICE / "decoder-antenna.json"
+READBACK_RECORD = DEVICE / "isofet-readback.json"
 SCHEMA = "gf180-cryo-char.flow/carrier-isofet-readback/1"
 BANK = "dut_isofet_bank"
 CODES = range(401, 417)
@@ -82,6 +83,14 @@ def readback(path, routed, lef_dir, interface=None):
     }
 
 
+def require_separate_output(output, *inputs):
+    output = Path(output)
+    if output.exists():
+        for source in inputs:
+            if output.samefile(source):
+                raise ValueError(f"Output {output} identifies input {source}")
+
+
 def open_branch(source, output, box=FAULT_BOX, layer=FAULT_LAYER, name=FAULT):
     """Cut `box` out of the top cell's `layer` on a copy of the stream; returns the area removed.
 
@@ -89,6 +98,7 @@ def open_branch(source, output, box=FAULT_BOX, layer=FAULT_LAYER, name=FAULT):
     conductor on its layer through any cell; the metal inside it must be one straight
     wire of one width, with no via under it. Only that wire's own shapes are rewritten,
     so the copy differs from its source by the cut alone."""
+    require_separate_output(output, source)
     layout = stream(source)
     top = layout.top_cell()
     shapes = top.shapes(layout.layer(*layer))
@@ -170,7 +180,7 @@ def record(source, routed, lef_dir, scratch, interface=None):
     }
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="command", required=True)
     for command in ("readback", "record"):
@@ -180,13 +190,23 @@ if __name__ == "__main__":
     cut = subs.add_parser("open")
     cut.add_argument("source", type=Path)
     cut.add_argument("output", type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.command == "open":
+        # The record verifies the electrical open on this carrier, including paths
+        # outside the cut box and through child cells.
+        verified = json.loads(READBACK_RECORD.read_text())["parent_gds_sha256"]
+        if digest(args.source) != verified:
+            raise ValueError(f"open requires the verified carrier GDS with SHA-256 {verified}")
         open_branch(args.source, args.output)
     else:
+        require_separate_output(args.output, args.gds, args.routed)
         if args.command == "readback":
             result = readback(args.gds, args.routed, args.lef_dir)
         else:
             with tempfile.TemporaryDirectory() as scratch:
                 result = record(args.gds, args.routed, args.lef_dir, scratch)
         args.output.write_text(json.dumps(result, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()
