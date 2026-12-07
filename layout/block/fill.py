@@ -17,6 +17,11 @@ sliver; one dropped leaves a void narrower than the deck's own fill pitch),
 then drops the wrapper, so the filled stream is the block and nothing else:
 the same readback as the die's fill (``flow/shuttle-stream/check_fill.py``)
 applies to it.
+
+The deck's poly2 fill does not see dummy COMP the block already carries
+inside its macros: over the oscillator bank's own fill it lands on dummy COMP,
+which DPF.1 forbids. The transplant drops every poly2 fill shape that touches
+the block's own dummy COMP, for the same reason.
 """
 
 from __future__ import annotations
@@ -79,6 +84,8 @@ def transplant(source: Path, dest: Path) -> dict:
     if top is None or len(blocks) != 1 or blocks[0].trans != db.Trans():
         raise ValueError(f"{source} does not hold the block once, untransformed")
     outline = top.bbox()
+    # The dummy COMP the block carries before the deck runs.
+    own_dummy_comp = db.Region(top.begin_shapes_rec(layout.layer(FILL_LAYERS["COMP_FILL"], 4))).merged()
     counts = {}
     for instance in list(wrapper.each_inst()):
         cell = instance.cell
@@ -92,19 +99,22 @@ def transplant(source: Path, dest: Path) -> dict:
         cell.flatten(-1, True)
         layer = layout.layer(FILL_LAYERS[cell.name], 4)
         shapes = cell.shapes(layer)
-        kept = dropped = 0
+        kept = dropped = over_comp = 0
         for shape in list(shapes.each()):
-            if shape.bbox().inside(outline):
-                kept += 1
-            else:
+            if not shape.bbox().inside(outline):
                 shapes.erase(shape)
                 dropped += 1
+            elif cell.name == "POLY2_FILL" and not db.Region(shape.polygon).interacting(own_dummy_comp).is_empty():
+                shapes.erase(shape)
+                over_comp += 1
+            else:
+                kept += 1
         for index in layout.layer_indices():
             if index != layer and not cell.begin_shapes_rec(index).at_end():
                 raise ValueError(f"{cell.name} draws on {layout.get_info(index)}")
         if kept == 0:
             raise ValueError(f"{cell.name} is empty inside the block")
-        counts[cell.name] = {"kept": kept, "dropped_at_edge": dropped}
+        counts[cell.name] = {"kept": kept, "dropped_at_edge": dropped, "dropped_on_dummy_comp": over_comp}
         top.insert(db.CellInstArray(cell.cell_index(), instance.trans))
         instance.delete()
     if sorted(counts) != sorted(FILL_LAYERS):
