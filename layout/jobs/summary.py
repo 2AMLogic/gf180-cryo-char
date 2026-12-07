@@ -639,12 +639,9 @@ def _named(text: str, names: tuple[str, ...], what: str) -> dict[str, int]:
     return {name: int(found[name]) for name in names}
 
 
-BLOCK_RC_NAMES = tuple(name for name in RC_NAMES if name != "cup")
-BLOCK_BUDGET_NAMES = tuple(name for name in BUDGET_NAMES if name != "cup")
-
-
 def cmd_diecheck(argv: list[str], cup: bool = True) -> None:
-    """The die check's summary, or a pad-free block's (``cup`` false).
+    """The die check's summary, or a pad-free block's (``cup`` false: the job
+    still reports the CUP call, as skipped).
 
     A block check fills the stream in the job before the decks run (density
     is judged after fill, and a hard macro carries its own fill): ``--gds``
@@ -654,11 +651,8 @@ def cmd_diecheck(argv: list[str], cup: bool = True) -> None:
     """
     out_arg, gds_arg, def_arg, *flags = argv
     out = Path(out_arg)
-    rc = _named(_flag(flags, "--rc"), RC_NAMES if cup else BLOCK_RC_NAMES, "--rc")
-    budgets = _named(_flag(flags, "--budget"), BUDGET_NAMES if cup else BLOCK_BUDGET_NAMES, "--budget")
-    if not cup:
-        rc = {**rc, "cup": SKIPPED_RC}
-        budgets = {**budgets, "cup": 0}
+    rc = _named(_flag(flags, "--rc"), RC_NAMES, "--rc")
+    budgets = _named(_flag(flags, "--budget"), BUDGET_NAMES, "--budget")
     verdicts = diecheck_verdicts(
         out,
         Path(gds_arg),
