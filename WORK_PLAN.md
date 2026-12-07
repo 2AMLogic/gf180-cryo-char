@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-07T11:49:30Z (snapshot; compare against live labels)_
+_Generated: 2026-12-07T13:49:45Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -61,15 +61,13 @@ Issues currently being built (`loom:building`).
 - **#391**: Drop the 14 analog-bench entries from the item 10 hygiene inventory so bench edits stop staling the attestation
 - **#396**: Record a selector bench with the controller driving the routed enable nets, and qualify the switched F2/S2 package current on it
 - **#405**: Deliver the device characterization structures as one clean, compact block for the shared Run 3 die
-- **#417**: test(verification): carrier stage-selection failure diff is slow when net order differs
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#402**: feat(flow): clear shared-master dummy metal at every placement and record the carrier census
+- **#415**: feat(flow): open Metal1 and Metal2 under the perimeter MIMs and measure the three ruled array stages on it
 - **#416**: feat(layout): deliver cryo_char_block, the device characterization block for the shared Run 3 die
-- **#418**: test(verification): check carrier net order before comparing route entries
 
 ## Approved (Awaiting Merge)
 
@@ -96,7 +94,6 @@ Issues carrying `loom:curated`.
 - **#330**: Route the isolated FETs and transistor arrays by 2026-12-08 or cut them *(curated)*
 - **#396**: Record a selector bench with the controller driving the routed enable nets, and qualify the switched F2/S2 package current on it *(curated)*
 - **#405**: Deliver the device characterization structures as one clean, compact block for the shared Run 3 die *(curated)*
-- **#417**: test(verification): carrier stage-selection failure diff is slow when net order differs *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -116,11 +113,11 @@ _None._
 | Very important | 1 |
 | Important | 10 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 10 |
-| Held, no other bucket | 7 |
-| PRs awaiting review | 3 |
+| In Progress (`loom:building`) | 9 |
+| Held, no other bucket | 5 |
+| PRs awaiting review | 2 |
 | Approved PRs awaiting merge | 3 |
-| Curated | 14 |
+| Curated | 13 |
 | Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
