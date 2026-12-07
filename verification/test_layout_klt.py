@@ -1092,14 +1092,80 @@ class SelectionCallers(unittest.TestCase):
     private `KLT`, `run` or native-deck option list, and each `run` is the shared invocation
     bound to its own directory, as the copies were. The routing verifier hands both its native
     DRC calls the shared option list (issue #361), so it cannot run another deck than the rest
-    of the selection checks."""
+    of the selection checks. Neither spells a rule-category listing, a category manifest vouch
+    or an extraction deck option either (issue #388): the switch-bank generator lists, vouches
+    and extracts through `klt`, as the routing verifier extracts, each in its own directory."""
+
+    SPELLINGS = ('"--deck-var"', '"--list-rule-categories"', '"--expect-rule-categories-file"', '"--deck-option"')
 
     def test_no_selection_module_keeps_a_private_klt_invocation(self):
         for path in sorted((ROOT / "layout" / "selection").glob("*.py")):
             copies = [line for line in path.read_text().splitlines()
                       if re.match(r"KLT\s*=", line) or "subprocess.run([KLT" in line
-                      or '"--deck-var"' in line]
+                      or any(spelling in line for spelling in self.SPELLINGS)]
             self.assertEqual(copies, [], path.name)
+
+    @unittest.skipIf(db is None, "the pinned klayout binding is not installed")
+    def test_the_switch_bank_generator_calls_the_shared_helpers_from_its_own_directory(self):
+        """`main()` and `controls()` reach their klt calls past a build and both decks, so the calls
+        are read from the source (issue #388): the module keeps none of the wrappers it hand-rolled,
+        every extract and both DRC decks go through `klt` in the generator's own directory, the
+        curated deck accepts klt's exit 3 as its wrapper did, and the rule categories are listed
+        once, through `klt.rule_categories`."""
+        from layout.selection import switch_banks
+
+        self.assertIs(switch_banks.klt, klt)
+        for name in ("native_drc", "curated_drc", "extract", "NATIVE", "native_options"):
+            self.assertFalse(hasattr(switch_banks, name), name)
+        source = ast.parse((ROOT / "layout/selection/switch_banks.py").read_text())
+        calls = [
+            (node.func.attr, tuple(k.arg for k in node.keywords), node.keywords)
+            for node in ast.walk(source)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name) and node.func.value.id == "klt"
+            and node.func.attr in ("extract", "native_drc", "curated_drc", "rule_categories")
+        ]
+        calls.sort(key=lambda call: call[:2])
+        self.assertEqual([(name, spelled) for name, spelled, _ in calls], [
+            ("curated_drc", ("codes", "cwd")), ("extract", ("pdk", "pins", "cwd")),
+            ("extract", ("pdk", "pins", "cwd")), ("native_drc", ("cwd",)), ("rule_categories", ()),
+        ])
+        for name, _, keywords in calls:
+            for keyword in keywords:
+                if keyword.arg == "cwd":
+                    self.assertEqual(keyword.value.id, "HERE", name)
+                elif keyword.arg == "codes":
+                    self.assertEqual(ast.literal_eval(keyword.value), (0, 3), name)
+
+    @unittest.skipIf(db is None, "the pinned klayout binding is not installed")
+    def test_the_routing_verifier_extracts_through_the_shared_call(self):
+        """`extract_top` and `extract_banks` hand `klt.extract` the call each spelled before (issue
+        #388): the same deck, top, PDK root, top metal, pins and netlist, in `layout/selection` as
+        `banks_module.run` bound it, and only the routed top view carries the parasitic network."""
+        from layout.selection import route_verify, switch_banks
+
+        self.assertIs(getattr(route_verify, "klt", None), klt)
+        calls = []
+
+        def run(args, *, codes=(0,), cwd=None, env=None):
+            calls.append((list(args), codes, cwd))
+            return {"status": "extracted", "ignored_layers": [], "dead_metal": [], "nets": [], "devices": []}
+
+        gds, scratch, pdk_root = Path("/scratch/routing.gds"), Path("/scratch"), Path("/pdk/gf180mcuD")
+        deck = ["extract", str(gds), "--deck", "gf180mcu", "--top", "selection_top", "--pdk", "gf180mcuD",
+                "--pdk-root", "/pdk", "--deck-option", "metal_top=11K"]
+        with mock.patch.object(klt, "run", run):
+            route_verify.extract_top(gds, pdk_root, scratch)
+            route_verify.extract_top(gds, pdk_root, scratch, parasitics=True)
+            route_verify.extract_banks(gds, {5: {"pins": [("F1", 0, 0), ("vdd", 1, 1), ("vdd", 2, 2)]}},
+                                        scratch, pdk_root, [5])
+        self.assertEqual(calls, [
+            (deck + ["-o", "/scratch/selection_top.spice"], (0,), switch_banks.HERE),
+            (deck + ["--parasitics", "-o", "/scratch/selection_top.spice"], (0,), switch_banks.HERE),
+            (["extract", str(gds), "--deck", "gf180mcu", "--top", "sw_bank_05", "--pdk", "gf180mcuD",
+              "--pdk-root", "/pdk", "--deck-option", "metal_top=11K", "--pins", "F1,vdd",
+              "-o", "/scratch/sw_bank_05.spice"], (0,), switch_banks.HERE),
+        ])
 
     @unittest.skipIf(db is None, "the pinned klayout binding is not installed")
     def test_the_routing_verifier_hands_both_native_drc_calls_the_shared_deck_options(self):
