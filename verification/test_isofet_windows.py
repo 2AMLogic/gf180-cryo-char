@@ -63,10 +63,25 @@ def totals():
         for layer in REPAIRED}
 
 
+def definition():
+    """A NETS section standing in for the jumpered carrier: one wire per jumper, the run the
+    drops cut on its net, and a net the stage does not touch."""
+    nets = {}
+    for net, (x1, y, x2) in repair.JUMPERS.items():
+        nets[net] = f"{net} ( a b ) + USE SIGNAL\n      + FIXED Metal3 ( {x1 - 8000} {y} ) ( {x2 + 8000} * )"
+        if net == repair.RUN[0]:
+            nets[net] += f"\n      {RUN_WIRE}"
+    nets["F2_416"] = "F2_416 ( a b ) + USE SIGNAL\n      + FIXED Metal3 ( 10 10 ) ( 20 20 )"
+    return "NETS %d ;\n%sEND NETS\n" % (len(nets), "".join(f"    - {entry} ;\n" for entry in nets.values()))
+
+
 def shapes(jumper, dropped):
     """The stage's route masks in DEF units of 0.5 nm, before or after the repair."""
     import klayout.db as db
     drawn = {layer: db.Region() for layer in LAYERS}
+    # Keep the layers the repair adds to present in the parent GDS, as they are on the carrier.
+    for layer in ("Via3", "Via4", "Metal4"):
+        drawn[layer].insert(db.Box(0, 0, 520, 520))
     for x1, y, x2 in repair.JUMPERS.values():
         if jumper:
             drawn["Metal3"] += db.Box(x1 - 8000, y - 280, x1 + 380, y + 280)
@@ -167,13 +182,8 @@ class RepairTests(unittest.TestCase):
                 repair.drop_lines()
 
     def test_edits_only_the_fixed_routes_of_its_nets(self):
-        nets = {}
-        for net, (x1, y, x2) in repair.JUMPERS.items():
-            nets[net] = f"{net} ( a b ) + USE SIGNAL\n      + FIXED Metal3 ( {x1 - 8000} {y} ) ( {x2 + 8000} * )"
-            if net == repair.RUN[0]:
-                nets[net] += f"\n      {RUN_WIRE}"
-        nets["F2_416"] = "F2_416 ( a b ) + USE SIGNAL\n      + FIXED Metal3 ( 10 10 ) ( 20 20 )"
-        text = "NETS %d ;\n%sEND NETS\n" % (len(nets), "".join(f"    - {entry} ;\n" for entry in nets.values()))
+        text = definition()
+        nets = section(text, "NETS")
         repaired = section(repair.repaired(text), "NETS")
         self.assertEqual(repaired["F2_416"], nets["F2_416"])
         for net, (x1, y, x2) in repair.JUMPERS.items():
@@ -261,6 +271,37 @@ class StreamTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Parent DEF and GDS disagree on Metal3"):
                 repair.install(repair.stream(repaired), before, after, root / "out.gds")
             self.assertFalse((root / "out.gds").exists())
+
+    def test_parses_the_saved_stream_once_and_hands_it_to_the_hierarchy_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent, before = carrier(root, jumper=False, dropped=False, dummy=True)
+            _, after = carrier(root, jumper=True, dropped=True, dummy=False)
+            parent_def = root / "parent.def"
+            parent_def.write_text(definition())
+            read = repair.stream
+            reads = []
+
+            def reader(path):
+                reads.append(Path(path).name)
+                return read(path)
+
+            with mock.patch.object(repair, "stream", side_effect=reader), \
+                    mock.patch.object(repair.carrier_repair, "stream", side_effect=reader), \
+                    mock.patch.object(repair.carrier_repair, "route_masks", side_effect=[before, after]):
+                built = repair.stream_repair(parent_def, parent, root, root / "tech.lyt", root)
+            self.assertEqual(reads.count("candidate.gds"), 1)
+            # The record names the streams on disk, the same bytes the cut and the two-value
+            # installer write on a stream read afresh.
+            self.assertEqual((built["gds_sha256"], built["def_sha256"]),
+                             (digest(root / "candidate.gds"), digest(root / "candidate.def")))
+            again = read(parent)
+            repair.cut_windows(again)
+            repair.install(again, before, after, root / "again.gds")
+            self.assertEqual(digest(root / "again.gds"), built["gds_sha256"])
+            # Both streams leave their empty route layers out, and the readback kept them out of
+            # the saved one: the hierarchy check found the parent's table.
+            self.assertIsNone(read(root / "candidate.gds").find_layer(STACK["Metal1"], 0))
 
 
 def replay(root):
