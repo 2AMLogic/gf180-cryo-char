@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -451,6 +452,29 @@ class StreamRebuildTests(unittest.TestCase):
         self.assertEqual(built["gds_sha256"], record["gds_sha256"])
         self.assertEqual(built["blockages"], record["blockages"])
         self.assertEqual(built["added_metal_inside_blockages"], record["added_metal_inside_blockages"])
+
+    @unittest.skipUnless(os.environ.get("DECODER_ANTENNA_STREAM"),
+                         "set DECODER_ANTENNA_STREAM and CARRIER_LEFS to probe the recorded stream")
+    def test_probe_reads_the_stream_once_and_reports_the_recorded_interfaces(self):
+        carrier = Path(os.environ["DECODER_ANTENNA_STREAM"])
+        gds, routed = carrier / "candidate.gds", carrier / "candidate.def"
+        record = json.loads(RECORD.read_text())
+        env = {**os.environ, "PYTHONPATH": f"{ROOT}{os.pathsep}{ROOT / 'flow/shuttle-stream'}",
+               "CRYO_EARLIER_SELECTION": "1"}
+        with tempfile.TemporaryDirectory() as directory:
+            here = Path(directory)
+            probed = subprocess.run(
+                [
+                    sys.executable, str(ROOT / "verification/stream_reads.py"), str(here / "reads.json"),
+                    str(ROOT / "flow/shuttle-stream/probe_carrier.py"), str(gds), str(routed),
+                    os.environ["CARRIER_LEFS"], str(here / "interfaces.json"), "--placement-preview",
+                ],
+                capture_output=True, text=True, env=env, cwd=ROOT,
+            )
+            self.assertEqual(probed.returncode, 0, probed.stderr)
+            self.assertEqual(json.loads((here / "reads.json").read_text()).count(str(gds)), 1)
+            self.assertEqual(json.loads((here / "interfaces.json").read_text()),
+                             record["physical_interfaces"])
 
 
 if __name__ == "__main__":
