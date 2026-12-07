@@ -1,14 +1,15 @@
 # Oscillator Kelvin paths on the populated carrier
 
-These are checks of one stream, and they write no stream of their own. The stream is the package-power stage, GDS SHA-256 `8aa79a57…` and DEF `a1f9c242…`. A later stage takes that stage as its parent and checks it with `fixture_routes.check_parent` against [its record](../device-carrier/package-power.json).
+These are checks of streams that others wrote, and they write no stream of their own. Three read the package-power stage, GDS SHA-256 `8aa79a57…` and DEF `a1f9c242…`. A later stage takes that stage as its parent and checks it with `fixture_routes.check_parent` against [its record](../device-carrier/package-power.json). The fourth reads the route archive of the decoder stage that descends from it, [its record](../device-carrier/decoder-routes-carrier.json).
 
 The placement already installs the isolated-return oscillator bank and straps its guard contact `vsub` to package VSS. The stage that used to replace the bank here, `integrate_ring_return.py`, is removed; it remains in the history at `64548a3`. The carrier probe of the parent stage records what that stage used to read back: 1,188 local and 4,208 substrate pickups, all 5,396 joined when the isolation wells are removed, and `ring_vro` and `ring_vss` as two conductors of nine terminals each. Those figures are in the parent record and are not repeated in this directory.
 
-Three results are new here.
+Four results are new here.
 
-| Check | Result on `8aa79a57…` | Record |
+| Check | Result | Record |
 |---|---|---|
-| Selected Kelvin paths through the two extracted selector masters | pass at all eight addresses | [return-paths.json](return-paths.json) |
+| Selected Kelvin paths through the two extracted selector masters | pass at all eight addresses on `8aa79a57…` | [return-paths.json](return-paths.json) |
+| Routed enable nets of the eight addresses, decoder stage archive | pass at all eight addresses on `54924d9f…` | [routed-controls.json](routed-controls.json) |
 | Nominal start-up bench, 18 runs | sequenced start accepted, simultaneous ramp refused at the four bank-62 addresses | [kelvin-injection.json](kelvin-injection.json) |
 | Native antenna deck, 24 rules | **fail**, 13 markers of `ANT.16_i_ANT.4` on net `F1_424` | [antenna.json](antenna.json) |
 
@@ -26,9 +27,22 @@ Each refusal below was observed on the parent stream. The first four edit the ex
 | Sense branch `S1_B30` joined to force branch `F1_B30` | `Opening 482 F1 also compromised its Kelvin partner` |
 | Metal2 bar between the F1 and S1 pin labels of `sw_bank_30` | `LVS mismatch {'nets': {'layout': 39, 'reference': 40, 'matched': 34}, 'devices': {'layout': 56, 'reference': 56, 'matched': 54}, 'pins': {'layout': 35, 'reference': 36, 'matched': 36}}` |
 
+## Routed enable nets
+
+The path check closes the gates with ideal complementary levels on the `ben` and `men` pins of the two masters. `check_ring_controls.py` names the routed nets that drive those pins, and their complements, on the die. It reads the decoder stage's route archive, SHA-256 `54924d9f…`, the 492 nets fixed before that stage and the 90 it closed, fixed into the stream GDS `1af49dc1…` and DEF `fa450719…`. For each oscillator address it requires `bank_enable[k]`, `bank_enable_b[k]`, `member_enable[m]` and `member_enable_b[m]` to leave the controller, reach the matching pin of `sw_bank_k`, and carry a route, where k is the address's bank and m its member. All eight addresses pass. Each member enable is one net of 25 to 27 terminals shared with 24 to 26 selector banks, so bank 62, which serves the four replicas, shares its member nets with bank 30.
+
+The probe of the decoder stage already holds each of these nets one conductor over its declared terminals, and its oscillator supply and return records equal the parent's. This check adds the per-address cross-reference to the gates the path check closed; it does not simulate the controller's drive or the wires' parasitics, so a bench with the routed controls driven is still not recorded.
+
+| Fault | Observed |
+|---|---|
+| `sw_bank_30 men07` dropped from `member_enable[7]` | `member_enable[7] does not reach sw_bank_30.men07 for address 487` |
+| Route removed from `bank_enable_b[62]` | `bank_enable_b[62] carries no route for address 994` |
+| Controller terminal dropped from `member_enable[2]` | `member_enable[2] does not leave the controller for address 482` |
+| `member_enable[3]` retargeted from `sw_bank_30` to `sw_bank_31` | `member_enable[3] does not reach sw_bank_30.men03 for address 483` |
+
 ## Current-mode start-up
 
-The nominal ngspice-46 bench uses the 2,400 transistors extracted from the placed oscillator bank and both extracted selector masters. It holds RO_EN and READ low, leaves the eight oscillator outputs unloaded, and applies 0, +1 and −1 µA across the local rails for 6 µs each. The model uses ideal complementary control levels, 1 TΩ sense inputs, 50 fF at each local supply terminal, typical transistors at 25 °C and no package parasitics.
+The nominal ngspice-46 bench uses the 2,400 transistors extracted from the placed oscillator bank, the placed view of the isolated-return mask `87600d0f…` in the [bank record](../../../design/ro-isolation/return-trial/bank/README.md), and both extracted selector masters. It holds RO_EN and READ low, leaves the eight oscillator outputs unloaded, and applies 0, +1 and −1 µA across the local rails for 6 µs each. The model uses ideal complementary control levels, 1 TΩ sense inputs, 50 fF at each local supply terminal, typical transistors at 25 °C and no package parasitics. On the die its fixture return is `ring_vss`, the pair-2 conductor of the parent record.
 
 With logic up at 0.2 µs, the address selected at 1.0–1.05 µs and the 1.4 V fixture bias applied at 2.0–2.2 µs, all eight addresses settle near 1.39995 V at zero test current. Both force leads follow the ±1 µA steps within 0.106 nA and both sense inputs track their terminals within 0.152 µV. With fixed fixture force voltages, the bias across the bank ranges from 1.37167 to 1.42869 V during injection.
 
@@ -71,13 +85,14 @@ On the current stream `check_packing.py` refuses the file with `Incorrect or dup
 
 ## Replay
 
-Build the package-power stage first; its two `candidate` files are the inputs. Use KLayout's Python binding 0.30.14 and KLayout Tools at `bf6a337c59b674a192977a218853bed5d01715f2` or later for the extraction. The antenna run used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`. The path check takes a few seconds, the bench about 40 seconds on four workers and the antenna run about 50 seconds on three threads. Run from the repository root.
+Build the package-power stage first; its two `candidate` files are the inputs of the three checks on that stream. Use KLayout's Python binding 0.30.14 and KLayout Tools at `bf6a337c59b674a192977a218853bed5d01715f2` or later for the extraction. The antenna run used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`. The path check takes a few seconds, the bench about 40 seconds on four workers and the antenna run about 50 seconds on three threads. `check_ring_controls.py` needs none of that: it reads the committed decoder archive and takes under a second. Run from the repository root.
 
 ```sh
 export PYTHONPATH="$PWD:$PWD/flow/shuttle-stream"
 flow="$PWD/flow/shuttle-stream"
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
 python "$flow/check_ring_return.py" "$parent/candidate.gds" "$PDK_ROOT/gf180mcuD" > return-paths.json
+python "$flow/check_ring_controls.py" > routed-controls.json
 python "$flow/measure_ring_kelvin.py" "$parent/candidate.gds" "$PDK_ROOT/gf180mcuD" \
     --ngspice ngspice --workers 4 > kelvin-injection.json
 klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
