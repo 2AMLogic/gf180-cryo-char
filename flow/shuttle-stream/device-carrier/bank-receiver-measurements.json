@@ -1,9 +1,10 @@
 {
   "source_bank_sha256": "e79ebbda010fb8c945b82f03e800c4e9d8c5d226e9d8fa293e417ebc8866bcb5",
   "bank_gds_sha256": "87600d0f01b1a5d967e80f646d3e3603740c70f1446db3bd63e6e28fa9e4abca",
-  "bank_pex_sha256": "b0255f3f22724a6d16f13e11e0c961b6f4ec44e549ede654183e9dc9e4722698",
-  "reference_sha256": "f46b02b841ab289f72ddefcc80a31d78d896326b6863f8483d1b436792c0680c",
-  "spef_sha256": "bba5a9ad516aba9b2fd295717f2475b0364ff6d8d3b253f1b673b97be699af9c",
+  "bank_pex_sha256": "971bec1a31d01b4def3105d649423c22bdfdb3b62e7de45d0cbbddf4a5e378ad",
+  "mos_model_sha256": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
+  "inverter_model_sha256": "0e126c5e10e45e705a83acfa47f6fd2c4ef0357e99c339dec43cdc16bfb13664",
+  "read_drive": "ideal logic source at the bank terminal read; read_b from a controller-supply 7-track inv_1 at the bank terminal",
   "family": "7T",
   "selected_code": 482,
   "idle_rings": 7,
@@ -16,103 +17,91 @@
   "duration_ns": 500,
   "ngspice": 47,
   "states": {
-    "released": {
+    "low": {
       "rising_edges": 6,
-      "period_min_ns": 75.77525518823009,
-      "period_max_ns": 75.77736644926911,
-      "frequency_mhz": 13.196729639448705,
-      "average_vro_current_ua": 23.39922453752141,
-      "output_low_v": -0.046594130039,
-      "output_high_v": 1.8588952584,
+      "period_min_ns": 75.77524745186251,
+      "period_max_ns": 75.77736316099558,
+      "frequency_mhz": 13.196728780267422,
+      "average_vro_current_ua": 23.399225093361327,
+      "output_low_v": -0.046578392634,
+      "output_high_v": 1.8588938034,
       "capture_windows": 4,
       "windows_with_one_toggle": 0,
       "divider_transitions": 0,
       "control_extrema_v": {
-        "package": [
-          1.4620501951e-05,
-          1.4621261076e-05
-        ],
         "read": [
-          -0.00042348566633,
-          0.0010229627266
+          0.0,
+          0.0
         ],
         "read_b": [
-          3.2995868753,
-          3.3011786579
+          3.2988617469,
+          3.3033688665
         ]
       },
-      "translated_low_v": -0.00011097660783,
-      "translated_high_v": 7.8765650118e-05,
-      "rx_min": -0.0003811563161,
-      "rx_max": 0.00021543380199
+      "translated_low_v": -0.00011148039062,
+      "translated_high_v": 7.8841523001e-05,
+      "rx_min": -0.00038488393904,
+      "rx_max": 0.0002176227701
     },
     "stopped": {
       "divider_transitions": 0,
-      "average_vro_current_ua": 0.0022335427081878224,
+      "average_vro_current_ua": 0.0022348532574948655,
       "raw_min_v": 1.799999941,
       "raw_max_v": 1.799999941
     },
     "bare": {
       "rising_edges": 6,
-      "period_min_ns": 75.77498829748156,
-      "period_max_ns": 75.77763155796299,
-      "frequency_mhz": 13.196728420588062,
-      "average_vro_current_ua": 23.383628067414055,
-      "output_low_v": -0.048654586173,
-      "output_high_v": 1.8611763419,
+      "period_min_ns": 75.7749782040577,
+      "period_max_ns": 75.77762315806673,
+      "frequency_mhz": 13.19672934974854,
+      "average_vro_current_ua": 23.383630230870526,
+      "output_low_v": -0.048631580883,
+      "output_high_v": 1.8611764907,
       "capture_windows": 4,
       "windows_with_one_toggle": 0,
       "divider_transitions": 0,
       "control_extrema_v": {
-        "package": [
-          1.4620502037e-05,
-          1.4621260898e-05
-        ],
         "read": [
-          -0.00030464725284,
-          0.0010227629718
+          0.0,
+          0.0
         ],
         "read_b": [
-          3.2995718983,
-          3.3011786605
+          3.2988621506,
+          3.3033688763
         ]
       },
-      "translated_low_v": -0.00011097396144,
-      "translated_high_v": 8.3861070148e-05,
-      "rx_min": -0.00038112603707,
-      "rx_max": 0.0002154298612
+      "translated_low_v": -0.00011147714135,
+      "translated_high_v": 8.412993079e-05,
+      "rx_min": -0.00038485020797,
+      "rx_max": 0.00021761746175
     },
     "high": {
       "rising_edges": 6,
-      "period_min_ns": 75.77421482439799,
-      "period_max_ns": 75.77753497445164,
-      "frequency_mhz": 13.196815107235246,
-      "average_vro_current_ua": 24.519039015284978,
-      "output_low_v": -0.021449981731,
-      "output_high_v": 1.8266354227,
+      "period_min_ns": 75.77423058496792,
+      "period_max_ns": 75.77751410728322,
+      "frequency_mhz": 13.19681546482248,
+      "average_vro_current_ua": 24.519033441946792,
+      "output_low_v": -0.021451220943,
+      "output_high_v": 1.8266343081,
       "capture_windows": 4,
       "windows_with_one_toggle": 4,
       "divider_transitions": 4,
       "control_extrema_v": {
-        "package": [
+        "read": [
           3.3,
           3.3
         ],
-        "read": [
-          3.2982492029,
-          3.3010984553
-        ],
         "read_b": [
-          -0.002144798734,
-          0.0014329671505
+          -0.0026948683938,
+          0.0026898637477
         ]
       },
-      "translated_low_v": -0.083994153612,
-      "translated_high_v": 3.3125752375,
-      "rx_min": -0.016841443612,
-      "rx_max": 1.8146006459
+      "translated_low_v": -0.083992836692,
+      "translated_high_v": 3.3125775687,
+      "rx_min": -0.016840816594,
+      "rx_max": 1.81460183
     }
   },
-  "released_minus_stopped_ua": 23.396990994813223,
-  "released_minus_paired_ua": 0.015596470107354321
+  "low_minus_stopped_ua": 23.396990240103833,
+  "low_minus_paired_ua": 0.015594862490800665
 }

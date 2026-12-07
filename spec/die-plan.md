@@ -20,6 +20,8 @@ The outline is **3,932 × 5,122 µm**, origin (0,0). The slot requests a core fr
 | dvdd_pads[0:5], vdd_pads[0:1] | DVDD, VDD | Force nominal 3.3 V at all supply pads. VDD biases the eight isolated NMOS DNWELL pickups. |
 | dvss_pads[0:7], vss_pads[0:1] | DVSS, VSS | Force common ground at all return pads. |
 
+The oscillator receiver mode has no bond. On the shared die, select-register bit `SEL1[4]` (`RO_READ`, reset 0 = isolated supply-current measurement) reaches the characterization block as one south input beside `ADDR`, `MEAS_EN` and `RO_EN`; `RO_EN` stays independent and starts the oscillator in either mode. The standalone package keeps `bidir[2]` unconnected as the table assigns, with every pad control tied low. [Decision 0005](0005-oscillator-receiver-mode.md)
+
 For codes 401–404 and 409–412, hold DNWELL at the measured VDD pad potential. Keep the selected LVPWELL body at or below DNWELL and at or below the source and drain potentials to avoid forward-biasing their body junctions. Keep the outer guard at VSS and the substrate/DNWELL junction reverse biased. The body sweep is bounded by the powered measurement pads and these junction conditions. Confirm all three connections and the biases on the extracted tile.
 
 Sense connects to the DUT side of its force switch through a separate branch. Keep sense traces away from the decoder and oscillator. The north measurement edge feeds guarded banks, Kelvin metal/via structures and direct connection calibration standards near that edge. Place oscillator banks separately from the high-impedance analog buses. Place and route the digital decoder outside those banks. The final placement must reconcile every code, terminal and reference in the netlist with the pad above.
