@@ -1383,7 +1383,7 @@ Drawn and dummy metal over the die falls from 26.24 % to 21.23 % on Metal1 and f
 Each of the three stages ran alone on the opened carrier with the committed array trial's own input, script and readback (`array_trial.py`), on OpenROAD `26Q3-1510-g6cb3f2b704` on two threads: once to its global route alone and once to the detailed router's cap of 64, and, since each detailed route left nets open, once more on the state it ended on with its routed nets fixed. The nets end where the [committed array trial](device-carrier/array-trial.json) reads them: under another bank where a bank stands 4 µm above the contacts, or on a bank in the corridor between `spec_454` and `spec_455`.
 
 | Stage | Nets | Ends: open / under another bank / corridor | Global overflow H / V / total | Detailed route, alone | Open, by selector bank | Router findings | Where the findings lie | Iterations | Wall time |
-| --- | ---: | --- | --- | --- | --- | ---: | --- | --- | ---: | ---: |
+| --- | ---: | --- | --- | --- | --- | ---: | --- | ---: | ---: |
 | Native NMOS array | 120 | 24 / 96 / 0 | 7 / 3 / 2,079 | 105 routed, 15 open | `sw_bank_23` 8, `sw_bank_24` 7 | 22 | selector banks 22 | 64 | 538 s |
 | Thick-oxide NMOS array | 168 | 0 / 117 / 51 | 13 / 3 / 914 | 157 routed, 11 open | `sw_bank_16` 2, `sw_bank_17` 6, `sw_bank_18` 3 | 24 | selector banks 20, south of the MIM band 4 | 64 | 1,266 s |
 | Thick-oxide PMOS array | 224 | 100 / 0 / 124 | 19 / 1 / 1,816 | 214 routed, 10 open | `sw_bank_19` 9, `sw_bank_21` 1 | 26 | north of `spec_452`, to `spec_455` 26 | 64 | 1,926 s |
