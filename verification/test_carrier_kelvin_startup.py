@@ -5,20 +5,30 @@ import csv
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 import klayout.db as db
 
 ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
+import check_ring_return
+import measure_ring_kelvin
 from check_packing import measure, minimum_enclosure_area
 from check_ring_return import check_paths, model_controls
-from layout.selection import switch_banks
+from layout import klt
+from layout.gds import save_options
+from layout.selection import route, switch_banks
 from measure_ring_kelvin import CODES, RECORD, accept, check_bodies, selector_pin
 
 WHERE = FLOW / "isolated-ring"
 PARENT = json.loads((FLOW / "device-carrier/package-power.json").read_text())
+
+
+class ExtractionReached(Exception):
+    """Stop a carrier replay at the shared extraction call, before LVS or simulation."""
 
 
 def record(name):
@@ -38,6 +48,26 @@ def committed_models():
 
 
 class CarrierKelvinStartup(unittest.TestCase):
+    def test_bank_extraction_preserves_the_bench_pin_order(self):
+        bank = measure_ring_kelvin.BANK
+        layout = db.Layout()
+        layout.create_cell(bank)
+        pdk = Path("/pdk/gf180mcuD")
+        pins = [*(f"en_{code}" for code in CODES), *(f"ro_clk_{code}" for code in CODES),
+                "read", "read_b", "vro", "vss", "vsub", "vprog"]
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            gds = work / "carrier.gds"
+            layout.write(str(gds))
+            # The stacked base already lacks the carrier scripts' route.options helper.
+            with (mock.patch.object(route, "options", save_options, create=True),
+                  mock.patch.object(measure_ring_kelvin, "extract_selectors"),
+                  mock.patch.object(klt, "extract", side_effect=ExtractionReached) as extract,
+                  self.assertRaises(ExtractionReached)):
+                measure_ring_kelvin.run(gds, pdk, work, "ngspice", 1)
+            extract.assert_called_once_with(work / "bank.gds", bank, work / (bank + ".spi"),
+                                            pdk=pdk, pins=pins, cwd=switch_banks.HERE)
+
     def test_only_the_addressed_complementary_gates_switch(self):
         for code in CODES:
             for bank in (30, 62):
@@ -122,6 +152,23 @@ class CarrierKelvinStartup(unittest.TestCase):
 
 
 class OscillatorKelvinPaths(unittest.TestCase):
+    def test_selector_and_strap_extractions_use_the_schematic_pin_order(self):
+        layout = db.Layout()
+        layout.read(str(switch_banks.GDS))
+        name = "sw_bank_30"
+        pins = measure_ring_kelvin.pins(switch_banks.REFERENCE, name)
+        pdk = Path("/pdk/gf180mcuD")
+        for check, stem in ((check_ring_return.extract_selectors, name),
+                            (check_ring_return.strap_control, "strapped")):
+            with self.subTest(check=check.__name__), tempfile.TemporaryDirectory() as tmp:
+                work = Path(tmp)
+                with (mock.patch.object(route, "options", save_options, create=True),
+                      mock.patch.object(klt, "extract", side_effect=ExtractionReached) as extract,
+                      self.assertRaises(ExtractionReached)):
+                    check(layout, work, pdk)
+                extract.assert_called_once_with(work / (stem + ".gds"), name, work / (stem + ".spi"),
+                                                pdk=pdk, pins=pins, cwd=switch_banks.HERE)
+
     def test_committed_selector_model_gives_the_recorded_paths(self):
         models = committed_models()
         self.assertEqual({bank: len(s) for bank, s in models.items()}, {30: 28, 62: 20})

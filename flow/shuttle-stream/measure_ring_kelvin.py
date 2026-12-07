@@ -13,6 +13,7 @@ import tempfile
 
 from assemble import digest, stream
 from check_ring_return import BANK, BUSES, CODES, extract_selectors
+from layout import klt
 from layout.selection import route, switch_banks
 
 RECORD = Path(__file__).resolve().parents[2] / "design/ro-isolation/return-trial/bank/evidence.json"
@@ -150,7 +151,8 @@ def run(gds, pdk, work, executable, workers):
     layout.write(str(view), opts)
     reference = [*(f"en_{code}" for code in CODES), *(f"ro_clk_{code}" for code in CODES),
                  "read", "read_b", "vro", "vss", "vsub", "vprog"]
-    result = switch_banks.extract(view, BANK, reference, work / (BANK + ".spi"), pdk)
+    result = klt.extract(view, BANK, work / (BANK + ".spi"), pdk=pdk, pins=reference,
+                         cwd=switch_banks.HERE)
     if len(result["devices"]) != 2400:
         raise ValueError("Expected the full extracted oscillator and shifter bank")
     check_bodies(result["devices"])
