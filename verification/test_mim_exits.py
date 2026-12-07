@@ -341,6 +341,69 @@ class Record(unittest.TestCase):
             self.assertFalse((root / "out").exists())
 
 
+class ReadBack(unittest.TestCase):
+    """What `read_back` demands of a saved run before it counts as a measurement."""
+
+    def row(self, **changes):
+        return {"mode": array_trial.DETAILED, "openroad": "build-A", "exit_status": 0,
+                "mim_lef_sha256": "opened", **changes}
+
+    def read(self, folder, row, abstract="opened"):
+        with mock.patch.object(array_trial, "read_run", return_value=(row, {})):
+            return exits.read_back("", "array-nnative", folder, folder, folder, abstract)
+
+    def folder(self, root, mode=array_trial.DETAILED, log=None):
+        done = exits.FINISHED[mode] if log is None else log
+        (root / "route.log").write_text(f"Final congestion report:\n{done}\n")
+        (root / ("route.guide" if mode == array_trial.GLOBAL else "routed.def")).write_text("")
+        return root
+
+    def test_a_completed_run_is_read_without_the_evidence_in_its_row(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for mode in (array_trial.DETAILED, array_trial.GLOBAL):
+                row, _ = self.read(self.folder(Path(directory), mode), self.row(mode=mode))
+                self.assertEqual(row, {"mode": mode, "openroad": "build-A"})
+
+    def test_a_run_that_read_another_abstract_or_recorded_none_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = self.folder(Path(directory))
+            with self.assertRaisesRegex(ValueError, "did not read the opened abstract"):
+                self.read(folder, self.row(mim_lef_sha256="closed"))
+            row = self.row()
+            del row["mim_lef_sha256"]
+            with self.assertRaisesRegex(ValueError, "does not record its abstract"):
+                self.read(folder, row)
+
+    def test_a_failed_router_or_a_run_without_its_completion_evidence_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = self.folder(Path(directory))
+            with self.assertRaisesRegex(ValueError, "exited with status 1"):
+                self.read(folder, self.row(exit_status=1))
+            (folder / "routed.def").unlink()
+            with self.assertRaisesRegex(ValueError, "did not finish its detailed route"):
+                self.read(folder, self.row())
+            guided = self.folder(Path(directory), array_trial.GLOBAL, log="partial")
+            with self.assertRaisesRegex(ValueError, "did not finish its global route"):
+                self.read(guided, self.row(mode=array_trial.GLOBAL))
+            self.folder(Path(directory), array_trial.GLOBAL)
+            (Path(directory) / "route.guide").unlink()
+            with self.assertRaisesRegex(ValueError, "did not finish its global route"):
+                self.read(Path(directory), self.row(mode=array_trial.GLOBAL))
+
+
+    def test_a_second_pass_on_another_build_is_refused_and_the_launch_checks_the_abstract(self):
+        runs = {"array-nnative": {array_trial.DETAILED: self.row()}}
+        self.assertEqual(exits.one_build(runs, {"array-nnative": self.row()}), "build-A")
+        with self.assertRaisesRegex(ValueError, "more than one OpenROAD build"):
+            exits.one_build(runs, {"array-nnative": self.row(openroad="build-B")})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / exits.ABSTRACT).write_text("closed")
+            with mock.patch.object(exits, "check_parent", return_value={"mim_lef_sha256": "0" * 64}), \
+                    self.assertRaisesRegex(ValueError, "not the opened one"):
+                exits.trial_stage(root / "state.def", "array-nnative", root / "out", root, root, root)
+
+
 class CommittedRecord(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
