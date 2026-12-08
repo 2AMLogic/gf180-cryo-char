@@ -2,7 +2,7 @@ VERSION 5.8 ;
 DESIGN cryo_char_block ;
 UNITS DISTANCE MICRONS 1000 ;
 DIEAREA ( 0 0 ) ( 3048000 1000000 ) ;
-COMPONENTS 43 ;
+COMPONENTS 45 ;
    - ctrl cryo_char_ctrl + FIXED ( 917130 40000 ) N ;
    - dut_area_diode_bank dut_area_diode_bank + FIXED ( 346240 40000 ) N ;
    - dut_array_nnative dut_array_nnative + FIXED ( 1176600 297880 ) N ;
@@ -46,8 +46,10 @@ COMPONENTS 43 ;
    - sw_bank_31 sw_bank_31 + FIXED ( 1919640 408490 ) N ;
    - sw_bank_60 sw_bank_60 + FIXED ( 2252640 339490 ) N ;
    - sw_bank_62 sw_bank_62 + FIXED ( 2012640 408490 ) N ;
+   - ro_mode_tap gf180mcu_fd_sc_mcu7t5v0__filltie + FIXED ( 596730 11000 ) FN ;
+   - ro_mode_inv gf180mcu_fd_sc_mcu7t5v0__inv_1 + FIXED ( 597850 11000 ) FN ;
 END COMPONENTS
-PINS 27 ;
+PINS 28 ;
    - S1 + NET S1 + DIRECTION INOUT + USE SIGNAL
      + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
        + FIXED ( 82100 980000 ) N ;
@@ -75,6 +77,9 @@ PINS 27 ;
    - GUARD + NET GUARD + DIRECTION INOUT + USE SIGNAL
      + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
        + FIXED ( 1702100 980000 ) N ;
+   - RO_READ + NET RO_READ + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 599720 0 ) N ;
    - RO_OUT + NET RO_OUT + DIRECTION OUTPUT + USE SIGNAL
      + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
        + FIXED ( 928750 0 ) N ;
@@ -158,7 +163,7 @@ PINS 27 ;
      + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
        + FIXED ( 3036000 738000 ) N ;
 END PINS
-NETS 27 ;
+NETS 29 ;
    - S1 ( PIN S1 ) + USE SIGNAL ;
    - F1 ( PIN F1 ) + USE SIGNAL ;
    - F2 ( PIN F2 ) + USE SIGNAL ;
@@ -168,6 +173,7 @@ NETS 27 ;
    - F4 ( PIN F4 ) + USE SIGNAL ;
    - S4 ( PIN S4 ) + USE SIGNAL ;
    - GUARD ( PIN GUARD ) + USE SIGNAL ;
+   - RO_READ ( PIN RO_READ ) ( dut_ro_bank read ) ( ro_mode_inv I ) + USE SIGNAL ;
    - RO_OUT ( PIN RO_OUT ) ( ctrl ro_out ) + USE SIGNAL ;
    - ADDR[0] ( PIN ADDR[0] ) ( ctrl addr[0] ) + USE SIGNAL ;
    - READY ( PIN READY ) ( ctrl ready ) + USE SIGNAL ;
@@ -184,8 +190,9 @@ NETS 27 ;
    - ADDR[7] ( PIN ADDR[7] ) ( ctrl addr[7] ) + USE SIGNAL ;
    - RST_N ( PIN RST_N ) ( ctrl rst_n ) + USE SIGNAL ;
    - ADDR[6] ( PIN ADDR[6] ) ( ctrl addr[6] ) + USE SIGNAL ;
-   - VDD ( PIN VDD ) + USE POWER ;
-   - VSS ( PIN VSS ) + USE GROUND ;
+   - VDD ( PIN VDD ) ( ro_mode_inv VDD ) ( ro_mode_tap VDD ) + USE POWER ;
+   - VSS ( PIN VSS ) ( ro_mode_inv VSS ) ( ro_mode_tap VSS ) + USE GROUND ;
+   - RO_READ_B ( ro_mode_inv ZN ) ( dut_ro_bank read_b ) + USE SIGNAL ;
 END NETS
 SPECIALNETS 0 ;
 END SPECIALNETS

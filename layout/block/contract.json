@@ -56,6 +56,7 @@
       "GUARD"
     ],
     "south": [
+      "RO_READ",
       "RO_OUT",
       "ADDR[0]",
       "READY",
@@ -73,7 +74,7 @@
       "RST_N",
       "ADDR[6]"
     ],
-    "_comment": "North runs west to east in the order of the shared die's north pads. South runs west to east in the order of the controller's pins; each south pin is the controller pin it extends, listed in `bound`."
+    "_comment": "North runs west to east in the order of the shared die's north pads. South runs west to east: RO_READ extends the ring bank's own read pin from under the bank, then the controller's pins in their order; each south pin is the pin it extends, listed in `bound`."
   },
   "pins": {
     "F1": {
@@ -156,6 +157,15 @@
       "shared": "north 10 bidir[33]",
       "bound": null,
       "note": "driven shield for the selected bus"
+    },
+    "RO_READ": {
+      "side": "S",
+      "layer": "Metal2",
+      "direction": "INPUT",
+      "use": "SIGNAL",
+      "shared": "select register SEL1[4]",
+      "bound": "dut_ro_bank.read",
+      "note": "the receiver mode of Decision 0005, reset 0 (current mode); it also drives ro_mode_inv, the controller-supply inverter that makes read_b"
     },
     "RO_OUT": {
       "side": "S",
@@ -322,6 +332,14 @@
       "VDD": "VDD",
       "VSS": "VSS"
     },
+    "ro_mode_inv": {
+      "VDD": "VDD",
+      "VSS": "VSS"
+    },
+    "ro_mode_tap": {
+      "VDD": "VDD",
+      "VSS": "VSS"
+    },
     "sw_bank_*": {
       "vdd": "VDD",
       "vss": "VSS"
@@ -338,7 +356,7 @@
     "*_bank with a VSS pin": {
       "VSS": "VSS"
     },
-    "_comment": "The bindings the carrier straps today (flow/shuttle-stream/README.md). The block's supply wiring is not drawn yet; the bindings are what it will implement."
+    "_comment": "The bindings the carrier straps today (flow/shuttle-stream/README.md). The macros' supply wiring is not drawn yet; the bindings are what it will implement. The receiver's two cells are strapped to the rings already (layout/block/receiver.py)."
   },
   "oscillator_mode": {
     "receiver_controls": [
@@ -349,15 +367,18 @@
     "shared_die": "bidir[2] is SPI_SCLK (docs/pad-table.md); no pad drives the receiver controls",
     "intended_source": "SEL1[4] (ro_read_o from sel_reg.sv), named by spec/0005-oscillator-receiver-mode.md",
     "source_decision_status": "proposed",
-    "status": "source-named-unratified",
+    "status": "bound-unratified",
+    "mode_pin": "RO_READ",
+    "reset_default": "0: current mode (read 0, read_b 1)",
+    "complement": "ro_mode_inv (gf180mcu_fd_sc_mcu7t5v0__inv_1) on VDD and VSS, with ro_mode_tap (filltie) beside it",
+    "ro_en": "independent of the mode bit: ctrl.ro_en starts the selected ring in either mode",
     "open": [
       "Decision 0005 ratification",
-      "the ro_read_o block-boundary port (not on this block's pin list)",
-      "the complement driver that makes read_b from read",
-      "the read and read_b routes to dut_ro_bank",
+      "the shared die's route from ro_read_o to the RO_READ pin (gf180-ws-run3#8)",
+      "the specimen and supply routes from the bank to RO_OUT",
       "verification of divided-frequency readout at RO_OUT"
     ],
     "divided_frequency_readout": "pending",
-    "_comment": "The target uses pair 1 for VRO and pair 2 for local return. The specimen and supply routes are open. RO_EN alone cannot enable the path from the selected ring to RO_OUT. Decision 0005 (status: proposed) names SEL1[4] as the source of read; until it is ratified and the port, the complement driver and the routes exist, divided-frequency readout is unverified."
+    "_comment": "The target uses pair 1 for VRO and pair 2 for local return. The block carries the receiver's mode control (layout/block/receiver.py): RO_READ reaches dut_ro_bank.read and the input of ro_mode_inv, whose output is read_b. Decision 0005 (status: proposed) names SEL1[4] as the source of read. The specimen and supply routes are open, so RO_EN alone cannot enable the path from the selected ring to RO_OUT, and divided-frequency readout is unverified until they exist and the decision is ratified."
   }
 }

@@ -12,13 +12,16 @@ top cell and adds the boundary pins of ``contract.json``:
   spacing inside it. VSS lands on Metal5 and VDD reaches the edges on Metal4;
 * the south pins extend the controller's own pins: each is a Metal2 stub from
   the controller pin the contract binds it to, straight down to the south
-  edge, so the pin is connected to the controller in the GDS as delivered.
+  edge, so the pin is connected to the controller in the GDS as delivered;
+* ``RO_READ``, the oscillator receiver's mode control, is drawn by
+  ``layout.block.receiver``: its stub rises into the ring bank's ``read`` pin,
+  and one controller-supply inverter beside the bank makes ``read_b``.
 
 Nothing else is wired at the top level in this increment: the buses, the
-decoder routes, the specimen nets and the supply straps inside the block are
-open, and the reference netlist says so (every pin nothing connects gets a
-net of its own). The DEF is the reference's wiring source, as in the die
-check; the LEF is what the shared die places and routes against.
+decoder routes, the specimen nets and the supply straps of the macros inside
+the block are open, and the reference netlist says so (every pin nothing
+connects gets a net of its own). The DEF is the reference's wiring source, as
+in the die check; the LEF is what the shared die places and routes against.
 
 The manifest binds the files by sha256, records the outline, the pins and
 the sources, and states what the block does and does not connect.
@@ -36,6 +39,7 @@ from pathlib import Path
 from layout import netlist
 from layout.block import interface
 from layout.block import macros as catalogue
+from layout.block import receiver
 from layout.block.floorplan import place
 from layout.block.macros import CONTROLLER, Macro
 from layout.gds import write_gds
@@ -55,10 +59,13 @@ def _rect(box) -> str:
     return f"{_um(box.left)} {_um(box.bottom)} {_um(box.right)} {_um(box.top)}"
 
 
-def assemble(placement, macros: dict[str, Macro], contract: dict):
+def assemble(placement, macros: dict[str, Macro], contract: dict, mode: receiver.Plan | None = None):
     """The block layout: every source stream read into one layout, each kept
-    master instanced at its place, the boundary pins drawn and labelled."""
+    master instanced at its place, the boundary pins drawn and labelled, the
+    receiver's cells and wiring streamed."""
     import klayout.db as db
+
+    mode = mode or receiver.plan(placement, macros)
 
     layout = db.Layout()
     layout.dbu = 0.001
@@ -116,7 +123,11 @@ def assemble(placement, macros: dict[str, Macro], contract: dict):
     for name in contract["pin_order"]["south"]:
         instance, _, pin = contract["pins"][name]["bound"].rpartition(".")
         if instance != CONTROLLER_INSTANCE:
-            raise ValueError(f"{name} is bound to {instance}.{pin}, not the controller")
+            if name != receiver.PIN:
+                raise ValueError(f"{name} is bound to {instance}.{pin}, not the controller")
+            if (instance, pin) not in mode.nets()[receiver.PIN]:
+                raise ValueError(f"{name} is bound to {instance}.{pin}, which the receiver does not reach")
+            continue
         labels = [
             shape.text
             for shape in controller.shapes(text2).each()
@@ -141,26 +152,37 @@ def assemble(placement, macros: dict[str, Macro], contract: dict):
         top.shapes(text2).insert(db.Text(name, db.Trans(cx + (foot.left + foot.right) // 2, 500)))
         pins[name] = [stub]
         bound[name] = pin
+    pins.update(receiver.draw(layout, top, mode))
     return layout, top, pins, bound
 
 
 def write_def(
-    path: Path, placement, macros: dict[str, Macro], contract: dict, pins: dict[str, list], bound: dict
+    path: Path,
+    placement,
+    macros: dict[str, Macro],
+    contract: dict,
+    pins: dict[str, list],
+    bound: dict,
+    mode: receiver.Plan | None = None,
 ) -> None:
     """The DEF the reference netlist is generated from: the placements and the
     top-level wiring, including the physical terminals of every boundary net."""
+    mode = mode or receiver.plan(placement, macros)
     order = interface.pin_names(contract)
     lines = [
         "VERSION 5.8 ;",
         f"DESIGN {contract['top']} ;",
         "UNITS DISTANCE MICRONS 1000 ;",
         f"DIEAREA ( 0 0 ) ( {placement.width_nm} {placement.height_nm} ) ;",
-        f"COMPONENTS {len(placement.kept)} ;",
+        f"COMPONENTS {len(placement.kept) + len(mode.cells)} ;",
     ]
     for name in placement.kept:
         x, y = placement.macros[name]
         instance = CONTROLLER_INSTANCE if name == CONTROLLER else name
         lines.append(f"   - {instance} {macros[name].lef_master} + FIXED ( {x} {y} ) N ;")
+    for cell in mode.cells.values():
+        x, y = cell.lower_left_nm
+        lines.append(f"   - {cell.instance} {cell.master} + FIXED ( {x} {y} ) {cell.orientation} ;")
     lines.append("END COMPONENTS")
     lines.append(f"PINS {len(order)} ;")
     for name in order:
@@ -171,13 +193,17 @@ def write_def(
             lines.append(f"       + FIXED ( {box.left} {box.bottom} ) N")
         lines[-1] += " ;"
     lines.append("END PINS")
+    mode_nets = mode.nets()
     nets = []
     for name in order:
         use = contract["pins"][name]["use"]
+        terms = [("PIN", name)]
         if name in bound:
-            nets.append(f"   - {name} ( PIN {name} ) ( {CONTROLLER_INSTANCE} {bound[name]} ) + USE {use} ;")
-        else:
-            nets.append(f"   - {name} ( PIN {name} ) + USE {use} ;")
+            terms.append((CONTROLLER_INSTANCE, bound[name]))
+        terms += [tuple(term) for term in mode_nets.get(name, ())]
+        nets.append(f"   - {name} " + " ".join(f"( {i} {p} )" for i, p in terms) + f" + USE {use} ;")
+    nets.append(f"   - {receiver.COMPLEMENT} " + " ".join(f"( {i} {p} )" for i, p in mode_nets[receiver.COMPLEMENT])
+                + " + USE SIGNAL ;")
     lines.append(f"NETS {len(nets)} ;")
     lines.extend(nets)
     lines.append("END NETS")
@@ -246,8 +272,9 @@ def build(out: Path, scenario: str = "region", work: Path | None = None) -> dict
     contract = interface.load()
     macros = catalogue.catalogue(work)
     placement = place(scenario, macros, contract)
+    mode = receiver.plan(placement, macros)
     out.mkdir(parents=True, exist_ok=True)
-    layout, top, pins, bound = assemble(placement, macros, contract)
+    layout, top, pins, bound = assemble(placement, macros, contract, mode)
     tops = [cell.name for cell in layout.top_cells()]
     if tops != [contract["top"]]:
         raise ValueError(f"the block stream has the top cells {tops}")
@@ -259,7 +286,7 @@ def build(out: Path, scenario: str = "region", work: Path | None = None) -> dict
     lef = out / f"{contract['top']}.lef"
     write_lef(lef, placement, top, pins, contract)
     def_file = out / f"{contract['top']}.def"
-    write_def(def_file, placement, macros, contract, pins, bound)
+    write_def(def_file, placement, macros, contract, pins, bound, mode)
 
     pins_doc = out / "pins.json"
     netlist.cmd_pins(
@@ -317,8 +344,13 @@ def build(out: Path, scenario: str = "region", work: Path | None = None) -> dict
             }
             for name in interface.pin_names(contract)
         },
-        "connected": {name: f"{CONTROLLER_INSTANCE}.{pin}" for name, pin in bound.items()},
-        "open": "every other top-level net: the buses, the decoder routes, the specimen nets and the supply straps",
+        "connected": {
+            **{name: f"{CONTROLLER_INSTANCE}.{pin}" for name, pin in bound.items()},
+            receiver.PIN: contract["pins"][receiver.PIN]["bound"],
+        },
+        "receiver": receiver.describe(mode, macros),
+        "open": "every other top-level net: the buses, the decoder routes, the specimen nets and the macros' supply "
+                "straps; the receiver's two cells and the receiver nets alone are wired",
         "sources": interface.sources(contract),
     }
 

@@ -141,6 +141,7 @@
     "READY": "ctrl.ready",
     "RO_EN": "ctrl.ro_en",
     "RO_OUT": "ctrl.ro_out",
+    "RO_READ": "dut_ro_bank.read",
     "RST_N": "ctrl.rst_n"
   },
   "cut_codes": [
@@ -150,42 +151,42 @@
   "dbu_um": 0.001,
   "files": {
     "def": {
-      "bytes": 9017,
+      "bytes": 9549,
       "name": "cryo_char_block.def",
       "path": "cryo_char_block.def",
-      "sha256": "2978c526c98581f5c9b030e610515c423d2a5277452eda7c97da4ae0470690ef"
+      "sha256": "0e8aec3fed6da80333236160dafc9c71933bf4a2df85813ee938227d11db05d1"
     },
     "gds": {
-      "bytes": 12945878,
-      "gzip_bytes": 2264713,
-      "gzip_sha256": "95fec1632429259cd86ce5a8f8521818d598ad3ecee5c9587bdd8c3cc596d2a8",
+      "bytes": 12947412,
+      "gzip_bytes": 2265046,
+      "gzip_sha256": "8a5b3ae3233511a14c21a53d63ca76bad005b7c777442e86ee357ec5ca9b3cca",
       "name": "cryo_char_block.gds",
       "path": "cryo_char_block.gds.gz",
-      "sha256": "1735aafede272e0d031d2cc1f6467a42c65fba84fdf2ccb95896f799960d682d"
+      "sha256": "ade8f4526de98d5ad0938ec554516b2ba6363a1011286e5e4c807a245cf299ab"
     },
     "lef": {
-      "bytes": 7125,
+      "bytes": 7316,
       "name": "cryo_char_block.lef",
       "path": "cryo_char_block.lef",
-      "sha256": "0f320249a942498f86d78a58d2140eab87af16a7a277496cc2aab60d28cc5024"
+      "sha256": "dcc24bdf030b431efe39e3944dab8664e915c550861939496ecd357146090774"
     },
     "pins": {
-      "bytes": 76354,
+      "bytes": 76896,
       "name": "pins.json",
       "path": "pins.json",
-      "sha256": "e3625dd27ad67d94317c4c9007277c96309a8fcb37e98d64ce16d5b02b986d90"
+      "sha256": "ca55d38e58a8de1e809b4c4a79a5686baa8903cd2156fa4d9ee62b8eb2602d4b"
     },
     "reference": {
-      "bytes": 56160,
+      "bytes": 56411,
       "name": "cryo_char_block.spice",
       "path": "cryo_char_block.spice",
-      "sha256": "f781fc568196851bef0e1ee65b2a5c34d0465b078d174ab6f43cdcde3109e3a4"
+      "sha256": "df450a263a85435e8cf0f487a5e8624c44ce22a91706ec77cfbd3ae134ab6192"
     },
     "request": {
-      "bytes": 1414,
+      "bytes": 1496,
       "name": "lvs.req.json",
       "path": "lvs.req.json",
-      "sha256": "3626f72ef6f7cd09f29434ef7433f0930997f6257c81de9aaa9efe8f406b02d3"
+      "sha256": "c70ecff42288ffd4f12fe2a7e7f8a29051b232a5afcc4f7290d33d2cb461aee8"
     }
   },
   "macros": {
@@ -1683,7 +1684,7 @@
     }
   },
   "north_margin_um": 77.8,
-  "open": "every other top-level net: the buses, the decoder routes, the specimen nets and the supply straps",
+  "open": "every other top-level net: the buses, the decoder routes, the specimen nets and the macros' supply straps; the receiver's two cells and the receiver nets alone are wired",
   "outline_um": {
     "height": 1000.0,
     "origin": [
@@ -1993,6 +1994,21 @@
       "side": "S",
       "use": "SIGNAL"
     },
+    "RO_READ": {
+      "bound": "dut_ro_bank.read",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "rects_nm": [
+        [
+          599720,
+          0,
+          600000,
+          40200
+        ]
+      ],
+      "side": "S",
+      "use": "SIGNAL"
+    },
     "RST_N": {
       "bound": "ctrl.rst_n",
       "direction": "INPUT",
@@ -2183,12 +2199,254 @@
       "use": "GROUND"
     }
   },
+  "receiver": {
+    "bank_pins_nm": {
+      "read": [
+        599970,
+        40200
+      ],
+      "read_b": [
+        598770,
+        40200
+      ]
+    },
+    "cells": {
+      "ro_mode_inv": {
+        "lower_left_nm": [
+          597850,
+          11000
+        ],
+        "master": "gf180mcu_fd_sc_mcu7t5v0__inv_1",
+        "orientation": "FN",
+        "origin_nm": [
+          600090,
+          11000
+        ],
+        "size_nm": [
+          2240,
+          3920
+        ],
+        "source": {
+          "path": "flow/readout/cryo_char_ctrl.gds",
+          "sha256": "2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc"
+        }
+      },
+      "ro_mode_tap": {
+        "lower_left_nm": [
+          596730,
+          11000
+        ],
+        "master": "gf180mcu_fd_sc_mcu7t5v0__filltie",
+        "orientation": "FN",
+        "origin_nm": [
+          597850,
+          11000
+        ],
+        "size_nm": [
+          1120,
+          3920
+        ],
+        "source": {
+          "path": "flow/readout/cryo_char_ctrl.gds",
+          "sha256": "2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc"
+        }
+      }
+    },
+    "cuts_nm": {
+      "35": [
+        [
+          598530,
+          13870,
+          598790,
+          14130
+        ],
+        [
+          599090,
+          12570,
+          599350,
+          12830
+        ],
+        [
+          597520,
+          10870,
+          597780,
+          11130
+        ],
+        [
+          597520,
+          14790,
+          597780,
+          15050
+        ]
+      ],
+      "38": [
+        [
+          597520,
+          10870,
+          597780,
+          11130
+        ],
+        [
+          597520,
+          16470,
+          597780,
+          16730
+        ]
+      ],
+      "40": [
+        [
+          597520,
+          10870,
+          597780,
+          11130
+        ],
+        [
+          597520,
+          16470,
+          597780,
+          16730
+        ]
+      ],
+      "41": [
+        [
+          597520,
+          10870,
+          597780,
+          11130
+        ],
+        [
+          597520,
+          16470,
+          597780,
+          16730
+        ]
+      ]
+    },
+    "decision": "spec/0005-oscillator-receiver-mode.md",
+    "nets": {
+      "RO_READ": [
+        [
+          "dut_ro_bank",
+          "read"
+        ],
+        [
+          "ro_mode_inv",
+          "I"
+        ]
+      ],
+      "RO_READ_B": [
+        [
+          "ro_mode_inv",
+          "ZN"
+        ],
+        [
+          "dut_ro_bank",
+          "read_b"
+        ]
+      ],
+      "VDD": [
+        [
+          "ro_mode_inv",
+          "VDD"
+        ],
+        [
+          "ro_mode_tap",
+          "VDD"
+        ]
+      ],
+      "VSS": [
+        [
+          "ro_mode_inv",
+          "VSS"
+        ],
+        [
+          "ro_mode_tap",
+          "VSS"
+        ]
+      ]
+    },
+    "pin": "RO_READ",
+    "wiring_nm": {
+      "36": [
+        [
+          599720,
+          0,
+          600000,
+          40200
+        ],
+        [
+          599030,
+          12560,
+          600000,
+          12840
+        ],
+        [
+          599030,
+          12510,
+          599410,
+          12890
+        ],
+        [
+          598470,
+          13810,
+          598850,
+          14190
+        ],
+        [
+          598520,
+          13810,
+          598800,
+          40200
+        ],
+        [
+          597400,
+          10750,
+          597900,
+          11250
+        ],
+        [
+          597400,
+          14670,
+          597900,
+          16850
+        ]
+      ],
+      "42": [
+        [
+          597400,
+          10750,
+          597900,
+          11250
+        ],
+        [
+          597400,
+          16350,
+          597900,
+          16850
+        ]
+      ],
+      "46": [
+        [
+          597400,
+          10750,
+          597900,
+          11250
+        ],
+        [
+          597400,
+          16350,
+          597900,
+          16850
+        ]
+      ]
+    }
+  },
   "scenario": "region",
   "schema": "gf180-cryo-char.layout.block-manifest/1",
   "sources": {
     "contract": {
       "name": "contract.json",
-      "sha256": "0be6bd9dbe178c08a58f19091cf7782cb07fc62cccfbbb60fecfafe2b671e9ec"
+      "sha256": "163a056c5ea052b5c507c1df93e370dec9b2a721bdb8d716bca868fc52f8e565"
     },
     "pin_groups": {
       "name": "pin-groups.json",
