@@ -1,0 +1,840 @@
+{
+  "cut_codes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    249,
+    250,
+    251,
+    252,
+    253,
+    254,
+    255,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    268,
+    269,
+    270,
+    271,
+    272,
+    273,
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    280,
+    281,
+    282,
+    283,
+    284,
+    285,
+    286,
+    287,
+    288,
+    289,
+    290,
+    291,
+    292,
+    293,
+    294,
+    295,
+    296,
+    297,
+    298,
+    299,
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    315,
+    316,
+    317,
+    318,
+    319,
+    320,
+    321,
+    322,
+    323,
+    324,
+    325,
+    326,
+    327,
+    328,
+    329,
+    330,
+    331,
+    332,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    339,
+    340,
+    341,
+    342,
+    343,
+    344,
+    345,
+    346,
+    347,
+    348,
+    349,
+    350,
+    351,
+    352,
+    353,
+    354,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    371,
+    372,
+    373,
+    374,
+    375,
+    376,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382,
+    383,
+    384,
+    385,
+    386,
+    387,
+    388,
+    389,
+    390,
+    391,
+    392,
+    393,
+    394,
+    395,
+    396,
+    397,
+    398,
+    399,
+    400,
+    454,
+    455
+  ],
+  "files": {
+    "contract": {
+      "bytes": 13158,
+      "path": "contract.json",
+      "sha256": "fc366685a5e3777ba052df831bea92e89b27ba52aca9f91cd081142011ded221"
+    },
+    "def": {
+      "bytes": 55869,
+      "path": "cryo_char_block.def",
+      "sha256": "84c8f5360c2ad0a9c866603663d94bad0f9137bc2111271a1cb27dc768450c3b"
+    },
+    "gds": {
+      "bytes": 22851818,
+      "gzip_bytes": 4204190,
+      "gzip_sha256": "4c013e7d2493c8689e06c5e8648036e8e8c3691fec451f057eb921ed1b8dadb0",
+      "path": "cryo_char_block.gds.gz",
+      "sha256": "f1709825e65f17763143af12c5466fc277c29f416ef2626bbf073dbb9820043a"
+    },
+    "lef": {
+      "bytes": 7320,
+      "path": "cryo_char_block.lef",
+      "sha256": "3e640bafbd63d5392d57de29a3ed98bf56f92e31fa2dbefeda4ef2c46e088e9e"
+    },
+    "lib": {
+      "bytes": 9347,
+      "path": "cryo_char_block.lib",
+      "sha256": "abfd3b7cd729ee4035bcd8eb67cf249f836d91c338484e3cfecdbb74df5e929b"
+    },
+    "pins": {
+      "bytes": 58821,
+      "path": "pins.json",
+      "sha256": "40188e0449bf39ecb518d5ff10e51c5cfc218be2ba6b30a8d6a84f374c2844b1"
+    },
+    "request": {
+      "bytes": 1285,
+      "path": "lvs.req.json",
+      "sha256": "ae54b9843e0c6b7919d225ada6a960ee89b6aee0109c05e9e06347eb42e254f7"
+    },
+    "spice": {
+      "bytes": 52192,
+      "path": "cryo_char_block.spice",
+      "sha256": "19420861c309b773395730ad9b472ed804f31c8d203abc1c08ba9931a41fb94d"
+    },
+    "verilog": {
+      "bytes": 826,
+      "path": "cryo_char_block.v",
+      "sha256": "36a9d9b8ac7094b8d2448506d53cb56ef846b9b46ee99c7c65b79a34c0ff946b"
+    }
+  },
+  "macro_count": 38,
+  "macros": {
+    "cryo_char_ctrl": {
+      "group": "controller",
+      "lower_left_nm": [
+        917130,
+        40000
+      ],
+      "master": "cryo_char_ctrl",
+      "size_nm": [
+        249470,
+        249470
+      ]
+    },
+    "dut_area_diode_bank": {
+      "group": "specimen",
+      "lower_left_nm": [
+        346240,
+        40000
+      ],
+      "master": "dut_area_diode_bank",
+      "size_nm": [
+        240480,
+        426480
+      ]
+    },
+    "dut_isofet_bank": {
+      "group": "specimen",
+      "lower_left_nm": [
+        1766640,
+        238600
+      ],
+      "master": "dut_isofet_bank",
+      "size_nm": [
+        121800,
+        90890
+      ]
+    },
+    "dut_meander_via_bank": {
+      "group": "specimen",
+      "lower_left_nm": [
+        1766640,
+        40000
+      ],
+      "master": "dut_meander_via_bank",
+      "size_nm": [
+        672000,
+        48600
+      ]
+    },
+    "dut_moscap_bank": {
+      "group": "specimen",
+      "lower_left_nm": [
+        30000,
+        40000
+      ],
+      "master": "dut_moscap_bank",
+      "size_nm": [
+        306240,
+        433200
+      ]
+    },
+    "dut_pres_bank": {
+      "group": "specimen",
+      "lower_left_nm": [
+        917130,
+        299470
+      ],
+      "master": "dut_pres_bank",
+      "size_nm": [
+        156000,
+        85000
+      ]
+    },
+    "dut_ro_bank": {
+      "group": "specimen",
+      "lower_left_nm": [
+        596720,
+        40000
+      ],
+      "master": "dut_ro_bank",
+      "size_nm": [
+        310410,
+        421560
+      ]
+    },
+    "mim_452": {
+      "group": "mim",
+      "lower_left_nm": [
+        1469840,
+        40000
+      ],
+      "master": "mim_452_kelvin",
+      "size_nm": [
+        286800,
+        130000
+      ]
+    },
+    "mim_453": {
+      "group": "mim",
+      "lower_left_nm": [
+        1766640,
+        98600
+      ],
+      "master": "mim_453_kelvin",
+      "size_nm": [
+        286800,
+        130000
+      ]
+    },
+    "sw_bank_00": {
+      "group": "selection",
+      "lower_left_nm": [
+        664000,
+        835200
+      ],
+      "master": "sw_bank_00",
+      "size_nm": [
+        292000,
+        87000
+      ]
+    },
+    "sw_bank_01": {
+      "group": "selection",
+      "lower_left_nm": [
+        499000,
+        724200
+      ],
+      "master": "sw_bank_01",
+      "size_nm": [
+        307000,
+        87000
+      ]
+    },
+    "sw_bank_02": {
+      "group": "selection",
+      "lower_left_nm": [
+        816000,
+        724200
+      ],
+      "master": "sw_bank_02",
+      "size_nm": [
+        307000,
+        87000
+      ]
+    },
+    "sw_bank_03": {
+      "group": "selection",
+      "lower_left_nm": [
+        1133000,
+        724200
+      ],
+      "master": "sw_bank_03",
+      "size_nm": [
+        307000,
+        87000
+      ]
+    },
+    "sw_bank_04": {
+      "group": "selection",
+      "lower_left_nm": [
+        1450000,
+        724200
+      ],
+      "master": "sw_bank_04",
+      "size_nm": [
+        307000,
+        87000
+      ]
+    },
+    "sw_bank_05": {
+      "group": "selection",
+      "lower_left_nm": [
+        30000,
+        613200
+      ],
+      "master": "sw_bank_05",
+      "size_nm": [
+        307000,
+        101000
+      ]
+    },
+    "sw_bank_06": {
+      "group": "selection",
+      "lower_left_nm": [
+        347000,
+        613200
+      ],
+      "master": "sw_bank_06",
+      "size_nm": [
+        307000,
+        101000
+      ]
+    },
+    "sw_bank_07": {
+      "group": "selection",
+      "lower_left_nm": [
+        664000,
+        613200
+      ],
+      "master": "sw_bank_07",
+      "size_nm": [
+        307000,
+        101000
+      ]
+    },
+    "sw_bank_08": {
+      "group": "selection",
+      "lower_left_nm": [
+        981000,
+        613200
+      ],
+      "master": "sw_bank_08",
+      "size_nm": [
+        307000,
+        101000
+      ]
+    },
+    "sw_bank_09": {
+      "group": "selection",
+      "lower_left_nm": [
+        287000,
+        724200
+      ],
+      "master": "sw_bank_09",
+      "size_nm": [
+        202000,
+        101000
+      ]
+    },
+    "sw_bank_15": {
+      "group": "selection",
+      "lower_left_nm": [
+        1208000,
+        835200
+      ],
+      "master": "sw_bank_15",
+      "size_nm": [
+        172000,
+        87000
+      ]
+    },
+    "sw_bank_16": {
+      "group": "selection",
+      "lower_left_nm": [
+        1767000,
+        724200
+      ],
+      "master": "sw_bank_16",
+      "size_nm": [
+        307000,
+        87000
+      ]
+    },
+    "sw_bank_17": {
+      "group": "selection",
+      "lower_left_nm": [
+        2084000,
+        724200
+      ],
+      "master": "sw_bank_17",
+      "size_nm": [
+        307000,
+        87000
+      ]
+    },
+    "sw_bank_18": {
+      "group": "selection",
+      "lower_left_nm": [
+        2401000,
+        724200
+      ],
+      "master": "sw_bank_18",
+      "size_nm": [
+        307000,
+        87000
+      ]
+    },
+    "sw_bank_19": {
+      "group": "selection",
+      "lower_left_nm": [
+        1298000,
+        613200
+      ],
+      "master": "sw_bank_19",
+      "size_nm": [
+        307000,
+        101000
+      ]
+    },
+    "sw_bank_20": {
+      "group": "selection",
+      "lower_left_nm": [
+        1615000,
+        613200
+      ],
+      "master": "sw_bank_20",
+      "size_nm": [
+        307000,
+        101000
+      ]
+    },
+    "sw_bank_21": {
+      "group": "selection",
+      "lower_left_nm": [
+        1932000,
+        613200
+      ],
+      "master": "sw_bank_21",
+      "size_nm": [
+        307000,
+        101000
+      ]
+    },
+    "sw_bank_22": {
+      "group": "selection",
+      "lower_left_nm": [
+        2249000,
+        613200
+      ],
+      "master": "sw_bank_22",
+      "size_nm": [
+        307000,
+        101000
+      ]
+    },
+    "sw_bank_23": {
+      "group": "selection",
+      "lower_left_nm": [
+        30000,
+        835200
+      ],
+      "master": "sw_bank_23",
+      "size_nm": [
+        307000,
+        87000
+      ]
+    },
+    "sw_bank_24": {
+      "group": "selection",
+      "lower_left_nm": [
+        347000,
+        835200
+      ],
+      "master": "sw_bank_24",
+      "size_nm": [
+        307000,
+        87000
+      ]
+    },
+    "sw_bank_25": {
+      "group": "selection",
+      "lower_left_nm": [
+        2566000,
+        613200
+      ],
+      "master": "sw_bank_25",
+      "size_nm": [
+        307000,
+        101000
+      ]
+    },
+    "sw_bank_26": {
+      "group": "selection",
+      "lower_left_nm": [
+        30000,
+        724200
+      ],
+      "master": "sw_bank_26",
+      "size_nm": [
+        247000,
+        101000
+      ]
+    },
+    "sw_bank_27": {
+      "group": "selection",
+      "lower_left_nm": [
+        966000,
+        835200
+      ],
+      "master": "sw_bank_27",
+      "size_nm": [
+        232000,
+        87000
+      ]
+    },
+    "sw_bank_28": {
+      "group": "selection",
+      "lower_left_nm": [
+        1766640,
+        339490
+      ],
+      "master": "sw_bank_28",
+      "size_nm": [
+        263000,
+        59000
+      ]
+    },
+    "sw_bank_29": {
+      "group": "selection",
+      "lower_left_nm": [
+        2039640,
+        339490
+      ],
+      "master": "sw_bank_29",
+      "size_nm": [
+        203000,
+        59000
+      ]
+    },
+    "sw_bank_30": {
+      "group": "selection",
+      "lower_left_nm": [
+        1766640,
+        408490
+      ],
+      "master": "sw_bank_30",
+      "size_nm": [
+        143000,
+        59000
+      ]
+    },
+    "sw_bank_31": {
+      "group": "selection",
+      "lower_left_nm": [
+        1919640,
+        408490
+      ],
+      "master": "sw_bank_31",
+      "size_nm": [
+        83000,
+        59000
+      ]
+    },
+    "sw_bank_60": {
+      "group": "selection",
+      "lower_left_nm": [
+        2252640,
+        339490
+      ],
+      "master": "sw_bank_60",
+      "size_nm": [
+        173000,
+        59000
+      ]
+    },
+    "sw_bank_62": {
+      "group": "selection",
+      "lower_left_nm": [
+        2012640,
+        408490
+      ],
+      "master": "sw_bank_62",
+      "size_nm": [
+        113000,
+        59000
+      ]
+    }
+  },
+  "net_count": 356,
+  "north_metal5_ring_top_um": 970.0,
+  "outline_um": {
+    "height": 1000,
+    "width": 3048
+  },
+  "pin_count": 28,
+  "scenario": "region_v1",
+  "schema": "gf180-cryo-char/block-v1-manifest/1",
+  "timing_provenance": {
+    "clock": "ideal; CLK-pin-to-flop insertion delay not included",
+    "corners": [
+      "ss_125C_3v00",
+      "tt_025C_3v30",
+      "ff_n40C_3v60"
+    ],
+    "nom_voltage": 3.3,
+    "report": "layout/block/controller/sta/ctrl_v1_sta.json",
+    "rule": "each lib constraint is >= the worst measured requirement across corners",
+    "script": "layout/block/controller/sta_ctrl_v1.py"
+  },
+  "top": "cryo_char_block"
+}

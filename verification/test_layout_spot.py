@@ -1988,6 +1988,11 @@ class JobScriptTests(unittest.TestCase):
             fields = record(out, staged, {"ok": True}, self.root, None)
             self.assertEqual(fields["status"], "pass")
             self.assertEqual(fields["gds"]["artifact"], entry)
+            no_art_args = spot.build_parser().parse_args(["blockcheck", "record", str(shard), "--no-artifact"])
+            fields_no_art = record(out, staged, {"ok": True}, self.root, no_art_args)
+            self.assertEqual(fields_no_art["status"], "pass")
+            self.assertNotIn("artifact", fields_no_art["gds"])
+            self.assertEqual(fields_no_art["gds"]["sha256"], checked["gds"]["sha256"])
             put.return_value = {**entry, "sha256": "0" * 64}
             with self.assertRaisesRegex(spot.DriverError, "artifact entry"):
                 record(out, staged, {"ok": True}, self.root, None)

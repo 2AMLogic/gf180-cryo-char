@@ -8,6 +8,10 @@
 // still yields its full record.
 module tb_cut_codes;
     reg clk = 0, rst_n = 1, meas_en = 1, ro_en = 1;
+    // Decision 0005 receiver-mode pins. The v1 controller has them; the earlier
+    // rtl/ netlist does not, and `.*` ignores declarations that match no port.
+    reg ro_read = 0;
+    wire ro_read_b;
     reg [9:0] addr = 0;
     reg [7:0] ro_clk = 0;
     wire ready, ro_out;

@@ -311,18 +311,27 @@ def emit(
                 group_of[master, pin] = index
     own_group_nets: dict[tuple[str, int], str] = {}
     joined_pins = 0
+    protected_nets = set(defn.get("ports", []) if ports is None else ports) | {
+        t["name"] for t in terminals
+    }
     for instance, master in masters.items():
-        for group in {group_of[master, pin] for pin in pins[master] if (master, pin) in group_of}:
+        for group in sorted({group_of[master, pin] for pin in pins[master] if (master, pin) in group_of}):
             members = [pin for pin in pins[master] if group_of.get((master, pin)) == group]
-            nets = {where[instance, pin] for pin in members if (instance, pin) in where}
-            if len(nets) > 1:
+            nets = sorted({where[instance, pin] for pin in members if (instance, pin) in where})
+            if len([n for n in nets if n in protected_nets]) > 1:
                 raise NetlistError(
-                    f"{instance}: {' and '.join(sorted(nets))} meet inside the master on {members}"
+                    f"{instance}: boundary/terminal nets {' and '.join(nets)} meet inside the master on {members}"
                 )
             if nets:
-                net = nets.pop()
+                protected_hit = [n for n in nets if n in protected_nets]
+                canonical = protected_hit[0] if protected_hit else nets[0]
+                if len(nets) > 1:
+                    merged_set = set(nets)
+                    for k, v in list(where.items()):
+                        if v in merged_set:
+                            where[k] = canonical
                 for pin in members:
-                    where[instance, pin] = net
+                    where[instance, pin] = canonical
     for terminal in terminals:
         instance, pin = terminal["instance"], terminal["pin"]
         master = masters.get(instance)

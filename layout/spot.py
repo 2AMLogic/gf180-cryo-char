@@ -754,6 +754,8 @@ def build_parser() -> argparse.ArgumentParser:
                 help="point layout/die.json at a record committed earlier",
             )
             is_die_p.add_argument("record_id")
+        elif stage == "blockcheck":
+            record_p.add_argument("--no-artifact", action="store_true")
     return parser
 
 
