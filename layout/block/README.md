@@ -16,8 +16,8 @@ commit it was read against (`c23f4003`, `floorplan/regions.csv` and
 |---|---|
 | Top cell | `cryo_char_block` |
 | Outline | 3,048 × 1,000 µm, origin (0, 0), 1 nm database |
-| Macros | 43: the readout controller, the 29 selection switch banks, MIM specimens 452 and 453, the eleven specimen banks |
-| Pins | 27: 9 on the north edge, 16 on the south, VSS and VDD as rings |
+| Macros | 43: the readout controller, the 29 selection switch banks, MIM specimens 452 and 453, the eleven specimen banks; beside them the receiver's two standard cells |
+| Pins | 28: 9 on the north edge, 17 on the south, VSS and VDD as rings |
 
 | Pin | Side | Layer | Direction | Goes to | Connected inside the block |
 |---|---|---|---|---|---|
@@ -25,13 +25,16 @@ commit it was read against (`c23f4003`, `floorplan/regions.csv` and
 | RO_OUT, READY | S | Metal2 | OUTPUT | `bidir[0]`, `bidir[1]` | yes, to `ctrl.ro_out`, `ctrl.ready` |
 | CLK, RST_N | S | Metal2 | INPUT | `clk_pad`, `rst_n_pad` | yes, to `ctrl.clk`, `ctrl.rst_n` |
 | ADDR[0:9], MEAS_EN, RO_EN | S | Metal2 | INPUT | the select register, on die | yes, to the controller's own pins |
+| RO_READ | S, under the ring bank | Metal2 | INPUT | the select register's `SEL1[4]`, on die | yes, to `dut_ro_bank.read` and the inverter `ro_mode_inv`, which makes `read_b` |
 | VSS | ring flush with the boundary; pin segments on the east and west sides | Metal5 | GROUND | the template's ground pads | the ring only: the macros' VSS is not strapped yet |
 | VDD | four edge tabs per east and west side, connected by Via4 to the inner ring | Metal4 | POWER | the template's supply pads | the ring only |
 
 The south pins sit where the controller's own pins are: each is a Metal2 stub
 from the controller pin it is bound to (`contract.json`, `bound`) straight
 down to the south edge, 0.28 µm wide at the controller's 1.1 µm pitch. The
-shared die continues each one on Metal2 from below.
+shared die continues each one on Metal2 from below. `RO_READ` follows the
+same rule 330 µm further west: its stub rises from the south edge into the
+ring bank's own `read` pin, under that pin's label, at x = 599.72–600.00 µm.
 
 Supplies: VDD is the 3.3 V nominal core supply and the isolated-NMOS deep-Nwell
 pickup potential; VSS is the common return. The block is pad-free, so DVDD and
@@ -75,7 +78,22 @@ klt extract layout/_work/boundary.gds --deck gf180mcu --parasitics --top-cell-pi
 
 **Oscillator mode control.** The standalone package drove the ring bank's
 receiver controls (`read`, `read_b`) from `bidir[2]`. On the shared die that
-pad is SPI_SCLK, so no pad drives them. [Decision 0005](../../spec/0005-oscillator-receiver-mode.md) (status: proposed) names the intended source: select-register bit `SEL1[4]`, the `ro_read_o` output of the shared die's `sel_reg.sv`, with `read_b` made by one on-die inverter. Divided-frequency readout is pending. The target uses pair 1 for VRO and pair 2 for local return. A working path to `RO_OUT` requires specimen and supply routing, a binding for `read` and `read_b`, and verification of the selected receiver state. `contract.json` records the source as named but unratified (`status: source-named-unratified`) and lists what is still open: Decision 0005's ratification, the `ro_read_o` block-boundary port (not on this block's pin list), the complement driver, the `read` and `read_b` routes, and the divided-frequency verification.
+pad is SPI_SCLK, so no pad drives them. [Decision 0005](../../spec/0005-oscillator-receiver-mode.md)
+(status: proposed) names the source: select-register bit `SEL1[4]`, the
+`ro_read_o` output of the shared die's `sel_reg.sv`, reset 0 = current mode.
+The block now carries it (`layout/block/receiver.py`, #257). `RO_READ` is a
+south input bound to `dut_ro_bank.read`. In the margin under the bank one
+controller-supply GF180 7-track `inv_1` (`ro_mode_inv`) makes `read_b`: its
+input faces the `RO_READ` stub across a Metal2 arm, its output stripe stands
+under the bank's `read_b` pin, and a `filltie` (`ro_mode_tap`) abuts it for
+both well taps. Via1–Via4 stacks on the tap's followpins land on the VSS and
+VDD rings overhead. `RO_EN` is untouched: `ctrl.ro_en` still starts the
+selected ring in either mode. The target uses pair 1 for VRO and pair 2 for
+local return. `contract.json` records the state as bound but unratified
+(`status: bound-unratified`) and what is still open: Decision 0005's
+ratification, the shared die's route from `ro_read_o` to the `RO_READ` pin
+(gf180-ws-run3#8), the specimen and supply routes to `RO_OUT`, and the
+divided-frequency verification.
 
 ## What fits, and what the full set needs
 
@@ -150,13 +168,19 @@ PYTHONPATH=$PWD uv run --no-project --python 3.12 --with klayout==0.30.14 \
 `build` reads the switch banks, the controller and the MIM specimens from
 their committed GDS and rebuilds the eleven specimen banks' routing views
 from `design/` (`flow/shuttle-stream/specimen_banks.py`), places them, draws
-the boundary pins and writes, under `layout/block/`: `cryo_char_block.gds.gz`
+the boundary pins, streams the receiver (`layout/block/receiver.py`: two
+standard cells the controller's own stream already holds, and their wiring)
+and writes, under `layout/block/`: `cryo_char_block.gds.gz`
 (the stream, written without a timestamp), `cryo_char_block.lef`,
 `cryo_char_block.def`, `cryo_char_block.spice`, `pins.json`, `lvs.req.json`
 and `manifest.json`. The manifest binds every file by SHA-256, records the
-outline, every macro's place and source digest, the pins and what the block
-connects. `verification/test_block.py` replays the study and the reference,
-and checks the committed GDS, LEF and DEF against each other and the contract.
+outline, every macro's place and source digest, the pins, the receiver's
+cells, nets and wiring, and what the block connects.
+`verification/test_block.py` replays the study and the reference, follows
+`RO_READ` from the south edge to `read` and the inverter's input, `read_b`
+from the inverter's output to the bank, and both rails from the two cells to
+their rings, and checks the committed GDS, LEF and DEF against each other and
+the contract.
 
 The block-level check runs on the Spot pool as one job
 (`layout/blockcheck/run.sh`, the die check's job with `--top`): the job fills
@@ -214,28 +238,31 @@ this compare is about the wiring between macros and to the boundary.
 
 - Built and committed: the contract, the fit study, the GDS, the LEF, the
   DEF and the reference, bound by `manifest.json`.
-- Integrate the filled GDS `block/20261207-211727-8568e73-cryo-char-block/cryo_char_block.gds`
+- Integrate the filled GDS `block/20261208-023501-0d7db9a-cryo-char-block/cryo_char_block.gds`
   from `layout/artifacts.json`, SHA-256
-  `e93c58377849a46d7da7f07dd5db8263ca24487ec17236411a5676a1cd600b86`.
-  This stream contains the Metal4 VDD edge tabs in the delivered LEF.
-  The current Spot record checks the delivered unfilled GDS `1735aafe…`, the
-  delivered DEF with explicit physical ports (`2978c526…`) and the reference
-  SPICE. LVS asserted all 27 boundary pin pairings by name and compared
-  the 16 connected nets with 43 abstract macros and zero extracted devices.
-  Independent identification of topologically identical nets and end-to-end
-  continuity remain open. The `ctrl.clk` open control reported `OPEN_CTRL_CLK`.
-  The DRC, density and antenna selections each reported zero violations.
-  [Geometry signoff](records/20261207-211727-8568e73-cryo-char-block/record.md)
-  The earlier record `20261207-125613-c0c9dcc` ran DEF `78d6a295…`, which has
-  no port shapes, and no longer binds the delivered DEF.
+  `6914c5cf6b126f65f0bbeecfe3607067ca3b32233059e5064d0735a2c11ed8a9`.
+  This stream adds the receiver's `RO_READ` stub, the `ro_mode_inv` and
+  `ro_mode_tap` cells and their supply stacks to the Metal4 VDD edge tabs.
+  The current Spot record checks the delivered unfilled GDS `ade8f452…`, the
+  delivered DEF `0e8aec3f…` and the reference SPICE. LVS asserted all 28
+  boundary pin pairings by name and compared the 20 connected nets with 45
+  abstract cells and zero extracted devices. Independent identification of
+  topologically identical nets and end-to-end continuity remain open. The
+  `ctrl.clk` open control reported `OPEN_CTRL_CLK`. The DRC, density and
+  antenna selections each reported zero violations.
+  [Geometry signoff](records/20261208-023501-0d7db9a-cryo-char-block/record.md)
+  The record `20261207-211727-8568e73` bound the block before the receiver
+  (27 pins, 16 connected nets, filled GDS `e93c5837…`) and no longer binds
+  the delivered stream. The record `20261207-125613-c0c9dcc` ran DEF
+  `78d6a295…`, which has no port shapes.
 - Three things the deck needed to fill a pad-free block cleanly, all in the
   job: the wrapper that cancels the seal-ring border, poly2 fill dropped
   where no dummy COMP covers it (DPF.1, two shapes in the oscillator bank),
   and the fill readback on the block's own top cell.
 - Open inside the block: the bus trunk and the bank risers, the decoder
   routes from the controller to the banks, the specimen nets from the banks
-  to the selection banks, the supply straps from the rings to every macro,
-  and the oscillator receiver controls' binding. Until they are routed the
+  to the selection banks, and the supply straps from the rings to every macro
+  but the receiver's two cells. Until they are routed the
   codes those nets serve are not selectable; the reference says so (every pin
   nothing connects is its own net). #330, #90, #295 and #300 track the
   routing.

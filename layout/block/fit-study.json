@@ -583,7 +583,7 @@
   "sources": {
     "contract": {
       "name": "contract.json",
-      "sha256": "0be6bd9dbe178c08a58f19091cf7782cb07fc62cccfbbb60fecfafe2b671e9ec"
+      "sha256": "163a056c5ea052b5c507c1df93e370dec9b2a721bdb8d716bca868fc52f8e565"
     },
     "selection_routing": {
       "name": "layout/selection/routing.json",

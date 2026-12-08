@@ -1,4 +1,4 @@
-"""The device characterization block the shared Run 3 die places (issue #405)."""
+"""The device characterization block the shared Run 3 die places (issues #405, #257)."""
 
 import gzip
 import hashlib
@@ -8,13 +8,43 @@ import unittest
 from pathlib import Path
 
 from layout import netlist
-from layout.block import build, fill, fit, floorplan, interface
+from layout.block import build, fill, fit, floorplan, interface, receiver
 from layout.block import macros as catalogue
 from layout import records
 from layout.lef import parse_macro
 
 ROOT = Path(__file__).resolve().parents[1]
 BLOCK = ROOT / "layout/block"
+METALS = (34, 36, 42, 46, 81)
+VIAS = ((35, 34, 36), (38, 36, 42), (40, 42, 46), (41, 46, 81))
+
+
+def _reached(metal: dict, cuts: dict, layer: int, start) -> dict:
+    """What ``start`` touches on ``layer``, through every via that joins the layers."""
+    import klayout.db as db
+
+    found = {layer: metal[layer].interacting(start).merged()}
+    again = True
+    while again:
+        again = False
+        for cut, below, above in VIAS:
+            for source, target in ((below, above), (above, below)):
+                if source not in found:
+                    continue
+                through = cuts[cut].interacting(found[source])
+                if through.is_empty():
+                    continue
+                grown = metal[target].interacting(through).merged()
+                if not (grown - found.get(target, db.Region())).is_empty():
+                    found[target] = (found.get(target, db.Region()) | grown).merged()
+                    again = True
+    return found
+
+
+def _probe(point):
+    import klayout.db as db
+
+    return db.Region(db.Box(point.x - 1, point.y - 1, point.x + 1, point.y + 1))
 
 
 def _sha(path: Path) -> str:
@@ -29,11 +59,16 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(contract["region"]["name"], "cryo-char")
         self.assertEqual((contract["outline_um"]["width"], contract["outline_um"]["height"]), (3048, 1000))
         names = interface.pin_names(contract)
-        self.assertEqual(len(names), 27)
-        self.assertEqual(len(set(names)), 27)
+        self.assertEqual(len(names), 28)
+        self.assertEqual(len(set(names)), 28)
         self.assertEqual(names[:9], ["S1", "F1", "F2", "S2", "F3", "S3", "F4", "S4", "GUARD"])
+        self.assertEqual(contract["pin_order"]["south"][0], "RO_READ")
         self.assertIn("RO_OUT", contract["pin_order"]["south"])
         self.assertIn("READY", contract["pin_order"]["south"])
+        read = contract["pins"]["RO_READ"]
+        self.assertEqual((read["side"], read["layer"], read["direction"], read["bound"]),
+                         ("S", "Metal2", "INPUT", "dut_ro_bank.read"))
+        self.assertIn("SEL1[4]", read["shared"])
         for name in names:
             spec = contract["pins"][name]
             self.assertIn(spec["side"], ("N", "S", "E"))
@@ -44,8 +79,13 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(contract["pins"]["VSS"]["use"], "GROUND")
         self.assertEqual(contract["scenarios"]["region"]["cut"], [454, 455])
         self.assertEqual(contract["scenarios"]["full"]["cut"], [])
-        self.assertEqual(contract["oscillator_mode"]["status"], "source-named-unratified")
+        self.assertEqual(contract["oscillator_mode"]["status"], "bound-unratified")
         self.assertEqual(contract["oscillator_mode"]["source_decision_status"], "proposed")
+        self.assertEqual(contract["oscillator_mode"]["mode_pin"], "RO_READ")
+        self.assertTrue(contract["oscillator_mode"]["reset_default"].startswith("0"))
+        self.assertIn("inv_1", contract["oscillator_mode"]["complement"])
+        self.assertEqual(contract["pins"]["RO_EN"]["bound"], "ctrl.ro_en")
+        self.assertEqual(contract["supply_bindings"]["ro_mode_inv"], {"VDD": "VDD", "VSS": "VSS"})
 
     def test_the_north_pins_stand_under_the_shared_die_pads_in_pad_order(self):
         contract = interface.load()
@@ -134,7 +174,8 @@ class FloorplanTests(unittest.TestCase):
                 config = options.lefdef_config
                 config.read_lef_with_def = False
                 config.macro_resolution_mode = 1  # use the LEF shapes, including macros with FOREIGN
-                config.lef_files = sorted({str(self.macros[name].lef) for name in plan.kept})
+                config.lef_files = sorted({str(self.macros[name].lef) for name in plan.kept}
+                                          | {str(path) for path in receiver.abstracts().values()})
                 config.produce_pins = True
                 config.produce_labels = True
                 config.pin_property_name = "pin"
@@ -144,7 +185,8 @@ class FloorplanTests(unittest.TestCase):
                 top = layout.cell(self.contract["top"])
                 cells = [i.cell for i in top.each_inst()]
                 self.assertCountEqual([cell.name for cell in cells],
-                                      [self.macros[name].lef_master for name in plan.kept])
+                                      [self.macros[name].lef_master for name in plan.kept]
+                                      + [cell.master for cell in receiver.plan(plan, self.macros).cells.values()])
                 for cell in cells:
                     self.assertFalse(cell.is_ghost_cell() or cell.is_empty(), cell.name)
 
@@ -213,6 +255,16 @@ class FloorplanTests(unittest.TestCase):
         self.assertEqual(placed.bands[1]["height_nm"], 785_000)
         with self.assertRaises(ValueError):
             floorplan.place("no-such-scenario", self.macros, self.contract)
+
+    def test_the_receiver_abstracts_describe_the_foundry_cells_the_controller_holds(self):
+        abstracts = receiver.abstracts()
+        self.assertEqual(sorted(abstracts), sorted([receiver.INVERTER_MASTER, receiver.TAP_MASTER]))
+        for master, path in abstracts.items():
+            self.assertEqual(parse_macro(path, master)["size_nm"][1], 3920)
+        inverter = parse_macro(abstracts[receiver.INVERTER_MASTER], receiver.INVERTER_MASTER)
+        self.assertEqual(sorted(inverter["pins"]), ["I", "VDD", "VSS", "ZN"])
+        self.assertEqual(inverter["pins"]["I"], [("Metal1", "RECT", (710, 1200, 1035, 2200))])
+        self.assertEqual(parse_macro(abstracts[receiver.TAP_MASTER], receiver.TAP_MASTER)["pins"].keys(), {"VDD", "VSS"})
 
     def test_a_cut_code_no_mim_serves_is_refused(self):
         contract = json.loads(interface.CONTRACT.read_text())
@@ -310,7 +362,7 @@ class FillTests(unittest.TestCase):
             self.assertEqual(sorted(i.cell.name for i in top.each_inst() if i.cell.name.endswith("_FILL")),
                              sorted(fill.FILL_LAYERS))
             self.assertEqual(top.bbox(), db.Box(0, 0, 3_048_000, 1_000_000))
-            self.assertEqual(len([i for i in top.each_inst() if not i.cell.name.endswith("_FILL")]), 43)
+            self.assertEqual(len([i for i in top.each_inst() if not i.cell.name.endswith("_FILL")]), 45)
 
             # A fill cell emptied at the edge, and a stream that is no wrapper, are refused.
             layout = db.Layout()
@@ -417,6 +469,35 @@ class CommittedBlockTests(unittest.TestCase):
             cls.layout = db.Layout()
             cls.layout.read(str(stream))
         cls.top = cls.layout.cell(cls.contract["top"])
+        cls.macros = catalogue.catalogue()
+        cls.mode = receiver.plan(floorplan.place("region", cls.macros, cls.contract), cls.macros)
+
+    def _stream(self, *names: str):
+        """The top's metal and via cuts with the named instances' flattened into it, by layer."""
+        import klayout.db as db
+
+        metal = {n: db.Region(self.top.shapes(self.layout.layer(n, 0))) for n in METALS}
+        cuts = {n: db.Region(self.top.shapes(self.layout.layer(n, 0))) for n, _, _ in VIAS}
+        for inst in self.top.each_inst():
+            if inst.cell.name in names:
+                for n in metal:
+                    metal[n] |= db.Region(inst.cell.begin_shapes_rec(self.layout.layer(n, 0))).transformed(inst.trans)
+                for n in cuts:
+                    cuts[n] |= db.Region(inst.cell.begin_shapes_rec(self.layout.layer(n, 0))).transformed(inst.trans)
+        return {n: r.merged() for n, r in metal.items()}, {n: r.merged() for n, r in cuts.items()}
+
+    def _labels(self, instance: str, layer: tuple[int, int]) -> dict:
+        """The named master's labels on ``layer``, in the block."""
+        import klayout.db as db
+
+        found = {}
+        for inst in self.top.each_inst():
+            if inst.cell.name != instance:
+                continue
+            for shape in inst.cell.shapes(self.layout.layer(*layer)).each():
+                if shape.is_text():
+                    found[shape.text.string] = _probe(inst.trans * db.Point(shape.text.x, shape.text.y))
+        return found
 
     def test_the_manifest_binds_the_committed_files_by_digest(self):
         files = self.manifest["files"]
@@ -446,9 +527,20 @@ class CommittedBlockTests(unittest.TestCase):
         placed = {}
         for inst in self.top.each_inst():
             placed[inst.cell.name] = inst
-        self.assertEqual(set(placed), set(self.manifest["macros"]))
-        self.assertEqual(len(placed), 43)
+        receiver_cells = {entry["master"]: entry for entry in self.manifest["receiver"]["cells"].values()}
+        self.assertEqual(set(placed), set(self.manifest["macros"]) | set(receiver_cells))
+        self.assertEqual(len(placed), 45)
+        self.assertEqual(len(self.manifest["macros"]), 43)
+        for master, entry in receiver_cells.items():
+            origin = placed[master].trans.disp
+            self.assertEqual((origin.x, origin.y), tuple(entry["origin_nm"]), master)
+            box = placed[master].bbox()
+            self.assertEqual((box.left + 430, box.bottom + 430), tuple(entry["lower_left_nm"]), master)
+            self.assertEqual((box.width(), box.height()), (entry["size_nm"][0] + 860, entry["size_nm"][1] + 860), master)
+            self.assertEqual(placed[master].trans.to_s().split()[0], "m90", master)
         for name, inst in placed.items():
+            if name not in self.manifest["macros"]:
+                continue
             entry = self.manifest["macros"][name]
             box = inst.bbox()
             origin = inst.trans.disp
@@ -549,6 +641,9 @@ class CommittedBlockTests(unittest.TestCase):
         self.assertEqual(self.manifest["connected"], {
             name: self.contract["pins"][name]["bound"] for name in self.contract["pin_order"]["south"]})
         for name, bound in self.manifest["connected"].items():
+            if not bound.startswith("ctrl."):
+                self.assertEqual(name, receiver.PIN)
+                continue
             pin = bound.split(".")[1]
             at = labels[pin]
             bottom = instance.bbox().bottom
@@ -566,16 +661,103 @@ class CommittedBlockTests(unittest.TestCase):
             )
             self.assertEqual(touched, [pin], (name, touched))
 
+    def test_the_receiver_section_of_the_manifest_replays_from_the_streams(self):
+        self.assertEqual(receiver.describe(self.mode, self.macros), self.manifest["receiver"])
+        self.assertEqual(self.manifest["receiver"]["decision"], "spec/0005-oscillator-receiver-mode.md")
+        for entry in self.manifest["receiver"]["cells"].values():
+            self.assertEqual(entry["source"]["sha256"], self.manifest["macros"]["cryo_char_ctrl"]["source"]["sha256"])
+
+    def test_ro_read_runs_from_the_south_edge_into_read_and_the_inverter_input(self):
+        import klayout.db as db
+
+        metal, cuts = self._stream("dut_ro_bank", receiver.INVERTER_MASTER, receiver.TAP_MASTER)
+        bank = self._labels("dut_ro_bank", interface.METAL2_TEXT)
+        x, y = self.mode.read_nm
+        stub = self.mode.stub
+        self.assertEqual(y, self.mode.edge_nm + 200)
+        self.assertEqual((stub[1], stub[3], stub[2] - stub[0]), (0, self.mode.edge_nm + 200, 280))
+        self.assertTrue(stub[0] <= x <= stub[2], "the RO_READ stub does not sit under the bank's read label")
+        found = _reached(metal, cuts, 36, db.Region(db.Box(stub[0], 0, stub[2], 1)))
+        width = self.manifest["outline_um"]["width"] * 1000
+        for ring in (_probe(db.Point(width // 2, 500)), _probe(db.Point(width // 2, 22_000))):
+            self.assertTrue(found.get(81, db.Region()).interacting(ring).is_empty())
+        self.assertTrue((db.Region(db.Box(*self.mode.stub)) - found[36]).is_empty())
+        self.assertFalse(found[36].interacting(bank["read"]).is_empty())
+        for name, probe in bank.items():
+            if name != "read":
+                self.assertTrue(found[36].interacting(probe).is_empty(), name)
+        gate = self._labels(receiver.INVERTER_MASTER, (34, 10))
+        self.assertFalse(found[34].interacting(gate["I"]).is_empty())
+        for name, probe in gate.items():
+            if name != "I":
+                self.assertTrue(found[34].interacting(probe).is_empty(), name)
+        for probe in self._labels(receiver.TAP_MASTER, (34, 10)).values():
+            self.assertTrue(found[34].interacting(probe).is_empty())
+        self.assertNotIn(receiver.COMPLEMENT, self.manifest["connected"])
+
+    def test_the_inverter_output_reaches_read_b_and_no_other_pin(self):
+        import klayout.db as db
+
+        metal, cuts = self._stream("dut_ro_bank", receiver.INVERTER_MASTER, receiver.TAP_MASTER)
+        bank = self._labels("dut_ro_bank", interface.METAL2_TEXT)
+        gate = self._labels(receiver.INVERTER_MASTER, (34, 10))
+        output = [box for box in self.manifest["receiver"]["wiring_nm"]["36"] if box[3] == self.mode.edge_nm + 200]
+        self.assertEqual(len(output), 2)
+        output = max(output, key=lambda box: box[1])
+        self.assertEqual(output[3] - output[1] > 20_000, True)
+        found = _reached(metal, cuts, 36, db.Region(db.Box(output[0], output[1] + 100, output[2], output[1] + 200)))
+        width = self.manifest["outline_um"]["width"] * 1000
+        for ring in (_probe(db.Point(width // 2, 500)), _probe(db.Point(width // 2, 22_000))):
+            self.assertTrue(found.get(81, db.Region()).interacting(ring).is_empty())
+        self.assertFalse(found[36].interacting(bank["read_b"]).is_empty())
+        self.assertFalse(found[34].interacting(gate["ZN"]).is_empty())
+        for name, probe in bank.items():
+            if name != "read_b":
+                self.assertTrue(found[36].interacting(probe).is_empty(), name)
+        for name, probe in gate.items():
+            if name != "ZN":
+                self.assertTrue(found[34].interacting(probe).is_empty(), name)
+        stub = self.mode.stub
+        read = _reached(metal, cuts, 36, db.Region(db.Box(stub[0], 0, stub[2], 1)))
+        self.assertTrue(found[36].separation_check(read[36], 280, False).is_empty())
+        self.assertTrue(found[34].separation_check(read[34], 230, False).is_empty())
+
+    def test_the_receiver_cells_take_their_supply_from_the_rings(self):
+        import klayout.db as db
+
+        metal, cuts = self._stream("dut_ro_bank", receiver.INVERTER_MASTER, receiver.TAP_MASTER)
+        width = self.manifest["outline_um"]["width"] * 1000
+        rings = {"VSS": _probe(db.Point(width // 2, 500)), "VDD": _probe(db.Point(width // 2, 22_000))}
+        for master in (receiver.TAP_MASTER, receiver.INVERTER_MASTER):
+            labels = self._labels(master, (34, 10))
+            self.assertTrue({"VDD", "VSS"} <= set(labels), master)
+            for rail in ("VSS", "VDD"):
+                found = _reached(metal, cuts, 34, labels[rail])
+                self.assertFalse(found[81].interacting(rings[rail]).is_empty(), (master, rail))
+                other = "VDD" if rail == "VSS" else "VSS"
+                self.assertTrue(found[81].interacting(rings[other]).is_empty(), (master, rail))
+                self.assertTrue(found[34].interacting(labels[other]).is_empty(), (master, rail))
+                self.assertIn(36, found)
+                self.assertIn(46, found)
+
     def test_the_def_the_reference_and_the_request_describe_the_same_block(self):
         defn = netlist.read_def((BLOCK / "cryo_char_block.def").read_text())
         for name, entry in self.manifest["macros"].items():
             component = "ctrl" if name == catalogue.CONTROLLER else name
             master = defn["components"][component]
             self.assertEqual(master, entry["lef"]["master"])
-        self.assertEqual(len(defn["components"]), 43)
+        self.assertEqual(len(defn["components"]), 45)
         self.assertEqual(sorted(defn["ports"]), sorted(interface.pin_names(self.contract)))
-        self.assertEqual(len(defn["nets"]), 16)
+        self.assertEqual(len(defn["nets"]), 20)
         self.assertEqual(defn["nets"]["CLK"], [("ctrl", "clk")])
+        self.assertEqual(defn["nets"]["RO_EN"], [("ctrl", "ro_en")])
+        self.assertEqual(defn["components"]["ro_mode_inv"], receiver.INVERTER_MASTER)
+        entry = self.manifest["receiver"]["cells"]["ro_mode_inv"]
+        self.assertEqual((defn["positions"]["ro_mode_inv"], defn["orientations"]["ro_mode_inv"]),
+                         (tuple(entry["lower_left_nm"]), entry["orientation"]))
+        self.assertEqual(defn["nets"][receiver.PIN], self.mode.nets()[receiver.PIN])
+        for net, terms in self.mode.nets().items():
+            self.assertEqual([list(term) for term in defn["nets"][net]], [list(term) for term in terms], net)
         pins = json.loads((BLOCK / "pins.json").read_text())
         self.assertEqual(pins["top"], "cryo_char_block")
         self.assertEqual(sorted(pins["boundary"]), sorted(defn["ports"]))
@@ -588,9 +770,16 @@ class CommittedBlockTests(unittest.TestCase):
         ports = text.split(".subckt cryo_char_block ")[1].split("\n")[0].split()
         self.assertEqual(sorted(ports), sorted(defn["ports"]))
         self.assertIn("Xctrl n1 n2 ADDR[0] ADDR[1] ADDR[2] ADDR[3] ADDR[4] ADDR[5] ADDR[6] ADDR[7] ADDR[8] ADDR[9] ", text)
+        self.assertIn(f"X{receiver.INVERTER} {receiver.PIN} VDD VSS {receiver.COMPLEMENT} {receiver.INVERTER_MASTER}\n", text)
+        self.assertIn(f"X{receiver.TAP} VDD VSS {receiver.TAP_MASTER}\n", text)
+        self.assertIn(" RO_READ RO_READ_B ", text.split("\nXdut_ro_bank ")[1].split("\n")[0])
+        self.assertEqual(pins["cells"][receiver.INVERTER_MASTER], ["I", "VDD", "VSS", "ZN"])
+        self.assertEqual(pins["cells"][receiver.TAP_MASTER], ["VDD", "VSS"])
         request = json.loads((BLOCK / "lvs.req.json").read_text())
         self.assertEqual(request, netlist.request(pins, "cryo_char_block.spice", "cryo_char_block.gds"))
         self.assertEqual(request["layout"]["abstract_cells"], pins["abstract_cells"])
+        for master in (receiver.INVERTER_MASTER, receiver.TAP_MASTER):
+            self.assertIn(master, pins["abstract_cells"])
 
 
 class BlockRecordTests(unittest.TestCase):
@@ -622,7 +811,9 @@ class BlockRecordTests(unittest.TestCase):
         self.assertEqual(record["pins"]["joined"], pins["joined"])
         self.assertEqual(record["pins"]["boundary"], len(pins["boundary"]))
         self.assertEqual(record["lvs"]["status"], "match")
-        self.assertEqual(record["lvs"]["counts"]["pins"], {"layout": 27, "reference": 27, "matched": 4079})
+        self.assertEqual(record["lvs"]["counts"]["pins"], {"layout": 28, "reference": 28, "matched": 4086})
+        self.assertEqual(record["pins"]["boundary"], len(pins["boundary"]))
+        self.assertIn(receiver.INVERTER_MASTER, record["pins"]["abstract_cells"])
         self.assertEqual(record["open_control"]["status"], "mismatch")
         self.assertEqual([e["net"]["reference"] for e in record["open_control"]["opened_net_entries"]], ["OPEN_CTRL_CLK"])
         self.assertEqual(record["drc"]["status"], "clean")

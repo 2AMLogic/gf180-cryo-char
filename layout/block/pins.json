@@ -12,6 +12,8 @@
     "dut_moscap_bank",
     "dut_pres_bank",
     "dut_ro_bank",
+    "gf180mcu_fd_sc_mcu7t5v0__filltie",
+    "gf180mcu_fd_sc_mcu7t5v0__inv_1",
     "mim_452",
     "mim_453",
     "sw_bank_00",
@@ -65,6 +67,7 @@
     "READY",
     "RO_EN",
     "RO_OUT",
+    "RO_READ",
     "RST_N",
     "S1",
     "S2",
@@ -1589,6 +1592,16 @@
       "vro",
       "vss",
       "vsub"
+    ],
+    "gf180mcu_fd_sc_mcu7t5v0__filltie": [
+      "VDD",
+      "VSS"
+    ],
+    "gf180mcu_fd_sc_mcu7t5v0__inv_1": [
+      "I",
+      "VDD",
+      "VSS",
+      "ZN"
     ],
     "mim_452": [
       "bot",
@@ -4213,7 +4226,7 @@
       "vss"
     ]
   },
-  "gds_sha256": "1735aafede272e0d031d2cc1f6467a42c65fba84fdf2ccb95896f799960d682d",
+  "gds_sha256": "ade8f4526de98d5ad0938ec554516b2ba6363a1011286e5e4c807a245cf299ab",
   "instances": [
     {
       "master": "cryo_char_ctrl",
@@ -4310,6 +4323,22 @@
         40000
       ],
       "rot": "r0"
+    },
+    {
+      "master": "gf180mcu_fd_sc_mcu7t5v0__filltie",
+      "origin": [
+        597850,
+        11000
+      ],
+      "rot": "m90"
+    },
+    {
+      "master": "gf180mcu_fd_sc_mcu7t5v0__inv_1",
+      "origin": [
+        600090,
+        11000
+      ],
+      "rot": "m90"
     },
     {
       "master": "mim_452",
