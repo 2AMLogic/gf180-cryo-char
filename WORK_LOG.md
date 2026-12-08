@@ -9,8 +9,18 @@ _None yet._
 
 ## Entries
 
+### 2026-12-08
+
+- **Issue #396** (closed): Record a selector bench with the controller driving the routed enable nets, and qualify the switched F2/S2 package current on it
+- **PR #425**: feat(flow): record the controller-driven oscillator Kelvin bench
+- **PR #416**: feat(layout): deliver cryo_char_block, the device characterization block for the shared Run 3 die
+- **Issue #288** (closed): Clear inherited dummy metal around routed carrier signals and verify die-level fill
+- **PR #402**: feat(flow): clear shared-master dummy metal at every placement and record the carrier census
+
 ### 2026-12-07
 
+- **PR #422**: feat(receiver): propose Decision 0005 for the register-driven oscillator receiver mode and rework the benches
+- **PR #423**: feat(flow): route the ruled array stages with the decoder's member enables
 - **Issue #269** (closed): Isolate the oscillator Kelvin return from the shared substrate
 - **PR #421**: fix(flow): replay the oscillator Kelvin bench with the selector controls as routed
 - **PR #415**: feat(flow): open Metal1 and Metal2 under the perimeter MIMs and measure the three ruled array stages on it
