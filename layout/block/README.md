@@ -238,20 +238,23 @@ this compare is about the wiring between macros and to the boundary.
 
 - Built and committed: the contract, the fit study, the GDS, the LEF, the
   DEF and the reference, bound by `manifest.json`.
-- Integrate the filled GDS `block/20261207-211727-8568e73-cryo-char-block/cryo_char_block.gds`
+- Integrate the filled GDS `block/20261208-023501-0d7db9a-cryo-char-block/cryo_char_block.gds`
   from `layout/artifacts.json`, SHA-256
-  `e93c58377849a46d7da7f07dd5db8263ca24487ec17236411a5676a1cd600b86`.
-  This stream contains the Metal4 VDD edge tabs in the delivered LEF.
-  The current Spot record checks the delivered unfilled GDS `1735aafe…`, the
-  delivered DEF with explicit physical ports (`2978c526…`) and the reference
-  SPICE. LVS asserted all 27 boundary pin pairings by name and compared
-  the 16 connected nets with 43 abstract macros and zero extracted devices.
-  Independent identification of topologically identical nets and end-to-end
-  continuity remain open. The `ctrl.clk` open control reported `OPEN_CTRL_CLK`.
-  The DRC, density and antenna selections each reported zero violations.
-  [Geometry signoff](records/20261207-211727-8568e73-cryo-char-block/record.md)
-  The earlier record `20261207-125613-c0c9dcc` ran DEF `78d6a295…`, which has
-  no port shapes, and no longer binds the delivered DEF.
+  `6914c5cf6b126f65f0bbeecfe3607067ca3b32233059e5064d0735a2c11ed8a9`.
+  This stream adds the receiver's `RO_READ` stub, the `ro_mode_inv` and
+  `ro_mode_tap` cells and their supply stacks to the Metal4 VDD edge tabs.
+  The current Spot record checks the delivered unfilled GDS `ade8f452…`, the
+  delivered DEF `0e8aec3f…` and the reference SPICE. LVS asserted all 28
+  boundary pin pairings by name and compared the 20 connected nets with 45
+  abstract cells and zero extracted devices. Independent identification of
+  topologically identical nets and end-to-end continuity remain open. The
+  `ctrl.clk` open control reported `OPEN_CTRL_CLK`. The DRC, density and
+  antenna selections each reported zero violations.
+  [Geometry signoff](records/20261208-023501-0d7db9a-cryo-char-block/record.md)
+  The record `20261207-211727-8568e73` bound the block before the receiver
+  (27 pins, 16 connected nets, filled GDS `e93c5837…`) and no longer binds
+  the delivered stream. The record `20261207-125613-c0c9dcc` ran DEF
+  `78d6a295…`, which has no port shapes.
 - Three things the deck needed to fill a pad-free block cleanly, all in the
   job: the wrapper that cancels the seal-ring border, poly2 fill dropped
   where no dummy COMP covers it (DPF.1, two shapes in the oscillator bank),
