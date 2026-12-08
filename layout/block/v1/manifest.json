@@ -309,9 +309,9 @@
   ],
   "files": {
     "contract": {
-      "bytes": 9405,
+      "bytes": 13158,
       "path": "contract.json",
-      "sha256": "9fc3e7148aa7052d20a6d89f2621dceb7283304cab44d88d1e5ac7aed7353ecc"
+      "sha256": "fc366685a5e3777ba052df831bea92e89b27ba52aca9f91cd081142011ded221"
     },
     "def": {
       "bytes": 55869,
@@ -331,9 +331,9 @@
       "sha256": "3e640bafbd63d5392d57de29a3ed98bf56f92e31fa2dbefeda4ef2c46e088e9e"
     },
     "lib": {
-      "bytes": 9195,
+      "bytes": 9347,
       "path": "cryo_char_block.lib",
-      "sha256": "ce55c2221fcf0182d1f1f350a729b952605c50a229dde4d46760e29bfe40c54c"
+      "sha256": "abfd3b7cd729ee4035bcd8eb67cf249f836d91c338484e3cfecdbb74df5e929b"
     },
     "pins": {
       "bytes": 58821,
@@ -824,5 +824,17 @@
   "pin_count": 28,
   "scenario": "region_v1",
   "schema": "gf180-cryo-char/block-v1-manifest/1",
+  "timing_provenance": {
+    "clock": "ideal; CLK-pin-to-flop insertion delay not included",
+    "corners": [
+      "ss_125C_3v00",
+      "tt_025C_3v30",
+      "ff_n40C_3v60"
+    ],
+    "nom_voltage": 3.3,
+    "report": "layout/block/controller/sta/ctrl_v1_sta.json",
+    "rule": "each lib constraint is >= the worst measured requirement across corners",
+    "script": "layout/block/controller/sta_ctrl_v1.py"
+  },
   "top": "cryo_char_block"
 }

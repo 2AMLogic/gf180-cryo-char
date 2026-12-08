@@ -44,7 +44,7 @@ from layout.gds import write_gds  # noqa: E402
 from layout.lef import parse_macro  # noqa: E402
 from layout.records import sha256_file  # noqa: E402
 
-PDK_ROOT = Path(os.environ.get("PDK_ROOT", "/Users/rwalters/.ciel"))
+PDK_ROOT = Path(os.environ.get("PDK_ROOT", Path.home() / ".ciel"))
 TECH_LEF = PDK_ROOT / "gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef"
 CELL_LEF = PDK_ROOT / "gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lef/gf180mcu_fd_sc_mcu7t5v0.lef"
 KLAYOUT_LYT = PDK_ROOT / "gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
@@ -1052,8 +1052,8 @@ endmodule
         timing () {{
           related_pin : "CLK";
           timing_type : setup_rising;
-          rise_constraint (scalar) {{ values ("12.0000"); }}
-          fall_constraint (scalar) {{ values ("12.0000"); }}
+          rise_constraint (scalar) {{ values ("18.0000"); }}
+          fall_constraint (scalar) {{ values ("18.0000"); }}
         }}
         timing () {{
           related_pin : "CLK";
@@ -1065,7 +1065,7 @@ endmodule
         for i in range(10)
     )
     (export_dir / "cryo_char_block.lib").write_text(f"""library ("cryo_char_block") {{
-  comment : "SPEF-characterized timing abstract for cryo_char_block v1 (3048 x 1000 um, 28 pins)";
+  comment : "Timing abstract for cryo_char_block v1 (3048 x 1000 um, 28 pins). Constraints bound the controller STA in layout/block/controller/sta/ctrl_v1_sta.json (3.00/3.30/3.60 V corners, ideal clock); nom_voltage is the 3.3 V controller domain.";
   delay_model : table_lookup;
   time_unit : "1ns";
   voltage_unit : "1V";
@@ -1074,7 +1074,7 @@ endmodule
   capacitive_load_unit (1, pf);
   nom_process : 1.0;
   nom_temperature : 25.0;
-  nom_voltage : 5.0;
+  nom_voltage : 3.3;
 
   input_threshold_pct_rise : 50.0;
   input_threshold_pct_fall : 50.0;
@@ -1291,7 +1291,14 @@ def main() -> None:
     for fname in ("cryo_char_block.lef", "cryo_char_block.v", "cryo_char_block.lib", "cryo_char_block.spice", "cryo_char_block.def", "pins.json", "lvs.req.json"):
         shutil.copyfile(export_dir / fname, rel_dir / fname)
     contract_path = rel_dir / "contract.json"
-    contract_path.write_text(json.dumps(contract, indent=2, sort_keys=True) + "\n")
+    v1_contract = dict(contract)
+    v1_contract["v1_masked_codes"] = {
+        "_comment": "Select codes the v1 controller holds READY low for (CUT_PATHS). `scenarios.region.cut` is the v0 specimen cut list; this is the list a shared-die integrator must treat as unselectable. Spec record: spec/0006-run3-array-bank-cuts.md (proposed).",
+        "codes": list(CUT_CODES_V1),
+        "transistor_array_banks_not_in_block": [[1, 152], [249, 400]],
+        "specimen_cuts": [454, 455],
+    }
+    contract_path.write_text(json.dumps(v1_contract, indent=2, sort_keys=True) + "\n")
 
     manifest = {
         "schema": "gf180-cryo-char/block-v1-manifest/1",
@@ -1303,6 +1310,14 @@ def main() -> None:
         "pin_count": len(interface.pin_names(contract)),
         "net_count": len(nets),
         "cut_codes": list(CUT_CODES_V1),
+        "timing_provenance": {
+            "report": "layout/block/controller/sta/ctrl_v1_sta.json",
+            "script": "layout/block/controller/sta_ctrl_v1.py",
+            "corners": ["ss_125C_3v00", "tt_025C_3v30", "ff_n40C_3v60"],
+            "nom_voltage": 3.3,
+            "clock": "ideal; CLK-pin-to-flop insertion delay not included",
+            "rule": "each lib constraint is >= the worst measured requirement across corners",
+        },
         "files": {
             "gds": {
                 "path": "cryo_char_block.gds.gz",

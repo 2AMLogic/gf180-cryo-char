@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "flow"))
 
 import reproduce  # noqa: E402
 
-PDK_ROOT = Path(os.environ.get("PDK_ROOT", "/Users/rwalters/.ciel"))
+PDK_ROOT = Path(os.environ.get("PDK_ROOT", Path.home() / ".ciel"))
 LIB_DIR = PDK_ROOT / "gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0"
 LIB_TT = LIB_DIR / "lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib"
 TECH_LEF = LIB_DIR / "techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef"

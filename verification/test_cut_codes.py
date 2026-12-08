@@ -75,6 +75,26 @@ class CutCodeTest(unittest.TestCase):
         self.assertTrue(all(r[10] == 1 for r in rows))
         self.assertEqual(violations, 0)
 
+    def test_delivered_netlist_blocks_all_cut_and_unmapped_codes(self):
+        # The 1024-code bench (80 valid, 944 cut/unmapped) on the delivered
+        # gate netlist and the real PDK cell models, not the RTL.
+        netlist = ROOT / DELIVERED_NETLIST
+        self.assertEqual(hashlib.sha256(netlist.read_bytes()).hexdigest(), DELIVERED_NETLIST_SHA256,
+                         "the gate netlist changed: re-record this module's result against its new digest")
+        with tempfile.TemporaryDirectory() as scratch:
+            working = Path(scratch)
+            offline = os.environ.get("CRYO_SHUTTLE_PDK")
+            pdk = Path(offline) if offline else working / "pdk"
+            if not offline:
+                install_library(pdk)
+            models = pdk / CELL_DIR / "verilog"
+            image = working / "ctrl_gl.vvp"
+            subprocess.run(["iverilog", "-g2012", "-DFUNCTIONAL", "-s", "tb_ctrl_v1", "-o", image,
+                            ROOT / "layout/block/controller/tb_ctrl_v1.v", netlist,
+                            models / "primitives.v", models / f"{LIB}.v"], check=True)
+            out = subprocess.run(["vvp", image], check=True, stdout=subprocess.PIPE, text=True).stdout
+        self.assertIn("SIM PASS: valid_codes=80 blocked_codes=944", out)
+
     def test_rtl_with_both_mask_bits_opens_both_cut_codes(self):
         sources = [ROOT / "rtl/selector.v", ROOT / "rtl/cryo_char_ctrl.v"]
         with tempfile.TemporaryDirectory() as scratch:
