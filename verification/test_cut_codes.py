@@ -1,12 +1,11 @@
 """T3 evidence for the reserved Run 3 cut codes 454 and 455 (Decision 0004).
 
-The delivered gate netlist is synthesized with the default CUT_PATHS=0, so the
-reserved codes still enable a path. This module records that result against the
-netlist's SHA-256 and shows the same bench passing on the RTL with both mask
-bits set. ``test_delivered_netlist_opens_both_cut_codes`` is the acceptance
-test: it is an expected failure today and starts passing, which makes the
-suite report an unexpected success, only after the controller is re-synthesized
-with both bits set and the netlist digest below is updated with it.
+The earlier gate netlist, ``rtl/cryo_char_ctrl.gl.v``, is synthesized with the
+default CUT_PATHS=0, so the reserved codes still enable a path. That recorded
+result stays pinned to its digest (it is superseded, not deleted). The v1
+controller, ``layout/block/controller/cryo_char_ctrl.gl.v``, is re-synthesized
+with both mask bits set: ``test_delivered_netlist_opens_both_cut_codes`` is the
+acceptance test and runs on it against its own digest.
 """
 import hashlib
 import os
@@ -20,7 +19,10 @@ from rtl.regenerate import CELL_DIR, LIB, install_library
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DELIVERED_NETLIST_SHA256 = "edba685c99d6f2383fbadfe49650551380d94787fb3e6564ed735a4ff9952551"
+SUPERSEDED_NETLIST = "rtl/cryo_char_ctrl.gl.v"
+SUPERSEDED_NETLIST_SHA256 = "edba685c99d6f2383fbadfe49650551380d94787fb3e6564ed735a4ff9952551"
+DELIVERED_NETLIST = "layout/block/controller/cryo_char_ctrl.gl.v"
+DELIVERED_NETLIST_SHA256 = "be02a3498cf1610898d343be6221c8dd63f68ed8a9f9deb8f589abec2f857610"
 OBSERVATION = re.compile(
     r"CUTOBS code=(\d+) edge=(\d+) ready=(\d) banks=(\d+) bank=(-?\d+) "
     r"members=(\d+) member=(-?\d+) ring=([0-9a-f]+) bank_b_ok=(\d) member_b_ok=(\d) open=(\d)")
@@ -39,9 +41,9 @@ def run_bench(working, sources, flags=()):
 
 
 class CutCodeTest(unittest.TestCase):
-    def gate_level(self):
-        netlist = ROOT / "rtl/cryo_char_ctrl.gl.v"
-        self.assertEqual(hashlib.sha256(netlist.read_bytes()).hexdigest(), DELIVERED_NETLIST_SHA256,
+    def gate_level(self, path=DELIVERED_NETLIST, digest=DELIVERED_NETLIST_SHA256):
+        netlist = ROOT / path
+        self.assertEqual(hashlib.sha256(netlist.read_bytes()).hexdigest(), digest,
                          "the gate netlist changed: re-record this module's result against its new digest")
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
@@ -53,11 +55,11 @@ class CutCodeTest(unittest.TestCase):
         models = pdk / CELL_DIR / "verilog"
         return run_bench(working, [netlist, models / "primitives.v", models / f"{LIB}.v"])
 
-    def test_delivered_netlist_result_is_recorded(self):
+    def test_superseded_netlist_result_is_recorded(self):
         # Row fields: code, edge, ready, banks, bank, members, member, ring,
         # bank_b_ok, member_b_ok, open. Edge 1 is the blank cycle of the
         # two-edge selection; edges 2-4 are the held code.
-        rows, violations = self.gate_level()
+        rows, violations = self.gate_level(SUPERSEDED_NETLIST, SUPERSEDED_NETLIST_SHA256)
         self.assertEqual(len(rows), 8)
         for code, member in ((454, 6), (455, 7)):
             held = [r for r in rows if r[0] == code]
@@ -67,9 +69,10 @@ class CutCodeTest(unittest.TestCase):
                                  f"code {code} edge {row[1]}")
         self.assertEqual(violations, 6)
 
-    @unittest.expectedFailure
     def test_delivered_netlist_opens_both_cut_codes(self):
-        _, violations = self.gate_level()
+        rows, violations = self.gate_level()
+        self.assertEqual(len(rows), 8)
+        self.assertTrue(all(r[10] == 1 for r in rows))
         self.assertEqual(violations, 0)
 
     def test_rtl_with_both_mask_bits_opens_both_cut_codes(self):

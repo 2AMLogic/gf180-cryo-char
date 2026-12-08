@@ -105,30 +105,54 @@ class CryoCharBlockV1Tests(unittest.TestCase):
         spice = (V1 / "cryo_char_block.spice").read_text()
         self.assertEqual(spice, netlist.emit(defn, pins["cells"], [], joined=pins["joined"], top="cryo_char_block"))
 
+    def test_v1_controller_differs_from_the_attested_rtl_only_as_documented(self):
+        """layout/block/controller/README.md names the v1 copy as the block's controller.
+
+        Its source may differ from rtl/cryo_char_ctrl.v only in the CUT_PATHS
+        default, the two Decision 0005 ports and inverter, and one comment.
+        """
+        import difflib
+        base = (ROOT / "rtl/cryo_char_ctrl.v").read_text().splitlines()
+        v1 = (CTRL_V1 / "cryo_char_ctrl.v").read_text().splitlines()
+        removed, added = [], []
+        for line in difflib.unified_diff(base, v1, lineterm="", n=0):
+            if line.startswith(("---", "+++", "@@")):
+                continue
+            (removed if line[0] == "-" else added).append(line[1:].strip())
+        self.assertEqual(removed[0], "parameter [1023:0] CUT_PATHS = 1024'b0")
+        self.assertTrue(removed[1].startswith("input  wire clk, rst_n, meas_en, ro_en,"))
+        self.assertTrue(removed[2].startswith("output wire ready, ro_out,"))
+        self.assertEqual(removed[3:], ["// Clear with the ring stopped. Release in its own clock domain."])
+        self.assertIn("ro_read,", added[1])
+        self.assertIn("ro_read_b,", added[2])
+        self.assertTrue(any("ro_mode_inv" in l for l in added))
+        self.assertEqual(len(added), 3 + 10)
+
     def test_v1_controller_masks_cut_codes_and_instantiates_ro_mode_inv(self):
         asbuilt = (CTRL_V1 / "cryo_char_ctrl.asbuilt.v").read_text()
         self.assertIn("gf180mcu_fd_sc_mcu7t5v0__inv_1 ro_mode_inv", asbuilt)
-        if shutil.which("iverilog") and shutil.which("vvp"):
-            with tempfile.TemporaryDirectory() as tmp:
-                inv_stub = Path(tmp) / "inv_1_stub.v"
-                inv_stub.write_text(
-                    "module gf180mcu_fd_sc_mcu7t5v0__inv_1(input I, output ZN, inout VDD, inout VSS);\n"
-                    "  assign ZN = ~I;\n"
-                    "endmodule\n"
-                )
-                vvp = Path(tmp) / "ctrl_v1.vvp"
-                subprocess.run(
-                    [
-                        "iverilog", "-g2012", "-o", str(vvp),
-                        str(inv_stub),
-                        str(ROOT / "rtl/selector.v"),
-                        str(CTRL_V1 / "tb_ctrl_v1.v"),
-                        str(CTRL_V1 / "cryo_char_ctrl.v"),
-                    ],
-                    check=True,
-                )
-                out = subprocess.check_output(["vvp", str(vvp)], text=True)
-                self.assertIn("SIM PASS: valid_codes=80 blocked_codes=944", out)
+        if not (shutil.which("iverilog") and shutil.which("vvp")):
+            self.skipTest("iverilog/vvp not installed: the controller bench was not run")
+        with tempfile.TemporaryDirectory() as tmp:
+            inv_stub = Path(tmp) / "inv_1_stub.v"
+            inv_stub.write_text(
+                "module gf180mcu_fd_sc_mcu7t5v0__inv_1(input I, output ZN, inout VDD, inout VSS);\n"
+                "  assign ZN = ~I;\n"
+                "endmodule\n"
+            )
+            vvp = Path(tmp) / "ctrl_v1.vvp"
+            subprocess.run(
+                [
+                    "iverilog", "-g2012", "-o", str(vvp),
+                    str(inv_stub),
+                    str(ROOT / "rtl/selector.v"),
+                    str(CTRL_V1 / "tb_ctrl_v1.v"),
+                    str(CTRL_V1 / "cryo_char_ctrl.v"),
+                ],
+                check=True,
+            )
+            out = subprocess.check_output(["vvp", str(vvp)], text=True)
+            self.assertIn("SIM PASS: valid_codes=80 blocked_codes=944", out)
 
 
 if __name__ == "__main__":
