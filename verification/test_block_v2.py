@@ -51,7 +51,7 @@ class CryoCharBlockV2BundleTests(unittest.TestCase):
             self.assertEqual(_sha(V2 / files[key]["path"]), files[key]["sha256"], key)
         self.assertEqual(self.manifest["macro_count"], 45)
         self.assertEqual(self.manifest["pin_count"], 28)
-        self.assertEqual(self.manifest["net_count"], 1400)
+        self.assertEqual(self.manifest["net_count"], 1412)
         self.assertEqual(self.manifest["active_code_count"], 386)
         self.assertEqual(self.manifest["cut_codes"], [])
         self.assertEqual(self.manifest["outline_um"], {"width": 3048, "height": 1700})
@@ -87,7 +87,7 @@ class CryoCharBlockV2BundleTests(unittest.TestCase):
         ):
             self.assertIn(restored, defn["components"])
         self.assertEqual(len(defn["ports"]), 28)
-        self.assertEqual(len(defn["nets"]), 1399)  # 1397 component-connected signal nets + VDD + VSS (GUARD is a boundary shield port)
+        self.assertEqual(len(defn["nets"]), 1411)  # 1409 component-connected signal nets + VDD + VSS (GUARD is a boundary shield port)
         self.assertIn(("dut_ro_bank", "read"), defn["nets"]["RO_READ"])
         self.assertIn(("ctrl", "ro_read"), defn["nets"]["RO_READ"])
         self.assertEqual(defn["nets"]["ro_read_b"], [("ctrl", "ro_read_b"), ("dut_ro_bank", "read_b")])
@@ -95,6 +95,71 @@ class CryoCharBlockV2BundleTests(unittest.TestCase):
         pins = json.loads((V2 / "pins.json").read_text())
         spice = (V2 / "cryo_char_block.spice").read_text()
         self.assertEqual(spice, netlist.emit(defn, pins["cells"], [], joined=pins["joined"], top="cryo_char_block"))
+
+    def test_v2_wires_all_386_codes_bank26_moscaps_zero_floating_switch_enables_and_cal_short_511(self):
+        defn = netlist.read_def((V2 / "cryo_char_block.def").read_text())
+        pins = json.loads((V2 / "pins.json").read_text())
+        conn = netlist.connections(defn, pins["cells"])
+        bi = json.loads((ROOT / "layout/selection/bus-interface.json").read_text())
+
+        # 1. Defect #1 regression: sw_bank_26 men02/11/12/13 + men_b02/11/12/13 and 11 MOScap nets
+        for m in (2, 11, 12, 13):
+            self.assertEqual(conn[("sw_bank_26", f"men{m:02d}")], f"member_enable[{m}]")
+            self.assertEqual(conn[("sw_bank_26", f"men_b{m:02d}")], f"member_enable_b[{m}]")
+        for mpin in (
+            "F1_418", "F2_418",
+            "F1_427", "F2_427", "F3_427",
+            "F1_428", "F2_428", "F3_428",
+            "F1_429", "F2_429", "F3_429",
+        ):
+            self.assertEqual(conn[("sw_bank_26", mpin)], mpin)
+            self.assertEqual(conn[("dut_moscap_bank", mpin)], mpin)
+
+        # 2. Defect #2 regression: sw_bank_31 ADDR=511 4-wire Kelvin CAL-SHORT star bridge
+        for kpin in ("F1_511", "S1_511", "F2_511", "S2_511"):
+            self.assertEqual(conn[("sw_bank_31", kpin)], "cal_short_511")
+
+        # 3. Exhaustive check across all 386 active codes & all 258 expected unconnected pins
+        active_addrs = 0
+        for entry in bi["codes"].values():
+            for addr_s, pin_list in entry.get("pins", {}).items():
+                addr = int(addr_s)
+                active_addrs += 1
+                bank, member = addr >> 4, addr & 15
+                sw = f"sw_bank_{bank:02d}"
+                self.assertEqual(conn[(sw, "ben")], f"bank_enable[{bank}]")
+                self.assertEqual(conn[(sw, "ben_b")], f"bank_enable_b[{bank}]")
+                self.assertEqual(conn[(sw, f"men{member:02d}")], f"member_enable[{member}]")
+                self.assertEqual(conn[(sw, f"men_b{member:02d}")], f"member_enable_b[{member}]")
+                if addr == 510:
+                    for p in pin_list:
+                        self.assertNotIn((sw, p), conn)
+                    continue
+                shared = bi["classes"][entry["class"]]["sense_contact"] == "shared"
+                for p in pin_list:
+                    if shared and p.startswith("S"):
+                        continue
+                    self.assertIn((sw, p), conn, f"Unconnected {sw}.{p} for ADDR={addr}")
+        self.assertEqual(active_addrs, 386)
+
+        # Every remaining unconnected pin in cryo_char_block must be either:
+        # - one of ctrl's 70 bank_enable/bank_enable_b outputs for unpopulated bank indices,
+        # - one of the 184 internal bank-local bus probe labels (F*_Bxx / S*_Bxx), or
+        # - one of the 4 CAL-OPEN (ADDR=510) terminals on sw_bank_31.
+        unconnected = []
+        for inst, master in sorted(defn["components"].items()):
+            gmaster = netlist.gds_master(master, pins["cells"])
+            for p in pins["cells"][gmaster]:
+                if (inst, p) not in conn:
+                    unconnected.append((inst, p))
+        self.assertEqual(len(unconnected), 258)
+        for inst, p in unconnected:
+            if inst == "ctrl" and p.startswith("bank_enable"):
+                continue
+            if inst.startswith("sw_bank_") and p.endswith(f"_B{inst[-2:]}"):
+                continue
+            self.assertEqual((inst, p), ("sw_bank_31", p))
+            self.assertIn(p, {"F1_510", "S1_510", "F2_510", "S2_510"})
 
     def test_v2_controller_differs_from_attested_rtl_only_in_decision_0005_ports(self):
         base = (ROOT / "rtl/cryo_char_ctrl.v").read_text().splitlines()

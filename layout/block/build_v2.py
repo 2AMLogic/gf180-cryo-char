@@ -11,7 +11,7 @@ Implements Release A.3 full-catalog `cryo_char_block` v2 (`3,048 x 1,700 um` <= 
   all 9 North `Metal4` pins at `interface.north_pin_x`, 16 West/East `VDD`/`VSS` ports).
 - Insets the North `Metal5` `VSS`/`VDD` rings south of `y = 1,676 um` (`y_max - 24 um`):
   `VSS` top = `1,670.0 um`, `VDD` top = `1,654.0 um`.
-- Routes all 1,400 block nets (1,398 signal nets + `VDD` + `VSS`) end-to-end in OpenROAD
+- Routes all 1,412 block nets (1,410 signal nets + `VDD` + `VSS`) end-to-end in OpenROAD
   (`0` DRC violations, `100%` routed), inserts pure-metal `Metal5` antenna bridge jumpers,
   restores dummy fill for >30% post-fill `Metal4`/`Metal5` density, and exports complete
   LibreLane views under `layout/block/v2/`.
@@ -79,8 +79,9 @@ def v2_contract() -> dict:
         "width_um": WIDTH_NM // 1000,
         "height_um": HEIGHT_NM // 1000,
     }
-    if "RO_READ" not in contract["pin_order"]["south"]:
-        contract["pin_order"]["south"].append("RO_READ")
+    contract["pin_order"]["south"] = [
+        p for p in contract["pin_order"]["south"] if p != "RO_READ"
+    ] + ["RO_READ"]
     contract["pins"]["RO_READ"] = {
         "side": "S",
         "layer": "Metal2",
@@ -472,6 +473,40 @@ def collect_v2_nets(kept_set: set[str], contract: dict, bound: dict) -> dict[str
         if len(mapped) >= 2:
             nets[nname] = mapped
 
+    # 4b. Restore post-carrier MOScap codes 418, 427..429 (PR #380) on sw_bank_26 + dut_moscap_bank
+    #     so zero CMOS transmission-gate enables float and all 4 pfet_03v3 MOScaps are wired.
+    for m in (2, 11, 12, 13):
+        for net_key, sw_pin in (
+            (f"member_enable[{m}]", f"men{m:02d}"),
+            (f"member_enable_b[{m}]", f"men_b{m:02d}"),
+        ):
+            if ("sw_bank_26", sw_pin) not in nets[net_key]:
+                nets[net_key].append(("sw_bank_26", sw_pin))
+
+    for mpin in (
+        "F1_418",
+        "F2_418",
+        "F1_427",
+        "F2_427",
+        "F3_427",
+        "F1_428",
+        "F2_428",
+        "F3_428",
+        "F1_429",
+        "F2_429",
+        "F3_429",
+    ):
+        nets[mpin] = [("sw_bank_26", mpin), ("dut_moscap_bank", mpin)]
+
+    # 4c. Calibration short (ADDR = 511 on sw_bank_31): 4-wire Kelvin star bridge
+    #     joining (F1_511, S1_511) <-> (F2_511, S2_511).
+    nets["cal_short_511"] = [
+        ("sw_bank_31", "F1_511"),
+        ("sw_bank_31", "S1_511"),
+        ("sw_bank_31", "F2_511"),
+        ("sw_bank_31", "S2_511"),
+    ]
+
     # 5. VDD and VSS supply nets across all 45 macros
     vdd_terms = [("PIN", "VDD"), ("ctrl", "VDD")]
     vss_terms = [("PIN", "VSS"), ("ctrl", "VSS")]
@@ -485,6 +520,27 @@ def collect_v2_nets(kept_set: set[str], contract: dict, bound: dict) -> dict[str
                 target.append((mi, pin))
     nets["VDD"] = vdd_terms
     nets["VSS"] = vss_terms
+
+    # 6. Authoritative completeness check across all 386 active codes in bus-interface.json
+    bi = json.loads((ROOT / "layout/selection/bus-interface.json").read_text())
+    connected_terms = {term for terms in nets.values() for term in terms}
+    for entry in bi["codes"].values():
+        for addr_s, pin_list in entry.get("pins", {}).items():
+            addr = int(addr_s)
+            bank, member = addr >> 4, addr & 15
+            sw = f"sw_bank_{bank:02d}"
+            for cpin in ("ben", "ben_b", f"men{member:02d}", f"men_b{member:02d}"):
+                if (sw, cpin) not in connected_terms:
+                    raise RuntimeError(f"Unconnected switch control pin {sw}.{cpin} (ADDR={addr})!")
+            if addr == 510:  # CAL-OPEN intentionally leaves F1_510..S2_510 open
+                continue
+            shared = bi["classes"][entry["class"]]["sense_contact"] == "shared"
+            for p in pin_list:
+                if shared and p.startswith("S"):
+                    continue
+                if (sw, p) not in connected_terms:
+                    raise RuntimeError(f"Unconnected switch DUT pin {sw}.{p} (ADDR={addr})!")
+
     return nets
 
 

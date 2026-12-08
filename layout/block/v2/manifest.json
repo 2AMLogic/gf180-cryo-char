@@ -3,21 +3,21 @@
   "cut_codes": [],
   "files": {
     "contract": {
-      "bytes": 10206,
+      "bytes": 10887,
       "path": "contract.json",
-      "sha256": "e6d6f102b6db3e0ca59d783437481e0eff21fd9f5a942ced78eb745e9466b09c"
+      "sha256": "c303251200f7396ce058975341d3f321d35bf54cf00113a50d83388bd29cb837"
     },
     "def": {
-      "bytes": 136427,
+      "bytes": 137561,
       "path": "cryo_char_block.def",
-      "sha256": "10026bc46a38b4bd200fc1ca1bdd2eba96771cb4ecab42fcf5aaf439029fb9e3"
+      "sha256": "186560d0ceaf5913ea1b9cef5df0c26700abed2f1fade8d02bda26eac68fa571"
     },
     "gds": {
-      "bytes": 29588392,
-      "gzip_bytes": 6023491,
-      "gzip_sha256": "c0bfeca7afbb8aa75130408e4b0bc5985cb396f22a8eb7400e17af561f906d0b",
+      "bytes": 29739762,
+      "gzip_bytes": 6061949,
+      "gzip_sha256": "4a643557c6aae3ad2667525362c1e64c10010348d148e1cc3420d4ac23f8074e",
       "path": "cryo_char_block.gds.gz",
-      "sha256": "afe30c4a1c35e51cf21351b3e3311b4165178f4fbf90922c5487061a30f80ccd"
+      "sha256": "9601b6db90c2c8dc896867b2029e8ad247b8854deeb2870ea178b0f9183d6ea9"
     },
     "lef": {
       "bytes": 7368,
@@ -32,7 +32,7 @@
     "pins": {
       "bytes": 76918,
       "path": "pins.json",
-      "sha256": "90d4c1b72e7a2f47b5a1a360a5e62bb771398e075fbfc0a41edb5709b80cf08c"
+      "sha256": "f67b4d37d0a78907fa3942686377de665795bca781fbe9f0931e722246db94cd"
     },
     "request": {
       "bytes": 1448,
@@ -40,9 +40,9 @@
       "sha256": "352e9dedea2dada6a08d45fe784b751e441792e2761c09a736a83ecbfa5ac315"
     },
     "spice": {
-      "bytes": 68980,
+      "bytes": 69110,
       "path": "cryo_char_block.spice",
-      "sha256": "4c0dece9b2a5b1c496f6ba92c9778d6591b2931bc7ec0859acf6c55bbeded84f"
+      "sha256": "abc1996c7e63162ef62fe5cb7a1ca4ef6efba46adbf274104c5304a37dddc045"
     },
     "verilog": {
       "bytes": 820,
@@ -593,7 +593,7 @@
       ]
     }
   },
-  "net_count": 1400,
+  "net_count": 1412,
   "north_metal5_ring_top_um": 1670.0,
   "outline_um": {
     "height": 1700,
