@@ -1551,7 +1551,7 @@ diff -u "$work/committed.json" "$work/fresh.json"
 
 ## Run 3 disposition of the five array stages
 
-No array stage above is routed and clean, so at the 2026-12-08 deadline the five stages are cut from the Run 3 block and recorded as deferred, not dropped. [Decision 0006](../../spec/0006-run3-array-deferral.md) marks the structure-map rows of codes 1–152 and 249–400, names the controller test that accepts the cut and lists what a restore carries from these records. The routes these sections measure are installed nowhere, the standalone carrier and its records stay as recorded, and the Run 3 block of Decision 0004 carries neither perimeter MIM, so the exits of the opened carrier do not exist in it. No array net has been routed in the block.
+No array stage above is routed and clean at `e9bb7c51` (2026-12-08), so [Decision 0007](../../spec/0007-run3-array-deferral.md) proposes cutting each stage that still has no installed, clean route at the end of 2026-12-08 from the Run 3 block, recorded as deferred, not dropped. The decision marks the structure-map rows of codes 1–152 and 249–400, names the controller test that accepts the cut and lists what a restore carries from these records. The routes these sections measure are installed nowhere, the standalone carrier and its records stay as recorded, and the Run 3 block of Decision 0004 carries neither perimeter MIM, so the exits of the opened carrier do not exist in it. No array net has been routed in the block.
 
 ## Dummy metal clearance on the carrier that ships
 

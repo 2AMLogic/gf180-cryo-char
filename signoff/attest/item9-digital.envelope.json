@@ -59,7 +59,7 @@
         "role": "testbench",
         "path": "spec/structure-map.md",
         "passed": true,
-        "content_hash": "sha256:ad0ce23b0bd2a3341a6ce865245fea1ad0db0654badeef93f1491aad31107e7a"
+        "content_hash": "sha256:99a1d184ce0f442c17c8d3862f45f173fcc1aa55cc1cb1f1d8e461d6feae3721"
       },
       {
         "check": "present",

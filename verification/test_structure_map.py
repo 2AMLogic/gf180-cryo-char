@@ -20,7 +20,7 @@ class StructureMapTest(unittest.TestCase):
         self.assertEqual(first.geometry, "W=0.36/L=0.15")
         self.assertEqual(first.terminals, "1=B 2=G 3=S 4=D")
         marker = ("; **Run 3: cut and code reserved, deferred** "
-                  "(not routed by 2026-12-08; [Decision 0006](0006-run3-array-deferral.md))")
+                  "(proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))")
         self.assertEqual(first.target, "nfet_03v3, 0.36 × 0.28, nf=1; single device in addressed array" + marker)
         self.assertEqual(first.worksheet, "FETModules")
         self.assertEqual(rows[482].worksheet, "ROSC")

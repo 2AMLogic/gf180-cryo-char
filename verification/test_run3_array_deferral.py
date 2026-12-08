@@ -1,4 +1,4 @@
-"""Decision 0006: the five transistor arrays are cut from the Run 3 block and recorded as
+"""Decision 0007: the five transistor arrays are cut from the Run 3 block and recorded as
 deferred. The map's marked rows are exactly the five banks' codes and each keeps the built
 target of its archived master, the switch-bank record repeats the rows, the decision's own
 table names the same codes, and the attestation envelopes carry the map's current digest."""
@@ -13,10 +13,10 @@ from pathlib import Path
 from spec import structure_map
 
 ROOT = Path(__file__).resolve().parents[1]
-DECISION = ROOT / "spec/0006-run3-array-deferral.md"
+DECISION = ROOT / "spec/0007-run3-array-deferral.md"
 PHRASE = "**Run 3: cut and code reserved, deferred**"
-REASON = "not routed by 2026-12-08"
-MARKER = f"{PHRASE} ({REASON}; [Decision 0006](0006-run3-array-deferral.md))"
+REASON = "proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51"
+MARKER = f"{PHRASE} ({REASON}; [Decision 0007](0007-run3-array-deferral.md))"
 BANKS = {"nthin": (1, 80), "pthin": (81, 152), "nthick": (249, 304), "pthick": (305, 360),
          "nnative": (361, 400)}
 DEFERRED = {code for first, last in BANKS.values() for code in range(first, last + 1)}
