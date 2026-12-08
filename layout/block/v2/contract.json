@@ -1,0 +1,385 @@
+{
+  "oscillator_mode": {
+    "_comment": "The target uses pair 1 for VRO and pair 2 for local return. The specimen and supply routes are open. RO_EN alone cannot enable the path from the selected ring to RO_OUT. Decision 0005 (status: proposed) names SEL1[4] as the source of read; until it is ratified and the port, the complement driver and the routes exist, divided-frequency readout is unverified.",
+    "divided_frequency_readout": "RO_READ",
+    "intended_source": "SEL1[4] (ro_read_o from sel_reg.sv), named by spec/0005-oscillator-receiver-mode.md",
+    "open": [
+      "Decision 0005 ratification",
+      "the ro_read_o block-boundary port (not on this block's pin list)",
+      "the complement driver that makes read_b from read",
+      "the read and read_b routes to dut_ro_bank",
+      "verification of divided-frequency readout at RO_OUT"
+    ],
+    "receiver_controls": [
+      "dut_ro_bank.read",
+      "dut_ro_bank.read_b"
+    ],
+    "shared_die": "bidir[2] is SPI_SCLK (docs/pad-table.md); no pad drives the receiver controls",
+    "source_decision_status": "proposed",
+    "standalone_pad": "bidir[2]",
+    "status": "bound"
+  },
+  "outline_um": {
+    "height": 1700,
+    "width": 3048
+  },
+  "pin_order": {
+    "_comment": "North runs west to east in the order of the shared die's north pads. South runs west to east in the order of the controller's pins; each south pin is the controller pin it extends, listed in `bound`.",
+    "north": [
+      "S1",
+      "F1",
+      "F2",
+      "S2",
+      "F3",
+      "S3",
+      "F4",
+      "S4",
+      "GUARD"
+    ],
+    "south": [
+      "RO_OUT",
+      "ADDR[0]",
+      "READY",
+      "CLK",
+      "ADDR[8]",
+      "ADDR[4]",
+      "ADDR[5]",
+      "ADDR[9]",
+      "ADDR[3]",
+      "MEAS_EN",
+      "RO_EN",
+      "ADDR[1]",
+      "ADDR[2]",
+      "ADDR[7]",
+      "RST_N",
+      "ADDR[6]",
+      "RO_READ"
+    ]
+  },
+  "pins": {
+    "ADDR[0]": {
+      "bound": "ctrl.addr[0]",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "ADDR[1]": {
+      "bound": "ctrl.addr[1]",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "ADDR[2]": {
+      "bound": "ctrl.addr[2]",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "ADDR[3]": {
+      "bound": "ctrl.addr[3]",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "ADDR[4]": {
+      "bound": "ctrl.addr[4]",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "ADDR[5]": {
+      "bound": "ctrl.addr[5]",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "ADDR[6]": {
+      "bound": "ctrl.addr[6]",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "ADDR[7]": {
+      "bound": "ctrl.addr[7]",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "ADDR[8]": {
+      "bound": "ctrl.addr[8]",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "ADDR[9]": {
+      "bound": "ctrl.addr[9]",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "CLK": {
+      "bound": "ctrl.clk",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "south 1 clk_pad",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "F1": {
+      "bound": null,
+      "direction": "INOUT",
+      "layer": "Metal4",
+      "note": "force, terminal 1",
+      "shared": "north 2 analog[0]",
+      "side": "N",
+      "use": "SIGNAL"
+    },
+    "F2": {
+      "bound": null,
+      "direction": "INOUT",
+      "layer": "Metal4",
+      "note": "force, terminal 2",
+      "shared": "north 3 bidir[39]",
+      "side": "N",
+      "use": "SIGNAL"
+    },
+    "F3": {
+      "bound": null,
+      "direction": "INOUT",
+      "layer": "Metal4",
+      "note": "force, terminal 3",
+      "shared": "north 5 bidir[37]",
+      "side": "N",
+      "use": "SIGNAL"
+    },
+    "F4": {
+      "bound": null,
+      "direction": "INOUT",
+      "layer": "Metal4",
+      "note": "force, terminal 4",
+      "shared": "north 7 bidir[35]",
+      "side": "N",
+      "use": "SIGNAL"
+    },
+    "GUARD": {
+      "bound": null,
+      "direction": "INOUT",
+      "layer": "Metal4",
+      "note": "driven shield for the selected bus",
+      "shared": "north 10 bidir[33]",
+      "side": "N",
+      "use": "SIGNAL"
+    },
+    "MEAS_EN": {
+      "bound": "ctrl.meas_en",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "READY": {
+      "bound": "ctrl.ready",
+      "direction": "OUTPUT",
+      "layer": "Metal2",
+      "shared": "south 4 bidir[1]",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "RO_EN": {
+      "bound": "ctrl.ro_en",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "RO_OUT": {
+      "bound": "ctrl.ro_out",
+      "direction": "OUTPUT",
+      "layer": "Metal2",
+      "shared": "south 3 bidir[0]",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "RO_READ": {
+      "bound": "ctrl.ro_read",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "note": "Decision 0005 (status: proposed) oscillator receiver mode (0 = isolated current, 1 = divided frequency)",
+      "shared": "select register",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "RST_N": {
+      "bound": "ctrl.rst_n",
+      "direction": "INPUT",
+      "layer": "Metal2",
+      "shared": "south 2 rst_n_pad",
+      "side": "S",
+      "use": "SIGNAL"
+    },
+    "S1": {
+      "bound": null,
+      "direction": "INOUT",
+      "layer": "Metal4",
+      "note": "Kelvin sense, terminal 1",
+      "shared": "north 1 analog[1]",
+      "side": "N",
+      "use": "SIGNAL"
+    },
+    "S2": {
+      "bound": null,
+      "direction": "INOUT",
+      "layer": "Metal4",
+      "note": "Kelvin sense, terminal 2",
+      "shared": "north 4 bidir[38]",
+      "side": "N",
+      "use": "SIGNAL"
+    },
+    "S3": {
+      "bound": null,
+      "direction": "INOUT",
+      "layer": "Metal4",
+      "note": "Kelvin sense, terminal 3",
+      "shared": "north 6 bidir[36]",
+      "side": "N",
+      "use": "SIGNAL"
+    },
+    "S4": {
+      "bound": null,
+      "direction": "INOUT",
+      "layer": "Metal4",
+      "note": "Kelvin sense, terminal 4",
+      "shared": "north 8 bidir[34]",
+      "side": "N",
+      "use": "SIGNAL"
+    },
+    "VDD": {
+      "bound": null,
+      "direction": "INOUT",
+      "layer": "Metal4",
+      "note": "four Metal4 tabs on each east and west edge connect through Via4 to the inner Metal5 ring",
+      "shared": "template supply pads",
+      "side": "E",
+      "use": "POWER"
+    },
+    "VSS": {
+      "bound": null,
+      "direction": "INOUT",
+      "layer": "Metal5",
+      "note": "the outer Metal5 ring, flush with the boundary; its east and west sides are four pin segments each",
+      "shared": "template ground pads",
+      "side": "E",
+      "use": "GROUND"
+    }
+  },
+  "region": {
+    "_comment": "floorplan/regions.csv and docs/pad-table.md at the pinned commit. The region is measured from the core's lower-left corner; the block's own origin is its south-west corner.",
+    "commit": "c23f40034af347bf46036fbe7a5dd89edc57fdf3",
+    "core_origin_um": [
+      0,
+      3238
+    ],
+    "height_um": 1700,
+    "name": "cryo-char",
+    "repo": "2AMLogic/gf180-ws-run3",
+    "status": "provisional",
+    "width_um": 3048
+  },
+  "scenarios": {
+    "_comment": "The delivered block is the `region` scenario: it fits the shared die's allocation. `full` keeps every specimen; fit-study.json states the outline it needs.",
+    "full": {
+      "cut": [],
+      "outline_um": null
+    },
+    "keep_454": {
+      "cut": [
+        455
+      ],
+      "outline_um": null
+    },
+    "keep_455": {
+      "cut": [
+        454
+      ],
+      "outline_um": null
+    },
+    "region": {
+      "cut": [
+        454,
+        455
+      ],
+      "outline_um": {
+        "height_um": 1000,
+        "width_um": 3048
+      }
+    },
+    "region_v2_full_45": {
+      "cut": [],
+      "note": "Release A.3 full 45-macro block restoring all 5 transistor-array banks and both perimeter MIMs (454, 455).",
+      "outline_um": {
+        "height": 1700,
+        "width": 3048
+      }
+    }
+  },
+  "schema": "gf180-cryo-char.layout.block-contract/1",
+  "supplies": {
+    "VDD": {
+      "nominal_v": 3.3,
+      "pads": "dvdd_pads[0:5], vdd_pads[0:1]",
+      "role": "core supply and the isolated-NMOS deep-Nwell pickup potential (spec/die-plan.md)"
+    },
+    "VSS": {
+      "nominal_v": 0.0,
+      "pads": "dvss_pads[0:7], vss_pads[0:1]",
+      "role": "common return: substrate guards, P-well ties and the selector supplies"
+    },
+    "_comment": "The block is pad-free, so the foundry's I/O rails DVDD and DVSS are not its pins; the shared die's power grid ties DVDD to VDD and DVSS to VSS at the pads."
+  },
+  "supply_bindings": {
+    "*_bank with a VSS pin": {
+      "VSS": "VSS"
+    },
+    "_comment": "The bindings the carrier straps today (flow/shuttle-stream/README.md). The block's supply wiring is not drawn yet; the bindings are what it will implement.",
+    "cryo_char_ctrl": {
+      "VDD": "VDD",
+      "VSS": "VSS"
+    },
+    "dut_isofet_bank": {
+      "VDD": "VDD (deep-Nwell pickups)",
+      "VSS": "VSS (outer P+ guards)"
+    },
+    "dut_ro_bank": {
+      "vprog": "VDD",
+      "vss": "not a supply: the isolated local return, measured through selection pair 2",
+      "vsub": "VSS"
+    },
+    "sw_bank_*": {
+      "vdd": "VDD",
+      "vss": "VSS"
+    }
+  },
+  "top": "cryo_char_block"
+}
