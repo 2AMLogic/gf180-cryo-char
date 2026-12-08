@@ -443,7 +443,9 @@ def _census_agrees(out: Path, staged: dict, census: dict) -> None:
         raise spot.DriverError("cup-census.json disagrees with the CUP deck report beside it")
 
 
-def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) -> dict:
+def _diecheck_fields(
+    out: Path, staged: dict, result: dict, bundle: Path, args, cup: bool = True, summary: str = "diecheck.json"
+) -> dict:
     """The die-check record beyond the shared header, ``status`` included.
 
     The job's summary is trusted only as far as the reports beside it: each
@@ -456,14 +458,19 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
     harness state. ``error`` is a job that left no summary (reclaimed or
     killed at the cap before writing it), or one whose report is missing
     without a recorded timeout or skip.
+
+    A pad-free block (``cup`` false, the ``blockcheck`` stage) runs three deck
+    selections and no census; its summary is ``blockcheck.json`` and its
+    record names the top cell it checked.
     """
-    job = spot.load_json(out / "diecheck.json")
+    job = spot.load_json(out / summary)
+    deck_reports = DRC_REPORTS if cup else DRC_REPORTS[:3]
     reports = [
         ("lvs", "lvs", "lvs.json", ("status", "mismatch_count")),
         ("open_control", "lvs", "lvs-open.json", ("status",)),
         *[
             (f"drc.stages.{index}", stage, filename, ("status", "violation_count"))
-            for index, (stage, filename) in enumerate(DRC_REPORTS)
+            for index, (stage, filename) in enumerate(deck_reports)
         ],
     ]
     keys = ("lvs", "open_control", "drc")
@@ -501,7 +508,8 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
             "status": "error",
             **({"input": staged["input"]} if staged.get("input") else {}),
         }
-    if job["input"]["gds"]["sha256"] != staged["input"]["gds"]["sha256"]:
+    given = job["input"]["gds"] if cup else job["input"].get("unfilled")
+    if not given or given.get("sha256") != staged["input"]["gds"]["sha256"]:
         raise spot.DriverError("the job checked a different GDS than the one staged")
     if job["input"]["def"]["sha256"] != staged["input"]["def"]["sha256"]:
         raise spot.DriverError("the job read a different DEF than the one staged")
@@ -519,12 +527,27 @@ def _diecheck_fields(out: Path, staged: dict, result: dict, bundle: Path, args) 
                 SKIPPED_RC,
             ):
                 return {"status": "error", **{k: job[k] for k in keys if k in job}}
-    _census_agrees(out, staged, (job.get("drc") or {}).get("cup_census") or {})
+    if cup:
+        _census_agrees(out, staged, (job.get("drc") or {}).get("cup_census") or {})
 
     passed = job.get("pass") is True and result["ok"]
+    filled = None
+    if not cup and passed:
+        # The filled stream is the block the shared die places; it is too
+        # large for git and goes to the artifact store, as a built die does.
+        gds = out / "filled.gds"
+        tools = spot.load_json(out / "tools.json", {}) or {}
+        checked = job["input"]["gds"]
+        if not gds.is_file() or gds.stat().st_size != checked["bytes"] or records.sha256_file(gds) != checked["sha256"]:
+            raise spot.DriverError("collected filled.gds differs from the checked GDS")
+        artifact = artifact_put(gds, f"block/{bundle.name}/cryo_char_block.gds", tools.get("klayout", "klayout"))
+        if artifact.get("sha256") != checked["sha256"] or artifact.get("size") != checked["bytes"]:
+            raise spot.DriverError("artifact entry differs from the checked GDS")
+        filled = {**checked, "artifact": artifact}
     return {
         "status": "pass" if passed else "fail",
         "input": job["input"],
+        **({} if cup else {"top": job.get("pins", {}).get("top"), "gds": filled}),
         "pins": job["pins"],
         "options": job["options"],
         "check": job["check"],
@@ -620,6 +643,7 @@ _FIELDS = {
     "build": _build_fields,
     "precheck": _precheck_fields,
     "diecheck": _diecheck_fields,
+    "blockcheck": lambda *a: _diecheck_fields(*a, cup=False, summary="blockcheck.json"),
     "reroute": _reroute_fields,
     "fill": _fill_fields,
 }
@@ -821,18 +845,22 @@ def recovered_submit_record(group: str, stage: str, shard: Path) -> dict:
                 "sha256": job["input"]["sha256"],
                 "bytes": job["input"]["bytes"],
             }
-    elif stage == "diecheck":
+    elif stage in ("diecheck", "blockcheck"):
         out_dir = shard / "files" / spot.STAGES[stage]["output"]
-        job = spot.load_json(out_dir / "diecheck.json")
+        job = spot.load_json(out_dir / ("diecheck.json" if stage == "diecheck" else "blockcheck.json"))
         if job:
+            original = job["input"].get("unfilled" if stage == "blockcheck" else "gds")
+            if not original or not original.get("name") or not original.get("sha256"):
+                raise spot.DriverError(f"{stage} summary is missing the staged GDS identity")
             staged["input"] = {
-                "label": Path(job["input"]["gds"]["name"]).stem,
-                "gds": job["input"]["gds"],
+                "label": Path(original["name"]).stem,
+                "gds": original,
                 "def": job["input"]["def"],
                 "break": (job.get("open_control") or {}).get("break"),
                 "budget": (job.get("options") or {}).get("budget", {}),
+                **({} if stage == "diecheck" else {"top": (job.get("pins") or {}).get("top")}),
             }
-        else:
+        elif stage == "diecheck":
             partial = _partial_diecheck_input(out_dir)
             if partial:
                 staged["input"] = partial

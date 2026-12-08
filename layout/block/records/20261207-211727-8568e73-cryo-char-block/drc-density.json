@@ -1,0 +1,1363 @@
+{
+  "schema_version": 3,
+  "file": {
+    "path": "diecheck/out/filled.gds",
+    "scope": "repo"
+  },
+  "deck": "$PDK_ROOT/ciel/gf180mcu/versions/792ef67037d74c8c51811eab3ce23cf793491296/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc",
+  "engine": "klayout",
+  "top": "cryo_char_block",
+  "environment": {
+    "klayout_binary": "/nix/store/pbq1kkpw4pyzsm582vz7jk2ayypzd2c0-devshell-dir/bin/klayout",
+    "klayout_binary_sha256": "d4ad5bdebebf7ac10bb48c9838d4952fc251234979a630e92ea16e9743975127"
+  },
+  "deck_output": {
+    "stdout": "2026-12-07 20:08:29 +0000: Memory Usage (414124K) : Starting running GF180MCU Klayout DRC runset on /var/tmp/eda-job-cryo4-blockcheck-20261207T181250Z-s00/src/diecheck/out/filled.gds\n2026-12-07 20:08:29 +0000: Memory Usage (414124K) : Ruby Version for klayout: 3.4.9\n2026-12-07 20:08:29 +0000: Memory Usage (415660K) : Input file: /var/tmp/eda-job-cryo4-blockcheck-20261207T181250Z-s00/src/diecheck/out/filled.gds\n2026-12-07 20:08:29 +0000: Memory Usage (415660K) : DRC Run Report: <klt-drc-klayout-workdir>/report.lyrdb\n2026-12-07 20:08:29 +0000: Memory Usage (415660K) : MIM Option selected: B\n2026-12-07 20:08:29 +0000: Memory Usage (415660K) : Verbose enabled: false\n2026-12-07 20:08:29 +0000: Memory Usage (415660K) : Number of parallel workers: 8\n2026-12-07 20:08:29 +0000: Memory Usage (415660K) : Number of threads for DRC functions: 16\n2026-12-07 20:08:29 +0000: Memory Usage (415660K) : Run mode: deep\n2026-12-07 20:08:29 +0000: Memory Usage (415660K) : metal_top selected: 11K\n2026-12-07 20:08:29 +0000: Memory Usage (415660K) : metal_level selected: 5LM\n2026-12-07 20:08:29 +0000: Memory Usage (415660K) : Selected decks: density\n2026-12-07 20:08:29 +0000: Memory Usage (450124K) : Total area of the design is 3048000.0 um^2.\n2026-12-07 20:08:29 +0000: Memory Usage (450124K) : Read in polygons from layers\n2026-12-07 20:08:29 +0000: Memory Usage (451404K) : comp has 23116 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (451532K) : dnwell has 38 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (451660K) : nwell has 8702 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (451660K) : lvpwell has 3006 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (451916K) : dualgate has 3132 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (452172K) : poly2_drawn has 24361 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (452428K) : nplus has 11584 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (452812K) : pplus has 11184 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (452812K) : sab has 16 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (452940K) : esd has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (452940K) : resistor has 8 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (453068K) : fhres has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (453068K) : fusetop has 20 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (453068K) : fusewindow_d has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (453196K) : polyfuse has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (453196K) : mvsd has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (453196K) : mvpsd has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (453196K) : nat has 48 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454092K) : comp_dummy has 30915 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : poly2_dummy has 29482 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : schottky_diode has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : zener has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : res_mk has 16 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : opc_drc has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : v5_xtor has 2882 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : cap_mk has 20 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : mos_cap_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : ind_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : diode_mk has 20 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : drc_bjt has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : lvs_bjt has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : mim_l_mk has 20 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : latchup_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454732K) : guard_ring_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454860K) : otp_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454860K) : mtpmark has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454860K) : neo_ee_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454988K) : sramcore has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454988K) : lvs_rf has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (454988K) : lvs_drain has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455116K) : hvpolyrs has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455116K) : lvs_io has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455116K) : probe_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455244K) : esd_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455244K) : lvs_source has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455244K) : well_diode_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455244K) : ldmos_xtor has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455372K) : plfuse has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455372K) : efuse_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455372K) : mcell_feol_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455500K) : ymtp_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455500K) : dev_wf_mk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455500K) : comp_label has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455628K) : poly2_label has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455628K) : mdiode has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455628K) : ndmy has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455628K) : pmndmy has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455628K) : pad has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455628K) : ubmpperi has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455628K) : ubmparray has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455628K) : ubmeplate has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455628K) : pr_bndry has 2883 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (455756K) : border has 2 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (456012K) : contact has 245661 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (456140K) : metal1_drawn has 69549 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (456140K) : metal1_slot has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (462540K) : metal1_dummy has 180075 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (462540K) : metal1_label has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (462540K) : metal1_blk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (462540K) : metal1_res has 46 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (462540K) : via1 has 26544 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (462540K) : metal2_drawn has 60171 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (462540K) : metal2_slot has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (465356K) : metal2_dummy has 194830 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (465356K) : metal2_blk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (465356K) : metal2_label has 192 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (465356K) : metal2_res has 397 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (465356K) : via2 has 15521 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (465356K) : metal3_drawn has 9960 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (465356K) : metal3_slot has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (468172K) : metal3_dummy has 186731 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (468172K) : metal3_blk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (468172K) : metal3_label has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (468172K) : metal3_res has 373 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (468172K) : via3 has 1843 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (468172K) : metal4_drawn has 1297 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (468172K) : metal4_slot has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (470604K) : metal4_dummy has 170772 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (470604K) : metal4_blk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (470604K) : metal4_label has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (470604K) : metal4_res has 359 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (470604K) : via4 has 46700 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (470604K) : metal5_drawn has 46516 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (470604K) : metal5_slot has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (470604K) : metal5_dummy has 112175 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (470604K) : metal5_blk has 0 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (470604K) : metal5_label has 5 polygons\n2026-12-07 20:08:29 +0000: Memory Usage (470604K) : metal5_res has 206 polygons\n2026-12-07 20:08:31 +0000: Memory Usage (505152K) : No rules requiring connectivity, skipping connectivity generation.\n2026-12-07 20:08:31 +0000: Memory Usage (505152K) : # Setup took 1.972243216 seconds\n2026-12-07 20:08:31 +0000: Memory Usage (505152K) : Starting GF180MCU DRC rules.\n2026-12-07 20:08:31 +0000: Memory Usage (505152K) : Starting DRC in isolated parallel mode: executing 1 deck(s).\n2026-12-07 20:08:31 +0000: Memory Usage (316380K) : Executing deck : density\n2026-12-07 20:08:31 +0000: Memory Usage (327080K) : Executing rule DCF.1a\n2026-12-07 20:08:33 +0000: Memory Usage (408792K) : Executing rule DCF.1b\n2026-12-07 20:08:33 +0000: Memory Usage (408792K) : COMP ratio: 42.34147417650918 %\n2026-12-07 20:08:33 +0000: Memory Usage (408792K) : Executing rule DCF.1d\n2026-12-07 20:08:33 +0000: Memory Usage (408792K) : Executing rule PL.8\n2026-12-07 20:08:33 +0000: Memory Usage (409176K) : Poly2 ratio: 45.18776219816273 %\n2026-12-07 20:08:33 +0000: Memory Usage (409176K) : Executing rule M1.4\n2026-12-07 20:08:34 +0000: Memory Usage (442236K) : Metal1 ratio: 42.26874823162729 %\n2026-12-07 20:08:34 +0000: Memory Usage (442236K) : Executing rule M2.4\n2026-12-07 20:08:36 +0000: Memory Usage (472056K) : Metal2 ratio: 40.25124746391076 %\n2026-12-07 20:08:36 +0000: Memory Usage (472056K) : Executing rule M3.4\n2026-12-07 20:08:36 +0000: Memory Usage (489240K) : Metal3 ratio: 39.74089717519685 %\n2026-12-07 20:08:36 +0000: Memory Usage (489240K) : Executing rule M4.4\n2026-12-07 20:08:37 +0000: Memory Usage (497940K) : Metal4 ratio: 50.815512877296584 %\n2026-12-07 20:08:37 +0000: Memory Usage (497940K) : Executing rule M5.4\n2026-12-07 20:08:37 +0000: Memory Usage (497940K) : Metal5 ratio: 49.94078554133858 %\n2026-12-07 20:08:37 +0000: Memory Usage (497940K) : Executing rule MT.3\n2026-12-07 20:08:37 +0000: Memory Usage (497940K) : MetalTop ratio: 49.94078554133858 %\n2026-12-07 20:08:37 +0000: Memory Usage (498068K) : Completed deck : density\n2026-12-07 20:08:38 +0000: Memory Usage (505808K) : \n2026-12-07 20:08:38 +0000: Memory Usage (505808K) : DRC RESULT: SUCCESS (0 violations)\n2026-12-07 20:08:38 +0000: Memory Usage (505808K) : # DRC Total Run time 9.094406988 seconds\n",
+    "truncated": false,
+    "line_count": 139
+  },
+  "native_deck": {
+    "deck_selection": {
+      "requested": "density",
+      "selected": [
+        "density"
+      ],
+      "omitted": [
+        "CO.10_no_contact_on_poly_gate",
+        "CO.11_no_contact_on_field_oxide",
+        "CO.1_min_max_contact_size",
+        "CO.2a_min_contact_spacing",
+        "CO.2b_contact_array_spacing",
+        "CO.3_poly2_overlap",
+        "CO.4_comp_overlap",
+        "CO.5a_nplus_overlap_butted",
+        "CO.5b_pplus_overlap_butted",
+        "CO.6_metal1_overlap",
+        "CO.6a_metal1_eol_overlap",
+        "CO.6b_adjacent_edge_overlap",
+        "CO.7_comp_to_poly_spacing",
+        "CO.8_poly_to_comp_spacing",
+        "CO.9_no_contact_on_butting_edge",
+        "V1.1",
+        "V1.2a",
+        "V1.2b",
+        "V1.3a",
+        "V1.3c",
+        "V1.3d",
+        "V1.4a",
+        "V1.4b",
+        "V1.4c",
+        "V2.1",
+        "V2.2a",
+        "V2.2b",
+        "V2.3b",
+        "V2.3c",
+        "V2.3d",
+        "V2.4a",
+        "V2.4b",
+        "V2.4c",
+        "V3.1",
+        "V3.2a",
+        "V3.2b",
+        "V3.3b",
+        "V3.3c",
+        "V3.3d",
+        "V3.4a",
+        "V3.4b",
+        "V3.4c",
+        "V4.1",
+        "V4.2a",
+        "V4.2b",
+        "V4.3b",
+        "V4.3c",
+        "V4.3d",
+        "V4.4a",
+        "V4.4b",
+        "V4.4c",
+        "V5.1",
+        "V5.2a",
+        "V5.2b",
+        "V5.3b",
+        "V5.3c",
+        "V5.3d",
+        "V5.4a",
+        "V5.4b",
+        "V5.4c",
+        "antenna_contact",
+        "antenna_metal1",
+        "antenna_metal2",
+        "antenna_metal3",
+        "antenna_metal4",
+        "antenna_metal5",
+        "antenna_metaltop",
+        "antenna_poly2",
+        "antenna_via1",
+        "antenna_via2",
+        "antenna_via3",
+        "antenna_via4",
+        "antenna_via5",
+        "cup",
+        "df_10",
+        "df_11",
+        "df_12",
+        "df_13_lv",
+        "df_13_mv",
+        "df_14_lv",
+        "df_14_mv",
+        "df_16_lv",
+        "df_16_mv",
+        "df_17_lv",
+        "df_17_mv",
+        "df_18",
+        "df_19_lv",
+        "df_19_mv",
+        "df_1a_lv",
+        "df_1a_mv",
+        "df_1c",
+        "df_2a_lv",
+        "df_2a_mv",
+        "df_2b",
+        "df_3a_lv",
+        "df_3a_mv",
+        "df_3b",
+        "df_3c_lv",
+        "df_3c_mv",
+        "df_4a_lv",
+        "df_4a_mv",
+        "df_4b_lv",
+        "df_4b_mv",
+        "df_4c_lv",
+        "df_4c_mv",
+        "df_4d_lv",
+        "df_4d_mv",
+        "df_4e_lv",
+        "df_4e_mv",
+        "df_5_lv",
+        "df_5_mv",
+        "df_6_lv",
+        "df_6_mv",
+        "df_7_lv",
+        "df_7_mv",
+        "df_8_lv",
+        "df_8_mv",
+        "df_9",
+        "dnwell",
+        "drc_bjt",
+        "dualgate",
+        "dummy_comp",
+        "dummy_exclude",
+        "dummy_metal1",
+        "dummy_metal2",
+        "dummy_metal3",
+        "dummy_metal4",
+        "dummy_metal5",
+        "dummy_metal6",
+        "dummy_poly2",
+        "efuse",
+        "esd",
+        "geom_base_1",
+        "geom_base_2",
+        "geom_dbu",
+        "geom_m1m2",
+        "geom_m3",
+        "geom_m4",
+        "geom_m5",
+        "geom_metaltop",
+        "geom_topmarkers",
+        "guard_ring",
+        "guard_ring_wedge",
+        "hres",
+        "ldnmos",
+        "ldpmos",
+        "lres",
+        "lvpwell",
+        "lvs_bjt",
+        "mcell",
+        "metal1",
+        "metal2",
+        "metal3",
+        "metal4",
+        "metal5",
+        "metaltop",
+        "metaltop_30k",
+        "mim_a",
+        "mim_b",
+        "mslot1",
+        "mslot2",
+        "mslot3",
+        "mslot4",
+        "mslot5",
+        "mslot6",
+        "nat",
+        "nplus",
+        "nwell",
+        "otp_mk",
+        "poly2",
+        "pplus",
+        "pres",
+        "sab",
+        "sram_3p3",
+        "sram_5p0",
+        "ymtp_mk"
+      ],
+      "narrowed": true,
+      "started": [
+        "density"
+      ],
+      "not_reached": []
+    }
+  },
+  "rule_selection": {
+    "selectors": [
+      "density"
+    ],
+    "subset": true,
+    "omitted": [
+      "CO.10_no_contact_on_poly_gate",
+      "CO.11_no_contact_on_field_oxide",
+      "CO.1_min_max_contact_size",
+      "CO.2a_min_contact_spacing",
+      "CO.2b_contact_array_spacing",
+      "CO.3_poly2_overlap",
+      "CO.4_comp_overlap",
+      "CO.5a_nplus_overlap_butted",
+      "CO.5b_pplus_overlap_butted",
+      "CO.6_metal1_overlap",
+      "CO.6a_metal1_eol_overlap",
+      "CO.6b_adjacent_edge_overlap",
+      "CO.7_comp_to_poly_spacing",
+      "CO.8_poly_to_comp_spacing",
+      "CO.9_no_contact_on_butting_edge",
+      "V1.1",
+      "V1.2a",
+      "V1.2b",
+      "V1.3a",
+      "V1.3c",
+      "V1.3d",
+      "V1.4a",
+      "V1.4b",
+      "V1.4c",
+      "V2.1",
+      "V2.2a",
+      "V2.2b",
+      "V2.3b",
+      "V2.3c",
+      "V2.3d",
+      "V2.4a",
+      "V2.4b",
+      "V2.4c",
+      "V3.1",
+      "V3.2a",
+      "V3.2b",
+      "V3.3b",
+      "V3.3c",
+      "V3.3d",
+      "V3.4a",
+      "V3.4b",
+      "V3.4c",
+      "V4.1",
+      "V4.2a",
+      "V4.2b",
+      "V4.3b",
+      "V4.3c",
+      "V4.3d",
+      "V4.4a",
+      "V4.4b",
+      "V4.4c",
+      "V5.1",
+      "V5.2a",
+      "V5.2b",
+      "V5.3b",
+      "V5.3c",
+      "V5.3d",
+      "V5.4a",
+      "V5.4b",
+      "V5.4c",
+      "antenna_contact",
+      "antenna_metal1",
+      "antenna_metal2",
+      "antenna_metal3",
+      "antenna_metal4",
+      "antenna_metal5",
+      "antenna_metaltop",
+      "antenna_poly2",
+      "antenna_via1",
+      "antenna_via2",
+      "antenna_via3",
+      "antenna_via4",
+      "antenna_via5",
+      "cup",
+      "df_10",
+      "df_11",
+      "df_12",
+      "df_13_lv",
+      "df_13_mv",
+      "df_14_lv",
+      "df_14_mv",
+      "df_16_lv",
+      "df_16_mv",
+      "df_17_lv",
+      "df_17_mv",
+      "df_18",
+      "df_19_lv",
+      "df_19_mv",
+      "df_1a_lv",
+      "df_1a_mv",
+      "df_1c",
+      "df_2a_lv",
+      "df_2a_mv",
+      "df_2b",
+      "df_3a_lv",
+      "df_3a_mv",
+      "df_3b",
+      "df_3c_lv",
+      "df_3c_mv",
+      "df_4a_lv",
+      "df_4a_mv",
+      "df_4b_lv",
+      "df_4b_mv",
+      "df_4c_lv",
+      "df_4c_mv",
+      "df_4d_lv",
+      "df_4d_mv",
+      "df_4e_lv",
+      "df_4e_mv",
+      "df_5_lv",
+      "df_5_mv",
+      "df_6_lv",
+      "df_6_mv",
+      "df_7_lv",
+      "df_7_mv",
+      "df_8_lv",
+      "df_8_mv",
+      "df_9",
+      "dnwell",
+      "drc_bjt",
+      "dualgate",
+      "dummy_comp",
+      "dummy_exclude",
+      "dummy_metal1",
+      "dummy_metal2",
+      "dummy_metal3",
+      "dummy_metal4",
+      "dummy_metal5",
+      "dummy_metal6",
+      "dummy_poly2",
+      "efuse",
+      "esd",
+      "geom_base_1",
+      "geom_base_2",
+      "geom_dbu",
+      "geom_m1m2",
+      "geom_m3",
+      "geom_m4",
+      "geom_m5",
+      "geom_metaltop",
+      "geom_topmarkers",
+      "guard_ring",
+      "guard_ring_wedge",
+      "hres",
+      "ldnmos",
+      "ldpmos",
+      "lres",
+      "lvpwell",
+      "lvs_bjt",
+      "mcell",
+      "metal1",
+      "metal2",
+      "metal3",
+      "metal4",
+      "metal5",
+      "metaltop",
+      "metaltop_30k",
+      "mim_a",
+      "mim_b",
+      "mslot1",
+      "mslot2",
+      "mslot3",
+      "mslot4",
+      "mslot5",
+      "mslot6",
+      "nat",
+      "nplus",
+      "nwell",
+      "otp_mk",
+      "poly2",
+      "pplus",
+      "pres",
+      "sab",
+      "sram_3p3",
+      "sram_5p0",
+      "ymtp_mk"
+    ],
+    "selected": [
+      "density"
+    ]
+  },
+  "dbu_um": 0.001,
+  "status": "clean_partial",
+  "violation_count": 0,
+  "rule_counts": {},
+  "coverage": {
+    "deck_layers": [],
+    "layers_checked": [],
+    "rule_categories": [
+      "DCF.1a"
+    ],
+    "rules_checked": [
+      "DCF.1a"
+    ],
+    "layers_in_stream_without_rules": [],
+    "rules_skipped": [],
+    "voltage_domain_warnings": [],
+    "unchecked_rules": [],
+    "deck_scope": [],
+    "unmodeled_rules": [],
+    "isolation_only_rules": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "DCF.1a"
+    ],
+    "skipped": [
+      {
+        "id": "native_deck:[\"CO.10_no_contact_on_poly_gate\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.11_no_contact_on_field_oxide\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.1_min_max_contact_size\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.2a_min_contact_spacing\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.2b_contact_array_spacing\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.3_poly2_overlap\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.4_comp_overlap\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.5a_nplus_overlap_butted\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.5b_pplus_overlap_butted\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.6_metal1_overlap\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.6a_metal1_eol_overlap\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.6b_adjacent_edge_overlap\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.7_comp_to_poly_spacing\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.8_poly_to_comp_spacing\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"CO.9_no_contact_on_butting_edge\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V1.1\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V1.2a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V1.2b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V1.3a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V1.3c\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V1.3d\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V1.4a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V1.4b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V1.4c\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V2.1\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V2.2a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V2.2b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V2.3b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V2.3c\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V2.3d\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V2.4a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V2.4b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V2.4c\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V3.1\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V3.2a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V3.2b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V3.3b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V3.3c\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V3.3d\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V3.4a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V3.4b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V3.4c\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V4.1\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V4.2a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V4.2b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V4.3b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V4.3c\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V4.3d\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V4.4a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V4.4b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V4.4c\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V5.1\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V5.2a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V5.2b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V5.3b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V5.3c\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V5.3d\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V5.4a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V5.4b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"V5.4c\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_contact\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_metal1\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_metal2\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_metal3\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_metal4\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_metal5\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_metaltop\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_poly2\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_via1\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_via2\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_via3\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_via4\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"antenna_via5\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"cup\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_10\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_11\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_12\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_13_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_13_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_14_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_14_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_16_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_16_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_17_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_17_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_18\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_19_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_19_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_1a_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_1a_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_1c\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_2a_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_2a_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_2b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_3a_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_3a_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_3b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_3c_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_3c_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_4a_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_4a_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_4b_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_4b_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_4c_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_4c_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_4d_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_4d_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_4e_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_4e_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_5_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_5_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_6_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_6_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_7_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_7_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_8_lv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_8_mv\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"df_9\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"dnwell\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"drc_bjt\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"dualgate\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"dummy_comp\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"dummy_exclude\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"dummy_metal1\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"dummy_metal2\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"dummy_metal3\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"dummy_metal4\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"dummy_metal5\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"dummy_metal6\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"dummy_poly2\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"efuse\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"esd\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"geom_base_1\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"geom_base_2\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"geom_dbu\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"geom_m1m2\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"geom_m3\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"geom_m4\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"geom_m5\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"geom_metaltop\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"geom_topmarkers\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"guard_ring\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"guard_ring_wedge\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"hres\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"ldnmos\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"ldpmos\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"lres\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"lvpwell\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"lvs_bjt\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"mcell\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"metal1\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"metal2\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"metal3\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"metal4\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"metal5\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"metaltop\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"metaltop_30k\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"mim_a\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"mim_b\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"mslot1\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"mslot2\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"mslot3\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"mslot4\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"mslot5\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"mslot6\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"nat\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"nplus\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"nwell\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"otp_mk\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"poly2\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"pplus\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"pres\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"sab\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"sram_3p3\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"sram_5p0\"]",
+        "reason": "not_selected"
+      },
+      {
+        "id": "native_deck:[\"ymtp_mk\"]",
+        "reason": "not_selected"
+      }
+    ],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "violations": [],
+  "coverage_assertion": {
+    "kind": "expected_rule_category_names",
+    "expected_names": [
+      "DCF.1a"
+    ],
+    "observed_names": [
+      "DCF.1a"
+    ],
+    "missing_names": [],
+    "unexpected_names": [],
+    "satisfied": true,
+    "omitted_decks": [
+      "CO.10_no_contact_on_poly_gate",
+      "CO.11_no_contact_on_field_oxide",
+      "CO.1_min_max_contact_size",
+      "CO.2a_min_contact_spacing",
+      "CO.2b_contact_array_spacing",
+      "CO.3_poly2_overlap",
+      "CO.4_comp_overlap",
+      "CO.5a_nplus_overlap_butted",
+      "CO.5b_pplus_overlap_butted",
+      "CO.6_metal1_overlap",
+      "CO.6a_metal1_eol_overlap",
+      "CO.6b_adjacent_edge_overlap",
+      "CO.7_comp_to_poly_spacing",
+      "CO.8_poly_to_comp_spacing",
+      "CO.9_no_contact_on_butting_edge",
+      "V1.1",
+      "V1.2a",
+      "V1.2b",
+      "V1.3a",
+      "V1.3c",
+      "V1.3d",
+      "V1.4a",
+      "V1.4b",
+      "V1.4c",
+      "V2.1",
+      "V2.2a",
+      "V2.2b",
+      "V2.3b",
+      "V2.3c",
+      "V2.3d",
+      "V2.4a",
+      "V2.4b",
+      "V2.4c",
+      "V3.1",
+      "V3.2a",
+      "V3.2b",
+      "V3.3b",
+      "V3.3c",
+      "V3.3d",
+      "V3.4a",
+      "V3.4b",
+      "V3.4c",
+      "V4.1",
+      "V4.2a",
+      "V4.2b",
+      "V4.3b",
+      "V4.3c",
+      "V4.3d",
+      "V4.4a",
+      "V4.4b",
+      "V4.4c",
+      "V5.1",
+      "V5.2a",
+      "V5.2b",
+      "V5.3b",
+      "V5.3c",
+      "V5.3d",
+      "V5.4a",
+      "V5.4b",
+      "V5.4c",
+      "antenna_contact",
+      "antenna_metal1",
+      "antenna_metal2",
+      "antenna_metal3",
+      "antenna_metal4",
+      "antenna_metal5",
+      "antenna_metaltop",
+      "antenna_poly2",
+      "antenna_via1",
+      "antenna_via2",
+      "antenna_via3",
+      "antenna_via4",
+      "antenna_via5",
+      "cup",
+      "df_10",
+      "df_11",
+      "df_12",
+      "df_13_lv",
+      "df_13_mv",
+      "df_14_lv",
+      "df_14_mv",
+      "df_16_lv",
+      "df_16_mv",
+      "df_17_lv",
+      "df_17_mv",
+      "df_18",
+      "df_19_lv",
+      "df_19_mv",
+      "df_1a_lv",
+      "df_1a_mv",
+      "df_1c",
+      "df_2a_lv",
+      "df_2a_mv",
+      "df_2b",
+      "df_3a_lv",
+      "df_3a_mv",
+      "df_3b",
+      "df_3c_lv",
+      "df_3c_mv",
+      "df_4a_lv",
+      "df_4a_mv",
+      "df_4b_lv",
+      "df_4b_mv",
+      "df_4c_lv",
+      "df_4c_mv",
+      "df_4d_lv",
+      "df_4d_mv",
+      "df_4e_lv",
+      "df_4e_mv",
+      "df_5_lv",
+      "df_5_mv",
+      "df_6_lv",
+      "df_6_mv",
+      "df_7_lv",
+      "df_7_mv",
+      "df_8_lv",
+      "df_8_mv",
+      "df_9",
+      "dnwell",
+      "drc_bjt",
+      "dualgate",
+      "dummy_comp",
+      "dummy_exclude",
+      "dummy_metal1",
+      "dummy_metal2",
+      "dummy_metal3",
+      "dummy_metal4",
+      "dummy_metal5",
+      "dummy_metal6",
+      "dummy_poly2",
+      "efuse",
+      "esd",
+      "geom_base_1",
+      "geom_base_2",
+      "geom_dbu",
+      "geom_m1m2",
+      "geom_m3",
+      "geom_m4",
+      "geom_m5",
+      "geom_metaltop",
+      "geom_topmarkers",
+      "guard_ring",
+      "guard_ring_wedge",
+      "hres",
+      "ldnmos",
+      "ldpmos",
+      "lres",
+      "lvpwell",
+      "lvs_bjt",
+      "mcell",
+      "metal1",
+      "metal2",
+      "metal3",
+      "metal4",
+      "metal5",
+      "metaltop",
+      "metaltop_30k",
+      "mim_a",
+      "mim_b",
+      "mslot1",
+      "mslot2",
+      "mslot3",
+      "mslot4",
+      "mslot5",
+      "mslot6",
+      "nat",
+      "nplus",
+      "nwell",
+      "otp_mk",
+      "poly2",
+      "pplus",
+      "pres",
+      "sab",
+      "sram_3p3",
+      "sram_5p0",
+      "ymtp_mk"
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.9.3.dev6665+g7ccd86879437",
+    "klt_git_commit": "7ccd868794371c038f08a74a40a7c06de809e774",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@7ccd868794371c038f08a74a40a7c06de809e774",
+    "klayout_version": "0.30.12",
+    "pdk": {
+      "name": "gf180mcuD",
+      "source": "--pdk-root flag",
+      "version": "open_pdks 792ef67037d74c8c51811eab3ce23cf793491296",
+      "compatibility": {
+        "status": "mismatch",
+        "package": "open_pdks-gf180mcu",
+        "expected": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+      },
+      "install": null,
+      "store_layout": "manager_family"
+    },
+    "deck": {
+      "name": "gf180mcu.drc",
+      "content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+      "released": false,
+      "options": {
+        "variant": "gf180mcuD",
+        "decks": "density",
+        "workers": "8"
+      },
+      "tree": {
+        "file_count": 6,
+        "content_hash": "sha256:8af3b4875893f3ffbff639bd7e2966c5e3b9b27f70d03e86d6da46ca9510fbc4",
+        "release": "377457c"
+      }
+    },
+    "input": {
+      "content_hash": "sha256:e93c58377849a46d7da7f07dd5db8263ca24487ec17236411a5676a1cd600b86",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true,
+    "klayout_module_version": "0.30.14"
+  }
+}
