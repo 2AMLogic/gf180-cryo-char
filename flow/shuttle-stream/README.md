@@ -1548,3 +1548,53 @@ diff -u "$work/committed.json" "$work/fresh.json"
 ```
 
 `verification/test_array_members.py` needs no stream: it reads the member enables off a stand-in carrier, the rip, the nets a run carries, a member enable's wire by region and the committed record against the opened carrier and the committed drivers. With `ARRAY_MEMBERS_PARENT` set to a directory holding the opened carrier as `candidate.def`, `CARRIER_LEFS` to the opened LEFs and `PDK_ROOT` set, it also prepares the inputs the runs read from the real carrier and requires the first one's digest.
+
+## Dummy metal clearance on the carrier that ships
+
+The stage measures the carrier that ships, the stream of the MIM-exit stage above with GDS SHA-256 `bea4d28c…` (its parent was the mesh-island repair, `d44e0430…`), the head of the committed chain: `array-members.json` takes it as its parent and makes no stream, against the five native dummy metal decks and clears the dummy metal of every fill master around drawn wiring at every placement of it. [Record](device-carrier/trim-carrier-dummy.json)
+
+The 1,185 dummy-to-drawn spacing findings of [issue #288](https://github.com/2AMLogic/gf180-cryo-char/issues/288) were counted on the 45-macro carrier at `c9356d2`, which no longer exists. Taken again on the stream that ships, the census is empty: the deck declares fifteen categories, three per metal, and reports no marker on any of them.
+
+| Deck rule on the carrier that ships, GDS SHA-256 `bea4d28c…` | Metal1 | Metal2 | Metal3 | Metal4 | Metal5 |
+|---|---:|---:|---:|---:|---:|
+| `DM.n.3`, dummy metal to drawn metal of its layer, 2 µm | 0 | 0 | 0 | 0 | 0 |
+| `DM.n.2b`, dummy metal line space, 0.98 µm | 0 | 0 | 0 | 0 | 0 |
+| `DM.n.8`, dummy metal to FuseTop, POLYFUSE, FUSEWINDOW_D, PMNDMY, MTPMK and OTP_MK, 6 µm | 0 | 0 | 0 | 0 | 0 |
+
+`trim_carrier_dummy.py` finds 39 cells under `chip_top` that hold dummy metal, each a `*__density_fill` master placed once: the fill under `ro_bank`, the two interior MIM specimens (`mim_452`, `mim_453`), the meander-via, MOS-capacitor, poly-resistor and area-diode banks with dummy on all five layers, the 29 selector banks and the isolated-FET bank with dummy on Metal1, Metal4 and Metal5, and the two perimeter MIM specimens (`mim_454`, `mim_455`), which the MIM-exit stage cleared of their Metal1 and Metal2 dummy and which keep Metal3, Metal4 and Metal5. No placement is turned or mirrored, and no drawn metal lies within 2 µm of any of their dummy. The trim removes nothing, so the stage saves the parent's own bytes: the stream is `bea4d28c…` before and after, and the deck replayed on the saved output reports the same fifteen empty categories.
+
+The cut is `landing.trim_shared`, which extends the window mechanism the structure families trim through: `landing.placements` finds every transform of a shared master below the top cell, one per array element and at any Manhattan angle or mirror, and `trim_shared` cuts the master once by the union of the clearances its placements need. A dummy shape goes when drawn metal lies less than `DUMMY_SPACE_UM` from it at any placement, the distance `DM.n.3` measures, and what the cut leaves under `sturdy`'s minimums goes whole. The earlier `landing.trim` takes one keepout for a fill cell at the top cell's origin, and a cut made for one instance of a reused master alone fouls the wiring at another. `build` refuses another parent than the committed one and reads the saved stream back against its parent: no cell, layer table, instance, label or layer may differ beyond the dummy the record names, and a changed layer may only have lost the recorded area. `record` refuses a deck of another rule count and a marker on the saved stream. The readback also compares the database unit, every instance's whole placement (array vectors and counts included) and every label's whole transform, size and alignment. Dummy metal that the top cell owns is cut at the identity transform.
+
+The record keeps the foundry deck results under `foundry_deck` and the wafer.space precheck apart under `wafer_space_precheck`, which this stage does not run: that status belongs to the shared die of `gf180-ws-run3`.
+
+| Check on the carrier that ships | Result |
+|---|---|
+| Native dummy metal decks, 15 rules in deep mode, parent | no marker |
+| Native dummy metal decks, 15 rules in deep mode, saved output | no marker, as on the parent |
+| Fill masters and their placements | 39, each placed once, none turned or mirrored |
+| Dummy metal removed | 0 nm² on each of Metal1 to Metal5 |
+| Saved stream against its parent | the same bytes, `bea4d28c…` |
+
+### Reproduction
+
+Start from the carrier that ships: either build it as above, or fetch its GDS from the broker as in the section above. `build` takes a few seconds and `record` about twenty, most of it the two native runs. The native runs used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`.
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+m=$d/device-carrier/mim-exits.artifacts.json
+parent=/tmp/cryo-trim-dummy-parent
+out=/tmp/cryo-trim-dummy
+deck="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+mkdir -p "$parent" "$out"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.gds" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.gds"
+python "$d/trim_carrier_dummy.py" build "$parent/candidate.gds" "$out" > "$out/build.stdout"
+python "$d/trim_carrier_dummy.py" record "$out" "$parent/candidate.gds" \
+    /tmp/trim-carrier-dummy.json --deck "$deck" --klayout "KLayout 0.30.12" \
+    --pdk "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+cmp /tmp/trim-carrier-dummy.json "$d/device-carrier/trim-carrier-dummy.json"
+```
+
+`build` leaves nothing in the stage directory but `candidate.gds` and `build.json`. `record` reads the stage directory and runs the five native dummy metal decks itself, on a digest-verified copy of the parent and of the saved stream: it takes no report from the caller, so a stale report or one made from another stream cannot be recorded under a stream's digest. It refuses a stage directory that holds other streams than its build record, a deck that leaves no report or alters its input, and a marker on the saved stream.
+
+`verification/test_trim_carrier_dummy.py` needs no stream: it places one fill master as a turned two-element array and once mirrored, fouls different tiles at the two array elements and the Metal2 slab at the first, and requires the clearance to hold at every placement once the saved layout is reopened while a cut for one placement alone leaves the other fouled. It also requires a clean parent to keep its own bytes, the readback's refusal of a moved or resized array, a turned label and a changed database unit, the record's refusals (a dirty stream under a stale clean report, a swapped report) and the committed record against the carrier that ships, and requires that no committed record under `flow/` makes a newer stream from the pinned one, so the test fails when a later stage lands and the pin goes stale. With `TRIM_DUMMY_PARENT` set to a directory holding that carrier as `candidate.gds`, it also runs `build` on the real parent and requires the record's every field.
