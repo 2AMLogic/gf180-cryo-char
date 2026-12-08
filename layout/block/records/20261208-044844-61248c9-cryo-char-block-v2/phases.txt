@@ -1,0 +1,20 @@
+2026-12-08T04:19:58Z 1796703598 install nix 2.28.4
+2026-12-08T04:20:12Z 1796703612 fetch the PDK (open_pdks 792ef67037d74c8c51811eab3ce23cf793491296)
+2026-12-08T04:21:28Z 1796703688 check the PDK revision
+2026-12-08T04:21:28Z 1796703688 record the toolchain
+2026-12-08T04:21:31Z 1796703691 install the pinned klt (git+https://github.com/2AMLogic/klayout-tools@7ccd868794371c038f08a74a40a7c06de809e774)
+2026-12-08T04:22:00Z 1796703720 installed klt git commit 7ccd868794371c038f08a74a40a7c06de809e774
+2026-12-08T04:22:00Z 1796703720 fill: wrap the block for the deck
+2026-12-08T04:22:00Z 1796703720 fill: the pinned GF180D dummy fill with eight worker threads
+2026-12-08T04:22:06Z 1796703726 fill: move the fill cells into the block
+2026-12-08T04:22:08Z 1796703728 fill: readback
+2026-12-08T04:22:09Z 1796703729 netlist: pins
+2026-12-08T04:44:30Z 1796705070 netlist: reference
+2026-12-08T04:44:30Z 1796705070 klt lvs (budget 0s)
+2026-12-08T04:44:50Z 1796705090 netlist: open control ctrl.clk
+2026-12-08T04:44:50Z 1796705090 klt lvs: open control (budget 0s)
+2026-12-08T04:45:11Z 1796705111 klt drc (drc): /var/tmp/eda-job-cryo4-blockcheck-20261208T041903Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=all,-antenna,-density,-cup), in the flake's dev shell for its klayout
+2026-12-08T04:47:16Z 1796705236 klt drc (density): /var/tmp/eda-job-cryo4-blockcheck-20261208T041903Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=density), in the flake's dev shell for its klayout
+2026-12-08T04:47:35Z 1796705255 klt drc (antenna): /var/tmp/eda-job-cryo4-blockcheck-20261208T041903Z-s00/src/layout/vendor/precheck/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc (decks=antenna), in the flake's dev shell for its klayout
+2026-12-08T04:47:48Z 1796705268 klt lvs --check on both reports
+2026-12-08T04:47:49Z 1796705269 summary: lvs exit 0, open control exit 3, decks exit 0/0/0/-2, check exits 0/0
