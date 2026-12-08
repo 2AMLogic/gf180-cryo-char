@@ -4,7 +4,7 @@ These are checks of streams that others wrote, and they write no stream of their
 
 The placement already installs the isolated-return oscillator bank and straps its guard contact `vsub` to package VSS. The stage that used to replace the bank here, `integrate_ring_return.py`, is removed; it remains in the history at `64548a3`. The carrier probe of the parent stage records what that stage used to read back: 1,188 local and 4,208 substrate pickups, all 5,396 joined when the isolation wells are removed, and `ring_vro` and `ring_vss` as two conductors of nine terminals each. Those figures are in the parent record and are not repeated in this directory.
 
-Four results are new here.
+Five results are new here.
 
 | Check | Result | Record |
 |---|---|---|
@@ -12,6 +12,7 @@ Four results are new here.
 | Routed enable nets of the eight addresses, decoder stage archive | pass at all eight addresses on `54924d9f…` | [routed-controls.json](routed-controls.json) |
 | Nominal start-up bench, 18 runs on the decoder stage stream `1af49dc1…` | sequenced start accepted; simultaneous ramp refused at the four bank-62 addresses, three by 0.81486 V and the fourth by a simulator abort | [kelvin-injection.json](kelvin-injection.json) |
 | Native antenna deck, 24 rules | **fail**, 13 markers of `ANT.16_i_ANT.4` on net `F1_424` | [antenna.json](antenna.json) |
+| Controller-driven selection and switched return, eight addresses on the decoder stage stream `1af49dc1…` | pass at all eight addresses; both force leads within 0.30 nA of the injected current and within 0.15 nA of the direct connection; two opened routes flagged | [driven-kelvin.json](driven-kelvin.json) |
 
 ## Selected Kelvin paths
 
@@ -31,7 +32,7 @@ Each refusal below was observed on the parent stream. The first four edit the ex
 
 The path check closes the gates with ideal complementary levels on the `ben` and `men` pins of the two masters. `check_ring_controls.py` names the routed nets that drive those pins, and their complements, on the die. It reads the decoder stage's route archive, SHA-256 `54924d9f…`, the 492 nets fixed before that stage and the 90 it closed, fixed into the stream GDS `1af49dc1…` and DEF `fa450719…`. For each oscillator address it requires `bank_enable[k]`, `bank_enable_b[k]`, `member_enable[m]` and `member_enable_b[m]` to leave the controller, reach the matching pin of `sw_bank_k`, and carry a route, where k is the address's bank and m its member. All eight addresses pass. Each member enable is one net of 25 to 27 terminals shared with 24 to 26 selector banks, so bank 62, which serves the four replicas, shares its member nets with bank 30.
 
-The probe of the decoder stage already holds each of these nets one conductor over its declared terminals, and its oscillator supply and return records equal the parent's. This check adds the per-address cross-reference to the gates the path check closed. The start-up bench below switches those gates through the same wiring, the addressed member and its complement at one level on both banks; it does not simulate the controller's own output stage or the wires' parasitics.
+The probe of the decoder stage already holds each of these nets one conductor over its declared terminals, and its oscillator supply and return records equal the parent's. This check adds the per-address cross-reference to the gates the path check closed. The start-up bench below switches those gates through the same wiring, the addressed member and its complement at one level on both banks; it does not simulate the controller's own output stage or the wires' parasitics. The controller-driven bench after it does.
 
 | Fault | Observed |
 |---|---|
@@ -69,6 +70,68 @@ The last control matters for a replay. An extractor without that rule puts 892 r
 
 These results cover disabled rings in a nominal model. Process and temperature corners, an enabled ring, package wiring, physical settling and cryogenic operation are not covered.
 
+## Controller-driven selection
+
+`measure_ring_kelvin.py --driven` records what the two benches above assume: it selects each address with the as-built controller and measures the switched return through the levels that selection leaves at the selector pins. Two decks do it, because the controller multiplies the simulator's work per step sixfold and the start-up bench's deck already needs minutes.
+
+The selection deck holds everything. The 690 cells of `cryo_char_ctrl.asbuilt.v` run over the 7-track GF180D transistor models, with one lumped capacitance per net from the controller's macro SPEF (3889.7 fF over 699 nets). The wires from its ports to the selectors are the decoder stage's: the OpenRCX extraction of DEF `fa450719…` with the receiver bench's nominal GF180D rules ([control-rc.tcl](control-rc.tcl), OpenROAD `26Q3-1510-g6cb3f2b704`), kept for the 36 nets that reach the two masters in [driven-controls.spef.gz](driven-controls.spef.gz), 3778 resistance segments, 3701 capacitances to ground and 16508 coupling capacitors between the kept nets; 5647 couplings to nets outside the bench are added to ground. `bank_enable[30]` is 0.54 pF over 19 segments and `member_enable[2]` 1.71 pF over 107. Every other selector master those nets reach is cut from the stream and extracted, and the gate of each of its 4836 transmission-gate transistors on a control net is a card with its channel terminals at 1.4 V. Both extracted masters and the bank are in it, the bank's ring enables and clocks wired to the controller's ports. The clock, reset, MEAS_EN, address and RO_EN inputs are ideal sources at the macro pins; pads and package are not modeled (#300), nor are the controller's other outputs beyond their macro wiring.
+
+The sequence is the spec's: the address set and the logic rising with reset asserted, reset released at 0.5 µs, MEAS_EN raised at 0.65 µs, then three 100 ns clock cycles from 0.7 µs. The second rising edge, at 0.800 µs, is the one that enables the bank. The deck runs to 1.2 µs on the KLU solver with a truncation error tolerance seven times the start-up bench's. The injection deck then holds both masters on the same die wiring with the 36 control nets at the levels the controller settled them to, and puts the bank through the start-up bench's fixture: logic rising at 0.2 µs, the 1.4 V bias from 2.0 to 2.2 µs, and 0, +1 and −1 µA for 2 µs each, with the start-up bench's own options. The controller's output stages and the other selectors' gates are not in that deck; what they would add to a settled reading is a leakage current through a few kiloohms of wire. Both decks keep the start-up bench's body check on the extracted bank.
+
+At 1.2 µs every control net stands at its level: the controller's selected outputs at 3.3003 V or more and its unselected ones at 0.0000 V or less, the selected pins of the two masters at 3.3000 V or more and the unselected at 0.0000 V or less. READY is high and all eight ring enables low at every address. The timings, from the selecting edge:
+
+| Signal | Delay after the selecting edge |
+|---|---|
+| `bank_enable` at the controller | 8.7 to 10.3 ns |
+| `bank_enable` at the addressed master's `ben`, through the wire | 9.1 to 11.0 ns |
+| its complement at `ben_b` | 19.2 to 22.1 ns |
+| `member_enable` at the controller | 25.9 to 30.5 ns |
+| the member enable at `men` of both masters | 28.0 to 33.7 and 28.2 to 33.8 ns |
+| its complement at `men_b` of both masters | 62.9 to 73.5 and 63.2 to 73.8 ns |
+| READY | 7.5 to 7.9 ns |
+
+The bank enable is a flip-flop output; the complement is a minimum inverter behind the shared wire, and the member enable drives 136 to 162 gates across the other selectors that have that member, so its complement is the last control to arrive, 73 ns after the edge and a microsecond before the fixture bias. The default truncation tolerance moves these crossings by at most 1.3 ns at address 482.
+
+Each row compares the switched return with the direct connection in the same deck. The S2 error is relative to the DUT-side return.
+
+| Address | Injected | F2 force current (nA) | S2 error (µV) | F2 switched minus direct (nA) | F1 switched minus direct (nA) |
+|---:|---:|---:|---:|---:|---:|
+| 482 | 0 µA | 2.1823 | 0.151 | 0.1285 | 0.1378 |
+| 482 | +1 µA | 1001.9319 | 0.150 | -0.0391 | -0.0501 |
+| 482 | −1 µA | -997.9671 | 0.151 | 0.0837 | 0.0850 |
+| 483 | 0 µA | 2.1738 | 0.151 | 0.1199 | 0.1282 |
+| 483 | +1 µA | 1001.9319 | 0.150 | -0.0391 | -0.0500 |
+| 483 | −1 µA | -997.9671 | 0.151 | 0.0837 | 0.0850 |
+| 484 | 0 µA | 2.1646 | 0.151 | 0.1107 | 0.1178 |
+| 484 | +1 µA | 1001.9319 | 0.150 | -0.0391 | -0.0500 |
+| 484 | −1 µA | -997.9671 | 0.151 | 0.0837 | 0.0850 |
+| 487 | 0 µA | 2.1907 | 0.151 | 0.1368 | 0.1471 |
+| 487 | +1 µA | 1001.9319 | 0.150 | -0.0391 | -0.0500 |
+| 487 | −1 µA | -997.9671 | 0.151 | 0.0837 | 0.0850 |
+| 994 | 0 µA | 2.1757 | 0.123 | 0.1218 | 0.1303 |
+| 994 | +1 µA | 1001.9319 | 0.123 | -0.0391 | -0.0501 |
+| 994 | −1 µA | -997.9671 | 0.123 | 0.0837 | 0.0850 |
+| 995 | 0 µA | 2.1700 | 0.123 | 0.1162 | 0.1240 |
+| 995 | +1 µA | 1001.9318 | 0.123 | -0.0392 | -0.0501 |
+| 995 | −1 µA | -997.9671 | 0.123 | 0.0837 | 0.0850 |
+| 996 | 0 µA | 2.1682 | 0.123 | 0.1143 | 0.1219 |
+| 996 | +1 µA | 1001.9319 | 0.123 | -0.0391 | -0.0501 |
+| 996 | −1 µA | -997.9671 | 0.123 | 0.0837 | 0.0851 |
+| 999 | 0 µA | 2.1657 | 0.123 | 0.1118 | 0.1191 |
+| 999 | +1 µA | 1001.9318 | 0.123 | -0.0392 | -0.0501 |
+| 999 | −1 µA | -997.9671 | 0.123 | 0.0837 | 0.0850 |
+
+At zero current the direct F2 reads 2.0539 nA, and the switched F2 reads 0.1107 to 0.1368 nA higher across the eight addresses. Both force leads follow the ±1 µA steps within 0.299 nA, both sense inputs stay within 0.151 µV of their terminals, and the switched and direct force currents differ by at most 0.1471 nA at every address and condition: no miss against the 100 nA allocation of [spec/selection-readout.md](../../../spec/selection-readout.md). The two connections sense the same VRO at zero current within 59 µV (1.39994 V through the selectors). During injection the switched path senses 28.33 to 28.69 mV less than the direct one, the force drop of the selected path, so those rows compare the forced currents and not equal-VRO operating points. The KLU solver ended the injection of 483 and 995 in a timestep too small during the fixture ramp; the bench repeats such an injection on the start-up bench's own solver, and the record names the options under `injection_options`. The numerical tolerance of these readings is the simulator's: the force lead moves at most 0.6075 nA within a settling window, and the two polarities of a step agree within 0.4905 nA.
+
+| Open modeled route | Selection | Current |
+|---|---|---|
+| `bank_enable[30] opened at sw_bank_30.ben` | `Address 482: sw_bank_30 ben at 0.541 V, not the selected level` | `Address 482 sense_high_error_v is -1.778e-03 V` |
+| `member_enable[2] opened at sw_bank_30.men02` | `Address 482: sw_bank_30 men02 at 0.174 V, not the selected level` | `Address 482 sense_high_error_v is -2.290e-03 V` |
+
+Each open removes the wire resistances that reach the pin, 1 and 2 cards, in both decks; the pin then floats at an intermediate level, the selection flag names it, and the sense lead leaves its terminal.
+
+This is a nominal simulation result for the two modeled selectors at 25 °C: typical transistors, no package parasitics, and a controller held at its settled levels while the current is injected.
+
 ## Antenna
 
 The native GF180D antenna deck, 24 rules in deep mode, reports 13 markers of `ANT.16_i_ANT.4` on this stream: Metal3 perimeter area over thin gate oxide above 400. `read_antenna.py` names the DEF wire under each marker. Three markers lie on the Metal3 route of `F1_424`, which joins selector bank 26 to contact `F1_424` of the MOS-capacitor bank. The other ten are 0.38 × 0.36 µm squares inside that bank, on the row of the same contact, where no DEF wire runs.
@@ -97,6 +160,7 @@ Build the package-power stage first; its two `candidate` files are the inputs of
 
 ```sh
 export PYTHONPATH="$PWD:$PWD/flow/shuttle-stream"
+export CRYO_EARLIER_SELECTION=1
 flow="$PWD/flow/shuttle-stream"
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
 m="$flow/device-carrier/decoder-routes.artifacts.json"
@@ -105,11 +169,25 @@ python "$flow/check_ring_return.py" "$parent/candidate.gds" "$PDK_ROOT/gf180mcuD
 python "$flow/check_ring_controls.py" > routed-controls.json
 python "$flow/measure_ring_kelvin.py" "$decoder/candidate.gds" "$PDK_ROOT/gf180mcuD" \
     --ngspice ngspice --workers 2 > kelvin-injection.json
+# The controller-driven bench needs the decoder stage's wire parasitics of the 36 control nets,
+# kept as driven-controls.spef.gz. Stage the carrier LEFs as the routing stages do, extract the
+# whole decoder DEF once and keep those nets; then run the bench.
+git show 1275dfcb3f0a96c07dca6ea689ccc814293e0424:layout/mim/mim_kelvin.lef > /tmp/kelvin.lef
+python flow/shuttle-stream/selection-carrier/stage_lefs.py "$PDK_ROOT/gf180mcuD" /tmp/kelvin.lef /tmp/carrier-lefs
+python flow/shuttle-stream/specimen_banks.py /tmp/device-views.gds /tmp/carrier-lefs /tmp/device-contacts.json \
+    --exits --exit-layers 42 46
+CARRIER_LEFS=/tmp/carrier-lefs CARRIER_INPUT="$decoder/candidate.def" CARRIER_OUTPUT=/tmp/decoder-routes.spef \
+    openroad -no_init -exit "$flow/isolated-ring/control-rc.tcl"   # the container wrapper forwards no variables: spell the four paths into a copy
+python "$flow/measure_ring_kelvin.py" --reduce-spef /tmp/decoder-routes.spef "$flow/isolated-ring/driven-controls.spef.gz"
+python "$flow/measure_ring_kelvin.py" "$decoder/candidate.gds" "$PDK_ROOT/gf180mcuD" --driven \
+    --def "$decoder/candidate.def" --ngspice ngspice --workers 2 > driven-kelvin.json
 klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
     -rd "input=$parent/candidate.gds" -rd "report=$PWD/antenna.lyrdb" -rd variant=D \
     -rd run_mode=deep -rd threads=3 -rd decks=antenna
 python "$flow/read_antenna.py" antenna.lyrdb "$parent/candidate.gds" "$parent/candidate.def" \
     "$lefs" "$tech"
 ```
+
+The controller-driven bench took about 25 minutes on two workers, about half of it in the twelve selection decks; the 2026-12-07 extraction needed about 100 seconds and reported 8,936 resistance segments. Its record names the bank mask, the decoder GDS and DEF, the kept SPEF with its OpenROAD build and rule file digests, the controller netlist and macro SPEF, and the `ring_vss` conductor of nine terminals that carries F2 and S2.
 
 `antenna.json` holds the reader's output for this stream and for the passive-bank stream, with the deck settings. The native report names the local deck path, so the record keeps the counts and marker coordinates and not the report file.
