@@ -92,15 +92,36 @@ At 1.2 µs every control net stands at its level: the controller's selected outp
 
 The bank enable is a flip-flop output; the complement is a minimum inverter behind the shared wire, and the member enable drives 136 to 162 gates across the other selectors that have that member, so its complement is the last control to arrive, 73 ns after the edge and a microsecond before the fixture bias. The default truncation tolerance moves these crossings by at most 1.3 ns at address 482.
 
-The switched return at the eight addresses, with the direct connection of the same deck as the reference:
+Each row compares the switched return with the direct connection in the same deck. The S2 error is relative to the DUT-side return.
 
-| Injected | F2 force current, nA, at 482 | 483 | 484 | 487 | 994 | 995 | 996 | 999 | S2 error against the DUT-side return, µV | F2 switched minus direct, nA | F1 switched minus direct, nA |
-|---|---|---|---|---|
-| 0 µA | 2.1823 | 2.1738 | 2.1646 | 2.1907 | 2.1757 | 2.1700 | 2.1682 | 2.1657 | 0.151 | 0.151 | 0.151 | 0.151 | 0.123 | 0.123 | 0.123 | 0.123 | 0.1285 | 0.1199 | 0.1107 | 0.1368 | 0.1218 | 0.1162 | 0.1143 | 0.1118 | 0.1378 | 0.1282 | 0.1178 | 0.1471 | 0.1303 | 0.1240 | 0.1219 | 0.1191 |
-| +1 µA | 1001.9319 | 1001.9319 | 1001.9319 | 1001.9319 | 1001.9319 | 1001.9318 | 1001.9319 | 1001.9318 | 0.150 | 0.150 | 0.150 | 0.150 | 0.123 | 0.123 | 0.123 | 0.123 | -0.0391 | -0.0391 | -0.0391 | -0.0391 | -0.0391 | -0.0392 | -0.0391 | -0.0392 | -0.0501 | -0.0500 | -0.0500 | -0.0500 | -0.0501 | -0.0501 | -0.0501 | -0.0501 |
-| −1 µA | -997.9671 | -997.9671 | -997.9671 | -997.9671 | -997.9671 | -997.9671 | -997.9671 | -997.9671 | 0.151 | 0.151 | 0.151 | 0.151 | 0.123 | 0.123 | 0.123 | 0.123 | 0.0837 | 0.0837 | 0.0837 | 0.0837 | 0.0837 | 0.0837 | 0.0837 | 0.0837 | 0.0850 | 0.0850 | 0.0850 | 0.0850 | 0.0850 | 0.0850 | 0.0851 | 0.0850 |
+| Address | Injected | F2 force current (nA) | S2 error (µV) | F2 switched minus direct (nA) | F1 switched minus direct (nA) |
+|---:|---:|---:|---:|---:|---:|
+| 482 | 0 µA | 2.1823 | 0.151 | 0.1285 | 0.1378 |
+| 482 | +1 µA | 1001.9319 | 0.150 | -0.0391 | -0.0501 |
+| 482 | −1 µA | -997.9671 | 0.151 | 0.0837 | 0.0850 |
+| 483 | 0 µA | 2.1738 | 0.151 | 0.1199 | 0.1282 |
+| 483 | +1 µA | 1001.9319 | 0.150 | -0.0391 | -0.0500 |
+| 483 | −1 µA | -997.9671 | 0.151 | 0.0837 | 0.0850 |
+| 484 | 0 µA | 2.1646 | 0.151 | 0.1107 | 0.1178 |
+| 484 | +1 µA | 1001.9319 | 0.150 | -0.0391 | -0.0500 |
+| 484 | −1 µA | -997.9671 | 0.151 | 0.0837 | 0.0850 |
+| 487 | 0 µA | 2.1907 | 0.151 | 0.1368 | 0.1471 |
+| 487 | +1 µA | 1001.9319 | 0.150 | -0.0391 | -0.0500 |
+| 487 | −1 µA | -997.9671 | 0.151 | 0.0837 | 0.0850 |
+| 994 | 0 µA | 2.1757 | 0.123 | 0.1218 | 0.1303 |
+| 994 | +1 µA | 1001.9319 | 0.123 | -0.0391 | -0.0501 |
+| 994 | −1 µA | -997.9671 | 0.123 | 0.0837 | 0.0850 |
+| 995 | 0 µA | 2.1700 | 0.123 | 0.1162 | 0.1240 |
+| 995 | +1 µA | 1001.9318 | 0.123 | -0.0392 | -0.0501 |
+| 995 | −1 µA | -997.9671 | 0.123 | 0.0837 | 0.0850 |
+| 996 | 0 µA | 2.1682 | 0.123 | 0.1143 | 0.1219 |
+| 996 | +1 µA | 1001.9319 | 0.123 | -0.0391 | -0.0501 |
+| 996 | −1 µA | -997.9671 | 0.123 | 0.0837 | 0.0851 |
+| 999 | 0 µA | 2.1657 | 0.123 | 0.1118 | 0.1191 |
+| 999 | +1 µA | 1001.9318 | 0.123 | -0.0392 | -0.0501 |
+| 999 | −1 µA | -997.9671 | 0.123 | 0.0837 | 0.0850 |
 
-At zero current the switched F2 reads 0.1285, 0.1199, 0.1107, 0.1368, 0.1218, 0.1162, 0.1143, 0.1118 nA at the eight addresses, against 2.0539 nA for the direct connection. Both force leads follow the ±1 µA steps within 0.299 nA, both sense inputs stay within 0.151 µV of their terminals, and the switched and direct force currents differ by at most 0.1471 nA at every address and condition: no miss against the 100 nA allocation of [spec/selection-readout.md](../../../spec/selection-readout.md). The two connections sense the same VRO at zero current within 59 µV (1.39994 V through the selectors). During injection the switched path senses 28.33 to 28.69 mV less than the direct one, the force drop of the selected path, so those rows compare the forced currents and not equal-VRO operating points. The KLU solver ended the injection of 483 and 995 in a timestep too small during the fixture ramp; the bench repeats such an injection on the start-up bench's own solver, and the record names the options under `injection_options`. The numerical tolerance of these readings is the simulator's: the force lead moves at most 0.6075 nA within a settling window, and the two polarities of a step agree within 0.4905 nA.
+At zero current the direct F2 reads 2.0539 nA, and the switched F2 reads 0.1107 to 0.1368 nA higher across the eight addresses. Both force leads follow the ±1 µA steps within 0.299 nA, both sense inputs stay within 0.151 µV of their terminals, and the switched and direct force currents differ by at most 0.1471 nA at every address and condition: no miss against the 100 nA allocation of [spec/selection-readout.md](../../../spec/selection-readout.md). The two connections sense the same VRO at zero current within 59 µV (1.39994 V through the selectors). During injection the switched path senses 28.33 to 28.69 mV less than the direct one, the force drop of the selected path, so those rows compare the forced currents and not equal-VRO operating points. The KLU solver ended the injection of 483 and 995 in a timestep too small during the fixture ramp; the bench repeats such an injection on the start-up bench's own solver, and the record names the options under `injection_options`. The numerical tolerance of these readings is the simulator's: the force lead moves at most 0.6075 nA within a settling window, and the two polarities of a step agree within 0.4905 nA.
 
 | Open modeled route | Selection | Current |
 |---|---|---|

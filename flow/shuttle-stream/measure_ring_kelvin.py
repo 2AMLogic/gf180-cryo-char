@@ -144,9 +144,9 @@ def simulate(deck, output, executable, vectors, *, stop, code, step="60n"):
         output.mkdir()
         (output / "check.cir").write_text("\n".join(deck) + "\n")
         with (output / "ngspice.log").open("w") as log:
-            subprocess.run([executable, "-b", "check.cir"], cwd=output, stdout=log,
-                           stderr=subprocess.STDOUT, preexec_fn=lambda: resource.setrlimit(
-                               resource.RLIMIT_CPU, (CPU_SECONDS, CPU_SECONDS + 1)))
+            proc = subprocess.run([executable, "-b", "check.cir"], cwd=output, stdout=log,
+                                  stderr=subprocess.STDOUT, preexec_fn=lambda: resource.setrlimit(
+                                      resource.RLIMIT_CPU, (CPU_SECONDS, CPU_SECONDS + 1)))
     log = (output / "ngspice.log").read_text()
     if proc and proc.returncode in (-signal.SIGXCPU, -signal.SIGKILL):
         return None, None, f"unfinished after {CPU_SECONDS} CPU-seconds"

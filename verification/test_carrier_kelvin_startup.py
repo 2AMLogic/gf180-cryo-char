@@ -268,6 +268,26 @@ class BenchInputs(unittest.TestCase):
                                         "The recorded start-up bench uses ngspice-47, not ngspice-46"):
                 measure_ring_kelvin.run(Path(scratch) / "absent.gds", Path(scratch), Path(scratch), str(other), 1)
 
+    def test_simulator_failure_reports_the_exit_status(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            simulator = Path(scratch) / "ngspice"
+            simulator.write_text("#!/bin/sh\nexit 1\n")
+            simulator.chmod(0o755)
+            with self.assertRaisesRegex(ValueError, "ngspice ended with status 1 for 482"):
+                measure_ring_kelvin.simulate(["* test deck"], Path(scratch) / "run", str(simulator),
+                                             {"s2": "v(S2)"}, stop=1e-6, code=482)
+
+    def test_simulator_cpu_limit_reports_an_unfinished_run(self):
+        for signal_name in ("XCPU", "KILL"):
+            with self.subTest(signal=signal_name), tempfile.TemporaryDirectory() as scratch:
+                simulator = Path(scratch) / "ngspice"
+                simulator.write_text(f"#!/bin/sh\nkill -s {signal_name} $$\n")
+                simulator.chmod(0o755)
+                result = measure_ring_kelvin.simulate(["* test deck"], Path(scratch) / "run", str(simulator),
+                                                      {"s2": "v(S2)"}, stop=1e-6, code=482)
+                reason = f"unfinished after {measure_ring_kelvin.CPU_SECONDS} CPU-seconds"
+                self.assertEqual(result, (None, None, reason))
+
 
 class OscillatorKelvinPaths(unittest.TestCase):
     def test_committed_selector_model_gives_the_recorded_paths(self):
