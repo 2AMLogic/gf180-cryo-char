@@ -14,6 +14,8 @@
       "dut_moscap_bank",
       "dut_pres_bank",
       "dut_ro_bank",
+      "gf180mcu_fd_sc_mcu7t5v0__filltie",
+      "gf180mcu_fd_sc_mcu7t5v0__inv_1",
       "mim_452",
       "mim_453",
       "sw_bank_00",
