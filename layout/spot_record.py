@@ -534,16 +534,19 @@ def _diecheck_fields(
     filled = None
     if not cup and passed:
         # The filled stream is the block the shared die places; it is too
-        # large for git and goes to the artifact store, as a built die does.
+        # large for git and goes to the artifact store when granted, as a built die does.
         gds = out / "filled.gds"
         tools = spot.load_json(out / "tools.json", {}) or {}
         checked = job["input"]["gds"]
         if not gds.is_file() or gds.stat().st_size != checked["bytes"] or records.sha256_file(gds) != checked["sha256"]:
             raise spot.DriverError("collected filled.gds differs from the checked GDS")
-        artifact = artifact_put(gds, f"block/{bundle.name}/cryo_char_block.gds", tools.get("klayout", "klayout"))
-        if artifact.get("sha256") != checked["sha256"] or artifact.get("size") != checked["bytes"]:
-            raise spot.DriverError("artifact entry differs from the checked GDS")
-        filled = {**checked, "artifact": artifact}
+        if getattr(args, "no_artifact", False):
+            filled = dict(checked)
+        else:
+            artifact = artifact_put(gds, f"block/{bundle.name}/cryo_char_block.gds", tools.get("klayout", "klayout"))
+            if artifact.get("sha256") != checked["sha256"] or artifact.get("size") != checked["bytes"]:
+                raise spot.DriverError("artifact entry differs from the checked GDS")
+            filled = {**checked, "artifact": artifact}
     return {
         "status": "pass" if passed else "fail",
         "input": job["input"],
