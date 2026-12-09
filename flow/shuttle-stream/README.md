@@ -181,7 +181,7 @@ The probe extracts the saved die a second time with every contact on P+ active o
 
 The device DEF is built on the committed parent `selection-carrier/carrier-input.def.gz` (SHA-256 `ac927582…`), and the generator refuses any other parent. It keeps all 5,910 inherited dummy-metal blockages. The parent had 8,730 before the selection banks gave up their Metal2 and Metal3 fill. A LEF obstruction ends at its macro outline, so the 2 µm clearance around dummy metal near a bank edge extends beyond it. Six banks have such clearance: isolated FETs, MOS capacitors, area diodes, precision resistors, metal and via chains, and oscillators. The DEF carries it as 352 further die-level blockages on Metal1 to Metal5, for 6,262 in total. The router adds one wire spacing to every blockage, so dummy exactly 2 µm from a pin leaves no room to land on it. The view builder cuts a bank's dummy back wherever it lies within 2 µm plus one wire spacing of a pin window on the pin's layer, and refuses a view that still has dummy that close. Four views are cut: 0.0904 µm² of Metal2 in the area-diode bank, 0.16 µm² of Metal2 in the precision-resistor bank, 10.56 µm² of Metal3 in the MOS-capacitor bank and 48.89 µm² of Metal3 in the isolated-FET bank. The oscillator view is not touched.
 
-The input describes 1,636 signal nets, including 1,273 for this integration. It includes independent force and sense paths for both placements of every precision resistor and connects the eight oscillator enable/clock pairs in controller port order. The diode bank joins the anodes of 445 and 450 to its substrate rail. The meander bank on main carries all twelve Kelvin sites, including the MetalTop devices at 468, 474 and 481, so no selector contact is left without a specimen. The oscillator receiver controls `read` and `read_b` still need a pad assignment ([issue #257](https://github.com/2AMLogic/gf180-cryo-char/issues/257)). The saved placement passed a conductor-level check against the package rails and analog buses. All twelve intended device-bias terminals, 87 selector supply contacts, 184 bank-to-bus contacts, eight isolated MIM plates and 1,287 device terminals were checked. Its 1,636 declared signal nets still require routing. Full-chip fill, DRC, LVS and the wafer.space precheck also remain open.
+The input describes 1,636 signal nets, including 1,273 for this integration. It includes independent force and sense paths for both placements of every precision resistor and connects the eight oscillator enable/clock pairs in controller port order. The diode bank joins the anodes of 445 and 450 to its substrate rail. The meander bank on main carries all twelve Kelvin sites, including the MetalTop devices at 468, 474 and 481, so no selector contact is left without a specimen. The oscillator receiver controls `read` and `read_b` take their source from select-register bit `SEL1[4]` ([Decision 0005](../../spec/0005-oscillator-receiver-mode.md)); this placement leaves them unconnected ([issue #257](https://github.com/2AMLogic/gf180-cryo-char/issues/257)). The saved placement passed a conductor-level check against the package rails and analog buses. All twelve intended device-bias terminals, 87 selector supply contacts, 184 bank-to-bus contacts, eight isolated MIM plates and 1,287 device terminals were checked. Its 1,636 declared signal nets still require routing. Full-chip fill, DRC, LVS and the wafer.space precheck also remain open.
 
 To reproduce, start with the 34-macro placement GDS, the committed input DEF and the technology/LEF directory from the preceding section. Run from the repository root with KLayout Python 0.30.14. The probe takes about 20 minutes.
 
@@ -385,13 +385,13 @@ A second arrangement retained the 4 µm clearance and the same 2.91% open area w
 
 ### Oscillator measurement mode
 
-The south `bidir_PAD[2]` bond drives RO_READ. The GF180 input pad enables its receiver and weak pull-down. A floating or low fixture input selects supply-current measurement. A high input selects frequency readout. Keep RO_EN low during mode changes. Both controls retain independent nets. The interface record for this assignment, `spec/0004-oscillator-receiver-mode.md` in [#259](https://github.com/2AMLogic/gf180-cryo-char/pull/259), is not ratified or merged. The die plan on main still lists south `bidir[2]` as unconnected with its pull-down disabled, so this receiver does not match the ratified spec until that record merges.
+The oscillator receiver mode comes from the shared die's select register, bit `SEL1[4]` (`RO_READ`, reset 0 = supply-current measurement; 1 = frequency readout), as the operator ruled on 2026-12-07. `read` is a logic input at the bank, one controller-powered 7-track inverter makes `read_b`, and `RO_EN` stays independent. South `bidir_PAD[2]` stays unconnected with every pad control tied low. Stop the oscillator before changing the mode: from a running ring, write `SEL1` with `RO_EN` = 0 and the old mode bit (the register commits both on one CLK edge, and no simulation bounds the skew between disable and a mode change on a running ring); then write the new mode bit with `RO_EN` = 0, read `SEL1` back, and write `RO_EN` = 1. An already stopped ring skips the first write. The interface record, [Decision 0005](../../spec/0005-oscillator-receiver-mode.md), is proposed in [#257](https://github.com/2AMLogic/gf180-cryo-char/issues/257) and awaits the EE and market reviews and operator ratification. The pad-based assignment of closed [#259](https://github.com/2AMLogic/gf180-cryo-char/pull/259) is withdrawn.
 
-The next stage reuses the powered tap row beside pad802 for one 7-track inverter. It fixes the two receiver paths and all seven pad-control ties in the full DEF. The router input is the committed placement DEF with its 6,262 blockages and only these nine nets left open. OpenROAD detailed routing finished them with zero violations on Metal1, Via1 and Metal2, and a second run gave the same routes. The route differs from the one fixed before the isolated-return bank was placed in the last 0.6 µm of the complement's approach to the bank's `read_b` contact. [Router input and result](device-carrier/receiver-route.json) The manufacturer cell models, wired from the emitted full-die SPICE reference, pass an initially released input, drive high, release from high and drive low. The saved-mask probe reaches the bond and pad, both bank gates, all seven tie outputs and both supply rails at each of the eight standard cells. The probe checks all nine receiver nets against every package-bond conductor, including the spare digital pads. On the reconstructed carrier, an 80 nm Metal2 path and Via1 between spare `bidir_PAD[3]` and `ro_read` made it report that short. A 0.8 µm break in the complement's Metal2 trunk at (1,809.92 µm, 1,350.4 µm) makes the probe stop with `Open or misconnected receiver signal ro_read_b`. `open_receiver_trunk.py /tmp/receiver.gds /tmp/receiver-open.gds` writes that copy. [Route geometry and hashes](device-carrier/receiver-routing.json) · [Saved-mask connectivity](device-carrier/receiver-interfaces.json)
+**Superseded for the receiver interface.** The receiver stage on record was built before the ruling and still connects `pad802` to `read`. A rebuild would make `read` a block input and tie pad802 off; because every later stage in this README names its parent GDS, each of them would then re-run its routing, probes, DRC and extraction on the Spot pool. That rebuild is open. The stage reuses the powered tap row beside pad802 for one 7-track inverter. It fixes the two receiver paths and all seven pad-control ties in the full DEF. The router input is the committed placement DEF with its 6,262 blockages and only these nine nets left open. OpenROAD detailed routing finished them with zero violations on Metal1, Via1 and Metal2, and a second run gave the same routes. The route differs from the one fixed before the isolated-return bank was placed in the last 0.6 µm of the complement's approach to the bank's `read_b` contact. [Router input and result](device-carrier/receiver-route.json) The manufacturer cell models, wired from the emitted full-die SPICE reference, pass an initially released input, drive high, release from high and drive low. The saved-mask probe reaches the bond and pad, both bank gates, all seven tie outputs and both supply rails at each of the eight standard cells. The probe checks all nine receiver nets against every package-bond conductor, including the spare digital pads. On the reconstructed carrier, an 80 nm Metal2 path and Via1 between spare `bidir_PAD[3]` and `ro_read` made it report that short. A 0.8 µm break in the complement's Metal2 trunk at (1,809.92 µm, 1,350.4 µm) makes the probe stop with `Open or misconnected receiver signal ro_read_b`. `open_receiver_trunk.py /tmp/receiver.gds /tmp/receiver-open.gds` writes that copy. [Route geometry and hashes](device-carrier/receiver-routing.json) · [Saved-mask connectivity](device-carrier/receiver-interfaces.json)
 
 The candidate has 1,490 placed instances, of which 45 are core macros. Nine of its 1,638 regular nets pass the conductor check at this stage. The other 1,629 require full-carrier routing. Full-die fill, DRC, LVS and wafer.space precheck remain open. The receiver GDS, DEF, SPICE reference and wire parasitics were regenerated on the placement with the isolated-return bank. The reference, SHA-256 `f46b02b8…`, now carries the bank's 22nd pin `vsub` on VSS and `vprog` on VDD. The earlier records at `d2ca553` described GDS `56d70846…` and reference `ec0fec76…`. They are superseded because that die placed the previous oscillator bank and its DEF lacked the parent's keepouts. The records after them described GDS `3526de64…` and DEF `2648dfe1…` on the placement with 9,082 blockages. They are superseded because the selection banks gave up their Metal2 and Metal3 fill. The nine routes came out byte for byte the same on the new input, so the route archive, the SPICE reference and the wire parasitics are unchanged and only the stream, DEF and probe digests moved, to GDS `f8426f36…` and DEF `f63885ef…`.
 
-The active bench checks all 22 bank pin assignments in the emitted reference, including the independent enable and clock for each address. It simulates the GF180 pad, ties and inverter, the nine routed receiver nets, and the oscillator bank extracted from its recorded isolated-return mask. The receiver controls use distributed RC. The rest of the bank includes extracted device, wiring and coupling parasitics. The nominal report covers high, driven low, released and matched-control runs on this same bank. [Nominal receiver measurements](device-carrier/receiver-measurements.json) · [Receiver interconnect SPEF](device-carrier/receiver.spef) · [Separate oscillator corner and mismatch measurements](../../design/ro-isolation/README.md)
+`check_receiver_mode.py` reads the emitted reference, checks all 22 bank pin assignments including the independent enable and clock for each address, requires `read` to be a port of `chip_top` with `read_b` made by a controller-supply inverter, and refuses a reference in which any pad drives the receiver, any pad802 control is tied high, or any of the seven tie-low cells is off the VDD and VSS rails; it then simulates the inverter from the foundry logic models. The active bench drives `read` with an ideal logic source at the bank terminal and makes `read_b` with one controller-supply `inv_1`. It simulates the oscillator bank extracted from its recorded isolated-return mask, with distributed RC on both receiver controls and extracted device, wiring and coupling parasitics elsewhere. It has no pad model and no pad-route parasitics. The nominal report covers current mode, frequency mode, the grounded pass-drain control and the stopped bank on this same bank. [Nominal receiver measurements](device-carrier/receiver-measurements.json) · [Receiver interconnect SPEF of the superseded pad route](device-carrier/receiver.spef) · [Separate oscillator corner and mismatch measurements](../../design/ro-isolation/README.md)
 
 ```sh
 export PYTHONPATH="$PWD"
@@ -417,47 +417,54 @@ cmp /tmp/receiver-interfaces.json "$d/device-carrier/receiver-interfaces.json"
 python -m layout.netlist pins /tmp/receiver.gds --out /tmp/receiver-pins.json
 python -m layout.netlist emit /tmp/receiver.def --pins /tmp/receiver-pins.json --out /tmp/receiver.spice
 python "$d/check_receiver_mode.py" /tmp/receiver.spice --pdk "$pdk"
-python "$d/measure_receiver_mode.py" /tmp/receiver.spice /tmp/receiver-nominal.json \
+```
+
+The last command refuses this stream: its reference has `pad802` driving `read`, which is the superseded route described above. The benches no longer need the reference or the wire parasitics:
+
+```sh
+python "$d/measure_receiver_mode.py" /tmp/receiver-nominal.json \
     --pdk "$pdk" --ngspice /path/to/ngspice-47
 ```
 
-The route ran in the OpenROAD container with the image ID above, and `--image` records it. The active measurements use KLayout Tools `0.9.2.dev111+g978f7464fae1`, ngspice 47 on Linux, and GF180D models from open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. Each active report records the SHA-256 of the bank mask and its unmodified extracted SPICE, along with the carrier reference and receiver SPEF digests. The fixture threshold and release-time sweeps used ngspice 46 on macOS arm64 with the same PDK. Compare analog results numerically across hosts.
+The route ran in the OpenROAD container with the image ID above, and `--image` records it. The active measurements use KLayout Tools `0.9.2`, ngspice 47 on Linux, and GF180D models from open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. Each active report records the SHA-256 of the bank mask, its unmodified extracted SPICE and the MOS model and 7-track library files. The superseded pad-based reports were recorded with KLayout Tools `0.9.2.dev111+g978f7464fae1` and name the carrier reference and receiver SPEF digests. Compare analog results numerically across hosts.
 
 
-To regenerate the wire parasitics, import the assembled receiver DEF and its LEFs into OpenROAD, run the following commands with the published GF180D nominal rules, and pass the result to the bench with `--spef`. The recorded extractor image ID is `sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774`. OpenRCX reported 42 resistance segments, 42 capacitance nodes and 29 coupling capacitances. The SPEF header includes the extraction time.
+To regenerate the wire parasitics of the superseded pad-based route, import the assembled receiver DEF and its LEFs into OpenROAD, run the following commands with the published GF180D nominal rules. The current benches take no SPEF. The recorded extractor image ID is `sha256:80baaa1948a240f8d394f03d80ff1762e86dd3810205dac2b9ce41896df94774`. OpenRCX reported 42 resistance segments, 42 capacitance nodes and 29 coupling capacitances. The SPEF header includes the extraction time.
 
 ```tcl
 extract_parasitics -ext_model_file $::env(PDK_ROOT)/gf180mcuD/libs.tech/librelane/rules.openrcx.gf180mcuD.nom
 write_spef /tmp/receiver.spef
 ```
 
-At 3.3 V, the pad, ties, inverter and extracted receiver wires were also simulated against a 100 pF fixture with a 10 Ω driver and 100 nA of leakage into the released pin. With the GF180 typical, slow and fast MOS models at −40, 25 and 125 °C and nominal passives, all nine cases selected current measurement through 0.9599 V input and frequency readout from 1.2000 V. The DC sweep used 10 mV steps and required both internal controls to reach 10% or 90% of the logic supply. After the driver released from high, the slowest return to valid current mode was 16.711 µs. These simulations describe this load and model range. Physical fixture impedance, colder operation and package behavior still need qualification. Run `measure_pad_release.py /tmp/receiver.spice /tmp/release.json --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-46` and compare with the saved results. [Nine fixture simulations](device-carrier/fixture-release.json)
+**Superseded.** At 3.3 V, the pad, ties, inverter and extracted receiver wires of the pad-based route were simulated against a 100 pF fixture with a 10 Ω driver and 100 nA of leakage into the released pin. With the GF180 typical, slow and fast MOS models at −40, 25 and 125 °C and nominal passives, all nine cases selected current measurement through 0.9599 V input and frequency readout from 1.2000 V. The DC sweep used 10 mV steps and required both internal controls to reach 10% or 90% of the logic supply. After the driver released from high, the slowest return to valid current mode was 16.711 µs. These simulations describe this load and model range. Physical fixture impedance, colder operation and package behavior still need qualification. The benches that produced them were removed with the pad model; the records stay as evidence of the retired input. [Nine fixture simulations](device-carrier/fixture-release-superseded.json)
 
 ### Oscillator bank current and frequency
 
-The eight-ring bench drives address 482 from the 3.3 V controller rail and holds the seven other enables low. The selected 7T branch drives its extracted divider clock tree. Each idle output sees its own capacitance from the controller SPEF, in femtofarads. With the pad high at 25 °C and VRO at 1.8 V, the selected ring ran at 13.1968 MHz. The first divider stage toggled once in each of four complete cycles. With the pin low or released, the ring kept oscillating and the divider made zero transitions. [Nominal mode and divider measurements](device-carrier/receiver-measurements.json)
+The eight-ring bench drives address 482 from the 3.3 V controller rail and holds the seven other enables low. The selected 7T branch drives its extracted divider clock tree. Each idle output sees its own capacitance from the controller SPEF, in femtofarads. With `read` at 3.3 V at 25 °C and VRO at 1.8 V, the selected ring ran at 13.1968 MHz. The bench toggle flip-flop (the placed clock tree's twelve loads, with one D input on `d`, eleven on zero and the inverted output fed back to D, all resets on the bench reset) toggled once in each of four complete windows. The actual divider's `armed[1]` release and counter are not simulated. With `read` at 0 V, the reset default, the ring kept oscillating at 13.1967 MHz and the bench flip-flop made zero transitions over four windows while the receiver output stayed at or below 0.218 mV. [Nominal mode and bench flip-flop measurements](device-carrier/receiver-measurements.json)
 
-With the pin released, the whole bank drew 23.3992 µA. Disconnecting only the oscillator-side diffusion of its selected pass transistor gave 23.3836 µA in the matched control, a difference of 15.6 nA. Both runs retain the same ring wiring, parasitics, eight powered level shifters and idle clock loads. The all-enables-low bank drew 0.00223 µA. These VRO currents assume ideal grounding of the local return and the substrate guard. Qualification of the switched F2/S2 return through the selector and package remains open in #269. [Bank current comparison](device-carrier/bank-receiver-measurements.json) · [Switched-return investigation](https://github.com/2AMLogic/gf180-cryo-char/issues/269)
+With `read` at 0 V, the whole bank drew 23.3992 µA. Tying the selected pass transistor's oscillator-side drain to local VSS gave 23.3836 µA in the grounded pass-drain control, a difference of 15.6 nA. Both runs retain the same ring wiring, parasitics, eight level shifters powered from the same rails and idle clock loads. The all-enables-low bank drew 0.00223 µA. These VRO currents assume ideal grounding of the local return and the substrate guard. The record names the bank it used, the isolated-return mask `87600d0f…`. On the die, that bank's local return is the pair-2 conductor `ring_vss` of the package-power stream `8aa79a57…`: one conductor from the bank's `vss` contact to the eight `F2` sockets of selector banks 30 and 62, separate from `ring_vro` and from package VSS. The switched F2/S2 return through the extracted selectors is measured on that bank and that conductor in the oscillator Kelvin checks below, nominally and without package parasitics, with the selector gates switched as the decoder stage routes them: with the address selected before the fixture bias, both force leads of all eight addresses follow ±1 µA within 0.106 nA; with a simultaneous ramp, three bank-62 replicas settle near 0.815 V and draw 61.36 µA on the fixture return, and the simulator gives up on the fourth. The enable nets that select all eight addresses reach the control pins of those two masters in the decoder stage's routed netlist, whose stream the bench reads. [Bank current comparison](device-carrier/bank-receiver-measurements.json) · [Switched-return record](isolated-ring/kelvin-injection.json) · [Routed enable nets](isolated-ring/routed-controls.json)
 
 ```sh
-python flow/shuttle-stream/measure_bank_receiver.py /tmp/receiver.spice /tmp/bank.json \
+python flow/shuttle-stream/measure_bank_receiver.py /tmp/bank.json \
     --measurements-report /tmp/bank-current.json --nominal-report /tmp/receiver-nominal.json \
-    --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-47
+    --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-47 --klt /path/to/klt
 # Exact on the recording host only. See the host note above.
 cmp /tmp/bank.json flow/shuttle-stream/device-carrier/bank-current-spectrum.json
 cmp /tmp/bank-current.json flow/shuttle-stream/device-carrier/bank-receiver-measurements.json
 ```
 
 
-Clamping the selected NAND feedback input to 0.9 V stalls the ring while the bank draws 0.7786 µA. Both stopped and stalled controls had zero divider transitions between 250 and 500 ns. With the pin released and the ring running, the second harmonic at 26.39 MHz measured 0.449–0.450 µA peak over three consecutive cycles. The largest second-harmonic amplitude in either quiet control was 9.5 pA. These amplitudes are at the simulated VRO source. Calibrate the fixture's frequency response and noise floor with stopped and running controls before using a spectral line as evidence of oscillation. Report the whole-bank DC current with restart inconclusive when the package measurement provides only mean current and a quiet divided output. [Current spectra and fault control](device-carrier/bank-current-spectrum.json)
+Clamping the selected NAND feedback input to 0.9 V stalls the ring while the bank draws 0.7786 µA. Both stopped and stalled controls had zero bench flip-flop transitions between 250 and 500 ns. With `read` at 0 V and the ring running, the second harmonic at 26.39 MHz measured 0.4495–0.4503 µA peak over three consecutive cycles. The largest second-harmonic amplitude in either quiet control was 0.012 nA. These amplitudes are at the simulated VRO source. Calibrate the fixture's frequency response and noise floor with stopped and running controls before using a spectral line as evidence of oscillation. Report the whole-bank DC current with restart inconclusive when the package measurement provides only mean current and a quiet divided output. [Current spectra and fault control](device-carrier/bank-current-spectrum.json)
 
-The bank-loaded release bench uses the same pad, ties, inverter, routed receiver SPEF and 100 pF fixture. It adds the 2,400 transistors extracted from the recorded mask of the placed isolated-return bank, SHA-256 `87600d0f…`, with distributed RC wiring on both receiver controls. The local return and the substrate guard `vsub` are both at ground. The placed view differs from that mask only by its four Metal2 leads and the dummy cut around them. With all enables low, the simulation checks all eight pass-gate and eight clamp-gate terminals after drive-high/release. The slowest of nine process and temperature combinations reached valid current mode at all sixteen gates 16.711 µs after release, sampled at 20 ns. The DC input thresholds above were measured only at the bank boundary. Package, fixture and cryogenic timing still need qualification. Reproduce the bank-loaded release with KLayout Tools 0.9.2 and ngspice 46. [Gate-level release times](device-carrier/bank-fixture-release.json)
+**Superseded.** The bank-loaded release bench timed the retired pad input: with the pad, ties, inverter, routed receiver SPEF and a 100 pF fixture, the slowest of nine process and temperature combinations reached valid current mode at all sixteen gates 16.711 µs after release. [Gate-level release times of the pad input](device-carrier/bank-fixture-release-superseded.json)
+
+The mode-change bench replaces it. It drives `read` with two 0.2 ns logic edges at the bank terminal, 20 ns apart, and makes `read_b` with one controller-supply inverter. It adds the 2,400 transistors extracted from the recorded mask of the placed isolated-return bank, SHA-256 `87600d0f…`, with distributed RC wiring on both receiver controls. The local return and the substrate guard `vsub` are both at ground and all enables are low. The last of the sixteen pass and clamp gates to hold frequency mode did so 1.0875 ns after the rising edge, and the last to hold current mode 1.5325 ns after the falling edge, at the typical corner and 25 °C, sampled at 5 ps. At SS and 125 °C the two bounds are 1.7075 and 2.4875 ns. The route from the select register to the bank terminal is not in the simulation, and package, fixture and cryogenic timing still need qualification. [Gate-level mode-change times](device-carrier/bank-mode-settle.json)
 
 ```sh
-python flow/shuttle-stream/measure_bank_release.py /tmp/receiver.spice /tmp/bank-release.json \
-    --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-46
+python flow/shuttle-stream/measure_mode_settle.py /tmp/mode-settle.json \
+    --pdk "$PDK_ROOT/gf180mcuD" --ngspice /path/to/ngspice-47 --klt /path/to/klt
 # Exact on the recording host only. See the host note above.
-cmp /tmp/bank-release.json flow/shuttle-stream/device-carrier/bank-fixture-release.json
+cmp /tmp/mode-settle.json flow/shuttle-stream/device-carrier/bank-mode-settle.json
 ```
 
 ## Static pad-control routing
@@ -687,7 +694,7 @@ done
 
 ## Oscillator Kelvin checks on the package-power stream
 
-Three checks read the package-power stream and write no stream: the selected Kelvin paths through the two extracted selector masters of the oscillator addresses, an 18-run nominal start-up bench, and the native antenna deck. The first two pass with recorded refusals of their faults. The antenna deck fails with 13 `ANT.16_i_ANT.4` markers on net `F1_424`, which are already on the passive-bank stream. The parent of the next stage is still the package-power stream. [Records, controls and replay](isolated-ring/README.md)
+Two checks read the package-power stream and write no stream: the selected Kelvin paths through the two extracted selector masters of the oscillator addresses, and the native antenna deck. The first passes with recorded refusals of its faults. The antenna deck fails with 13 `ANT.16_i_ANT.4` markers on net `F1_424`, which are already on the passive-bank stream. The parent of the next stage is still the package-power stream. Two more read the decoder stage further down: its route archive, which names the enable nets routed to the two selector masters for all eight oscillator addresses and passes with four refusals, and its stream, on which an 18-run nominal start-up bench switches those gates as routed and passes with recorded refusals. [Records, controls and replay](isolated-ring/README.md)
 
 ## Antenna repair on the 428-signal carrier
 
@@ -1362,6 +1369,235 @@ cmp /tmp/array-trial.json "$d/device-carrier/array-trial.json"
 `stage` needs Docker and refuses a parent other than the repaired carrier and a directory that is not fresh. `record` reads the run folders, not a fetched pair: it prepares each stage's input again from the parent and refuses a run that read another, a run without its `run.json` and log, two runs of one mode, runs of one stage that were not given the same nets and runs made on more than one OpenROAD build. A run named for the stage is its detailed control and one named `<stage>-global` its global route.
 
 `verification/test_array_trial.py` needs no stream: it reads the places of a contact and the regions off a stand-in floorplan, the record's refusals, and the committed record against the repaired carrier, the committed trial, the exit and decoder-trial records and the placement. With `ARRAY_TRIAL_PARENT` set to a directory holding the repaired carrier as `candidate.def`, `CARRIER_LEFS` to the exit LEFs and `PDK_ROOT` set, it also prepares the five inputs from the real parent and requires the digests the runs read.
+
+## Opening the two perimeter MIM specimens on the installed carrier
+
+The stage after the mesh-island repair opens Metal1 and Metal2 under the two perimeter MIM specimens, `spec_454` and `spec_455`, and measures on the opened carrier the three array stages the operator's ruling of 2026-12-07 names: native NMOS, thick-oxide NMOS and thick-oxide PMOS ([issue #330](https://github.com/2AMLogic/gf180-cryo-char/issues/330), option `open-mims`). Its parent is the repaired carrier above, GDS SHA-256 `d44e0430…` and DEF `0c9836cf…`, and `mim_exits.py` refuses another. That record keeps no antenna and no dummy metal deck, so the stage reads the parent's two as a control and holds the opened carrier's to its own record. [Record](device-carrier/mim-exits-carrier.json)
+
+On the committed floorplan no array stage closes, because the two specimens close every way north on all five metals ([above](#the-transistor-arrays-on-the-installed-carrier)). The stage drops their dummy Metal1 and Metal2 inside their outlines: 507,296,000,000 and 503,257,000,000 nm² of Metal1 and 513,240,000,000 and 504,233,000,000 nm² of Metal2, 1,010,553,000,000 and 1,017,473,000,000 nm² in all, about 5 % of the die on each. It removes the 64 Metal1 and 61 Metal2 keepouts their clearance cast, so the DEF carries 6,130 blockages where its parent carries 6,255, and changes nothing else in it: its 582 fixed nets of 1,638 are the parent's. Read back, the saved stream differs from its parent in `mim_454__density_fill` and `mim_455__density_fill` on Metal1 and Metal2 only, among 1,496 cells, and the stage refuses any other difference, a moved instance or a changed label. Nothing of the capacitor is drawn on either layer: the MIM is a Metal4 bottom plate under a FuseTop top plate reached on Metal5, and the option-B deck restricts the via below the bottom plate alone (`MIMTM.10`). `abstracts` opens the carrier's `mim.lef` in place, so that Metal1, Via1 and Metal2 stop obstructing the two specimens, `mim_454_kelvin` and `mim_455_kelvin`; the abstract is then `995dc042…`, and the other two capacitors' abstracts are unchanged.
+
+| Check on the opened carrier | Result |
+|---|---|
+| Carrier probe | 582 of 1,638 regular nets connected; every other count equals the repaired carrier's |
+| Native Metal1–Metal5 and Via1–Via4 decks, 52 rules in deep mode | no marker |
+| Native antenna deck, 24 rules | no marker, as on the repaired carrier |
+| Native dummy metal decks, 15 rules in deep mode | no marker, as on the repaired carrier |
+
+Drawn and dummy metal over the die falls from 26.24 % to 21.23 % on Metal1 and from 23.80 % to 18.75 % on Metal2. Both densities are for the routes and the die fill to close, and the density and MIM reviews the ruling requires have not been made. MetalTop, density and the full 763-rule decks and LVS were not run on this stream, and die-level signoff remains open in [issue #91](https://github.com/2AMLogic/gf180-cryo-char/issues/91).
+
+### The three ruled stages on the opened carrier
+
+Each of the three stages ran alone on the opened carrier with the committed array trial's own input, script and readback (`array_trial.py`), on OpenROAD `26Q3-1510-g6cb3f2b704` on two threads: once to its global route alone and once to the detailed router's cap of 64, and, since each detailed route left nets open, once more on the state it ended on with its routed nets fixed. The nets end where the [committed array trial](device-carrier/array-trial.json) reads them: under another bank where a bank stands 4 µm above the contacts, or on a bank in the corridor between `spec_454` and `spec_455`.
+
+| Stage | Nets | Ends: open / under another bank / corridor | Global overflow H / V / total | Detailed route, alone | Open, by selector bank | Router findings | Where the findings lie | Iterations | Wall time |
+| --- | ---: | --- | --- | --- | --- | ---: | --- | ---: | ---: |
+| Native NMOS array | 120 | 24 / 96 / 0 | 7 / 3 / 2,079 | 105 routed, 15 open | `sw_bank_23` 8, `sw_bank_24` 7 | 22 | selector banks 22 | 64 | 538 s |
+| Thick-oxide NMOS array | 168 | 0 / 117 / 51 | 13 / 3 / 914 | 157 routed, 11 open | `sw_bank_16` 2, `sw_bank_17` 6, `sw_bank_18` 3 | 24 | selector banks 20, south of the MIM band 4 | 64 | 1,266 s |
+| Thick-oxide PMOS array | 224 | 100 / 0 / 124 | 19 / 1 / 1,816 | 214 routed, 10 open | `sw_bank_19` 9, `sw_bank_21` 1 | 26 | north of `spec_452`, to `spec_455` 26 | 64 | 1,926 s |
+
+| Second pass, the routed nets fixed | Nets | Fixed before | Routed | Open | Router findings | Global overflow H / V / total | Iterations | Wall time |
+| --- | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: |
+| Native NMOS array | 15 | 687 | 0 | 15 | 29, all Metal2 shorts at the selector banks | 2 / 0 / 155 | 62 | 482 s |
+| Thick-oxide NMOS array | 11 | 739 | 0 | 11 | 24, as the first pass | none | 63 | 485 s |
+| Thick-oxide PMOS array | 10 | 796 | 0 | 10 | 48: 32 shorts and 16 spacings, 42 of them north of `spec_452` | none | 64 | 1,786 s |
+
+The exits are used, and they clear the ways north. Of the native array's 105 routed nets 95 cross `spec_455` on Metal2 and 68 on Metal1, 94.2 mm and 11.3 mm of wire, and 14 cross `spec_454` on Metal2, 12.9 mm; of the thick-oxide NMOS array's 157, 123 cross `spec_454` on Metal2, 103.0 mm; of the thick-oxide PMOS array's 214, 155 cross `spec_455` on Metal2, 133.0 mm, and 149 on Metal1, 11.7 mm. On the parent the native array's detailed control left 40 open on 267 findings, 109 of them west of `spec_454` and 68 in the channel between `spec_453` and `spec_455` ([above](#the-transistor-arrays-on-the-installed-carrier)); on the opened carrier the stage has no finding in either region.
+
+None of the stages closes, and a second pass closes no net the first left open. What remains sits where the decoder's routes, fixed before the arrays, already run. The decoder drew the 32 member-enable nets on Metal2 along the banks' north edges, where the array nets' contacts are too. Each member enable connects the controller to 21–26 of the 29 selector banks.
+
+- **Native NMOS array.** All 22 findings lie on the north contact rows of `sw_bank_23` and `sw_bank_24`, between y = 4,554.20 and 4,555.74 µm, 21 on Metal2 and one on Metal3. Five short against `member_enable[11]` and `member_enable_b[13]`; the others against the obstructions beside the rows. Each of the two banks has another 4 µm above it, `sw_bank_08` over `sw_bank_23` and `sw_bank_05` over `sw_bank_24`.
+- **Thick-oxide NMOS array.** 20 of the 24 findings lie on the north contact rows of `sw_bank_17` and `sw_bank_18`, under `sw_bank_20` and `sw_bank_25`, and name `member_enable[7]`, `member_enable_b[4]` and `member_enable_b[13]` on the first bank and `member_enable_b[9]` and `member_enable_b[14]` on the second. The other four are Metal2 shorts of `F1_256` and `F3_256` against `dut_array_nthick` itself, at y = 3,226 µm inside the array bank; both nets end on `sw_bank_16` in the corridor.
+- **Thick-oxide PMOS array.** 24 of the 26 findings lie on the north edge of `sw_bank_19`, the top bank of the corridor column, between y = 4,453.54 and 4,457.18 µm where the MIM band ends at 4,459.8 µm, and name `member_enable_b[3]`, `[4]`, `[5]`, `[7]` and `[10]`. One is a Metal1 short of `F3_319` inside `sw_bank_19` and one a Metal4 short of `F3_348` with `VSS` inside `sw_bank_21`.
+
+This differs from the operator's trial of 2026-12-05, which left 0, 0 and 2 nets open with Metal1 and Metal2 opened. That trial ran on the revised placement before either stage before it was routed, chained, with the exits simulated by editing the blockages and the LEF; this one runs on the installed carrier, each stage alone, with the 582 fixed nets of the isolated-FET and decoder stages and their metal blocked. The limit has moved from the two specimens to the selector banks' north edges, which the exits do not touch.
+
+No route is installed, no spec row or bound changes, and nothing is cut. The opened carrier is in the KLT artifact broker, its [GDS and DEF](device-carrier/mim-exits.artifacts.json).
+
+### Reproduction
+
+Start from the repaired carrier: either build it as above, or fetch its GDS and DEF from the broker as in the section above. `/tmp/exit-lefs` is the carrier LEFs with the isolated-FET bank's exit abstract and the committed `mim.lef`; `abstracts` opens a copy, since `open` refuses anything but the committed abstract. The stage takes about twenty seconds, the native runs about eight minutes in all on two threads, the probe about half an hour, each global route under a minute, the detailed routes 1,926 s, 1,266 s and 538 s and the second passes 1,786 s, 485 s and 482 s, on a shared worker. The native runs used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`.
+
+```sh
+export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
+d=flow/shuttle-stream
+m=$d/device-carrier/mesh-islands.artifacts.json
+parent=/tmp/cryo-mim-exits-parent
+out=/tmp/cryo-mim-exits
+work=/tmp/cryo-mim-exits-work
+lefs=/tmp/mim-lefs
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+deck="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+mkdir -p "$parent" "$out" "$work"
+cp -r /tmp/exit-lefs "$lefs"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.gds" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.gds"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.def" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.def"
+python "$d/mim_exits.py" open "$parent/candidate.def" "$parent/candidate.gds" /tmp/exit-lefs "$out" > "$out/open.stdout"
+cmp "$out/open.stdout" <(python -c "import json,sys; print(json.dumps(json.load(open(sys.argv[1])), indent=2))" "$out/build.json")
+python "$d/mim_exits.py" abstracts "$lefs" --record "$out/build.json"
+python "$d/probe_carrier.py" "$out/candidate.gds" "$out/candidate.def" "$lefs" "$out/interfaces.json" --placement-preview
+native() {  # input, report, decks
+  klayout -b -r "$deck" -rd "input=$1" -rd "report=$2" -rd variant=D -rd run_mode=deep \
+      -rd threads=2 -rd "decks=$3"
+}
+dummy=dummy_metal1,dummy_metal2,dummy_metal3,dummy_metal4,dummy_metal5
+native "$out/candidate.gds" "$out/metal-via.lyrdb" metal1,metal2,metal3,metal4,metal5,via1,via2,via3,via4
+native "$out/candidate.gds" "$out/antenna.lyrdb" antenna
+native "$out/candidate.gds" "$out/dummy.lyrdb" "$dummy"
+native "$parent/candidate.gds" "$out/parent-antenna.lyrdb" antenna
+native "$parent/candidate.gds" "$out/parent-dummy.lyrdb" "$dummy"
+for stage in array-nnative array-nthick array-pthick; do
+    python "$d/mim_exits.py" stage "$out/candidate.def" "$stage" "$work/$stage-global" "$lefs" "$tech" \
+        --opened "$out/build.json" --global-only
+    python "$d/mim_exits.py" stage "$out/candidate.def" "$stage" "$work/$stage" "$lefs" "$tech" \
+        --opened "$out/build.json"
+    python "$d/mim_exits.py" stage "$out/candidate.def" "$stage" "$work/$stage-again" "$lefs" "$tech" \
+        --opened "$out/build.json" --again "$work/$stage"
+done
+record_mim_exits() (
+    cd "$1" || exit
+    export PYTHONPATH="$PWD"
+    python flow/shuttle-stream/mim_exits.py record \
+        "$out" "$out/interfaces.json" "$out/metal-via.lyrdb" "$out/antenna.lyrdb" \
+        "$parent/candidate.gds" "$out/parent-antenna.lyrdb" "$out/dummy.lyrdb" "$out/parent-dummy.lyrdb" \
+        "$lefs" "$tech" "$work" "$2" array-nnative array-nthick array-pthick \
+        --klayout "KLayout 0.30.12" --pdk "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+)
+record_mim_exits "$PWD" /tmp/mim-exits-record.json
+```
+
+`stage` needs Docker, refuses a parent other than the opened carrier and uses a fresh directory for each run. It reads the carrier LEFs from a private copy, mounted read-only for OpenROAD, and publishes successful metadata after readback. A second pass requires a detailed run and writes its starting DEF beside the run it follows, as `<stage>-after.def`. `record` rebuilds that state, verifies each router input, checks the modes and requires the same OpenROAD build across the runs.
+
+#### Compare a fresh measurement
+
+The committed record retains the exit driver's digest and all nine measured wall times. For a comparison against a fresh run, exclude the exit-driver digest and the `runtime_s` fields from the three global, three first-pass detailed and three second-pass rows. The comparison still checks the carrier, the other driver and script digests, the router inputs and the routing results.
+
+```sh
+compare_fields='del(.array_trial.exit_driver_sha256)
+    | (.array_trial.stages[][], .array_trial.second_passes[]) |= del(.runtime_s)'
+jq -S "$compare_fields" "$d/device-carrier/mim-exits-carrier.json" > "$work/committed-results.json" &&
+jq -S "$compare_fields" /tmp/mim-exits-record.json > "$work/fresh-results.json" &&
+diff -u "$work/committed-results.json" "$work/fresh-results.json"
+```
+
+#### Rebuild the historical JSON from the original runs
+
+With the original build, reports, opened LEFs and nine saved run folders, use the producer from revision `f7fd6fcc198d69f3eed69b77f293e9af7d08b0e0`. Its copy of `mim_exits.py` has the digest in the committed record and reads the original metadata format. In the same shell, point `parent`, `out`, `work`, `lefs` and `tech` at the original inputs and runs using absolute paths. Then use the `record_mim_exits` function defined above with that checkout. The byte comparison includes the original timings and producer digest.
+
+```sh
+producer=/tmp/cryo-mim-exits-producer
+git worktree add --detach "$producer" f7fd6fcc198d69f3eed69b77f293e9af7d08b0e0 &&
+record_mim_exits "$producer" /tmp/mim-exits-historical.json &&
+cmp /tmp/mim-exits-historical.json "$d/device-carrier/mim-exits-carrier.json"
+```
+
+`verification/test_mim_exits.py` needs no stream: it reads the keepouts the specimens' dummy casts off a stand-in carrier, the opened abstract, the wire a route draws inside a specimen, the record's refusals and the committed record against the repaired carrier and the committed array trial. With `MIM_EXITS_PARENT` set to a directory holding the repaired carrier as `candidate.def` and `candidate.gds`, `CARRIER_LEFS` to the carrier LEFs with the committed `mim.lef` and `PDK_ROOT` set, it also runs `open` on the real parent and requires the recorded GDS and DEF digests, the abstract and the three router inputs.
+
+## The three ruled stages with the decoder's member enables
+
+On the opened carrier each ruled stage leaves nets open where the decoder's member enables run ([above](#the-three-ruled-stages-on-the-opened-carrier)). Each of the 32 member-enable nets connects the controller to 21–26 of the 29 selector banks. The decoder drew their trunks on Metal2 and Metal3 along those banks' north contact rows and in the 4 µm above them, where the upper row keeps its own decoder controls. The nets the exits leave open are the ones these trunks enclose. `array_members.py` therefore routes each ruled stage on the opened carrier with every member enable ripped up and routed in the same run: the committed array trial's own input, script and readback (`array_trial.py`), with the 32 nets among those it opens, on OpenROAD `26Q3-1510-g6cb3f2b704` on two threads. It installs nothing and runs no native deck, because it changes nothing on the stream. [Record](device-carrier/array-members.json)
+
+The native NMOS array runs from the opened carrier, and each of the other two from the state that run ended on, with the member enables ripped up again. Each ran once.
+
+| Run | Follows | Array nets | Member enables | Fixed before | Routed | Open | Router findings | Iterations | Wall time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Native NMOS array | the opened carrier | 120 | 32 | 550 | 152 | 0 | 0 | 9 | 644 s |
+| Thick-oxide NMOS array | the native array | 168 | 32 | 670 | 198 | 2 | 4 | 62 | 2,029 s |
+| Thick-oxide PMOS array | the native array | 224 | 32 | 670 | 256 | 0 | 0 | 39 | 1,089 s |
+
+The native array closes where the stage alone left 15 nets open on 22 findings and a second pass none, and the thick-oxide PMOS array where it left 10 on 26; in each all 32 member enables close with it. The thick-oxide NMOS array closes 166 of its 168 nets and all 32 member enables, where the stage alone left 11 open on 24. Its two, `F1_256` and `F3_256`, are not a member enable's doing: each shorts `dut_array_nthick` itself, at x = 1,674.89 and 1,679.89 µm between y = 3,226.02 and 3,227.02 µm, and the stage alone names both against the same instance at the same two places. Their pins are 1 µm squares on Metal2 that the bank's abstract encloses in a 0.1 µm ring of its own Metal2 obstruction, and the router enters each from the west, through the ring; `F2_256` between them, ringed the same way, closes through a Via1 on Metal1 under its pin. Every global route ends in overflow, 6,062, 5,103 and 6,026 cells, mostly Metal3 at the selector banks, as the stages alone do (2,079, 914 and 1,816); the detailed router reports nothing on a closed run.
+
+Routed with an array, the member enables leave the banks for the opened specimens. As the decoder drew them they hold 47,618 µm of Metal2 and 34,218 µm of Metal3 over the selector banks, 1,763 µm of Metal1 and 149 µm of Metal2 under `spec_454` and nothing under `spec_455`. Routed with the native array they hold 30,585 and 20,655 µm over the banks, and under `spec_454` 17,979 µm of Metal1 and 12,937 µm of Metal2 and under `spec_455` 24,144 and 2,959 µm; their wire falls from 311.5 mm to 263.2 mm.
+
+Not measured here: the thick-oxide PMOS array after the thick-oxide NMOS array, or the reverse, and any native deck on a stream that carries these routes. The member enables are the decoder's, routed again: the decoder-routed carrier carries no antenna marker, and its repair left three other decoder nets under the limit of 400 by little ([record](device-carrier/decoder-antenna.json)), so the routing stage holds the member enables to the antenna deck with the arrays. The two pins of `dut_array_nthick` are the array bank's to open.
+
+### Reproduction
+
+Start from the opened carrier: fetch its DEF from the broker as in the section above. `/tmp/exit-lefs` is the carrier LEFs with the isolated-FET bank's exit abstract and the committed `mim.lef`, as there, and `abstracts` opens a copy. The three runs took 644 s, 2,029 s and 1,089 s on a shared worker at two threads, each with other runs beside it, and `record` under ten seconds.
+
+```sh
+export PYTHONPATH="$PWD"
+export CRYO_EARLIER_SELECTION=1
+d=flow/shuttle-stream
+m=$d/device-carrier/mim-exits.artifacts.json
+parent=/tmp/cryo-array-members-parent
+work=/tmp/cryo-array-members
+lefs=/tmp/mim-lefs
+tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+mkdir -p "$parent" "$work"
+cp -r /tmp/exit-lefs "$lefs"
+python "$d/mim_exits.py" abstracts "$lefs"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.def" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.def"
+python "$d/array_members.py" stage "$parent/candidate.def" array-nnative "$work/array-nnative" "$lefs" "$tech"
+python "$d/array_members.py" stage "$parent/candidate.def" array-nthick "$work/array-nthick" "$lefs" "$tech" --after "$work/array-nnative"
+python "$d/array_members.py" stage "$parent/candidate.def" array-pthick "$work/array-pthick" "$lefs" "$tech" --after "$work/array-nnative"
+python "$d/array_members.py" record "$parent/candidate.def" "$work" "$lefs" "$tech" /tmp/array-members.json
+```
+
+`stage` needs Docker and refuses a parent other than the opened carrier and a directory that is not fresh. It writes the starting DEF as `start.def` beside the router input. With `--after`, that state comes from the previous run's readback. `stage` mounts its private LEF snapshot read-only for OpenROAD and saves the SHA-256 of every `.lef` in that snapshot in `run.json` after readback. `record` requires a first-pass folder for every requested stage, rebuilds each starting DEF from the run it follows and verifies the saved LEF digests against the supplied LEFs. A second pass must follow the first pass of its own stage.
+
+The committed record preserves the original measurements from `adc5d06c86ec3917dbc290f304f291c6230ccbfc`. Those runs saved digests for `mim.lef` and `dut_isofet_bank.lef`. To rebuild with the current driver, run the stages again to capture the full LEF digests. The comparison below checks the shared evidence, including the original two LEF digests, router inputs and results.
+
+```sh
+compare_fields='del(.member_driver_sha256)
+  | .lef_sha256 |= { "mim.lef": .["mim.lef"], "dut_isofet_bank.lef": .["dut_isofet_bank.lef"] }
+  | (.stages[]) |= del(.runtime_s)'
+jq -S "$compare_fields" "$d/device-carrier/array-members.json" > "$work/committed.json" &&
+jq -S "$compare_fields" /tmp/array-members.json > "$work/fresh.json" &&
+diff -u "$work/committed.json" "$work/fresh.json"
+```
+
+`verification/test_array_members.py` needs no stream: it reads the member enables off a stand-in carrier, the rip, the nets a run carries, a member enable's wire by region and the committed record against the opened carrier and the committed drivers. With `ARRAY_MEMBERS_PARENT` set to a directory holding the opened carrier as `candidate.def`, `CARRIER_LEFS` to the opened LEFs and `PDK_ROOT` set, it also prepares the inputs the runs read from the real carrier and requires the first one's digest.
+
+## Dummy metal clearance on the carrier that ships
+
+The stage measures the carrier that ships, the stream of the MIM-exit stage above with GDS SHA-256 `bea4d28c…` (its parent was the mesh-island repair, `d44e0430…`), the head of the committed chain: `array-members.json` takes it as its parent and makes no stream, against the five native dummy metal decks and clears the dummy metal of every fill master around drawn wiring at every placement of it. [Record](device-carrier/trim-carrier-dummy.json)
+
+The 1,185 dummy-to-drawn spacing findings of [issue #288](https://github.com/2AMLogic/gf180-cryo-char/issues/288) were counted on the 45-macro carrier at `c9356d2`, which no longer exists. Taken again on the stream that ships, the census is empty: the deck declares fifteen categories, three per metal, and reports no marker on any of them.
+
+| Deck rule on the carrier that ships, GDS SHA-256 `bea4d28c…` | Metal1 | Metal2 | Metal3 | Metal4 | Metal5 |
+|---|---:|---:|---:|---:|---:|
+| `DM.n.3`, dummy metal to drawn metal of its layer, 2 µm | 0 | 0 | 0 | 0 | 0 |
+| `DM.n.2b`, dummy metal line space, 0.98 µm | 0 | 0 | 0 | 0 | 0 |
+| `DM.n.8`, dummy metal to FuseTop, POLYFUSE, FUSEWINDOW_D, PMNDMY, MTPMK and OTP_MK, 6 µm | 0 | 0 | 0 | 0 | 0 |
+
+`trim_carrier_dummy.py` finds 39 cells under `chip_top` that hold dummy metal, each a `*__density_fill` master placed once: the fill under `ro_bank`, the two interior MIM specimens (`mim_452`, `mim_453`), the meander-via, MOS-capacitor, poly-resistor and area-diode banks with dummy on all five layers, the 29 selector banks and the isolated-FET bank with dummy on Metal1, Metal4 and Metal5, and the two perimeter MIM specimens (`mim_454`, `mim_455`), which the MIM-exit stage cleared of their Metal1 and Metal2 dummy and which keep Metal3, Metal4 and Metal5. No placement is turned or mirrored, and no drawn metal lies within 2 µm of any of their dummy. The trim removes nothing, so the stage saves the parent's own bytes: the stream is `bea4d28c…` before and after, and the deck replayed on the saved output reports the same fifteen empty categories.
+
+The cut is `landing.trim_shared`, which extends the window mechanism the structure families trim through: `landing.placements` finds every transform of a shared master below the top cell, one per array element and at any Manhattan angle or mirror, and `trim_shared` cuts the master once by the union of the clearances its placements need. A dummy shape goes when drawn metal lies less than `DUMMY_SPACE_UM` from it at any placement, the distance `DM.n.3` measures, and what the cut leaves under `sturdy`'s minimums goes whole. The earlier `landing.trim` takes one keepout for a fill cell at the top cell's origin, and a cut made for one instance of a reused master alone fouls the wiring at another. `build` refuses another parent than the committed one and reads the saved stream back against its parent: no cell, layer table, instance, label or layer may differ beyond the dummy the record names, and a changed layer may only have lost the recorded area. `record` refuses a deck of another rule count and a marker on the saved stream. The readback also compares the database unit, every instance's whole placement (array vectors and counts included) and every label's whole transform, size and alignment. Dummy metal that the top cell owns is cut at the identity transform.
+
+The record keeps the foundry deck results under `foundry_deck` and the wafer.space precheck apart under `wafer_space_precheck`, which this stage does not run: that status belongs to the shared die of `gf180-ws-run3`.
+
+| Check on the carrier that ships | Result |
+|---|---|
+| Native dummy metal decks, 15 rules in deep mode, parent | no marker |
+| Native dummy metal decks, 15 rules in deep mode, saved output | no marker, as on the parent |
+| Fill masters and their placements | 39, each placed once, none turned or mirrored |
+| Dummy metal removed | 0 nm² on each of Metal1 to Metal5 |
+| Saved stream against its parent | the same bytes, `bea4d28c…` |
+
+### Reproduction
+
+Start from the carrier that ships: either build it as above, or fetch its GDS from the broker as in the section above. `build` takes a few seconds and `record` about twenty, most of it the two native runs. The native runs used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`.
+
+```sh
+export PYTHONPATH="$PWD"
+d=flow/shuttle-stream
+m=$d/device-carrier/mim-exits.artifacts.json
+parent=/tmp/cryo-trim-dummy-parent
+out=/tmp/cryo-trim-dummy
+deck="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+mkdir -p "$parent" "$out"
+uvx --from klayout-tools==0.9.2 klt artifact get "$m#candidate.gds" --repo 2AMLogic/gf180-cryo-char -o "$parent/candidate.gds"
+python "$d/trim_carrier_dummy.py" build "$parent/candidate.gds" "$out" > "$out/build.stdout"
+python "$d/trim_carrier_dummy.py" record "$out" "$parent/candidate.gds" \
+    /tmp/trim-carrier-dummy.json --deck "$deck" --klayout "KLayout 0.30.12" \
+    --pdk "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+cmp /tmp/trim-carrier-dummy.json "$d/device-carrier/trim-carrier-dummy.json"
+```
+
+`build` leaves nothing in the stage directory but `candidate.gds` and `build.json`. `record` reads the stage directory and runs the five native dummy metal decks itself, on a digest-verified copy of the parent and of the saved stream: it takes no report from the caller, so a stale report or one made from another stream cannot be recorded under a stream's digest. It refuses a stage directory that holds other streams than its build record, a deck that leaves no report or alters its input, and a marker on the saved stream.
+
+`verification/test_trim_carrier_dummy.py` needs no stream: it places one fill master as a turned two-element array and once mirrored, fouls different tiles at the two array elements and the Metal2 slab at the first, and requires the clearance to hold at every placement once the saved layout is reopened while a cut for one placement alone leaves the other fouled. It also requires a clean parent to keep its own bytes, the readback's refusal of a moved or resized array, a turned label and a changed database unit, the record's refusals (a dirty stream under a stale clean report, a swapped report) and the committed record against the carrier that ships, and requires that no committed record under `flow/` makes a newer stream from the pinned one, so the test fails when a later stage lands and the pin goes stale. With `TRIM_DUMMY_PARENT` set to a directory holding that carrier as `candidate.gds`, it also runs `build` on the real parent and requires the record's every field.
 
 ## Per-terminal readback of the isolated FETs on the repaired carrier
 

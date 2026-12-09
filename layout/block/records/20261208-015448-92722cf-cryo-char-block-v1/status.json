@@ -1,0 +1,21 @@
+{
+  "job_id": "cryo4-blockcheck-20261208T003035Z-s00",
+  "state": "done",
+  "detail": "",
+  "instance_id": "EC2_INSTANCE_1",
+  "instance_type": "m6i.4xlarge",
+  "availability_zone": "us-east-1c",
+  "region": "us-east-1",
+  "ami_id": "EC2_IMAGE_1",
+  "lifecycle": "on-demand",
+  "spot": false,
+  "concurrency": "8",
+  "physical_cores": "8",
+  "vcpus": "16",
+  "tool": "repo-script",
+  "exit_code": "0",
+  "cpu_busy_fraction": "0.1353",
+  "started_at": "2026-12-08T00:31:25Z",
+  "updated_at": "2026-12-08T00:35:36Z",
+  "elapsed_seconds": 251
+}

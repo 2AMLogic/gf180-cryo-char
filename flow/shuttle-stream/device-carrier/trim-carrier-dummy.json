@@ -1,0 +1,195 @@
+{
+  "schema": "gf180-cryo-char.flow/carrier-trim-dummy/1",
+  "parent_gds_sha256": "bea4d28cf8e9a26614e8eb2738f6020e7e48988072c1a04ea86ab5383a304559",
+  "gds_sha256": "bea4d28cf8e9a26614e8eb2738f6020e7e48988072c1a04ea86ab5383a304559",
+  "trimmed": false,
+  "clearance_um": 2.0,
+  "dummy_layers": {
+    "Metal1": "34/4",
+    "Metal2": "36/4",
+    "Metal3": "42/4",
+    "Metal4": "46/4",
+    "Metal5": "81/4"
+  },
+  "fill_masters": [
+    "area_diode_bank__density_fill",
+    "density_fill",
+    "isofet_bank__density_fill",
+    "meander_via_bank__density_fill",
+    "mim_452__density_fill",
+    "mim_453__density_fill",
+    "mim_454__density_fill",
+    "mim_455__density_fill",
+    "moscap_bank__density_fill",
+    "pres_bank__density_fill",
+    "sw_bank_00__density_fill",
+    "sw_bank_01__density_fill",
+    "sw_bank_02__density_fill",
+    "sw_bank_03__density_fill",
+    "sw_bank_04__density_fill",
+    "sw_bank_05__density_fill",
+    "sw_bank_06__density_fill",
+    "sw_bank_07__density_fill",
+    "sw_bank_08__density_fill",
+    "sw_bank_09__density_fill",
+    "sw_bank_15__density_fill",
+    "sw_bank_16__density_fill",
+    "sw_bank_17__density_fill",
+    "sw_bank_18__density_fill",
+    "sw_bank_19__density_fill",
+    "sw_bank_20__density_fill",
+    "sw_bank_21__density_fill",
+    "sw_bank_22__density_fill",
+    "sw_bank_23__density_fill",
+    "sw_bank_24__density_fill",
+    "sw_bank_25__density_fill",
+    "sw_bank_26__density_fill",
+    "sw_bank_27__density_fill",
+    "sw_bank_28__density_fill",
+    "sw_bank_29__density_fill",
+    "sw_bank_30__density_fill",
+    "sw_bank_31__density_fill",
+    "sw_bank_60__density_fill",
+    "sw_bank_62__density_fill"
+  ],
+  "placements": {
+    "area_diode_bank__density_fill": 1,
+    "density_fill": 1,
+    "isofet_bank__density_fill": 1,
+    "meander_via_bank__density_fill": 1,
+    "mim_452__density_fill": 1,
+    "mim_453__density_fill": 1,
+    "mim_454__density_fill": 1,
+    "mim_455__density_fill": 1,
+    "moscap_bank__density_fill": 1,
+    "pres_bank__density_fill": 1,
+    "sw_bank_00__density_fill": 1,
+    "sw_bank_01__density_fill": 1,
+    "sw_bank_02__density_fill": 1,
+    "sw_bank_03__density_fill": 1,
+    "sw_bank_04__density_fill": 1,
+    "sw_bank_05__density_fill": 1,
+    "sw_bank_06__density_fill": 1,
+    "sw_bank_07__density_fill": 1,
+    "sw_bank_08__density_fill": 1,
+    "sw_bank_09__density_fill": 1,
+    "sw_bank_15__density_fill": 1,
+    "sw_bank_16__density_fill": 1,
+    "sw_bank_17__density_fill": 1,
+    "sw_bank_18__density_fill": 1,
+    "sw_bank_19__density_fill": 1,
+    "sw_bank_20__density_fill": 1,
+    "sw_bank_21__density_fill": 1,
+    "sw_bank_22__density_fill": 1,
+    "sw_bank_23__density_fill": 1,
+    "sw_bank_24__density_fill": 1,
+    "sw_bank_25__density_fill": 1,
+    "sw_bank_26__density_fill": 1,
+    "sw_bank_27__density_fill": 1,
+    "sw_bank_28__density_fill": 1,
+    "sw_bank_29__density_fill": 1,
+    "sw_bank_30__density_fill": 1,
+    "sw_bank_31__density_fill": 1,
+    "sw_bank_60__density_fill": 1,
+    "sw_bank_62__density_fill": 1
+  },
+  "turned_or_mirrored_placements": 0,
+  "changed_fill_cells": {},
+  "dummy_removed_nm2": {},
+  "foundry_deck": {
+    "klayout": "KLayout 0.30.12",
+    "pdk": "gf180mcuD at f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "deck": "gf180mcu.drc",
+    "variant": "D",
+    "mode": "deep",
+    "decks": [
+      "dummy_metal1",
+      "dummy_metal2",
+      "dummy_metal3",
+      "dummy_metal4",
+      "dummy_metal5"
+    ],
+    "parent": {
+      "gds_sha256": "bea4d28cf8e9a26614e8eb2738f6020e7e48988072c1a04ea86ab5383a304559",
+      "categories": 15,
+      "markers": {},
+      "per_layer": {
+        "Metal1": {
+          "DM1.2b": 0,
+          "DM1.3": 0,
+          "DM1.8": 0
+        },
+        "Metal2": {
+          "DM2.2b": 0,
+          "DM2.3": 0,
+          "DM2.8": 0
+        },
+        "Metal3": {
+          "DM3.2b": 0,
+          "DM3.3": 0,
+          "DM3.8": 0
+        },
+        "Metal4": {
+          "DM4.2b": 0,
+          "DM4.3": 0,
+          "DM4.8": 0
+        },
+        "Metal5": {
+          "DM5.2b": 0,
+          "DM5.3": 0,
+          "DM5.8": 0
+        }
+      },
+      "dummy_to_drawn_spacing": {
+        "Metal1": 0,
+        "Metal2": 0,
+        "Metal3": 0,
+        "Metal4": 0,
+        "Metal5": 0
+      }
+    },
+    "trimmed": {
+      "gds_sha256": "bea4d28cf8e9a26614e8eb2738f6020e7e48988072c1a04ea86ab5383a304559",
+      "categories": 15,
+      "markers": {},
+      "per_layer": {
+        "Metal1": {
+          "DM1.2b": 0,
+          "DM1.3": 0,
+          "DM1.8": 0
+        },
+        "Metal2": {
+          "DM2.2b": 0,
+          "DM2.3": 0,
+          "DM2.8": 0
+        },
+        "Metal3": {
+          "DM3.2b": 0,
+          "DM3.3": 0,
+          "DM3.8": 0
+        },
+        "Metal4": {
+          "DM4.2b": 0,
+          "DM4.3": 0,
+          "DM4.8": 0
+        },
+        "Metal5": {
+          "DM5.2b": 0,
+          "DM5.3": 0,
+          "DM5.8": 0
+        }
+      },
+      "dummy_to_drawn_spacing": {
+        "Metal1": 0,
+        "Metal2": 0,
+        "Metal3": 0,
+        "Metal4": 0,
+        "Metal5": 0
+      }
+    }
+  },
+  "wafer_space_precheck": {
+    "status": "not run",
+    "kept_by": "the shared die of gf180-ws-run3, apart from this record"
+  }
+}
