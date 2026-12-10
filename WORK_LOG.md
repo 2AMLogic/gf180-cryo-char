@@ -9,8 +9,18 @@ _None yet._
 
 ## Entries
 
+### 2026-12-10
+
+- **Issue #391** (closed): Drop the 14 analog-bench entries from the item 10 hygiene inventory so bench edits stop staling the attestation
+- **PR #408**: chore(signoff): drop the 14 analog-bench entries from item 10 so bench edits stop staling it
+
 ### 2026-12-08
 
+- **PR #432**: fix(block-v2): wire sw_bank_26 MOScap codes 418/427-429 + enables and sw_bank_31 CAL-SHORT 511
+- **PR #431**: feat(block): deliver 100% wired 45-macro cryo_char_block v2 restoring all 5 array banks and perimeter MIMs
+- **PR #429**: feat(block): bind RO_READ into cryo_char_block with the controller-supply read_b inverter
+- **PR #426**: feat(block): deliver 100% wired 38-macro cryo_char_block v1 with CUT_PATHS and RO_READ
+- **Issue #405** (closed): Deliver the device characterization structures as one clean, compact block for the shared Run 3 die
 - **Issue #396** (closed): Record a selector bench with the controller driving the routed enable nets, and qualify the switched F2/S2 package current on it
 - **PR #425**: feat(flow): record the controller-driven oscillator Kelvin bench
 - **PR #416**: feat(layout): deliver cryo_char_block, the device characterization block for the shared Run 3 die
