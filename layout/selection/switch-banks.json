@@ -53887,7 +53887,7 @@
      ],
      "wiring": null,
      "nist": "PeriMIMC!B3 / PeriMIMC1",
-     "map_status": "M4/top 2 fF/\u00b5m\u00b2 MIM; 20 parallel arrays of 14 \u00d7 14 plates, each 5 \u00d7 5 \u00b5m, on 12.4 \u00d7 12.4 \u00b5m pitch; perimeter pattern",
+     "map_status": "M4/top 2 fF/\u00b5m\u00b2 MIM; 20 parallel arrays of 14 \u00d7 14 plates, each 5 \u00d7 5 \u00b5m, on 12.4 \u00d7 12.4 \u00b5m pitch; perimeter pattern; **Run 3: cut and code reserved** ([Decision 0004](0004-run3-block-cuts.md), operator-accepted coverage exception: the retained 452 and 453 share one perimeter-to-area ratio, so Run 3 has no independent perimeter C\u2013V). The delivered controller still enables member 6 on this code until it is re-synthesized with the mask bit set",
      "pins": [
       "F1_454",
       "F2_454"
@@ -53903,7 +53903,7 @@
      ],
      "wiring": null,
      "nist": "PeriMIMC!B13 / PeriMIMC2",
-     "map_status": "M4/top 2 fF/\u00b5m\u00b2 MIM; 20 parallel arrays of 9 \u00d7 9 plates, each 10 \u00d7 10 \u00b5m, on 20 \u00d7 20 \u00b5m pitch; perimeter pattern",
+     "map_status": "M4/top 2 fF/\u00b5m\u00b2 MIM; 20 parallel arrays of 9 \u00d7 9 plates, each 10 \u00d7 10 \u00b5m, on 20 \u00d7 20 \u00b5m pitch; perimeter pattern; **Run 3: cut and code reserved** ([Decision 0004](0004-run3-block-cuts.md), operator-accepted coverage exception: the retained 452 and 453 share one perimeter-to-area ratio, so Run 3 has no independent perimeter C\u2013V). The delivered controller still enables member 7 on this code until it is re-synthesized with the mask bit set",
      "pins": [
       "F1_455",
       "F2_455"

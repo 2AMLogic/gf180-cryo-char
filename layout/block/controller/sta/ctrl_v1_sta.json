@@ -1,0 +1,85 @@
+{
+  "method": "OpenSTA via openroad, as-built netlist + klt extract SPEF, ideal clock, addr[*] to flops",
+  "corners": {
+    "ss_125C_3v00": {
+      "library": "gf180mcu_fd_sc_mcu7t5v0__ss_125C_3v00.lib",
+      "ADDR": {
+        "setup_requirement_ns": 17.93,
+        "hold_requirement_ns": 0.26
+      },
+      "MEAS_EN": {
+        "setup_requirement_ns": 3.32,
+        "hold_requirement_ns": -2.38
+      },
+      "RO_EN": {
+        "note": "no timing path from this input to a flop"
+      },
+      "RST_N": {
+        "setup_requirement_ns": 3.34,
+        "hold_requirement_ns": -2.4
+      },
+      "READY": {
+        "clk_to_out_ns": 5.66
+      }
+    },
+    "tt_025C_3v30": {
+      "library": "gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib",
+      "ADDR": {
+        "setup_requirement_ns": 8.77,
+        "hold_requirement_ns": 0.15
+      },
+      "MEAS_EN": {
+        "setup_requirement_ns": 1.77,
+        "hold_requirement_ns": -1.26
+      },
+      "RO_EN": {
+        "note": "no timing path from this input to a flop"
+      },
+      "RST_N": {
+        "setup_requirement_ns": 1.78,
+        "hold_requirement_ns": -1.27
+      },
+      "READY": {
+        "clk_to_out_ns": 2.81
+      }
+    },
+    "ff_n40C_3v60": {
+      "library": "gf180mcu_fd_sc_mcu7t5v0__ff_n40C_3v60.lib",
+      "ADDR": {
+        "setup_requirement_ns": 4.93,
+        "hold_requirement_ns": 0.1
+      },
+      "MEAS_EN": {
+        "setup_requirement_ns": 1.1,
+        "hold_requirement_ns": -0.79
+      },
+      "RO_EN": {
+        "note": "no timing path from this input to a flop"
+      },
+      "RST_N": {
+        "setup_requirement_ns": 1.11,
+        "hold_requirement_ns": -0.8
+      },
+      "READY": {
+        "clk_to_out_ns": 1.62
+      }
+    }
+  },
+  "worst": {
+    "ADDR": {
+      "setup_requirement_ns": 17.93,
+      "hold_requirement_ns": 0.26
+    },
+    "MEAS_EN": {
+      "setup_requirement_ns": 3.32,
+      "hold_requirement_ns": -0.79
+    },
+    "RST_N": {
+      "setup_requirement_ns": 3.34,
+      "hold_requirement_ns": -0.8
+    },
+    "READY": {
+      "clk_to_out_ns": 5.66
+    }
+  }
+}

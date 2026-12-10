@@ -15,12 +15,18 @@ import tempfile
 import klayout.db as db
 
 from assemble import digest, stream
-from layout.selection import route, switch_banks
+from layout.gds import write_gds
+from layout.selection import switch_banks
+from ring_codes import CODES
 
 BANK = "dut_ro_bank"
 
-CODES = (482, 483, 484, 487, 994, 995, 996, 999)
 BUSES = ("F1", "S1", "F2", "S2")
+
+
+def cut(layout, name, path):
+    """Write one cell of a stream, with its children, as the view an extraction reads."""
+    return write_gds(layout, path, cell=layout.cell(name))
 
 
 def extract_selectors(layout, scratch, pdk):
@@ -31,10 +37,7 @@ def extract_selectors(layout, scratch, pdk):
     for bank in sorted({code // 16 for code in CODES}):
         name = f"sw_bank_{bank}"
         pins = subcircuits[name]
-        opts = route.options()
-        opts.select_cell(layout.cell(name).cell_index())
-        path = scratch / (name + ".gds")
-        layout.write(str(path), opts)
+        path = cut(layout, name, scratch / (name + ".gds"))
         report = switch_banks.extract(path, name, pins, scratch / (name + ".spi"), pdk)
         result = switch_banks.lvs(path, name, pins, reference)
         switch_banks.matched(result, pins, len(report["devices"]))
@@ -161,10 +164,7 @@ def strap_control(layout, scratch, pdk):
             at.setdefault(shape.text.string, db.Point(shape.text.x, shape.text.y))
     bar = db.Box(at["F1"], at["S1"]).enlarged(210)
     cell.shapes(copy.layer(36, 0)).insert(bar)
-    opts = route.options()
-    opts.select_cell(cell.cell_index())
-    path = scratch / "strapped.gds"
-    copy.write(str(path), opts)
+    path = cut(copy, name, scratch / "strapped.gds")
     report = switch_banks.extract(path, name, pins, scratch / "strapped.spi", pdk)
     result = switch_banks.lvs(path, name, pins, switch_banks.REFERENCE, codes=(0, 3))
     return {"master": name, "metal2_bar_nm": [bar.left, bar.bottom, bar.right, bar.top],

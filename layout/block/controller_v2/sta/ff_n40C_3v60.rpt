@@ -1,0 +1,226 @@
+OpenROAD 26Q4-2853-g93e80ffb10 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ODB-0388] unsupported LEF58_EOLENCLOSURE property for layer Via1 :"
+  	EOLENCLOSURE 0.34 0.06 ;"
+[INFO ODB-0388] unsupported LEF58_EOLENCLOSURE property for layer Via2 :" EOLENCLOSURE 0.34 0.06 ; "
+[INFO ODB-0388] unsupported LEF58_EOLENCLOSURE property for layer Via3 :" EOLENCLOSURE 0.34 0.06 ; "
+[INFO ODB-0388] unsupported LEF58_EOLENCLOSURE property for layer Via4 :" EOLENCLOSURE 0.34 0.06 ; "
+[INFO ODB-0227] LEF file: $PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef, created 15 layers, 56 vias
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file $PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lef/gf180mcu_fd_sc_mcu7t5v0.lef at line 2.
+
+[INFO ODB-0227] LEF file: $PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lef/gf180mcu_fd_sc_mcu7t5v0.lef, created 229 library cells
+[WARNING STA-1650] layout/block/controller_v2/cryo_char_ctrl.spef line 214, net VDD not found.
+[WARNING STA-1650] layout/block/controller_v2/cryo_char_ctrl.spef line 7984, net VSS not found.
+Startpoint: addr[1] (input port clocked by clk)
+Endpoint: _1131_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00 v input external delay
+   0.00    0.00 v addr[1] (in)
+   0.21    0.21 v _1774_/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+   0.38    0.59 v _0930_/Z (gf180mcu_fd_sc_mcu7t5v0__xor2_1)
+   0.70    1.29 v _0938_/Z (gf180mcu_fd_sc_mcu7t5v0__or4_1)
+   0.29    1.58 ^ _0940_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor3_1)
+   0.48    2.06 ^ _0941_/Z (gf180mcu_fd_sc_mcu7t5v0__and4_1)
+   0.95    3.02 v _0951_/ZN (gf180mcu_fd_sc_mcu7t5v0__oai211_1)
+   0.56    3.58 v place3/Z (gf180mcu_fd_sc_mcu7t5v0__buf_8)
+   0.44    4.03 ^ _0963_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor4_1)
+   0.00    4.03 ^ _1131_/D (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+           4.03   data arrival time
+
+  20.00   20.00   clock clk (rise edge)
+   0.00   20.00   clock network delay (ideal)
+   0.00   20.00   clock reconvergence pessimism
+          20.00 ^ _1131_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+  -0.33   19.67   library setup time
+          19.67   data required time
+---------------------------------------------------------
+          19.67   data required time
+          -4.03   data arrival time
+---------------------------------------------------------
+          15.64   slack (MET)
+
+
+Startpoint: addr[0] (input port clocked by clk)
+Endpoint: _1081_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00 v input external delay
+   0.00    0.00 v addr[0] (in)
+   0.00    0.00 v _1081_/D (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+           0.00   data arrival time
+
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00   clock reconvergence pessimism
+           0.00 ^ _1081_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+   0.10    0.10   library hold time
+           0.10   data required time
+---------------------------------------------------------
+           0.10   data required time
+          -0.00   data arrival time
+---------------------------------------------------------
+          -0.10   slack (VIOLATED)
+
+
+Startpoint: meas_en (input port clocked by clk)
+Endpoint: _1082_ (recovery check against rising-edge clock clk)
+Path Group: asynchronous
+Path Type: max
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00 ^ input external delay
+   0.00    0.00 ^ meas_en (in)
+   0.15    0.15 ^ _1473_/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+   2.28    2.43 ^ _0698_/Z (gf180mcu_fd_sc_mcu7t5v0__and2_1)
+   0.00    2.43 ^ _1082_/RN (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+           2.43   data arrival time
+
+  20.00   20.00   clock clk (rise edge)
+   0.00   20.00   clock network delay (ideal)
+   0.00   20.00   clock reconvergence pessimism
+          20.00 ^ _1082_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+  -1.04   18.96   library recovery time
+          18.96   data required time
+---------------------------------------------------------
+          18.96   data required time
+          -2.43   data arrival time
+---------------------------------------------------------
+          16.53   slack (MET)
+
+
+Startpoint: meas_en (input port clocked by clk)
+Endpoint: _1082_ (removal check against rising-edge clock clk)
+Path Group: asynchronous
+Path Type: min
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00 ^ input external delay
+   0.00    0.00 ^ meas_en (in)
+   0.15    0.15 ^ _1473_/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+   2.28    2.43 ^ _0698_/Z (gf180mcu_fd_sc_mcu7t5v0__and2_1)
+   0.00    2.43 ^ _1082_/RN (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+           2.43   data arrival time
+
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00   clock reconvergence pessimism
+           0.00 ^ _1082_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+   0.59    0.59   library removal time
+           0.59   data required time
+---------------------------------------------------------
+           0.59   data required time
+          -2.43   data arrival time
+---------------------------------------------------------
+           1.84   slack (MET)
+
+
+No paths found.
+No paths found.
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _1082_ (recovery check against rising-edge clock clk)
+Path Group: asynchronous
+Path Type: max
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00 ^ input external delay
+   0.00    0.00 ^ rst_n (in)
+   0.15    0.15 ^ _1472_/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+   2.28    2.44 ^ _0698_/Z (gf180mcu_fd_sc_mcu7t5v0__and2_1)
+   0.00    2.44 ^ _1082_/RN (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+           2.44   data arrival time
+
+  20.00   20.00   clock clk (rise edge)
+   0.00   20.00   clock network delay (ideal)
+   0.00   20.00   clock reconvergence pessimism
+          20.00 ^ _1082_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+  -1.04   18.96   library recovery time
+          18.96   data required time
+---------------------------------------------------------
+          18.96   data required time
+          -2.44   data arrival time
+---------------------------------------------------------
+          16.52   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _1082_ (removal check against rising-edge clock clk)
+Path Group: asynchronous
+Path Type: min
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00 ^ input external delay
+   0.00    0.00 ^ rst_n (in)
+   0.15    0.15 ^ _1472_/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+   2.28    2.44 ^ _0698_/Z (gf180mcu_fd_sc_mcu7t5v0__and2_1)
+   0.00    2.44 ^ _1082_/RN (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+           2.44   data arrival time
+
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00   clock reconvergence pessimism
+           0.00 ^ _1082_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+   0.59    0.59   library removal time
+           0.59   data required time
+---------------------------------------------------------
+           0.59   data required time
+          -2.44   data arrival time
+---------------------------------------------------------
+           1.85   slack (MET)
+
+
+Startpoint: _1115_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: ready (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00 ^ _1115_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+   0.63    0.63 v _1115_/Q (gf180mcu_fd_sc_mcu7t5v0__dffrnq_1)
+   0.49    1.12 ^ _0852_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor4_1)
+   0.44    1.56 ^ _0854_/Z (gf180mcu_fd_sc_mcu7t5v0__and4_1)
+   0.25    1.81 v _0856_/ZN (gf180mcu_fd_sc_mcu7t5v0__nand4_1)
+   0.29    2.10 v _1682_/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+   0.00    2.10 v ready (out)
+           2.10   data arrival time
+
+  20.00   20.00   clock clk (rise edge)
+   0.00   20.00   clock network delay (ideal)
+   0.00   20.00   clock reconvergence pessimism
+   0.00   20.00   output external delay
+          20.00   data required time
+---------------------------------------------------------
+          20.00   data required time
+          -2.10   data arrival time
+---------------------------------------------------------
+          17.90   slack (MET)
+
+
