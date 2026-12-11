@@ -9,6 +9,11 @@ _None yet._
 
 ## Entries
 
+### 2026-12-11
+
+- **PR #413**: feat(flow): read the isolated FETs back per terminal with an open-branch control
+- **Issue #295** (closed): Route and read back the isolated and native MOS specimen contacts on the full carrier
+
 ### 2026-12-10
 
 - **Issue #391** (closed): Drop the 14 analog-bench entries from the item 10 hygiene inventory so bench edits stop staling the attestation
@@ -16,6 +21,7 @@ _None yet._
 
 ### 2026-12-08
 
+- **Issue #257** (closed): Assign and route the oscillator receiver mode control for frequency and current measurements
 - **PR #432**: fix(block-v2): wire sw_bank_26 MOScap codes 418/427-429 + enables and sw_bank_31 CAL-SHORT 511
 - **PR #431**: feat(block): deliver 100% wired 45-macro cryo_char_block v2 restoring all 5 array banks and perimeter MIMs
 - **PR #429**: feat(block): bind RO_READ into cryo_char_block with the controller-supply read_b inverter
