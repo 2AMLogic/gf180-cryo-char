@@ -7,13 +7,12 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-08T04:26:25Z (snapshot; compare against live labels)_
+_Generated: 2026-12-11T18:56:26Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#408**: chore(signoff): drop the 14 analog-bench entries from item 10 so bench edits stop staling it *(held: champion merge-risk hold)*
-- **#413**: feat(flow): read the isolated FETs back per terminal with an open-branch control *(held: champion merge-risk hold)*
+_None._
 
 ## Very Important
 
@@ -53,7 +52,6 @@ Issues currently being built (`loom:building`).
 - **#295**: Route and read back the isolated and native MOS specimen contacts on the full carrier
 - **#330**: Route the isolated FETs and transistor arrays by 2026-12-08 or cut them
 - **#388**: Remove the private klt DRC, extract and rule-category copies in layout/selection (finish #189, #202, #208)
-- **#391**: Drop the 14 analog-bench entries from the item 10 hygiene inventory so bench edits stop staling the attestation
 
 ## PRs Awaiting Review
 
@@ -66,8 +64,7 @@ PRs waiting on Judge (`loom:review-requested`).
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
 - **#393**: refactor(selection): share the klt DRC, extract and category calls
-- **#408**: chore(signoff): drop the 14 analog-bench entries from item 10 so bench edits stop staling it — closes #391 *(held: champion merge-risk hold)*
-- **#413**: feat(flow): read the isolated FETs back per terminal with an open-branch control — closes #295 *(held: champion merge-risk hold)*
+- **#413**: feat(flow): read the isolated FETs back per terminal with an open-branch control — closes #295
 
 ## Proposed
 
@@ -97,14 +94,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 0 |
 | Very important | 1 |
 | Important | 7 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 5 |
+| In Progress (`loom:building`) | 4 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 3 |
+| Approved PRs awaiting merge | 2 |
 | Curated | 9 |
 | Architect / Hermit proposals | 3 |
 | Active epics | 0 |
