@@ -28,7 +28,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B3 / nthin/1_1",
-     "map_status": "nfet_03v3, 0.36 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.36 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_001",
       "F2_001",
@@ -46,7 +46,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B4 / nthin/1_2",
-     "map_status": "nfet_03v3, 0.39 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.39 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_002",
       "F2_002",
@@ -64,7 +64,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B5 / nthin/1_3",
-     "map_status": "nfet_03v3, 0.42 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.42 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_003",
       "F2_003",
@@ -82,7 +82,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B6 / nthin/1_4",
-     "map_status": "nfet_03v3, 0.42 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.42 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_004",
       "F2_004",
@@ -100,7 +100,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B7 / nthin/1_5",
-     "map_status": "nfet_03v3, 0.42 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.42 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_005",
       "F2_005",
@@ -118,7 +118,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B8 / nthin/1_6",
-     "map_status": "nfet_03v3, 0.42 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.42 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_006",
       "F2_006",
@@ -136,7 +136,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B9 / nthin/1_7",
-     "map_status": "nfet_03v3, 0.42 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.42 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_007",
       "F2_007",
@@ -154,7 +154,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B10 / nthin/1_8",
-     "map_status": "nfet_03v3, 0.42 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.42 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_008",
       "F2_008",
@@ -172,7 +172,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B11 / nthin/2_1",
-     "map_status": "nfet_03v3, 0.42 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.42 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_009",
       "F2_009",
@@ -190,7 +190,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B12 / nthin/2_2",
-     "map_status": "nfet_03v3, 0.42 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.42 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_010",
       "F2_010",
@@ -208,7 +208,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B13 / nthin/2_3",
-     "map_status": "nfet_03v3, 0.42 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.42 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_011",
       "F2_011",
@@ -226,7 +226,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B14 / nthin/2_4",
-     "map_status": "nfet_03v3, 0.52 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.52 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_012",
       "F2_012",
@@ -244,7 +244,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B15 / nthin/2_5",
-     "map_status": "nfet_03v3, 0.54 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.54 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_013",
       "F2_013",
@@ -262,7 +262,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B16 / nthin/2_6",
-     "map_status": "nfet_03v3, 0.54 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.54 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_014",
       "F2_014",
@@ -280,7 +280,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B17 / nthin/2_7",
-     "map_status": "nfet_03v3, 0.55 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.55 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_015",
       "F2_015",
@@ -2184,7 +2184,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B18 / nthin/2_8",
-     "map_status": "nfet_03v3, 0.55 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.55 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_016",
       "F2_016",
@@ -2202,7 +2202,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B19 / nthin/3_1",
-     "map_status": "nfet_03v3, 0.55 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.55 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_017",
       "F2_017",
@@ -2220,7 +2220,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B20 / nthin/3_2",
-     "map_status": "nfet_03v3, 0.55 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.55 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_018",
       "F2_018",
@@ -2238,7 +2238,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B21 / nthin/3_3",
-     "map_status": "nfet_03v3, 0.55 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.55 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_019",
       "F2_019",
@@ -2256,7 +2256,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B22 / nthin/3_4",
-     "map_status": "nfet_03v3, 0.55 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.55 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_020",
       "F2_020",
@@ -2274,7 +2274,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B23 / nthin/3_5",
-     "map_status": "nfet_03v3, 0.55 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.55 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_021",
       "F2_021",
@@ -2292,7 +2292,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B24 / nthin/3_6",
-     "map_status": "nfet_03v3, 0.6 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.6 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_022",
       "F2_022",
@@ -2310,7 +2310,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B25 / nthin/3_7",
-     "map_status": "nfet_03v3, 0.61 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.61 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_023",
       "F2_023",
@@ -2328,7 +2328,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B26 / nthin/3_8",
-     "map_status": "nfet_03v3, 0.61 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.61 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_024",
       "F2_024",
@@ -2346,7 +2346,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B27 / nthin/4_1",
-     "map_status": "nfet_03v3, 0.64 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.64 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_025",
       "F2_025",
@@ -2364,7 +2364,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B28 / nthin/4_2",
-     "map_status": "nfet_03v3, 0.65 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.65 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_026",
       "F2_026",
@@ -2382,7 +2382,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B29 / nthin/4_3",
-     "map_status": "nfet_03v3, 0.65 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.65 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_027",
       "F2_027",
@@ -2400,7 +2400,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B30 / nthin/4_4",
-     "map_status": "nfet_03v3, 0.65 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.65 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_028",
       "F2_028",
@@ -2418,7 +2418,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B31 / nthin/4_5",
-     "map_status": "nfet_03v3, 0.65 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.65 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_029",
       "F2_029",
@@ -2436,7 +2436,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B32 / nthin/4_6",
-     "map_status": "nfet_03v3, 0.65 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.65 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_030",
       "F2_030",
@@ -2454,7 +2454,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B33 / nthin/4_7",
-     "map_status": "nfet_03v3, 0.65 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.65 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_031",
       "F2_031",
@@ -4462,7 +4462,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B34 / nthin/4_8",
-     "map_status": "nfet_03v3, 0.65 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.65 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_032",
       "F2_032",
@@ -4480,7 +4480,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B35 / nthin/5_1",
-     "map_status": "nfet_03v3, 0.65 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.65 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_033",
       "F2_033",
@@ -4498,7 +4498,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B36 / nthin/5_2",
-     "map_status": "nfet_03v3, 0.65 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.65 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_034",
       "F2_034",
@@ -4516,7 +4516,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B37 / nthin/5_3",
-     "map_status": "nfet_03v3, 0.74 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.74 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_035",
       "F2_035",
@@ -4534,7 +4534,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B38 / nthin/5_4",
-     "map_status": "nfet_03v3, 0.74 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.74 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_036",
       "F2_036",
@@ -4552,7 +4552,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B39 / nthin/5_5",
-     "map_status": "nfet_03v3, 0.74 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.74 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_037",
       "F2_037",
@@ -4570,7 +4570,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B40 / nthin/5_6",
-     "map_status": "nfet_03v3, 0.84 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 0.84 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_038",
       "F2_038",
@@ -4588,7 +4588,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B41 / nthin/5_7",
-     "map_status": "nfet_03v3, 1 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_039",
       "F2_039",
@@ -4606,7 +4606,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B42 / nthin/5_8",
-     "map_status": "nfet_03v3, 1 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_040",
       "F2_040",
@@ -4624,7 +4624,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B43 / nthin/6_1",
-     "map_status": "nfet_03v3, 1 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_041",
       "F2_041",
@@ -4642,7 +4642,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B44 / nthin/6_2",
-     "map_status": "nfet_03v3, 1 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_042",
       "F2_042",
@@ -4660,7 +4660,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B45 / nthin/6_3",
-     "map_status": "nfet_03v3, 1 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_043",
       "F2_043",
@@ -4678,7 +4678,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B46 / nthin/6_4",
-     "map_status": "nfet_03v3, 1 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_044",
       "F2_044",
@@ -4696,7 +4696,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B47 / nthin/6_5",
-     "map_status": "nfet_03v3, 1 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_045",
       "F2_045",
@@ -4714,7 +4714,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B48 / nthin/6_6",
-     "map_status": "nfet_03v3, 1.26 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1.26 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_046",
       "F2_046",
@@ -4732,7 +4732,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B49 / nthin/6_7",
-     "map_status": "nfet_03v3, 1.68 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1.68 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_047",
       "F2_047",
@@ -6740,7 +6740,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B50 / nthin/6_8",
-     "map_status": "nfet_03v3, 1.68 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1.68 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_048",
       "F2_048",
@@ -6758,7 +6758,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B51 / nthin/7_1",
-     "map_status": "nfet_03v3, 1.68 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1.68 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_049",
       "F2_049",
@@ -6776,7 +6776,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B52 / nthin/7_2",
-     "map_status": "nfet_03v3, 1.68 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1.68 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_050",
       "F2_050",
@@ -6794,7 +6794,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B53 / nthin/7_3",
-     "map_status": "nfet_03v3, 1.68 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1.68 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_051",
       "F2_051",
@@ -6812,7 +6812,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B54 / nthin/7_4",
-     "map_status": "nfet_03v3, 1.68 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1.68 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_052",
       "F2_052",
@@ -6830,7 +6830,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B55 / nthin/7_5",
-     "map_status": "nfet_03v3, 1.68 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1.68 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_053",
       "F2_053",
@@ -6848,7 +6848,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B56 / nthin/7_6",
-     "map_status": "nfet_03v3, 1.68 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 1.68 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_054",
       "F2_054",
@@ -6866,7 +6866,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B57 / nthin/7_7",
-     "map_status": "nfet_03v3, 2 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 2 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_055",
       "F2_055",
@@ -6884,7 +6884,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B58 / nthin/7_8",
-     "map_status": "nfet_03v3, 3 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 3 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_056",
       "F2_056",
@@ -6902,7 +6902,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B59 / nthin/8_1",
-     "map_status": "nfet_03v3, 3 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 3 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_057",
       "F2_057",
@@ -6920,7 +6920,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B60 / nthin/8_2",
-     "map_status": "nfet_03v3, 3 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 3 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_058",
       "F2_058",
@@ -6938,7 +6938,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B61 / nthin/8_3",
-     "map_status": "nfet_03v3, 3 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 3 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_059",
       "F2_059",
@@ -6956,7 +6956,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B62 / nthin/8_4",
-     "map_status": "nfet_03v3, 3 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 3 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_060",
       "F2_060",
@@ -6974,7 +6974,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B63 / nthin/8_5",
-     "map_status": "nfet_03v3, 3 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 3 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_061",
       "F2_061",
@@ -6992,7 +6992,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B64 / nthin/8_6",
-     "map_status": "nfet_03v3, 3 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 3 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_062",
       "F2_062",
@@ -7010,7 +7010,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B65 / nthin/8_7",
-     "map_status": "nfet_03v3, 3 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 3 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_063",
       "F2_063",
@@ -9018,7 +9018,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B66 / nthin/8_8",
-     "map_status": "nfet_03v3, 5 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 5 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_064",
       "F2_064",
@@ -9036,7 +9036,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B67 / nthin/9_1",
-     "map_status": "nfet_03v3, 5 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 5 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_065",
       "F2_065",
@@ -9054,7 +9054,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B68 / nthin/9_2",
-     "map_status": "nfet_03v3, 5 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 5 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_066",
       "F2_066",
@@ -9072,7 +9072,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B69 / nthin/9_3",
-     "map_status": "nfet_03v3, 5 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 5 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_067",
       "F2_067",
@@ -9090,7 +9090,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B70 / nthin/9_4",
-     "map_status": "nfet_03v3, 5 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 5 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_068",
       "F2_068",
@@ -9108,7 +9108,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B71 / nthin/9_5",
-     "map_status": "nfet_03v3, 5 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 5 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_069",
       "F2_069",
@@ -9126,7 +9126,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B72 / nthin/9_6",
-     "map_status": "nfet_03v3, 5 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 5 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_070",
       "F2_070",
@@ -9144,7 +9144,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B73 / nthin/9_7",
-     "map_status": "nfet_03v3, 5 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 5 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_071",
       "F2_071",
@@ -9162,7 +9162,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B74 / nthin/9_8",
-     "map_status": "nfet_03v3, 7 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 7 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_072",
       "F2_072",
@@ -9180,7 +9180,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B75 / nthin/10_1",
-     "map_status": "nfet_03v3, 7 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 7 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_073",
       "F2_073",
@@ -9198,7 +9198,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B76 / nthin/10_2",
-     "map_status": "nfet_03v3, 7 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 7 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_074",
       "F2_074",
@@ -9216,7 +9216,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B77 / nthin/10_3",
-     "map_status": "nfet_03v3, 7 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 7 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_075",
       "F2_075",
@@ -9234,7 +9234,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B78 / nthin/10_4",
-     "map_status": "nfet_03v3, 7 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 7 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_076",
       "F2_076",
@@ -9252,7 +9252,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B79 / nthin/10_5",
-     "map_status": "nfet_03v3, 7 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 7 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_077",
       "F2_077",
@@ -9270,7 +9270,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B80 / nthin/10_6",
-     "map_status": "nfet_03v3, 7 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 7 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_078",
       "F2_078",
@@ -9288,7 +9288,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B81 / nthin/10_7",
-     "map_status": "nfet_03v3, 7 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 7 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_079",
       "F2_079",
@@ -11298,7 +11298,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B82 / nthin/10_8",
-     "map_status": "nfet_03v3, 7 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3, 7 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_080",
       "F2_080",
@@ -11317,7 +11317,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B85 / pthin/11_1",
-     "map_status": "pfet_03v3, 0.42 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.42 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_081",
       "F2_081",
@@ -11337,7 +11337,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B86 / pthin/11_2",
-     "map_status": "pfet_03v3, 0.42 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.42 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_082",
       "F2_082",
@@ -11357,7 +11357,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B87 / pthin/11_3",
-     "map_status": "pfet_03v3, 0.42 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.42 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_083",
       "F2_083",
@@ -11377,7 +11377,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B88 / pthin/11_4",
-     "map_status": "pfet_03v3, 0.42 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.42 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_084",
       "F2_084",
@@ -11397,7 +11397,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B89 / pthin/11_5",
-     "map_status": "pfet_03v3, 0.42 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.42 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_085",
       "F2_085",
@@ -11417,7 +11417,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B90 / pthin/11_6",
-     "map_status": "pfet_03v3, 0.42 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.42 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_086",
       "F2_086",
@@ -11437,7 +11437,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B91 / pthin/11_7",
-     "map_status": "pfet_03v3, 0.42 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.42 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_087",
       "F2_087",
@@ -11457,7 +11457,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B92 / pthin/11_8",
-     "map_status": "pfet_03v3, 0.42 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.42 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_088",
       "F2_088",
@@ -11477,7 +11477,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B93 / pthin/12_1",
-     "map_status": "pfet_03v3, 0.42 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.42 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_089",
       "F2_089",
@@ -11497,7 +11497,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B94 / pthin/12_2",
-     "map_status": "pfet_03v3, 0.55 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.55 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_090",
       "F2_090",
@@ -11517,7 +11517,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B95 / pthin/12_3",
-     "map_status": "pfet_03v3, 0.55 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.55 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_091",
       "F2_091",
@@ -11537,7 +11537,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B96 / pthin/12_4",
-     "map_status": "pfet_03v3, 0.55 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.55 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_092",
       "F2_092",
@@ -11557,7 +11557,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B97 / pthin/12_5",
-     "map_status": "pfet_03v3, 0.55 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.55 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_093",
       "F2_093",
@@ -11577,7 +11577,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B98 / pthin/12_6",
-     "map_status": "pfet_03v3, 0.55 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.55 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_094",
       "F2_094",
@@ -11597,7 +11597,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B99 / pthin/12_7",
-     "map_status": "pfet_03v3, 0.55 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.55 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_095",
       "F2_095",
@@ -14110,7 +14110,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B100 / pthin/12_8",
-     "map_status": "pfet_03v3, 0.55 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.55 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_096",
       "F2_096",
@@ -14130,7 +14130,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B101 / pthin/13_1",
-     "map_status": "pfet_03v3, 0.55 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.55 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_097",
       "F2_097",
@@ -14150,7 +14150,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B102 / pthin/13_2",
-     "map_status": "pfet_03v3, 0.64 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.64 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_098",
       "F2_098",
@@ -14170,7 +14170,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B103 / pthin/13_3",
-     "map_status": "pfet_03v3, 0.64 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.64 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_099",
       "F2_099",
@@ -14190,7 +14190,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B104 / pthin/13_4",
-     "map_status": "pfet_03v3, 0.64 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.64 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_100",
       "F2_100",
@@ -14210,7 +14210,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B105 / pthin/13_5",
-     "map_status": "pfet_03v3, 0.64 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.64 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_101",
       "F2_101",
@@ -14230,7 +14230,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B106 / pthin/13_6",
-     "map_status": "pfet_03v3, 0.64 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.64 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_102",
       "F2_102",
@@ -14250,7 +14250,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B107 / pthin/13_7",
-     "map_status": "pfet_03v3, 0.64 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.64 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_103",
       "F2_103",
@@ -14270,7 +14270,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B108 / pthin/13_8",
-     "map_status": "pfet_03v3, 0.64 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.64 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_104",
       "F2_104",
@@ -14290,7 +14290,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B109 / pthin/14_1",
-     "map_status": "pfet_03v3, 0.84 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 0.84 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_105",
       "F2_105",
@@ -14310,7 +14310,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B110 / pthin/14_2",
-     "map_status": "pfet_03v3, 1 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_106",
       "F2_106",
@@ -14330,7 +14330,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B111 / pthin/14_3",
-     "map_status": "pfet_03v3, 1 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_107",
       "F2_107",
@@ -14350,7 +14350,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B112 / pthin/14_4",
-     "map_status": "pfet_03v3, 1 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_108",
       "F2_108",
@@ -14370,7 +14370,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B113 / pthin/14_5",
-     "map_status": "pfet_03v3, 1 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_109",
       "F2_109",
@@ -14390,7 +14390,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B114 / pthin/14_6",
-     "map_status": "pfet_03v3, 1 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_110",
       "F2_110",
@@ -14410,7 +14410,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B115 / pthin/14_7",
-     "map_status": "pfet_03v3, 1 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_111",
       "F2_111",
@@ -16954,7 +16954,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B116 / pthin/14_8",
-     "map_status": "pfet_03v3, 1 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_112",
       "F2_112",
@@ -16974,7 +16974,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B117 / pthin/15_1",
-     "map_status": "pfet_03v3, 1 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_113",
       "F2_113",
@@ -16994,7 +16994,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B118 / pthin/15_2",
-     "map_status": "pfet_03v3, 1.26 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.26 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_114",
       "F2_114",
@@ -17014,7 +17014,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B119 / pthin/15_3",
-     "map_status": "pfet_03v3, 1.26 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.26 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_115",
       "F2_115",
@@ -17034,7 +17034,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B120 / pthin/15_4",
-     "map_status": "pfet_03v3, 1.26 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.26 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_116",
       "F2_116",
@@ -17054,7 +17054,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B121 / pthin/15_5",
-     "map_status": "pfet_03v3, 1.65 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.65 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_117",
       "F2_117",
@@ -17074,7 +17074,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B122 / pthin/15_6",
-     "map_status": "pfet_03v3, 1.68 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.68 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_118",
       "F2_118",
@@ -17094,7 +17094,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B123 / pthin/15_7",
-     "map_status": "pfet_03v3, 1.68 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.68 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_119",
       "F2_119",
@@ -17114,7 +17114,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B124 / pthin/15_8",
-     "map_status": "pfet_03v3, 1.68 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.68 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_120",
       "F2_120",
@@ -17134,7 +17134,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B125 / pthin/16_1",
-     "map_status": "pfet_03v3, 1.68 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.68 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_121",
       "F2_121",
@@ -17154,7 +17154,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B126 / pthin/16_2",
-     "map_status": "pfet_03v3, 1.68 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.68 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_122",
       "F2_122",
@@ -17174,7 +17174,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B127 / pthin/16_3",
-     "map_status": "pfet_03v3, 1.68 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.68 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_123",
       "F2_123",
@@ -17194,7 +17194,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B128 / pthin/16_4",
-     "map_status": "pfet_03v3, 1.68 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.68 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_124",
       "F2_124",
@@ -17214,7 +17214,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B129 / pthin/16_5",
-     "map_status": "pfet_03v3, 1.68 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 1.68 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_125",
       "F2_125",
@@ -17234,7 +17234,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B130 / pthin/16_6",
-     "map_status": "pfet_03v3, 2 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 2 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_126",
       "F2_126",
@@ -17254,7 +17254,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B131 / pthin/16_7",
-     "map_status": "pfet_03v3, 3 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 3 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_127",
       "F2_127",
@@ -19798,7 +19798,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B132 / pthin/16_8",
-     "map_status": "pfet_03v3, 3 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 3 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_128",
       "F2_128",
@@ -19818,7 +19818,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B133 / pthin/17_1",
-     "map_status": "pfet_03v3, 3 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 3 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_129",
       "F2_129",
@@ -19838,7 +19838,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B134 / pthin/17_2",
-     "map_status": "pfet_03v3, 3 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 3 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_130",
       "F2_130",
@@ -19858,7 +19858,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B135 / pthin/17_3",
-     "map_status": "pfet_03v3, 3 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 3 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_131",
       "F2_131",
@@ -19878,7 +19878,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B136 / pthin/17_4",
-     "map_status": "pfet_03v3, 3 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 3 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_132",
       "F2_132",
@@ -19898,7 +19898,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B137 / pthin/17_5",
-     "map_status": "pfet_03v3, 3 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 3 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_133",
       "F2_133",
@@ -19918,7 +19918,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B138 / pthin/17_6",
-     "map_status": "pfet_03v3, 3 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 3 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_134",
       "F2_134",
@@ -19938,7 +19938,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B139 / pthin/17_7",
-     "map_status": "pfet_03v3, 3 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 3 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_135",
       "F2_135",
@@ -19958,7 +19958,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B140 / pthin/17_8",
-     "map_status": "pfet_03v3, 5 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 5 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_136",
       "F2_136",
@@ -19978,7 +19978,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B141 / pthin/18_1",
-     "map_status": "pfet_03v3, 5 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 5 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_137",
       "F2_137",
@@ -19998,7 +19998,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B142 / pthin/18_2",
-     "map_status": "pfet_03v3, 5 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 5 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_138",
       "F2_138",
@@ -20018,7 +20018,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B143 / pthin/18_3",
-     "map_status": "pfet_03v3, 5 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 5 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_139",
       "F2_139",
@@ -20038,7 +20038,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B144 / pthin/18_4",
-     "map_status": "pfet_03v3, 5 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 5 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_140",
       "F2_140",
@@ -20058,7 +20058,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B145 / pthin/18_5",
-     "map_status": "pfet_03v3, 5 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 5 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_141",
       "F2_141",
@@ -20078,7 +20078,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B146 / pthin/18_6",
-     "map_status": "pfet_03v3, 5 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 5 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_142",
       "F2_142",
@@ -20098,7 +20098,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B147 / pthin/18_7",
-     "map_status": "pfet_03v3, 5 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 5 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_143",
       "F2_143",
@@ -22642,7 +22642,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B148 / pthin/18_8",
-     "map_status": "pfet_03v3, 7 \u00d7 0.28, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 7 \u00d7 0.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_144",
       "F2_144",
@@ -22662,7 +22662,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B149 / pthin/19_1",
-     "map_status": "pfet_03v3, 7 \u00d7 0.31, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 7 \u00d7 0.31, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_145",
       "F2_145",
@@ -22682,7 +22682,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B150 / pthin/19_2",
-     "map_status": "pfet_03v3, 7 \u00d7 0.38, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 7 \u00d7 0.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_146",
       "F2_146",
@@ -22702,7 +22702,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B151 / pthin/19_3",
-     "map_status": "pfet_03v3, 7 \u00d7 0.63, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 7 \u00d7 0.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_147",
       "F2_147",
@@ -22722,7 +22722,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B152 / pthin/19_4",
-     "map_status": "pfet_03v3, 7 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 7 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_148",
       "F2_148",
@@ -22742,7 +22742,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B153 / pthin/19_5",
-     "map_status": "pfet_03v3, 7 \u00d7 2.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 7 \u00d7 2.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_149",
       "F2_149",
@@ -22762,7 +22762,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B154 / pthin/19_6",
-     "map_status": "pfet_03v3, 7 \u00d7 4.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 7 \u00d7 4.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_150",
       "F2_150",
@@ -22782,7 +22782,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B155 / pthin/19_7",
-     "map_status": "pfet_03v3, 7 \u00d7 8.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 7 \u00d7 8.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_151",
       "F2_151",
@@ -22802,7 +22802,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B156 / pthin/19_8",
-     "map_status": "pfet_03v3, 7 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_03v3, 7 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_152",
       "F2_152",
@@ -24398,7 +24398,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B259 / nthick/32_1",
-     "map_status": "nfet_06v0, 0.5 \u00d7 0.7, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.5 \u00d7 0.7, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_249",
       "F2_249",
@@ -24416,7 +24416,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B260 / nthick/32_2",
-     "map_status": "nfet_06v0, 0.5 \u00d7 1.03, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.5 \u00d7 1.03, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_250",
       "F2_250",
@@ -24434,7 +24434,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B261 / nthick/32_3",
-     "map_status": "nfet_06v0, 0.5 \u00d7 1.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.5 \u00d7 1.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_251",
       "F2_251",
@@ -24452,7 +24452,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B262 / nthick/32_4",
-     "map_status": "nfet_06v0, 0.5 \u00d7 1.78, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.5 \u00d7 1.78, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_252",
       "F2_252",
@@ -24470,7 +24470,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B263 / nthick/32_5",
-     "map_status": "nfet_06v0, 0.5 \u00d7 3.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.5 \u00d7 3.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_253",
       "F2_253",
@@ -24488,7 +24488,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B264 / nthick/32_6",
-     "map_status": "nfet_06v0, 0.5 \u00d7 5.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.5 \u00d7 5.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_254",
       "F2_254",
@@ -24506,7 +24506,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B265 / nthick/32_7",
-     "map_status": "nfet_06v0, 0.5 \u00d7 7.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.5 \u00d7 7.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_255",
       "F2_255",
@@ -25578,7 +25578,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B266 / nthick/32_8",
-     "map_status": "nfet_06v0, 0.5 \u00d7 10.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.5 \u00d7 10.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_256",
       "F2_256",
@@ -25596,7 +25596,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B267 / nthick/33_1",
-     "map_status": "nfet_06v0, 0.5 \u00d7 15.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.5 \u00d7 15.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_257",
       "F2_257",
@@ -25614,7 +25614,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B268 / nthick/33_2",
-     "map_status": "nfet_06v0, 0.5 \u00d7 20.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.5 \u00d7 20.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_258",
       "F2_258",
@@ -25632,7 +25632,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B269 / nthick/33_3",
-     "map_status": "nfet_06v0, 0.6 \u00d7 0.7, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.6 \u00d7 0.7, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_259",
       "F2_259",
@@ -25650,7 +25650,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B270 / nthick/33_4",
-     "map_status": "nfet_06v0, 0.6 \u00d7 0.98, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.6 \u00d7 0.98, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_260",
       "F2_260",
@@ -25668,7 +25668,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B271 / nthick/33_5",
-     "map_status": "nfet_06v0, 0.6 \u00d7 1.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.6 \u00d7 1.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_261",
       "F2_261",
@@ -25686,7 +25686,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B272 / nthick/33_6",
-     "map_status": "nfet_06v0, 0.6 \u00d7 3.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.6 \u00d7 3.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_262",
       "F2_262",
@@ -25704,7 +25704,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B273 / nthick/33_7",
-     "map_status": "nfet_06v0, 0.6 \u00d7 5.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.6 \u00d7 5.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_263",
       "F2_263",
@@ -25722,7 +25722,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B274 / nthick/33_8",
-     "map_status": "nfet_06v0, 0.6 \u00d7 15.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.6 \u00d7 15.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_264",
       "F2_264",
@@ -25740,7 +25740,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B275 / nthick/34_1",
-     "map_status": "nfet_06v0, 0.6 \u00d7 20.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.6 \u00d7 20.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_265",
       "F2_265",
@@ -25758,7 +25758,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B276 / nthick/34_2",
-     "map_status": "nfet_06v0, 0.8 \u00d7 0.7, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.8 \u00d7 0.7, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_266",
       "F2_266",
@@ -25776,7 +25776,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B277 / nthick/34_3",
-     "map_status": "nfet_06v0, 0.8 \u00d7 1.03, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.8 \u00d7 1.03, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_267",
       "F2_267",
@@ -25794,7 +25794,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B278 / nthick/34_4",
-     "map_status": "nfet_06v0, 0.8 \u00d7 1.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.8 \u00d7 1.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_268",
       "F2_268",
@@ -25812,7 +25812,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B279 / nthick/34_5",
-     "map_status": "nfet_06v0, 0.8 \u00d7 1.78, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.8 \u00d7 1.78, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_269",
       "F2_269",
@@ -25830,7 +25830,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B280 / nthick/34_6",
-     "map_status": "nfet_06v0, 0.8 \u00d7 5.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 0.8 \u00d7 5.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_270",
       "F2_270",
@@ -25848,7 +25848,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B281 / nthick/34_7",
-     "map_status": "nfet_06v0, 1 \u00d7 0.7, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 1 \u00d7 0.7, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_271",
       "F2_271",
@@ -27856,7 +27856,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B282 / nthick/34_8",
-     "map_status": "nfet_06v0, 1 \u00d7 1.03, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 1 \u00d7 1.03, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_272",
       "F2_272",
@@ -27874,7 +27874,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B283 / nthick/35_1",
-     "map_status": "nfet_06v0, 1 \u00d7 1.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 1 \u00d7 1.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_273",
       "F2_273",
@@ -27892,7 +27892,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B284 / nthick/35_2",
-     "map_status": "nfet_06v0, 1 \u00d7 1.78, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 1 \u00d7 1.78, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_274",
       "F2_274",
@@ -27910,7 +27910,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B285 / nthick/35_3",
-     "map_status": "nfet_06v0, 1 \u00d7 3.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 1 \u00d7 3.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_275",
       "F2_275",
@@ -27928,7 +27928,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B286 / nthick/35_4",
-     "map_status": "nfet_06v0, 1 \u00d7 5.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 1 \u00d7 5.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_276",
       "F2_276",
@@ -27946,7 +27946,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B287 / nthick/35_5",
-     "map_status": "nfet_06v0, 1 \u00d7 7.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 1 \u00d7 7.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_277",
       "F2_277",
@@ -27964,7 +27964,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B288 / nthick/35_6",
-     "map_status": "nfet_06v0, 1 \u00d7 10.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 1 \u00d7 10.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_278",
       "F2_278",
@@ -27982,7 +27982,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B289 / nthick/35_7",
-     "map_status": "nfet_06v0, 1 \u00d7 20.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 1 \u00d7 20.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_279",
       "F2_279",
@@ -28000,7 +28000,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B290 / nthick/35_8",
-     "map_status": "nfet_06v0, 2 \u00d7 0.7, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 2 \u00d7 0.7, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_280",
       "F2_280",
@@ -28018,7 +28018,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B291 / nthick/36_1",
-     "map_status": "nfet_06v0, 2 \u00d7 1.03, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 2 \u00d7 1.03, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_281",
       "F2_281",
@@ -28036,7 +28036,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B292 / nthick/36_2",
-     "map_status": "nfet_06v0, 2 \u00d7 1.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 2 \u00d7 1.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_282",
       "F2_282",
@@ -28054,7 +28054,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B293 / nthick/36_3",
-     "map_status": "nfet_06v0, 2 \u00d7 1.78, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 2 \u00d7 1.78, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_283",
       "F2_283",
@@ -28072,7 +28072,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B294 / nthick/36_4",
-     "map_status": "nfet_06v0, 2 \u00d7 3.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 2 \u00d7 3.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_284",
       "F2_284",
@@ -28090,7 +28090,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B295 / nthick/36_5",
-     "map_status": "nfet_06v0, 2 \u00d7 5.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 2 \u00d7 5.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_285",
       "F2_285",
@@ -28108,7 +28108,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B296 / nthick/36_6",
-     "map_status": "nfet_06v0, 2 \u00d7 7.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 2 \u00d7 7.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_286",
       "F2_286",
@@ -28126,7 +28126,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B297 / nthick/36_7",
-     "map_status": "nfet_06v0, 4 \u00d7 0.7, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 4 \u00d7 0.7, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_287",
       "F2_287",
@@ -30134,7 +30134,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B298 / nthick/36_8",
-     "map_status": "nfet_06v0, 4 \u00d7 1.03, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 4 \u00d7 1.03, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_288",
       "F2_288",
@@ -30152,7 +30152,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B299 / nthick/37_1",
-     "map_status": "nfet_06v0, 4 \u00d7 1.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 4 \u00d7 1.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_289",
       "F2_289",
@@ -30170,7 +30170,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B300 / nthick/37_2",
-     "map_status": "nfet_06v0, 4 \u00d7 1.78, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 4 \u00d7 1.78, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_290",
       "F2_290",
@@ -30188,7 +30188,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B301 / nthick/37_3",
-     "map_status": "nfet_06v0, 4 \u00d7 3.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 4 \u00d7 3.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_291",
       "F2_291",
@@ -30206,7 +30206,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B302 / nthick/37_4",
-     "map_status": "nfet_06v0, 4 \u00d7 5.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 4 \u00d7 5.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_292",
       "F2_292",
@@ -30224,7 +30224,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B303 / nthick/37_5",
-     "map_status": "nfet_06v0, 4 \u00d7 7.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 4 \u00d7 7.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_293",
       "F2_293",
@@ -30242,7 +30242,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B304 / nthick/37_6",
-     "map_status": "nfet_06v0, 8 \u00d7 0.7, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 8 \u00d7 0.7, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_294",
       "F2_294",
@@ -30260,7 +30260,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B305 / nthick/37_7",
-     "map_status": "nfet_06v0, 8 \u00d7 1.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 8 \u00d7 1.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_295",
       "F2_295",
@@ -30278,7 +30278,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B306 / nthick/37_8",
-     "map_status": "nfet_06v0, 8 \u00d7 3.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 8 \u00d7 3.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_296",
       "F2_296",
@@ -30296,7 +30296,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B307 / nthick/38_1",
-     "map_status": "nfet_06v0, 8 \u00d7 5.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 8 \u00d7 5.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_297",
       "F2_297",
@@ -30314,7 +30314,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B308 / nthick/38_2",
-     "map_status": "nfet_06v0, 8 \u00d7 7.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 8 \u00d7 7.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_298",
       "F2_298",
@@ -30332,7 +30332,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B309 / nthick/38_3",
-     "map_status": "nfet_06v0, 8 \u00d7 10.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 8 \u00d7 10.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_299",
       "F2_299",
@@ -30350,7 +30350,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B310 / nthick/38_4",
-     "map_status": "nfet_06v0, 8 \u00d7 20.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 8 \u00d7 20.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_300",
       "F2_300",
@@ -30368,7 +30368,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B311 / nthick/38_5",
-     "map_status": "nfet_06v0, 20 \u00d7 0.7, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 20 \u00d7 0.7, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_301",
       "F2_301",
@@ -30386,7 +30386,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B312 / nthick/38_6",
-     "map_status": "nfet_06v0, 20 \u00d7 1.78, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 20 \u00d7 1.78, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_302",
       "F2_302",
@@ -30404,7 +30404,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B313 / nthick/38_7",
-     "map_status": "nfet_06v0, 20 \u00d7 10.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 20 \u00d7 10.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_303",
       "F2_303",
@@ -32414,7 +32414,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B314 / nthick/38_8",
-     "map_status": "nfet_06v0, 20 \u00d7 20.28, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0, 20 \u00d7 20.28, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_304",
       "F2_304",
@@ -32433,7 +32433,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B317 / pthick/39_1",
-     "map_status": "pfet_06v0, 0.5 \u00d7 0.55, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.5 \u00d7 0.55, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_305",
       "F2_305",
@@ -32453,7 +32453,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B318 / pthick/39_2",
-     "map_status": "pfet_06v0, 0.5 \u00d7 0.88, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.5 \u00d7 0.88, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_306",
       "F2_306",
@@ -32473,7 +32473,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B319 / pthick/39_3",
-     "map_status": "pfet_06v0, 0.5 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.5 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_307",
       "F2_307",
@@ -32493,7 +32493,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B320 / pthick/39_4",
-     "map_status": "pfet_06v0, 0.5 \u00d7 1.63, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.5 \u00d7 1.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_308",
       "F2_308",
@@ -32513,7 +32513,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B321 / pthick/39_5",
-     "map_status": "pfet_06v0, 0.5 \u00d7 3.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.5 \u00d7 3.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_309",
       "F2_309",
@@ -32533,7 +32533,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B322 / pthick/39_6",
-     "map_status": "pfet_06v0, 0.5 \u00d7 5.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.5 \u00d7 5.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_310",
       "F2_310",
@@ -32553,7 +32553,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B323 / pthick/39_7",
-     "map_status": "pfet_06v0, 0.5 \u00d7 7.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.5 \u00d7 7.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_311",
       "F2_311",
@@ -32573,7 +32573,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B324 / pthick/39_8",
-     "map_status": "pfet_06v0, 0.5 \u00d7 10.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.5 \u00d7 10.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_312",
       "F2_312",
@@ -32593,7 +32593,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B325 / pthick/40_1",
-     "map_status": "pfet_06v0, 0.5 \u00d7 15.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.5 \u00d7 15.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_313",
       "F2_313",
@@ -32613,7 +32613,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B326 / pthick/40_2",
-     "map_status": "pfet_06v0, 0.5 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.5 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_314",
       "F2_314",
@@ -32633,7 +32633,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B327 / pthick/40_3",
-     "map_status": "pfet_06v0, 0.6 \u00d7 0.55, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.6 \u00d7 0.55, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_315",
       "F2_315",
@@ -32653,7 +32653,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B328 / pthick/40_4",
-     "map_status": "pfet_06v0, 0.6 \u00d7 0.83, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.6 \u00d7 0.83, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_316",
       "F2_316",
@@ -32673,7 +32673,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B329 / pthick/40_5",
-     "map_status": "pfet_06v0, 0.6 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.6 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_317",
       "F2_317",
@@ -32693,7 +32693,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B330 / pthick/40_6",
-     "map_status": "pfet_06v0, 0.6 \u00d7 3.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.6 \u00d7 3.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_318",
       "F2_318",
@@ -32713,7 +32713,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B331 / pthick/40_7",
-     "map_status": "pfet_06v0, 0.6 \u00d7 5.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.6 \u00d7 5.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_319",
       "F2_319",
@@ -35226,7 +35226,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B332 / pthick/40_8",
-     "map_status": "pfet_06v0, 0.6 \u00d7 15.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.6 \u00d7 15.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_320",
       "F2_320",
@@ -35246,7 +35246,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B333 / pthick/41_1",
-     "map_status": "pfet_06v0, 0.6 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.6 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_321",
       "F2_321",
@@ -35266,7 +35266,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B334 / pthick/41_2",
-     "map_status": "pfet_06v0, 0.8 \u00d7 0.55, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.8 \u00d7 0.55, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_322",
       "F2_322",
@@ -35286,7 +35286,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B335 / pthick/41_3",
-     "map_status": "pfet_06v0, 0.8 \u00d7 0.88, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.8 \u00d7 0.88, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_323",
       "F2_323",
@@ -35306,7 +35306,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B336 / pthick/41_4",
-     "map_status": "pfet_06v0, 0.8 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.8 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_324",
       "F2_324",
@@ -35326,7 +35326,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B337 / pthick/41_5",
-     "map_status": "pfet_06v0, 0.8 \u00d7 5.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.8 \u00d7 5.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_325",
       "F2_325",
@@ -35346,7 +35346,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B338 / pthick/41_6",
-     "map_status": "pfet_06v0, 0.8 \u00d7 7.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 0.8 \u00d7 7.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_326",
       "F2_326",
@@ -35366,7 +35366,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B339 / pthick/41_7",
-     "map_status": "pfet_06v0, 1 \u00d7 0.55, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 1 \u00d7 0.55, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_327",
       "F2_327",
@@ -35386,7 +35386,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B340 / pthick/41_8",
-     "map_status": "pfet_06v0, 1 \u00d7 0.88, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 1 \u00d7 0.88, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_328",
       "F2_328",
@@ -35406,7 +35406,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B341 / pthick/42_1",
-     "map_status": "pfet_06v0, 1 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 1 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_329",
       "F2_329",
@@ -35426,7 +35426,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B342 / pthick/42_2",
-     "map_status": "pfet_06v0, 1 \u00d7 1.63, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 1 \u00d7 1.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_330",
       "F2_330",
@@ -35446,7 +35446,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B343 / pthick/42_3",
-     "map_status": "pfet_06v0, 1 \u00d7 3.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 1 \u00d7 3.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_331",
       "F2_331",
@@ -35466,7 +35466,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B344 / pthick/42_4",
-     "map_status": "pfet_06v0, 1 \u00d7 5.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 1 \u00d7 5.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_332",
       "F2_332",
@@ -35486,7 +35486,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B345 / pthick/42_5",
-     "map_status": "pfet_06v0, 1 \u00d7 7.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 1 \u00d7 7.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_333",
       "F2_333",
@@ -35506,7 +35506,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B346 / pthick/42_6",
-     "map_status": "pfet_06v0, 1 \u00d7 10.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 1 \u00d7 10.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_334",
       "F2_334",
@@ -35526,7 +35526,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B347 / pthick/42_7",
-     "map_status": "pfet_06v0, 1 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 1 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_335",
       "F2_335",
@@ -38070,7 +38070,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B348 / pthick/42_8",
-     "map_status": "pfet_06v0, 2 \u00d7 0.55, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 2 \u00d7 0.55, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_336",
       "F2_336",
@@ -38090,7 +38090,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B349 / pthick/43_1",
-     "map_status": "pfet_06v0, 2 \u00d7 0.88, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 2 \u00d7 0.88, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_337",
       "F2_337",
@@ -38110,7 +38110,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B350 / pthick/43_2",
-     "map_status": "pfet_06v0, 2 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 2 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_338",
       "F2_338",
@@ -38130,7 +38130,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B351 / pthick/43_3",
-     "map_status": "pfet_06v0, 2 \u00d7 1.63, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 2 \u00d7 1.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_339",
       "F2_339",
@@ -38150,7 +38150,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B352 / pthick/43_4",
-     "map_status": "pfet_06v0, 2 \u00d7 3.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 2 \u00d7 3.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_340",
       "F2_340",
@@ -38170,7 +38170,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B353 / pthick/43_5",
-     "map_status": "pfet_06v0, 2 \u00d7 5.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 2 \u00d7 5.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_341",
       "F2_341",
@@ -38190,7 +38190,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B354 / pthick/43_6",
-     "map_status": "pfet_06v0, 2 \u00d7 7.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 2 \u00d7 7.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_342",
       "F2_342",
@@ -38210,7 +38210,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B355 / pthick/43_7",
-     "map_status": "pfet_06v0, 4 \u00d7 0.55, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 4 \u00d7 0.55, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_343",
       "F2_343",
@@ -38230,7 +38230,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B356 / pthick/43_8",
-     "map_status": "pfet_06v0, 4 \u00d7 0.88, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 4 \u00d7 0.88, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_344",
       "F2_344",
@@ -38250,7 +38250,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B357 / pthick/44_1",
-     "map_status": "pfet_06v0, 4 \u00d7 1.63, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 4 \u00d7 1.63, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_345",
       "F2_345",
@@ -38270,7 +38270,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B358 / pthick/44_2",
-     "map_status": "pfet_06v0, 4 \u00d7 3.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 4 \u00d7 3.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_346",
       "F2_346",
@@ -38290,7 +38290,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B359 / pthick/44_3",
-     "map_status": "pfet_06v0, 4 \u00d7 5.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 4 \u00d7 5.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_347",
       "F2_347",
@@ -38310,7 +38310,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B360 / pthick/44_4",
-     "map_status": "pfet_06v0, 4 \u00d7 7.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 4 \u00d7 7.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_348",
       "F2_348",
@@ -38330,7 +38330,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B361 / pthick/44_5",
-     "map_status": "pfet_06v0, 8 \u00d7 0.55, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 8 \u00d7 0.55, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_349",
       "F2_349",
@@ -38350,7 +38350,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B362 / pthick/44_6",
-     "map_status": "pfet_06v0, 8 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 8 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_350",
       "F2_350",
@@ -38370,7 +38370,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B363 / pthick/44_7",
-     "map_status": "pfet_06v0, 8 \u00d7 3.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 8 \u00d7 3.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_351",
       "F2_351",
@@ -40914,7 +40914,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B364 / pthick/44_8",
-     "map_status": "pfet_06v0, 8 \u00d7 5.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 8 \u00d7 5.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_352",
       "F2_352",
@@ -40934,7 +40934,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B365 / pthick/45_1",
-     "map_status": "pfet_06v0, 8 \u00d7 7.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 8 \u00d7 7.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_353",
       "F2_353",
@@ -40954,7 +40954,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B366 / pthick/45_2",
-     "map_status": "pfet_06v0, 8 \u00d7 10.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 8 \u00d7 10.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_354",
       "F2_354",
@@ -40974,7 +40974,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B367 / pthick/45_3",
-     "map_status": "pfet_06v0, 8 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 8 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_355",
       "F2_355",
@@ -40994,7 +40994,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B368 / pthick/45_4",
-     "map_status": "pfet_06v0, 20 \u00d7 0.55, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 20 \u00d7 0.55, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_356",
       "F2_356",
@@ -41014,7 +41014,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B369 / pthick/45_5",
-     "map_status": "pfet_06v0, 20 \u00d7 1.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 20 \u00d7 1.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_357",
       "F2_357",
@@ -41034,7 +41034,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B370 / pthick/45_6",
-     "map_status": "pfet_06v0, 20 \u00d7 5.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 20 \u00d7 5.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_358",
       "F2_358",
@@ -41054,7 +41054,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B371 / pthick/45_7",
-     "map_status": "pfet_06v0, 20 \u00d7 10.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 20 \u00d7 10.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_359",
       "F2_359",
@@ -41074,7 +41074,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B372 / pthick/45_8",
-     "map_status": "pfet_06v0, 20 \u00d7 20.13, nf=1; single device in addressed array",
+     "map_status": "pfet_06v0, 20 \u00d7 20.13, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_360",
       "F2_360",
@@ -41093,7 +41093,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B375 / nnative/46_1",
-     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 1.8, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 1.8, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_361",
       "F2_361",
@@ -41111,7 +41111,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B376 / nnative/46_2",
-     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 2.08, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 2.08, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_362",
       "F2_362",
@@ -41129,7 +41129,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B377 / nnative/46_3",
-     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 2.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 2.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_363",
       "F2_363",
@@ -41147,7 +41147,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B378 / nnative/46_4",
-     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 3.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 3.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_364",
       "F2_364",
@@ -41165,7 +41165,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B379 / nnative/46_5",
-     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 5.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 5.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_365",
       "F2_365",
@@ -41183,7 +41183,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B380 / nnative/46_6",
-     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 9.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 9.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_366",
       "F2_366",
@@ -41201,7 +41201,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B381 / nnative/46_7",
-     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 21.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.8 \u00d7 21.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_367",
       "F2_367",
@@ -43524,7 +43524,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B382 / nnative/46_8",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 1.8, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 1.8, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_368",
       "F2_368",
@@ -43542,7 +43542,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B383 / nnative/47_1",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 2.08, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 2.08, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_369",
       "F2_369",
@@ -43560,7 +43560,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B384 / nnative/47_2",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 2.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 2.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_370",
       "F2_370",
@@ -43578,7 +43578,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B385 / nnative/47_3",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 3.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 3.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_371",
       "F2_371",
@@ -43596,7 +43596,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B386 / nnative/47_4",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 5.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 5.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_372",
       "F2_372",
@@ -43614,7 +43614,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B387 / nnative/47_5",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 9.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 9.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_373",
       "F2_373",
@@ -43632,7 +43632,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B388 / nnative/47_6",
-     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 1.8, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 1.8, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_374",
       "F2_374",
@@ -43650,7 +43650,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B389 / nnative/47_7",
-     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 2.08, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 2.08, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_375",
       "F2_375",
@@ -43668,7 +43668,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B390 / nnative/47_8",
-     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 2.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 2.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_376",
       "F2_376",
@@ -43686,7 +43686,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B391 / nnative/48_1",
-     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 3.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 3.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_377",
       "F2_377",
@@ -43704,7 +43704,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B392 / nnative/48_2",
-     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 5.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 5.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_378",
       "F2_378",
@@ -43722,7 +43722,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B393 / nnative/48_3",
-     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 9.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 9.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_379",
       "F2_379",
@@ -43740,7 +43740,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B394 / nnative/48_4",
-     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 21.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.1 \u00d7 21.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_380",
       "F2_380",
@@ -43758,7 +43758,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B395 / nnative/48_5",
-     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 1.8, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 1.8, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_381",
       "F2_381",
@@ -43776,7 +43776,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B396 / nnative/48_6",
-     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 2.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 2.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_382",
       "F2_382",
@@ -43794,7 +43794,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B397 / nnative/48_7",
-     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 2.88, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 2.88, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_383",
       "F2_383",
@@ -45802,7 +45802,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B398 / nnative/48_8",
-     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 3.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 3.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_384",
       "F2_384",
@@ -45820,7 +45820,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B399 / nnative/49_1",
-     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 5.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 5.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_385",
       "F2_385",
@@ -45838,7 +45838,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B400 / nnative/49_2",
-     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 9.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 1.3 \u00d7 9.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_386",
       "F2_386",
@@ -45856,7 +45856,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B401 / nnative/49_3",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 1.8, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 1.8, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_387",
       "F2_387",
@@ -45874,7 +45874,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B402 / nnative/49_4",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 2.08, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 2.08, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_388",
       "F2_388",
@@ -45892,7 +45892,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B403 / nnative/49_5",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 2.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 2.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_389",
       "F2_389",
@@ -45910,7 +45910,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B404 / nnative/49_6",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 2.88, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 2.88, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_390",
       "F2_390",
@@ -45928,7 +45928,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B405 / nnative/49_7",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 3.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 3.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_391",
       "F2_391",
@@ -45946,7 +45946,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B406 / nnative/49_8",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 5.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 5.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_392",
       "F2_392",
@@ -45964,7 +45964,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B407 / nnative/50_1",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 9.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 9.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_393",
       "F2_393",
@@ -45982,7 +45982,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B408 / nnative/50_2",
-     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 1.8, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 1.8, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_394",
       "F2_394",
@@ -46000,7 +46000,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B409 / nnative/50_3",
-     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 1.88, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 1.88, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_395",
       "F2_395",
@@ -46018,7 +46018,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B410 / nnative/50_4",
-     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 2.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 2.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_396",
       "F2_396",
@@ -46036,7 +46036,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B411 / nnative/50_5",
-     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 2.88, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 2.88, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_397",
       "F2_397",
@@ -46054,7 +46054,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B412 / nnative/50_6",
-     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 3.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 3.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_398",
       "F2_398",
@@ -46072,7 +46072,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B413 / nnative/50_7",
-     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 9.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 9.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_399",
       "F2_399",
@@ -48082,7 +48082,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B414 / nnative/50_8",
-     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 21.38, nf=1; single device in addressed array",
+     "map_status": "nfet_06v0_nvt, 7.3 \u00d7 21.38, nf=1; single device in addressed array; **Run 3: cut and code reserved, deferred** (proposed, conditional on no installed, clean route at the 2026-12-08 cutoff; none at e9bb7c51; [Decision 0007](0007-run3-array-deferral.md))",
      "pins": [
       "F1_400",
       "F2_400",

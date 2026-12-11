@@ -2454,7 +2454,7 @@
     },
     "selection_routing": {
       "name": "layout/selection/routing.json",
-      "sha256": "7c6b740df265731585a9e9135abe3d19d7fb16736a0464cf0a1c07531a250607"
+      "sha256": "88d49e7d35b594d57ce87d7a9793f526ce302e75b2cb1ae3aa8866c00e516731"
     }
   },
   "top": "cryo_char_block"

@@ -269,3 +269,7 @@ this compare is about the wiring between macros and to the boundary.
 - Decision 0004 ratifies the Run 3 allocation, delivery boundary and coverage
   decision on merge of the independently reviewed, operator-approved revision.
   Both electrical cut-code tests remain open. [Decision 0004](../../spec/0004-run3-block-cuts.md)
+- Decision 0007 proposes deferring the five transistor arrays, codes 1–152 and
+  249–400, from the Run 3 block at the 2026-12-08 route-or-cut deadline; no
+  array net has been routed in the block.
+  [Decision 0007](../../spec/0007-run3-array-deferral.md)

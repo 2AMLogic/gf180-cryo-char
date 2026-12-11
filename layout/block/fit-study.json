@@ -587,7 +587,7 @@
     },
     "selection_routing": {
       "name": "layout/selection/routing.json",
-      "sha256": "7c6b740df265731585a9e9135abe3d19d7fb16736a0464cf0a1c07531a250607"
+      "sha256": "88d49e7d35b594d57ce87d7a9793f526ce302e75b2cb1ae3aa8866c00e516731"
     }
   },
   "_reading": "The `region` scenario is the delivered block: it sheds the two perimeter MIM specimens and fits the shared die's allocation. The `full` scenario keeps every specimen and states the outline it needs with the chosen channels. The single-perimeter scenarios use the same channels. Scaled heights extrapolate from the older carrier (4.000445 mm\u00b2, 50.21% occupied), whose seven routing stages left 773 of 1,194 nets open. These are placement estimates: the array routing of #330 is the open risk, and neither includes the shared die's own straps around the block."

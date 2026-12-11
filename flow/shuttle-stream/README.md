@@ -1549,6 +1549,10 @@ diff -u "$work/committed.json" "$work/fresh.json"
 
 `verification/test_array_members.py` needs no stream: it reads the member enables off a stand-in carrier, the rip, the nets a run carries, a member enable's wire by region and the committed record against the opened carrier and the committed drivers. With `ARRAY_MEMBERS_PARENT` set to a directory holding the opened carrier as `candidate.def`, `CARRIER_LEFS` to the opened LEFs and `PDK_ROOT` set, it also prepares the inputs the runs read from the real carrier and requires the first one's digest.
 
+## Run 3 disposition of the five array stages
+
+No array stage above is routed and clean at `e9bb7c51` (2026-12-08), so [Decision 0007](../../spec/0007-run3-array-deferral.md) proposes cutting each stage that still has no installed, clean route at the end of 2026-12-08 from the Run 3 block, recorded as deferred, not dropped. The decision marks the structure-map rows of codes 1–152 and 249–400, names the controller test that accepts the cut and lists what a restore carries from these records. The routes these sections measure are installed nowhere, the standalone carrier and its records stay as recorded, and the Run 3 block of Decision 0004 carries neither perimeter MIM, so the exits of the opened carrier do not exist in it. No array net has been routed in the block.
+
 ## Dummy metal clearance on the carrier that ships
 
 The stage measures the carrier that ships, the stream of the MIM-exit stage above with GDS SHA-256 `bea4d28c…` (its parent was the mesh-island repair, `d44e0430…`), the head of the committed chain: `array-members.json` takes it as its parent and makes no stream, against the five native dummy metal decks and clears the dummy metal of every fill master around drawn wiring at every placement of it. [Record](device-carrier/trim-carrier-dummy.json)
