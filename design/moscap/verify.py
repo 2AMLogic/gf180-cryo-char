@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.gds import write_gds  # noqa: E402
 from layout.klt import (  # noqa: E402
-    curated_drc, native_drc, rule_categories, run, sha,
+    curated_drc, lvs_matched, native_drc, rule_categories, run, sha,
 )
 
 BANK = "moscap_bank"
@@ -77,19 +77,8 @@ def lvs(gds, top, netlist, scratch, reference=None):
 
 
 def matched(gds, top, netlist, pins, bodies, scratch, drawn=None):
-    report, counts, extracted, sizes = lvs(gds, top, netlist, scratch)
-    expected = {"nets": len(pins), "pins": len(pins)}
-    if report["status"] != "match" or any(
-        set(counts[k].values()) != {v} for k, v in expected.items()
-    ):
-        raise ValueError(f"{top}: LVS did not match: {report['status']} {counts}")
-    pairs = {
-        n["layout"].casefold(): n["reference"].casefold()
-        for n in report["net_correspondence"]
-        if n.get("pin")
-    }
-    if pairs != {p.casefold(): p.casefold() for p in pins}:
-        raise ValueError(f"{top}: pin correspondence differs: {pairs}")
+    report, _, extracted, sizes = lvs(gds, top, netlist, scratch)
+    counts = lvs_matched(report, pins, nets=len(pins), label=top)
     if extracted != bodies:
         raise ValueError(
             f"{top}: body terminals extracted on {extracted}, expected {bodies}"

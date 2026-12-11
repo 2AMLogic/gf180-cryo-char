@@ -17,7 +17,7 @@ import klayout.db as db
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.gds import write_gds  # noqa: E402
-from layout.klt import extract, run, sha  # noqa: E402
+from layout.klt import extract, lvs_matched, run, sha  # noqa: E402
 
 GDS = HERE / "efuse_ls.gds"
 REFERENCE = HERE / "efuse_ls.spice"
@@ -98,9 +98,7 @@ def compare(stream, expected):
     if report["status"] != expected:
         raise ValueError(f"Expected {expected}, got {report['status']} on {stream}")
     if expected == "match":
-        for kind, count in (("pins", 5), ("nets", 7), ("devices", 6)):
-            if set(report["counts"][kind].values()) != {count}:
-                raise ValueError(f"Incomplete {kind} correspondence on {stream}")
+        lvs_matched(report, PINS, nets=7, devices=6, label=str(stream))
     return report
 
 

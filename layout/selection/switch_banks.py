@@ -519,21 +519,6 @@ def lvs(gds, top, pins, reference_path, codes=(0,)):
     return run(["lvs", "-"], request=request, codes=codes)
 
 
-def matched(report, pins, devices):
-    counts = report["counts"]
-    expected = {"nets": counts["nets"]["reference"], "devices": devices, "pins": len(pins)}
-    if report["status"] != "match" or any(set(counts[k].values()) != {v} for k, v in expected.items()):
-        raise ValueError(f"LVS {report['status']} {counts}")
-    # A layout pin carrying several labels (the 511 strap) is named by all of
-    # them joined with '|'; each reference pin must be one of its labels.
-    pairs = [(n["layout"].casefold().split("|"), n["reference"].casefold())
-             for n in report["net_correspondence"] if n["pin"]]
-    wanted = {p.casefold() for p in pins}
-    if len(pairs) != len(pins) or any(r not in labels for labels, r in pairs) or {r for _, r in pairs} != wanted:
-        raise ValueError(f"pin correspondence differs from the reference: {pairs[:4]}")
-    return counts
-
-
 def extract(gds, top, pins, out, pdk_root):
     return run(["extract", str(gds), "--deck", "gf180mcu", "--top", top, "--pdk", "gf180mcuD",
                 "--pdk-root", str(pdk_root.parent), "--deck-option", "metal_top=11K", "--pins", ",".join(pins),
@@ -697,7 +682,11 @@ def main():
                              for c, s, h, bus, dut, controls, n in switches_of(info)],
                 "pins_nm": info["pins"], "abstract_pins": abstract_pins,
                 "fill": reports[number], "landing": landings[0][number], "geometry": geometry_of(report, switch),
-                "probe": violations, "lvs": matched(lvs(GDS, name, pins, REFERENCE), pins, devices_count),
+                "probe": violations,
+                # A layout pin carrying several labels (the 511 strap) is named by all of
+                # them joined with '|'; each reference pin must be one of its labels.
+                "lvs": klt.lvs_matched(lvs(GDS, name, pins, REFERENCE), pins, devices=devices_count,
+                                       multi_label=True, label=name),
                 "curated": curated_drc(GDS, name), "native": native_drc(GDS, name, categories),
                 "socket_sha256": sha(socket_path), "lef_sha256": sha(BANKS / f"{name}.lef"),
             }

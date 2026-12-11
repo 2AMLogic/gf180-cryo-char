@@ -23,7 +23,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 from layout import lef  # noqa: E402
 from layout.klt import (  # noqa: E402
-    curated_drc, extract, lvs_request, native_drc, rule_categories, run, sha,
+    curated_drc, extract, lvs_matched, lvs_request, native_drc, rule_categories, run, sha,
 )
 from layout.selection import landing  # noqa: E402
 
@@ -63,17 +63,7 @@ def lvs(gds, ref):
     """Match the bank against its map-derived netlist; return the matched counts."""
     pins = terminals(ref)
     report = run(["lvs", "-"], request=request(gds, ref, pins), cwd=HERE)
-    if report["status"] != "match":
-        raise ValueError(f"{gds.name}: transistor LVS did not match")
-    counts = report["counts"]
-    for kind in ("nets", "devices", "pins"):
-        if len(set(counts[kind].values())) != 1:
-            raise ValueError(f"{gds.name}: incomplete {kind} correspondence: {counts}")
-    pairs = {(n["layout"].casefold(), n["reference"].casefold())
-             for n in report["net_correspondence"] if n["pin"]}
-    if pairs != {(pin, pin) for pin in pins}:
-        raise ValueError(f"{gds.name}: terminal correspondence differs: {pairs}")
-    return counts
+    return lvs_matched(report, pins, label=gds.name)
 
 
 def sever_receiver(gds, dest):

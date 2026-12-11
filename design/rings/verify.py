@@ -16,7 +16,7 @@ from generate import HERE, LIBRARIES, PUBLIC, inputs
 
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.klt import (  # noqa: E402
-    curated_drc, extract, lvs_request, native_drc, rule_categories, run, sha,
+    curated_drc, extract, lvs_matched, lvs_request, native_drc, rule_categories, run, sha,
 )
 
 
@@ -38,16 +38,7 @@ def lvs(family, gds, fault=False):
         ) != (150, 149):
             raise ValueError(f"{name}: feedback open escaped LVS: {counts}")
     else:
-        for key, expected in (("nets", 149), ("devices", 292), ("pins", 4)):
-            if set(counts[key].values()) != {expected}:
-                raise ValueError(f"{name}: incomplete transistor LVS: {counts}")
-        pairs = {
-            (n["layout"].casefold(), n["reference"].casefold())
-            for n in report["net_correspondence"]
-            if n["pin"]
-        }
-        if report["status"] != "match" or pairs != {(n, n) for n in PUBLIC}:
-            raise ValueError(f"{name}: public pin correspondence differs: {pairs}")
+        counts = lvs_matched(report, PUBLIC, nets=149, devices=292, label=name)
     return counts
 
 
