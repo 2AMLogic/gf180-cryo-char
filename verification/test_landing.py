@@ -15,9 +15,11 @@ from collections.abc import Mapping
 from copy import deepcopy
 from pathlib import Path
 from types import MappingProxyType
+from unittest import mock
 
 import klayout.db as db
 
+from layout import gds
 from layout.selection import landing
 
 PIN = (36, 0)
@@ -524,6 +526,209 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(tracks["trunk_layer"]["gds"], [42, 0])
         self.assertEqual(landing.DUMMY_SPACE_UM, 2.0)
         self.assertEqual(sorted(landing.DUMMY_METALS), [(34, 4), (42, 4), (46, 4), (81, 4)])
+
+
+STUB_FILL_SCRIPT = """\
+import argparse
+import json
+from pathlib import Path
+import klayout.db as db
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--input", required=True)
+parser.add_argument("--output", required=True)
+parser.add_argument("--top", required=True)
+parser.add_argument("--report", required=True)
+args = parser.parse_args()
+
+layout = db.Layout()
+layout.read(args.input)
+top = layout.cell(args.top)
+fill = layout.create_cell("density_fill")
+box = top.bbox()
+for layer in ((34, 4), (36, 4), (42, 4), (46, 4), (81, 4)):
+    fill.shapes(layout.layer(*layer)).insert(box)
+top.insert(db.CellInstArray(fill.cell_index(), db.Trans()))
+layout.write(args.output)
+report = {
+    "schema_version": 1,
+    "input": Path(args.input).name,
+    "output": Path(args.output).name,
+    "top_cell": args.top,
+    "all_pass": True,
+}
+Path(args.report).write_text(json.dumps(report, indent=2) + "\\n")
+print("stub fill stdout")
+"""
+
+
+class FillStreamTest(unittest.TestCase):
+    def make_unfilled(self, top_name="macro"):
+        pins = [db.Box(1000, 7000, 1400, 10000), db.Box(6000, 7000, 6400, 10000)]
+        layout = db.Layout()
+        layout.dbu = 0.001
+        top = layout.create_cell(top_name)
+        top.shapes(layout.layer(0, 0)).insert(OUTLINE)
+        for index, box in enumerate(pins):
+            top.shapes(layout.layer(*PIN)).insert(box)
+            top.shapes(layout.layer(36, 10)).insert(db.Text(f"p{index}", db.Trans(box.center())))
+        return layout, pins
+
+    def write_stub(self, scratch):
+        script = scratch / "fill_partitions.py"
+        script.write_text(STUB_FILL_SCRIPT)
+        return script
+
+    def test_renames_density_fill_trims_landing_window_and_preserves_report_basenames(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Path(tmp)
+            stub = self.write_stub(scratch)
+            layout, pins = self.make_unfilled("area_diode_bank")
+            pads = MappingProxyType({"p0": pins[0], "p1": pins[1]})
+            dest = scratch / "out.gds"
+            report_path = scratch / "out.fill.json"
+
+            back, report = landing.fill_stream(
+                layout,
+                "area_diode_bank",
+                dest,
+                report_path,
+                stub,
+                unfilled=scratch / "area_diode_bank-raw.gds",
+                pads=pads,
+            )
+
+            self.assertIsNone(back.cell("density_fill"))
+            self.assertIsNotNone(back.cell("area_diode_bank__density_fill"))
+            self.assertEqual(report["input"], "area_diode_bank-raw.gds")
+            self.assertEqual(report["output"], "filled.gds")
+            self.assertEqual(report["top_cell"], "area_diode_bank")
+            self.assertEqual(report, json.loads(report_path.read_text()))
+
+            keepout = landing.window(pins, OUTLINE, landing.tracks(), back.dbu)
+            view = landing.over_pins(dest, pins, keepout)
+            self.assertEqual(view["pins_with_dummy"], 0)
+            self.assertEqual(view["window_under_dummy_um2"], dict.fromkeys(METAL_DUMMY, 0.0))
+            for layer in METAL_DUMMY:
+                self.assertGreater(view["dummy_um2"][layer], 0.0)
+
+            reloaded = db.Layout()
+            reloaded.read(str(dest))
+            self.assertIsNone(reloaded.cell("density_fill"))
+            self.assertIsNotNone(reloaded.cell("area_diode_bank__density_fill"))
+            self.assertTrue(
+                same(
+                    db.Region(reloaded.begin_shapes(reloaded.top_cell(), reloaded.layer(36, 4))),
+                    db.Region(OUTLINE),
+                )
+            )
+
+            seq_dest = scratch / "out-seq.gds"
+            seq_report = scratch / "out-seq.fill.json"
+            landing.fill_stream(
+                layout,
+                "area_diode_bank",
+                seq_dest,
+                seq_report,
+                stub,
+                unfilled=scratch / "area_diode_bank-raw.gds",
+                pads=pins,
+            )
+            self.assertEqual(dest.read_bytes(), seq_dest.read_bytes())
+
+    def test_trim_off_and_pads_none_leave_dummy_over_pins_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Path(tmp)
+            stub = self.write_stub(scratch)
+            layout, pins = self.make_unfilled("ro_7t")
+            for case, kwargs in (
+                ("trim_false", {"pads": pins, "trim": False}),
+                ("pads_none", {"pads": None, "trim": True}),
+                ("pads_empty", {"pads": [], "trim": True}),
+            ):
+                with self.subTest(case=case):
+                    dest = scratch / f"{case}.gds"
+                    report_path = scratch / f"{case}.fill.json"
+                    back, report = landing.fill_stream(
+                        layout,
+                        "ro_7t",
+                        dest,
+                        report_path,
+                        stub,
+                        unfilled=scratch / "ro_7t.gds",
+                        filled=scratch / "filled-7t.gds",
+                        **kwargs,
+                    )
+                    self.assertIsNone(back.cell("density_fill"))
+                    self.assertIsNotNone(back.cell("ro_7t__density_fill"))
+                    self.assertEqual(report["input"], "ro_7t.gds")
+                    self.assertEqual(report["output"], "filled-7t.gds")
+                    view = landing.over_pins(dest, pins)
+                    self.assertEqual(view["pins_with_dummy"], len(pins))
+
+    def test_dest_may_equal_filled_with_dbu_and_uses_layout_gds_writer(self):
+        self.assertFalse(hasattr(landing, "save_options"))
+        self.assertFalse(hasattr(landing, "write_gds"))
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Path(tmp)
+            stub = self.write_stub(scratch)
+            layout, pins = self.make_unfilled("isofet_bank")
+            unfilled = scratch / "isofet_bank.unfilled.gds"
+            filled = scratch / "isofet_bank.gds"
+            report_path = scratch / "isofet_bank.fill.json"
+
+            with mock.patch.object(gds, "write_gds", wraps=gds.write_gds) as writer:
+                back, report = landing.fill_stream(
+                    layout,
+                    "isofet_bank",
+                    filled,
+                    report_path,
+                    stub,
+                    unfilled=unfilled,
+                    filled=filled,
+                    pads={"p0": pins[0], "p1": pins[1]},
+                    trim=True,
+                    dbu=0.001,
+                )
+
+            self.assertEqual(
+                [(call.args[1], call.kwargs) for call in writer.call_args_list],
+                [(unfilled, {"dbu": 0.001}), (filled, {"dbu": 0.001})],
+            )
+            self.assertEqual(report["input"], "isofet_bank.unfilled.gds")
+            self.assertEqual(report["output"], "isofet_bank.gds")
+            self.assertEqual(back.dbu, 0.001)
+            reloaded = db.Layout()
+            reloaded.read(str(filled))
+            self.assertIsNone(reloaded.cell("density_fill"))
+            self.assertIsNotNone(reloaded.cell("isofet_bank__density_fill"))
+            self.assertEqual(landing.over_pins(filled, pins)["pins_with_dummy"], 0)
+
+    def test_two_runs_produce_byte_identical_gds_and_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Path(tmp)
+            stub = self.write_stub(scratch)
+            outputs = []
+            reports = []
+            for run in ("first", "second"):
+                run_dir = scratch / run
+                run_dir.mkdir()
+                layout, pins = self.make_unfilled("pres_bank")
+                dest = run_dir / "pres_bank.gds"
+                report_path = run_dir / "pres_bank.fill.json"
+                landing.fill_stream(
+                    layout,
+                    "pres_bank",
+                    dest,
+                    report_path,
+                    stub,
+                    unfilled=run_dir / "unfilled.gds",
+                    pads=pins,
+                )
+                outputs.append(dest.read_bytes())
+                reports.append(report_path.read_bytes())
+            self.assertEqual(outputs[0], outputs[1])
+            self.assertEqual(reports[0], reports[1])
 
 
 if __name__ == "__main__":

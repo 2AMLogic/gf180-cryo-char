@@ -9,7 +9,6 @@ import hashlib
 import math
 from pathlib import Path
 import re
-import subprocess
 import sys
 import tempfile
 from urllib.request import urlopen
@@ -18,7 +17,6 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.gds import write_gds  # noqa: E402
 from layout.selection import landing  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from spec.structure_map import MAP, read_map  # noqa: E402
@@ -233,22 +231,12 @@ def generate(dest, fill_script, scratch, codes=CODES, trim=True):
     for code in codes:
         resistor(layout, code, table[code])
     _, interface = bank(layout, table, codes)
-    unfilled, filled = scratch / "unfilled.gds", scratch / "filled.gds"
-    write_gds(layout, unfilled)
-    subprocess.run(
-        [sys.executable, str(fill_script), "--input", str(unfilled), "--output", str(filled),
-         "--top", TOP, "--report", str(dest / "pres_bank.fill.json")],
-        check=True, stdout=subprocess.DEVNULL,
+    landing.fill_stream(
+        layout, TOP, dest / "pres_bank.gds", dest / "pres_bank.fill.json", fill_script,
+        unfilled=scratch / "unfilled.gds", filled=scratch / "filled.gds",
+        pads=[db.Box(x0, y0, x1, y1) for _, x0, y0, x1, y1 in interface["pin_boxes_nm"]],
+        trim=trim,
     )
-    layout = db.Layout()
-    layout.read(str(filled))
-    fill = layout.cell("density_fill")
-    fill.name = TOP + "__density_fill"
-    if trim:
-        landing.trim(layout, fill, landing.window(
-            [db.Box(x0, y0, x1, y1) for _, x0, y0, x1, y1 in interface["pin_boxes_nm"]],
-            db.Box(*interface["outline_nm"]), landing.tracks(), layout.dbu))
-    write_gds(layout, dest / "pres_bank.gds")
     if codes == CODES:
         reference(table, dest / "pres_bank.spice")
         write_socket(dest / "pres_bank.socket.json", socket(interface))

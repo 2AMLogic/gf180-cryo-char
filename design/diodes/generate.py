@@ -20,7 +20,6 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.gds import write_gds  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import check_pins, copy_shapes, instantiate, load_cells  # noqa: E402
@@ -451,38 +450,6 @@ def socket(bounds, pins):
     )
 
 
-def fill(stream, top, dest, report, script, scratch, pads, trim=True):
-    """Run the pinned fill script, then cut the landing window of `pads` out of its dummy
-    metal; `trim` off leaves the fill over the pins, the untrimmed control."""
-    filled = scratch / "filled.gds"
-    subprocess.run(
-        [
-            sys.executable,
-            str(script),
-            "--input",
-            str(stream),
-            "--output",
-            str(filled),
-            "--top",
-            top,
-            "--report",
-            str(report),
-        ],
-        check=True,
-    )
-    layout = db.Layout()
-    layout.read(str(filled))
-    layout.cell("density_fill").name = f"{top}__density_fill"
-    if trim:
-        landing.trim(
-            layout,
-            layout.cell(f"{top}__density_fill"),
-            landing.window(list(pads.values()), layout.cell(top).bbox(),
-                           landing.tracks(), layout.dbu),
-        )
-    write_gds(layout, dest)
-
-
 def generate(pdk, out, cut, fill_script, cells_too=True, trim=True):
     specs, dropped = specimens(cut)
     cell_refs, bank_ref = references(specs, cut)
@@ -544,17 +511,15 @@ def generate(pdk, out, cut, fill_script, cells_too=True, trim=True):
 
 
 def stream(scratch, out, name, layout, script, pads, trim=True):
-    raw = scratch / f"{name}-raw.gds"
-    write_gds(layout, raw)
-    fill(
-        raw,
+    landing.fill_stream(
+        layout,
         name,
         out / f"{name}.gds",
         out / f"{name}.fill.json",
         script,
-        scratch,
-        pads,
-        trim,
+        unfilled=scratch / f"{name}-raw.gds",
+        pads=pads,
+        trim=trim,
     )
 
 

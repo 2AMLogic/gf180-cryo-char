@@ -7,10 +7,8 @@
 import argparse
 from contextlib import chdir
 import hashlib
-import json
 from pathlib import Path
 import re
-import subprocess
 import sys
 import tempfile
 from urllib.request import urlopen
@@ -392,44 +390,6 @@ def isolated_cell(layout, name):
     return single
 
 
-def fill_layout(unfilled, filled, top_name, fill_script, report, pads=None, trim=True):
-    """Run the pinned GF180 density-fill script, scope its fill cell to `top_name` and
-    cut the landing window of `pads` out of its dummy metal; `trim` off leaves the fill
-    over the pins, the untrimmed control."""
-    subprocess.run(
-        [
-            sys.executable,
-            str(fill_script),
-            "--input",
-            str(unfilled),
-            "--output",
-            str(filled),
-            "--top",
-            top_name,
-            "--report",
-            str(report),
-        ],
-        check=True,
-        stdout=subprocess.DEVNULL,
-    )
-    layout = db.Layout()
-    layout.read(str(filled))
-    layout.cell("density_fill").name = f"{top_name}__density_fill"
-    if trim and pads:
-        bus_landing.trim(
-            layout,
-            layout.cell(f"{top_name}__density_fill"),
-            bus_landing.window(
-                list(pads.values()),
-                layout.cell(top_name).bbox(),
-                bus_landing.tracks(),
-                layout.dbu,
-            ),
-        )
-    write_gds(layout, filled, dbu=0.001)
-    return json.loads(report.read_text())
-
-
 def generate(pdk, out, scratch, fill_script, trim=True):
     """Write every cell, the filled bank, its fill report and the reference;
     `trim=False` leaves the fill over the supply pads, the untrimmed control."""
@@ -458,11 +418,18 @@ def generate(pdk, out, scratch, fill_script, trim=True):
             out / f"isofet_{code}.gds",
             dbu=0.001,
         )
-    unfilled = scratch / f"{TOP}.unfilled.gds"
     filled = out / f"{TOP}.gds"
-    write_gds(layout, unfilled, dbu=0.001)
-    fill_report = fill_layout(
-        unfilled, filled, TOP, fill_script, out / f"{TOP}.fill.json", pads, trim
+    _, fill_report = bus_landing.fill_stream(
+        layout,
+        TOP,
+        filled,
+        out / f"{TOP}.fill.json",
+        fill_script,
+        unfilled=scratch / f"{TOP}.unfilled.gds",
+        filled=filled,
+        pads=pads,
+        trim=trim,
+        dbu=0.001,
     )
     if not fill_report["all_pass"]:
         raise ValueError(f"{TOP}: density fill did not pass all layers")
