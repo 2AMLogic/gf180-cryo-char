@@ -563,12 +563,12 @@ print("stub fill stdout")
 
 
 class FillStreamTest(unittest.TestCase):
-    def make_unfilled(self, top_name="macro"):
-        pins = [db.Box(1000, 7000, 1400, 10000), db.Box(6000, 7000, 6400, 10000)]
+    def make_unfilled(self, top_name="macro", *, dbu=0.001):
+        pins = [db.DBox(1, 7, 1.4, 10).to_itype(dbu), db.DBox(6, 7, 6.4, 10).to_itype(dbu)]
         layout = db.Layout()
-        layout.dbu = 0.001
+        layout.dbu = dbu
         top = layout.create_cell(top_name)
-        top.shapes(layout.layer(0, 0)).insert(OUTLINE)
+        top.shapes(layout.layer(0, 0)).insert(OUTLINE.to_dtype(0.001).to_itype(dbu))
         for index, box in enumerate(pins):
             top.shapes(layout.layer(*PIN)).insert(box)
             top.shapes(layout.layer(36, 10)).insert(db.Text(f"p{index}", db.Trans(box.center())))
@@ -672,7 +672,7 @@ class FillStreamTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             scratch = Path(tmp)
             stub = self.write_stub(scratch)
-            layout, pins = self.make_unfilled("isofet_bank")
+            layout, pins = self.make_unfilled("isofet_bank", dbu=0.0005)
             unfilled = scratch / "isofet_bank.unfilled.gds"
             filled = scratch / "isofet_bank.gds"
             report_path = scratch / "isofet_bank.fill.json"
@@ -700,9 +700,16 @@ class FillStreamTest(unittest.TestCase):
             self.assertEqual(back.dbu, 0.001)
             reloaded = db.Layout()
             reloaded.read(str(filled))
+            self.assertEqual(reloaded.dbu, 0.001)
             self.assertIsNone(reloaded.cell("density_fill"))
             self.assertIsNotNone(reloaded.cell("isofet_bank__density_fill"))
-            self.assertEqual(landing.over_pins(filled, pins)["pins_with_dummy"], 0)
+            top = reloaded.top_cell()
+            written_pins = [shape.box for shape in top.shapes(reloaded.layer(*PIN)).each()]
+            self.assertEqual(len(written_pins), len(pins))
+            keepout = landing.window(written_pins, top.bbox(), landing.tracks(), reloaded.dbu)
+            view = landing.over_pins(filled, written_pins, keepout)
+            self.assertEqual(view["pins_with_dummy"], 0)
+            self.assertEqual(view["window_under_dummy_um2"], dict.fromkeys(METAL_DUMMY, 0.0))
 
     def test_two_runs_produce_byte_identical_gds_and_report(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -365,7 +365,8 @@ def fill_stream(
 ):
     """Run the pinned GF180 density-fill script on `layout`, scope its `density_fill`
     cell to `top_name`, optionally cut the landing window of `pads` out of its dummy
-    metal, and write `dest` through `layout.gds.write_gds`.
+    metal, and write `dest` through `layout.gds.write_gds`. Pad boxes are in the
+    input layout's database units.
 
     `unfilled` and `filled` (default `unfilled.with_name("filled.gds")`) are passed
     explicitly so the fill report preserves its recorded `"input"` and `"output"`
@@ -400,6 +401,9 @@ def fill_stream(
     fill_cell.name = f"{top_name}__density_fill"
     if trim and pads:
         boxes = list(pads.values()) if isinstance(pads, Mapping) else list(pads)
+        if layout.dbu != back.dbu:
+            to_fill_grid = db.ICplxTrans(layout.dbu / back.dbu)
+            boxes = [box.transformed(to_fill_grid) for box in boxes]
         globals()["trim"](
             back,
             fill_cell,
