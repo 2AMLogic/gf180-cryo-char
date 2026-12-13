@@ -1,28 +1,24 @@
 """Replay the GF180D asig_5p0 clamp loading on one powered measurement pad."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
-import csv
 import itertools
 import math
-from pathlib import Path
 import re
-import subprocess
 import sys
-import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PAD = "gf180mcu_fd_io__asig_5p0"
+EXACT_KEYS = ("diode_corner", "temp_c", "dvdd_v", "pad_v", "gmin_s")
 sys.path.insert(0, str(HERE.parent))
+from ngspice_replay import (
+    parse_readings,
+    require_ngspice,
+    run_batch,
+    write_or_compare_csv,
+)
 from qualification_pdk import PAD_FILE, check_inputs
-
-
-
-def reading(output, name):
-    found = re.findall(r"(?m)^" + re.escape(name) + r"\s*=\s*([-+\d.eE]+)\s*$", output)
-    if len(found) != 1 or not math.isfinite(value := float(found[0])):
-        raise ValueError(f"Missing or ambiguous simulator reading {name}")
-    return value
 
 
 def main():
@@ -33,10 +29,10 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     pdk = args.pdk.resolve()
-    if not re.search(
-        r"ngspice-46\b", subprocess.check_output([args.ngspice, "--version"], text=True)
-    ):
-        parser.error("Use ngspice 46 for the complete foundry pad subcircuit")
+    try:
+        simulator = require_ngspice(args.ngspice, (46,))
+    except ValueError as exc:
+        parser.error(str(exc))
     check_inputs(pdk, include_pad=True)
     io = (pdk / PAD_FILE).read_text()
     cells = re.findall(rf"(?ms)^\.SUBCKT {PAD} [^\n]+\n.*?^\.ENDS[^\n]*\n", io)
@@ -81,40 +77,31 @@ quit
 .endc
 .end
 """
-        with tempfile.TemporaryDirectory() as tmp:
-            f = Path(tmp) / "pad.cir"
-            f.write_text(deck)
-            run = subprocess.run(
-                [args.ngspice, "-n", "-b", f],
-                text=True,
-                capture_output=True,
-            )
-        if run.returncode or re.search(r"(?im)^\s*(error|fatal)\b", run.stdout + run.stderr):
-            raise ValueError(f"ngspice failed at {case}: {run.stderr[-800:]}")
-        d2 = reading(run.stdout, "@d.xpad.d2[id]")
-        d3 = reading(run.stdout, "@d.xpad.d3[id]")
+        out = run_batch(simulator, deck, filename="pad.cir")
+        d2 = parse_readings(out, "@d.xpad.d2[id]")
+        d3 = parse_readings(out, "@d.xpad.d3[id]")
         net = d2 - d3
-        current = reading(run.stdout, "i(vm)")
-        capacitance = reading(run.stdout, "cpad")
+        current = parse_readings(out, "i(vm)")
+        capacitance = parse_readings(out, "cpad")
         for branch, separately in ((d2, "@d2[id]"), (d3, "@d3[id]")):
             if not math.isclose(
-                branch, reading(run.stdout, separately), rel_tol=1e-5, abs_tol=1e-19
+                branch, parse_readings(out, separately), rel_tol=1e-5, abs_tol=1e-19
             ):
                 raise ValueError(f"Isolated diode and full pad differ at {case}")
         if not 0 < capacitance < 1e-9:
             raise ValueError(f"No finite pad capacitance at {case}")
-        return dict(
-            diode_corner=corner,
-            temp_c=temp,
-            dvdd_v=rail,
-            pad_v=bias,
-            gmin_s=gmin,
-            d2_a=d2,
-            d3_a=d3,
-            clamp_net_a=net,
-            source_a=current,
-            capacitance_f=capacitance,
-        )
+        return {
+            "diode_corner": corner,
+            "temp_c": temp,
+            "dvdd_v": rail,
+            "pad_v": bias,
+            "gmin_s": gmin,
+            "d2_a": d2,
+            "d3_a": d3,
+            "clamp_net_a": net,
+            "source_a": current,
+            "capacitance_f": capacitance,
+        }
 
     grid = [
         (p, t, v, f, 1e-18)
@@ -132,28 +119,15 @@ quit
     with ThreadPoolExecutor(args.jobs) as workers:
         rows = list(workers.map(point, grid))
     target = HERE / "measurements.csv"
-    if args.write:
-        with target.open("w", newline="") as stream:
-            writer = csv.DictWriter(
-                stream, fieldnames=list(rows[0]), lineterminator="\n"
-            )
-            writer.writeheader()
-            writer.writerows(rows)
-    else:
-        with target.open() as stream:
-            saved = list(csv.DictReader(stream))
-        if len(saved) != len(rows):
-            raise ValueError("Pad sweep coverage changed")
-        for previous, fresh in zip(saved, rows):
-            for key, value in fresh.items():
-                if key in ("diode_corner", "temp_c", "dvdd_v", "pad_v", "gmin_s"):
-                    matches = str(value) == previous[key]
-                else:
-                    matches = math.isclose(
-                        value, float(previous[key]), rel_tol=2e-5, abs_tol=2e-17
-                    )
-                if not matches:
-                    raise ValueError(f"Changed pad result at {fresh} ({key})")
+    write_or_compare_csv(
+        rows,
+        fieldnames=list(rows[0]),
+        reference_path=target,
+        output_path=target if args.write else None,
+        exact_keys=EXACT_KEYS,
+        rel_tol=2e-5,
+        abs_tol=2e-17,
+    )
     print(f"{len(rows)} powered-pad DC and AC measurements")
 
 
