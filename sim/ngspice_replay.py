@@ -2,6 +2,7 @@
 
 import csv
 import math
+import os
 import re
 import subprocess
 import tempfile
@@ -25,13 +26,22 @@ def require_ngspice(simulator, allowed_majors):
 def run_batch(
     simulator, deck_text, *, filename="probe.cir", extra_files=None, pdk=None, cwd=None
 ):
+    if os.path.dirname(simulator):
+        simulator = Path(simulator).absolute()
     ctx = nullcontext(Path(cwd)) if cwd is not None else tempfile.TemporaryDirectory()
     with ctx as directory:
         work = Path(directory)
         if pdk is not None:
+            target = Path(pdk).resolve(strict=True)
             link = work / "pdk"
-            if not link.exists() and not link.is_symlink():
-                link.symlink_to(Path(pdk), target_is_directory=True)
+            try:
+                link.symlink_to(target, target_is_directory=True)
+            except FileExistsError:
+                existing = link.resolve()
+                if existing != target:
+                    raise ValueError(
+                        f"{link} resolves to {existing}, expected {target}"
+                    ) from None
         for name, content in (extra_files or {}).items():
             (work / name).write_text(content)
         (work / filename).write_text(deck_text)

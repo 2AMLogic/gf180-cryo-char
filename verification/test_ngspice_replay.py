@@ -4,6 +4,7 @@ import math
 import subprocess
 import tempfile
 import unittest
+from contextlib import chdir
 from pathlib import Path
 from unittest import mock
 
@@ -49,6 +50,27 @@ class RequireNgspiceTests(unittest.TestCase):
 
 
 class RunBatchTests(unittest.TestCase):
+    def test_launches_relative_simulator_from_scratch_directory(self):
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
+            simulator = Path("bin/ngspice46")
+            simulator.parent.mkdir()
+            simulator.write_text(
+                '#!/bin/sh\nif [ "$1" = --version ]; then echo ngspice-46; '
+                'else cat "$3"; fi\n'
+            )
+            simulator.chmod(0o755)
+            for directory, executable in (
+                (".", "./bin/ngspice46"),
+                ("bin", "./ngspice46"),
+            ):
+                with self.subTest(executable=executable), chdir(directory):
+                    self.assertEqual(
+                        ngspice_replay.require_ngspice(executable, (46,)), 46
+                    )
+                    self.assertEqual(
+                        ngspice_replay.run_batch(executable, "* pad\n"), "* pad\n"
+                    )
+
     def test_passes_no_init_batch_flags_writes_files_and_symlinks_pdk(self):
         with tempfile.TemporaryDirectory() as tmp:
             pdk = Path(tmp) / "gf180mcuD"
@@ -104,6 +126,38 @@ class RunBatchTests(unittest.TestCase):
 
             self.assertEqual((work / "probe.cir").read_text(), "* second\n")
             self.assertEqual((work / "pdk").resolve(), pdk.resolve())
+
+    def test_relative_pdk_is_resolved_from_launch_directory(self):
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
+            pdk = Path("models")
+            pdk.mkdir()
+            work = Path("scratch")
+            work.mkdir()
+            with mock.patch("sim.ngspice_replay.subprocess.run") as run:
+                run.return_value = subprocess.CompletedProcess(
+                    [], 0, stdout="", stderr=""
+                )
+                ngspice_replay.run_batch("ngspice", "* deck\n", pdk=pdk, cwd=work)
+            self.assertTrue((work / "pdk").samefile(pdk))
+
+    def test_conflicting_pdk_stops_batch_before_replacing_deck(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            first, second = work / "first", work / "second"
+            first.mkdir()
+            second.mkdir()
+            with mock.patch("sim.ngspice_replay.subprocess.run") as run:
+                run.return_value = subprocess.CompletedProcess(
+                    [], 0, stdout="", stderr=""
+                )
+                ngspice_replay.run_batch("ngspice", "* first\n", pdk=first, cwd=work)
+                with self.assertRaisesRegex(ValueError, "pdk"):
+                    ngspice_replay.run_batch(
+                        "ngspice", "* second\n", pdk=second, cwd=work
+                    )
+                run.assert_called_once()
+            self.assertTrue((work / "pdk").samefile(first))
+            self.assertEqual((work / "probe.cir").read_text(), "* first\n")
 
     def test_omits_pdk_symlink_when_not_requested(self):
         def fake_run(cmd, *, cwd, capture_output, text, check):
