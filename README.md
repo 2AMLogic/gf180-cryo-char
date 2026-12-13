@@ -14,9 +14,10 @@ tile designed at NIST and the University of Michigan
 Apache-2.0). The structures are regenerated from NIST's published spec for each
 one ([NIST MPW-5 dataset](https://data.nist.gov/od/id/mds2-2997)) with the
 [gLayout](https://github.com/ReaLLMASIC/gLayout) generators, so measurements of
-the two chips can be compared structure by structure. The target is a full
-[wafer.space](https://wafer.space) Run 3 slot (3.932 × 5.122 mm,
-gf180mcuD), and the work was requested by a member of the wafer.space community.
+the two chips can be compared structure by structure. The characterization block
+targets the shared Run 3 die, which uses a full 3.932 × 5.122 mm gf180mcuD slot.
+The work was requested by a member of the wafer.space community.
+[Shared Run 3 die](https://github.com/2AMLogic/gf180-ws-run3)
 
 ## Status
 
@@ -102,16 +103,12 @@ includes the controller, 29 selection banks, four MIM capacitors and eleven devi
 banks. The [die artifact record](layout/die.json) identifies the GDS used for
 the recorded precheck.
 
-The [device characterization block for the shared Run 3 die](layout/block/README.md)
-is one pad-free macro, `cryo_char_block`, 3,048 × 1,000 µm: the controller, the
-29 selection banks, MIM specimens 452 and 453 and the eleven specimen banks,
-with its contract, fit study, GDS, LEF abstract, DEF and reference netlist bound
-by [layout/block/manifest.json](layout/block/manifest.json). Restoring either
-perimeter MIM needs a 1,830 µm high block in the evaluated floorplan. The
-operator accepted omitting 454 and 455 for Run 3. The two retained MIMs have
-the same perimeter-to-area ratio (0.10 µm⁻¹), so Run 3 loses both perimeter
-C–V sweeps and cannot independently measure the perimeter coefficient.
-Both reserved codes still assert `READY` on the delivered controller. [Decision 0004](spec/0004-run3-block-cuts.md)
+The shared Run 3 die adopts v2 of `cryo_char_block`, a pad-free
+3,048 × 1,700 µm block with 45 macros and 386 active selection codes.
+V2 restores the five device array banks and both perimeter MIM capacitors
+from the earlier cut list. The manifest records the exported layout,
+interface and netlist. [V2 manifest](layout/block/v2/manifest.json)
+ · [Shared-die import provenance](https://github.com/2AMLogic/gf180-ws-run3/blob/main/ip/cryo_char_block/provenance.json)
 
 When the GDS changes on `main`, the preview is rendered again. The
 [rolling release](https://github.com/2AMLogic/gf180-cryo-char/releases/tag/layout-latest)
