@@ -11,6 +11,11 @@ _None yet._
 
 ### 2026-12-13
 
+- **PR #437**: refactor(sim): share ngspice runner, reading parser, and CSV replay
+- **PR #438**: refactor: share GF180 fill_stream pipeline in landing.py
+- **Issue #221** (closed): Consolidate duplicated ngspice runner, reading parser, and CSV replay boilerplate across sim/switch-loading and sim/pad-loading
+- **Issue #203** (closed): Factor six fill_partitions.py + density_fill + landing.trim pipelines into layout/selection/landing.py
+- **Issue #4** (closed): Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16
 - **Issue #274** (closed): Record the December 9 design freeze so post-freeze work can start
 
 ### 2026-12-11

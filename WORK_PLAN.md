@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-13T01:17:24Z (snapshot; compare against live labels)_
+_Generated: 2026-12-13T04:00:37Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -24,7 +24,6 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-- **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads
 - **#300**: Route the sixteen controller signals to the package pads on the full carrier *(held)*
 - **#307**: Route the full metal RC loading sweep for PR #223 to a Spot-enabled worker *(held)*
@@ -34,7 +33,7 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#203**: Factor six fill_partitions.py + density_fill + landing.trim pipelines into layout/selection/landing.py
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -46,8 +45,6 @@ Human-approved issues (`loom:issue`) ready for implementation — excluding held
 
 Issues currently being built (`loom:building`).
 
-- **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16
-- **#221**: Consolidate duplicated ngspice runner, reading parser, and CSV replay boilerplate across sim/switch-loading and sim/pad-loading
 - **#228**: Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py
 - **#330**: Route the isolated FETs and transistor arrays by 2026-12-08 or cut them
 - **#388**: Remove the private klt DRC, extract and rule-category copies in layout/selection (finish #189, #202, #208)
@@ -68,11 +65,8 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 
 Issues carrying `loom:curated`.
 
-- **#4**: Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16 *(curated)*
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads *(curated)*
 - **#173**: Consolidate FILL_SHA256 / FILL_SOURCE / pinned_fill across the generators *(curated)* *(held)*
-- **#203**: Factor six fill_partitions.py + density_fill + landing.trim pipelines into layout/selection/landing.py *(curated)*
-- **#221**: Consolidate duplicated ngspice runner, reading parser, and CSV replay boilerplate across sim/switch-loading and sim/pad-loading *(curated)*
 - **#228**: Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py *(curated)*
 - **#312**: Add a generator for the isolated-return oscillator bank before tape-out *(curated)* *(held)*
 - **#330**: Route the isolated FETs and transistor arrays by 2026-12-08 or cut them *(curated)*
@@ -93,13 +87,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
-| Important | 5 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 5 |
+| Important | 4 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 8 |
+| Curated | 5 |
 | Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
