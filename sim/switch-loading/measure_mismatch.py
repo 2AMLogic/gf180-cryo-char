@@ -88,14 +88,14 @@ def main():
     if args.jobs < 1:
         parser.error("Use a positive worker count")
     try:
-        require_ngspice(args.ngspice, (47,))
+        simulator = require_ngspice(args.ngspice, (47,))
     except ValueError as exc:
         parser.error(str(exc))
     pdk = args.pdk.resolve()
     check_inputs(pdk, include_pad=False)
 
     def sample(params):
-        return measure(pdk, args.ngspice, *params)
+        return measure(pdk, simulator, *params)
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         rows = list(
@@ -111,18 +111,18 @@ def main():
     )
     for index, case in enumerate(CASES):
         group = rows[index * n : (index + 1) * n]
-        repeat = measure(pdk, args.ngspice, case, SEEDS[0])
+        repeat = measure(pdk, simulator, case, SEEDS[0])
         if (
             currents(repeat) != currents(group[0])
             or len({currents(r) for r in group}) != n
         ):
             raise ValueError(f"Mismatch seeds or repeat failed at {case}")
         fixed = [
-            currents(measure(pdk, args.ngspice, case, seed, mismatch=0))
+            currents(measure(pdk, simulator, case, seed, mismatch=0))
             for seed in SEEDS[:2]
         ]
         if fixed[0] != fixed[1] or any(
-            currents(measure(pdk, args.ngspice, case, SEEDS[0], branches=0))
+            currents(measure(pdk, simulator, case, SEEDS[0], branches=0))
         ):
             raise ValueError(f"Deterministic or disconnected control failed at {case}")
         dc = sorted(abs(currents(r)[0]) for r in group)

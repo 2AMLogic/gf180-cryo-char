@@ -1,6 +1,7 @@
 """Unit tests for the shared ngspice replay helper."""
 
 import math
+import os
 import subprocess
 import tempfile
 import unittest
@@ -10,15 +11,17 @@ from unittest import mock
 
 from sim import ngspice_replay
 
+SIMULATOR = Path("/test-bin/ngspice")
+
 
 class RequireNgspiceTests(unittest.TestCase):
     def test_accepts_allowed_major_versions(self):
-        for banner, allowed, expected in (
-            ("** ngspice-46 : Circuit level simulation program\n", (46,), 46),
-            ("** ngspice-46 : Circuit level simulation program\n", (46, 47), 46),
-            ("** ngspice-47 : Circuit level simulation program\n", (46, 47), 47),
-            ("** ngspice-47 : Circuit level simulation program\n", (47,), 47),
-            ("ngspice-45.2\n", (45,), 45),
+        for banner, allowed in (
+            ("** ngspice-46 : Circuit level simulation program\n", (46,)),
+            ("** ngspice-46 : Circuit level simulation program\n", (46, 47)),
+            ("** ngspice-47 : Circuit level simulation program\n", (46, 47)),
+            ("** ngspice-47 : Circuit level simulation program\n", (47,)),
+            ("ngspice-45.2\n", (45,)),
         ):
             with (
                 self.subTest(banner=banner.strip(), allowed=allowed),
@@ -26,9 +29,9 @@ class RequireNgspiceTests(unittest.TestCase):
                     "sim.ngspice_replay.subprocess.check_output", return_value=banner
                 ) as patched,
             ):
-                actual = ngspice_replay.require_ngspice("ngspice-bin", allowed)
-                self.assertEqual(actual, expected)
-                patched.assert_called_once_with(["ngspice-bin", "--version"], text=True)
+                actual = ngspice_replay.require_ngspice(SIMULATOR, allowed)
+                self.assertEqual(actual, SIMULATOR)
+                patched.assert_called_once_with([SIMULATOR, "--version"], text=True)
 
     def test_rejects_disallowed_or_unparseable_versions(self):
         for banner, allowed in (
@@ -46,7 +49,7 @@ class RequireNgspiceTests(unittest.TestCase):
                 ),
                 self.assertRaises(ValueError),
             ):
-                ngspice_replay.require_ngspice("ngspice-bin", allowed)
+                ngspice_replay.require_ngspice(SIMULATOR, allowed)
 
 
 class RunBatchTests(unittest.TestCase):
@@ -64,12 +67,29 @@ class RunBatchTests(unittest.TestCase):
                 ("bin", "./ngspice46"),
             ):
                 with self.subTest(executable=executable), chdir(directory):
+                    verified = ngspice_replay.require_ngspice(executable, (46,))
+                    self.assertEqual(verified, Path(executable).absolute())
                     self.assertEqual(
-                        ngspice_replay.require_ngspice(executable, (46,)), 46
+                        ngspice_replay.run_batch(verified, "* pad\n"), "* pad\n"
                     )
-                    self.assertEqual(
-                        ngspice_replay.run_batch(executable, "* pad\n"), "* pad\n"
-                    )
+
+    def test_uses_verified_executable_with_relative_path_entry_and_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
+            for directory, major in (("bin", 46), ("fallback", 47)):
+                executable = Path(directory) / "test-ngspice"
+                executable.parent.mkdir()
+                executable.write_text(
+                    f'#!/bin/sh\nif [ "$1" = --version ]; then echo ngspice-{major}; '
+                    f"else echo batch-{major}; fi\n"
+                )
+                executable.chmod(0o755)
+
+            with mock.patch.dict(os.environ, PATH=f"./bin:{Path.cwd() / 'fallback'}"):
+                verified = ngspice_replay.require_ngspice("test-ngspice", (46,))
+                self.assertEqual(verified, Path.cwd() / "bin" / "test-ngspice")
+                self.assertEqual(
+                    ngspice_replay.run_batch(verified, "* deck\n"), "batch-46\n"
+                )
 
     def test_passes_no_init_batch_flags_writes_files_and_symlinks_pdk(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -92,7 +112,7 @@ class RunBatchTests(unittest.TestCase):
 
             with mock.patch("sim.ngspice_replay.subprocess.run", side_effect=fake_run):
                 out = ngspice_replay.run_batch(
-                    "ngspice-bin",
+                    SIMULATOR,
                     "* control\n.end\n",
                     filename="job.cir",
                     extra_files={"dut.cir": "* dut\n.end\n"},
@@ -100,7 +120,7 @@ class RunBatchTests(unittest.TestCase):
                 )
 
             self.assertEqual(out, "ir = 1.5e-12\n")
-            self.assertEqual(seen["cmd"], ["ngspice-bin", "-n", "-b", "job.cir"])
+            self.assertEqual(seen["cmd"], [SIMULATOR, "-n", "-b", "job.cir"])
             self.assertTrue(seen["capture_output"])
             self.assertTrue(seen["text"])
             self.assertFalse(seen["check"])
@@ -121,8 +141,8 @@ class RunBatchTests(unittest.TestCase):
                 return subprocess.CompletedProcess(cmd, 0, stdout="ok\n", stderr="")
 
             with mock.patch("sim.ngspice_replay.subprocess.run", side_effect=fake_run):
-                ngspice_replay.run_batch("ngspice", "* first\n", pdk=pdk, cwd=work)
-                ngspice_replay.run_batch("ngspice", "* second\n", pdk=pdk, cwd=work)
+                ngspice_replay.run_batch(SIMULATOR, "* first\n", pdk=pdk, cwd=work)
+                ngspice_replay.run_batch(SIMULATOR, "* second\n", pdk=pdk, cwd=work)
 
             self.assertEqual((work / "probe.cir").read_text(), "* second\n")
             self.assertEqual((work / "pdk").resolve(), pdk.resolve())
@@ -137,7 +157,7 @@ class RunBatchTests(unittest.TestCase):
                 run.return_value = subprocess.CompletedProcess(
                     [], 0, stdout="", stderr=""
                 )
-                ngspice_replay.run_batch("ngspice", "* deck\n", pdk=pdk, cwd=work)
+                ngspice_replay.run_batch(SIMULATOR, "* deck\n", pdk=pdk, cwd=work)
             self.assertTrue((work / "pdk").samefile(pdk))
 
     def test_conflicting_pdk_stops_batch_before_replacing_deck(self):
@@ -150,10 +170,10 @@ class RunBatchTests(unittest.TestCase):
                 run.return_value = subprocess.CompletedProcess(
                     [], 0, stdout="", stderr=""
                 )
-                ngspice_replay.run_batch("ngspice", "* first\n", pdk=first, cwd=work)
+                ngspice_replay.run_batch(SIMULATOR, "* first\n", pdk=first, cwd=work)
                 with self.assertRaisesRegex(ValueError, "pdk"):
                     ngspice_replay.run_batch(
-                        "ngspice", "* second\n", pdk=second, cwd=work
+                        SIMULATOR, "* second\n", pdk=second, cwd=work
                     )
                 run.assert_called_once()
             self.assertTrue((work / "pdk").samefile(first))
@@ -165,7 +185,7 @@ class RunBatchTests(unittest.TestCase):
             return subprocess.CompletedProcess(cmd, 0, stdout="ok\n", stderr="")
 
         with mock.patch("sim.ngspice_replay.subprocess.run", side_effect=fake_run):
-            self.assertEqual(ngspice_replay.run_batch("ngspice", "* deck\n"), "ok\n")
+            self.assertEqual(ngspice_replay.run_batch(SIMULATOR, "* deck\n"), "ok\n")
 
     def test_raises_on_nonzero_exit_or_error_or_fatal_lines(self):
         cases = [
@@ -177,7 +197,7 @@ class RunBatchTests(unittest.TestCase):
         ]
         for returncode, stdout, stderr in cases:
             result = subprocess.CompletedProcess(
-                ["ngspice", "-n", "-b", "probe.cir"],
+                [SIMULATOR, "-n", "-b", "probe.cir"],
                 returncode,
                 stdout=stdout,
                 stderr=stderr,
@@ -187,17 +207,17 @@ class RunBatchTests(unittest.TestCase):
                 mock.patch("sim.ngspice_replay.subprocess.run", return_value=result),
                 self.assertRaises(RuntimeError),
             ):
-                ngspice_replay.run_batch("ngspice", "* deck\n")
+                ngspice_replay.run_batch(SIMULATOR, "* deck\n")
 
     def test_allows_midline_error_words_on_zero_exit(self):
         result = subprocess.CompletedProcess(
-            ["ngspice", "-n", "-b", "probe.cir"],
+            [SIMULATOR, "-n", "-b", "probe.cir"],
             0,
             stdout="Note: no fatal issues\nmax error = 0\nir = 2.0e-12\n",
             stderr="Warning: IKR disabled\n",
         )
         with mock.patch("sim.ngspice_replay.subprocess.run", return_value=result):
-            out = ngspice_replay.run_batch("ngspice", "* deck\n")
+            out = ngspice_replay.run_batch(SIMULATOR, "* deck\n")
         self.assertIn("ir = 2.0e-12", out)
 
 

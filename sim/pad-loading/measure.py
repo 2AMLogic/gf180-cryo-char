@@ -30,7 +30,7 @@ def main():
     args = parser.parse_args()
     pdk = args.pdk.resolve()
     try:
-        require_ngspice(args.ngspice, (46,))
+        simulator = require_ngspice(args.ngspice, (46,))
     except ValueError as exc:
         parser.error(str(exc))
     check_inputs(pdk, include_pad=True)
@@ -77,7 +77,7 @@ quit
 .endc
 .end
 """
-        out = run_batch(args.ngspice, deck, filename="pad.cir")
+        out = run_batch(simulator, deck, filename="pad.cir")
         d2 = parse_readings(out, "@d.xpad.d2[id]")
         d3 = parse_readings(out, "@d.xpad.d3[id]")
         net = d2 - d3

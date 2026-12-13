@@ -34,7 +34,7 @@ EXACT_KEYS = ("process", "temperature_c", "far_v", "pmos_gate_v")
 
 
 def measured_rows(pdk, simulator):
-    require_ngspice(simulator, (46, 47))
+    simulator = require_ngspice(simulator, (46, 47))
     reference, _, _ = load_switch_reference(SOURCE)
     # Keep the well on its original independent 3.3 V rail throughout.
     if reference.count("Xp far rail measured rail") != 1:

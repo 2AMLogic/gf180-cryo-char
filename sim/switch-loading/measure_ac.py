@@ -35,7 +35,7 @@ AC_CONTROL = (
 
 def measure(pdk, simulator):
     check_inputs(pdk, include_pad=False)
-    require_ngspice(simulator, (46, 47))
+    simulator = require_ngspice(simulator, (46, 47))
     _, base, devices = load_switch_reference(SOURCE)
     for corner, temp, far, branches in product(
         ("typical", "ff", "ss", "fs", "sf"), (-40, 25, 125), (0, 3.3), (0, 1, 4)

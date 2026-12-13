@@ -1,9 +1,11 @@
 """Shared ngspice version, batch execution, reading parser, and CSV replay helpers."""
 
 import csv
+import errno
 import math
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 from contextlib import nullcontext
@@ -13,21 +15,31 @@ ERROR_RE = re.compile(r"(?im)^\s*(error|fatal)\b")
 VALUE_TOKEN = r"([-+\d.eE]+|[-+]?(?i:inf|nan))"
 
 
+def _absolute_simulator(simulator):
+    if os.path.dirname(simulator):
+        return Path(simulator).absolute()
+    executable = shutil.which(simulator)
+    if executable is None:
+        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), simulator)
+    return Path(executable).absolute()
+
+
 def require_ngspice(simulator, allowed_majors):
+    """Return the absolute path to the simulator that passed the version check."""
+    simulator = _absolute_simulator(simulator)
     allowed = {int(major) for major in allowed_majors}
     version = subprocess.check_output([simulator, "--version"], text=True)
     match = re.search(r"ngspice-(\d+)\b", version)
     if match is None or int(match.group(1)) not in allowed:
         expected = ", ".join(str(major) for major in sorted(allowed))
         raise ValueError(f"Use ngspice major version in ({expected})")
-    return int(match.group(1))
+    return simulator
 
 
 def run_batch(
     simulator, deck_text, *, filename="probe.cir", extra_files=None, pdk=None, cwd=None
 ):
-    if os.path.dirname(simulator):
-        simulator = Path(simulator).absolute()
+    simulator = _absolute_simulator(simulator)
     ctx = nullcontext(Path(cwd)) if cwd is not None else tempfile.TemporaryDirectory()
     with ctx as directory:
         work = Path(directory)
