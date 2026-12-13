@@ -9,6 +9,10 @@ _None yet._
 
 ## Entries
 
+### 2026-12-13
+
+- **Issue #274** (closed): Record the December 9 design freeze so post-freeze work can start
+
 ### 2026-12-11
 
 - **PR #413**: feat(flow): read the isolated FETs back per terminal with an open-branch control
