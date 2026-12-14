@@ -283,6 +283,11 @@ class CryoCharBlockV2RecordTests(unittest.TestCase):
                 stage["provenance"]["pdk"],
                 "open_pdks " + toolchain["wafer_space"]["pdk"]["open_pdks_commit"],
             )
+        self.assertEqual(record["gds"]["sha256"], record["input"]["gds"]["sha256"])
+        self.assertIn("artifact", record["gds"], "passing v2 blockcheck record must publish its filled GDS artifact")
+        self.assertEqual(record["gds"]["artifact"]["sha256"], record["gds"]["sha256"])
+        artifacts = json.loads((ROOT / "layout/artifacts.json").read_text())["entries"]
+        self.assertIn(record["gds"]["artifact"]["sha256"], {e["sha256"] for e in artifacts})
 
 
 @unittest.skipUnless(HAS_KLAYOUT, "klayout Python module not installed on this host")

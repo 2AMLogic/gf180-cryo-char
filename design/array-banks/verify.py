@@ -112,9 +112,14 @@ def _runset_env(scratch):
 
 def _patched_lvs_deck(pdk, scratch):
     """Copy `gf180mcu.lvs` into `scratch` and add unofficial thin-oxide native NMOS (`nfet_03v3_nvt_unofficial`) extraction."""
+    src_dir = pdk / "libs.tech/klayout/tech/lvs"
+    unmodified_includes = {
+        "rule_decks/mos_derivations.lvs": f"sha256:{sha(src_dir / 'rule_decks/mos_derivations.lvs')}",
+        "rule_decks/mos_extraction.lvs": f"sha256:{sha(src_dir / 'rule_decks/mos_extraction.lvs')}",
+    }
     lvs_dir = scratch / "lvs_patched_thin_native"
     if not lvs_dir.exists():
-        shutil.copytree(pdk / "libs.tech/klayout/tech/lvs", lvs_dir)
+        shutil.copytree(src_dir, lvs_dir)
         deriv = lvs_dir / "rule_decks/mos_derivations.lvs"
         deriv_text = deriv.read_text()
         anchor_d = "ngate_nat = ngate_6v_n_dw.and(nat).not(nmos_exclude_)"
@@ -147,7 +152,11 @@ def _patched_lvs_deck(pdk, scratch):
                 1,
             )
         )
-    return lvs_dir / "gf180mcu.lvs"
+    patched_includes = {
+        "rule_decks/mos_derivations.lvs": f"sha256:{sha(lvs_dir / 'rule_decks/mos_derivations.lvs')}",
+        "rule_decks/mos_extraction.lvs": f"sha256:{sha(lvs_dir / 'rule_decks/mos_extraction.lvs')}",
+    }
+    return lvs_dir / "gf180mcu.lvs", unmodified_includes, patched_includes
 
 
 def runset(family, gds, reference, pdk, dest, *, flavour="nfet_06v0_nvt", deck_file=None,
@@ -272,11 +281,16 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
         report = runset(family, gds, reference, pdk, scratch / "array_nnative.runset.spice", env=env)
         plain = runset(family, gds, reference, pdk, scratch / "array_nnative.plain.spice",
                        flavour="nfet_06v0", env=env)
-        patched_deck = _patched_lvs_deck(pdk, scratch)
+        patched_deck, unmodified_includes, patched_includes = _patched_lvs_deck(pdk, scratch)
         patched = runset(family, gds, reference, pdk, scratch / "array_nnative.patched.spice",
                          deck_file=patched_deck, include_thin_native=True, env=env)
         patched_all6v = runset(family, gds, reference, pdk, scratch / "array_nnative.patched-all6v.spice",
                                deck_file=patched_deck, include_thin_native=True, force_all_flavour=True, env=env)
+        for rep in (report, plain):
+            rep["provenance"]["runset"]["include_sha256"] = unmodified_includes
+        for rep in (patched, patched_all6v):
+            rep["provenance"]["runset"]["unmodified_include_sha256"] = unmodified_includes
+            rep["provenance"]["runset"]["patched_include_sha256"] = patched_includes
         for name, result in (
             ("lvs-runset", report),
             ("lvs-runset-plain6v", plain),
@@ -301,6 +315,7 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
             "plain_6v_reference": plain["status"],
             "deck_file": report["provenance"]["runset"]["deck_file"],
             "deck_sha256": report["provenance"]["runset"]["content_hash"],
+            "include_sha256": unmodified_includes,
             "patched_thin_oxide_native": {
                 "unofficial_model": THIN_OXIDE_NATIVE_MODEL,
                 "status": patched["status"],
@@ -308,6 +323,8 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
                 "thick_oxide_devices": thick_devices,
                 "thin_oxide_native_devices": len(THIN_OXIDE_NATIVE_CODES),
                 "all_6v_native_reference": patched_all6v["status"],
+                "unmodified_include_sha256": unmodified_includes,
+                "patched_include_sha256": patched_includes,
             },
         }
     return {

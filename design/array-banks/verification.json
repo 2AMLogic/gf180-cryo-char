@@ -7369,6 +7369,10 @@
           "scope": "external"
         },
         "deck_sha256": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+        "include_sha256": {
+          "rule_decks/mos_derivations.lvs": "sha256:6ec7c61949be602a3dce9a3d379e0b7146ff13b3b0ae2fd95af31d0ee77e60a9",
+          "rule_decks/mos_extraction.lvs": "sha256:95fed8e5e3bc1d20d7254f519fb572bff653d87c15df59fe1fbed4f96e0465d3"
+        },
         "omitted_thin_oxide_native_codes": [
           368,
           369,
@@ -7403,9 +7407,17 @@
               "reference": 121
             }
           },
+          "patched_include_sha256": {
+            "rule_decks/mos_derivations.lvs": "sha256:3748c2796a2cbc187f9660d54d9c7ac37edd46ad82be1f5a1ebd881f78a52ef4",
+            "rule_decks/mos_extraction.lvs": "sha256:519574ca6690e18114686c7d22e32ec5da2e339d54df65359503bd899272554b"
+          },
           "status": "match",
           "thick_oxide_devices": 27,
           "thin_oxide_native_devices": 13,
+          "unmodified_include_sha256": {
+            "rule_decks/mos_derivations.lvs": "sha256:6ec7c61949be602a3dce9a3d379e0b7146ff13b3b0ae2fd95af31d0ee77e60a9",
+            "rule_decks/mos_extraction.lvs": "sha256:95fed8e5e3bc1d20d7254f519fb572bff653d87c15df59fe1fbed4f96e0465d3"
+          },
           "unofficial_model": "nfet_03v3_nvt_unofficial"
         },
         "plain_6v_reference": "mismatch",
@@ -7811,7 +7823,7 @@
     "klayout_cli": "KLayout 0.30.12",
     "klt": "0.9.2",
     "klt_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
-    "nist_archive_checked": true,
+    "nist_archive_checked": false,
     "pdk": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
     "rule_categories": 763
   }

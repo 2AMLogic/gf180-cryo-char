@@ -584,7 +584,15 @@
       "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
       "klayout_application_version": "0.30.12",
       "exit_status": 0,
-      "engine_error_lines": []
+      "engine_error_lines": [],
+      "unmodified_include_sha256": {
+        "rule_decks/mos_derivations.lvs": "sha256:6ec7c61949be602a3dce9a3d379e0b7146ff13b3b0ae2fd95af31d0ee77e60a9",
+        "rule_decks/mos_extraction.lvs": "sha256:95fed8e5e3bc1d20d7254f519fb572bff653d87c15df59fe1fbed4f96e0465d3"
+      },
+      "patched_include_sha256": {
+        "rule_decks/mos_derivations.lvs": "sha256:3748c2796a2cbc187f9660d54d9c7ac37edd46ad82be1f5a1ebd881f78a52ef4",
+        "rule_decks/mos_extraction.lvs": "sha256:519574ca6690e18114686c7d22e32ec5da2e339d54df65359503bd899272554b"
+      }
     }
   },
   "mismatches": [],
