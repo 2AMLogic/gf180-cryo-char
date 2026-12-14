@@ -29,8 +29,8 @@ from generate import (
 
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.klt import (  # noqa: E402
-    curated_drc, envelope, extract, lef_abstract, lvs_request, native_drc, rule_categories, run,
-    sha, socket_check, store_envelopes,
+    curated_drc, envelope, extract, lef_abstract, lvs_matched, lvs_request, native_drc,
+    rule_categories, run, sha, socket_check, store_envelopes,
 )
 from layout.selection import landing  # noqa: E402
 
@@ -140,12 +140,7 @@ def lvs(gds, top, reference, pins, classes, codes=(0,)):
     request = lvs_request(gds, top, reference, pins, rename_pins=True,
                           compare={name: ["A", "P"] for name in classes})
     report = run(["lvs", "-"], request=request, codes=codes, cwd=HERE, env=PDK_ENV)
-    anchored = {
-        (entry["layout"], tuple(entry["reference"].split("|")))
-        for entry in report["net_correspondence"]
-        if entry["pin"]
-    }
-    return report, anchored, request
+    return report, request
 
 
 def both_decks(gds, top, categories_file):
@@ -199,33 +194,13 @@ def junctions(report, classes):
     return counts
 
 
-def matched(report, anchored, nets, devices, pins):
-    counts = report["counts"]
-    if (
-        report["status"] != "match"
-        or any(
-            set(counts[key].values()) != {size}
-            for key, size in (("nets", nets), ("devices", devices), ("pins", len(pins)))
-        )
-        or {name for name, _ in anchored} != set(pins)
-    ):
-        raise ValueError(
-            f"Incomplete LVS: {counts} {sorted(anchored)} "
-            f"{[(n['layout'], n['reference'], n['pin']) for n in report['net_correspondence']]} "
-            f"{report.get('pin_set_difference')} {report.get('warnings')}"
-        )
-    return counts
-
-
 def check_cell(code, summary, categories_file, scratch):
     name = f"area_diode_{code}"
     gds = HERE / f"{name}.gds"
     classes = device_classes([code])
     pins = sorted(summary["pins"])
-    report, anchored, _ = lvs(gds, name, HERE / f"{name}.spice", pins, classes)
-    counts = matched(report, anchored, len(pins), 5, pins)
-    if anchored != {(pin, (pin,)) for pin in pins}:
-        raise ValueError(f"{name}: pin correspondence differs {anchored}")
+    report, _ = lvs(gds, name, HERE / f"{name}.spice", pins, classes)
+    counts = lvs_matched(report, pins, nets=len(pins), devices=5, label=name)
     drawn = extract(gds, name, scratch / f"{name}.spice", cwd=HERE, env=PDK_ENV)
     if (
         junctions(drawn, classes) != {c: 5 for c in classes}
@@ -273,8 +248,8 @@ def check_bank(summary, specs, categories_file, scratch):
     bank, gds = summary["bank"], HERE / f"{BANK}.gds"
     ports = bank_ports(specs)
     buses = sorted(set(bank["pins"]) - set(ports))
-    report, anchored, request = lvs(gds, BANK, HERE / f"{BANK}.spice", ports, CLASSES)
-    counts = matched(report, anchored, 7, 20, ports)
+    report, request = lvs(gds, BANK, HERE / f"{BANK}.spice", ports, CLASSES)
+    counts = lvs_matched(report, ports, nets=7, devices=20, label=BANK)
     drawn = extract(gds, BANK, f"{BANK}.extracted.spice", cwd=HERE, env=PDK_ENV)
     if (
         junctions(drawn, CLASSES) != {name: 10 for name in CLASSES}
@@ -378,10 +353,10 @@ def check_cut(code, specs, pdk, categories_file, scratch, fill):
     summary = summary["bank"]
     pins = sorted(summary["pins"])
     ports = bank_ports(specs, cut={code})
-    report, anchored, _ = lvs(
+    report, _ = lvs(
         replay / f"{BANK}.gds", BANK, replay / f"{BANK}.spice", ports, CLASSES
     )
-    counts = matched(report, anchored, len(ports), 15, ports)
+    counts = lvs_matched(report, ports, nets=len(ports), devices=15, label=f"{BANK} without {code}")
     if set(summary["placements_nm"]) != {str(c) for c in CODES if c != code} or any(
         f"_{code}" in pin for pin in pins
     ):
@@ -411,7 +386,7 @@ def severed_strap(scratch, ports):
     shapes.erase(stubs[2])
     severed = scratch / "severed.gds"
     layout.write(str(severed))
-    report, _, _ = lvs(
+    report, _ = lvs(
         severed, BANK, HERE / f"{BANK}.spice", ports, CLASSES, codes=(3,)
     )
     counts = report["counts"]

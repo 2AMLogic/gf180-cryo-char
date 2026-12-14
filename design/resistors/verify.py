@@ -17,7 +17,7 @@ from generate import (
 )
 from layout.gds import write_gds
 from layout.klt import (
-    curated_drc, extract, lef_abstract, lvs_request, native_drc, rule_categories, run, sha,
+    curated_drc, extract, lef_abstract, lvs_matched, lvs_request, native_drc, rule_categories, run, sha,
     socket_check,
 )
 from layout.selection import landing
@@ -57,14 +57,7 @@ def request(gds, reference):
 
 def lvs(gds, reference):
     report = run(["lvs", "-"], request=request(gds, reference), cwd=HERE)
-    counts = report["counts"]
-    if report["status"] != "match" or set(counts["nets"].values()) != {33} \
-            or set(counts["devices"].values()) != {16} or set(counts["pins"].values()) != {33}:
-        raise ValueError(f"{gds.name}: bank LVS {report['status']} {counts}")
-    pairs = {(n["layout"].casefold(), n["reference"].casefold())
-             for n in report["net_correspondence"] if n["pin"]}
-    if pairs != {(n.casefold(), n.casefold()) for n in FORCED + ["vss"]}:
-        raise ValueError(f"{gds.name}: pin correspondence differs: {sorted(pairs)[:4]}")
+    counts = lvs_matched(report, FORCED + ["vss"], nets=33, devices=16, label=gds.name)
     coverage = {c["class"]: c["compared"] for c in report["device_parameter_coverage"]}
     if coverage != {"ppolyf_u": ["L", "W"], "ppolyf_u_1k": ["L", "W"]}:
         raise ValueError(f"{gds.name}: W/L not compared: {coverage}")
