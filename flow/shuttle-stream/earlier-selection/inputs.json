@@ -22,6 +22,10 @@
     "layout/selection/banks/sw_bank_26.lef": {
       "sha256": "21197f2fedddf06abb2dc792e00df50084eecea201bc05ed6789746ac4913c1c",
       "file": "layout/selection/banks/sw_bank_26.lef"
+    },
+    "design/array-banks/array_nnative.gds": {
+      "sha256": "abe4cc805922370a519750ddcc11568a07229db7fde1f08dc8cfc37e0e67d1c8",
+      "file": "design/array-banks/array_nnative.gds"
     }
   }
 }

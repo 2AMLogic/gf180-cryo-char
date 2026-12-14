@@ -71,7 +71,11 @@ class EarlierSelection(unittest.TestCase):
             trial = write_views(here / "trial.gds", here / "trial-lef", masks=earlier_selection.mask_path)
             current = write_views(here / "current.gds", here / "current-lef", masks=mask_path)
             self.assertEqual(digest(here / "trial.gds"), placement["specimen_views_sha256"])
-        self.assertEqual({name for name in trial if trial[name] != current[name]}, {"dut_moscap_bank"})
+        self.assertEqual({name for name in trial if trial[name] != current[name]}, {"dut_moscap_bank", "dut_array_nnative"})
+        self.assertEqual(
+            {k for k in trial["dut_array_nnative"] if trial["dut_array_nnative"][k] != current["dut_array_nnative"][k]},
+            {"source", "source_sha256"},
+        )
         self.assertEqual(sum(len(v["pins"]) for v in trial.values()), 1287)
         self.assertEqual(sum(len(v["pins"]) for v in current.values()), 1298)
         bank, before = current["dut_moscap_bank"], trial["dut_moscap_bank"]

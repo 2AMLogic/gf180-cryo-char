@@ -24,9 +24,10 @@ INDEX = DESIGN / "evidence-index.md"
 ARCHIVE = os.environ.get("CRYO_FET_BASELINES")
 CORNERS = ("typical", "ff", "ss", "fs", "sf")
 SWEEPS = ("idvg", "idvd")
-POINTS_PER_CORNER = {"nfet_03v3": 95, "pfet_03v3": 95}
+POINTS_PER_CORNER = {"nfet_03v3": 95, "pfet_03v3": 95, "nfet_03v3_nvt_unofficial": 0}
 LONG_POINTS_PER_CORNER = 170
-TOTAL_POINTS = 212_000
+TOTAL_POINTS = 200_950
+ARCHIVE_PRE_CONVERSION_MODELS = {code: "nfet_06v0_nvt" for code in (*range(368, 374), *range(387, 394))}
 DROPPED_ARRAY_CODES = 96
 
 
@@ -222,7 +223,10 @@ class TransistorArchiveTest(unittest.TestCase):
             (hashlib.sha256(data).hexdigest(), len(data)), (entry["sha256"], entry["size"])
         )
         rows = structure_map.read_map()
-        expected = points_per_code()
+        expected = {
+            code: (len(CORNERS) * LONG_POINTS_PER_CORNER if code in ARCHIVE_PRE_CONVERSION_MODELS else pts)
+            for code, pts in points_per_code().items()
+        }
         counts, sweeps, wrong = Counter(), {}, set()
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
             zipped = gzip.GzipFile(fileobj=archive.extractfile("fet-sweeps.csv.gz"))
@@ -232,6 +236,7 @@ class TransistorArchiveTest(unittest.TestCase):
                     counts[code] += 1
                     sweeps.setdefault(code, set()).add((row["corner"], row["sweep"]))
                     source = rows[code]
+                    archived_model = ARCHIVE_PRE_CONVERSION_MODELS.get(code, model(source))
                     keyed = (
                         row["workbook"],
                         row["source_id"],
@@ -239,7 +244,7 @@ class TransistorArchiveTest(unittest.TestCase):
                         float(row["w_um"]),
                         float(row["l_um"]),
                     )
-                    if keyed != (source.cell, source.module, model(source), *drawn(source)):
+                    if keyed != (source.cell, source.module, archived_model, *drawn(source)):
                         wrong.add(code)
         self.assertEqual(counts, Counter(expected))
         self.assertEqual(wrong, set())

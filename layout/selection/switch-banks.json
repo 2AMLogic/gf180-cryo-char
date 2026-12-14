@@ -43524,7 +43524,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B382 / nnative/46_8",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 1.8, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 0.9 \u00d7 1.8, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_368",
       "F2_368",
@@ -43542,7 +43542,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B383 / nnative/47_1",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 2.08, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 0.9 \u00d7 2.08, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_369",
       "F2_369",
@@ -43560,7 +43560,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B384 / nnative/47_2",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 2.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 0.9 \u00d7 2.38, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_370",
       "F2_370",
@@ -43578,7 +43578,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B385 / nnative/47_3",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 3.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 0.9 \u00d7 3.38, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_371",
       "F2_371",
@@ -43596,7 +43596,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B386 / nnative/47_4",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 5.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 0.9 \u00d7 5.38, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_372",
       "F2_372",
@@ -43614,7 +43614,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B387 / nnative/47_5",
-     "map_status": "nfet_06v0_nvt, 0.9 \u00d7 9.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 0.9 \u00d7 9.38, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_373",
       "F2_373",
@@ -45856,7 +45856,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B401 / nnative/49_3",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 1.8, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 5.3 \u00d7 1.8, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_387",
       "F2_387",
@@ -45874,7 +45874,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B402 / nnative/49_4",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 2.08, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 5.3 \u00d7 2.08, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_388",
       "F2_388",
@@ -45892,7 +45892,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B403 / nnative/49_5",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 2.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 5.3 \u00d7 2.38, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_389",
       "F2_389",
@@ -45910,7 +45910,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B404 / nnative/49_6",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 2.88, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 5.3 \u00d7 2.88, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_390",
       "F2_390",
@@ -45928,7 +45928,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B405 / nnative/49_7",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 3.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 5.3 \u00d7 3.38, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_391",
       "F2_391",
@@ -45946,7 +45946,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B406 / nnative/49_8",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 5.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 5.3 \u00d7 5.38, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_392",
       "F2_392",
@@ -45964,7 +45964,7 @@
      ],
      "wiring": null,
      "nist": "FETModules!B407 / nnative/50_1",
-     "map_status": "nfet_06v0_nvt, 5.3 \u00d7 9.38, nf=1; single device in addressed array",
+     "map_status": "nfet_03v3_nvt_unofficial, 5.3 \u00d7 9.38, nf=1; nfet_06v0_nvt PCell without Dualgate (55/0), not a PDK device (no SPICE model); single device in addressed array",
      "pins": [
       "F1_393",
       "F2_393",

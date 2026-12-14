@@ -5025,7 +5025,7 @@
       "family": "nnative",
       "ident": "nnative/46_8",
       "l_um": 1.8,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5047,7 +5047,7 @@
       "family": "nnative",
       "ident": "nnative/47_1",
       "l_um": 2.08,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5091,7 +5091,7 @@
       "family": "nnative",
       "ident": "nnative/47_2",
       "l_um": 2.38,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5113,7 +5113,7 @@
       "family": "nnative",
       "ident": "nnative/47_3",
       "l_um": 3.38,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5135,7 +5135,7 @@
       "family": "nnative",
       "ident": "nnative/47_4",
       "l_um": 5.38,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5157,7 +5157,7 @@
       "family": "nnative",
       "ident": "nnative/47_5",
       "l_um": 9.38,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5487,7 +5487,7 @@
       "family": "nnative",
       "ident": "nnative/49_3",
       "l_um": 1.8,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5509,7 +5509,7 @@
       "family": "nnative",
       "ident": "nnative/49_4",
       "l_um": 2.08,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5531,7 +5531,7 @@
       "family": "nnative",
       "ident": "nnative/49_5",
       "l_um": 2.38,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5575,7 +5575,7 @@
       "family": "nnative",
       "ident": "nnative/49_6",
       "l_um": 2.88,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5597,7 +5597,7 @@
       "family": "nnative",
       "ident": "nnative/49_7",
       "l_um": 3.38,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5619,7 +5619,7 @@
       "family": "nnative",
       "ident": "nnative/49_8",
       "l_um": 5.38,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -5641,7 +5641,7 @@
       "family": "nnative",
       "ident": "nnative/50_1",
       "l_um": 9.38,
-      "model": "nfet_06v0_nvt",
+      "model": "nfet_03v3_nvt_unofficial",
       "nist_trace": true,
       "pins": {
         "B": "VSS",
@@ -7328,7 +7328,7 @@
           }
         }
       },
-      "gds_sha256": "abe4cc805922370a519750ddcc11568a07229db7fde1f08dc8cfc37e0e67d1c8",
+      "gds_sha256": "930fab261d28681cb1c330be7aad11ee8b5f5a3245576a087221760b4adfeafc",
       "lvs": {
         "devices": {
           "layout": 40,
@@ -7349,19 +7349,19 @@
       "lvs_runset": {
         "counts": {
           "devices": {
-            "layout": 40,
-            "matched": 40,
-            "reference": 40
+            "layout": 27,
+            "matched": 27,
+            "reference": 27
           },
           "nets": {
-            "layout": 121,
-            "matched": 121,
-            "reference": 121
+            "layout": 82,
+            "matched": 82,
+            "reference": 82
           },
           "pins": {
-            "layout": 121,
-            "matched": 121,
-            "reference": 121
+            "layout": 82,
+            "matched": 82,
+            "reference": 82
           }
         },
         "deck_file": {
@@ -7369,6 +7369,45 @@
           "scope": "external"
         },
         "deck_sha256": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+        "omitted_thin_oxide_native_codes": [
+          368,
+          369,
+          370,
+          371,
+          372,
+          373,
+          387,
+          388,
+          389,
+          390,
+          391,
+          392,
+          393
+        ],
+        "patched_thin_oxide_native": {
+          "all_6v_native_reference": "mismatch",
+          "counts": {
+            "devices": {
+              "layout": 40,
+              "matched": 40,
+              "reference": 40
+            },
+            "nets": {
+              "layout": 121,
+              "matched": 121,
+              "reference": 121
+            },
+            "pins": {
+              "layout": 121,
+              "matched": 121,
+              "reference": 121
+            }
+          },
+          "status": "match",
+          "thick_oxide_devices": 27,
+          "thin_oxide_native_devices": 13,
+          "unofficial_model": "nfet_03v3_nvt_unofficial"
+        },
         "plain_6v_reference": "mismatch",
         "status": "match"
       },
@@ -7381,7 +7420,7 @@
         153000
       ],
       "pins": 121,
-      "reference_sha256": "63303467f75babe4706c4b8d6308132329f11d30fdc6af33d6626ca3f2518217"
+      "reference_sha256": "ba93ff83bec043221e7872dc737e267d79e28e17a2b2a369ae64c2c39a77fbe5"
     },
     "nthick": {
       "area_um2": 27347.6112,
