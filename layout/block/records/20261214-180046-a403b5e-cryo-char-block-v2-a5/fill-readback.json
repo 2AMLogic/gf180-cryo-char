@@ -1,0 +1,36 @@
+{
+  "sha256": {
+    "unfilled": "bf1d24bd6ee7973947942b759102f397681e2080b46913b993791b6ca87aead0",
+    "filled": "472d9476c66a54fc88e4b19db6efd15dfdd6e22157a4a7a1b65b097808920181"
+  },
+  "fill": {
+    "COMP_FILL": {
+      "gds_layer": "22/4",
+      "polygons": 64669
+    },
+    "METAL1_FILL": {
+      "gds_layer": "34/4",
+      "polygons": 35916
+    },
+    "METAL2_FILL": {
+      "gds_layer": "36/4",
+      "polygons": 36336
+    },
+    "METAL3_FILL": {
+      "gds_layer": "42/4",
+      "polygons": 32836
+    },
+    "METAL4_FILL": {
+      "gds_layer": "46/4",
+      "polygons": 10598
+    },
+    "METAL5_FILL": {
+      "gds_layer": "81/4",
+      "polygons": 6655
+    },
+    "POLY2_FILL": {
+      "gds_layer": "30/4",
+      "polygons": 53913
+    }
+  }
+}
