@@ -178,13 +178,10 @@ class ReadoutInputsTest(unittest.TestCase):
             first = root / next(iter(cold_start.MODEL_FILES))
             first.parent.mkdir(parents=True)
             first.write_text("* changed model\n")
-            for name in cold_start.MODEL_FILES:
-                stand_in = root / name
-                stand_in.parent.mkdir(parents=True, exist_ok=True)
-                stand_in.write_text("* changed model\n" if stand_in == first else "* stand-in model\n")
             with patch.dict(os.environ, {"CRYO_SHUTTLE_PDK": str(root)}):
                 with self.assertRaisesRegex(ValueError, "PDK checksum mismatch"):
                     cold_start.copy_models(root / "simulation")
+            self.assertFalse((root / "simulation" / "pdk" / first.relative_to(root)).exists())
 
     def test_stuck_physical_bias_is_rejected(self):
         for far_read, error_read, expected_message in (

@@ -30,18 +30,20 @@ def model_pins():
 
 def copy_models(directory):
     source = os.environ.get("CRYO_SHUTTLE_PDK")
-    for name in MODEL_FILES:
+    pdk = directory / "pdk"
+    for name, expected in model_pins().items():
         if source:
             data = (Path(source) / name).read_bytes()
         else:
             with urlopen(BASE + name, timeout=30) as response:
                 data = response.read()
-        target = directory / "pdk" / name
+        ring_clock.check_pins(
+            pdk, {name: expected}, message="shuttle PDK checksum mismatch for {name}",
+            read_bytes=lambda _path, contents=data: contents,
+        )
+        target = pdk / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
-    ring_clock.check_pins(
-        directory / "pdk", model_pins(), message="shuttle PDK checksum mismatch for {name}"
-    )
 
 
 def simulate(directory, template, **values):

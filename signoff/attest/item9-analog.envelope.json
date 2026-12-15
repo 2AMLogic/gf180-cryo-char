@@ -24,7 +24,7 @@
         "role": "testbench",
         "path": "sim/readout/cold_start.py",
         "passed": true,
-        "content_hash": "sha256:5284673c693e08ba86ff35df9f1d6cedd3e4f4e8bc5321000ea0ef7f9154f08e"
+        "content_hash": "sha256:601c80080cfd72c5f681440587a6e3209d4571e8e3fd79314f9cf448cdc2304d"
       },
       {
         "check": "present",
@@ -45,7 +45,7 @@
         "role": "testbench",
         "path": "sim/readout/ring_clock.py",
         "passed": true,
-        "content_hash": "sha256:b2be751f69a4494e34e48085766cee2da0fe925b71ec177e7317989c000f2409"
+        "content_hash": "sha256:cfbb5bba4d75836dc79237716cbddc136bbcb42a09bb426b1a05dda0d5abbea6"
       },
       {
         "check": "present",
@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "verification/test_readout_inputs.py",
         "passed": true,
-        "content_hash": "sha256:c96b894587970e2604958b22df5d5e4347158e88a442e688c80670f22b94f8a5"
+        "content_hash": "sha256:d071f9c35de00b9114b9d977e41afc37135d1dbb6c9ea1aa7e2cff7a3b63166a"
       },
       {
         "check": "command",

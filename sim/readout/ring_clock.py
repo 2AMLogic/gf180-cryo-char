@@ -28,10 +28,10 @@ def pins(section):
     return json.loads(PIN_FILE.read_text())[section]
 
 
-def check_pins(pdk, selection, message="Unexpected GF180 source {name}"):
-    """Refuse a PDK directory whose selected files differ from the registry."""
+def check_pins(pdk, selection, message="Unexpected GF180 source {name}", *, read_bytes=Path.read_bytes):
+    """Verify the selected files, optionally reading bytes before they are staged."""
     for name, expected in selection.items():
-        if hashlib.sha256((pdk / name).read_bytes()).hexdigest() != expected:
+        if hashlib.sha256(read_bytes(pdk / name)).hexdigest() != expected:
             raise ValueError(message.format(name=name))
 
 
