@@ -12,5 +12,12 @@
     "libs.tech/ngspice/sm141064.ngspice": "6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa",
     "libs.ref/gf180mcu_fd_sc_mcu7t5v0/spice/gf180mcu_fd_sc_mcu7t5v0.spice": "97661211e03f73028277be1f436694b995167d658e35bdb307af5054623cf205",
     "libs.ref/gf180mcu_fd_sc_mcu9t5v0/spice/gf180mcu_fd_sc_mcu9t5v0.spice": "f14ac6412b94892098eed0aaa52e0bcaf5ca4745490e287a2dc9c4e53c7c039f"
+  },
+  "pad": {
+    "libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice": "710732fd6a69e165caa2c29e4cdf81b11af41da32705fcd860b7ecfb09630dd1"
+  },
+  "releases": {
+    "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
+    "open_pdks 792ef67037d74c8c51811eab3ce23cf793491296": "69a7ab877344a6d477fdd11440457f64e7ad88a624504a737a161da463de8bc8"
   }
 }

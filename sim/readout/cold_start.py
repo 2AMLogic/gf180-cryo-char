@@ -1,35 +1,47 @@
 """Replay the published reference measurements against the wafer.space PDK."""
-import hashlib
 import math
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from urllib.request import urlopen
 
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import ring_clock  # noqa: E402
+
 REVISION = "ac7d8696de96a4d708e768b607ae37f02207a354"
 BASE = f"https://raw.githubusercontent.com/wafer-space/gf180mcu/{REVISION}/gf180mcuD/"
-MODEL_FILES = {
-    "libs.tech/ngspice/design.ngspice": "091cb530bf85160a1f07878fb81f789ca367d018991c8ab41a584cd1a85c6692",
-    "libs.tech/ngspice/sm141064.ngspice": "6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa",
-    "libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice": "710732fd6a69e165caa2c29e4cdf81b11af41da32705fcd860b7ecfb09630dd1",
-}
+MODEL_FILES = (
+    "libs.tech/ngspice/design.ngspice",
+    "libs.tech/ngspice/sm141064.ngspice",
+    "libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice",
+)
+
+
+def model_pins():
+    """Resolve the selected shuttle model files against the pin registry."""
+    registry = {**ring_clock.pins("pad"), **ring_clock.pins("wafer-space")}
+    return {name: registry[name] for name in MODEL_FILES}
 
 
 def copy_models(directory):
     source = os.environ.get("CRYO_SHUTTLE_PDK")
-    for name, expected in MODEL_FILES.items():
+    pdk = directory / "pdk"
+    for name, expected in model_pins().items():
         if source:
             data = (Path(source) / name).read_bytes()
         else:
             with urlopen(BASE + name, timeout=30) as response:
                 data = response.read()
-        if hashlib.sha256(data).hexdigest() != expected:
-            raise ValueError(f"shuttle PDK checksum mismatch for {name}")
-        target = directory / "pdk" / name
+        ring_clock.check_pins(
+            pdk, {name: expected}, message="shuttle PDK checksum mismatch for {name}",
+            read_bytes=lambda _path, contents=data: contents,
+        )
+        target = pdk / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
 
