@@ -397,6 +397,8 @@ def main():
     parser.add_argument("--record", action="store_true")
     parser.add_argument("--nist-archive", type=Path, help="MPW-5 Test Tile.zip, to derive the no-trace codes")
     args = parser.parse_args()
+    if args.record and args.nist_archive is None:
+        parser.error("--record requires --nist-archive to verify the per-code trace evidence")
     pdk = args.pdk.resolve()
     os.environ["PDK_ROOT"] = str(pdk.parent)
     interface = json.loads((HERE / "interface.json").read_text())

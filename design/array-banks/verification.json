@@ -7823,7 +7823,7 @@
     "klayout_cli": "KLayout 0.30.12",
     "klt": "0.9.2",
     "klt_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
-    "nist_archive_checked": false,
+    "nist_archive_checked": true,
     "pdk": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
     "rule_categories": 763
   }
