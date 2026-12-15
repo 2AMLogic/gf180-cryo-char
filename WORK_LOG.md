@@ -9,6 +9,10 @@ _None yet._
 
 ## Entries
 
+### 2026-12-15
+
+- **PR #440**: feat(array-banks): convert 13 array_nnative cells to thin-oxide native-Vt NMOS (Decision 0007)
+
 ### 2026-12-13
 
 - **PR #437**: refactor(sim): share ngspice runner, reading parser, and CSV replay
