@@ -1,0 +1,102 @@
+name: PR 443 committed CSV replay
+on:
+  push:
+    branches: [verify/pr443-macos-37a81ce]
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    name: Replay with ngspice ${{ matrix.major }}
+    runs-on: macos-15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - major: 46
+            version: '46_1'
+            simulator: 3cffddf9fe4c94c3b706847ba461d60ca89dff9379839d72cc1c2f75e060983d
+            library: e1072848e25406c31fa5bb52ca1779c1ca4b256688c9dd6ce2625fb59e7c03a4
+          - major: 47
+            version: '47'
+            simulator: d929329a10079a6291b36549b1ace8a0dfb2956d7569135e7dad1795239e2959
+            library: d69dec3cfc225c7a5e4145d2432e9ba3bb3efa2e85ac70b18a82e16ab00ce5b2
+    env:
+      MAJOR: ${{ matrix.major }}
+      BOTTLE_VERSION: ${{ matrix.version }}
+      SIMULATOR_SHA: ${{ matrix.simulator }}
+      LIBRARY_SHA: ${{ matrix.library }}
+      PDK_REV: f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 37a81ce04a9f2ea7e43130c439009991fda078ad
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify platform and install qualified GF180D inputs
+        run: |
+          uname -sm
+          sw_vers
+          test "$(uname -m)" = arm64
+          test "$(git rev-parse HEAD)" = 37a81ce04a9f2ea7e43130c439009991fda078ad
+          test -z "$(git status --porcelain)"
+          python -m pip install --disable-pip-version-check ciel==2.6.1
+          ciel enable --pdk-root "$RUNNER_TEMP/pdk" --pdk-family gf180mcu -l gf180mcu_fd_io "$PDK_REV"
+          pdk="$RUNNER_TEMP/pdk/gf180mcuD"
+          cat "$pdk/SOURCES"
+          test "$(cat "$pdk/SOURCES")" = "open_pdks $PDK_REV"
+          python -c 'from pathlib import Path; import sys; from sim.qualification_pdk import check_inputs; check_inputs(Path(sys.argv[1]), include_pad=True)' "$pdk"
+          echo "PDK=$pdk" >> "$GITHUB_ENV"
+      - name: Install checksum-pinned Apple Silicon Homebrew bottles
+        run: |
+          brew install fftw freetype readline libxaw libxmu libxt libxext libx11 libsm libice
+          cd "$RUNNER_TEMP"
+          for formula in ngspice libngspice; do
+            if [[ "$formula" = ngspice ]]; then digest="$SIMULATOR_SHA"; else digest="$LIBRARY_SHA"; fi
+            scope="repository:homebrew/core/$formula:pull"
+            token=$(curl -fsSG --data-urlencode service=ghcr.io --data-urlencode "scope=$scope" https://ghcr.io/token | jq -er .token)
+            curl -fsSL --retry 3 -H "Authorization: Bearer $token" "https://ghcr.io/v2/homebrew/core/$formula/blobs/sha256:$digest" -o "$formula.tar.gz"
+            echo "$digest  $formula.tar.gz" | shasum -a 256 --check
+            tar -xzf "$formula.tar.gz"
+          done
+          simulator="$RUNNER_TEMP/ngspice/$BOTTLE_VERSION/bin/ngspice"
+          library="$RUNNER_TEMP/libngspice/$MAJOR"
+          data="$RUNNER_TEMP/ngspice/$BOTTLE_VERSION/share/ngspice"
+          # Relocate the bottled executable's dependency paths as Homebrew does when pouring.
+          prefix=$(brew --prefix)
+          otool -L "$simulator" | awk '/@@HOMEBREW_PREFIX@@/ {print $1}' > "$RUNNER_TEMP/dylibs"
+          while read -r old; do
+            install_name_tool -change "$old" "${old/@@HOMEBREW_PREFIX@@/$prefix}" "$simulator"
+          done < "$RUNNER_TEMP/dylibs"
+          codesign --force --sign - "$simulator"
+          sed -i '' "s|@@HOMEBREW_PREFIX@@/opt/libngspice|$library|g" "$data/scripts/spinit"
+          export SPICE_LIB_DIR="$data"
+          "$simulator" --version
+          echo "SIMULATOR=$simulator" >> "$GITHUB_ENV"
+          echo "SPICE_LIB_DIR=$data" >> "$GITHUB_ENV"
+      - name: Replay switch DC, AC and mismatch against committed CSVs
+        if: matrix.major == 47
+        run: |
+          test ! -e "$HOME/.spiceinit"
+          test ! -e .spiceinit
+          python sim/switch-loading/measure.py --pdk "$PDK" --ngspice "$SIMULATOR"
+          python sim/switch-loading/measure_ac.py --pdk "$PDK" --ngspice "$SIMULATOR"
+          python sim/switch-loading/measure_mismatch.py --pdk "$PDK" --ngspice "$SIMULATOR" --jobs 2
+      - name: Replay powered pad against committed CSV
+        if: matrix.major == 46
+        run: |
+          test ! -e "$HOME/.spiceinit"
+          test ! -e .spiceinit
+          python sim/pad-loading/measure.py --pdk "$PDK" --ngspice "$SIMULATOR" --jobs 2
+      - name: Verify committed CSVs and clean checkout
+        if: always()
+        run: |
+          shasum -a 256 sim/switch-loading/*.csv sim/pad-loading/measurements.csv
+          wc -l sim/switch-loading/*.csv sim/pad-loading/measurements.csv
+          git diff --exit-code -- .
+          test -z "$(git status --porcelain)"
