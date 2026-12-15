@@ -23,6 +23,18 @@ class PdkSourceError(ValueError):
     pass
 
 
+def pins(section):
+    """Return the digests one section of the pin registry holds."""
+    return json.loads(PIN_FILE.read_text())[section]
+
+
+def check_pins(pdk, selection, message="Unexpected GF180 source {name}"):
+    """Refuse a PDK directory whose selected files differ from the registry."""
+    for name, expected in selection.items():
+        if hashlib.sha256((pdk / name).read_bytes()).hexdigest() != expected:
+            raise ValueError(message.format(name=name))
+
+
 def cell_path(lib):
     return Path("libs.ref") / lib / "spice" / (lib + ".spice")
 
@@ -199,14 +211,12 @@ def measure(rows, args, crossing=False):
 
 def simulate(args, pdk, receiver_lines=None, crossing=None):
     sim = os.environ.get("NGSPICE", "ngspice")
-    pins = json.loads(PIN_FILE.read_text())[args.pdk_source]
-    if cell_path(FAMILIES[args.family][0]).as_posix() not in pins:
+    selection = pins(args.pdk_source)
+    if cell_path(FAMILIES[args.family][0]).as_posix() not in selection:
         raise PdkSourceError(
             f"{args.pdk_source} does not supply the {args.family} library"
         )
-    for name, expected in pins.items():
-        if hashlib.sha256((pdk / name).read_bytes()).hexdigest() != expected:
-            raise ValueError(f"Unexpected GF180 source {name}")
+    check_pins(pdk, selection)
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
         (path / "ring.cir").write_text(deck(args, pdk, receiver_lines, crossing))

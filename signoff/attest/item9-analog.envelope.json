@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 9/9 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 11/11 attestation checks passed (klt signoff --attest)",
   "source": "signoff/attest/item9-analog.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 9,
-    "passed_count": 9,
+    "check_count": 11,
+    "passed_count": 11,
     "checks": [
       {
         "check": "present",
@@ -24,7 +24,7 @@
         "role": "testbench",
         "path": "sim/readout/cold_start.py",
         "passed": true,
-        "content_hash": "sha256:13f5a02eafbba94344df607be1b434e0ce51a2de828ed6f392ca99759d97c4b0"
+        "content_hash": "sha256:5284673c693e08ba86ff35df9f1d6cedd3e4f4e8bc5321000ea0ef7f9154f08e"
       },
       {
         "check": "present",
@@ -43,6 +43,20 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "sim/readout/ring_clock.py",
+        "passed": true,
+        "content_hash": "sha256:b2be751f69a4494e34e48085766cee2da0fe925b71ec177e7317989c000f2409"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/readout/ring_inputs.json",
+        "passed": true,
+        "content_hash": "sha256:e3eb87fb1e8c66678fd12112914d18d5bb2e2f98a05b6aae44caf001d15c4287"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "spec/switch-reference.spice",
         "passed": true,
         "content_hash": "sha256:0e079aeec90ea03dc1fcd356c0b1da42a1fa74b1f5c24ed94cce2f1f34713b9f"
@@ -52,7 +66,7 @@
         "role": "testbench",
         "path": "verification/test_readout_inputs.py",
         "passed": true,
-        "content_hash": "sha256:61e2656b815df35ace1af120b93de4e4950334610e72aac38efef1fb5a694f35"
+        "content_hash": "sha256:c96b894587970e2604958b22df5d5e4347158e88a442e688c80670f22b94f8a5"
       },
       {
         "check": "command",
@@ -95,7 +109,7 @@
         "path": "signoff/attest/item9-analog.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:b82f462cf8fd065e44087584daed2cccf4c14745b97ac99f5b9ff1eae04b2146"
+      "content_hash": "sha256:8ef35298a164eab27e684199e25fa0ae4718438d9bea7ae0d52a81d1f6c8e94b"
     }
   }
 }

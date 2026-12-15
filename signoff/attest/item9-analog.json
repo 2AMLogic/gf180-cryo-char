@@ -6,6 +6,8 @@
   "testbenches": [
     "sim/readout/README.md",
     "sim/readout/cold_start.py",
+    "sim/readout/ring_clock.py",
+    "sim/readout/ring_inputs.json",
     "sim/readout/guard.spice",
     "sim/readout/pad.spice",
     "spec/switch-reference.spice",

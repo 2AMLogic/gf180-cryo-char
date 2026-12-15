@@ -3,8 +3,6 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
-import hashlib
-import json
 import math
 import os
 from pathlib import Path
@@ -209,11 +207,7 @@ def main():
     parser.add_argument("--output", type=Path, help="write fresh results to CSV")
     args = parser.parse_args()
     pdk = args.pdk.resolve()
-    for path, digest in json.loads(ring_clock.PIN_FILE.read_text())[
-        "open_pdks"
-    ].items():
-        if hashlib.sha256((pdk / path).read_bytes()).hexdigest() != digest:
-            raise ValueError(f"Unexpected PDK file {path}")
+    ring_clock.check_pins(pdk, ring_clock.pins("open_pdks"))
     ngspice = os.environ.get("NGSPICE", "ngspice")
     if "ngspice-47 " not in subprocess.check_output([ngspice, "--version"], text=True):
         parser.error("ngspice 47 is required")
