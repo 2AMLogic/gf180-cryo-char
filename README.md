@@ -103,12 +103,20 @@ includes the controller, 29 selection banks, four MIM capacitors and eleven devi
 banks. The [die artifact record](layout/die.json) identifies the GDS used for
 the recorded precheck.
 
-The shared Run 3 die adopts v2 of `cryo_char_block`, a pad-free
+The shared Run 3 die imported v2 of `cryo_char_block`, a pad-free
 3,048 × 1,700 µm block with 45 macros and 386 active selection codes.
-V2 restores the five device array banks and both perimeter MIM capacitors
-from the earlier cut list. The manifest records the exported layout,
+V2 restores the five device array banks and both perimeter MIM capacitors.
+At shared-die revision `c0bba987`, the imported unfilled GDS (`9601b6db…`)
+predates Decision 0007. [Shared-die import provenance](https://github.com/2AMLogic/gf180-ws-run3/blob/c0bba987deebc170b634a51930f03a93d72af67b/ip/cryo_char_block/provenance.json)
+
+The revised v2 GDS (`20e91faf…`) converts 13 of `array_nnative`'s 40 native-Vt NMOS specimens (`codes 368–373` at
+`W = 0.9 µm` and `387–393` at `W = 5.3 µm`, `L = 1.80–9.38 µm`) to DRC-legal
+`NAT.4` thin-oxide (`Dualgate`-removed) native-Vt NMOS test structures
+(`nfet_03v3_nvt_unofficial` — not a PDK device and without a foundry SPICE model)
+while retaining 27 thick-oxide `nfet_06v0_nvt` specimens across every `W × L` corner.
+The manifest records the exported layout,
 interface and netlist. [V2 manifest](layout/block/v2/manifest.json)
- · [Shared-die import provenance](https://github.com/2AMLogic/gf180-ws-run3/blob/main/ip/cryo_char_block/provenance.json)
+ · [Decision 0007](spec/0007-thin-oxide-native-nmos.md)
 
 When the GDS changes on `main`, the preview is rendered again. The
 [rolling release](https://github.com/2AMLogic/gf180-cryo-char/releases/tag/layout-latest)

@@ -35,15 +35,17 @@ from spec import structure_map  # noqa: E402
 MAP = structure_map.MAP
 CONTRACT = HERE.parents[1] / "layout" / "selection" / "bus-interface.json"
 ARRAY = range(1, 401)
+THIN_OXIDE_NATIVE_MODEL = "nfet_03v3_nvt_unofficial"
+THIN_OXIDE_NATIVE_CODES = frozenset({*range(368, 374), *range(387, 394)})
 FAMILIES = {
-    "nthin": ("nfet", "3.3V", "nfet_03v3"),
-    "pthin": ("pfet", "3.3V", "pfet_03v3"),
-    "nthick": ("nfet", "6V", "nfet_06v0"),
-    "pthick": ("pfet", "6V", "pfet_06v0"),
-    "nnative": ("nfet_06v0_nvt", None, "nfet_06v0_nvt"),
+    "nthin": ("nfet", "3.3V", ("nfet_03v3",)),
+    "pthin": ("pfet", "3.3V", ("pfet_03v3",)),
+    "nthick": ("nfet", "6V", ("nfet_06v0",)),
+    "pthick": ("pfet", "6V", ("pfet_06v0",)),
+    "nnative": ("nfet_06v0_nvt", None, ("nfet_06v0_nvt", THIN_OXIDE_NATIVE_MODEL)),
 }
 TARGET = re.compile(r"^(nfet_\w+|pfet_\w+), ([\d.]+) × ([\d.]+), nf=(\d+);")
-COMP, POLY, METAL1, VIA1, METAL2, PIN = (22, 0), (30, 0), (34, 0), (35, 0), (36, 0), (36, 10)
+COMP, POLY, METAL1, VIA1, METAL2, PIN, DUALGATE = (22, 0), (30, 0), (34, 0), (35, 0), (36, 0), (36, 10), (55, 0)
 DEVICE = dict(ld=0.52, nf=1, grw=0.38, bulk="Bulk Tie", con_bet_fin=False, sd_con_col=1,
               gate_con_pos="top")
 ORDER = {"n": ("D", "G", "S"), "p": ("B", "D", "G", "S")}
@@ -69,8 +71,10 @@ def classify(row):
     if match:
         model, width, length, fingers = match.groups()
         family = row["module"]
-        if family not in FAMILIES or FAMILIES[family][2] != model or fingers != "1":
+        if family not in FAMILIES or model not in FAMILIES[family][2] or fingers != "1":
             raise ValueError(f"code {row['code']}: target and module disagree: {row['target']}")
+        if (model == THIN_OXIDE_NATIVE_MODEL) != (row["code"] in THIN_OXIDE_NATIVE_CODES):
+            raise ValueError(f"code {row['code']}: unexpected thin-oxide native assignment: {row['target']}")
         pins = dict(re.findall(r"(\d+)=([BGSD])", row["terminals"]))
         if sorted(pins.values()) != sorted("BGSD"):
             raise ValueError(f"code {row['code']}: unexpected terminal list {row['terminals']}")
@@ -104,6 +108,11 @@ def build_cells(rows, pdk, scratch):
             name = f"{info['family']}_c{code:03d}"
             cell = clean.create_cell(name)
             copy_shapes(foundry, source, clean, cell)
+            if info["model"] == THIN_OXIDE_NATIVE_MODEL:
+                dualgate = clean.find_layer(*DUALGATE)
+                if dualgate is None or cell.shapes(dualgate).is_empty():
+                    raise ValueError(f"{name}: expected foundry Dualgate (55/0) before removal")
+                cell.shapes(dualgate).clear()
             info.update(code=code, cell=name)
             measure(cell, clean, info)
             cells[name] = (clean, cell, info)

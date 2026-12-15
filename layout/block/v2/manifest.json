@@ -13,11 +13,11 @@
       "sha256": "186560d0ceaf5913ea1b9cef5df0c26700abed2f1fade8d02bda26eac68fa571"
     },
     "gds": {
-      "bytes": 29739762,
-      "gzip_bytes": 6061949,
-      "gzip_sha256": "4a643557c6aae3ad2667525362c1e64c10010348d148e1cc3420d4ac23f8074e",
+      "bytes": 29738930,
+      "gzip_bytes": 6061866,
+      "gzip_sha256": "bf1d24bd6ee7973947942b759102f397681e2080b46913b993791b6ca87aead0",
       "path": "cryo_char_block.gds.gz",
-      "sha256": "9601b6db90c2c8dc896867b2029e8ad247b8854deeb2870ea178b0f9183d6ea9"
+      "sha256": "20e91faf803ea60018e2e36d57a3f12ed6f6c6dec5edb2107081d39b5f974a86"
     },
     "lef": {
       "bytes": 7368,
@@ -32,7 +32,7 @@
     "pins": {
       "bytes": 76918,
       "path": "pins.json",
-      "sha256": "f67b4d37d0a78907fa3942686377de665795bca781fbe9f0931e722246db94cd"
+      "sha256": "1d745e50c0b7b4661e0da3ac2b68e4c6ffe59f7366058b0a40cdcf4da011e11b"
     },
     "request": {
       "bytes": 1448,
@@ -617,7 +617,7 @@
     },
     "selection_routing": {
       "name": "layout/selection/routing.json",
-      "sha256": "7c6b740df265731585a9e9135abe3d19d7fb16736a0464cf0a1c07531a250607"
+      "sha256": "9fce6feebb6914a1a831c7e20fb9086e73950a4c2878016c31503bc263e7af0c"
     }
   },
   "timing_provenance": {

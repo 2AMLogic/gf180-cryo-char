@@ -1,6 +1,6 @@
 # Array-transistor banks
 
-Five placeable GF180D macros hold the 304 buildable array transistors of the [structure map](../../spec/structure-map.md), selection codes 1–400. The map drops the 96 LVT codes (153–248) because GF180D has no matching threshold implant; their codes stay reserved and the table below says so. Every other code is one foundry FET PCell (`nfet`/`pfet` at 3.3 V or 6 V, `nfet_06v0_nvt`) drawn at the target column's W × L with a bulk tie, one finger and the gate contact on top. The generator refuses any code whose PCell coercion changes the mapped geometry, which is why it clears the PCell's 0.42 µm body-tie width clamp (`con_bet_fin=False`) for the two 3.3 V N-channel codes narrower than that.
+Five placeable GF180D macros hold the 304 buildable array transistors of the [structure map](../../spec/structure-map.md), selection codes 1–400. The map drops the 96 LVT codes (153–248) because GF180D has no matching threshold implant; their codes stay reserved and the table below says so. Every other code is one foundry FET PCell (`nfet`/`pfet` at 3.3 V or 6 V, `nfet_06v0_nvt`) drawn at the target column's W × L with a bulk tie, one finger and the gate contact on top; in `array_nnative` (codes 361–400), 27 codes stay thick-oxide `nfet_06v0_nvt` while 13 codes (368–373 at `W = 0.9 µm` and 387–393 at `W = 5.3 µm`, `L = 1.8–9.38 µm`) have `Dualgate` (`55/0`) stripped from their `nfet_06v0_nvt` PCell to form thin-oxide (`3.3 V`) native-Vt NMOS devices permitted by GF180D rule `NAT.4` (`L >= 1.80 µm`). Those 13 cells carry the unofficial label `nfet_03v3_nvt_unofficial`: **it is not a GF180MCU PDK device and has no foundry SPICE model** ([Decision 0007](../../spec/0007-thin-oxide-native-nmos.md)). The generator refuses any code whose PCell coercion changes the mapped geometry, which is why it clears the PCell's 0.42 µm body-tie width clamp (`con_bet_fin=False`) for the two 3.3 V N-channel codes narrower than that.
 
 | Macro | Codes | Devices | Outline (µm) | Area (mm²) | Pins | Body |
 |---|---:|---:|---|---:|---:|---|
@@ -8,7 +8,7 @@ Five placeable GF180D macros hold the 304 buildable array transistors of the [st
 | `array_pthin` | 81–152 | 72 | 140.40 × 205.16 | 0.0288 | 288 | one well tie per code |
 | `array_nthick` | 249–304 | 56 | 127.96 × 213.72 | 0.0273 | 169 | one `VSS` rail |
 | `array_pthick` | 305–360 | 56 | 145.28 × 247.88 | 0.0360 | 224 | one well tie per code |
-| `array_nnative` | 361–400 | 40 | 109.23 × 153.00 | 0.0167 | 121 | one `VSS` rail |
+| `array_nnative` | 361–400 | 40 (27 `nfet_06v0_nvt` + 13 `nfet_03v3_nvt_unofficial`) | 109.23 × 153.00 | 0.0167 | 121 | one `VSS` rail |
 
 The five macros take 0.133 mm² together. Each device sits in a row of a column; its S, G and D terminals rise on Metal2 to a column of 1.2 µm pads on a 2.5 µm pitch, ordered D, G, S from the strip's left edge (B, D, G, S for the P-channel banks). N-channel bodies are the substrate, so every bulk tie joins a Metal1 `VSS` rail and the macro carries one `VSS` pad; each P-channel device keeps its own well and a `c<code>_B` pad. Pin names are `c<code>_D`, `c<code>_G`, `c<code>_S`, `c<code>_B` and `VSS`, labelled on Metal2 (`36/10`) for the force/sense pairs of [selection-readout](../../spec/selection-readout.md): pair 1 D, pair 2 G, pair 3 S, pair 4 B (the `VSS` pad for an N-channel code). [Outline and pin boxes](interface.json) · [Contract-named sockets](#bus-interface)
 
@@ -18,7 +18,7 @@ The five macros take 0.133 mm² together. Each device sits in a row of a column;
 
 The curated deck of the pinned KLT 0.9.2 flags the butted N+/P+ edge of the foundry PCell's own bulk tie: four markers on every bare cell, in all five flavours, and exactly N times that on each bank. The bank counts equal the sum over its bare cells, so the routing adds nothing. Upstream fixed the three N-channel rules after 0.9.2 (klayout-tools #7955, #7970, #7987); the P-channel `pplus.enclosing.comp.1` case is still open there (#7969). The curated results stay recorded as found.
 
-Each bank matches its reference netlist, generated from the same map rows with every device's L and W compared: all devices, all nets and all pins. Swapping the W/L of the first and last code in the reference fails every bank with four property errors, so a code drawn at another code's geometry cannot pass. The curated deck has no native-Vt class (klayout-tools #8334), so `array_nnative` is compared twice: through a `device_map` that collapses the flavour to a 6 V NFET, and against the PDK's own `gf180mcu.lvs` runset, which matches all 121 nets and pins; a reference of forty plain 6 V NFETs at the same W/L fails that runset, whose report names all forty layout devices `nfet_06v0_nvt`. [Evidence](verification.json) · [Runset match](array_nnative.lvs-runset.json) · [Plain 6 V control](array_nnative.lvs-runset-plain6v.json)
+Each bank matches its reference netlist, generated from the same map rows with every device's L and W compared: all devices, all nets and all pins. Swapping the W/L of the first and last code in the reference fails every bank with four property errors, so a code drawn at another code's geometry cannot pass. The curated deck has no native-Vt class (klayout-tools #8334), and unmodified foundry `gf180mcu.lvs` (`mos_derivations.lvs`) derives `ngate_nat` from `ngate_6v_n_dw.and(nat)` while excluding `nat` from `ngate_3p3v` (so a thin-oxide native gate without `Dualgate` extracts as no transistor at all). Accordingly, `array_nnative` is compared three ways: (1) through the curated deck with a `device_map` across all 40 gates and 121 pins; (2) against the **unmodified** PDK `gf180mcu.lvs` runset with the 13 `nfet_03v3_nvt_unofficial` instances omitted, matching all 27 `nfet_06v0_nvt` devices and 82 device-connected nets/pins while failing a 27-device plain 6 V `nfet_06v0` negative control; and (3) against a **locally patched** copy of `gf180mcu.lvs` that derives `ngate_nat_lv_unofficial = ngate_lv_n_dw.and(nat).not(nmos_exclude_)` as `nfet_03v3_nvt_unofficial` (**not a PDK device**), matching 13 `nfet_03v3_nvt_unofficial` at their exact target W/L and 27 `nfet_06v0_nvt` across all 121 nets and pins while failing an all-`nfet_06v0_nvt` 40-device negative control with 13 unmatched devices per side. [Evidence](verification.json) · [Unmodified runset match](array_nnative.lvs-runset.json) · [Plain 6 V control](array_nnative.lvs-runset-plain6v.json) · [Patched runset match](array_nnative.lvs-runset-patched.json) · [Patched all-6 V control](array_nnative.lvs-runset-patched-all6v.json)
 
 ## Codes
 
@@ -395,12 +395,12 @@ Status of every array code. The 113 entries without a NIST I–V trace (all of `
 | 365 | nnative/46_5 | nfet_06v0_nvt | 0.8 × 5.38 | c365_D, c365_G, c365_S, VSS | yes | built |
 | 366 | nnative/46_6 | nfet_06v0_nvt | 0.8 × 9.38 | c366_D, c366_G, c366_S, VSS | yes | built |
 | 367 | nnative/46_7 | nfet_06v0_nvt | 0.8 × 21.38 | c367_D, c367_G, c367_S, VSS | yes | built |
-| 368 | nnative/46_8 | nfet_06v0_nvt | 0.9 × 1.8 | c368_D, c368_G, c368_S, VSS | yes | built |
-| 369 | nnative/47_1 | nfet_06v0_nvt | 0.9 × 2.08 | c369_D, c369_G, c369_S, VSS | yes | built |
-| 370 | nnative/47_2 | nfet_06v0_nvt | 0.9 × 2.38 | c370_D, c370_G, c370_S, VSS | yes | built |
-| 371 | nnative/47_3 | nfet_06v0_nvt | 0.9 × 3.38 | c371_D, c371_G, c371_S, VSS | yes | built |
-| 372 | nnative/47_4 | nfet_06v0_nvt | 0.9 × 5.38 | c372_D, c372_G, c372_S, VSS | yes | built |
-| 373 | nnative/47_5 | nfet_06v0_nvt | 0.9 × 9.38 | c373_D, c373_G, c373_S, VSS | yes | built |
+| 368 | nnative/46_8 | nfet_03v3_nvt_unofficial | 0.9 × 1.8 | c368_D, c368_G, c368_S, VSS | yes | built |
+| 369 | nnative/47_1 | nfet_03v3_nvt_unofficial | 0.9 × 2.08 | c369_D, c369_G, c369_S, VSS | yes | built |
+| 370 | nnative/47_2 | nfet_03v3_nvt_unofficial | 0.9 × 2.38 | c370_D, c370_G, c370_S, VSS | yes | built |
+| 371 | nnative/47_3 | nfet_03v3_nvt_unofficial | 0.9 × 3.38 | c371_D, c371_G, c371_S, VSS | yes | built |
+| 372 | nnative/47_4 | nfet_03v3_nvt_unofficial | 0.9 × 5.38 | c372_D, c372_G, c372_S, VSS | yes | built |
+| 373 | nnative/47_5 | nfet_03v3_nvt_unofficial | 0.9 × 9.38 | c373_D, c373_G, c373_S, VSS | yes | built |
 | 374 | nnative/47_6 | nfet_06v0_nvt | 1.1 × 1.8 | c374_D, c374_G, c374_S, VSS | yes | built |
 | 375 | nnative/47_7 | nfet_06v0_nvt | 1.1 × 2.08 | c375_D, c375_G, c375_S, VSS | yes | built |
 | 376 | nnative/47_8 | nfet_06v0_nvt | 1.1 × 2.38 | c376_D, c376_G, c376_S, VSS | yes | built |
@@ -414,13 +414,13 @@ Status of every array code. The 113 entries without a NIST I–V trace (all of `
 | 384 | nnative/48_8 | nfet_06v0_nvt | 1.3 × 3.38 | c384_D, c384_G, c384_S, VSS | yes | built |
 | 385 | nnative/49_1 | nfet_06v0_nvt | 1.3 × 5.38 | c385_D, c385_G, c385_S, VSS | yes | built |
 | 386 | nnative/49_2 | nfet_06v0_nvt | 1.3 × 9.38 | c386_D, c386_G, c386_S, VSS | yes | built |
-| 387 | nnative/49_3 | nfet_06v0_nvt | 5.3 × 1.8 | c387_D, c387_G, c387_S, VSS | yes | built |
-| 388 | nnative/49_4 | nfet_06v0_nvt | 5.3 × 2.08 | c388_D, c388_G, c388_S, VSS | yes | built |
-| 389 | nnative/49_5 | nfet_06v0_nvt | 5.3 × 2.38 | c389_D, c389_G, c389_S, VSS | yes | built |
-| 390 | nnative/49_6 | nfet_06v0_nvt | 5.3 × 2.88 | c390_D, c390_G, c390_S, VSS | yes | built |
-| 391 | nnative/49_7 | nfet_06v0_nvt | 5.3 × 3.38 | c391_D, c391_G, c391_S, VSS | yes | built |
-| 392 | nnative/49_8 | nfet_06v0_nvt | 5.3 × 5.38 | c392_D, c392_G, c392_S, VSS | yes | built |
-| 393 | nnative/50_1 | nfet_06v0_nvt | 5.3 × 9.38 | c393_D, c393_G, c393_S, VSS | yes | built |
+| 387 | nnative/49_3 | nfet_03v3_nvt_unofficial | 5.3 × 1.8 | c387_D, c387_G, c387_S, VSS | yes | built |
+| 388 | nnative/49_4 | nfet_03v3_nvt_unofficial | 5.3 × 2.08 | c388_D, c388_G, c388_S, VSS | yes | built |
+| 389 | nnative/49_5 | nfet_03v3_nvt_unofficial | 5.3 × 2.38 | c389_D, c389_G, c389_S, VSS | yes | built |
+| 390 | nnative/49_6 | nfet_03v3_nvt_unofficial | 5.3 × 2.88 | c390_D, c390_G, c390_S, VSS | yes | built |
+| 391 | nnative/49_7 | nfet_03v3_nvt_unofficial | 5.3 × 3.38 | c391_D, c391_G, c391_S, VSS | yes | built |
+| 392 | nnative/49_8 | nfet_03v3_nvt_unofficial | 5.3 × 5.38 | c392_D, c392_G, c392_S, VSS | yes | built |
+| 393 | nnative/50_1 | nfet_03v3_nvt_unofficial | 5.3 × 9.38 | c393_D, c393_G, c393_S, VSS | yes | built |
 | 394 | nnative/50_2 | nfet_06v0_nvt | 7.3 × 1.8 | c394_D, c394_G, c394_S, VSS | yes | built |
 | 395 | nnative/50_3 | nfet_06v0_nvt | 7.3 × 1.88 | c395_D, c395_G, c395_S, VSS | yes | built |
 | 396 | nnative/50_4 | nfet_06v0_nvt | 7.3 × 2.38 | c396_D, c396_G, c396_S, VSS | yes | built |

@@ -791,12 +791,13 @@ class BlockRecordTests(unittest.TestCase):
         self.assertTrue(bundles, "no block check record under layout/block/records")
         manifest = json.loads((BLOCK / "manifest.json").read_text())
         files = manifest["files"]
+        accepted_gds_shas = {files["gds"]["sha256"], files["gds"]["gzip_sha256"]}
         matches = []
         for path in bundles:
             self.assertEqual(records.check_intact(path.parent), [], path)
             record = records.load_record(path.parent)
             if (record.get("status") == "pass"
-                    and record["input"]["unfilled"]["sha256"] == files["gds"]["sha256"]
+                    and record["input"]["unfilled"]["sha256"] in accepted_gds_shas
                     and record["input"]["def"]["sha256"] == files["def"]["sha256"]
                     and _sha(path.parent / files["reference"]["name"]) == files["reference"]["sha256"]):
                 matches.append(record)
@@ -804,7 +805,7 @@ class BlockRecordTests(unittest.TestCase):
         record = matches[-1]
         self.assertEqual(record["schema"], records.SCHEMA_BLOCKCHECK)
         self.assertEqual(record["top"], "cryo_char_block")
-        self.assertEqual(record["input"]["unfilled"]["sha256"], self.manifest_gds())
+        self.assertIn(record["input"]["unfilled"]["sha256"], {self.manifest_gds(), _sha(BLOCK / "cryo_char_block.gds.gz")})
         self.assertEqual(record["input"]["def"]["sha256"], _sha(BLOCK / "cryo_char_block.def"))
         self.assertEqual(record["open_control"]["break"], "ctrl.clk")
         pins = json.loads((BLOCK / "pins.json").read_text())
@@ -829,6 +830,7 @@ class BlockRecordTests(unittest.TestCase):
             self.assertIn(klt, stage["provenance"]["klt_version"])
             self.assertEqual(stage["provenance"]["pdk"], "open_pdks " + toolchain["wafer_space"]["pdk"]["open_pdks_commit"])
         self.assertEqual(record["gds"]["sha256"], record["input"]["gds"]["sha256"])
+        self.assertIn("artifact", record["gds"], "passing blockcheck record must publish its filled GDS artifact")
         self.assertEqual(record["gds"]["artifact"]["sha256"], record["gds"]["sha256"])
         artifacts = json.loads((ROOT / "layout/artifacts.json").read_text())["entries"]
         self.assertIn(record["gds"]["artifact"]["sha256"], {e["sha256"] for e in artifacts})

@@ -238,23 +238,12 @@ this compare is about the wiring between macros and to the boundary.
 
 - Built and committed: the contract, the fit study, the GDS, the LEF, the
   DEF and the reference, bound by `manifest.json`.
-- Integrate the filled GDS `block/20261208-023501-0d7db9a-cryo-char-block/cryo_char_block.gds`
-  from `layout/artifacts.json`, SHA-256
-  `6914c5cf6b126f65f0bbeecfe3607067ca3b32233059e5064d0735a2c11ed8a9`.
-  This stream adds the receiver's `RO_READ` stub, the `ro_mode_inv` and
-  `ro_mode_tap` cells and their supply stacks to the Metal4 VDD edge tabs.
-  The current Spot record checks the delivered unfilled GDS `ade8f452…`, the
-  delivered DEF `0e8aec3f…` and the reference SPICE. LVS asserted all 28
-  boundary pin pairings by name and compared the 20 connected nets with 45
-  abstract cells and zero extracted devices. Independent identification of
-  topologically identical nets and end-to-end continuity remain open. The
-  `ctrl.clk` open control reported `OPEN_CTRL_CLK`. The DRC, density and
-  antenna selections each reported zero violations.
-  [Geometry signoff](records/20261208-023501-0d7db9a-cryo-char-block/record.md)
-  The record `20261207-211727-8568e73` bound the block before the receiver
-  (27 pins, 16 connected nets, filled GDS `e93c5837…`) and no longer binds
-  the delivered stream. The record `20261207-125613-c0c9dcc` ran DEF
-  `78d6a295…`, which has no port shapes.
+- Integrate the verified filled GDS for the chosen delivery from [the artifact registry](../artifacts.json):
+  - **Run 3 Slot A v2 block (`layout/block/v2/`, `3,048 × 1,700 µm`, `45` macros, `386` active codes including [Decision 0007](../../spec/0007-thin-oxide-native-nmos.md)'s `13` thin-oxide + `27` thick-oxide native NMOS split in `array_nnative`):** `block/20261215-012301-a403b5e-cryo-char-block-v2-a5/cryo_char_block.gds` (`45,158,582` bytes, SHA-256 `472d9476c66a54fc88e4b19db6efd15dfdd6e22157a4a7a1b65b097808920181`), checking delivered unfilled GDS `20e91faf…` (`cryo_char_block.gds.gz` `bf1d24bd…`), DEF `186560d0…` and SPICE `abc1996c…` (Spot group `cryo4-blockcheck-20261214T173524Z`; DRC/density/antenna `0` violations, LVS `match` across all `28` boundary pins, `ctrl.clk` open control `OPEN_CTRL_CLK`). [V2 block-check record](records/20261215-012301-a403b5e-cryo-char-block-v2-a5/record.md) (supersedes `--no-artifact` record [`20261214-180046-a403b5e-cryo-char-block-v2-a5`](records/20261214-180046-a403b5e-cryo-char-block-v2-a5/record.md) by adding the verified artifact-registry entry).
+  - **Root boundary-connected block (`layout/block/`, `3,048 × 1,000 µm`, `43` macros including `array_nnative` with Decision 0007's `13` / `27` split):** `block/20261215-012300-a403b5e-cryo-char-block-a5/cryo_char_block.gds` (`66,363,928` bytes, SHA-256 `f29df24078ded497ac802e96af137de95d9b54ddef2c55c6013aae97870f09f0`), checking delivered unfilled GDS `aeda0127…` (`cryo_char_block.gds.gz` `16a59864…`), DEF `0e8aec3f…` and SPICE `df450a26…` (Spot group `cryo4-blockcheck-20261214T173500Z`; DRC/density/antenna `0` violations, LVS `match` across all `28` boundary pins and `20` connected nets with `45` abstract cells and zero extracted devices, `ctrl.clk` open control `OPEN_CTRL_CLK`). [Root block-check record](records/20261215-012300-a403b5e-cryo-char-block-a5/record.md) (supersedes `--no-artifact` record [`20261214-174414-a403b5e-cryo-char-block-v1-a5`](records/20261214-174414-a403b5e-cryo-char-block-v1-a5/record.md) by adding the verified artifact-registry entry).
+
+    Earlier record [`20261208-023501-0d7db9a-cryo-char-block`](records/20261208-023501-0d7db9a-cryo-char-block/record.md) (`6914c5cf…`, unfilled `ade8f452…`) bound the pre-Decision-0007 stream; `20261207-211727-8568e73` (`e93c5837…`) bound the block before the receiver; `20261207-125613-c0c9dcc` ran DEF `78d6a295…` without port shapes.
+- **Compact array-free v1 block (`layout/block/v1/`, `3,048 × 1,000 µm`, `38` macros, [Decision 0006](../../spec/0006-run3-array-bank-cuts.md)):** omits all five transistor-array banks (including `array_nnative`) and masks codes `1–152, 249–400, 454, 455` (`80093142…`, record [`20261208-015448-92722cf-cryo-char-block-v1`](records/20261208-015448-92722cf-cryo-char-block-v1/record.md)).
 - Three things the deck needed to fill a pad-free block cleanly, all in the
   job: the wrapper that cancels the seal-ring border, poly2 fill dropped
   where no dummy COMP covers it (DPF.1, two shapes in the oscillator bank),

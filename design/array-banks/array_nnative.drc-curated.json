@@ -4321,6 +4321,7 @@
       "comp.ongrid.1",
       "comp.space.1",
       "comp.space.mv.1",
+      "comp.tap_distance.psub.lv.1",
       "comp.tap_distance.psub.mv.1",
       "comp.width.1",
       "comp.width.mv.1",
@@ -4366,7 +4367,6 @@
       "comp.separation.guard_ring_mk.1",
       "comp.tap_distance.nwell.lv.1",
       "comp.tap_distance.nwell.mv.1",
-      "comp.tap_distance.psub.lv.1",
       "diode_mk.ongrid.1",
       "dnwell.ongrid.1",
       "drc_bjt.ongrid.1",
@@ -4694,6 +4694,7 @@
       "comp.ongrid.1",
       "comp.space.1",
       "comp.space.mv.1",
+      "comp.tap_distance.psub.lv.1",
       "comp.tap_distance.psub.mv.1",
       "comp.width.1",
       "comp.width.mv.1",
@@ -4753,10 +4754,6 @@
       },
       {
         "id": "comp.tap_distance.nwell.mv.1",
-        "reason": "inapplicable_empty_checked_region"
-      },
-      {
-        "id": "comp.tap_distance.psub.lv.1",
         "reason": "inapplicable_empty_checked_region"
       },
       {
@@ -6046,7 +6043,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:abe4cc805922370a519750ddcc11568a07229db7fde1f08dc8cfc37e0e67d1c8",
+      "content_hash": "sha256:930fab261d28681cb1c330be7aad11ee8b5f5a3245576a087221760b4adfeafc",
       "role": "layout"
     },
     "klayout_version_mismatch": true

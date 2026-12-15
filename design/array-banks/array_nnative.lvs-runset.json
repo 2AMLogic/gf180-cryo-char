@@ -447,10 +447,10 @@
   },
   "device_census": {
     "layout": {
-      "nfet_06v0_nvt": 40
+      "nfet_06v0_nvt": 27
     },
     "reference": {
-      "NFET_06V0_NVT": 40
+      "NFET_06V0_NVT": 27
     }
   },
   "mismatch_count": 0,
@@ -459,19 +459,19 @@
   "category_error_counts": {},
   "counts": {
     "nets": {
-      "layout": 121,
-      "reference": 121,
-      "matched": 121
+      "layout": 82,
+      "reference": 82,
+      "matched": 82
     },
     "devices": {
-      "layout": 40,
-      "reference": 40,
-      "matched": 40
+      "layout": 27,
+      "reference": 27,
+      "matched": 27
     },
     "pins": {
-      "layout": 121,
-      "reference": 121,
-      "matched": 121
+      "layout": 82,
+      "reference": 82,
+      "matched": 82
     }
   },
   "device_classes": [
@@ -545,8 +545,8 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "abe4cc805922370a519750ddcc11568a07229db7fde1f08dc8cfc37e0e67d1c8",
-    "reference_sha256": "75c88a3832f18bc5ffed7e8ebdc4fcfcd7460a37cb8a3a745659815d8b97871b",
+    "layout_sha256": "930fab261d28681cb1c330be7aad11ee8b5f5a3245576a087221760b4adfeafc",
+    "reference_sha256": "f505226ec886947a1e757e2189d54bf8eccf420f3c88a0279ed27eb11b62a4b5",
     "extracted_netlist": null
   },
   "provenance": {
@@ -561,7 +561,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:abe4cc805922370a519750ddcc11568a07229db7fde1f08dc8cfc37e0e67d1c8",
+      "content_hash": "sha256:930fab261d28681cb1c330be7aad11ee8b5f5a3245576a087221760b4adfeafc",
       "role": "layout"
     },
     "runset": {
@@ -575,7 +575,11 @@
       "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
       "klayout_application_version": "0.30.12",
       "exit_status": 0,
-      "engine_error_lines": []
+      "engine_error_lines": [],
+      "include_sha256": {
+        "rule_decks/mos_derivations.lvs": "sha256:6ec7c61949be602a3dce9a3d379e0b7146ff13b3b0ae2fd95af31d0ee77e60a9",
+        "rule_decks/mos_extraction.lvs": "sha256:95fed8e5e3bc1d20d7254f519fb572bff653d87c15df59fe1fbed4f96e0465d3"
+      }
     }
   },
   "mismatches": [],
@@ -683,96 +687,6 @@
     {
       "layout": "c367_S",
       "reference": "C367_S",
-      "pin": true
-    },
-    {
-      "layout": "c368_D",
-      "reference": "C368_D",
-      "pin": true
-    },
-    {
-      "layout": "c368_G",
-      "reference": "C368_G",
-      "pin": true
-    },
-    {
-      "layout": "c368_S",
-      "reference": "C368_S",
-      "pin": true
-    },
-    {
-      "layout": "c369_D",
-      "reference": "C369_D",
-      "pin": true
-    },
-    {
-      "layout": "c369_G",
-      "reference": "C369_G",
-      "pin": true
-    },
-    {
-      "layout": "c369_S",
-      "reference": "C369_S",
-      "pin": true
-    },
-    {
-      "layout": "c370_D",
-      "reference": "C370_D",
-      "pin": true
-    },
-    {
-      "layout": "c370_G",
-      "reference": "C370_G",
-      "pin": true
-    },
-    {
-      "layout": "c370_S",
-      "reference": "C370_S",
-      "pin": true
-    },
-    {
-      "layout": "c371_D",
-      "reference": "C371_D",
-      "pin": true
-    },
-    {
-      "layout": "c371_G",
-      "reference": "C371_G",
-      "pin": true
-    },
-    {
-      "layout": "c371_S",
-      "reference": "C371_S",
-      "pin": true
-    },
-    {
-      "layout": "c372_D",
-      "reference": "C372_D",
-      "pin": true
-    },
-    {
-      "layout": "c372_G",
-      "reference": "C372_G",
-      "pin": true
-    },
-    {
-      "layout": "c372_S",
-      "reference": "C372_S",
-      "pin": true
-    },
-    {
-      "layout": "c373_D",
-      "reference": "C373_D",
-      "pin": true
-    },
-    {
-      "layout": "c373_G",
-      "reference": "C373_G",
-      "pin": true
-    },
-    {
-      "layout": "c373_S",
-      "reference": "C373_S",
       "pin": true
     },
     {
@@ -968,111 +882,6 @@
     {
       "layout": "c386_S",
       "reference": "C386_S",
-      "pin": true
-    },
-    {
-      "layout": "c387_D",
-      "reference": "C387_D",
-      "pin": true
-    },
-    {
-      "layout": "c387_G",
-      "reference": "C387_G",
-      "pin": true
-    },
-    {
-      "layout": "c387_S",
-      "reference": "C387_S",
-      "pin": true
-    },
-    {
-      "layout": "c388_D",
-      "reference": "C388_D",
-      "pin": true
-    },
-    {
-      "layout": "c388_G",
-      "reference": "C388_G",
-      "pin": true
-    },
-    {
-      "layout": "c388_S",
-      "reference": "C388_S",
-      "pin": true
-    },
-    {
-      "layout": "c389_D",
-      "reference": "C389_D",
-      "pin": true
-    },
-    {
-      "layout": "c389_G",
-      "reference": "C389_G",
-      "pin": true
-    },
-    {
-      "layout": "c389_S",
-      "reference": "C389_S",
-      "pin": true
-    },
-    {
-      "layout": "c390_D",
-      "reference": "C390_D",
-      "pin": true
-    },
-    {
-      "layout": "c390_G",
-      "reference": "C390_G",
-      "pin": true
-    },
-    {
-      "layout": "c390_S",
-      "reference": "C390_S",
-      "pin": true
-    },
-    {
-      "layout": "c391_D",
-      "reference": "C391_D",
-      "pin": true
-    },
-    {
-      "layout": "c391_G",
-      "reference": "C391_G",
-      "pin": true
-    },
-    {
-      "layout": "c391_S",
-      "reference": "C391_S",
-      "pin": true
-    },
-    {
-      "layout": "c392_D",
-      "reference": "C392_D",
-      "pin": true
-    },
-    {
-      "layout": "c392_G",
-      "reference": "C392_G",
-      "pin": true
-    },
-    {
-      "layout": "c392_S",
-      "reference": "C392_S",
-      "pin": true
-    },
-    {
-      "layout": "c393_D",
-      "reference": "C393_D",
-      "pin": true
-    },
-    {
-      "layout": "c393_G",
-      "reference": "C393_G",
-      "pin": true
-    },
-    {
-      "layout": "c393_S",
-      "reference": "C393_S",
       "pin": true
     },
     {
