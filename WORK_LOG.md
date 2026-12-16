@@ -11,6 +11,8 @@ _None yet._
 
 ### 2026-12-15
 
+- **PR #443**: refactor(sim): consolidate the PDK digest pins into one registry
+- **Issue #170** (closed): Consolidate the three overlapping PDK digest registries (qualification_pdk.py, ring_inputs.json, cold_start.py)
 - **PR #440**: feat(array-banks): convert 13 array_nnative cells to thin-oxide native-Vt NMOS (Decision 0007)
 
 ### 2026-12-13
