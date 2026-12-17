@@ -9,6 +9,10 @@ _None yet._
 
 ## Entries
 
+### 2026-12-17
+
+- **PR #445**: Bump Repo Skills 0.27.8 -> 0.29.20
+
 ### 2026-12-15
 
 - **PR #443**: refactor(sim): consolidate the PDK digest pins into one registry
