@@ -33,6 +33,39 @@ def _sha(path: Path) -> str:
     return _sha_bytes(path.read_bytes())
 
 
+def _array_stages(defn: dict, codes: dict, banks: dict) -> tuple[dict[str, set[str]], list[str]]:
+    """The array nets a block DEF connects, by array bank, and those it does not.
+
+    An array net is a terminal of a cell of one of the five array banks. Connected,
+    it joins the pin of its own name on that bank to the same pin on the selector
+    bank of its address, ``sw_bank_<address >> 4>``, and to nothing else.
+    """
+    stages: dict[str, set[str]] = {}
+    faults: list[str] = []
+    for bank in banks.values():
+        for cell in bank["cells"].values():
+            address = str(cell["code"])
+            selector = f"sw_bank_{cell['code'] >> 4:02d}"
+            for name in codes[address]["pins"][address]:
+                pins = set(defn["nets"].get(name, []))
+                array = next((inst for inst, _ in pins if inst.startswith("dut_array_")), None)
+                if array is None or pins != {(array, name), (selector, name)}:
+                    faults.append(f"{name}: {sorted(pins)}")
+                else:
+                    stages.setdefault(array, set()).add(name)
+    return stages, faults
+
+
+def _undrawn(names, correspondence) -> list[str]:
+    """The names no conductor of the layout answers for in a compare report.
+
+    A ``net_correspondence`` entry that is not a pin is a net the layout draws,
+    named or anonymous, matched to the reference net of that name.
+    """
+    drawn = {entry["reference"] for entry in correspondence if not entry["pin"]}
+    return sorted(set(names) - drawn)
+
+
 class CryoCharBlockV2BundleTests(unittest.TestCase):
     """Host-portable (no klayout dependency) v2 bundle, socket, netlist and controller checks."""
 
@@ -229,7 +262,8 @@ class CryoCharBlockV2BundleTests(unittest.TestCase):
 class CryoCharBlockV2RecordTests(unittest.TestCase):
     """Committed Spot blockcheck record binding the delivered v2 GDS, DEF and SPICE."""
 
-    def test_the_v2_block_check_record_passes_for_the_delivered_v2_block(self):
+    def _passing_bundles(self) -> list[Path]:
+        """Intact Spot blockcheck bundles that bind the delivered v2 GDS, DEF and SPICE, oldest first."""
         bundles = sorted((BLOCK / "records").glob("*/record.json"))
         self.assertTrue(bundles, "no block check record under layout/block/records")
         manifest = json.loads((V2 / "manifest.json").read_text())
@@ -245,9 +279,13 @@ class CryoCharBlockV2RecordTests(unittest.TestCase):
                 and record["input"]["def"]["sha256"] == files["def"]["sha256"]
                 and _sha(path.parent / "cryo_char_block.spice") == files["spice"]["sha256"]
             ):
-                matches.append(record)
+                matches.append(path.parent)
+        return matches
+
+    def test_the_v2_block_check_record_passes_for_the_delivered_v2_block(self):
+        matches = self._passing_bundles()
         self.assertTrue(matches, "no passing Spot record for the delivered v2 GDS, DEF and SPICE")
-        record = matches[-1]
+        record = records.load_record(matches[-1])
         self.assertEqual(record["schema"], records.SCHEMA_BLOCKCHECK)
         self.assertEqual(record["top"], "cryo_char_block")
         self.assertEqual(record["input"]["fill"]["sha256"]["unfilled"], record["input"]["unfilled"]["sha256"])
@@ -288,6 +326,39 @@ class CryoCharBlockV2RecordTests(unittest.TestCase):
         self.assertEqual(record["gds"]["artifact"]["sha256"], record["gds"]["sha256"])
         artifacts = json.loads((ROOT / "layout/artifacts.json").read_text())["entries"]
         self.assertIn(record["gds"]["artifact"]["sha256"], {e["sha256"] for e in artifacts})
+
+    def test_every_net_of_the_five_array_stages_is_drawn_in_the_delivered_block(self):
+        codes = json.loads((ROOT / "layout/selection/bus-interface.json").read_text())["codes"]
+        banks = json.loads((ROOT / "design/array-banks/interface.json").read_text())["banks"]
+        defn = netlist.read_def((V2 / "cryo_char_block.def").read_text())
+        stages, faults = _array_stages(defn, codes, banks)
+        self.assertEqual(faults, [])
+        names = set().union(*stages.values())
+        self.assertEqual(len(names), 1040)
+        self.assertEqual(sorted(stages), sorted("dut_" + bank["top"] for bank in banks.values()))
+
+        trial = json.loads((ROOT / "flow/shuttle-stream/device-carrier/array-trial.json").read_text())
+        for stage in trial["stage_order"]:
+            bank = "dut_" + stage.replace("-", "_")
+            self.assertEqual(len(stages[bank]), trial["stages"][stage]["global"]["nets"], stage)
+        native = trial["stages"]["array-nnative"]["detailed"]
+        self.assertEqual(stages["dut_array_nnative"], set(native["routed"]) | set(native["left_open"]))
+
+        bundles = self._passing_bundles()
+        self.assertTrue(bundles, "no passing Spot record for the delivered v2 GDS, DEF and SPICE")
+        for bundle in bundles:
+            lvs = json.loads((bundle / "lvs.json").read_text())
+            self.assertEqual((lvs["status"], lvs["error_count"]), ("match", 0), bundle)
+            self.assertEqual(_undrawn(names, lvs["net_correspondence"]), [], bundle)
+
+        left_out = {**defn, "nets": {n: p for n, p in defn["nets"].items() if n != "F1_256"}}
+        stages, faults = _array_stages(left_out, codes, banks)
+        self.assertEqual((sum(map(len, stages.values())), faults), (1039, ["F1_256: []"]))
+        stray = [("dut_array_nthick", "F1_256"), ("sw_bank_17", "F1_256")]
+        stages, faults = _array_stages({**defn, "nets": {**defn["nets"], "F1_256": stray}}, codes, banks)
+        self.assertEqual((sum(map(len, stages.values())), faults), (1039, [f"F1_256: {sorted(stray)}"]))
+        correspondence = json.loads((bundles[-1] / "lvs.json").read_text())["net_correspondence"]
+        self.assertEqual(_undrawn(names, [e for e in correspondence if e["reference"] != "F1_256"]), ["F1_256"])
 
 
 @unittest.skipUnless(HAS_KLAYOUT, "klayout Python module not installed on this host")

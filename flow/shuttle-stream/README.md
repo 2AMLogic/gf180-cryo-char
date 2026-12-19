@@ -1305,7 +1305,7 @@ cmp /tmp/mesh-islands-record.json "$d/device-carrier/mesh-islands.json"
 
 ## The transistor arrays on the installed carrier
 
-The five array stages are the stages [issue #330](https://github.com/2AMLogic/gf180-cryo-char/issues/330) still has open: on the committed trial each was cut off at 16 iterations on the placement, with 707 of their 1,040 nets open. `array_trial.py` measures them where the two stages before them now stand, on the repaired carrier above with its 582 fixed nets and the `spec_452` cut. Each stage runs alone on that parent, with the committed trial driver's own input and readback (`trial_route.py`), on the committed trial script and in the image the routing stages pin, on two threads: once to its global route alone (`--global-only`, no net drawn) and once to the detailed router's cap. It installs nothing and runs no native deck, because it changes nothing on the stream. [Record](device-carrier/array-trial.json)
+The five array stages were the stages [issue #330](https://github.com/2AMLogic/gf180-cryo-char/issues/330) still had open on the carrier: on the committed trial each was cut off at 16 iterations on the placement, with 707 of their 1,040 nets open. None closes on the carrier's floorplan, and no array route was installed on it or stage cut: the five are delivered routed in the block, [below](#the-arrays-as-delivered). `array_trial.py` measures them where the two stages before them now stand, on the repaired carrier above with its 582 fixed nets and the `spec_452` cut. Each stage runs alone on that parent, with the committed trial driver's own input and readback (`trial_route.py`), on the committed trial script and in the image the routing stages pin, on two threads: once to its global route alone (`--global-only`, no net drawn) and once to the detailed router's cap. It installs nothing and runs no native deck, because it changes nothing on the stream. [Record](device-carrier/array-trial.json)
 
 Every array net runs from its array bank, in the specimen row south of the two large MIM specimens, to one contact on the north edge of a selector bank. The record reads the place of each contact from the placement. A bank in the corridor between `spec_454` and `spec_455` is reached through the corridor; the banks of the lower row north of the band keep their contacts on the edge that has the upper row's bank 4 µm above it.
 
@@ -1548,6 +1548,16 @@ diff -u "$work/committed.json" "$work/fresh.json"
 ```
 
 `verification/test_array_members.py` needs no stream: it reads the member enables off a stand-in carrier, the rip, the nets a run carries, a member enable's wire by region and the committed record against the opened carrier and the committed drivers. With `ARRAY_MEMBERS_PARENT` set to a directory holding the opened carrier as `candidate.def`, `CARRIER_LEFS` to the opened LEFs and `PDK_ROOT` set, it also prepares the inputs the runs read from the real carrier and requires the first one's digest.
+
+## The arrays as delivered
+
+The three records above stand as the measurement of what stops the five array stages on the carrier: its two perimeter MIM specimens, which close every way north, and then the selector banks' north contact rows, where the decoder's member enables run. No array route was installed on the carrier and no stage was cut.
+
+The stages are delivered in `cryo_char_block` v2, the 45-macro block of 3,048 × 1,700 µm that `layout/block/build_v2.py` builds and routes (PR #431, [block README](../../layout/block/README.md#status)). It places all five array banks and both perimeter MIM specimens on a plan of its own and routes its 1,412 nets in one OpenROAD run in two passes: the two supplies and the four MIM force nets on Metal1 to Metal5, and every other net on Metal1 to Metal4 under a blockage of the whole die on Metal5. The build refuses a route that leaves a net open or a TritonRoute finding, so it keeps no count beyond that refusal.
+
+The v2 DEF connects the same 1,040 array nets the records above measure, 120, 168, 224, 240 and 288 to each bank, each from its array bank to the selector bank of its address. On the filled stream the Spot pool checked, record `20261215-012301-a403b5e-cryo-char-block-v2-a5` on GDS `472d9476…`, DRC, density and antenna report nothing, and the compare matches with a conductor of the layout for every one of the 1,040. `verification/test_block_v2.py` holds the DEF to those nets, stage for stage, and every passing record of the delivered bundle to a conductor for each.
+
+The cut record proposed for the five stages (PR #428) was closed unmerged when v2 delivered them.
 
 ## Dummy metal clearance on the carrier that ships
 
