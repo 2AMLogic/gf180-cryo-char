@@ -120,6 +120,34 @@ def lvs_request(gds, top, reference, pins, *, compare, device_map=None, rename_p
     return request
 
 
+def lvs_comparison(report, *, label=""):
+    """Read the count rows and net correspondence required for either LVS outcome."""
+    where = f"{label}: " if label else ""
+    if not isinstance(report, dict):
+        raise ValueError(f"{where}LVS report is not a JSON object: {report!r}")
+    counts = report.get("counts")
+    counts = counts if isinstance(counts, dict) else {}
+    invalid = []
+    for kind in dict.fromkeys(["pins", "nets", "devices", *counts]):
+        row = counts.get(kind)
+        if (not isinstance(row, dict) or not {"layout", "reference", "matched"} <= row.keys()
+                or any(type(value) is not int or value < 0 for value in row.values())):
+            invalid.append(kind)
+    if invalid:
+        raise ValueError(f"{where}incomplete LVS {report.get('status')}, rows {invalid}: {counts}")
+    correspondence = report.get("net_correspondence")
+    if not isinstance(correspondence, list):
+        raise ValueError(f"{where}LVS report has no net_correspondence list: {correspondence!r}")
+    for entry in correspondence:
+        if not isinstance(entry, dict) or not isinstance(entry.get("pin"), bool):
+            raise ValueError(f"{where}net correspondence entry {entry} has no boolean pin flag")
+        if entry["pin"]:
+            for field in ("layout", "reference"):
+                if not isinstance(entry.get(field), str):
+                    raise ValueError(f"{where}pin correspondence entry {entry} has no {field} name")
+    return counts, correspondence
+
+
 def lvs_matched(report, pins, *, nets=None, devices=None, multi_label=False, last_label=False,
                 label=""):
     """Demand of a ``klt lvs`` ``report`` that it matched ``pins`` and return its ``counts``: the
@@ -132,44 +160,16 @@ def lvs_matched(report, pins, *, nets=None, devices=None, multi_label=False, las
     named by several labels joined with ``|`` and its reference pin must be one of them; with
     ``last_label`` it must be the final one, the terminal itself. Any other report raises
     ``ValueError``, prefixed with ``label``."""
+    counts, correspondence = lvs_comparison(report, label=label)
     where = f"{label}: " if label else ""
-    if not isinstance(report, dict):
-        raise ValueError(f"{where}LVS report is not a JSON object: {report!r}")
-    counts = report.get("counts")
-    counts = counts if isinstance(counts, dict) else {}
-    sides = {"layout", "reference", "matched"}
-
-    def whole(row):
-        """The row gives a nonnegative whole number for each of the three sides, and every value
-        it holds, a field beyond the three sides included, is that same number."""
-        return (isinstance(row, dict) and set(row) >= sides
-                and all(type(value) is int and value >= 0 for value in row.values())
-                and len(set(row.values())) == 1)
-
-    def held(kind, size):
-        """The ``kind`` row numbers ``size`` on every side."""
-        return whole(counts.get(kind)) and counts[kind]["layout"] == size
-
-    uneven = [kind for kind in dict.fromkeys(["pins", "nets", "devices", *counts])
-              if not whole(counts.get(kind))]
-    off = [kind for kind, size in (("pins", len(pins)), ("nets", nets), ("devices", devices))
-           if kind not in uneven and size is not None and not held(kind, size)]
-    if report.get("status") != "match" or uneven or off:
-        rows = list(dict.fromkeys(uneven + off))
-        raise ValueError(f"{where}incomplete LVS {report.get('status')}, rows {rows}: {counts}")
-    correspondence = report.get("net_correspondence")
-    if not isinstance(correspondence, list):
-        raise ValueError(f"{where}LVS report has no net_correspondence list: {correspondence!r}")
-    names = []
-    for entry in correspondence:
-        if not isinstance(entry, dict) or not isinstance(entry.get("pin"), bool):
-            raise ValueError(f"{where}net correspondence entry {entry} has no boolean pin flag")
-        if not entry["pin"]:
-            continue
-        for field in ("layout", "reference"):
-            if not isinstance(entry.get(field), str):
-                raise ValueError(f"{where}pin correspondence entry {entry} has no {field} name")
-        names.append((entry["layout"].casefold(), entry["reference"].casefold()))
+    bounds = {"pins": len(pins), "nets": nets, "devices": devices}
+    off = [kind for kind in dict.fromkeys([*bounds, *counts])
+           if len(set(counts[kind].values())) != 1
+           or bounds.get(kind) is not None and counts[kind]["layout"] != bounds[kind]]
+    if report.get("status") != "match" or off:
+        raise ValueError(f"{where}incomplete LVS {report.get('status')}, rows {off}: {counts}")
+    names = [(entry["layout"].casefold(), entry["reference"].casefold())
+             for entry in correspondence if entry["pin"]]
     paired = [reference == layout.split("|")[-1] if last_label
               else reference in layout.split("|") if multi_label else reference == layout
               for layout, reference in names]

@@ -312,7 +312,7 @@ class OscillatorKelvinPaths(unittest.TestCase):
         ])
         self.assertRegex(saved["strapped_master"]["lvs"], r"^LVS mismatch \{'nets': \{'layout': 39, 'reference': 40")
 
-    def test_selector_and_strap_replays_validate_the_extracted_device_count_and_pin_aliases(self):
+    def test_intact_selectors_check_pin_aliases_and_device_count_and_cannot_prove_a_short(self):
         layout = stream(switch_banks.GDS)
         extracted = {"nets": [], "devices": []}
 
@@ -331,14 +331,61 @@ class OscillatorKelvinPaths(unittest.TestCase):
             pdk = work / "gf180mcuD"
             _, counts = extract_selectors(layout, work, pdk)
             self.assertEqual(set(counts), {30, 62})
-            with self.assertRaisesRegex(ValueError, "A faulty selector passed"):
+            with self.assertRaisesRegex(ValueError, "expected an LVS mismatch"):
                 strap_control(layout, work, pdk)
             self.assertEqual(lvs.call_args.kwargs["codes"], (0, 3))
 
             extracted["devices"].append({})
             with self.assertRaisesRegex(ValueError, r"rows \['devices'\]"):
                 extract_selectors(layout, work, pdk)
-            self.assertIn("rows ['devices']", strap_control(layout, work, pdk)["lvs"])
+            with self.assertRaisesRegex(ValueError, "expected an LVS mismatch"):
+                strap_control(layout, work, pdk)
+
+    def test_strap_requires_complete_lvs_evidence_for_the_force_to_sense_short(self):
+        layout = stream(switch_banks.GDS)
+        saved = record("return-paths.json")
+        intact = saved["selector_lvs"]["30"]
+        counts = copy.deepcopy(intact)
+        counts["nets"].update(layout=39, matched=34)
+        counts["pins"]["layout"] = 35
+        counts["devices"]["matched"] = 54
+        finding = {"category": "net.merged", "severity": "error", "net": {"reference": "S1"}}
+        extracted = {"devices": [{}] * 56, "nets": [{}] * 39, "merged_net_labels": [{"labels": ["F1", "S1"]}]}
+        pins = next(line.split()[2:] for line in switch_banks.REFERENCE.read_text().splitlines()
+                    if line.startswith(".subckt sw_bank_30 "))
+        pairs = [{"layout": pin, "reference": pin.upper(), "pin": True} for pin in pins
+                 if pin not in {"F1", "S1", "ben", "ben_b", "vdd", "vss"}]
+        pairs.extend({"layout": bus + "_B30", "reference": bus + "_B30", "pin": False}
+                     for bus in ("F1", "S1", "F2", "S2"))
+        report = {
+            "status": "mismatch",
+            "counts": counts,
+            "mismatches": [finding],
+            "net_correspondence": pairs,
+        }
+        with (tempfile.TemporaryDirectory() as tmp,
+              mock.patch.object(switch_banks, "extract", return_value=extracted),
+              mock.patch.object(switch_banks, "lvs", return_value=report) as lvs):
+            work = Path(tmp)
+            pdk = work / "gf180mcuD"
+            self.assertEqual(strap_control(layout, work, pdk), saved["refused_controls"]["strapped_master"])
+            for field, broken in (
+                ("match missing correspondence", {"status": "match", "counts": intact}),
+                ("missing nets", report | {"counts": {k: v for k, v in counts.items() if k != "nets"}}),
+                ("missing matched side", report | {"counts": counts | {"nets": {"layout": 39, "reference": 40}}}),
+                ("missing correspondence", {k: v for k, v in report.items() if k != "net_correspondence"}),
+                ("truncated correspondence", report | {"net_correspondence": report["net_correspondence"][:-1]}),
+                ("intact counts", report | {"counts": intact}),
+                ("different merged pin", report | {"mismatches": [finding | {"net": {"reference": "F2"}}]}),
+            ):
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    lvs.return_value = broken
+                    strap_control(layout, work, pdk)
+
+            lvs.return_value = report
+            extracted["merged_net_labels"] = [{"labels": ["F1", "F2"]}]
+            with self.assertRaisesRegex(ValueError, "F1–S1 merge"):
+                strap_control(layout, work, pdk)
 
     def test_a_sound_model_is_not_reported_as_a_refused_control(self):
         models = committed_models()
