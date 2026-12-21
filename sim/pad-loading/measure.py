@@ -15,6 +15,7 @@ import re
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from dataclasses import replace
 from pathlib import Path
 
@@ -22,10 +23,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parents[1]))
 from ngspice_replay import require_ngspice, write_or_compare_csv  # noqa: E402
-from qualification_pdk import PAD_FILE, check_inputs, harness_pdk  # noqa: E402
 from sim.harness.corners import Corner, PvtPoint, supply_points  # noqa: E402
 from sim.harness.runner import run_point  # noqa: E402
-from sim.harness.testbench import MANIFEST_NAME, Testbench, load  # noqa: E402
+from sim.harness.testbench import MANIFEST_NAME, Testbench, freeze, load  # noqa: E402
+from sim.qualification_pdk import PAD_FILE, check_inputs, harness_pdk  # noqa: E402
 
 PAD = "gf180mcu_fd_io__asig_5p0"
 EXACT_KEYS = ("diode_corner", "temp_c", "dvdd_v", "pad_v", "gmin_s")
@@ -143,19 +144,33 @@ def measure_point(tb, pdk, models, simulator, workdir, case):
     }
 
 
-def measure_rows(pdk, simulator, jobs, workdir, bench=None):
-    """Run every case through the harness and return its CSV rows in file order."""
-    tb = bench or load(HERE)
+def measure_rows(pdk, simulator, jobs, workdir=None, bench=None):
+    """Return CSV rows in file order. Retain artifacts under workdir if supplied."""
+    # freeze() updates the bench paths, so keep that change local to this replay.
+    tb = load(HERE) if bench is None else replace(bench)
     models = pad_models(pdk)
     grid = cases(tb)
 
-    def run(index_case):
-        index, case = index_case
-        return measure_point(tb, pdk, models, simulator,
-                             Path(workdir) / f"{index:03d}-{case[0].corner_id}", case)
+    if workdir is None:
+        workspace = tempfile.TemporaryDirectory(prefix="pad-loading-")
+    else:
+        parent = Path(workdir).resolve()
+        parent.mkdir(parents=True, exist_ok=True)
+        scratch = tempfile.mkdtemp(prefix="run-", dir=parent)
+        print(f"decks and logs: {scratch}", flush=True)
+        workspace = nullcontext(scratch)
 
-    with ThreadPoolExecutor(jobs) as workers:
-        return list(workers.map(run, enumerate(grid)))
+    with workspace as scratch:
+        run_dir = Path(scratch)
+        freeze(tb, run_dir / "frozen")
+
+        def run(index_case):
+            index, case = index_case
+            return measure_point(tb, pdk, models, simulator,
+                                 run_dir / f"{index:03d}-{case[0].corner_id}", case)
+
+        with ThreadPoolExecutor(jobs) as workers:
+            return list(workers.map(run, enumerate(grid)))
 
 
 def main(argv=None):
@@ -169,7 +184,7 @@ def main(argv=None):
                         help="replace sim/pad-loading/measurements.csv")
     target.add_argument("--output", type=Path, help="write a new measurement file here")
     parser.add_argument("--workdir", type=Path,
-                        help="keep every point's deck and log here (default: a temporary directory)")
+                        help="parent for retained testbench, decks and logs (default: temporary)")
     args = parser.parse_args(argv)
     pdk = harness_pdk(args.pdk)
     check_inputs(pdk.path, include_pad=True)
@@ -178,12 +193,7 @@ def main(argv=None):
     except ValueError as exc:
         parser.error(str(exc))
     reference = HERE / "measurements.csv"
-    if args.workdir:
-        rows = measure_rows(pdk, simulator, args.jobs, args.workdir)
-        print(f"decks and logs: {args.workdir}")
-    else:
-        with tempfile.TemporaryDirectory() as scratch:
-            rows = measure_rows(pdk, simulator, args.jobs, Path(scratch))
+    rows = measure_rows(pdk, simulator, args.jobs, args.workdir)
     write_or_compare_csv(
         rows,
         fieldnames=list(rows[0]),

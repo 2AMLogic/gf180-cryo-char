@@ -19,7 +19,9 @@ The baseline solver uses GMIN = 10⁻¹⁸ S. Eighteen repeated points compare 1
 
 The bench is declared in [`testbench/tb.json`](testbench/tb.json) and driven through the [generic harness](../harness/README.md): the harness loads the manifest, resolves the install from [`sim/pdk.json`](../pdk.json), composes each deck from the netlist fragment, the foundry pad cell and one PVT point, runs ngspice and parses its readings. The driver adds the two axes the generic PVT grid cannot carry, the pad bias and the GMIN controls, and replays the CSV. Each deck takes its DC readings from the stored operating point (`op1.`) after the AC analysis. The harness prints 10 significant digits where the original generator printed 14; the committed CSV keeps its 14 digits and the replay compares within its tolerances.
 
-Run with ngspice 46 and the pinned foundry install. The generator verifies four input digests, the native pad subcircuit and the open_pdks revision before any simulation. It verifies measurements against the committed CSV by default. `--output FILE` writes a new measurement file, `--write` replaces the committed one and `--workdir DIR` keeps every point's deck and log.
+Run with ngspice 46 and the pinned foundry install. The generator verifies four input digests, the native pad subcircuit and the open_pdks revision before any simulation. It verifies measurements against the committed CSV by default. `--output FILE` writes a new measurement file and `--write` replaces the committed one.
+
+Before launching ngspice, each run saves the captured manifest and netlist fragment in its own workspace. Every deck includes that copy of the fragment. With `--workdir DIR`, the driver prints the path of a new directory under `DIR` that keeps the frozen testbench and every point's deck and log. By default the workspace is temporary.
 
 Local PDK discovery can select the install location. Qualification requires the model library and design include named in `sim/pdk.json`. Each ngspice run uses `-n -b` to skip startup files and requires exactly one reading per requested measurement.
 

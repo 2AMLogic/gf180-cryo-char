@@ -6,13 +6,17 @@ import importlib.util
 import io
 import json
 import os
+import shutil
 import stat
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from threading import Event
 from unittest import mock
 
+from sim import qualification_pdk
 from sim.harness import cli, pdk as harness_pdk, runner, testbench
 from sim.harness.corners import supply_points
 from sim.harness.pdk import PdkNotFound
@@ -55,6 +59,9 @@ deck = Path(sys.argv[sys.argv.index("-b") + 1]).read_text()
 with open(os.environ["FAKE_NGSPICE_CAPTURE"], "a") as log:
     log.write(deck + "\\n=====\\n")
 frac = float(re.search(r"(?m)^\\.param pad_frac=(\\S+)$", deck).group(1))
+fragment_path = Path(re.findall(r'(?m)^\\.include "([^"]+)"$', deck)[-1])
+if "Vm pad 0 DC 0 AC 0.01" in fragment_path.read_text():
+    frac = 0
 gmin = float(re.search(r"(?m)^\\.options gmin=(\\S+)$", deck).group(1))
 temp = float(re.search(r"(?m)^\\.temp (\\S+)$", deck).group(1))
 rail = float(re.search(r"(?m)^\\.param vdd_val=(\\S+)$", deck).group(1))
@@ -157,8 +164,6 @@ class CommittedManifestTests(unittest.TestCase):
 
 class PdkConfigTests(unittest.TestCase):
     def test_committed_config_names_the_install_and_the_pinned_model_files(self):
-        import qualification_pdk
-
         with tempfile.TemporaryDirectory() as tmp:
             variant = write(Path(tmp) / "gf180mcuD", {
                 MODEL_NG: b"model", DESIGN: b"design card"}, RELEASE)
@@ -172,8 +177,6 @@ class PdkConfigTests(unittest.TestCase):
                          (found.model_lib_rel, MODEL_SP))
 
     def test_explicit_directory_and_discovery_agree_on_the_model_files(self):
-        import qualification_pdk
-
         with tempfile.TemporaryDirectory() as tmp:
             variant, _ = fixture_pdk(Path(tmp))
             explicit = qualification_pdk.harness_pdk(variant)
@@ -185,8 +188,6 @@ class PdkConfigTests(unittest.TestCase):
                 qualification_pdk.harness_pdk(Path(tmp) / "gf180mcuA")
 
     def test_local_config_can_select_the_install_location(self):
-        import qualification_pdk
-
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             variant, _ = fixture_pdk(root)
@@ -312,7 +313,9 @@ class DriverTests(unittest.TestCase):
         )
 
     def test_rows_come_from_the_harness_run_of_each_composed_deck(self):
-        rows = self.module.measure_rows(self.pdk, self.simulator, 4, self.root / "work")
+        parent = self.root / "work"
+        rows = self.module.measure_rows(self.pdk, self.simulator, 4, parent)
+        workspace, = parent.iterdir()
         decks = [deck.splitlines() for deck in captured_decks(self.capture)]
         self.assertEqual(len(decks), 153)
         self.assertEqual(len({tuple(deck) for deck in decks}), 153)
@@ -327,7 +330,7 @@ class DriverTests(unittest.TestCase):
         self.deck_with(decks, ".param pad_frac=0.5", ".options gmin=1e-18", ".temp -40.0",
                        ".param vdd_val=3.0", f'.lib "{self.variant / MODEL_NG}" diode_typical',
                        ".subckt pad_clamps clamps supply",
-                       f'.include "{EXPERIMENT / "testbench" / "pad.spice"}"')
+                       f'.include "{workspace / "frozen" / "pad.spice"}"')
         self.deck_with(decks, ".param pad_frac=1", ".options gmin=1e-21", ".temp 125.0",
                        ".param vdd_val=3.3", f'.lib "{self.variant / MODEL_NG}" diode_typical')
         self.deck_with(decks, ".param pad_frac=0.25", ".options gmin=1e-18", ".temp 25.0",
@@ -337,12 +340,73 @@ class DriverTests(unittest.TestCase):
                          dict(zip(KEYS, ("typical", "125", "3.3", "3.3", "1e-21"))))
         self.assertEqual(last["source_a"], 1e-21)
         self.assertEqual(
-            sorted(path.relative_to(self.root / "work").as_posix()
-                   for path in (self.root / "work").rglob("*.*") if path.is_file()),
+            sorted(path.relative_to(workspace).as_posix()
+                   for path in workspace.glob("[0-9]*/*") if path.is_file()),
             sorted(f"{index:03d}-{case[0].corner_id}/{case[0].corner_id}.{suffix}"
                    for index, case in enumerate(self.module.cases(self.bench))
                    for suffix in ("spice", "log")),
         )
+
+    def test_replay_uses_the_fragment_captured_at_load(self):
+        source = shutil.copytree(self.bench.directory, self.root / "source")
+        bench = load(source)
+        fragment = source / "pad.spice"
+        original = fragment.read_bytes()
+        fragment.write_bytes(original.replace(b"{vdd_val*pad_frac}", b"0"))
+        case = self.module.cases(bench)[2]
+        parent = self.root / "work"
+        with mock.patch.object(self.module, "cases", return_value=[case]):
+            rows = self.module.measure_rows(self.pdk, self.simulator, 1, parent, bench)
+
+        self.assertEqual(rows[0]["capacitance_f"], 1.5e-12)
+        workspace, = parent.iterdir()
+        retained = workspace / "frozen" / fragment.name
+        self.assertEqual(retained.read_bytes(), original)
+        self.assertEqual((retained.parent / "tb.json").read_bytes(), bench.manifest_bytes)
+        deck, = workspace.glob("000-*/*.spice")
+        self.assertIn(f'.include "{retained}"', deck.read_text())
+        self.assertNotIn(f'.include "{fragment}"', deck.read_text())
+
+    def test_overlapping_replays_keep_separate_decks_and_fragments(self):
+        source = shutil.copytree(self.bench.directory, self.root / "zero-bias")
+        fragment = source / "pad.spice"
+        fragment.write_bytes(fragment.read_bytes().replace(b"{vdd_val*pad_frac}", b"0"))
+        second_bench = load(source)
+        case = self.module.cases(self.bench)[2]
+        parent = self.root / "shared"
+        first_ready = Event()
+        second_finished = Event()
+        spawn = runner.subprocess.run
+
+        def pause_first_simulator(args, **kwargs):
+            if "-b" in args and not first_ready.is_set():
+                first_ready.set()
+                if not second_finished.wait(timeout=10):
+                    raise AssertionError("second replay did not finish")
+            return spawn(args, **kwargs)
+
+        def replay(bench):
+            return self.module.measure_rows(self.pdk, self.simulator, 1, parent, bench)
+
+        with (mock.patch.object(self.module, "cases", return_value=[case]),
+              mock.patch.object(runner.subprocess, "run", side_effect=pause_first_simulator),
+              ThreadPoolExecutor(2) as invocations):
+            first = invocations.submit(replay, self.bench)
+            try:
+                self.assertTrue(first_ready.wait(timeout=10), "first replay did not reach ngspice")
+                second_rows = invocations.submit(replay, second_bench).result(timeout=10)
+            finally:
+                second_finished.set()
+            first_rows = first.result(timeout=10)
+
+        self.assertEqual(first_rows[0]["capacitance_f"], 1.5e-12)
+        self.assertEqual(second_rows[0]["capacitance_f"], 1e-12)
+        workspaces = list(parent.iterdir())
+        self.assertEqual(len(workspaces), 2)
+        for workspace in workspaces:
+            deck, = workspace.glob("000-*/*.spice")
+            self.assertTrue(deck.with_suffix(".log").is_file())
+            self.assertIn(f'.include "{workspace / "frozen" / "pad.spice"}"', deck.read_text())
 
     def deck_with(self, decks, *lines):
         """The one captured deck carrying every line (decks land in completion order)."""
@@ -373,6 +437,8 @@ class DriverTests(unittest.TestCase):
         with (redirect_stdout(out),
               mock.patch.dict(os.environ, {"FAKE_NGSPICE_REQUIRE_NO_INIT": "1"})):
             self.module.main(argv)
+        workspace, = (self.root / "wd").iterdir()
+        self.assertIn(f"decks and logs: {workspace}", out.getvalue().splitlines())
         self.assertIn("153 powered-pad DC and AC measurements", out.getvalue())
         rows = saved_rows(output)
         self.assertEqual(list(rows[0]), list(saved_rows(DATA)[0]))
@@ -398,8 +464,6 @@ class DriverTests(unittest.TestCase):
         self.assertFalse(self.capture.exists())
 
     def test_discovery_refuses_unpinned_pdk_file_selections(self):
-        import qualification_pdk
-
         sim = self.root / "sim"
         write(sim, {"pdk.json": (SIM / "pdk.json").read_bytes()})
         write(self.variant, {"other.ngspice": b"unpinned deck input"})
