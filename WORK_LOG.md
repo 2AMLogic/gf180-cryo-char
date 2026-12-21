@@ -9,6 +9,19 @@ _None yet._
 
 ## Entries
 
+### 2026-12-21
+
+- **PR #450**: feat(flow): feed the generated oscillator bank to carrier placement
+- **PR #449**: feat(sim): drive the pad-loading experiment through sim/harness
+- **Issue #312** (closed): Use the generated isolated-return oscillator bank in carrier placement
+- **Issue #300** (closed): Route the sixteen controller signals to the package pads on the full carrier
+- **Issue #55** (closed): Simplify sim/: generic sim/harness has no consumer besides its own synthetic test
+
+### 2026-12-19
+
+- **PR #447**: test(block): hold the delivered v2 block to the 1,040 array nets
+- **Issue #330** (closed): Route the isolated FETs and transistor arrays by 2026-12-08 or cut them
+
 ### 2026-12-17
 
 - **PR #445**: Bump Repo Skills 0.27.8 -> 0.29.20
