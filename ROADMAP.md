@@ -27,11 +27,19 @@ Done and recorded on `main`:
   ([v2 manifest](layout/block/v2/manifest.json)). Its block check records zero
   DRC, density and antenna violations and an LVS match on all 28 boundary pins
   ([layout/block/README.md](layout/block/README.md)).
-- **It is on the shared die.** Release A.5 of the shared Run 3 die
-  (2026-12-15) records the block as v2.2 from this repository
-  ([README §Layout](README.md#layout)). The local tape-out issue #4 closed on
-  2026-12-13; the final shared-die GDS, checksum and precheck log are tracked
-  in [gf180-ws-run3#72](https://github.com/2AMLogic/gf180-ws-run3/issues/72).
+- **Slot A GDS was uploaded before the December 16 deadline.** The local
+  tape-out issue #4 closed on December 13. Release A.5 (December 15)
+  contains block v2.2, the final shared-die GDS, its checksum and the precheck log.
+  The operator confirmed the upload and closed the release tracker as completed.
+  [Release contents](https://github.com/2AMLogic/gf180-ws-run3/releases/tag/A.5) ·
+  [Block revision](README.md#layout) ·
+  [Upload confirmation](https://github.com/2AMLogic/gf180-ws-run3/issues/72#issuecomment-7900627991)
+- **The shared die drives `RO_READ`.** In A.5 the select register's
+  `ro_read_o` drives `i_cryo_char.RO_READ` through a buffer. The integration
+  issue closed as completed on December 8.
+  [A.5 register output](https://github.com/2AMLogic/gf180-ws-run3/blob/A.5/src/chip_core.sv#L124) ·
+  [Buffer and block input](https://github.com/2AMLogic/gf180-ws-run3/blob/A.5/src/chip_core.sv#L195-L235) ·
+  [Integration issue](https://github.com/2AMLogic/gf180-ws-run3/issues/8#issuecomment-7527171610)
 - **Design stage is `layout-DRC-LVS-clean`** ([README §Status](README.md#status)).
 - **Decisions 0001–0004, 0007 and the perimeter-MIM placement are ratified**
   ([spec/README.md](spec/README.md)).
@@ -65,11 +73,17 @@ Not done:
 ## Next
 
 - **#173**: consolidate the pinned fill constants across the generators.
-- **Oscillator receiver mode.** The block binds `RO_READ` as
-  `bound-unratified`; what remains is Decision 0005's ratification, the
-  specimen and supply routes to `RO_OUT` and the divided-frequency
-  verification ([layout/block/README.md](layout/block/README.md)). No open
-  issue tracks it (#257 closed as not planned).
+- **Oscillator receiver mode.** The delivered v2 contract marks `RO_READ`
+  as `bound`. The DEF connects all eight ring clocks to the controller,
+  the ring supply and return to the switch banks, and the controller output
+  to `RO_OUT`. [v2 contract](layout/block/v2/contract.json#L21-L23) ·
+  [Ring nets](layout/block/v2/cryo_char_block.def#L1566-L1575) ·
+  [Output pin](layout/block/v2/cryo_char_block.def#L1404)
+
+  Decision 0005 is still proposed. Ratification and end-to-end verification
+  of the selected ring's divided frequency at `RO_OUT` remain open. The
+  receiver-mode issue closed as not planned. [Decision 0005](spec/0005-oscillator-receiver-mode.md) ·
+  [Issue #257](https://github.com/2AMLogic/gf180-cryo-char/issues/257)
 
 ## Later
 
@@ -91,8 +105,6 @@ Not done:
 - **#322**: enabling Dependabot security updates is an operator action.
 - **#225**: a test-module split, held as a proposal.
 - **#3**: stays `loom:blocked` until the tier award is requested there.
-- **Decision 0005's shared-die route** from `ro_read_o` to the `RO_READ` pin:
-  [gf180-ws-run3#8](https://github.com/2AMLogic/gf180-ws-run3/issues/8).
 
 ## Not planned
 
@@ -114,5 +126,5 @@ From the [README](README.md) and [CLAUDE.md](CLAUDE.md):
 1. The README's hard date (GDS by 2026-12-16) has passed and #4 is closed. What is this repository's next deliverable before silicon: closing the fourteen unmet T1 items, or holding at `layout-DRC-LVS-clean` until measurements exist?
 2. Decision 0006 (mask the five array banks in v1) is still `Status: proposed`, while the delivered v2 block restores those banks with no cut codes. Should 0006 be ratified as a record of v1, withdrawn, or superseded?
 3. Decision 0004 ratifies cutting MIM specimens 454 and 455, and the README says v2 restores both perimeter MIM capacitors. Does 0004 need a superseding record, and are its two T3 cut-code tests still required?
-4. Decision 0005 (oscillator receiver mode) is proposed and the block is `bound-unratified`, with #257 closed as not planned. Is ratifying 0005 and verifying divided-frequency readout still wanted for Run 3, and under which issue?
+4. With the oscillator wiring delivered in v2, should we ratify Decision 0005 and verify divided-frequency readout at `RO_OUT` end to end for Run 3? If so, which issue should track that work now that #257 is closed?
 5. Is the full routed loading sweep of #307 still wanted now that the block is delivered, and if so which worker runs it?
