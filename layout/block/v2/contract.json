@@ -1,14 +1,12 @@
 {
   "oscillator_mode": {
-    "_comment": "The target uses pair 1 for VRO and pair 2 for local return. The block carries the receiver's mode control (layout/block/receiver.py): RO_READ reaches dut_ro_bank.read and the input of ro_mode_inv, whose output is read_b. Decision 0005 (status: proposed) names SEL1[4] as the source of read. The specimen and supply routes are open, so RO_EN alone cannot enable the path from the selected ring to RO_OUT, and divided-frequency readout is unverified until they exist and the decision is ratified.",
-    "complement": "ro_mode_inv (gf180mcu_fd_sc_mcu7t5v0__inv_1) on VDD and VSS, with ro_mode_tap (filltie) beside it",
+    "_comment": "RO_READ connects to ctrl.ro_read and dut_ro_bank.read. The controller drives dut_ro_bank.read_b from ctrl.ro_read_b. ring_vro and ring_vss connect the ring bank to sw_bank_30 and sw_bank_62. All eight ring clocks connect to the controller, and ctrl.ro_out connects to RO_OUT. Decision 0005 is proposed. Divided-frequency readout at RO_OUT is unverified.",
+    "complement": "ctrl.ro_read_b drives dut_ro_bank.read_b",
     "divided_frequency_readout": "RO_READ",
     "intended_source": "SEL1[4] (ro_read_o from sel_reg.sv), named by spec/0005-oscillator-receiver-mode.md",
     "mode_pin": "RO_READ",
     "open": [
       "Decision 0005 ratification",
-      "the shared die's route from ro_read_o to the RO_READ pin (gf180-ws-run3#8)",
-      "the specimen and supply routes from the bank to RO_OUT",
       "verification of divided-frequency readout at RO_OUT"
     ],
     "receiver_controls": [

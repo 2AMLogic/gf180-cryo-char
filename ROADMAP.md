@@ -76,7 +76,7 @@ Not done:
 - **Oscillator receiver mode.** The delivered v2 contract marks `RO_READ`
   as `bound`. The DEF connects all eight ring clocks to the controller,
   the ring supply and return to the switch banks, and the controller output
-  to `RO_OUT`. [v2 contract](layout/block/v2/contract.json#L21-L23) ·
+  to `RO_OUT`. [v2 contract](layout/block/v2/contract.json#L21) ·
   [Ring nets](layout/block/v2/cryo_char_block.def#L1566-L1575) ·
   [Output pin](layout/block/v2/cryo_char_block.def#L1404)
 

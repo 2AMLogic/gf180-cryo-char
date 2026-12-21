@@ -82,6 +82,8 @@ class CryoCharBlockV2BundleTests(unittest.TestCase):
         self.assertEqual(_sha(V2 / "cryo_char_block.gds.gz"), files["gds"]["gzip_sha256"])
         for key in ("lef", "verilog", "lib", "spice", "def", "pins", "request", "contract"):
             self.assertEqual(_sha(V2 / files[key]["path"]), files[key]["sha256"], key)
+        self.assertEqual((V2 / "contract.json").stat().st_size, files["contract"]["bytes"])
+        self.assertEqual(_sha(BLOCK / "contract.json"), self.manifest["sources"]["contract"]["sha256"])
         self.assertEqual(self.manifest["macro_count"], 45)
         self.assertEqual(self.manifest["pin_count"], 28)
         self.assertEqual(self.manifest["net_count"], 1412)
@@ -121,13 +123,31 @@ class CryoCharBlockV2BundleTests(unittest.TestCase):
             self.assertIn(restored, defn["components"])
         self.assertEqual(len(defn["ports"]), 28)
         self.assertEqual(len(defn["nets"]), 1411)  # 1409 component-connected signal nets + VDD + VSS (GUARD is a boundary shield port)
-        self.assertIn(("dut_ro_bank", "read"), defn["nets"]["RO_READ"])
-        self.assertIn(("ctrl", "ro_read"), defn["nets"]["RO_READ"])
-        self.assertEqual(defn["nets"]["ro_read_b"], [("ctrl", "ro_read_b"), ("dut_ro_bank", "read_b")])
 
         pins = json.loads((V2 / "pins.json").read_text())
         spice = (V2 / "cryo_char_block.spice").read_text()
         self.assertEqual(spice, netlist.emit(defn, pins["cells"], [], joined=pins["joined"], top="cryo_char_block"))
+
+    def test_v2_oscillator_contract_matches_delivered_connections(self):
+        self.assertEqual(self.contract["oscillator_mode"]["open"], [
+            "Decision 0005 ratification",
+            "verification of divided-frequency readout at RO_OUT",
+        ])
+        defn = netlist.read_def((V2 / "cryo_char_block.def").read_text())
+        nets = defn["nets"]
+        self.assertIn("RO_READ", defn["ports"])
+        self.assertCountEqual(nets["RO_READ"], [("ctrl", "ro_read"), ("dut_ro_bank", "read")])
+        self.assertCountEqual(nets["ro_read_b"], [("ctrl", "ro_read_b"), ("dut_ro_bank", "read_b")])
+        self.assertIn("RO_OUT", defn["ports"])
+        self.assertEqual(nets["RO_OUT"], [("ctrl", "ro_out")])
+
+        ring_codes = (482, 483, 484, 487, 994, 995, 996, 999)
+        for index, code in enumerate(ring_codes):
+            clock = f"ro_clk[{index}]"
+            self.assertCountEqual(nets[clock], [("ctrl", clock), ("dut_ro_bank", f"ro_clk_{code}")], clock)
+        for pin, force in (("vro", "F1"), ("vss", "F2")):
+            switches = [(f"sw_bank_{code >> 4}", f"{force}_{code}") for code in ring_codes]
+            self.assertCountEqual(nets[f"ring_{pin}"], [("dut_ro_bank", pin), *switches], pin)
 
     def test_v2_wires_all_386_codes_bank26_moscaps_zero_floating_switch_enables_and_cal_short_511(self):
         defn = netlist.read_def((V2 / "cryo_char_block.def").read_text())
@@ -374,6 +394,12 @@ class CryoCharBlockV2Tests(unittest.TestCase):
             cls.layout = db.Layout()
             cls.layout.read(str(stream))
         cls.top = cls.layout.cell("cryo_char_block")
+
+    def test_v2_contract_replays_byte_for_byte(self):
+        from layout.block.build_v2 import v2_contract
+
+        expected = json.dumps(v2_contract(), indent=2, sort_keys=True) + "\n"
+        self.assertEqual((V2 / "contract.json").read_bytes(), expected.encode())
 
     def test_v2_outline_origin_zero_passivation_and_inset_north_metal5_ring(self):
         import klayout.db as db

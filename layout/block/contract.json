@@ -374,7 +374,6 @@
     "ro_en": "independent of the mode bit: ctrl.ro_en starts the selected ring in either mode",
     "open": [
       "Decision 0005 ratification",
-      "the shared die's route from ro_read_o to the RO_READ pin (gf180-ws-run3#8)",
       "the specimen and supply routes from the bank to RO_OUT",
       "verification of divided-frequency readout at RO_OUT"
     ],

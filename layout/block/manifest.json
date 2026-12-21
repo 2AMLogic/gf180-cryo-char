@@ -2446,7 +2446,7 @@
   "sources": {
     "contract": {
       "name": "contract.json",
-      "sha256": "163a056c5ea052b5c507c1df93e370dec9b2a721bdb8d716bca868fc52f8e565"
+      "sha256": "9ab2319cb7bff6c51036867c124788151206729b4d3ed13734be50f5f31c62f8"
     },
     "pin_groups": {
       "name": "pin-groups.json",
