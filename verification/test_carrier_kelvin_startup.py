@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import klayout.db as db
 
@@ -21,7 +22,7 @@ import specimen_banks  # noqa: E402
 from assemble import digest, stream  # noqa: E402
 from check_packing import measure, minimum_enclosure_area
 from check_ring_controls import ARCHIVE, STAGE, check_controls, control_faults, nets, refusal, run
-from check_ring_return import check_paths, cut, model_controls
+from check_ring_return import check_paths, cut, extract_selectors, model_controls, strap_control
 from driven_controls import CONTROL_NETS, MASTERS, asbuilt, canon, die_rc, port_node  # noqa: E402
 from layout.gds import write_gds
 from layout.selection import switch_banks
@@ -310,6 +311,34 @@ class OscillatorKelvinPaths(unittest.TestCase):
             "Shorted oscillator supply at 482",
         ])
         self.assertRegex(saved["strapped_master"]["lvs"], r"^LVS mismatch \{'nets': \{'layout': 39, 'reference': 40")
+
+    def test_selector_and_strap_replays_validate_the_extracted_device_count_and_pin_aliases(self):
+        layout = stream(switch_banks.GDS)
+        extracted = {"nets": [], "devices": []}
+
+        def matched_report(path, name, pins, reference, codes=(0,)):
+            sizes = {"pins": len(pins), "nets": len(pins), "devices": 0}
+            return {
+                "status": "match",
+                "counts": {row: dict.fromkeys(("layout", "reference", "matched"), n) for row, n in sizes.items()},
+                "net_correspondence": [{"layout": pin + "|alias", "reference": pin, "pin": True} for pin in pins],
+            }
+
+        with (tempfile.TemporaryDirectory() as tmp,
+              mock.patch.object(switch_banks, "extract", return_value=extracted),
+              mock.patch.object(switch_banks, "lvs", side_effect=matched_report) as lvs):
+            work = Path(tmp)
+            pdk = work / "gf180mcuD"
+            _, counts = extract_selectors(layout, work, pdk)
+            self.assertEqual(set(counts), {30, 62})
+            with self.assertRaisesRegex(ValueError, "A faulty selector passed"):
+                strap_control(layout, work, pdk)
+            self.assertEqual(lvs.call_args.kwargs["codes"], (0, 3))
+
+            extracted["devices"].append({})
+            with self.assertRaisesRegex(ValueError, r"rows \['devices'\]"):
+                extract_selectors(layout, work, pdk)
+            self.assertIn("rows ['devices']", strap_control(layout, work, pdk)["lvs"])
 
     def test_a_sound_model_is_not_reported_as_a_refused_control(self):
         models = committed_models()

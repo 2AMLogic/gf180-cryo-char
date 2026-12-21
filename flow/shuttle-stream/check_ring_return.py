@@ -15,6 +15,7 @@ import tempfile
 import klayout.db as db
 
 from assemble import digest, stream
+from layout import klt
 from layout.gds import write_gds
 from layout.selection import switch_banks
 from ring_codes import CODES
@@ -40,9 +41,8 @@ def extract_selectors(layout, scratch, pdk):
         path = cut(layout, name, scratch / (name + ".gds"))
         report = switch_banks.extract(path, name, pins, scratch / (name + ".spi"), pdk)
         result = switch_banks.lvs(path, name, pins, reference)
-        switch_banks.matched(result, pins, len(report["devices"]))
+        counts[bank] = klt.lvs_matched(result, pins, devices=len(report["devices"]), multi_label=True, label=name)
         models[bank] = switch_banks.model_of(report)["switches"]
-        counts[bank] = result["counts"]
     return models, counts
 
 
@@ -106,9 +106,9 @@ def check_paths(models):
             "stimulus": "ideal complementary selector controls"}
 
 
-def refusal(check, *args):
+def refusal(check, *args, **kwargs):
     try:
-        check(*args)
+        check(*args, **kwargs)
     except ValueError as error:
         return str(error)
     raise ValueError("A faulty selector passed the Kelvin path check")
@@ -167,8 +167,11 @@ def strap_control(layout, scratch, pdk):
     path = cut(copy, name, scratch / "strapped.gds")
     report = switch_banks.extract(path, name, pins, scratch / "strapped.spi", pdk)
     result = switch_banks.lvs(path, name, pins, switch_banks.REFERENCE, codes=(0, 3))
-    return {"master": name, "metal2_bar_nm": [bar.left, bar.bottom, bar.right, bar.top],
-            "lvs": refusal(switch_banks.matched, result, pins, len(report["devices"]))}
+    reason = refusal(klt.lvs_matched, result, pins, devices=len(report["devices"]), multi_label=True, label=name)
+    if result["status"] == "mismatch":
+        # Keep the measured control's diagnostic reproducible in return-paths.json.
+        reason = f"LVS mismatch {result['counts']}"
+    return {"master": name, "metal2_bar_nm": [bar.left, bar.bottom, bar.right, bar.top], "lvs": reason}
 
 
 if __name__ == "__main__":
