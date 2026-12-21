@@ -1291,14 +1291,14 @@ def main() -> None:
     for fname in ("cryo_char_block.lef", "cryo_char_block.v", "cryo_char_block.lib", "cryo_char_block.spice", "cryo_char_block.def", "pins.json", "lvs.req.json"):
         shutil.copyfile(export_dir / fname, rel_dir / fname)
     contract_path = rel_dir / "contract.json"
-    v1_contract = dict(contract)
-    v1_contract["v1_masked_codes"] = {
+    exported_contract = dict(contract)
+    exported_contract["v1_masked_codes"] = {
         "_comment": "Select codes the v1 controller holds READY low for (CUT_PATHS). `scenarios.region.cut` is the v0 specimen cut list; this is the list a shared-die integrator must treat as unselectable. Spec record: spec/0006-run3-array-bank-cuts.md (proposed).",
         "codes": list(CUT_CODES_V1),
         "transistor_array_banks_not_in_block": [[1, 152], [249, 400]],
         "specimen_cuts": [454, 455],
     }
-    contract_path.write_text(json.dumps(v1_contract, indent=2, sort_keys=True) + "\n")
+    contract_path.write_text(json.dumps(exported_contract, indent=2, sort_keys=True) + "\n")
 
     manifest = {
         "schema": "gf180-cryo-char/block-v1-manifest/1",

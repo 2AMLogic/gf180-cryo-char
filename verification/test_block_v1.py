@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from layout import netlist, records
 from layout.block import interface
@@ -219,6 +220,29 @@ class CryoCharBlockV1Tests(unittest.TestCase):
         m5_reg = db.Region(self.top.begin_shapes_rec(self.layout.layer(81, 0)))
         north_keepout = db.Region(db.Box(0, 976_000, 3_048_000, 1_000_000))
         self.assertTrue((m5_reg & north_keepout).is_empty(), "Found Metal5 at y >= 976 um")
+
+    def test_v1_main_reaches_catalogue_construction_before_routing(self):
+        """The normal entry point must get past the contract helper to the catalogue (#462)."""
+        from layout.block import build_v1
+
+        class CatalogueReached(Exception):
+            pass
+
+        def bundle_state():
+            return {p: (p.stat().st_mtime_ns, _sha(p)) for p in sorted(V1.rglob("*")) if p.is_file()}
+
+        before = bundle_state()
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(build_v1, "ROOT", Path(tmp)),
+            mock.patch.object(build_v1, "build_v1_catalogue", side_effect=CatalogueReached) as catalogue,
+            mock.patch.object(build_v1, "run_openroad_block_route") as route,
+        ):
+            with self.assertRaises(CatalogueReached):
+                build_v1.main()
+            self.assertEqual(catalogue.call_args.args, (Path(tmp) / "layout/_work/block_v1",))
+            route.assert_not_called()
+        self.assertEqual(bundle_state(), before)
 
 
 if __name__ == "__main__":
