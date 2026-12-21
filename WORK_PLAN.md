@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-20T16:43:59Z (snapshot; compare against live labels)_
+_Generated: 2026-12-21T05:29:26Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -26,7 +26,6 @@ _None._
 
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads
 - **#307**: Route the full metal RC loading sweep for PR #223 to a Spot-enabled worker *(held)*
-- **#312**: Add a generator for the isolated-return oscillator bank before tape-out *(held)*
 
 ## Ready
 
@@ -45,13 +44,14 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#228**: Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py
+- **#326**: Point the README layout preview at the published shared Run 3 die
 - **#388**: Remove the private klt DRC, extract and rule-category copies in layout/selection (finish #189, #202, #208)
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#451**: docs: point the README layout preview at the shared Run 3 A.5 die
 
 ## Approved (Awaiting Merge)
 
@@ -64,13 +64,12 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 Issues carrying `loom:curated`.
 
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads *(curated)*
-- **#173**: Consolidate FILL_SHA256 / FILL_SOURCE / pinned_fill across the generators *(curated)* *(held)*
+- **#173**: Consolidate FILL_SHA256 / FILL_SOURCE / pinned_fill across the generators *(curated)*
 - **#228**: Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py *(curated)*
-- **#312**: Add a generator for the isolated-return oscillator bank before tape-out *(curated)* *(held)*
+- **#326**: Point the README layout preview at the published shared Run 3 die *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#55**: Simplify sim/: generic sim/harness has no consumer besides its own synthetic test *(hermit)* *(held)*
 - **#225**: Split layout.spot shard-recording tests out of verification/test_layout_toolchain.py *(hermit)* *(held)*
 
 ## Epics
@@ -83,13 +82,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 3 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
-| Held, no other bucket | 6 |
-| PRs awaiting review | 0 |
+| In Progress (`loom:building`) | 3 |
+| Held, no other bucket | 4 |
+| PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 1 |
 | Curated | 4 |
-| Architect / Hermit proposals | 2 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
