@@ -1,14 +1,52 @@
-"""Identify the GF180D model release used for a T4 leakage measurement."""
+"""Identify the GF180D model release used for a qualification measurement.
 
+sim/pdk.json is the one description of the install's model files: the harness
+composes decks from it, so the digest check names exactly those files.
+"""
+
+import json
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).with_name("readout")))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 from ring_clock import check_pins, pins  # noqa: E402
+from sim.harness.pdk import (  # noqa: E402
+    CONFIG_FILENAME,
+    Pdk,
+    PdkNotFound,
+    SIM_DIR,
+    find_pdk,
+)
+from sim.harness.strict_json import no_duplicate_keys  # noqa: E402
 
 PAD_FILE = "libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice"
-DESIGN_FILE = "libs.tech/ngspice/design.ngspice"
-LIBRARY_FILES = ("libs.tech/ngspice/sm141064.ngspice", "libs.tech/ngspice/sm141064.spice")
+CONFIG = json.loads((SIM_DIR / CONFIG_FILENAME).read_text(), object_pairs_hook=no_duplicate_keys)
+PDK_NAME = CONFIG["name"]
+DESIGN_FILE = CONFIG["design_include"]
+MODEL_LIB = CONFIG["model_lib"]
+LIBRARY_FILES = (MODEL_LIB, str(Path(MODEL_LIB).with_suffix(".spice")))
+
+
+def harness_pdk(path=None):
+    """Return the GF180D install as the harness sees it.
+
+    ``path`` names a variant directory; without it the harness's own resolution
+    order applies (sim/harness/pdk.py). Either way the model files are the ones
+    sim/pdk.json names, so check_inputs covers exactly what a composed deck
+    includes.
+    """
+    if path is None:
+        return find_pdk(SIM_DIR)
+    path = Path(path).resolve()
+    pdk = Pdk(name=PDK_NAME, path=path, variant=path.name, source="--pdk",
+              model_lib_rel=MODEL_LIB, design_include_rel=DESIGN_FILE)
+    if not pdk.model_lib.is_file():
+        raise PdkNotFound(
+            f"{path} does not look like a {PDK_NAME} variant directory "
+            f"(expected {pdk.model_lib})."
+        )
+    return pdk
 
 
 def check_inputs(pdk, *, include_pad):

@@ -17,8 +17,12 @@ The [153 DC and AC points](measurements.csv) include 135 combinations of diode c
 
 The baseline solver uses GMIN = 10⁻¹⁸ S. Eighteen repeated points compare 10⁻¹² and 10⁻²¹ S. At typical/25 °C/0 V, 10⁻¹² S gives +3.300 pA, and 10⁻²¹ S gives +0.193 fA. The two smallest GMIN settings change the signed branch result by at most 0.0033 fA over the repeated conditions. The current read directly from the ideal voltage source differs from the diode-current sum by 2.0205 fA at its maximum over the baseline grid. Retain both in the CSV. Ngspice reports that the IKR effect is disabled for these diode models. Sub-fA transistor-model results, numerical cancellation and the two rails' opposite current directions cannot certify pad leakage, its drift or its noise.
 
-Run with ngspice 46 and the pinned foundry install. The generator verifies four input digests, the native pad subcircuit and the open_pdks revision. It verifies measurements against the committed CSV by default.
+The bench is declared in [`testbench/tb.json`](testbench/tb.json) and driven through the [generic harness](../harness/README.md): the harness loads the manifest, resolves the install from [`sim/pdk.json`](../pdk.json), composes each deck from the netlist fragment, the foundry pad cell and one PVT point, runs ngspice and parses its readings. The driver adds the two axes the generic PVT grid cannot carry, the pad bias and the GMIN controls, and replays the CSV. Each deck takes its DC readings from the stored operating point (`op1.`) after the AC analysis. The harness prints 10 significant digits where the original generator printed 14; the committed CSV keeps its 14 digits and the replay compares within its tolerances.
+
+Run with ngspice 46 and the pinned foundry install. The generator verifies four input digests, the native pad subcircuit and the open_pdks revision before any simulation. It verifies measurements against the committed CSV by default. `--output FILE` writes a new measurement file, `--write` replaces the committed one and `--workdir DIR` keeps every point's deck and log.
 
 ```sh
 python3 sim/pad-loading/measure.py --pdk "$PDK_ROOT/gf180mcuD" --ngspice ngspice --jobs 4
 ```
+
+`--pdk` is optional: without it the harness finds the install through `GF180_PDK_PATH`, `PDK_ROOT` with `PDK`, `sim/pdk.local.json` or its search roots.

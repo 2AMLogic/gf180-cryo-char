@@ -77,11 +77,12 @@ class NgspiceMissing(RuntimeError):
     pass
 
 
-def ngspice_version() -> str:
-    exe = shutil.which(NGSPICE)
+def ngspice_version(simulator: str | Path = NGSPICE) -> str:
+    """Version banner of ``simulator`` (default: ``ngspice`` on PATH)."""
+    exe = shutil.which(os.fspath(simulator))
     if not exe:
         raise NgspiceMissing(
-            "ngspice not found on PATH.\n"
+            f"{os.fspath(simulator)} not found on PATH.\n"
             "  macOS:  brew install ngspice\n"
             "  Debian: apt-get install ngspice\n"
         )
@@ -255,6 +256,7 @@ def run_point(
     log_dir: Path | None = None,
     num_threads: int = 0,
     extra_subckts: ExtraSubckts | None = None,
+    simulator: str | Path = NGSPICE,
 ) -> PointResult:
     """Simulate one PVT point. Never raises for simulation failure.
 
@@ -268,6 +270,10 @@ def run_point(
     parameters and control block), and the result's ``deck`` names that
     retained copy. ``log_dir`` defaults to ``workdir`` so a throwaway run
     does not touch the evidence tree.
+
+    ``simulator`` names the ngspice executable this point runs (default:
+    ``ngspice`` on PATH). A block whose evidence is pinned to one build
+    passes the executable its own version check accepted.
     """
     workdir = absolute_path(workdir)
     log_dir = workdir if log_dir is None else absolute_path(log_dir)
@@ -291,7 +297,7 @@ def run_point(
     started = time.monotonic()
     try:
         proc = subprocess.run(
-            [NGSPICE, "-b", str(deck_path)],
+            [os.fspath(simulator), "-b", str(deck_path)],
             capture_output=True,
             text=True,
             timeout=timeout_s,
@@ -384,8 +390,12 @@ def run_grid(
     log_dir: Path | None = None,
     num_threads: int = 0,
     extra_subckts: ExtraSubckts | None = None,
+    simulator: str | Path = NGSPICE,
 ) -> list[PointResult]:
-    """Run every PVT point; results come back in grid order regardless of jobs."""
+    """Run every PVT point; results come back in grid order regardless of jobs.
+
+    ``simulator`` is the ngspice executable every point runs (see
+    :func:`run_point`)."""
     # Refuse before any worker starts: points sharing an id would overwrite
     # each other's deck/log in the shared workdir and evidence directory.
     check_unique_artifact_ids(points)
@@ -398,7 +408,7 @@ def run_grid(
         index, point = index_point
         result = run_point(
             tb, pdk, point, workdir, timeout_s=timeout_s, log_dir=log_dir,
-            num_threads=num_threads, extra_subckts=extra_subckts,
+            num_threads=num_threads, extra_subckts=extra_subckts, simulator=simulator,
         )
         results[index] = result
         if on_result is not None:
