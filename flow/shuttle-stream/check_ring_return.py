@@ -39,7 +39,8 @@ def extract_selectors(layout, scratch, pdk):
         name = f"sw_bank_{bank}"
         pins = subcircuits[name]
         path = cut(layout, name, scratch / (name + ".gds"))
-        report = switch_banks.extract(path, name, pins, scratch / (name + ".spi"), pdk)
+        report = klt.extract(path, name, scratch / (name + ".spi"), pdk=pdk, pins=pins,
+                             cwd=switch_banks.HERE)
         result = switch_banks.lvs(path, name, pins, reference)
         counts[bank] = klt.lvs_matched(result, pins, devices=len(report["devices"]), multi_label=True, label=name)
         models[bank] = switch_banks.model_of(report)["switches"]
@@ -190,7 +191,7 @@ def strap_control(layout, scratch, pdk):
     bar = db.Box(at["F1"], at["S1"]).enlarged(210)
     cell.shapes(copy.layer(36, 0)).insert(bar)
     path = cut(copy, name, scratch / "strapped.gds")
-    report = switch_banks.extract(path, name, pins, scratch / "strapped.spi", pdk)
+    report = klt.extract(path, name, scratch / "strapped.spi", pdk=pdk, pins=pins, cwd=switch_banks.HERE)
     result = switch_banks.lvs(path, name, pins, switch_banks.REFERENCE, codes=(0, 3))
     reason = strap_mismatch(result, report, pins, name)
     return {"master": name, "metal2_bar_nm": [bar.left, bar.bottom, bar.right, bar.top], "lvs": reason}

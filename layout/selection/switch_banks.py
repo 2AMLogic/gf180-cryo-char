@@ -38,7 +38,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.gds import write_gds  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
-from layout.klt import KLT, lef_abstract, native_options, run, socket_check  # noqa: E402
+from layout.klt import KLT, lef_abstract, run, socket_check  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout import klt  # noqa: E402
 from layout.selection import bus_interface, landing, probe  # noqa: E402
@@ -497,32 +497,10 @@ def path_model(models, interface):
 # ---------------------------------------------------------------- checks
 
 
-def native_drc(gds, top, categories):
-    report = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top, *native_options(),
-                  "--expect-rule-categories-file", str(categories)])
-    if report["status"] != "clean" or report["violation_count"] != 0:
-        raise ValueError(f"{top}: native DRC {report['status']} {report['rule_counts']}")
-    return {"status": "clean", "violations": 0, "checked_categories": len(report["coverage"]["rules_checked"]),
-            "deck": report["provenance"]["deck"]["content_hash"]}
-
-
-def curated_drc(gds, top):
-    report = run(["drc", str(gds), "--deck", "gf180mcu", "--top", top], codes=(0, 3))
-    if report["status"] != "clean":
-        raise ValueError(f"{top}: curated DRC {report['rule_counts']}")
-    return {"status": "clean", "rules": len(report["coverage"]["rules_checked"])}
-
-
 def lvs(gds, top, pins, reference_path, codes=(0,)):
     request = klt.lvs_request(gds, top, reference_path, pins,
                               compare={"nfet": ["L", "W"], "pfet": ["L", "W"]})
     return run(["lvs", "-"], request=request, codes=codes)
-
-
-def extract(gds, top, pins, out, pdk_root):
-    return run(["extract", str(gds), "--deck", "gf180mcu", "--top", top, "--pdk", "gf180mcuD",
-                "--pdk-root", str(pdk_root.parent), "--deck-option", "metal_top=11K", "--pins", ",".join(pins),
-                "-o", str(out)])
 
 
 def model_of(report, strict=True):
@@ -605,7 +583,7 @@ def controls(gds, banks, frames, reference_path, pdk_root, scratch, interface, s
             cell.shapes(copy.layer(*layer)).insert(box)
         path = scratch / f"{fault}.gds"
         write_gds(copy, path)
-        report = extract(path, name, bank_pins(info), scratch / f"{fault}.spice", pdk_root)
+        report = klt.extract(path, name, scratch / f"{fault}.spice", pdk=pdk_root, pins=bank_pins(info), cwd=HERE)
         violations = probe.run(model_of(report, strict=False), narrowed)
         status = lvs(path, name, bank_pins(info), reference_path, codes=(0, 3))["status"]
         if not violations or status != "mismatch":
@@ -652,16 +630,14 @@ def main():
         if args.build_only:
             print(f"built {len(frames)} banks into {GDS.name}; checks skipped")
             return 0
-        categories = scratch / "categories.txt"
-        categories.write_text(subprocess.check_output(
-            [KLT, "drc", "--deck", "gf180mcu", *native_options(), "--list-rule-categories"], text=True))
+        categories, _ = klt.rule_categories(scratch / "categories.txt")
         BANKS.mkdir(exist_ok=True)
         record, models = {"banks": {}}, {}
         for number, info in sorted(banks.items()):
             name, frame = f"sw_bank_{number:02d}", frames[number]
             pins = bank_pins(info)
             devices_count = 2 * len(switches_of(info))
-            report = extract(GDS, name, pins, scratch / f"{name}.spice", pdk_root)
+            report = klt.extract(GDS, name, scratch / f"{name}.spice", pdk=pdk_root, pins=pins, cwd=HERE)
             narrowed = bank_of(interface, number)
             models[number] = model_of(report)
             violations = probe.run(models[number], narrowed)
@@ -671,6 +647,10 @@ def main():
             socket_check(GDS, socket_path, name, cwd=HERE)
             lef_abstract(GDS, socket_path, name, BANKS / f"{name}.lef", cell_library=LIBRARY, pdk=pdk_root,
                          symmetry="X Y", cwd=HERE)
+            curated = klt.curated_drc(GDS, name, codes=(0, 3), cwd=HERE)
+            if curated["status"] != "clean":
+                raise ValueError(f"{name}: curated DRC {curated['rule_counts']}")
+            native = klt.native_drc(GDS, name, categories, cwd=HERE)
             entry = {
                 "outline_nm": [0, 0, frame["width"], frame["height"]],
                 "slots": info["slots"], "buses": sorted(info["buses"]),
@@ -687,7 +667,10 @@ def main():
                 # them joined with '|'; each reference pin must be one of its labels.
                 "lvs": klt.lvs_matched(lvs(GDS, name, pins, REFERENCE), pins, devices=devices_count,
                                        multi_label=True, label=name),
-                "curated": curated_drc(GDS, name), "native": native_drc(GDS, name, categories),
+                "curated": {"status": "clean", "rules": len(curated["coverage"]["rules_checked"])},
+                "native": {"status": "clean", "violations": 0,
+                           "checked_categories": len(native["coverage"]["rules_checked"]),
+                           "deck": native["provenance"]["deck"]["content_hash"]},
                 "socket_sha256": sha(socket_path), "lef_sha256": sha(BANKS / f"{name}.lef"),
             }
             # The landing window was cut around the generator's first pad per net: the abstract

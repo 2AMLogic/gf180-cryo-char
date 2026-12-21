@@ -17,11 +17,12 @@ import re
 
 import klayout.db as db
 
+from layout import klt
 from layout.gds import write_gds
 from layout.klt import native_options
 from layout.selection import bus_interface, probe
 from layout.selection import switch_banks as banks_module
-from layout.selection.route import (BAR, BUSES, DECODER, METAL2, METAL3, METAL4, METAL5, MIM_ABSTRACT, MIM_SIZES,
+from layout.selection.route import (BAR, BUSES, DECODER, HERE, METAL2, METAL3, METAL4, METAL5, MIM_ABSTRACT, MIM_SIZES,
                                     MIM_X, OSCILLATOR, PAD_W, PAD_X0, PAD_Y0, ROOT, TOP, TRUNK_PITCH, TRUNK_Y0,
                                     VIA2, VIA3, VIA4, build, mim_routes, run)
 
@@ -149,9 +150,7 @@ def pinonly_sibling(floor, info, abstract, path):
 def extract_top(gds, pdk_root, scratch, *, parasitics=False):
     """Unscoped: `--pins` would keep only the declared pins' nets and drop every
     DUT net, which hangs off the banks' undeclared pins."""
-    report = banks_module.run(["extract", str(gds), "--deck", "gf180mcu", "--top", TOP, "--pdk", "gf180mcuD",
-                               "--pdk-root", str(pdk_root.parent), "--deck-option", "metal_top=11K",
-                               *(["--parasitics"] if parasitics else []), "-o", str(scratch / "selection_top.spice")])
+    report = klt.extract(gds, TOP, scratch / "selection_top.spice", pdk=pdk_root, parasitics=parasitics, cwd=HERE)
     if report["status"] != "extracted" or report["ignored_layers"] or report["dead_metal"]:
         raise ValueError(f"{TOP}: extraction {report['status']}, ignored {report['ignored_layers']}, "
                          f"dead metal {report['dead_metal'][:2]}")
@@ -177,7 +176,7 @@ def extract_banks(gds, info, scratch, pdk_root, numbers):
     for n in numbers:
         name = f"sw_bank_{n:02d}"
         pins = sorted({p for p, _, _ in info[n]["pins"]})
-        report = banks_module.extract(gds, name, pins, scratch / f"{name}.spice", pdk_root)
+        report = klt.extract(gds, name, scratch / f"{name}.spice", pdk=pdk_root, pins=pins, cwd=HERE)
         models[n] = suffix(banks_module.model_of(report), n)
         devices[n] = len(report["devices"])
     return models, devices

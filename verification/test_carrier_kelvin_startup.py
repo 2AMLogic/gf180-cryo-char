@@ -24,6 +24,7 @@ from check_packing import measure, minimum_enclosure_area
 from check_ring_controls import ARCHIVE, STAGE, check_controls, control_faults, nets, refusal, run
 from check_ring_return import check_paths, cut, extract_selectors, model_controls, strap_control
 from driven_controls import CONTROL_NETS, MASTERS, asbuilt, canon, die_rc, port_node  # noqa: E402
+from layout import klt
 from layout.gds import write_gds
 from layout.selection import switch_banks
 from measure_ring_kelvin import (ALLOCATION, CODES, FAULTS, RECORD, accept, accept_driven, bank_pin,
@@ -35,6 +36,10 @@ PARENT = json.loads((FLOW / "device-carrier/package-power.json").read_text())
 DECODER = json.loads(STAGE.read_text())
 BANK_RECORD = json.loads(RECORD.read_text())
 CONTROLS = ["ben", "ben_b", *(f"men{i:02d}" for i in range(16)), *(f"men_b{i:02d}" for i in range(16))]
+
+
+class ExtractionReached(Exception):
+    """Stop a carrier replay at the shared extraction call, before LVS or simulation."""
 
 
 def record(name):
@@ -54,6 +59,22 @@ def committed_models():
 
 
 class CarrierKelvinStartup(unittest.TestCase):
+    def test_bank_extraction_preserves_the_bench_pin_order(self):
+        bank = measure_ring_kelvin.BANK
+        layout, _, _ = specimen_banks.build_views()
+        pdk = Path("/pdk/gf180mcuD")
+        pins = [*(f"en_{code}" for code in CODES), *(f"ro_clk_{code}" for code in CODES),
+                "read", "read_b", "vro", "vss", "vsub", "vprog"]
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            gds = write_gds(layout, work / "carrier.gds")
+            with (mock.patch.object(measure_ring_kelvin, "extract_selectors", return_value=({}, {})),
+                  mock.patch.object(klt, "extract", side_effect=ExtractionReached) as extract,
+                  self.assertRaises(ExtractionReached)):
+                measure_ring_kelvin.extract(gds, pdk, work)
+            extract.assert_called_once_with(work / "bank.gds", bank, work / (bank + ".spi"),
+                                            pdk=pdk, pins=pins, cwd=switch_banks.HERE)
+
     def test_only_the_addressed_complementary_gates_switch(self):
         # The member enables are routed as one net to the same pin of both banks, so the
         # addressed member (and its complement) takes the same level on both; only the
@@ -291,6 +312,21 @@ class BenchInputs(unittest.TestCase):
 
 
 class OscillatorKelvinPaths(unittest.TestCase):
+    def test_selector_and_strap_extractions_use_the_schematic_pin_order(self):
+        layout = db.Layout()
+        layout.read(str(switch_banks.GDS))
+        name = "sw_bank_30"
+        pins = measure_ring_kelvin.pins(switch_banks.REFERENCE, name)
+        pdk = Path("/pdk/gf180mcuD")
+        for check, stem in ((extract_selectors, name), (strap_control, "strapped")):
+            with self.subTest(check=check.__name__), tempfile.TemporaryDirectory() as tmp:
+                work = Path(tmp)
+                with (mock.patch.object(klt, "extract", side_effect=ExtractionReached) as extract,
+                      self.assertRaises(ExtractionReached)):
+                    check(layout, work, pdk)
+                extract.assert_called_once_with(work / (stem + ".gds"), name, work / (stem + ".spi"),
+                                                pdk=pdk, pins=pins, cwd=switch_banks.HERE)
+
     def test_committed_selector_model_gives_the_recorded_paths(self):
         models = committed_models()
         self.assertEqual({bank: len(s) for bank, s in models.items()}, {30: 28, 62: 20})
@@ -325,7 +361,7 @@ class OscillatorKelvinPaths(unittest.TestCase):
             }
 
         with (tempfile.TemporaryDirectory() as tmp,
-              mock.patch.object(switch_banks, "extract", return_value=extracted),
+              mock.patch.object(klt, "extract", return_value=extracted),
               mock.patch.object(switch_banks, "lvs", side_effect=matched_report) as lvs):
             work = Path(tmp)
             pdk = work / "gf180mcuD"
@@ -364,7 +400,7 @@ class OscillatorKelvinPaths(unittest.TestCase):
             "net_correspondence": pairs,
         }
         with (tempfile.TemporaryDirectory() as tmp,
-              mock.patch.object(switch_banks, "extract", return_value=extracted),
+              mock.patch.object(klt, "extract", return_value=extracted),
               mock.patch.object(switch_banks, "lvs", return_value=report) as lvs):
             work = Path(tmp)
             pdk = work / "gf180mcuD"
