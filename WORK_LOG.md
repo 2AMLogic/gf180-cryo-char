@@ -11,6 +11,12 @@ _None yet._
 
 ### 2026-12-21
 
+- **PR #393**: refactor(selection): share the klt DRC, extract and category calls
+- **Issue #388** (closed): Remove the private klt DRC, extract and rule-category copies in layout/selection (finish #189, #202, #208)
+- **PR #386**: fix(klt): share one LVS match check and close four pin-check gaps
+- **Issue #228** (closed): Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py
+- **PR #456**: fix: align oscillator contracts with delivered wiring
+- **Issue #454** (closed): v2 block contract lists delivered oscillator routes as open
 - **PR #453**: docs: write the roadmap
 - **PR #451**: docs: point the README layout preview at the shared Run 3 A.5 die
 - **Issue #326** (closed): Point the README layout preview at the published shared Run 3 die
