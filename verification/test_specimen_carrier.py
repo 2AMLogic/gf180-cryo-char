@@ -4,7 +4,9 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import re
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -19,9 +21,10 @@ from layout.selection import bus_interface
 
 ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
-sys.path.insert(0, str(FLOW))
+sys.path[:0] = [str(FLOW), str(ROOT / "verification")]
 from assemble import stream
 import earlier_selection
+import test_isolated_bank_generator as generator
 from place_specimens import (
     add_keepouts,
     blockages,
@@ -38,10 +41,13 @@ from probe_carrier import (
     ring_return_paths,
 )
 from specimen_banks import (
+    ARCHIVE,
     CLEARANCE,
     EXITS,
+    GENERATED,
     LEADS,
     METALS,
+    RING,
     WIRE_SPACE,
     build_views,
     check_placed,
@@ -49,6 +55,7 @@ from specimen_banks import (
     crowded_pins,
     drop_dummy,
     fill_clearance,
+    mask_path,
     sealed_pins,
     write_views,
 )
@@ -96,6 +103,19 @@ def lef_obstructions(path):
         else:
             raise ValueError(f"Unsupported LEF obstruction: {line}")
     return blocked
+
+
+def generated_mask(here, change=None):
+    """The generator's `ro_bank.gds` of the recorded digest, in a scratch build folder.
+
+    On the recording platform `generate.py` writes the committed archive's
+    content, which `test_isolated_bank_generator.Record` holds to the build
+    record. `change` edits the stream before it is written."""
+    here.mkdir(parents=True, exist_ok=True)
+    data = read_gz(ARCHIVE)
+    path = here / "ro_bank.gds"
+    path.write_bytes(data if change is None else change(data))
+    return path
 
 
 def bypass_fixture():
@@ -883,18 +903,21 @@ class SpecimenCarrier(unittest.TestCase):
         guard, local = nets(("vsub", "vss"))
         self.assertEqual(guard, local)
 
-    def test_placement_comparison_rejects_a_changed_polygon_outside_the_lead_keepouts(
-        self,
-    ):
-        """The readback compares the placed bank with its source, shape for shape."""
-        layout, sources, record = build_views()
+    def readback(self, generated):
+        """The saved views hold the oscillator bank as cut from `generated`, or from
+        the archive when it is None, and refuse that comparison source once one
+        polygon outside the lead keepouts is moved."""
         with tempfile.TemporaryDirectory() as tmp:
             here = Path(tmp)
+            with unittest.mock.patch.dict(os.environ, {GENERATED: str(generated or "")}):
+                self.assertEqual(mask_path(RING), generated or ARCHIVE)
+                layout, sources, record = build_views()
             gds = here / "devices.gds"
             write_gds(layout, gds)
             saved = stream(gds)
             view, source = record["dut_ro_bank"], sources["dut_ro_bank"]
             check_placed(saved, "dut_ro_bank", source, view)
+            self.assertEqual(view["dummy_metal2_removed_nm2"], 128220000)
             leads = db.Region()
             for pin in LEADS:
                 leads.insert(db.Box(*view["pins"][pin]["lead_nm"]))
@@ -916,6 +939,88 @@ class SpecimenCarrier(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Different physical masks"):
                 check_placed(saved, "dut_ro_bank", stream(changed), view)
 
+    def test_placement_comparison_rejects_a_changed_polygon_outside_the_lead_keepouts(
+        self,
+    ):
+        """The readback compares the placed bank with its source, shape for shape,
+        from the committed archive and from the generator's stream alike."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for generated in (None, generated_mask(Path(tmp) / "ro-bank")):
+                with self.subTest(generated=generated):
+                    self.readback(generated)
+
+    def test_the_carrier_takes_the_generated_oscillator_mask_at_its_recorded_digest(
+        self,
+    ):
+        """`RO_BANK_GDS` names the generator's `ro_bank.gds`; only the recorded digest is the mask."""
+        bank = json.loads((ISOLATED / "evidence.json").read_text())
+        placement = json.loads((DEVICE / "placement.json").read_text())
+        with unittest.mock.patch.dict(os.environ, {GENERATED: ""}):
+            self.assertEqual(mask_path(RING), ARCHIVE)
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            built = generated_mask(here / "ro-bank")
+            self.assertEqual(
+                hashlib.sha256(built.read_bytes()).hexdigest(), bank["gds_sha256"]
+            )
+            zipped = built.with_name("ro_bank.gds.gz")
+            zipped.write_bytes(gzip.compress(built.read_bytes(), mtime=0))
+            for supplied in (built, zipped):
+                with self.subTest(supplied=supplied.name), unittest.mock.patch.dict(
+                    os.environ, {GENERATED: str(supplied)}
+                ):
+                    self.assertEqual(mask_path(RING), supplied)
+
+            def altered(data):
+                data = bytearray(data)
+                data[-100] ^= 1
+                return bytes(data)
+
+            other = generated_mask(here / "other", altered)
+            with unittest.mock.patch.dict(os.environ, {GENERATED: str(other)}):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    re.escape(
+                        f"{other} is not the recorded oscillator mask: SHA-256 "
+                    )
+                    + r"[0-9a-f]{64}, evidence.json holds "
+                    + bank["gds_sha256"],
+                ):
+                    mask_path(RING)
+
+            # The entry point cuts the views from the generated stream alone,
+            # and they are the saved placement's views.
+            reads = here / "reads.json"
+            done = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "verification/stream_reads.py"),
+                    str(reads),
+                    str(FLOW / "specimen_banks.py"),
+                    str(here / "devices.gds"),
+                    str(here / "lef"),
+                    str(here / "contacts.json"),
+                ],
+                text=True,
+                capture_output=True,
+                env={
+                    **os.environ,
+                    "PYTHONPATH": f"{ROOT}{os.pathsep}{FLOW}",
+                    GENERATED: str(built),
+                    earlier_selection.ENV: "1",
+                },
+            )
+            self.assertEqual(done.returncode, 0, done.stderr)
+            opened = json.loads(reads.read_text())
+            self.assertIn(str(built), opened)
+            self.assertNotIn(str(ARCHIVE), opened)
+            with (here / "devices.gds").open("rb") as f:
+                digest = hashlib.file_digest(f, "sha256").hexdigest()
+            self.assertEqual(digest, placement["specimen_views_sha256"])
+            views = json.loads((here / "contacts.json").read_text())
+            self.check_isolated_oscillator_view(
+                stream(here / "devices.gds"), views["dut_ro_bank"]
+            )
 
     def test_carrier_contains_all_specimen_banks_and_the_declared_selection_connections(
         self,
@@ -1225,6 +1330,25 @@ class SpecimenCarrier(unittest.TestCase):
         ids = self._ids(layout, top, ports, substrate=True)
         self.assertEqual(ids[0], ids[1])
         self.assertNotEqual(ids[0], ids[2])
+
+
+class GeneratedMask(generator.Built):
+    """The flow's own `ro_bank.gds` at the carrier's `mask_path`, where the tools are."""
+
+    def test_the_generators_stream_is_taken_only_at_the_recorded_digest(self):
+        """A build on the recording platform feeds the carrier; one of another fill
+        order, layout-identical, is refused by digest."""
+        out, done = self.generate("carrier")
+        self.assertEqual(done.returncode, 0, done.stdout)
+        built = out / "ro_bank.gds"
+        with unittest.mock.patch.dict(os.environ, {GENERATED: str(built)}):
+            if hashlib.sha256(built.read_bytes()).hexdigest() == generator.MASK:
+                self.assertEqual(mask_path(RING), built)
+            else:
+                with self.assertRaisesRegex(
+                    ValueError, "is not the recorded oscillator mask"
+                ):
+                    mask_path(RING)
 
 
 if __name__ == "__main__":

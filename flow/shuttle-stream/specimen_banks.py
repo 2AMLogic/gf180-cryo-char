@@ -1,10 +1,17 @@
-"""Build physical routing views of the eleven GF180 specimen-bank masters."""
+"""Build physical routing views of the eleven GF180 specimen-bank masters.
+
+The oscillator mask is the `ro_bank.gds` that `RO_BANK_GDS` names, the output
+of `design/ro-isolation/return-trial/bank/generate.py` on the recording
+platform, or else the committed archive of that output. Either must carry the
+digest `evidence.json` records beside the archive.
+"""
 
 import argparse
 from collections import defaultdict
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import tempfile
@@ -34,6 +41,12 @@ BANKS = (
 # local return sits in P-wells inside deep Nwell and its substrate guards leave
 # on `vsub`. The record carries the mask digest and the verified router socket.
 RING = BANKS[-1]
+# `generate.py` beside the mask rebuilds it as `ro_bank.gds`. Its fill record
+# order follows the build host, so the digest in `evidence.json` names the
+# mask, and `RO_BANK_GDS` may only supply a stream of that digest.
+GENERATED = "RO_BANK_GDS"
+ARCHIVE = ROOT / "design" / (RING + ".gds.gz")
+EVIDENCE = ARCHIVE.with_name("evidence.json")
 METALS = {34: "Metal1", 36: "Metal2", 42: "Metal3", 46: "Metal4", 81: "Metal5"}
 CLEARANCE = 2000  # nm between routed metal and dummy fill
 # These four contacts sit 18 µm inside the isolated mask, under its dummy metal.
@@ -66,23 +79,37 @@ def pin_labels(cell):
     return labels
 
 
+def ring_record():
+    """The evidence recorded with the oscillator mask."""
+    return json.loads(EVIDENCE.read_text())
+
+
 def mask_path(relative):
-    """Locate a bank mask. Check the oscillator mask against its recorded digest."""
+    """Locate a bank mask. The oscillator mask is the generator's `ro_bank.gds`
+    (`RO_BANK_GDS`), or else the committed archive of it, at the recorded digest."""
     if relative != RING:
         return ROOT / "design" / (relative + ".gds")
-    path = ROOT / "design" / (relative + ".gds.gz")
-    record = json.loads(path.with_name("evidence.json").read_text())
-    if hashlib.sha256(gzip.decompress(path.read_bytes())).hexdigest() != record[
-        "gds_sha256"
-    ]:
-        raise ValueError("The isolated oscillator mask differs from its record")
+    given = os.environ.get(GENERATED, "")
+    path = Path(given) if given else ARCHIVE
+    data = path.read_bytes()
+    found = hashlib.sha256(
+        gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
+    ).hexdigest()
+    expected = ring_record()["gds_sha256"]
+    if found != expected:
+        raise ValueError(
+            f"{path} is not the recorded oscillator mask: SHA-256 {found}, "
+            f"evidence.json holds {expected}. The generator orders the fill "
+            "records as its build host does; supply the ro_bank.gds of a build "
+            f"on the recording platform, or unset {GENERATED} to read the "
+            "committed archive"
+        )
     return path
 
 
-def ring_contacts(path, labels):
+def ring_contacts(labels):
     """Use the 22 router windows verified with the isolated oscillator mask."""
-    record = json.loads(path.with_name("evidence.json").read_text())
-    windows = record["router_pin_clearance"]["windows_nm"]
+    windows = ring_record()["router_pin_clearance"]["windows_nm"]
     named = defaultdict(list)
     for (layer, x, y), names in labels.items():
         for label in names:
@@ -282,9 +309,9 @@ def sealed_pins(cell, data):
     return sealed
 
 
-def contacts(path, cell, labels):
-    if path.name == "ro_bank.gds.gz":
-        return ring_contacts(path, labels)
+def contacts(path, cell, labels, ring=False):
+    if ring:
+        return ring_contacts(labels)
     if path.stem == "isofet_bank":
         # The two bias rails sit on the bank. Each of the sixteen child cells
         # carries its own drain, gate, source and body labels on Metal3.
@@ -369,7 +396,7 @@ def build_views(exits=False, layers=None, masks=None):
         # Reading the original stream retains collinear vertices on the
         # transistor guard rings. Verify every reused child after serialization.
         layout.read(str(path), load)
-        points = contacts(path, cell, pin_labels(cell))
+        points = contacts(path, cell, pin_labels(cell), relative == RING)
         leads, removed = {}, 0
         if relative == RING:
             # Apply one cut to the placed copy and to the comparison source, so
@@ -457,9 +484,12 @@ def build_views(exits=False, layers=None, masks=None):
                 write_gds(src, Path(scratch) / "cut.gds")
                 src = stream(Path(scratch) / "cut.gds")
         chosen[name] = src
+        # A supplied generator stream is the committed mask by digest; the
+        # record names the mask.
+        source = ARCHIVE if relative == RING else path
         record[name] = dict(
-            source=path.relative_to(ROOT).as_posix(),
-            source_sha256=digest(path),
+            source=source.relative_to(ROOT).as_posix(),
+            source_sha256=digest(source),
             width_nm=frame.width(),
             height_nm=frame.height(),
             drawn_nm=[
