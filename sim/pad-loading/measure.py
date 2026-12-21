@@ -104,12 +104,21 @@ def cases(tb):
 
 
 def case_bench(tb: Testbench, case):
-    """Return the manifest with one case's pad fraction and GMIN applied."""
-    _, fraction, gmin = case
+    """Apply the source voltages and GMIN for one CSV row."""
+    point, fraction, gmin = case
+    # ngspice substitutes string parameters verbatim. A numeric parameter
+    # takes a different conversion path: even 3.0 can gain one ULP, enough
+    # to change the near-zero current of the ideal pad source.
+    params = {
+        **tb.params,
+        "pad_frac": fraction,
+        "rail_dc": f'"{point.vdd}"',
+        "pad_dc": f'"{pad_voltage(point.vdd, fraction)}"',
+    }
     options = tuple(
         f"gmin={gmin:g}" if option.startswith("gmin=") else option for option in tb.options
     )
-    return replace(tb, params={"pad_frac": fraction}, options=options)
+    return replace(tb, params=params, options=options)
 
 
 def measure_point(tb, pdk, models, simulator, workdir, case):

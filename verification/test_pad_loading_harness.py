@@ -12,6 +12,7 @@ import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import replace
 from pathlib import Path
 from threading import Event
 from unittest import mock
@@ -58,13 +59,20 @@ if os.environ.get("FAKE_NGSPICE_REQUIRE_NO_INIT") and sys.argv[1:-1] != ["-n", "
 deck = Path(sys.argv[sys.argv.index("-b") + 1]).read_text()
 with open(os.environ["FAKE_NGSPICE_CAPTURE"], "a") as log:
     log.write(deck + "\\n=====\\n")
-frac = float(re.search(r"(?m)^\\.param pad_frac=(\\S+)$", deck).group(1))
 fragment_path = Path(re.findall(r'(?m)^\\.include "([^"]+)"$', deck)[-1])
-if "Vm pad 0 DC 0 AC 0.01" in fragment_path.read_text():
-    frac = 0
+fragment = fragment_path.read_text()
+
+def source_voltage(card):
+    token = re.search(rf"(?m)^{card} (\\S+)", fragment).group(1)
+    if token.startswith("{"):
+        param = re.escape(token[1:-1])
+        token = re.search(rf'(?m)^\\.param {param}="([^"]+)"$', deck).group(1)
+    return float(token)
+
+rail = source_voltage("Vrail supply 0")
+frac = source_voltage("Vm pad 0 DC") / rail
 gmin = float(re.search(r"(?m)^\\.options gmin=(\\S+)$", deck).group(1))
 temp = float(re.search(r"(?m)^\\.temp (\\S+)$", deck).group(1))
-rail = float(re.search(r"(?m)^\\.param vdd_val=(\\S+)$", deck).group(1))
 d2 = -1e-16 * (1 + frac) - temp * 1e-18 - rail * 1e-17
 d3 = -2e-16 * (1 + frac)
 readings = {
@@ -157,7 +165,8 @@ class CommittedManifestTests(unittest.TestCase):
             "cpad": "-imag(i(vm))/(2*pi*10000*0.01)",
         })
         self.assertEqual(bench.checks, {})
-        self.assertEqual(bench.params, {"pad_frac": 0.5})
+        self.assertEqual(bench.params, {"pad_frac": 0.5, "rail_dc": "{vdd_val}",
+                                       "pad_dc": "{vdd_val*pad_frac}"})
         self.assertTrue(bench.evidence.is_characterization)
         self.assertTrue(bench.evidence.data_provenance)
 
@@ -265,6 +274,29 @@ class DeckCompositionTests(unittest.TestCase):
              "print m_d2_isolated", "print m_d3_isolated", "print m_source", "print m_cpad"],
         )
 
+    @unittest.skipUnless(shutil.which("ngspice"), "ngspice is required for a voltage comparison")
+    def test_full_rail_sources_match_a_literal_on_the_same_simulator(self):
+        # Row 64 exposed a one-ULP bias error. Subtract inside ngspice, before
+        # the harness prints the readings at its normal output precision.
+        case = self.module.cases(self.bench)[64]
+        point, fraction, gmin = case
+        self.assertEqual((point.corner.name, point.temp_c, point.vdd, fraction, gmin),
+                         ("ss", 25, 3.0, 1, 1e-18))
+        bench = replace(
+            self.module.case_bench(self.bench, case), analyses=("op",),
+            measure={node: f"v({node}) - v(literal)" for node in ("supply", "pad", "clamps")},
+        )
+        # The ideal source voltages are independent of the PDK loads.
+        self.pdk.design_include.write_text("Vlegacy literal 0 DC 3.0\n")
+        self.pdk.model_lib.write_text(
+            ".lib diode_ss\n.subckt pad_clamps clamps supply\n.ends\n.endl\n"
+            ".lib moscap_ss\n.subckt gf180mcu_fd_io__asig_5p0 pad dvdd dvss vdd vss\n"
+            ".ends\n.endl\n"
+        )
+        result = runner.run_point(bench, self.pdk, point, self.root, ignore_startup=True)
+        self.assertEqual(result.status, "ok", result.message)
+        self.assertEqual(result.measurements, {"supply": 0.0, "pad": 0.0, "clamps": 0.0})
+
     def test_grid_resolves_a_caller_relative_simulator_before_launch(self):
         simulator = os.path.relpath(fake_ngspice(self.root))
         self.assertIn("ngspice-46", runner.ngspice_version(simulator))
@@ -352,7 +384,7 @@ class DriverTests(unittest.TestCase):
         bench = load(source)
         fragment = source / "pad.spice"
         original = fragment.read_bytes()
-        fragment.write_bytes(original.replace(b"{vdd_val*pad_frac}", b"0"))
+        fragment.write_bytes(original.replace(b"{pad_dc}", b"0"))
         case = self.module.cases(bench)[2]
         parent = self.root / "work"
         with mock.patch.object(self.module, "cases", return_value=[case]):
@@ -370,7 +402,7 @@ class DriverTests(unittest.TestCase):
     def test_overlapping_replays_keep_separate_decks_and_fragments(self):
         source = shutil.copytree(self.bench.directory, self.root / "zero-bias")
         fragment = source / "pad.spice"
-        fragment.write_bytes(fragment.read_bytes().replace(b"{vdd_val*pad_frac}", b"0"))
+        fragment.write_bytes(fragment.read_bytes().replace(b"{pad_dc}", b"0"))
         second_bench = load(source)
         case = self.module.cases(self.bench)[2]
         parent = self.root / "shared"

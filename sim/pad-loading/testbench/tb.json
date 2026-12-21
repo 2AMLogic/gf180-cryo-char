@@ -16,7 +16,7 @@
     "source": "op1.i(vm)",
     "cpad": "-imag(i(vm))/(2*pi*10000*0.01)"
   },
-  "params": {"pad_frac": 0.5},
+  "params": {"pad_frac": 0.5, "rail_dc": "{vdd_val}", "pad_dc": "{vdd_val*pad_frac}"},
   "options": ["gmin=1e-18", "abstol=1e-22", "reltol=1e-7"],
   "evidence": {
     "record_kind": "characterization",

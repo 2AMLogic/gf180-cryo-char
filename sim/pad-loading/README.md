@@ -21,6 +21,8 @@ The bench is declared in [`testbench/tb.json`](testbench/tb.json) and driven thr
 
 Run with ngspice 46 and the pinned foundry install. The generator verifies four input digests, the native pad subcircuit and the open_pdks revision before any simulation. It verifies measurements against the committed CSV by default. `--output FILE` writes a new measurement file and `--write` replaces the committed one.
 
+For each replay point the driver passes the CSV rail and pad voltages to the three ideal sources as quoted decimal strings. Ngspice inserts those digits directly into the source cards. Evaluating the same values as numeric SPICE parameters can shift the bias by one floating-point step and change the near-zero source current.
+
 Before launching ngspice, each run saves the captured manifest and netlist fragment in its own workspace. Every deck includes that copy of the fragment. With `--workdir DIR`, the driver prints the path of a new directory under `DIR` that keeps the frozen testbench and every point's deck and log. By default the workspace is temporary.
 
 Local PDK discovery can select the install location. Qualification requires the model library and design include named in `sim/pdk.json`. Each ngspice run uses `-n -b` to skip startup files and requires exactly one reading per requested measurement.
