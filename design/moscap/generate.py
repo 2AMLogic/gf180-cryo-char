@@ -17,7 +17,6 @@ import hashlib
 import json
 import math
 import re
-import subprocess
 import sys
 import tempfile
 from contextlib import chdir
@@ -32,6 +31,7 @@ sys.path.insert(0, str(ROOT))
 from layout.gds import write_gds  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import instantiate, load_cells  # noqa: E402
+from layout.selection import landing  # noqa: E402
 from spec.structure_map import MAP, read_map  # noqa: E402
 
 PDK_COMMIT = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
@@ -551,27 +551,16 @@ def main():
         write_socket(
             args.out / f"{BANK}.socket.json", socket(outline, pins, bus_interface.load())
         )
-        unfilled = write_gds(layout, Path(tmp) / "bank.gds")
-        filled = Path(tmp) / "filled.gds"
-        subprocess.run(
-            [
-                sys.executable,
-                str(fill),
-                "--input",
-                str(unfilled),
-                "--output",
-                str(filled),
-                "--top",
-                BANK,
-                "--report",
-                str(args.out / "moscap_bank.fill.json"),
-            ],
-            check=True,
+        landing.fill_stream(
+            layout,
+            BANK,
+            args.out / "moscap_bank.gds",
+            args.out / "moscap_bank.fill.json",
+            fill,
+            unfilled=Path(tmp) / "bank.gds",
+            filled=Path(tmp) / "filled.gds",
+            trim=False,
         )
-        final = db.Layout()
-        final.read(str(filled))
-        final.cell("density_fill").name = f"{BANK}__density_fill"
-        write_gds(final, args.out / "moscap_bank.gds")
         geometry = {
             "pdk_open_pdks_commit": PDK_COMMIT,
             "npfet_review_recorded": "An independent source review must confirm this before generation"

@@ -51,23 +51,25 @@ def checked_stage(out, interfaces, decks, fixed):
     return built, gds, probe, metal
 
 
-def antenna_decks(antenna, parent_antenna, gds, parent_gds, built, parent, carrier, clean):
+def antenna_decks(antenna, parent_antenna, gds, parent_gds, built, parent=None, carrier="repaired", clean=True):
     """The antenna deck on the repaired and on the parent stream, the parent's with the nets its record keeps.
 
     `parent` is the record of the `carrier` carrier the stage repairs. Refuses
     another rule count on either deck, a parent deck read on another stream than
     the build record's parent, and a parent deck that no longer reports the
     markers that record keeps. With `clean`, refuses any marker on the repaired
-    carrier; without it, the caller records the markers that remain."""
+    carrier; without it, the caller records the markers that remain. A stage
+    whose parent record keeps no antenna deck passes `None`."""
     ant, before = deck_report(antenna, gds, "ANT."), deck_report(parent_antenna, parent_gds, "ANT.")
     if ant["categories"] != ANTENNA or before["categories"] != ANTENNA:
         raise ValueError(f"Expected the {ANTENNA}-rule antenna deck on both streams")
     if before["gds_sha256"] != built["parent_gds_sha256"]:
         raise ValueError(f"The parent's antenna report was not read on the {carrier} carrier")
-    kept = json.loads(Path(parent).read_text())["native_drc"]["antenna"]["routed"]
-    if before["markers"] != kept["markers"]:
-        raise ValueError("The parent's antenna deck no longer reports what its record keeps")
-    before["nets"] = kept["nets"]
+    if parent is not None:
+        kept = json.loads(Path(parent).read_text())["native_drc"]["antenna"]["routed"]
+        if before["markers"] != kept["markers"]:
+            raise ValueError("The parent's antenna deck no longer reports what its record keeps")
+        before["nets"] = kept["nets"]
     if clean and ant["markers"]:
         raise ValueError(f"The native antenna deck reports {ant['markers']} on the repaired carrier")
     return ant, before

@@ -769,7 +769,11 @@ class LvsMatched(unittest.TestCase):
             bounds = {"nets": len(bank["pins"]), "devices": len(bank["cells"])}
             yield "array-banks", f"design/array-banks/array_{family}.lvs.json", bank["pins"], bounds
             if family == "nnative":
-                yield ("array-banks", "design/array-banks/array_nnative.lvs-runset.json", bank["pins"], bounds)
+                thick_cells = [cell for cell in bank["cells"].values() if cell["model"] == "nfet_06v0_nvt"]
+                thick_pins = ["VSS", *(f"c{cell['code']:03d}_{t}" for cell in thick_cells for t in "DGS")]
+                yield ("array-banks", "design/array-banks/array_nnative.lvs-runset.json", thick_pins,
+                       {"nets": len(thick_pins), "devices": len(thick_cells)})
+                yield ("array-banks", "design/array-banks/array_nnative.lvs-runset-patched.json", bank["pins"], bounds)
         yield "diodes", "design/diodes/lvs.report.json", self.DIODES, {"nets": 7, "devices": 20}
         cells = json.loads((ROOT / "design/isolated-fets/verification.json").read_text())["cells"]
         yield ("isolated-fets", "design/isolated-fets/reports/lvs-bank.json",
@@ -789,7 +793,7 @@ class LvsMatched(unittest.TestCase):
 
     def test_every_committed_matching_report_passes_its_verifiers_check(self):
         seen = [site for site, *_ in self.committed()]
-        self.assertEqual(len(seen), 18, seen)
+        self.assertEqual(len(seen), 19, seen)
         for site, path, pins, bounds in self.committed():
             with self.subTest(path=path):
                 report = json.loads((ROOT / path).read_text())

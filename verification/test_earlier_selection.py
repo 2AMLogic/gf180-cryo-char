@@ -71,7 +71,11 @@ class EarlierSelection(unittest.TestCase):
             trial = write_views(here / "trial.gds", here / "trial-lef", masks=earlier_selection.mask_path)
             current = write_views(here / "current.gds", here / "current-lef", masks=mask_path)
             self.assertEqual(digest(here / "trial.gds"), placement["specimen_views_sha256"])
-        self.assertEqual({name for name in trial if trial[name] != current[name]}, {"dut_moscap_bank"})
+        self.assertEqual({name for name in trial if trial[name] != current[name]}, {"dut_moscap_bank", "dut_array_nnative"})
+        self.assertEqual(
+            {k for k in trial["dut_array_nnative"] if trial["dut_array_nnative"][k] != current["dut_array_nnative"][k]},
+            {"source", "source_sha256"},
+        )
         self.assertEqual(sum(len(v["pins"]) for v in trial.values()), 1287)
         self.assertEqual(sum(len(v["pins"]) for v in current.values()), 1298)
         bank, before = current["dut_moscap_bank"], trial["dut_moscap_bank"]
@@ -89,16 +93,19 @@ class EarlierSelection(unittest.TestCase):
                 self.assertNotIn("selection_top", text)
 
 
-def run(script, *args, earlier=True):
-    """Run a committed entry point as the README does, with or without the switch."""
+def run(script, *args, earlier=True, reads=None):
+    """Run a committed entry point as the README does, with or without the switch.
+
+    With `reads`, the entry point runs through `stream_reads.py`, which lists
+    every stream it reads in that file."""
     env = {**os.environ, "PYTHONPATH": f"{ROOT}{os.pathsep}{FLOW}"}
     env.pop(earlier_selection.ENV, None)
     if earlier:
         env[earlier_selection.ENV] = "1"
-    return subprocess.run(
-        [sys.executable, str(FLOW / script), *map(str, args)],
-        capture_output=True, text=True, env=env, cwd=ROOT,
-    )
+    command = [sys.executable, str(FLOW / script), *map(str, args)]
+    if reads is not None:
+        command = [sys.executable, str(ROOT / "verification/stream_reads.py"), str(reads), *command[1:]]
+    return subprocess.run(command, capture_output=True, text=True, env=env, cwd=ROOT)
 
 
 class EntryPoints(unittest.TestCase):
@@ -164,9 +171,11 @@ class EntryPoints(unittest.TestCase):
 
         write_gds(layout, gds)
         report = self.work / "kept-report.json"
-        done = run("probe_carrier.py", gds, routed, self.work, report, "--placement-preview")
+        reads = self.work / "kept-reads.json"
+        done = run("probe_carrier.py", gds, routed, self.work, report, "--placement-preview", reads=reads)
         self.assertEqual(done.returncode, 0, done.stderr)
         result = json.loads(report.read_text())
+        self.assertEqual(json.loads(reads.read_text()), [str(gds)])
         self.assertEqual((result["digital_nets"], result["isolated_capacitor_plates"]), (90, 8))
         refused = run("probe_carrier.py", gds, routed, self.work, self.work / "r.json",
                       "--placement-preview", earlier=False)

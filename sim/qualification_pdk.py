@@ -1,28 +1,73 @@
-"""Identify the GF180D model release used for a T4 leakage measurement."""
+"""Identify the GF180D model release used for a qualification measurement.
 
-from hashlib import sha256
+sim/pdk.json is the one description of the install's model files: the harness
+composes decks from it, so the digest check names exactly those files.
+"""
+
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).with_name("readout")))
+sys.path.insert(0, str(Path(__file__).parents[1]))
+from ring_clock import check_pins, pins  # noqa: E402
+from sim.harness.pdk import (  # noqa: E402
+    CONFIG_FILENAME,
+    Pdk,
+    PdkConfigError,
+    PdkNotFound,
+    SIM_DIR,
+    find_pdk,
+)
+from sim.harness.strict_json import no_duplicate_keys  # noqa: E402
 
 PAD_FILE = "libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice"
-DESIGN_DIGEST = "7e222f050318388f37543a64fbd0be55cc15e4b93f57501a09f7c159c4c9e561"
-PAD_DIGEST = "710732fd6a69e165caa2c29e4cdf81b11af41da32705fcd860b7ecfb09630dd1"
-RELEASES = {
-    "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
-    "open_pdks 792ef67037d74c8c51811eab3ce23cf793491296": "69a7ab877344a6d477fdd11440457f64e7ad88a624504a737a161da463de8bc8",
-}
+CONFIG = json.loads((SIM_DIR / CONFIG_FILENAME).read_text(), object_pairs_hook=no_duplicate_keys)
+PDK_NAME = CONFIG["name"]
+DESIGN_FILE = CONFIG["design_include"]
+MODEL_LIB = CONFIG["model_lib"]
+LIBRARY_FILES = (MODEL_LIB, str(Path(MODEL_LIB).with_suffix(".spice")))
+
+
+def harness_pdk(path=None):
+    """Return the GF180D install as the harness sees it.
+
+    ``path`` names a variant directory; without it the harness's own resolution
+    order applies (sim/harness/pdk.py). Local configuration can select the
+    install location. The deck must use the files named by sim/pdk.json so
+    check_inputs verifies the same inputs.
+    """
+    if path is None:
+        pdk = find_pdk(SIM_DIR)
+        for key, selected, pinned in (
+            ("model_lib", pdk.model_lib_rel, MODEL_LIB),
+            ("design_include", pdk.design_include_rel, DESIGN_FILE),
+        ):
+            if selected != pinned:
+                raise PdkConfigError(
+                    f"GF180D qualification requires {key}={pinned!r} "
+                    f"from sim/{CONFIG_FILENAME}. Discovery selected {selected!r}"
+                )
+        return pdk
+    path = Path(path).resolve()
+    pdk = Pdk(name=PDK_NAME, path=path, variant=path.name, source="--pdk",
+              model_lib_rel=MODEL_LIB, design_include_rel=DESIGN_FILE)
+    if not pdk.model_lib.is_file():
+        raise PdkNotFound(
+            f"{path} does not look like a {PDK_NAME} variant directory "
+            f"(expected {pdk.model_lib})."
+        )
+    return pdk
 
 
 def check_inputs(pdk, *, include_pad):
     release = (pdk / "SOURCES").read_text().strip()
-    if release not in RELEASES:
+    releases = pins("releases")
+    if release not in releases:
         raise ValueError(f"Unrecognized GF180D release: {release}")
-    model_digest = RELEASES[release]
-    pins = {
-        "libs.tech/ngspice/design.ngspice": DESIGN_DIGEST,
-        "libs.tech/ngspice/sm141064.ngspice": model_digest,
-        "libs.tech/ngspice/sm141064.spice": model_digest,
-    }
+    open_pdks = pins("open_pdks")
+    selected = {DESIGN_FILE: open_pdks[DESIGN_FILE]}
+    selected.update({name: releases[release] for name in LIBRARY_FILES})
     if include_pad:
-        pins[PAD_FILE] = PAD_DIGEST
-    for filename, expected in pins.items():
-        if sha256((pdk / filename).read_bytes()).hexdigest() != expected:
-            raise ValueError(f"Unexpected {filename} for {release}")
+        selected[PAD_FILE] = pins("pad")[PAD_FILE]
+    check_pins(pdk, selected)

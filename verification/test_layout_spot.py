@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
@@ -219,18 +220,31 @@ if [ "${1:-}" = "-m" ] && [ "${2:-}" = "layout.netlist" ]; then
 	cmd="$3"
 	shift 3
 	out=""
+	top=chip_top
+	boundary=
 	while [ $# -gt 0 ]; do
-		case "$1" in --out) out="$2"; shift ;; esac
+		case "$1" in --out) out="$2"; shift ;; --top) top="$2"; shift ;; --boundary-pins) boundary=1 ;; esac
 		shift
 	done
 	case "$cmd" in
 	pins)
-		printf '{"gds_sha256": "%s", "abstract_cells": ["stub_master"], "unlabelled": [], "terminals": [1, 2]}' \\
-			"$(sha256sum "$STUB_GDS" | cut -d' ' -f1)" > "$out" ;;
+		printf '{"gds_sha256": "%s", "top": "%s", "abstract_cells": ["stub_master"], "unlabelled": [], "terminals": [1, 2]%s}' \
+			"$(sha256sum "$STUB_GDS" | cut -d' ' -f1)" "$top" \
+			"${boundary:+, \\"boundary\\": [\\"CLK\\"]}" > "$out" ;;
 	emit) printf 'Xctrl VDD VSS clk stub_master\\n' > "$out" ;;
 	request) printf '{"schema_version": 3}\\n' > "$out" ;;
 	*) echo "stub layout.netlist: $cmd" >&2; exit 99 ;;
 	esac
+	exit 0
+fi
+if [ "${1:-}" = "-m" ] && [ "${2:-}" = "layout.block.fill" ]; then
+	# wrap and transplant: the stub passes the stream through and says which.
+	printf '%s %s\n' "$3" "$(sha256sum "$4" | cut -d' ' -f1)" > "$5"
+	exit 0
+fi
+if [ "${1:-}" = "flow/shuttle-stream/check_fill.py" ]; then
+	printf '{"sha256": {"unfilled": "%s", "filled": "%s"}, "fill": {"METAL1_FILL": {"polygons": 1}}}' \
+		"$(sha256sum "$2" | cut -d' ' -f1)" "$(sha256sum "$3" | cut -d' ' -f1)" > "$4"
 	exit 0
 fi
 if [ "${1:-}" = "-m" ] && [ "${2:-}" = "layout.cup_census" ]; then
@@ -532,6 +546,54 @@ class DiecheckSubmitTests(unittest.TestCase):
                 ])
             self.assertEqual(rc, 1)
             self.assertIn("error: --budget wants lvs=SECONDS", err.getvalue())
+
+
+class BlockcheckSubmitTests(unittest.TestCase):
+    def test_requested_groups_travel_as_the_bytes_pinned_in_the_submit_record(self):
+        import klayout.db as db
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(spot, "REPO_ROOT", Path(tmp)):
+            root = Path(tmp)
+            groups = root / "spec/groups.json"
+            groups.parent.mkdir()
+            groups.write_text('{"cell": [["a", "b"]]}\n')
+            (root / "layout").mkdir()
+            (root / "layout/macro.def").write_text("END DESIGN\n")
+            layout = db.Layout()
+            top = layout.create_cell("cryo_char_block")
+            top.shapes(layout.layer(46, 0)).insert(db.Box(0, 0, 100, 100))
+            layout.write(str(root / "macro.gds"))
+            spot.git("init", "-q")
+            spot.git("add", ".")
+            spot.git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "fixture")
+            staged = {"commit": spot.git("rev-parse", "HEAD")}
+            args = spot.build_parser().parse_args([
+                "blockcheck", "submit", "--gds", str(root / "macro.gds"), "--def", str(root / "layout/macro.def"),
+                "--label", "block", "--top", "cryo_char_block", "--join", "spec/groups.json",
+            ])
+            extra = {}
+            job = spot._stage_diecheck(args, extra, staged, "blockcheck")
+            path = root / "source.tar.gz"
+            spot.stage_tarball(staged["commit"], {}, extra, path)
+            with tarfile.open(path) as tar:
+                archived = tar.extractfile(job[job.index("--join") + 1]).read()
+            self.assertEqual(archived, groups.read_bytes())
+            self.assertEqual(staged["input"]["join"], {
+                "name": "spec/groups.json", "sha256": hashlib.sha256(archived).hexdigest(),
+            })
+            groups.write_text("{}")
+            with self.assertRaisesRegex(spot.DriverError, "uncommitted pin groups"):
+                spot._stage_diecheck(args, {}, staged, "blockcheck")
+            top.name = "other_block"
+            layout.write(str(root / "macro.gds"))
+            with self.assertRaisesRegex(spot.DriverError, "only GDS top cell"):
+                spot._stage_diecheck(args, {}, staged, "blockcheck")
+
+    def test_other_block_tops_are_rejected_before_submit(self):
+        with mock.patch.object(spot, "cmd_submit") as submit, redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            spot.main(["blockcheck", "submit", "--gds", "other.gds", "--def", "other.def",
+                       "--label", "other", "--top", "other_block"])
+        submit.assert_not_called()
 
 
 class FillSubmitTests(unittest.TestCase):
@@ -1885,6 +1947,100 @@ class JobScriptTests(unittest.TestCase):
             / "libs.tech" / "klayout" / "tech" / "drc" / "gf180mcu.drc"
         )
         return f"klt drc ({stage}): {deck} (decks={PINS['diecheck']['decks'][stage]}), in the flake's dev shell for its klayout"
+
+    def block_check(self, **env):
+        """The die check's stubs, a klayout that fills, the stub fill deck and
+        a stub pin-group file: what ``--top`` needs beyond the die check."""
+        routed = self.diecheck_stubs()
+        klayout = self.root / "stub-bin" / "klayout"
+        klayout.write_text(KLAYOUT_FILL)
+        scripts = (
+            self.root / "layout" / "vendor" / "precheck" / "gf180mcu" / "gf180mcuD"
+            / "libs.tech" / "klayout" / "tech" / "scripts"
+        )
+        scripts.mkdir(parents=True)
+        (scripts / "fill_all.rb").write_text("# stub fill deck\n")
+        groups = self.root / "groups.json"
+        groups.write_text('{"_comment": "stub", "stub_master": [["a", "b"]]}\n')
+        result = self.run_job(
+            "diecheck.sh", "stub.gds", "diecheck/out", str(routed),
+            "--break", "ctrl.clk", "--top", "cryo_char_block", "--join", str(groups),
+            WS_KLT_HOME=str(self.root / "klt-home"), **env,
+        )
+        return result, self.root / "diecheck" / "out", scripts
+
+    def test_record_recovers_original_block_and_publishes_only_the_checked_bytes(self):
+        result, out, _ = self.block_check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        shard = self.root / "s00"
+        (shard / "files").mkdir(parents=True)
+        (shard / "files/diecheck").symlink_to(out.parent)
+        (shard / "run.json").write_text(json.dumps({"commit": "stub", "input_sha256": {"source_tarball": "tar"}}))
+        with mock.patch.object(spot_record, "pins_at", return_value=PINS):
+            staged = spot_record.recovered_submit_record("test", "blockcheck", shard)
+        checked = self.out("diecheck", "out", "blockcheck.json")["input"]
+        self.assertEqual(staged["input"]["label"], self.stub_gds.stem)
+        self.assertEqual(staged["input"]["gds"], checked["unfilled"])
+
+        entry = {"sha256": checked["gds"]["sha256"], "size": checked["gds"]["bytes"]}
+        record = spot_record._FIELDS["blockcheck"]
+        with mock.patch.object(spot_record, "artifact_put", return_value=entry) as put:
+            fields = record(out, staged, {"ok": True}, self.root, None)
+            self.assertEqual(fields["status"], "pass")
+            self.assertEqual(fields["gds"]["artifact"], entry)
+            no_art_args = spot.build_parser().parse_args(["blockcheck", "record", str(shard), "--no-artifact"])
+            fields_no_art = record(out, staged, {"ok": True}, self.root, no_art_args)
+            self.assertEqual(fields_no_art["status"], "pass")
+            self.assertNotIn("artifact", fields_no_art["gds"])
+            self.assertEqual(fields_no_art["gds"]["sha256"], checked["gds"]["sha256"])
+            put.return_value = {**entry, "sha256": "0" * 64}
+            with self.assertRaisesRegex(spot.DriverError, "artifact entry"):
+                record(out, staged, {"ok": True}, self.root, None)
+            put.reset_mock()
+            (out / "filled.gds").write_bytes(b"x" * entry["size"])
+            with self.assertRaisesRegex(spot.DriverError, "collected filled.gds"):
+                record(out, staged, {"ok": True}, self.root, None)
+            put.assert_not_called()
+
+    def test_a_block_check_fills_first_runs_three_decks_and_no_census(self):
+        """``--top`` turns the die check into a block check (issue #405): the
+        stream is filled before the decks run, the reference takes the block's
+        name, the CUP deck and census do not run, and the summary is
+        blockcheck.json binding the filled and the given stream."""
+        result, out, scripts = self.block_check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((out / "diecheck.json").exists())
+        verdict = self.out("diecheck", "out", "blockcheck.json")
+        self.assertTrue(verdict["pass"], verdict)
+        self.assertEqual([s["stage"] for s in verdict["drc"]["stages"]], ["drc", "density", "antenna"])
+        self.assertIsNone(verdict["drc"]["cup_census"]["pass"])
+        self.assertEqual(verdict["pins"]["top"], "cryo_char_block")
+        self.assertEqual(verdict["pins"]["boundary"], 1)
+        given = hashlib.sha256(self.stub_gds.read_bytes()).hexdigest()
+        self.assertEqual(verdict["input"]["unfilled"]["sha256"], given)
+        self.assertEqual(
+            verdict["input"]["gds"]["sha256"],
+            hashlib.sha256((out / "filled.gds").read_bytes()).hexdigest(),
+        )
+        self.assertEqual(verdict["input"]["fill"]["sha256"]["unfilled"], given)
+        self.assertEqual((out / "fill.sha256").read_text().split()[0], given)
+        for name in ("cryo_char_block.spice", "cryo_char_block.open.spice", "lvs.json",
+                     "lvs-open.json", "drc.json", "drc-density.json", "drc-antenna.json",
+                     "filled.gds", "fill-readback.json"):
+            self.assertTrue((out / name).is_file(), name)
+        for name in ("chip_top.spice", "drc-cup.json", "cup-census.json"):
+            self.assertFalse((out / name).exists(), name)
+        self.assertIn(
+            f"klayout -b -r {self.root}/layout/jobs/invoke-fill.rb -rd deck={scripts}/fill_all.rb "
+            f"-rd input={out}/wrap.gds -rd output={out}/wrap.filled.gds",
+            self.log.read_text(),
+        )
+
+    def test_a_block_check_whose_fill_writes_no_stream_is_a_failed_shard(self):
+        result, out, _ = self.block_check(STUB_FILL_SILENT="1")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("the fill wrote no stream", result.stderr)
+        self.assertFalse((out / "blockcheck.json").exists())
 
     def test_a_diecheck_without_a_budget_passes_with_its_control(self):
         result, verdict, out, phases = self.diecheck()

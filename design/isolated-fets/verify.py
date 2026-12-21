@@ -24,7 +24,6 @@ from generate import (  # noqa: E402
     METAL1,
     PPLUS,
     TOP,
-    fill_layout,
     generate,
     pinned_fill,
     primitive,
@@ -96,11 +95,17 @@ def solo_filled(code, cell_gds, isolated, fill_script, scratch):
             outer = db.Box(x0 + near, y0 + near, x1 - near, y1 - near)
             inner = db.Box(x0 + far, y0 + far, x1 - far, y1 - far)
             top.shapes(layout.layer(*layer)).insert(db.Region(outer) - db.Region(inner))
-    unfilled = scratch / f"{top_name}.unfilled.gds"
     filled = scratch / f"{top_name}.gds"
-    report_path = scratch / f"{top_name}.fill.json"
-    write_gds(layout, unfilled, dbu=0.001)
-    fill_report = fill_layout(unfilled, filled, top_name, fill_script, report_path)
+    _, fill_report = landing.fill_stream(
+        layout,
+        top_name,
+        filled,
+        scratch / f"{top_name}.fill.json",
+        fill_script,
+        unfilled=scratch / f"{top_name}.unfilled.gds",
+        filled=filled,
+        dbu=0.001,
+    )
     if not fill_report["all_pass"]:
         raise ValueError(
             f"{top_name}: solo fill failed: "

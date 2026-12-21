@@ -8,7 +8,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 from urllib.request import urlopen
@@ -17,7 +16,6 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.gds import write_gds  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
 from layout.klt import lef_abstract  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
@@ -422,22 +420,13 @@ def main():
             raise ValueError("The GF180 density-fill script differs from the pinned revision")
         fill_script = scratch / "fill_partitions.py"
         fill_script.write_bytes(code)
-        unfilled, filled = scratch / "unfilled.gds", scratch / "filled.gds"
-        write_gds(layout, unfilled)
-        subprocess.run(
-            [sys.executable, str(fill_script), "--input", str(unfilled), "--output", str(filled),
-             "--top", TOP, "--report", str(args.out / f"{TOP}.fill.json")],
-            check=True, stdout=subprocess.DEVNULL,
+        stream = args.out / f"{TOP}.gds"
+        layout, _ = bus_landing.fill_stream(
+            layout, TOP, stream, args.out / f"{TOP}.fill.json", fill_script,
+            unfilled=scratch / "unfilled.gds", filled=scratch / "filled.gds",
+            pads=[box for _, box in pins], trim=not args.no_trim,
         )
-        layout = db.Layout()
-        layout.read(str(filled))
-        layout.cell("density_fill").name = f"{TOP}__density_fill"
         top = layout.top_cell()
-        if not args.no_trim:
-            bus_landing.trim(layout, layout.cell(f"{TOP}__density_fill"),
-                             bus_landing.window([box for _, box in pins], top.bbox(),
-                                                bus_landing.tracks(), layout.dbu))
-        stream = write_gds(layout, args.out / f"{TOP}.gds")
         points = {}
         for shape in top.shapes(layout.layer(*LABEL)).each():
             if shape.is_text():

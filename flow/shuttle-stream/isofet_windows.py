@@ -254,11 +254,11 @@ def stream_repair(parent_def, parent_gds, lefs, tech, out):
     before_fill, after_fill, _ = cut_windows(layout)
     before, after = carrier_repair.read_masks(parent_def, routed, lefs, tech)
     gds = out / "candidate.gds"
-    added, removed = carrier_repair.install(layout, before, after, gds, changed, rewritten)
+    added, removed, saved = carrier_repair.install_stream(layout, before, after, gds, changed, rewritten)
     # The saved stream differs from its parent in the rewritten route masks of the
     # top and in the bank's dummy Metal4, and in nothing else among its cells.
     expected = sorted({(FILL, f"{DUMMY}/4"), *((layout.top_cell().name, layer) for layer in MASKS)})
-    if changes(stream(parent_gds), stream(gds)) != expected:
+    if changes(stream(parent_gds), saved) != expected:
         raise ValueError(f"The saved stream differs from its parent beyond {expected}")
     return {
         "parent_def_sha256": digest(parent_def), "parent_gds_sha256": digest(parent_gds),

@@ -1,6 +1,6 @@
-"""Submit, collect and record the layout/ Spot jobs (issues #4, #91, #93, #123).
+"""Submit, collect and record the layout/ Spot jobs (issues #4, #91, #93, #123, #405).
 
-Five heavy runs live here. All run on the Spot batch fleet as ``repo-script``
+Six heavy runs live here. All run on the Spot batch fleet as ``repo-script``
 jobs on the heavy image, never on the submitting host:
 
   build      the pinned wafer.space template -> chip_top.gds  (layout/build.sh)
@@ -8,6 +8,7 @@ jobs on the heavy image, never on the submitting host:
   diecheck   die-level LVS and DRC on one GDS and its DEF      (layout/diecheck/run.sh)
   reroute    the readout macro's route and its verification    (layout/reroute/run.sh)
   fill       the template's GF180D dummy fill on one GDS       (layout/fill.sh)
+  blockcheck pad-free block: its fill, then LVS and DRC        (layout/blockcheck/run.sh)
 
 Each is driven in separate steps so no single command outlives a shell:
 
@@ -37,6 +38,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -62,6 +64,8 @@ DIECHECK_KILL_GRACE_S = 60  # timeout -k in layout/jobs/diecheck.sh
 # Every budgeted call of a die check: one per LVS compare (a second for the
 # open control) and one per deck invocation.
 DIECHECK_CALLS = ("lvs", "drc", "density", "antenna", "cup")
+# A pad-free block runs no CUP deck: it has no pad cells to census (#405).
+BLOCKCHECK_CALLS = ("lvs", "drc", "density", "antenna")
 SUBMITTER = Path(
     os.environ.get("REPO_SCRIPT_SUBMIT")
     or Path.home() / "GitHub/2am/infra/aws/repo-script-submit.py"
@@ -131,6 +135,42 @@ STAGES = {
             "phases.txt",
         ),
         "die": "is_die",
+    },
+    "blockcheck": {
+        "script": "layout/jobs/diecheck.sh",
+        "output": "diecheck/out",
+        "records": LAYOUT_DIR / "block" / "records",
+        "schema": records.SCHEMA_BLOCKCHECK,
+        "upstream": "precheck",
+        "label": "blockcheck",
+        # The job fills the stream and reads the fill back with the stream
+        # builder's own readback, so that one flow script travels too.
+        "paths": ("layout", "flow/shuttle-stream/check_fill.py"),
+        "clean": ("layout", "verification", "flow/shuttle-stream/check_fill.py"),
+        "evidence": (
+            "console.log",
+            "blockcheck.json",
+            "pins.json",
+            "cryo_char_block.spice",
+            "lvs.req.json",
+            "lvs.json",
+            "cryo_char_block.open.spice",
+            "lvs-open.req.json",
+            "lvs-open.json",
+            "lvs.check.json",
+            "lvs-open.check.json",
+            "drc.categories.txt",
+            "drc.json",
+            "drc-density.categories.txt",
+            "drc-density.json",
+            "drc-antenna.categories.txt",
+            "drc-antenna.json",
+            "fill.sha256",
+            "fill-readback.json",
+            "tools.json",
+            "phases.txt",
+        ),
+        "die": None,
     },
     "reroute": {
         "script": "layout/jobs/reroute.sh",
@@ -260,7 +300,7 @@ def stage_tarball(
     commit: str, vendors: dict, extra: dict, dest: Path, paths: tuple[str, ...] = ARCHIVE_PATHS
 ) -> str:
     """HEAD's ``paths`` plus ``vendors`` (prefix -> (clone, sha)) and ``extra``
-    (archive name -> path), gzipped to ``dest``; returns its sha256."""
+    (archive name -> path or bytes), gzipped to ``dest``; returns its sha256."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         bare = Path(tmp) / "source.tar"
@@ -277,8 +317,13 @@ def stage_tarball(
                         member.name = f"{prefix}/{member.name}"
                         stream = source.extractfile(member) if member.isfile() else None
                         tar.addfile(member, stream)
-            for name, path in extra.items():
-                tar.add(path, arcname=name)
+            for name, source in extra.items():
+                if isinstance(source, bytes):
+                    member = tarfile.TarInfo(name)
+                    member.size = len(source)
+                    tar.addfile(member, io.BytesIO(source))
+                else:
+                    tar.add(source, arcname=name)
         with (
             open(bare, "rb") as source,
             open(dest, "wb") as raw,
@@ -341,35 +386,39 @@ def _stage_fill(args, extra: dict, staged: dict) -> list[str]:
     return [name, STAGES["fill"]["output"]]
 
 
-def parse_budget(spec: str) -> dict[str, int]:
+def parse_budget(spec: str, calls: tuple[str, ...] = DIECHECK_CALLS) -> dict[str, int]:
     """``lvs=SECONDS,drc=SECONDS,...`` as ``{"lvs": ..., "drc": ...}`` for the
-    stages named in ``DIECHECK_CALLS``; empty is ``{}`` (no verdict bounded)."""
+    stages named in ``calls``; empty is ``{}`` (no verdict bounded)."""
     budget: dict[str, int] = {}
     for item in filter(None, (part.strip() for part in spec.split(","))):
         stage, _, seconds = item.partition("=")
-        if stage not in DIECHECK_CALLS or not seconds.isdigit() or int(seconds) < 1:
+        if stage not in calls or not seconds.isdigit() or int(seconds) < 1:
             raise DriverError(
-                "--budget wants lvs=SECONDS, drc=SECONDS, density=SECONDS, "
-                f"antenna=SECONDS and/or cup=SECONDS, got {item!r}"
+                "--budget wants " + "/".join(f"{name}=SECONDS" for name in calls[:-1])
+                + f" and/or {calls[-1]}=SECONDS, got {item!r}"
             )
         budget[stage] = int(seconds)
     return budget
 
 
-def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
+def _stage_diecheck(args, extra: dict, staged: dict, stage: str = "diecheck") -> list[str]:
     """Stage the GDS and the DEF it was routed from; the job's args.
 
-    Both go under ``layout/diecheck/in/<label>.*``, named for the label the
-    record will carry, so a collected shard says which die it checked. The
-    DEF is the wiring source of the reference netlist and is pinned in the
-    submit record by its own sha256. Each ``--budget`` bounds one call's wall
-    time in the job (``lvs``: each compare) and is pinned the same way.
+    Both go under ``layout/<stage>/in/<label>.*``, named for the label the
+    record will carry, so a collected shard says which die or block it
+    checked. The DEF is the wiring source of the reference netlist and is
+    pinned in the submit record by its own sha256. Each ``--budget`` bounds
+    one call's wall time in the job (``lvs``: each compare) and is pinned the
+    same way. A block check (``blockcheck``) also names the block's top cell
+    and the pin groups the reference joins, both read from the archived tree.
     """
+    block = stage == "blockcheck"
+    calls_allowed = BLOCKCHECK_CALLS if block else DIECHECK_CALLS
     gds, routed = Path(args.gds).resolve(), Path(args.def_file).resolve()
-    budget = parse_budget(args.budget)
-    calls = ("lvs", *DIECHECK_CALLS) if args.break_pin else DIECHECK_CALLS
+    budget = parse_budget(args.budget, calls_allowed)
+    calls = ("lvs", *calls_allowed) if args.break_pin else calls_allowed
     required = sum(
-        budget[stage] + DIECHECK_KILL_GRACE_S for stage in calls if stage in budget
+        budget[stage_] + DIECHECK_KILL_GRACE_S for stage_ in calls if stage_ in budget
     )
     cap = min(args.timeout or HEAVY_TIMEOUT_S, HEAVY_TIMEOUT_S)
     if required > cap:
@@ -380,8 +429,8 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
         if not path.is_file():
             raise DriverError(f"no input at {path}")
     names = {
-        "gds": f"layout/diecheck/in/{args.label}{gds.suffix}",
-        "def": f"layout/diecheck/in/{args.label}.def",
+        "gds": f"layout/{stage}/in/{args.label}{gds.suffix}",
+        "def": f"layout/{stage}/in/{args.label}.def",
     }
     extra[names["gds"]] = gds
     extra[names["def"]] = routed
@@ -396,10 +445,10 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
             for key, name, path in (("gds", names["gds"], gds), ("def", names["def"], routed))
         },
     }
-    job_args = [names["gds"], STAGES["diecheck"]["output"], names["def"]]
-    for stage in DIECHECK_CALLS:
-        if stage in budget:
-            job_args += ["--budget", f"{stage}={budget[stage]}"]
+    job_args = [names["gds"], STAGES[stage]["output"], names["def"]]
+    for stage_ in calls_allowed:
+        if stage_ in budget:
+            job_args += ["--budget", f"{stage_}={budget[stage_]}"]
     staged["input"]["budget"] = budget
     if args.break_pin:
         instance, _, pin = args.break_pin.rpartition(".")
@@ -407,6 +456,27 @@ def _stage_diecheck(args, extra: dict, staged: dict) -> list[str]:
             raise DriverError("--break wants INST.PIN")
         job_args += ["--break", args.break_pin]
         staged["input"]["break"] = args.break_pin
+    if block:
+        hierarchy = subprocess.run(
+            ["klt", "cells", "--top", "--format", "json", str(gds)], capture_output=True, text=True
+        )
+        if hierarchy.returncode:
+            raise DriverError(f"cannot read the block GDS: {hierarchy.stderr.strip()}")
+        tops = [cell["name"] for cell in json.loads(hierarchy.stdout)["cells"]]
+        if tops != [args.top]:
+            raise DriverError(f"expected {args.top} as the only GDS top cell, found {tops}")
+        join = (REPO_ROOT / args.join).resolve()
+        if not join.is_relative_to(REPO_ROOT) or not join.is_file():
+            raise DriverError("--join must name a committed file in this repository")
+        relative = join.relative_to(REPO_ROOT).as_posix()
+        groups = git_bytes("cat-file", "blob", f"{staged['commit']}:{relative}")
+        if groups != join.read_bytes():
+            raise DriverError(f"uncommitted pin groups at {relative}")
+        archive_name = "layout/blockcheck/in/pin-groups.json"
+        extra[archive_name] = groups
+        job_args += ["--top", args.top, "--join", archive_name]
+        staged["input"]["top"] = args.top
+        staged["input"]["join"] = {"name": relative, "sha256": hashlib.sha256(groups).hexdigest()}
     return job_args
 
 
@@ -467,8 +537,8 @@ def cmd_submit(stage: str, args: argparse.Namespace) -> int:
         staged["pad_plan"] = "north-analog"
     if stage == "precheck":
         job_args = _stage_precheck(args, extra, staged)
-    elif stage == "diecheck":
-        job_args = _stage_diecheck(args, extra, staged)
+    elif stage in ("diecheck", "blockcheck"):
+        job_args = _stage_diecheck(args, extra, staged, stage)
     elif stage == "fill":
         job_args = _stage_fill(args, extra, staged)
     elif stage == "reroute":
@@ -619,7 +689,7 @@ def build_parser() -> argparse.ArgumentParser:
             submit_p.add_argument("--id", default="FFFFFFFF")
             submit_p.add_argument("--threads", default="")
             submit_p.add_argument("--workers", default="")
-        if stage == "diecheck":
+        if stage in ("diecheck", "blockcheck"):
             submit_p.add_argument("--gds", required=True)
             submit_p.add_argument("--def", dest="def_file", required=True)
             submit_p.add_argument("--label", required=True)
@@ -637,6 +707,13 @@ def build_parser() -> argparse.ArgumentParser:
                 help="kill a call that outlives its wall time (lvs, drc, density, "
                 "antenna, cup) and record it as a timeout, so the job ends with "
                 "its evidence instead of at the cap",
+            )
+        if stage == "blockcheck":
+            submit_p.add_argument("--top", required=True, choices=("cryo_char_block",), help="the block's top cell")
+            submit_p.add_argument(
+                "--join",
+                default="layout/block/pin-groups.json",
+                help="the committed pin groups the reference joins (relative to the root)",
             )
         if stage == "fill":
             submit_p.add_argument("--gds", required=True, help="the unfilled stream")
@@ -677,6 +754,8 @@ def build_parser() -> argparse.ArgumentParser:
                 help="point layout/die.json at a record committed earlier",
             )
             is_die_p.add_argument("record_id")
+        elif stage == "blockcheck":
+            record_p.add_argument("--no-artifact", action="store_true")
     return parser
 
 

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "mode": "check",
+  "report": "lvs.json",
+  "status": "match",
+  "checks": [
+    {
+      "field": "environment.layout_sha256",
+      "expected": "f29df24078ded497ac802e96af137de95d9b54ddef2c55c6013aae97870f09f0",
+      "actual": "f29df24078ded497ac802e96af137de95d9b54ddef2c55c6013aae97870f09f0",
+      "match": true
+    },
+    {
+      "field": "environment.reference_sha256",
+      "expected": "df450a263a85435e8cf0f487a5e8624c44ce22a91706ec77cfbd3ae134ab6192",
+      "actual": "df450a263a85435e8cf0f487a5e8624c44ce22a91706ec77cfbd3ae134ab6192",
+      "match": true
+    },
+    {
+      "field": "provenance.deck.content_hash",
+      "expected": "sha256:13628653b42748402964e8139c25b46ffb576da5a8b3d81ecd02d475331fc2c5",
+      "actual": "sha256:13628653b42748402964e8139c25b46ffb576da5a8b3d81ecd02d475331fc2c5",
+      "match": true
+    }
+  ],
+  "advisories": []
+}

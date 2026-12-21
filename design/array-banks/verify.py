@@ -17,6 +17,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,7 +25,7 @@ import zipfile
 
 import klayout.db as db
 
-from generate import classify, read_map
+from generate import THIN_OXIDE_NATIVE_CODES, THIN_OXIDE_NATIVE_MODEL, classify, read_map
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
@@ -98,24 +99,104 @@ def swapped(reference, dest):
     Path(dest).write_text("\n".join(lines) + "\n")
 
 
-def runset(family, gds, reference, pdk, dest, *, flavour="nfet_06v0_nvt"):
-    """The PDK's own LVS runset, which recognises the native-Vt implant the curated deck cannot."""
+def _runset_env(scratch):
+    """Provide a minimal `pmap` shim on non-Linux hosts so unmodified `gf180mcu.lvs` logger formatting runs."""
+    if shutil.which("pmap") is not None:
+        return None
+    bindir = scratch / "bin"
+    bindir.mkdir(exist_ok=True)
+    shim = bindir / "pmap"
+    shim.write_text("#!/bin/sh\nprintf ' total          0K                                            \\n'\n")
+    shim.chmod(0o755)
+    return {**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}"}
+
+
+def _patched_lvs_deck(pdk, scratch):
+    """Copy `gf180mcu.lvs` into `scratch` and add unofficial thin-oxide native NMOS (`nfet_03v3_nvt_unofficial`) extraction."""
+    src_dir = pdk / "libs.tech/klayout/tech/lvs"
+    unmodified_includes = {
+        "rule_decks/mos_derivations.lvs": f"sha256:{sha(src_dir / 'rule_decks/mos_derivations.lvs')}",
+        "rule_decks/mos_extraction.lvs": f"sha256:{sha(src_dir / 'rule_decks/mos_extraction.lvs')}",
+    }
+    lvs_dir = scratch / "lvs_patched_thin_native"
+    if not lvs_dir.exists():
+        shutil.copytree(src_dir, lvs_dir)
+        deriv = lvs_dir / "rule_decks/mos_derivations.lvs"
+        deriv_text = deriv.read_text()
+        anchor_d = "ngate_nat = ngate_6v_n_dw.and(nat).not(nmos_exclude_)"
+        if anchor_d not in deriv_text:
+            raise ValueError("unexpected mos_derivations.lvs layout")
+        deriv.write_text(
+            deriv_text.replace(
+                anchor_d,
+                anchor_d + "\n"
+                "# Unofficial thin-oxide (no Dualgate) Native Vt NMOS gate (not a PDK device)\n"
+                "ngate_nat_lv_unofficial = ngate_lv_n_dw.and(nat).not(nmos_exclude_)",
+                1,
+            )
+        )
+        extr = lvs_dir / "rule_decks/mos_extraction.lvs"
+        extr_text = extr.read_text()
+        anchor_e = (
+            "extract_devices(mos4('nfet_06v0_nvt'),\n"
+            "                { 'SD' => nsd, 'G' => ngate_nat, 'tS' => nsd, 'tD' => nsd, 'tG' => poly2_con, 'W' => sub })"
+        )
+        if anchor_e not in extr_text:
+            raise ValueError("unexpected mos_extraction.lvs layout")
+        extr.write_text(
+            extr_text.replace(
+                anchor_e,
+                anchor_e + "\n\n"
+                "# Unofficial thin-oxide (no Dualgate) Native Vt NMOS transistor (not a PDK device)\n"
+                f"extract_devices(mos4('{THIN_OXIDE_NATIVE_MODEL}'),\n"
+                "                { 'SD' => nsd, 'G' => ngate_nat_lv_unofficial, 'tS' => nsd, 'tD' => nsd, 'tG' => poly2_con, 'W' => sub })",
+                1,
+            )
+        )
+    patched_includes = {
+        "rule_decks/mos_derivations.lvs": f"sha256:{sha(lvs_dir / 'rule_decks/mos_derivations.lvs')}",
+        "rule_decks/mos_extraction.lvs": f"sha256:{sha(lvs_dir / 'rule_decks/mos_extraction.lvs')}",
+    }
+    return lvs_dir / "gf180mcu.lvs", unmodified_includes, patched_includes
+
+
+def runset(family, gds, reference, pdk, dest, *, flavour="nfet_06v0_nvt", deck_file=None,
+           include_thin_native=False, force_all_flavour=False, env=None):
+    """Run the PDK `gf180mcu.lvs` runset (unmodified by default, or locally patched when `deck_file` is supplied)."""
     top = "array_" + family
-    lines = []
+    cards = []
+    kept_ports = []
+    has_vss = False
     for line in Path(reference).read_text().splitlines():
         card = re.match(r"^Xc(\d+) (\S+) (\S+) (\S+) (\S+) (\S+) L=(\S+)U W=(\S+)U$", line)
         if card:
-            c, d, g, s, b, _, length, width = card.groups()
-            line = f"Mc{c} {d} {g} {s} {b} {flavour} m=1 w={float(width) * 1e-6:.3e} l={float(length) * 1e-6:.3e} nf=1"
-        elif line.startswith((".SUBCKT", ".ENDS")):
-            line = line.lower()
-        lines.append(line)
+            c, d, g, s, b, model, length, width = card.groups()
+            if model == THIN_OXIDE_NATIVE_MODEL and not include_thin_native:
+                continue
+            chosen = flavour if (force_all_flavour or model != THIN_OXIDE_NATIVE_MODEL) else model
+            cards.append(
+                f"Mc{c} {d} {g} {s} {b} {chosen} m=1 w={float(width) * 1e-6:.3e} l={float(length) * 1e-6:.3e} nf=1"
+            )
+            kept_ports.extend([d, g, s])
+            if b == "VSS":
+                has_vss = True
+            else:
+                kept_ports.append(b)
+    if has_vss:
+        kept_ports.append("VSS")
+    lines = [
+        f"* {top}: runset reference ({len(cards)} extracted transistors)",
+        f".subckt {top} {' '.join(kept_ports)}",
+        *cards,
+        f".ends {top}",
+    ]
     path = Path(dest)
     path.write_text("\n".join(lines) + "\n")
+    chosen_deck = deck_file if deck_file is not None else (pdk / "libs.tech/klayout/tech/lvs/gf180mcu.lvs")
     request = {"layout": {"file": str(gds), "top": top}, "reference": {"netlist": str(path), "top": top},
                "engine": "klayout-runset", "deck_vars": {"top_lvl_pins": "true"},
-               "deck_file": str(pdk / "libs.tech/klayout/tech/lvs/gf180mcu.lvs"), "portable_paths": True}
-    return run(["lvs", "-", "--no-progress"], request=request, codes=(0, 3), cwd=HERE)
+               "deck_file": str(chosen_deck), "portable_paths": True}
+    return run(["lvs", "-", "--no-progress"], request=request, codes=(0, 3), cwd=HERE, env=env)
 
 
 def densities(gds):
@@ -181,7 +262,7 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
         raise ValueError(f"{family}: the foundry deck reported {native['rule_counts']}")
     envelopes = {f"array_{family}.{name}.json": envelope(report, pdk.parent)
                  for name, report in (("drc-native", native), ("drc-curated", curated))}
-    device_map = {"nfet_06v0_nvt": "nfet"} if family == "nnative" else None
+    device_map = {"nfet_06v0_nvt": "nfet", THIN_OXIDE_NATIVE_MODEL: "nfet"} if family == "nnative" else None
     devices = len(cells)
     lvs_report = lvs("array_" + family, gds, reference, device_map=device_map,
                      nets=len(bank["pins"]), devices=devices, expected=bank["pins"])
@@ -194,16 +275,57 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
         raise ValueError(f"{family}: the curated deck flagged the bank beyond its bare foundry cells: {curated['rule_counts']}")
     runset_result = None
     if family == "nnative":
-        report = runset(family, gds, reference, pdk, scratch / "array_nnative.runset.spice")
-        plain = runset(family, gds, reference, pdk, scratch / "array_nnative.plain.spice", flavour="nfet_06v0")
-        for name, result in (("lvs-runset", report), ("lvs-runset-plain6v", plain)):
+        env = _runset_env(scratch)
+        thick_devices = devices - len(THIN_OXIDE_NATIVE_CODES)
+        report = runset(family, gds, reference, pdk, scratch / "array_nnative.runset.spice", env=env)
+        plain = runset(family, gds, reference, pdk, scratch / "array_nnative.plain.spice",
+                       flavour="nfet_06v0", env=env)
+        patched_deck, unmodified_includes, patched_includes = _patched_lvs_deck(pdk, scratch)
+        patched = runset(family, gds, reference, pdk, scratch / "array_nnative.patched.spice",
+                         deck_file=patched_deck, include_thin_native=True, env=env)
+        patched_all6v = runset(family, gds, reference, pdk, scratch / "array_nnative.patched-all6v.spice",
+                               deck_file=patched_deck, include_thin_native=True, force_all_flavour=True, env=env)
+        for rep in (report, plain):
+            rep["provenance"]["runset"]["include_sha256"] = unmodified_includes
+        for rep in (patched, patched_all6v):
+            rep["provenance"]["runset"]["unmodified_include_sha256"] = unmodified_includes
+            rep["provenance"]["runset"]["patched_include_sha256"] = patched_includes
+        for name, result in (
+            ("lvs-runset", report),
+            ("lvs-runset-plain6v", plain),
+            ("lvs-runset-patched", patched),
+            ("lvs-runset-patched-all6v", patched_all6v),
+        ):
             envelopes[f"array_nnative.{name}.json"] = envelope(result, pdk.parent)
-        lvs_matched(report, bank["pins"], nets=len(bank["pins"]), devices=devices, label="native-Vt runset LVS")
+        thin_pins = {f"c{code:03d}_{terminal}" for code in THIN_OXIDE_NATIVE_CODES for terminal in "DGS"}
+        thick_pins = bank["pins"].keys() - thin_pins
+        if len(thick_pins) != 3 * thick_devices + 1:
+            raise ValueError("native-Vt unmodified runset expects D, G, S per thick-oxide device and shared VSS")
+        lvs_matched(report, thick_pins, nets=len(thick_pins), devices=thick_devices, label="native-Vt unmodified runset LVS")
         if plain["status"] != "mismatch":
             raise ValueError("a plain 6 V NFET reference matched the native-Vt bank")
-        runset_result = {"status": report["status"], "counts": report["counts"], "plain_6v_reference": plain["status"],
-                         "deck_file": report["provenance"]["runset"]["deck_file"],
-                         "deck_sha256": report["provenance"]["runset"]["content_hash"]}
+        lvs_matched(patched, bank["pins"], nets=len(bank["pins"]), devices=devices, label="native-Vt patched runset LVS")
+        if patched_all6v["status"] != "mismatch" or patched_all6v["counts"]["devices"]["matched"] != thick_devices:
+            raise ValueError(f"all-6V native reference unexpectedly matched patched thin-oxide native runset: {patched_all6v['counts']}")
+        runset_result = {
+            "status": report["status"],
+            "counts": report["counts"],
+            "omitted_thin_oxide_native_codes": sorted(THIN_OXIDE_NATIVE_CODES),
+            "plain_6v_reference": plain["status"],
+            "deck_file": report["provenance"]["runset"]["deck_file"],
+            "deck_sha256": report["provenance"]["runset"]["content_hash"],
+            "include_sha256": unmodified_includes,
+            "patched_thin_oxide_native": {
+                "unofficial_model": THIN_OXIDE_NATIVE_MODEL,
+                "status": patched["status"],
+                "counts": patched["counts"],
+                "thick_oxide_devices": thick_devices,
+                "thin_oxide_native_devices": len(THIN_OXIDE_NATIVE_CODES),
+                "all_6v_native_reference": patched_all6v["status"],
+                "unmodified_include_sha256": unmodified_includes,
+                "patched_include_sha256": patched_includes,
+            },
+        }
     return {
         "gds_sha256": sha(gds), "reference_sha256": sha(reference),
         "outline_nm": bank["outline_nm"], "area_um2": bank["area_um2"],
@@ -274,6 +396,8 @@ def main():
     parser.add_argument("--record", action="store_true")
     parser.add_argument("--nist-archive", type=Path, help="MPW-5 Test Tile.zip, to derive the no-trace codes")
     args = parser.parse_args()
+    if args.record and args.nist_archive is None:
+        parser.error("--record requires --nist-archive to verify the per-code trace evidence")
     pdk = args.pdk.resolve()
     os.environ["PDK_ROOT"] = str(pdk.parent)
     interface = json.loads((HERE / "interface.json").read_text())

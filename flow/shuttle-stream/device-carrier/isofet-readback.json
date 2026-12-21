@@ -1,0 +1,565 @@
+{
+  "schema": "gf180-cryo-char.flow/carrier-isofet-readback/1",
+  "parent_gds_sha256": "e729bf65af0eda433c6f254b2c492e68fc1f7ff44d49872a6312a1ad9b1c23b3",
+  "parent_def_sha256": "5942c43792b4b087be5353f65e350bdc27488ffba57aa9438666d8aa4b8f5aba",
+  "intact": {
+    "gds_sha256": "e729bf65af0eda433c6f254b2c492e68fc1f7ff44d49872a6312a1ad9b1c23b3",
+    "signal_nets": 1638,
+    "signal_nets_physically_connected": 582,
+    "isolated_fets": {
+      "paths": 64,
+      "paths_connected": 64,
+      "complete_duts": 16,
+      "incomplete_duts": [],
+      "open": [],
+      "terminals": [
+        {
+          "code": 401,
+          "terminal": "D",
+          "net": "F1_401",
+          "specimen_pin": "dut_isofet_bank.F1_401",
+          "selector_pin": "sw_bank_25.F1_401",
+          "conductors": 1
+        },
+        {
+          "code": 401,
+          "terminal": "G",
+          "net": "F2_401",
+          "specimen_pin": "dut_isofet_bank.F2_401",
+          "selector_pin": "sw_bank_25.F2_401",
+          "conductors": 1
+        },
+        {
+          "code": 401,
+          "terminal": "S",
+          "net": "F3_401",
+          "specimen_pin": "dut_isofet_bank.F3_401",
+          "selector_pin": "sw_bank_25.F3_401",
+          "conductors": 1
+        },
+        {
+          "code": 401,
+          "terminal": "B",
+          "net": "F4_401",
+          "specimen_pin": "dut_isofet_bank.F4_401",
+          "selector_pin": "sw_bank_25.F4_401",
+          "conductors": 1
+        },
+        {
+          "code": 402,
+          "terminal": "D",
+          "net": "F1_402",
+          "specimen_pin": "dut_isofet_bank.F1_402",
+          "selector_pin": "sw_bank_25.F1_402",
+          "conductors": 1
+        },
+        {
+          "code": 402,
+          "terminal": "G",
+          "net": "F2_402",
+          "specimen_pin": "dut_isofet_bank.F2_402",
+          "selector_pin": "sw_bank_25.F2_402",
+          "conductors": 1
+        },
+        {
+          "code": 402,
+          "terminal": "S",
+          "net": "F3_402",
+          "specimen_pin": "dut_isofet_bank.F3_402",
+          "selector_pin": "sw_bank_25.F3_402",
+          "conductors": 1
+        },
+        {
+          "code": 402,
+          "terminal": "B",
+          "net": "F4_402",
+          "specimen_pin": "dut_isofet_bank.F4_402",
+          "selector_pin": "sw_bank_25.F4_402",
+          "conductors": 1
+        },
+        {
+          "code": 403,
+          "terminal": "D",
+          "net": "F1_403",
+          "specimen_pin": "dut_isofet_bank.F1_403",
+          "selector_pin": "sw_bank_25.F1_403",
+          "conductors": 1
+        },
+        {
+          "code": 403,
+          "terminal": "G",
+          "net": "F2_403",
+          "specimen_pin": "dut_isofet_bank.F2_403",
+          "selector_pin": "sw_bank_25.F2_403",
+          "conductors": 1
+        },
+        {
+          "code": 403,
+          "terminal": "S",
+          "net": "F3_403",
+          "specimen_pin": "dut_isofet_bank.F3_403",
+          "selector_pin": "sw_bank_25.F3_403",
+          "conductors": 1
+        },
+        {
+          "code": 403,
+          "terminal": "B",
+          "net": "F4_403",
+          "specimen_pin": "dut_isofet_bank.F4_403",
+          "selector_pin": "sw_bank_25.F4_403",
+          "conductors": 1
+        },
+        {
+          "code": 404,
+          "terminal": "D",
+          "net": "F1_404",
+          "specimen_pin": "dut_isofet_bank.F1_404",
+          "selector_pin": "sw_bank_25.F1_404",
+          "conductors": 1
+        },
+        {
+          "code": 404,
+          "terminal": "G",
+          "net": "F2_404",
+          "specimen_pin": "dut_isofet_bank.F2_404",
+          "selector_pin": "sw_bank_25.F2_404",
+          "conductors": 1
+        },
+        {
+          "code": 404,
+          "terminal": "S",
+          "net": "F3_404",
+          "specimen_pin": "dut_isofet_bank.F3_404",
+          "selector_pin": "sw_bank_25.F3_404",
+          "conductors": 1
+        },
+        {
+          "code": 404,
+          "terminal": "B",
+          "net": "F4_404",
+          "specimen_pin": "dut_isofet_bank.F4_404",
+          "selector_pin": "sw_bank_25.F4_404",
+          "conductors": 1
+        },
+        {
+          "code": 405,
+          "terminal": "D",
+          "net": "F1_405",
+          "specimen_pin": "dut_isofet_bank.F1_405",
+          "selector_pin": "sw_bank_25.F1_405",
+          "conductors": 1
+        },
+        {
+          "code": 405,
+          "terminal": "G",
+          "net": "F2_405",
+          "specimen_pin": "dut_isofet_bank.F2_405",
+          "selector_pin": "sw_bank_25.F2_405",
+          "conductors": 1
+        },
+        {
+          "code": 405,
+          "terminal": "S",
+          "net": "F3_405",
+          "specimen_pin": "dut_isofet_bank.F3_405",
+          "selector_pin": "sw_bank_25.F3_405",
+          "conductors": 1
+        },
+        {
+          "code": 405,
+          "terminal": "B",
+          "net": "F4_405",
+          "specimen_pin": "dut_isofet_bank.F4_405",
+          "selector_pin": "sw_bank_25.F4_405",
+          "conductors": 1
+        },
+        {
+          "code": 406,
+          "terminal": "D",
+          "net": "F1_406",
+          "specimen_pin": "dut_isofet_bank.F1_406",
+          "selector_pin": "sw_bank_25.F1_406",
+          "conductors": 1
+        },
+        {
+          "code": 406,
+          "terminal": "G",
+          "net": "F2_406",
+          "specimen_pin": "dut_isofet_bank.F2_406",
+          "selector_pin": "sw_bank_25.F2_406",
+          "conductors": 1
+        },
+        {
+          "code": 406,
+          "terminal": "S",
+          "net": "F3_406",
+          "specimen_pin": "dut_isofet_bank.F3_406",
+          "selector_pin": "sw_bank_25.F3_406",
+          "conductors": 1
+        },
+        {
+          "code": 406,
+          "terminal": "B",
+          "net": "F4_406",
+          "specimen_pin": "dut_isofet_bank.F4_406",
+          "selector_pin": "sw_bank_25.F4_406",
+          "conductors": 1
+        },
+        {
+          "code": 407,
+          "terminal": "D",
+          "net": "F1_407",
+          "specimen_pin": "dut_isofet_bank.F1_407",
+          "selector_pin": "sw_bank_25.F1_407",
+          "conductors": 1
+        },
+        {
+          "code": 407,
+          "terminal": "G",
+          "net": "F2_407",
+          "specimen_pin": "dut_isofet_bank.F2_407",
+          "selector_pin": "sw_bank_25.F2_407",
+          "conductors": 1
+        },
+        {
+          "code": 407,
+          "terminal": "S",
+          "net": "F3_407",
+          "specimen_pin": "dut_isofet_bank.F3_407",
+          "selector_pin": "sw_bank_25.F3_407",
+          "conductors": 1
+        },
+        {
+          "code": 407,
+          "terminal": "B",
+          "net": "F4_407",
+          "specimen_pin": "dut_isofet_bank.F4_407",
+          "selector_pin": "sw_bank_25.F4_407",
+          "conductors": 1
+        },
+        {
+          "code": 408,
+          "terminal": "D",
+          "net": "F1_408",
+          "specimen_pin": "dut_isofet_bank.F1_408",
+          "selector_pin": "sw_bank_25.F1_408",
+          "conductors": 1
+        },
+        {
+          "code": 408,
+          "terminal": "G",
+          "net": "F2_408",
+          "specimen_pin": "dut_isofet_bank.F2_408",
+          "selector_pin": "sw_bank_25.F2_408",
+          "conductors": 1
+        },
+        {
+          "code": 408,
+          "terminal": "S",
+          "net": "F3_408",
+          "specimen_pin": "dut_isofet_bank.F3_408",
+          "selector_pin": "sw_bank_25.F3_408",
+          "conductors": 1
+        },
+        {
+          "code": 408,
+          "terminal": "B",
+          "net": "F4_408",
+          "specimen_pin": "dut_isofet_bank.F4_408",
+          "selector_pin": "sw_bank_25.F4_408",
+          "conductors": 1
+        },
+        {
+          "code": 409,
+          "terminal": "D",
+          "net": "F1_409",
+          "specimen_pin": "dut_isofet_bank.F1_409",
+          "selector_pin": "sw_bank_25.F1_409",
+          "conductors": 1
+        },
+        {
+          "code": 409,
+          "terminal": "G",
+          "net": "F2_409",
+          "specimen_pin": "dut_isofet_bank.F2_409",
+          "selector_pin": "sw_bank_25.F2_409",
+          "conductors": 1
+        },
+        {
+          "code": 409,
+          "terminal": "S",
+          "net": "F3_409",
+          "specimen_pin": "dut_isofet_bank.F3_409",
+          "selector_pin": "sw_bank_25.F3_409",
+          "conductors": 1
+        },
+        {
+          "code": 409,
+          "terminal": "B",
+          "net": "F4_409",
+          "specimen_pin": "dut_isofet_bank.F4_409",
+          "selector_pin": "sw_bank_25.F4_409",
+          "conductors": 1
+        },
+        {
+          "code": 410,
+          "terminal": "D",
+          "net": "F1_410",
+          "specimen_pin": "dut_isofet_bank.F1_410",
+          "selector_pin": "sw_bank_25.F1_410",
+          "conductors": 1
+        },
+        {
+          "code": 410,
+          "terminal": "G",
+          "net": "F2_410",
+          "specimen_pin": "dut_isofet_bank.F2_410",
+          "selector_pin": "sw_bank_25.F2_410",
+          "conductors": 1
+        },
+        {
+          "code": 410,
+          "terminal": "S",
+          "net": "F3_410",
+          "specimen_pin": "dut_isofet_bank.F3_410",
+          "selector_pin": "sw_bank_25.F3_410",
+          "conductors": 1
+        },
+        {
+          "code": 410,
+          "terminal": "B",
+          "net": "F4_410",
+          "specimen_pin": "dut_isofet_bank.F4_410",
+          "selector_pin": "sw_bank_25.F4_410",
+          "conductors": 1
+        },
+        {
+          "code": 411,
+          "terminal": "D",
+          "net": "F1_411",
+          "specimen_pin": "dut_isofet_bank.F1_411",
+          "selector_pin": "sw_bank_25.F1_411",
+          "conductors": 1
+        },
+        {
+          "code": 411,
+          "terminal": "G",
+          "net": "F2_411",
+          "specimen_pin": "dut_isofet_bank.F2_411",
+          "selector_pin": "sw_bank_25.F2_411",
+          "conductors": 1
+        },
+        {
+          "code": 411,
+          "terminal": "S",
+          "net": "F3_411",
+          "specimen_pin": "dut_isofet_bank.F3_411",
+          "selector_pin": "sw_bank_25.F3_411",
+          "conductors": 1
+        },
+        {
+          "code": 411,
+          "terminal": "B",
+          "net": "F4_411",
+          "specimen_pin": "dut_isofet_bank.F4_411",
+          "selector_pin": "sw_bank_25.F4_411",
+          "conductors": 1
+        },
+        {
+          "code": 412,
+          "terminal": "D",
+          "net": "F1_412",
+          "specimen_pin": "dut_isofet_bank.F1_412",
+          "selector_pin": "sw_bank_25.F1_412",
+          "conductors": 1
+        },
+        {
+          "code": 412,
+          "terminal": "G",
+          "net": "F2_412",
+          "specimen_pin": "dut_isofet_bank.F2_412",
+          "selector_pin": "sw_bank_25.F2_412",
+          "conductors": 1
+        },
+        {
+          "code": 412,
+          "terminal": "S",
+          "net": "F3_412",
+          "specimen_pin": "dut_isofet_bank.F3_412",
+          "selector_pin": "sw_bank_25.F3_412",
+          "conductors": 1
+        },
+        {
+          "code": 412,
+          "terminal": "B",
+          "net": "F4_412",
+          "specimen_pin": "dut_isofet_bank.F4_412",
+          "selector_pin": "sw_bank_25.F4_412",
+          "conductors": 1
+        },
+        {
+          "code": 413,
+          "terminal": "D",
+          "net": "F1_413",
+          "specimen_pin": "dut_isofet_bank.F1_413",
+          "selector_pin": "sw_bank_25.F1_413",
+          "conductors": 1
+        },
+        {
+          "code": 413,
+          "terminal": "G",
+          "net": "F2_413",
+          "specimen_pin": "dut_isofet_bank.F2_413",
+          "selector_pin": "sw_bank_25.F2_413",
+          "conductors": 1
+        },
+        {
+          "code": 413,
+          "terminal": "S",
+          "net": "F3_413",
+          "specimen_pin": "dut_isofet_bank.F3_413",
+          "selector_pin": "sw_bank_25.F3_413",
+          "conductors": 1
+        },
+        {
+          "code": 413,
+          "terminal": "B",
+          "net": "F4_413",
+          "specimen_pin": "dut_isofet_bank.F4_413",
+          "selector_pin": "sw_bank_25.F4_413",
+          "conductors": 1
+        },
+        {
+          "code": 414,
+          "terminal": "D",
+          "net": "F1_414",
+          "specimen_pin": "dut_isofet_bank.F1_414",
+          "selector_pin": "sw_bank_25.F1_414",
+          "conductors": 1
+        },
+        {
+          "code": 414,
+          "terminal": "G",
+          "net": "F2_414",
+          "specimen_pin": "dut_isofet_bank.F2_414",
+          "selector_pin": "sw_bank_25.F2_414",
+          "conductors": 1
+        },
+        {
+          "code": 414,
+          "terminal": "S",
+          "net": "F3_414",
+          "specimen_pin": "dut_isofet_bank.F3_414",
+          "selector_pin": "sw_bank_25.F3_414",
+          "conductors": 1
+        },
+        {
+          "code": 414,
+          "terminal": "B",
+          "net": "F4_414",
+          "specimen_pin": "dut_isofet_bank.F4_414",
+          "selector_pin": "sw_bank_25.F4_414",
+          "conductors": 1
+        },
+        {
+          "code": 415,
+          "terminal": "D",
+          "net": "F1_415",
+          "specimen_pin": "dut_isofet_bank.F1_415",
+          "selector_pin": "sw_bank_25.F1_415",
+          "conductors": 1
+        },
+        {
+          "code": 415,
+          "terminal": "G",
+          "net": "F2_415",
+          "specimen_pin": "dut_isofet_bank.F2_415",
+          "selector_pin": "sw_bank_25.F2_415",
+          "conductors": 1
+        },
+        {
+          "code": 415,
+          "terminal": "S",
+          "net": "F3_415",
+          "specimen_pin": "dut_isofet_bank.F3_415",
+          "selector_pin": "sw_bank_25.F3_415",
+          "conductors": 1
+        },
+        {
+          "code": 415,
+          "terminal": "B",
+          "net": "F4_415",
+          "specimen_pin": "dut_isofet_bank.F4_415",
+          "selector_pin": "sw_bank_25.F4_415",
+          "conductors": 1
+        },
+        {
+          "code": 416,
+          "terminal": "D",
+          "net": "F1_416",
+          "specimen_pin": "dut_isofet_bank.F1_416",
+          "selector_pin": "sw_bank_26.F1_416",
+          "conductors": 1
+        },
+        {
+          "code": 416,
+          "terminal": "G",
+          "net": "F2_416",
+          "specimen_pin": "dut_isofet_bank.F2_416",
+          "selector_pin": "sw_bank_26.F2_416",
+          "conductors": 1
+        },
+        {
+          "code": 416,
+          "terminal": "S",
+          "net": "F3_416",
+          "specimen_pin": "dut_isofet_bank.F3_416",
+          "selector_pin": "sw_bank_26.F3_416",
+          "conductors": 1
+        },
+        {
+          "code": 416,
+          "terminal": "B",
+          "net": "F4_416",
+          "specimen_pin": "dut_isofet_bank.F4_416",
+          "selector_pin": "sw_bank_26.F4_416",
+          "conductors": 1
+        }
+      ]
+    }
+  },
+  "fault_control": {
+    "name": "open-isofet-401-drain",
+    "net": "F1_401",
+    "code": 401,
+    "terminal": "D",
+    "layer": [
+      36,
+      0
+    ],
+    "box_nm": [
+      446040,
+      3912880,
+      446600,
+      3913680
+    ],
+    "removed_nm2": 224000,
+    "gds_sha256": "30010d9ca72fda1d48197302e330230a0a56a77a199059261e4b9e05a4cdce6c",
+    "signal_nets": 1638,
+    "signal_nets_physically_connected": 581,
+    "lost": [
+      "F1_401"
+    ],
+    "isolated_fets": {
+      "paths": 64,
+      "paths_connected": 63,
+      "complete_duts": 15,
+      "incomplete_duts": [
+        401
+      ],
+      "open": [
+        "401 D F1_401"
+      ]
+    }
+  }
+}

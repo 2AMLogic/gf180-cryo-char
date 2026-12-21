@@ -2,6 +2,8 @@
 
 Status: RATIFIED on merge
 
+Proposed amendment: [Decision 0005](0005-oscillator-receiver-mode.md#qualification-status) narrows V2A on ratification. It retains the 1.4 V simulation result at the recorded corners and makes supply-current qualification pending fixture or silicon measurements.
+
 The rows below take effect on merge after independent EE and market review and operator approval of the same revision. A push starts those reviews over. This record changes no row or bound of decision 0001: the `RO VRO current` allowance stays at 100 nA and relaxing it is not proposed.
 
 ## Decision

@@ -1,0 +1,6 @@
+* One GF180D measurement pad with ideal rails and no DUT or switch
+Vrail supply 0 {rail_dc}
+Vm pad 0 DC {pad_dc} AC 0.01
+Xpad pad supply 0 supply 0 gf180mcu_fd_io__asig_5p0
+Vcheck clamps 0 DC {pad_dc}
+Xclamp clamps supply pad_clamps

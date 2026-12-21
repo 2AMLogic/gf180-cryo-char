@@ -1,0 +1,51 @@
+{
+  "logic_v": 3.3,
+  "vro_v": 1.8,
+  "enabled_rings": 0,
+  "read_edges_ns": [
+    10,
+    30
+  ],
+  "read_edge_rise_ns": 0.2,
+  "step_ps": 5,
+  "internal_low_max_v": 0.33,
+  "internal_high_min_v": 2.97,
+  "read_drive": "ideal logic edges at the bank terminal read; read_b from a controller-supply 7-track inv_1; the die route from the select register is not included",
+  "bank_gds_sha256": "87600d0f01b1a5d967e80f646d3e3603740c70f1446db3bd63e6e28fa9e4abca",
+  "bank_pex_sha256": "bc8de92ae14f5a25e983a000d163056b91eba7411fc038b0b54618b38e7d336f",
+  "mos_model_sha256": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
+  "inverter_model_sha256": "0e126c5e10e45e705a83acfa47f6fd2c4ef0357e99c339dec43cdc16bfb13664",
+  "ngspice": 47,
+  "transistor_gates": [
+    "read",
+    "read__t0",
+    "read__t1",
+    "read__t2",
+    "read__t3",
+    "read__t4",
+    "read__t6",
+    "read__t7",
+    "read_b",
+    "read_b__t0",
+    "read_b__t1",
+    "read_b__t2",
+    "read_b__t3",
+    "read_b__t4",
+    "read_b__t6",
+    "read_b__t7"
+  ],
+  "cases": [
+    {
+      "corner": "typical",
+      "temperature_c": 25,
+      "to_frequency_settled_by_ns": 1.087499999999999,
+      "to_current_settled_by_ns": 1.5324999999999973
+    },
+    {
+      "corner": "ss",
+      "temperature_c": 125,
+      "to_frequency_settled_by_ns": 1.7075000000000005,
+      "to_current_settled_by_ns": 2.487499999999995
+    }
+  ]
+}

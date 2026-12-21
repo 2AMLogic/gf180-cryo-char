@@ -16,12 +16,18 @@ import klayout.db as db
 
 from assemble import digest, stream
 from layout import klt
-from layout.selection import route, switch_banks
+from layout.gds import write_gds
+from layout.selection import switch_banks
+from ring_codes import CODES
 
 BANK = "dut_ro_bank"
 
-CODES = (482, 483, 484, 487, 994, 995, 996, 999)
 BUSES = ("F1", "S1", "F2", "S2")
+
+
+def cut(layout, name, path):
+    """Write one cell of a stream, with its children, as the view an extraction reads."""
+    return write_gds(layout, path, cell=layout.cell(name))
 
 
 def extract_selectors(layout, scratch, pdk):
@@ -32,16 +38,12 @@ def extract_selectors(layout, scratch, pdk):
     for bank in sorted({code // 16 for code in CODES}):
         name = f"sw_bank_{bank}"
         pins = subcircuits[name]
-        opts = route.options()
-        opts.select_cell(layout.cell(name).cell_index())
-        path = scratch / (name + ".gds")
-        layout.write(str(path), opts)
+        path = cut(layout, name, scratch / (name + ".gds"))
         report = klt.extract(path, name, scratch / (name + ".spi"), pdk=pdk, pins=pins,
                              cwd=switch_banks.HERE)
         result = switch_banks.lvs(path, name, pins, reference)
-        switch_banks.matched(result, pins, len(report["devices"]))
+        counts[bank] = klt.lvs_matched(result, pins, devices=len(report["devices"]), multi_label=True, label=name)
         models[bank] = switch_banks.model_of(report)["switches"]
-        counts[bank] = result["counts"]
     return models, counts
 
 
@@ -105,9 +107,9 @@ def check_paths(models):
             "stimulus": "ideal complementary selector controls"}
 
 
-def refusal(check, *args):
+def refusal(check, *args, **kwargs):
     try:
-        check(*args)
+        check(*args, **kwargs)
     except ValueError as error:
         return str(error)
     raise ValueError("A faulty selector passed the Kelvin path check")
@@ -150,6 +152,31 @@ def model_controls(models):
     return {name: refusal(check_paths, edited(change)) for name, change in faults.items()}
 
 
+def strap_mismatch(result, extracted, pins, name):
+    """Require the single F1–S1 merge in the extraction and its effect on LVS."""
+    counts, correspondence = klt.lvs_comparison(result, label=name)
+    if result.get("status") != "mismatch":
+        raise ValueError(f"{name}: expected an LVS mismatch for the F1–S1 strap, got {result.get('status')!r}")
+
+    merged = [sorted(group["labels"]) for group in extracted["merged_net_labels"]]
+    lost_pins = [finding["net"]["reference"] for finding in result["mismatches"]
+                 if finding["category"] == "net.merged" and finding["severity"] == "error"]
+    if merged != [["F1", "S1"]] or lost_pins not in (["F1"], ["S1"]):
+        raise ValueError(f"{name}: the extraction and LVS must confirm a single F1–S1 merge")
+
+    drawn_nets, drawn_devices = len(extracted["nets"]), len(extracted["devices"])
+    expected = {"nets": (drawn_nets, drawn_nets + 1), "pins": (len(pins) - 1, len(pins)),
+                "devices": (drawn_devices, drawn_devices)}
+    for kind, (layout_count, reference_count) in expected.items():
+        row = counts[kind]
+        if (row["layout"] != layout_count or row["reference"] != reference_count
+                or row["matched"] > reference_count):
+            raise ValueError(f"{name}: inconsistent {kind} counts for the F1–S1 strap: {row}")
+    if len(correspondence) != counts["nets"]["matched"] or not 0 < len(correspondence) <= drawn_nets:
+        raise ValueError(f"{name}: incomplete LVS net correspondence for the F1–S1 strap")
+    return f"LVS mismatch {counts}"
+
+
 def strap_control(layout, scratch, pdk):
     """Draw a Metal2 bar between the F1 and S1 pin labels of one selector master."""
     name = f"sw_bank_{CODES[0] // 16}"
@@ -163,14 +190,11 @@ def strap_control(layout, scratch, pdk):
             at.setdefault(shape.text.string, db.Point(shape.text.x, shape.text.y))
     bar = db.Box(at["F1"], at["S1"]).enlarged(210)
     cell.shapes(copy.layer(36, 0)).insert(bar)
-    opts = route.options()
-    opts.select_cell(cell.cell_index())
-    path = scratch / "strapped.gds"
-    copy.write(str(path), opts)
+    path = cut(copy, name, scratch / "strapped.gds")
     report = klt.extract(path, name, scratch / "strapped.spi", pdk=pdk, pins=pins, cwd=switch_banks.HERE)
     result = switch_banks.lvs(path, name, pins, switch_banks.REFERENCE, codes=(0, 3))
-    return {"master": name, "metal2_bar_nm": [bar.left, bar.bottom, bar.right, bar.top],
-            "lvs": refusal(switch_banks.matched, result, pins, len(report["devices"]))}
+    reason = strap_mismatch(result, report, pins, name)
+    return {"master": name, "metal2_bar_nm": [bar.left, bar.bottom, bar.right, bar.top], "lvs": reason}
 
 
 if __name__ == "__main__":

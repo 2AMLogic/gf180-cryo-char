@@ -9,7 +9,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import subprocess
 import sys
 import tempfile
 from urllib.request import urlopen
@@ -18,8 +17,8 @@ import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from layout.gds import write_gds  # noqa: E402
 from layout.records import sha256_file  # noqa: E402
+from layout.selection import landing  # noqa: E402
 LIBRARIES = {
     "7t": "gf180mcu_fd_sc_mcu7t5v0",
     "9t": "gf180mcu_fd_sc_mcu9t5v0",
@@ -230,28 +229,16 @@ def generate(family, pdk, dest, fill_script, scratch):
         end = db.Point(x, core.top + 15000 if positive else core.bottom - 15000)
         route(36, [start, db.Point(x, y), end], 700)
         label(36, end, name)
-    unfilled = scratch / f"ro_{family}.gds"
-    filled = scratch / f"filled-{family}.gds"
-    write_gds(layout, unfilled)
-    subprocess.run(
-        [
-            sys.executable,
-            fill_script,
-            "--input",
-            unfilled,
-            "--output",
-            filled,
-            "--top",
-            top.name,
-            "--report",
-            dest / f"ro_{family}.fill.json",
-        ],
-        check=True,
+    landing.fill_stream(
+        layout,
+        top.name,
+        dest / f"ro_{family}.gds",
+        dest / f"ro_{family}.fill.json",
+        fill_script,
+        unfilled=scratch / f"ro_{family}.gds",
+        filled=scratch / f"filled-{family}.gds",
+        trim=False,
     )
-    final = db.Layout()
-    final.read(str(filled))
-    final.cell("density_fill").name = f"ro_{family}__density_fill"
-    write_gds(final, dest / f"ro_{family}.gds")
     reference(family, paths["spice"].read_text(), dest / f"ro_{family}.spice")
 
 

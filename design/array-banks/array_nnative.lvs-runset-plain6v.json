@@ -447,38 +447,38 @@
   },
   "device_census": {
     "layout": {
-      "nfet_06v0_nvt": 40
+      "nfet_06v0_nvt": 27
     },
     "reference": {
-      "NFET_06V0": 40
+      "NFET_06V0": 27
     }
   },
-  "mismatch_count": 564,
-  "error_count": 564,
+  "mismatch_count": 382,
+  "error_count": 382,
   "category_counts": {
-    "device.unmatched": 80,
-    "net.unmatched": 242,
-    "pin.unmatched": 242
+    "device.unmatched": 54,
+    "net.unmatched": 164,
+    "pin.unmatched": 164
   },
   "category_error_counts": {
-    "device.unmatched": 80,
-    "net.unmatched": 242,
-    "pin.unmatched": 242
+    "device.unmatched": 54,
+    "net.unmatched": 164,
+    "pin.unmatched": 164
   },
   "counts": {
     "nets": {
-      "layout": 121,
-      "reference": 121,
+      "layout": 82,
+      "reference": 82,
       "matched": 0
     },
     "devices": {
-      "layout": 40,
-      "reference": 40,
+      "layout": 27,
+      "reference": 27,
       "matched": 0
     },
     "pins": {
-      "layout": 121,
-      "reference": 121,
+      "layout": 82,
+      "reference": 82,
       "matched": 0
     }
   },
@@ -553,8 +553,8 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "abe4cc805922370a519750ddcc11568a07229db7fde1f08dc8cfc37e0e67d1c8",
-    "reference_sha256": "23e5c8a04403832775517d9dd5df05ad2f93a45fa7041fd40ada18715b4db4a3",
+    "layout_sha256": "930fab261d28681cb1c330be7aad11ee8b5f5a3245576a087221760b4adfeafc",
+    "reference_sha256": "7369c7de8c46ad198cca43d3e475a1bc2e297d16810f3188986cacf67e6274c1",
     "extracted_netlist": null
   },
   "provenance": {
@@ -569,7 +569,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:abe4cc805922370a519750ddcc11568a07229db7fde1f08dc8cfc37e0e67d1c8",
+      "content_hash": "sha256:930fab261d28681cb1c330be7aad11ee8b5f5a3245576a087221760b4adfeafc",
       "role": "layout"
     },
     "runset": {
@@ -583,7 +583,11 @@
       "content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
       "klayout_application_version": "0.30.12",
       "exit_status": 0,
-      "engine_error_lines": []
+      "engine_error_lines": [],
+      "include_sha256": {
+        "rule_decks/mos_derivations.lvs": "sha256:6ec7c61949be602a3dce9a3d379e0b7146ff13b3b0ae2fd95af31d0ee77e60a9",
+        "rule_decks/mos_extraction.lvs": "sha256:95fed8e5e3bc1d20d7254f519fb572bff653d87c15df59fe1fbed4f96e0465d3"
+      }
     }
   },
   "mismatches": [
@@ -596,26 +600,6 @@
       "device": {
         "layout": null,
         "reference": "C361",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'C368' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C368",
         "class": "NFET_06V0"
       },
       "property": null,
@@ -656,26 +640,6 @@
       "device": {
         "layout": null,
         "reference": "C381",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'C387' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C387",
         "class": "NFET_06V0"
       },
       "property": null,
@@ -750,26 +714,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'C369' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C369",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'C375' (class 'NFET_06V0') has no counterpart",
       "side": "reference",
       "net": null,
@@ -790,52 +734,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'C388' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C388",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'C363' (class 'NFET_06V0') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
         "reference": "C363",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'C370' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C370",
         "class": "NFET_06V0"
       },
       "property": null,
@@ -890,26 +794,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'C389' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C389",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'C396' (class 'NFET_06V0') has no counterpart",
       "side": "reference",
       "net": null,
@@ -936,26 +820,6 @@
       "device": {
         "layout": null,
         "reference": "C383",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'C390' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C390",
         "class": "NFET_06V0"
       },
       "property": null,
@@ -1010,26 +874,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'C371' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C371",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'C377' (class 'NFET_06V0') has no counterpart",
       "side": "reference",
       "net": null,
@@ -1056,26 +900,6 @@
       "device": {
         "layout": null,
         "reference": "C384",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'C391' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C391",
         "class": "NFET_06V0"
       },
       "property": null,
@@ -1130,26 +954,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'C372' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C372",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'C378' (class 'NFET_06V0') has no counterpart",
       "side": "reference",
       "net": null,
@@ -1190,52 +994,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'C392' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C392",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'C366' (class 'NFET_06V0') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
         "reference": "C366",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'C373' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C373",
         "class": "NFET_06V0"
       },
       "property": null,
@@ -1276,26 +1040,6 @@
       "device": {
         "layout": null,
         "reference": "C386",
-        "class": "NFET_06V0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'C393' (class 'NFET_06V0') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "C393",
         "class": "NFET_06V0"
       },
       "property": null,
@@ -1410,86 +1154,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '20' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "20",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '34' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "34",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '18' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "18",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '35' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "35",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "layout device '23' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
@@ -1510,11 +1174,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '28' (class 'nfet_06v0_nvt') has no counterpart",
+      "description": "layout device '14' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "28",
+        "layout": "14",
         "reference": null,
         "class": "nfet_06v0_nvt"
       },
@@ -1530,11 +1194,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '4' (class 'nfet_06v0_nvt') has no counterpart",
+      "description": "layout device '16' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "4",
+        "layout": "16",
         "reference": null,
         "class": "nfet_06v0_nvt"
       },
@@ -1550,131 +1214,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '21' (class 'nfet_06v0_nvt') has no counterpart",
+      "description": "layout device '19' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "21",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '2' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "2",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '36' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "36",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '7' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "7",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '25' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "25",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '5' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "5",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '22' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "22",
+        "layout": "19",
         "reference": null,
         "class": "nfet_06v0_nvt"
       },
@@ -1710,11 +1254,111 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '33' (class 'nfet_06v0_nvt') has no counterpart",
+      "description": "layout device '2' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "33",
+        "layout": "2",
+        "reference": null,
+        "class": "nfet_06v0_nvt"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "array_nnative",
+        "reference": "ARRAY_NNATIVE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '5' (class 'nfet_06v0_nvt') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "5",
+        "reference": null,
+        "class": "nfet_06v0_nvt"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "array_nnative",
+        "reference": "ARRAY_NNATIVE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '4' (class 'nfet_06v0_nvt') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "4",
+        "reference": null,
+        "class": "nfet_06v0_nvt"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "array_nnative",
+        "reference": "ARRAY_NNATIVE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '15' (class 'nfet_06v0_nvt') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "15",
+        "reference": null,
+        "class": "nfet_06v0_nvt"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "array_nnative",
+        "reference": "ARRAY_NNATIVE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '22' (class 'nfet_06v0_nvt') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "22",
+        "reference": null,
+        "class": "nfet_06v0_nvt"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "array_nnative",
+        "reference": "ARRAY_NNATIVE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '17' (class 'nfet_06v0_nvt') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "17",
         "reference": null,
         "class": "nfet_06v0_nvt"
       },
@@ -1770,11 +1414,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '37' (class 'nfet_06v0_nvt') has no counterpart",
+      "description": "layout device '7' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "37",
+        "layout": "7",
         "reference": null,
         "class": "nfet_06v0_nvt"
       },
@@ -1790,11 +1434,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '8' (class 'nfet_06v0_nvt') has no counterpart",
+      "description": "layout device '18' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "8",
+        "layout": "18",
         "reference": null,
         "class": "nfet_06v0_nvt"
       },
@@ -1810,11 +1454,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '27' (class 'nfet_06v0_nvt') has no counterpart",
+      "description": "layout device '25' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "27",
+        "layout": "25",
         "reference": null,
         "class": "nfet_06v0_nvt"
       },
@@ -1850,11 +1494,31 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '26' (class 'nfet_06v0_nvt') has no counterpart",
+      "description": "layout device '8' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "26",
+        "layout": "8",
+        "reference": null,
+        "class": "nfet_06v0_nvt"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "array_nnative",
+        "reference": "ARRAY_NNATIVE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '20' (class 'nfet_06v0_nvt') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "20",
         "reference": null,
         "class": "nfet_06v0_nvt"
       },
@@ -1890,11 +1554,51 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '38' (class 'nfet_06v0_nvt') has no counterpart",
+      "description": "layout device '10' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "38",
+        "layout": "10",
+        "reference": null,
+        "class": "nfet_06v0_nvt"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "array_nnative",
+        "reference": "ARRAY_NNATIVE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '21' (class 'nfet_06v0_nvt') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "21",
+        "reference": null,
+        "class": "nfet_06v0_nvt"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "array_nnative",
+        "reference": "ARRAY_NNATIVE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '26' (class 'nfet_06v0_nvt') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "26",
         "reference": null,
         "class": "nfet_06v0_nvt"
       },
@@ -1930,126 +1634,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '29' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "29",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '10' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "10",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '30' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "30",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '14' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "14",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '15' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "15",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '31' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "31",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "layout device '13' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
@@ -2070,111 +1654,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '32' (class 'nfet_06v0_nvt') has no counterpart",
+      "description": "layout device '27' (class 'nfet_06v0_nvt') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "32",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '19' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "19",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '39' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "39",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '16' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "16",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '17' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "17",
-        "reference": null,
-        "class": "nfet_06v0_nvt"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '40' (class 'nfet_06v0_nvt') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "40",
+        "layout": "27",
         "reference": null,
         "class": "nfet_06v0_nvt"
       },
@@ -2575,348 +2059,6 @@
       "net": {
         "layout": null,
         "reference": "C367_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C368_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C368_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C368_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C368_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C368_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C368_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C369_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C369_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C369_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C369_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C369_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C369_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C370_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C370_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C370_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C370_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C370_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C370_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C371_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C371_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C371_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C371_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C371_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C371_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C372_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C372_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C372_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C372_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C372_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C372_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C373_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C373_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C373_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C373_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C373_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C373_S"
       },
       "device": null,
       "property": null,
@@ -3658,405 +2800,6 @@
       "net": {
         "layout": null,
         "reference": "C386_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C387_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C387_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C387_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C387_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C387_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C387_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C388_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C388_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C388_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C388_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C388_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C388_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C389_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C389_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C389_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C389_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C389_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C389_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C390_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C390_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C390_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C390_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C390_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C390_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C391_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C391_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C391_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C391_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C391_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C391_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C392_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C392_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C392_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C392_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C392_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C392_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C393_D' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C393_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C393_G' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C393_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'C393_S' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C393_S"
       },
       "device": null,
       "property": null,
@@ -4907,348 +3650,6 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net 'c368_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c368_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c368_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c368_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c368_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c368_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c369_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c369_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c369_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c369_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c369_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c369_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c370_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c370_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c370_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c370_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c370_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c370_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c371_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c371_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c371_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c371_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c371_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c371_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c372_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c372_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c372_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c372_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c372_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c372_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c373_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c373_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c373_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c373_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c373_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c373_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
       "description": "layout net 'c374_D' has no counterpart",
       "side": "layout",
       "net": {
@@ -5975,405 +4376,6 @@
       "side": "layout",
       "net": {
         "layout": "c386_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c387_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c387_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c387_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c387_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c387_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c387_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c388_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c388_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c388_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c388_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c388_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c388_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c389_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c389_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c389_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c389_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c389_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c389_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c390_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c390_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c390_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c390_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c390_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c390_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c391_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c391_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c391_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c391_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c391_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c391_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c392_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c392_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c392_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c392_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c392_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c392_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c393_D' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c393_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c393_G' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c393_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'c393_S' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "c393_S",
         "reference": null
       },
       "device": null,
@@ -7187,348 +5189,6 @@
     {
       "category": "pin.unmatched",
       "severity": "error",
-      "description": "pin 'C368_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C368_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C368_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C368_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C368_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C368_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C369_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C369_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C369_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C369_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C369_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C369_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C370_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C370_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C370_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C370_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C370_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C370_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C371_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C371_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C371_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C371_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C371_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C371_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C372_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C372_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C372_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C372_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C372_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C372_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C373_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C373_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C373_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C373_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C373_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C373_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
       "description": "pin 'C374_D' of circuit 'array_nnative' is not matched",
       "side": "reference",
       "net": {
@@ -8256,405 +5916,6 @@
       "net": {
         "layout": null,
         "reference": "C386_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C387_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C387_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C387_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C387_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C387_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C387_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C388_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C388_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C388_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C388_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C388_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C388_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C389_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C389_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C389_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C389_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C389_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C389_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C390_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C390_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C390_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C390_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C390_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C390_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C391_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C391_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C391_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C391_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C391_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C391_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C392_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C392_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C392_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C392_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C392_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C392_S"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C393_D' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C393_D"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C393_G' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C393_G"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'C393_S' of circuit 'array_nnative' is not matched",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "C393_S"
       },
       "device": null,
       "property": null,
@@ -9505,348 +6766,6 @@
     {
       "category": "pin.unmatched",
       "severity": "error",
-      "description": "pin 'c368_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c368_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c368_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c368_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c368_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c368_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c369_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c369_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c369_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c369_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c369_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c369_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c370_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c370_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c370_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c370_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c370_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c370_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c371_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c371_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c371_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c371_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c371_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c371_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c372_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c372_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c372_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c372_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c372_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c372_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c373_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c373_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c373_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c373_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c373_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c373_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
       "description": "pin 'c374_D' of circuit 'array_nnative' is not matched",
       "side": "layout",
       "net": {
@@ -10573,405 +7492,6 @@
       "side": "layout",
       "net": {
         "layout": "c386_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c387_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c387_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c387_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c387_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c387_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c387_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c388_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c388_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c388_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c388_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c388_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c388_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c389_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c389_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c389_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c389_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c389_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c389_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c390_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c390_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c390_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c390_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c390_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c390_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c391_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c391_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c391_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c391_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c391_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c391_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c392_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c392_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c392_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c392_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c392_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c392_S",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c393_D' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c393_D",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c393_G' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c393_G",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "array_nnative",
-        "reference": "ARRAY_NNATIVE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'c393_S' of circuit 'array_nnative' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "c393_S",
         "reference": null
       },
       "device": null,

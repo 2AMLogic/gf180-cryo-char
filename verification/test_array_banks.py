@@ -17,12 +17,14 @@ ROOT = Path(__file__).resolve().parents[1]
 BANKS = ROOT / "design" / "array-banks"
 CONTRACT = ROOT / "layout" / "selection" / "bus-interface.json"
 LABEL = [36, 10]
+THIN_OXIDE_NATIVE_MODEL = "nfet_03v3_nvt_unofficial"
+THIN_OXIDE_NATIVE_CODES = frozenset({*range(368, 374), *range(387, 394)})
 FAMILIES = {
-    "nthin": (1, 80, "nfet_03v3"),
-    "pthin": (81, 152, "pfet_03v3"),
-    "nthick": (249, 304, "nfet_06v0"),
-    "pthick": (305, 360, "pfet_06v0"),
-    "nnative": (361, 400, "nfet_06v0_nvt"),
+    "nthin": (1, 80, ("nfet_03v3",)),
+    "pthin": (81, 152, ("pfet_03v3",)),
+    "nthick": (249, 304, ("nfet_06v0",)),
+    "pthick": (305, 360, ("pfet_06v0",)),
+    "nnative": (361, 400, ("nfet_06v0_nvt", THIN_OXIDE_NATIVE_MODEL)),
 }
 DROPPED = set(range(153, 249))
 TAP_RULES = {
@@ -49,7 +51,7 @@ class ArrayBanks(unittest.TestCase):
 
     def test_interface_names_the_shipped_streams(self):
         self.assertEqual(set(self.interface["banks"]), set(FAMILIES))
-        for family, (first, last, model) in FAMILIES.items():
+        for family, (first, last, models) in FAMILIES.items():
             bank, evidence = self.interface["banks"][family], self.record["families"][family]
             gds = BANKS / bank["gds"]
             self.assertEqual(hashlib.sha256(gds.read_bytes()).hexdigest(), bank["gds_sha256"], family)
@@ -60,7 +62,10 @@ class ArrayBanks(unittest.TestCase):
             )
             cells = bank["cells"]
             self.assertEqual(sorted(c["code"] for c in cells.values()), list(range(first, last + 1)))
-            self.assertEqual({c["model"] for c in cells.values()}, {model})
+            self.assertEqual({c["model"] for c in cells.values()}, set(models))
+            if family == "nnative":
+                thin_codes = {c["code"] for c in cells.values() if c["model"] == THIN_OXIDE_NATIVE_MODEL}
+                self.assertEqual(thin_codes, THIN_OXIDE_NATIVE_CODES)
             self.assertEqual(evidence["devices"], last - first + 1)
             self.assertEqual(len(bank["pins"]), evidence["pins"])
             expected_pins = 3 * len(cells) + 1 if family.startswith("n") else 4 * len(cells)
@@ -71,7 +76,7 @@ class ArrayBanks(unittest.TestCase):
 
     def test_reference_netlists_follow_the_map_target_column(self):
         card = re.compile(r"^Xc(\d{3}) (\S+) (\S+) (\S+)(?: (\S+))? (\S+) L=([\d.]+)U W=([\d.]+)U$")
-        for family, (first, last, model) in FAMILIES.items():
+        for family, (first, last, models) in FAMILIES.items():
             lines = (BANKS / f"array_{family}.spice").read_text().splitlines()
             header = re.search(r"^\.SUBCKT array_\w+ (.*)$", "\n".join(lines), re.M)[1].split()
             shared = family.startswith("n")
@@ -82,7 +87,10 @@ class ArrayBanks(unittest.TestCase):
             for match in cards:
                 code, d, g, s, body, device_model, length, width = match.groups()
                 code = int(code)
-                self.assertEqual(device_model, model)
+                expected_model = (
+                    THIN_OXIDE_NATIVE_MODEL if code in THIN_OXIDE_NATIVE_CODES else models[0]
+                )
+                self.assertEqual(device_model, expected_model)
                 _, target = self.targets[code]
                 drawn = re.match(r"^(nfet_\w+|pfet_\w+), ([\d.]+) × ([\d.]+), nf=1;", target)
                 self.assertEqual((drawn[2], drawn[3]), (width, length), f"code {code}")
@@ -137,12 +145,27 @@ class ArrayBanks(unittest.TestCase):
             self.assertGreaterEqual(evidence["lvs_swapped_geometry"]["device.property"], 2)
         runset = self.record["families"]["nnative"]["lvs_runset"]
         self.assertEqual(runset["status"], "match")
-        self.assertEqual(set(runset["counts"]["devices"].values()), {40})
+        self.assertEqual(set(runset["counts"]["devices"].values()), {27})
+        self.assertEqual(set(runset["counts"]["nets"].values()), {82})
+        self.assertEqual(set(runset["counts"]["pins"].values()), {82})
+        self.assertEqual(runset["omitted_thin_oxide_native_codes"], sorted(THIN_OXIDE_NATIVE_CODES))
         self.assertEqual(runset["plain_6v_reference"], "mismatch")
         plain = json.loads((BANKS / "array_nnative.lvs-runset-plain6v.json").read_text())
         self.assertEqual((plain["status"], plain["counts"]["devices"]["matched"]), ("mismatch", 0))
         unmatched = Counter((m["side"], m["device"]["class"].casefold()) for m in plain["mismatches"] if m["category"] == "device.unmatched")
-        self.assertEqual(unmatched, {("layout", "nfet_06v0_nvt"): 40, ("reference", "nfet_06v0"): 40})
+        self.assertEqual(unmatched, {("layout", "nfet_06v0_nvt"): 27, ("reference", "nfet_06v0"): 27})
+        patched_meta = runset["patched_thin_oxide_native"]
+        self.assertEqual(patched_meta["unofficial_model"], THIN_OXIDE_NATIVE_MODEL)
+        self.assertEqual(patched_meta["status"], "match")
+        self.assertEqual(set(patched_meta["counts"]["devices"].values()), {40})
+        self.assertEqual(set(patched_meta["counts"]["nets"].values()), {121})
+        self.assertEqual(set(patched_meta["counts"]["pins"].values()), {121})
+        self.assertEqual((patched_meta["thick_oxide_devices"], patched_meta["thin_oxide_native_devices"]), (27, 13))
+        self.assertEqual(patched_meta["all_6v_native_reference"], "mismatch")
+        patched_all6v = json.loads((BANKS / "array_nnative.lvs-runset-patched-all6v.json").read_text())
+        self.assertEqual((patched_all6v["status"], patched_all6v["counts"]["devices"]["matched"]), ("mismatch", 27))
+        unmatched_patched = Counter((m["side"], m["device"]["class"].casefold()) for m in patched_all6v["mismatches"] if m["category"] == "device.unmatched")
+        self.assertEqual(unmatched_patched, {("layout", THIN_OXIDE_NATIVE_MODEL): 13, ("reference", "nfet_06v0_nvt"): 13})
         self.assertEqual(self.record["toolchain"]["klt"], "0.9.2")
         self.assertIn("f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7", self.record["toolchain"]["pdk"])
 
@@ -234,7 +257,7 @@ class EnvelopeReplay(unittest.TestCase):
     def test_faithful_replay_writes_nothing(self):
         envelopes = {name: klt.envelope(json.loads(text), self.PDK.parent)
                      for name, text in self.committed().items()}
-        self.assertEqual(len(envelopes), 17)
+        self.assertEqual(len(envelopes), 19)
         committed = self.committed()
         with mock.patch.object(Path, "write_text") as write:
             self.replay(envelopes)
@@ -265,9 +288,12 @@ class EnvelopeReplay(unittest.TestCase):
         self.assertEqual(self.committed(), committed)
 
     def test_committed_pdk_search_roots_do_not_fail_the_replay(self):
-        """The five native DRC envelopes still carry provenance.pdk.ambiguous_sources, which a fresh run drops."""
-        committed = self.committed()
+        """An envelope carrying provenance.pdk.ambiguous_sources does not fail a fresh replay that drops it."""
         name = "array_nnative.drc-native.json"
+        with_ambiguous = json.loads((self.here / name).read_text())
+        with_ambiguous["provenance"]["pdk"]["ambiguous_sources"] = ["/other/pdk"]
+        (self.here / name).write_text(json.dumps(with_ambiguous, indent=2) + "\n")
+        committed = self.committed()
         self.assertIn("ambiguous_sources", json.loads(committed[name])["provenance"]["pdk"])
         envelopes = {n: klt.envelope(json.loads(t), self.PDK.parent) for n, t in committed.items()}
         self.assertNotIn("ambiguous_sources", envelopes[name])
