@@ -14,6 +14,7 @@ from ring_clock import check_pins, pins  # noqa: E402
 from sim.harness.pdk import (  # noqa: E402
     CONFIG_FILENAME,
     Pdk,
+    PdkConfigError,
     PdkNotFound,
     SIM_DIR,
     find_pdk,
@@ -32,12 +33,22 @@ def harness_pdk(path=None):
     """Return the GF180D install as the harness sees it.
 
     ``path`` names a variant directory; without it the harness's own resolution
-    order applies (sim/harness/pdk.py). Either way the model files are the ones
-    sim/pdk.json names, so check_inputs covers exactly what a composed deck
-    includes.
+    order applies (sim/harness/pdk.py). Local configuration can select the
+    install location. The deck must use the files named by sim/pdk.json so
+    check_inputs verifies the same inputs.
     """
     if path is None:
-        return find_pdk(SIM_DIR)
+        pdk = find_pdk(SIM_DIR)
+        for key, selected, pinned in (
+            ("model_lib", pdk.model_lib_rel, MODEL_LIB),
+            ("design_include", pdk.design_include_rel, DESIGN_FILE),
+        ):
+            if selected != pinned:
+                raise PdkConfigError(
+                    f"GF180D qualification requires {key}={pinned!r} "
+                    f"from sim/{CONFIG_FILENAME}. Discovery selected {selected!r}"
+                )
+        return pdk
     path = Path(path).resolve()
     pdk = Pdk(name=PDK_NAME, path=path, variant=path.name, source="--pdk",
               model_lib_rel=MODEL_LIB, design_include_rel=DESIGN_FILE)

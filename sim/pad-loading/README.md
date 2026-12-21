@@ -21,6 +21,8 @@ The bench is declared in [`testbench/tb.json`](testbench/tb.json) and driven thr
 
 Run with ngspice 46 and the pinned foundry install. The generator verifies four input digests, the native pad subcircuit and the open_pdks revision before any simulation. It verifies measurements against the committed CSV by default. `--output FILE` writes a new measurement file, `--write` replaces the committed one and `--workdir DIR` keeps every point's deck and log.
 
+Local PDK discovery can select the install location. Qualification requires the model library and design include named in `sim/pdk.json`. Each ngspice run uses `-n -b` to skip startup files and requires exactly one reading per requested measurement.
+
 ```sh
 python3 sim/pad-loading/measure.py --pdk "$PDK_ROOT/gf180mcuD" --ngspice ngspice --jobs 4
 ```

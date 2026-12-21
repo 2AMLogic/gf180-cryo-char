@@ -49,6 +49,8 @@ from pathlib import Path
 if "--version" in sys.argv:
     print("** ngspice-46 : Circuit level simulation program")
     sys.exit(0)
+if os.environ.get("FAKE_NGSPICE_REQUIRE_NO_INIT") and sys.argv[1:-1] != ["-n", "-b"]:
+    sys.exit("Error: expected -n -b for pad qualification")
 deck = Path(sys.argv[sys.argv.index("-b") + 1]).read_text()
 with open(os.environ["FAKE_NGSPICE_CAPTURE"], "a") as log:
     log.write(deck + "\\n=====\\n")
@@ -67,6 +69,8 @@ if os.environ.get("FAKE_NGSPICE_ISOLATED"):
 for name in re.findall(r"(?m)^\\s*print m_(\\w+)$", deck):
     if name != os.environ.get("FAKE_NGSPICE_DROP"):
         print(f"m_{name} = {readings[name]!r}")
+    if name == "cpad" and (duplicate := os.environ.get("FAKE_NGSPICE_DUPLICATE_CPAD")):
+        print(f"m_{name} = {duplicate}")
 '''
 
 
@@ -180,6 +184,23 @@ class PdkConfigTests(unittest.TestCase):
             with self.assertRaises(PdkNotFound):
                 qualification_pdk.harness_pdk(Path(tmp) / "gf180mcuA")
 
+    def test_local_config_can_select_the_install_location(self):
+        import qualification_pdk
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            variant, _ = fixture_pdk(root)
+            sim = root / "sim"
+            write(sim, {
+                "pdk.json": (SIM / "pdk.json").read_bytes(),
+                "pdk.local.json": json.dumps({"search_roots": [str(root)]}).encode(),
+            })
+            with (mock.patch.object(qualification_pdk, "SIM_DIR", sim),
+                  mock.patch.dict(os.environ, clear=True)):
+                found = qualification_pdk.harness_pdk()
+            self.assertEqual((found.path, found.model_lib_rel, found.design_include_rel),
+                             (variant, MODEL_NG, DESIGN))
+
 
 class DeckCompositionTests(unittest.TestCase):
     def setUp(self):
@@ -242,6 +263,17 @@ class DeckCompositionTests(unittest.TestCase):
              "let m_cpad = -imag(i(vm))/(2*pi*10000*0.01)", "print m_d2", "print m_d3",
              "print m_d2_isolated", "print m_d3_isolated", "print m_source", "print m_cpad"],
         )
+
+    def test_grid_resolves_a_caller_relative_simulator_before_launch(self):
+        simulator = os.path.relpath(fake_ngspice(self.root))
+        self.assertIn("ngspice-46", runner.ngspice_version(simulator))
+        with mock.patch.dict(os.environ, {"FAKE_NGSPICE_CAPTURE": str(self.root / "decks")}):
+            results = runner.run_grid(
+                self.module.case_bench(self.bench, self.case), self.pdk, [self.case[0]],
+                self.root / "grid", simulator=simulator,
+                extra_subckts=self.module.pad_models,
+            )
+        self.assertEqual(results[0].status, "ok")
 
 
 class DriverTests(unittest.TestCase):
@@ -322,6 +354,8 @@ class DriverTests(unittest.TestCase):
         case = self.module.cases(self.bench)[2]
         for environ, message in (
             ({"FAKE_NGSPICE_DROP": "d2"}, "did not measure"),
+            ({"FAKE_NGSPICE_DUPLICATE_CPAD": "8e-12"}, "duplicate measurement m_cpad"),
+            ({"FAKE_NGSPICE_DUPLICATE_CPAD": "nan"}, "duplicate measurement m_cpad"),
             ({"FAKE_NGSPICE_ISOLATED": "1"}, "Isolated diode and full pad differ"),
         ):
             with (self.subTest(message=message),
@@ -336,7 +370,8 @@ class DriverTests(unittest.TestCase):
         argv = ["--pdk", str(self.variant), "--ngspice", str(self.simulator),
                 "--jobs", "2", "--output", str(output), "--workdir", str(self.root / "wd")]
         out = io.StringIO()
-        with redirect_stdout(out):
+        with (redirect_stdout(out),
+              mock.patch.dict(os.environ, {"FAKE_NGSPICE_REQUIRE_NO_INIT": "1"})):
             self.module.main(argv)
         self.assertIn("153 powered-pad DC and AC measurements", out.getvalue())
         rows = saved_rows(output)
@@ -361,6 +396,27 @@ class DriverTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, f"Unexpected GF180 source {PAD}$"):
             self.module.main(argv)
         self.assertFalse(self.capture.exists())
+
+    def test_discovery_refuses_unpinned_pdk_file_selections(self):
+        import qualification_pdk
+
+        sim = self.root / "sim"
+        write(sim, {"pdk.json": (SIM / "pdk.json").read_bytes()})
+        write(self.variant, {"other.ngspice": b"unpinned deck input"})
+        for field, selection in (
+            ("model_lib", "other.ngspice"),
+            ("design_include", "other.ngspice"),
+            ("design_include", None),
+        ):
+            with self.subTest(field=field, selection=selection):
+                write(sim, {"pdk.local.json": json.dumps({field: selection}).encode()})
+                with (mock.patch.object(qualification_pdk, "SIM_DIR", sim),
+                      mock.patch.dict(os.environ, {"GF180_PDK_PATH": str(self.variant)}),
+                      mock.patch.object(self.module, "require_ngspice") as version_check,
+                      self.assertRaisesRegex(harness_pdk.PdkConfigError, field)):
+                    self.module.main(["--ngspice", str(self.simulator)])
+                version_check.assert_not_called()
+                self.assertFalse(self.capture.exists())
 
 
 if __name__ == "__main__":

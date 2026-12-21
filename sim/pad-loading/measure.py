@@ -113,8 +113,11 @@ def case_bench(tb: Testbench, case):
 
 def measure_point(tb, pdk, models, simulator, workdir, case):
     point, fraction, gmin = case
-    result = run_point(case_bench(tb, case), pdk, point, workdir, simulator=simulator,
-                       extra_subckts=lambda _pdk: models)
+    result = run_point(
+        case_bench(tb, case), pdk, point, workdir, simulator=simulator,
+        extra_subckts=lambda _pdk: models,
+        ignore_startup=True, require_unique_measurements=True,
+    )
     if result.status != "ok":
         raise ValueError(f"ngspice did not measure {point.corner_id} at pad fraction "
                          f"{fraction}, GMIN {gmin:g}: {result.message}")
@@ -168,12 +171,12 @@ def main(argv=None):
     parser.add_argument("--workdir", type=Path,
                         help="keep every point's deck and log here (default: a temporary directory)")
     args = parser.parse_args(argv)
+    pdk = harness_pdk(args.pdk)
+    check_inputs(pdk.path, include_pad=True)
     try:
         simulator = require_ngspice(args.ngspice, (46,))
     except ValueError as exc:
         parser.error(str(exc))
-    pdk = harness_pdk(args.pdk)
-    check_inputs(pdk.path, include_pad=True)
     reference = HERE / "measurements.csv"
     if args.workdir:
         rows = measure_rows(pdk, simulator, args.jobs, args.workdir)
