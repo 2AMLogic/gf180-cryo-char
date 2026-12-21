@@ -106,11 +106,11 @@ v2.2 from this repository at `e1da1b4cdc6b` (PR #440). Its
 and signoff records sit under the same versioned tag, so the image, the GDS and
 the release evidence name one die. [Decision 0004](spec/0004-run3-block-cuts.md#scope)
 assigns full-die stream delivery to the shared-die integration; this repository
-delivers the pad-free block. The image is that release's own asset: it changes
-when the shared die publishes a new release, not when this repository's `main`
-changes.
+delivers the pad-free block. The README pins the preview and its downloads to
+A.5. To show a newer release, update the README image, caption and release
+links together.
 
-Two local resources stay, each narrower than the die:
+The repository also provides local layout previews and build records.
 
 - **Selection-path preview.** The [rolling `layout-latest` release](https://github.com/2AMLogic/gf180-cryo-char/releases/tag/layout-latest)
   renders the [routed analog selection path with its four MIM capacitor
@@ -122,11 +122,11 @@ Two local resources stay, each narrower than the die:
 - **Standalone die record.** The [die artifact record](layout/die.json) names the
   `chip_top.gds` of the 2026-12-05 five-macro repaired standalone build
   (`b7d9956a…`) and the precheck recorded on it. Decision 0004 superseded
-  standalone stream delivery, so the record is kept as evidence of that build,
-  not as the stream delivered for Run 3. The
-  [carrier placement](flow/shuttle-stream/device-carrier/placement.json) is that
-  standalone carrier's: the controller, 29 selection banks, four MIM capacitors
-  and eleven device banks.
+  standalone stream delivery.
+- **Device-carrier placement.** The
+  [placement record](flow/shuttle-stream/device-carrier/placement.json) documents
+  a separate 45-macro carrier build (`9574bb80…`) with the controller, 29 selection
+  banks, four MIM capacitors and eleven device banks.
 
 The shared Run 3 die imported v2 of `cryo_char_block`, a pad-free
 3,048 × 1,700 µm block with 45 macros and 386 active selection codes.
