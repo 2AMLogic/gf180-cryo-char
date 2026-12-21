@@ -70,6 +70,7 @@ M5_CAPABLE_NETS = {"VDD", "VSS", "F1_452", "F1_453", "F1_454", "F1_455"}
 ROUTE_PROFILE = routing.RouteProfile(
     version="v2",
     m5_capable_nets=frozenset(M5_CAPABLE_NETS),
+    require_all_m5_nets=False,
     pass2_congestion_iterations=50,
     pass2_droute_end_iter=64,
 )

@@ -41,6 +41,7 @@ class RouteProfile:
 
     version: str
     m5_capable_nets: frozenset[str]
+    require_all_m5_nets: bool
     pass2_congestion_iterations: int
     pass2_droute_end_iter: int
 
@@ -232,10 +233,12 @@ def run_openroad_block_route(work: Path, lef_dir: Path, router_def: Path, placem
     pre_nets, rest = full_txt.split("\nNETS ", 1)
     _, post_nets = rest.split("\nEND NETS\n", 1)
     net_entries = parse_nets_sec(full_txt)
-    m5_nets = sorted(n for n in profile.m5_capable_nets if n in net_entries)
+    m5_nets = profile.m5_capable_nets
+    if not profile.require_all_m5_nets:
+        m5_nets = m5_nets.intersection(net_entries)
 
     p1_lines = [pre_nets, f"NETS {len(m5_nets)} ;"]
-    for nname in m5_nets:
+    for nname in sorted(m5_nets):
         p1_lines.append(f"   - {nname} {net_entries[nname]} ;")
     p1_lines.append("END NETS")
     p1_lines.append(post_nets)
@@ -261,7 +264,7 @@ puts "PASS1_IS_ROUTED: [design_is_routed -verbose]"
         subprocess.run(["openroad", "-no_init", "-exit", str(p1_tcl)], env=env, check=True, stdout=logf, stderr=subprocess.STDOUT)
     if "PASS1_IS_ROUTED: 1" not in p1_log.read_text() or p1_drc.read_text().strip():
         print("PASS1 LOG TAIL:\n", "\n".join(p1_log.read_text().splitlines()[-40:]))
-        raise RuntimeError(f"Pass 1 ({', '.join(m5_nets)}) routing failed or left DRC violations!")
+        raise RuntimeError(f"Pass 1 ({', '.join(sorted(m5_nets))}) routing failed or left DRC violations!")
 
     # Extract Pass 1 routed masks, add 0.60 um keepout blockages on Metal1..Metal4 for Pass 2,
     # and route all remaining signal nets strictly on Metal1-Metal4!
@@ -315,7 +318,7 @@ puts "PASS1_IS_ROUTED: [design_is_routed -verbose]"
     else:
         new_pre_nets = pre_nets + f"\nBLOCKAGES {extra_blk_count} ;\n" + "\n".join(extra_blk_lines) + "\nEND BLOCKAGES"
 
-    rem_nets = {k: v for k, v in net_entries.items() if k not in set(m5_nets)}
+    rem_nets = {k: v for k, v in net_entries.items() if k not in m5_nets}
     p2_lines = [new_pre_nets, f"NETS {len(rem_nets)} ;"]
     for nname in sorted(rem_nets):
         p2_lines.append(f"   - {nname} {rem_nets[nname]} ;")

@@ -221,6 +221,34 @@ class CryoCharBlockV1Tests(unittest.TestCase):
         north_keepout = db.Region(db.Box(0, 976_000, 3_048_000, 1_000_000))
         self.assertTrue((m5_reg & north_keepout).is_empty(), "Found Metal5 at y >= 976 um")
 
+    def test_missing_m5_net_stops_v1_but_v2_routes_the_present_nets(self):
+        from layout.block import build_v1, build_v2, routing
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            router_def = work / "router_input.def"
+            router_def.write_text(
+                "VERSION 5.8 ;\nNETS 4 ;\n"
+                " - VDD + USE SIGNAL ;\n - VSS + USE SIGNAL ;\n"
+                " - F1_452 + USE SIGNAL ;\n - CLK + USE SIGNAL ;\n"
+                "END NETS\nEND DESIGN\n"
+            )
+            pass1_def = work / "router_pass1_m5.def"
+            with mock.patch.object(routing.subprocess, "run", side_effect=InterruptedError) as openroad:
+                with self.assertRaises(KeyError) as missing:
+                    routing.run_openroad_block_route(work, work, router_def, None, build_v1.ROUTE_PROFILE)
+                self.assertEqual(missing.exception.args, ("F1_453",))
+                openroad.assert_not_called()
+                self.assertFalse(pass1_def.exists())
+
+                with self.assertRaises(InterruptedError):
+                    routing.run_openroad_block_route(work, work, router_def, None, build_v2.ROUTE_PROFILE)
+                openroad.assert_called_once()
+                self.assertEqual(
+                    pass1_def.read_text().split("NETS ", 1)[1].split("END NETS", 1)[0].splitlines(),
+                    ["3 ;", "   - F1_452 + USE SIGNAL ;", "   - VDD + USE SIGNAL ;", "   - VSS + USE SIGNAL ;"],
+                )
+
     def test_v1_main_reaches_catalogue_construction_before_routing(self):
         """The normal entry point must get past the contract helper to the catalogue (#462)."""
         from layout.block import build_v1
@@ -236,7 +264,7 @@ class CryoCharBlockV1Tests(unittest.TestCase):
             tempfile.TemporaryDirectory() as tmp,
             mock.patch.object(build_v1, "ROOT", Path(tmp)),
             mock.patch.object(build_v1, "build_v1_catalogue", side_effect=CatalogueReached) as catalogue,
-            mock.patch.object(build_v1, "run_openroad_block_route") as route,
+            mock.patch.object(build_v1.routing, "run_openroad_block_route") as route,
         ):
             with self.assertRaises(CatalogueReached):
                 build_v1.main()
