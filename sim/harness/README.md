@@ -304,6 +304,17 @@ standard library, so it runs the same way in a fresh agent container as on a
 developer box, once `sim/pdk.json` points it at an installed PDK and
 `ngspice` is on `PATH`.
 
+`run` and `selftest` launch `ngspice` from `PATH`. A block driver whose
+evidence is pinned to one ngspice build calls the library instead and names
+the executable its own version check accepted:
+`run_point(..., simulator=<path>)`, `run_grid(..., simulator=<path>)` and
+`ngspice_version(<path>)` (core 1.2.0). In this repository
+`sim/pad-loading` is that consumer: `list` shows it, and
+`sim/pad-loading/measure.py` loads its manifest, composes its decks and runs
+its grid through the library, because the experiment's diode and
+MOS-capacitor corners and its pad-bias and GMIN axes go beyond what `run`
+sweeps (`run` and `selftest` refuse its corner names before anything runs).
+
 ## Why extend in place rather than fork this package per block
 
 The five/eight-corner sweep, the deck-composition mechanics, the

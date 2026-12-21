@@ -26,10 +26,10 @@ import re
 import shutil
 import subprocess
 import time
+from collections.abc import Callable, Collection
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from collections.abc import Callable
 
 from .corners import PvtPoint, check_unique_artifact_ids
 from .pdk import Pdk
@@ -44,12 +44,13 @@ NGSPICE = "ngspice"
 DEFAULT_TIMEOUT_S = 300
 
 # `print` output for a length-1 vector: "m_vout = 6.9043645202e-01"
-_MEAS_RE = re.compile(r"^\s*m_(\w+)\s*=\s*([-+]?[0-9.]+(?:[eE][-+]?[0-9]+)?)\s*$")
+_MEAS_RE = re.compile(r"^\s*m_(\w+)\s*=\s*(.*?)\s*$")
+_MEAS_VALUE_RE = re.compile(r"[-+]?[0-9.]+(?:[eE][-+]?[0-9]+)?")
 # Fatal/error diagnostics. Ordinary "Warning ..." lines are deliberately NOT
 # matched. `: no such command available` is what `-b` prints (still exiting 0)
 # when the control block has an unknown command, i.e. the analysis never ran.
 _ERROR_RE = re.compile(
-    r"^\s*(?:Error|ERROR|Fatal|fatal error|doAnalyses:|.*: no such command available)",
+    r"^\s*(?:(?i:error|fatal)\b|doAnalyses:|.*: no such command available)",
     re.MULTILINE,
 )
 
@@ -77,11 +78,12 @@ class NgspiceMissing(RuntimeError):
     pass
 
 
-def ngspice_version() -> str:
-    exe = shutil.which(NGSPICE)
+def ngspice_version(simulator: str | Path = NGSPICE) -> str:
+    """Version banner of ``simulator`` (default: ``ngspice`` on PATH)."""
+    exe = shutil.which(os.fspath(simulator))
     if not exe:
         raise NgspiceMissing(
-            "ngspice not found on PATH.\n"
+            f"{os.fspath(simulator)} not found on PATH.\n"
             "  macOS:  brew install ngspice\n"
             "  Debian: apt-get install ngspice\n"
         )
@@ -225,14 +227,23 @@ class PointResult:
         return record
 
 
-def parse_measurements(text: str) -> dict[str, float]:
+def parse_measurements(text: str, *, unique: Collection[str] = ()) -> dict[str, float]:
+    """Parse scalar readings, rejecting repeated assignments for names in ``unique``."""
     found: dict[str, float] = {}
+    seen: set[str] = set()
     for line in text.splitlines():
         match = _MEAS_RE.match(line)
-        if match:
+        if not match:
+            continue
+        name, value = match.groups()
+        if name in unique:
+            if name in seen:
+                raise ValueError(f"duplicate measurement m_{name}")
+            seen.add(name)
+        if _MEAS_VALUE_RE.fullmatch(value):
             try:
-                found[match.group(1)] = float(match.group(2))
-            except ValueError:  # pragma: no cover - regex already constrains this
+                found[name] = float(value)
+            except ValueError:
                 continue
     return found
 
@@ -255,6 +266,10 @@ def run_point(
     log_dir: Path | None = None,
     num_threads: int = 0,
     extra_subckts: ExtraSubckts | None = None,
+    simulator: str | Path = NGSPICE,
+    *,
+    ignore_startup: bool = False,
+    require_unique_measurements: bool = False,
 ) -> PointResult:
     """Simulate one PVT point. Never raises for simulation failure.
 
@@ -268,7 +283,19 @@ def run_point(
     parameters and control block), and the result's ``deck`` names that
     retained copy. ``log_dir`` defaults to ``workdir`` so a throwaway run
     does not touch the evidence tree.
+
+    ``simulator`` names the ngspice executable this point runs (default:
+    ``ngspice`` on PATH). A relative path with a directory component is
+    relative to the caller's directory. A block whose evidence is pinned
+    to one build passes the executable its own version check accepted.
+    ``ignore_startup`` passes ngspice's ``-n`` flag. Set
+    ``require_unique_measurements`` to fail points that print a requested
+    measurement more than once.
     """
+    executable = os.fspath(simulator)
+    if os.path.dirname(executable):
+        executable = str(Path(executable).absolute())
+    batch_args = ["-n", "-b"] if ignore_startup else ["-b"]
     workdir = absolute_path(workdir)
     log_dir = workdir if log_dir is None else absolute_path(log_dir)
     workdir.mkdir(parents=True, exist_ok=True)
@@ -291,7 +318,7 @@ def run_point(
     started = time.monotonic()
     try:
         proc = subprocess.run(
-            [NGSPICE, "-b", str(deck_path)],
+            [executable, *batch_args, str(deck_path)],
             capture_output=True,
             text=True,
             timeout=timeout_s,
@@ -324,7 +351,13 @@ def run_point(
     elapsed = time.monotonic() - started
     log_path.write_text(output)
 
-    measurements = parse_measurements(output)
+    try:
+        measurements = parse_measurements(
+            output, unique=tb.measure if require_unique_measurements else ()
+        )
+    except ValueError as exc:
+        return PointResult(point=point, status="failed", seconds=elapsed,
+                           **refs, message=str(exc))
     missing = [name for name in tb.measure if name not in measurements]
     first_error = next(
         (line.strip() for line in output.splitlines() if _ERROR_RE.match(line)), ""
@@ -384,8 +417,12 @@ def run_grid(
     log_dir: Path | None = None,
     num_threads: int = 0,
     extra_subckts: ExtraSubckts | None = None,
+    simulator: str | Path = NGSPICE,
 ) -> list[PointResult]:
-    """Run every PVT point; results come back in grid order regardless of jobs."""
+    """Run every PVT point; results come back in grid order regardless of jobs.
+
+    ``simulator`` is the ngspice executable every point runs (see
+    :func:`run_point`)."""
     # Refuse before any worker starts: points sharing an id would overwrite
     # each other's deck/log in the shared workdir and evidence directory.
     check_unique_artifact_ids(points)
@@ -398,7 +435,7 @@ def run_grid(
         index, point = index_point
         result = run_point(
             tb, pdk, point, workdir, timeout_s=timeout_s, log_dir=log_dir,
-            num_threads=num_threads, extra_subckts=extra_subckts,
+            num_threads=num_threads, extra_subckts=extra_subckts, simulator=simulator,
         )
         results[index] = result
         if on_result is not None:

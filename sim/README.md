@@ -12,6 +12,6 @@ python3 sim/switch-loading/measure_ac.py --pdk "$PDK" --ngspice ngspice
 python3 sim/pad-loading/measure.py --pdk "$PDK" --ngspice ngspice --jobs 4
 ```
 
-The [generic harness](harness/README.md) documents the simulation infrastructure.
+The [generic harness](harness/README.md) documents the simulation infrastructure. The [powered measurement pad](pad-loading/README.md) is declared as its testbench ([`pdk.json`](pdk.json) names the install's model files) and driven through it.
 
 The [measurement-path benches](readout/README.md) reproduce the switch and analog-pad reference measurements against the pinned shuttle PDK.
