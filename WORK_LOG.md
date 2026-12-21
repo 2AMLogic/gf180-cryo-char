@@ -11,6 +11,9 @@ _None yet._
 
 ### 2026-12-21
 
+- **PR #453**: docs: write the roadmap
+- **PR #451**: docs: point the README layout preview at the shared Run 3 A.5 die
+- **Issue #326** (closed): Point the README layout preview at the published shared Run 3 die
 - **PR #450**: feat(flow): feed the generated oscillator bank to carrier placement
 - **PR #449**: feat(sim): drive the pad-loading experiment through sim/harness
 - **Issue #312** (closed): Use the generated isolated-return oscillator bank in carrier placement
