@@ -86,6 +86,8 @@ for name in re.findall(r"(?m)^\\s*print m_(\\w+)$", deck):
         print(f"m_{name} = {readings[name]!r}")
     if name == "cpad" and (duplicate := os.environ.get("FAKE_NGSPICE_DUPLICATE_CPAD")):
         print(f"m_{name} = {duplicate}")
+if diagnostic := os.environ.get("FAKE_NGSPICE_DIAGNOSTIC"):
+    print(diagnostic, file=sys.stderr)
 '''
 
 
@@ -460,6 +462,19 @@ class DriverTests(unittest.TestCase):
                   self.assertRaisesRegex(ValueError, message)):
                 self.module.measure_point(self.bench, self.pdk, self.module.pad_models(self.pdk),
                                           self.simulator, Path(tmp), case)
+
+    def test_diagnostics_reject_a_successful_run_with_complete_readings(self):
+        case = self.module.cases(self.bench)[64]
+        models = self.module.pad_models(self.pdk)
+        for diagnostic in (
+            "FATAL: matrix singular", "  error: syntax problem",
+            "doAnalyses: timestep too small", "unknown: no such command available",
+        ):
+            with (self.subTest(diagnostic=diagnostic),
+                  mock.patch.dict(os.environ, {"FAKE_NGSPICE_DIAGNOSTIC": diagnostic}),
+                  self.assertRaisesRegex(ValueError, diagnostic.strip())):
+                self.module.measure_point(self.bench, self.pdk, models, self.simulator,
+                                          self.root / "work", case)
 
     def test_main_replays_the_grid_through_the_pinned_simulator(self):
         output = self.root / "out.csv"

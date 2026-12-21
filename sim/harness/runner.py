@@ -50,7 +50,7 @@ _MEAS_VALUE_RE = re.compile(r"[-+]?[0-9.]+(?:[eE][-+]?[0-9]+)?")
 # matched. `: no such command available` is what `-b` prints (still exiting 0)
 # when the control block has an unknown command, i.e. the analysis never ran.
 _ERROR_RE = re.compile(
-    r"^\s*(?:Error|ERROR|Fatal|fatal error|doAnalyses:|.*: no such command available)",
+    r"^\s*(?:(?i:error|fatal)\b|doAnalyses:|.*: no such command available)",
     re.MULTILINE,
 )
 
