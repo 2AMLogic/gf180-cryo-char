@@ -91,8 +91,19 @@ def v2_contract() -> dict:
         "bound": "ctrl.ro_read",
         "note": "Decision 0005 (status: proposed) oscillator receiver mode (0 = isolated current, 1 = divided frequency)",
     }
-    contract["oscillator_mode"]["status"] = "bound"
-    contract["oscillator_mode"]["divided_frequency_readout"] = "RO_READ"
+    contract["oscillator_mode"].update({
+        "status": "bound",
+        "divided_frequency_readout": "RO_READ",
+        "complement": "ctrl.ro_read_b drives dut_ro_bank.read_b",
+        "open": ["Decision 0005 ratification", "verification of divided-frequency readout at RO_OUT"],
+        "_comment": (
+            "RO_READ connects to ctrl.ro_read and dut_ro_bank.read. "
+            "The controller drives dut_ro_bank.read_b from ctrl.ro_read_b. "
+            "ring_vro and ring_vss connect the ring bank to sw_bank_30 and sw_bank_62. "
+            "All eight ring clocks connect to the controller, and ctrl.ro_out connects to RO_OUT. "
+            "Decision 0005 is proposed. Divided-frequency readout at RO_OUT is unverified."
+        ),
+    })
     contract["scenarios"]["region_v2_full_45"] = {
         "cut": [],
         "outline_um": {"width": WIDTH_NM // 1000, "height": HEIGHT_NM // 1000},

@@ -3,9 +3,9 @@
   "cut_codes": [],
   "files": {
     "contract": {
-      "bytes": 10887,
+      "bytes": 10541,
       "path": "contract.json",
-      "sha256": "c303251200f7396ce058975341d3f321d35bf54cf00113a50d83388bd29cb837"
+      "sha256": "89ad241b70ff6644c48442b5abdfb30f1eeed5ff87aa9653f0a6cd8837ad992f"
     },
     "def": {
       "bytes": 137561,
@@ -605,7 +605,7 @@
   "sources": {
     "contract": {
       "name": "contract.json",
-      "sha256": "163a056c5ea052b5c507c1df93e370dec9b2a721bdb8d716bca868fc52f8e565"
+      "sha256": "9ab2319cb7bff6c51036867c124788151206729b4d3ed13734be50f5f31c62f8"
     },
     "controller_sta": {
       "name": "layout/block/controller_v2/sta/ctrl_v2_sta.json",

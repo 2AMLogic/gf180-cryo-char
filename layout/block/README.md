@@ -89,11 +89,12 @@ under the bank's `read_b` pin, and a `filltie` (`ro_mode_tap`) abuts it for
 both well taps. Via1–Via4 stacks on the tap's followpins land on the VSS and
 VDD rings overhead. `RO_EN` is untouched: `ctrl.ro_en` still starts the
 selected ring in either mode. The target uses pair 1 for VRO and pair 2 for
-local return. `contract.json` records the state as bound but unratified
-(`status: bound-unratified`) and what is still open: Decision 0005's
-ratification, the shared die's route from `ro_read_o` to the `RO_READ` pin
-(gf180-ws-run3#8), the specimen and supply routes to `RO_OUT`, and the
-divided-frequency verification.
+local return. In shared-die release A.5, a buffer connects `ro_read_o` to
+`RO_READ`. [A.5 wiring](https://github.com/2AMLogic/gf180-ws-run3/blob/A.5/src/chip_core.sv#L124-L235)
+
+The root block's `contract.json` records `status: bound-unratified`. Decision
+0005 ratification, the specimen and supply routes to `RO_OUT`, and verification
+of divided-frequency readout remain open for this block.
 
 ## What fits, and what the full set needs
 
