@@ -16,6 +16,8 @@ the die, and touches neither the fleet nor the forge.
 | `precheck/run.sh` | One GDS -> the wafer.space precheck, on Spot. |
 | `diecheck/run.sh` | One GDS and its routed DEF -> die-level LVS and DRC, on Spot. |
 | `reroute/run.sh` | The readout macro's route and its verification, replayed, on Spot. |
+| `blockcheck/run.sh` | One pad-free block: its dummy fill, then LVS and DRC, on Spot (#405); the same job as the die check with `--top`, no CUP deck. |
+| `block/` | The device characterization block for the shared Run 3 die (#405): `contract.json` (top cell, outline, pins), the floorplan, the fit study, the GDS, LEF, DEF and reference netlist of `cryo_char_block` and the manifest binding them. |
 | `release.sh` | The tape-out delivery of the die `die.json` names (decision 0001, T5): `check` whether it may be released, `stage` it for a tag, `verify` a staged or published copy against the tagged commit. |
 | `fill.sh` | One unfilled stream -> the pinned GF180D dummy fill of it, on Spot; its record is a build record (#93). |
 | `netlist.py` | The `chip_top` reference netlist, generated from the DEF and the GDS's pin labels (#91). |

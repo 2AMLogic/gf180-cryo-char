@@ -49,37 +49,37 @@
         "nnative_c368": {
           "code": 368,
           "l_um": 1.8,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 0.9
         },
         "nnative_c369": {
           "code": 369,
           "l_um": 2.08,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 0.9
         },
         "nnative_c370": {
           "code": 370,
           "l_um": 2.38,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 0.9
         },
         "nnative_c371": {
           "code": 371,
           "l_um": 3.38,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 0.9
         },
         "nnative_c372": {
           "code": 372,
           "l_um": 5.38,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 0.9
         },
         "nnative_c373": {
           "code": 373,
           "l_um": 9.38,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 0.9
         },
         "nnative_c374": {
@@ -163,43 +163,43 @@
         "nnative_c387": {
           "code": 387,
           "l_um": 1.8,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 5.3
         },
         "nnative_c388": {
           "code": 388,
           "l_um": 2.08,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 5.3
         },
         "nnative_c389": {
           "code": 389,
           "l_um": 2.38,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 5.3
         },
         "nnative_c390": {
           "code": 390,
           "l_um": 2.88,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 5.3
         },
         "nnative_c391": {
           "code": 391,
           "l_um": 3.38,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 5.3
         },
         "nnative_c392": {
           "code": 392,
           "l_um": 5.38,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 5.3
         },
         "nnative_c393": {
           "code": 393,
           "l_um": 9.38,
-          "model": "nfet_06v0_nvt",
+          "model": "nfet_03v3_nvt_unofficial",
           "w_um": 5.3
         },
         "nnative_c394": {
@@ -246,7 +246,7 @@
         }
       },
       "gds": "array_nnative.gds",
-      "gds_sha256": "abe4cc805922370a519750ddcc11568a07229db7fde1f08dc8cfc37e0e67d1c8",
+      "gds_sha256": "930fab261d28681cb1c330be7aad11ee8b5f5a3245576a087221760b4adfeafc",
       "outline_nm": [
         109230,
         153000

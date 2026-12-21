@@ -52,14 +52,14 @@
         "role": "testbench",
         "path": "spec/selection-readout.md",
         "passed": true,
-        "content_hash": "sha256:185e51d439db4253ea34644cb128274c6a44666be0253b671380834dae9777bb"
+        "content_hash": "sha256:3f2c431bd47d94377ac87150ddf95a286aad58881c6084c65ccd0a78ca15572b"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "spec/structure-map.md",
         "passed": true,
-        "content_hash": "sha256:09967e0ec60d149000f90cd8746e922a67b64821e5ab38cd90a3300aa32610b9"
+        "content_hash": "sha256:1c39eb625d73b5ac33a76908be841fe3891f84309e7b8bfa4e95575d94c96670"
       },
       {
         "check": "present",

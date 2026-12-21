@@ -9,8 +9,100 @@ _None yet._
 
 ## Entries
 
+### 2026-12-21
+
+- **PR #450**: feat(flow): feed the generated oscillator bank to carrier placement
+- **PR #449**: feat(sim): drive the pad-loading experiment through sim/harness
+- **Issue #312** (closed): Use the generated isolated-return oscillator bank in carrier placement
+- **Issue #300** (closed): Route the sixteen controller signals to the package pads on the full carrier
+- **Issue #55** (closed): Simplify sim/: generic sim/harness has no consumer besides its own synthetic test
+
+### 2026-12-19
+
+- **PR #447**: test(block): hold the delivered v2 block to the 1,040 array nets
+- **Issue #330** (closed): Route the isolated FETs and transistor arrays by 2026-12-08 or cut them
+
+### 2026-12-17
+
+- **PR #445**: Bump Repo Skills 0.27.8 -> 0.29.20
+
+### 2026-12-15
+
+- **PR #443**: refactor(sim): consolidate the PDK digest pins into one registry
+- **Issue #170** (closed): Consolidate the three overlapping PDK digest registries (qualification_pdk.py, ring_inputs.json, cold_start.py)
+- **PR #440**: feat(array-banks): convert 13 array_nnative cells to thin-oxide native-Vt NMOS (Decision 0007)
+
+### 2026-12-13
+
+- **PR #437**: refactor(sim): share ngspice runner, reading parser, and CSV replay
+- **PR #438**: refactor: share GF180 fill_stream pipeline in landing.py
+- **Issue #221** (closed): Consolidate duplicated ngspice runner, reading parser, and CSV replay boilerplate across sim/switch-loading and sim/pad-loading
+- **Issue #203** (closed): Factor six fill_partitions.py + density_fill + landing.trim pipelines into layout/selection/landing.py
+- **Issue #4** (closed): Tape-out: precheck-clean GDS on the wafer.space template by 2026-12-16
+- **Issue #274** (closed): Record the December 9 design freeze so post-freeze work can start
+
+### 2026-12-11
+
+- **PR #413**: feat(flow): read the isolated FETs back per terminal with an open-branch control
+- **Issue #295** (closed): Route and read back the isolated and native MOS specimen contacts on the full carrier
+
+### 2026-12-10
+
+- **Issue #391** (closed): Drop the 14 analog-bench entries from the item 10 hygiene inventory so bench edits stop staling the attestation
+- **PR #408**: chore(signoff): drop the 14 analog-bench entries from item 10 so bench edits stop staling it
+
+### 2026-12-08
+
+- **Issue #257** (closed): Assign and route the oscillator receiver mode control for frequency and current measurements
+- **PR #432**: fix(block-v2): wire sw_bank_26 MOScap codes 418/427-429 + enables and sw_bank_31 CAL-SHORT 511
+- **PR #431**: feat(block): deliver 100% wired 45-macro cryo_char_block v2 restoring all 5 array banks and perimeter MIMs
+- **PR #429**: feat(block): bind RO_READ into cryo_char_block with the controller-supply read_b inverter
+- **PR #426**: feat(block): deliver 100% wired 38-macro cryo_char_block v1 with CUT_PATHS and RO_READ
+- **Issue #405** (closed): Deliver the device characterization structures as one clean, compact block for the shared Run 3 die
+- **Issue #396** (closed): Record a selector bench with the controller driving the routed enable nets, and qualify the switched F2/S2 package current on it
+- **PR #425**: feat(flow): record the controller-driven oscillator Kelvin bench
+- **PR #416**: feat(layout): deliver cryo_char_block, the device characterization block for the shared Run 3 die
+- **Issue #288** (closed): Clear inherited dummy metal around routed carrier signals and verify die-level fill
+- **PR #402**: feat(flow): clear shared-master dummy metal at every placement and record the carrier census
+
+### 2026-12-07
+
+- **PR #422**: feat(receiver): propose Decision 0005 for the register-driven oscillator receiver mode and rework the benches
+- **PR #423**: feat(flow): route the ruled array stages with the decoder's member enables
+- **Issue #269** (closed): Isolate the oscillator Kelvin return from the shared substrate
+- **PR #421**: fix(flow): replay the oscillator Kelvin bench with the selector controls as routed
+- **PR #415**: feat(flow): open Metal1 and Metal2 under the perimeter MIMs and measure the three ruled array stages on it
+- **Issue #397** (closed): check_ring_controls.py pulls in KLayout only for the CODES constant, so the documented replay needs the extraction stack it says it does not
+- **PR #395**: feat(flow): check the routed enable nets of the eight oscillator Kelvin addresses
+- **Issue #417** (closed): test(verification): carrier stage-selection failure diff is slow when net order differs
+- **PR #418**: test(verification): check carrier net order before comparing route entries
+- **Issue #403** (closed): Guard carrier stage net selection against drift
+- **PR #414**: test(verification): one net selection for router input and validators
+- **Issue #399** (closed): Read the carrier GDS once in the oscillator-return probe
+- **PR #412**: perf(flow): open the carrier GDS once in the oscillator-return probe
+- **Issue #390** (closed): Reuse the validated GDS readback in two carrier repairs
+- **Issue #409** (closed): Correct the middle VDD fragment coordinate in the shuttle-stream README
+- **PR #411**: docs(flow): correct the middle VDD fragment coordinate in the shuttle-stream README
+- **Issue #407** (closed): verification/test_shard_runner.py cannot be selected by its dotted name: bare `import run_sharded`
+- **PR #410**: fix: import run_sharded by package name in test_shard_runner
+- **Issue #289** (closed): Clear subminimum Metal5 mesh islands on the routed carrier
+- **PR #406**: feat(flow): remove subminimum Metal5 grid fragments from the carrier
+- **Issue #392** (closed): Share the replay stand-ins and the carrier_record refusals of the three repair-stage test modules
+- **PR #404**: test(verification): share repair-stage record fixtures and refusals
+- **Issue #381** (closed): Share the DEF-to-stream read preamble across the carrier repair stages
+- **Issue #118** (closed): Nothing tracks the four npfet_01v8 codes (418, 427-429) once #85 closes: decide build-or-cut at the 2026-12-09 freeze
+- **Issue #387** (closed): Share the record checks and the build/record command line across isofet_antenna, isofet_windows and decoder_antenna
+- **PR #400**: refactor(flow): reuse the installer's saved-stream readback in two carrier repairs
+- **Issue #382** (closed): Avoid running four compact-carrier geometry tests twice during discovery
+- **Issue #191** (closed): Build MOSCAP codes 418, 427-429: un-cut bus_interface, rebuild 20-cell moscap_bank, and reconcile selection banks/routing
+- **Issue #398** (closed): CI never runs the Python verification suite, so a test-only change merges on an all-green status with zero tests executed
+- **PR #389**: refactor(flow): share record checks and command line of repair stages
+- **PR #286**: Check the oscillator Kelvin paths, start-up and antenna rules on the package-power stream
+- **PR #385**: refactor(flow): share DEF mask reads across three carrier repair stages
+
 ### 2026-12-06
 
+- **PR #384**: test: collect compact-carrier geometry tests only once
 - **PR #380**: feat: build MOSCAP codes 418 and 427-429, re-place bank 26
 - **PR #379**: feat(flow): trial-route the transistor arrays on the installed carrier
 - **PR #376**: refactor(flow): share the stage checks of both isolated-FET records

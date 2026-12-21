@@ -47,7 +47,7 @@ if __name__ == "__main__":
     parser.add_argument("--measurements-report", type=Path)
     parser.add_argument("--nominal-report", type=Path)
     args = parser.parse_args()
-    common, runs = measure_states(args, NOMINAL + CONTROLS)
+    common, runs = measure_states(args, NOMINAL + CONTROLS[1:])
     points = {state: point for state, (point, _) in runs.items()}
     nominal = nominal_report(common, points)
     if args.nominal_report:
@@ -55,10 +55,9 @@ if __name__ == "__main__":
 
     summary = {
         **common,
-        "states": {s: points[s] for s in ("released", "stopped", "bare", "high")},
-        "released_minus_stopped_ua": points["released"]["average_vro_current_ua"]
-        - points["stopped"]["average_vro_current_ua"],
-        "released_minus_paired_ua": nominal["released_minus_bare_ua"],
+        "states": {s: points[s] for s in ("low", "stopped", "bare", "high")},
+        "low_minus_stopped_ua": nominal["low_minus_stopped_ua"],
+        "low_minus_paired_ua": nominal["low_minus_bare_ua"],
     }
     if args.measurements_report:
         args.measurements_report.write_text(json.dumps(summary, indent=2) + "\n")
@@ -75,7 +74,7 @@ if __name__ == "__main__":
             "feedback_fault_v": 0.9,
             "peak_ua_by_cycle": {
                 s: current_harmonics(runs[s][1], frequency)
-                for s in ("released", *CONTROLS)
+                for s in ("low", *CONTROLS)
             },
         },
     }

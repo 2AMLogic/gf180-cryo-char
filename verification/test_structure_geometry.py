@@ -11,6 +11,7 @@ MINIMUM_WL = {
     "nfet_06v0": (0.30, 0.70),
     "pfet_06v0": (0.30, 0.55),
     "nfet_06v0_nvt": (0.80, 1.80),
+    "nfet_03v3_nvt_unofficial": (0.80, 1.80),
     "ppolyf_u": (0.80, 0.80),
     "ppolyf_u_1k": (1.00, 1.00),
 }

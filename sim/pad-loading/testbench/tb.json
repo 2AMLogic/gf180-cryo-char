@@ -1,0 +1,29 @@
+{
+  "name": "pad-loading",
+  "netlist": "pad.spice",
+  "description": "Replay the GF180D asig_5p0 clamp loading on one powered measurement pad: the signed clamp current I(D2) - I(D3) delivered to the meter and the pad capacitance from a 10 mV, 10 kHz AC source.",
+  "netlist_provenance": "schematic",
+  "nominal_supply_v": 3.3,
+  "supply_tolerance": 0.09090909090909091,
+  "temperatures_c": [-40, 25, 125],
+  "corners": ["typical", "ss", "ff"],
+  "analyses": ["op", "ac lin 1 10000 10000"],
+  "measure": {
+    "d2": "op1.@d.xpad.d2[id]",
+    "d3": "op1.@d.xpad.d3[id]",
+    "d2_isolated": "op1.@d.xclamp.d2[id]",
+    "d3_isolated": "op1.@d.xclamp.d3[id]",
+    "source": "op1.i(vm)",
+    "cpad": "-imag(i(vm))/(2*pi*10000*0.01)"
+  },
+  "params": {"pad_frac": 0.5, "rail_dc": "{vdd_val}", "pad_dc": "{vdd_val*pad_frac}"},
+  "options": ["gmin=1e-18", "abstol=1e-22", "reltol=1e-7"],
+  "evidence": {
+    "record_kind": "characterization",
+    "data_provenance": "simulated: the foundry pad cell of the pinned GF180D install on ideal rails",
+    "notes": [
+      "The op readings are taken from the stored op plot (op1.) after the ac analysis, so one deck carries the DC and AC measurement of a point.",
+      "pad_frac is the ASIG5V bias as a fraction of this point's DVDD; measure.py sweeps it and the GMIN controls on top of the PVT grid."
+    ]
+  }
+}

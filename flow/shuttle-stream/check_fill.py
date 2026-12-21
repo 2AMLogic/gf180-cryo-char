@@ -30,11 +30,11 @@ def read(path):
     return layout
 
 
-def check(before, after):
+def check(before, after, top="chip_top"):
     source = before.top_cell()
     filled = after.top_cell()
     if (
-        source.name != "chip_top"
+        source.name != top
         or filled.name != source.name
         or before.dbu != after.dbu
         or filled.bbox() != source.bbox()
@@ -73,8 +73,9 @@ def main():
     parser.add_argument(
         "--reference", type=Path, help="recorded fill that the readback must reproduce"
     )
+    parser.add_argument("--top", default="chip_top", help="the top cell filled (a block: its own name)")
     args = parser.parse_args()
-    counts = check(read(args.unfilled), read(args.filled))
+    counts = check(read(args.unfilled), read(args.filled), args.top)
     hashes = {
         name: sha256_file(path)
         for name, path in [("unfilled", args.unfilled), ("filled", args.filled)]

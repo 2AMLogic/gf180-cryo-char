@@ -171,6 +171,24 @@ class EmitTests(unittest.TestCase):
             lines[lines.index(".subckt gf180mcu_fd_io__dvdd DVDD DVSS VSS") + 1], ".ends"
         )
 
+    def test_a_joined_group_across_two_boundary_nets_is_still_refused(self):
+        defn = netlist.read_def(DEF)
+        joined = {"cryo_char_ctrl": [["addr[0]", "ready"]]}
+        with self.assertRaisesRegex(netlist.NetlistError, r"boundary/terminal nets addr\[0\] and ready"):
+            netlist.emit(defn, PINS, [], ports=["addr[0]", "ready"], joined=joined)
+
+    def test_a_joined_group_merges_an_internal_net_into_the_boundary_net(self):
+        defn = netlist.read_def(DEF)
+        joined = {"cryo_char_ctrl": [["addr[0]", "ready"]]}
+        text = netlist.emit(defn, PINS, [], ports=["addr[0]"], joined=joined)
+        self.assertEqual(text, netlist.emit(defn, PINS, [], ports=["addr[0]"], joined=joined))
+        ctrl = next(l for l in text.splitlines() if l.startswith("Xctrl"))
+        # `ready` is not a boundary net, so it takes the protected net's name
+        # everywhere it appears, including the pad that shares it.
+        self.assertEqual(ctrl.split()[1:3], ["addr[0]", "addr[0]"])
+        pad = next(l for l in text.splitlines() if l.startswith("Xpad7"))
+        self.assertEqual(pad.split()[1], "addr[0]")
+
     def test_def_nets_win_then_wildcards_then_the_supply_pairing(self):
         where = netlist.connections(netlist.read_def(DEF), PINS)
         self.assertEqual(where[("pad7", "Y")], "addr[0]")

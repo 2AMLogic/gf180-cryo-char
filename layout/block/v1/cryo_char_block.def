@@ -1,0 +1,519 @@
+VERSION 5.8 ;
+DESIGN cryo_char_block ;
+UNITS DISTANCE MICRONS 1000 ;
+DIEAREA ( 0 0 ) ( 3048000 1000000 ) ;
+COMPONENTS 38 ;
+   - ctrl cryo_char_ctrl + FIXED ( 917130 40000 ) N ;
+   - dut_area_diode_bank dut_area_diode_bank + FIXED ( 346240 40000 ) N ;
+   - dut_isofet_bank dut_isofet_bank + FIXED ( 1766640 238600 ) N ;
+   - dut_meander_via_bank dut_meander_via_bank + FIXED ( 1766640 40000 ) N ;
+   - dut_moscap_bank dut_moscap_bank + FIXED ( 30000 40000 ) N ;
+   - dut_pres_bank dut_pres_bank + FIXED ( 917130 299470 ) N ;
+   - dut_ro_bank dut_ro_bank + FIXED ( 596720 40000 ) N ;
+   - mim_452 mim_452_kelvin + FIXED ( 1469840 40000 ) N ;
+   - mim_453 mim_453_kelvin + FIXED ( 1766640 98600 ) N ;
+   - sw_bank_00 sw_bank_00 + FIXED ( 664000 835200 ) N ;
+   - sw_bank_01 sw_bank_01 + FIXED ( 499000 724200 ) N ;
+   - sw_bank_02 sw_bank_02 + FIXED ( 816000 724200 ) N ;
+   - sw_bank_03 sw_bank_03 + FIXED ( 1133000 724200 ) N ;
+   - sw_bank_04 sw_bank_04 + FIXED ( 1450000 724200 ) N ;
+   - sw_bank_05 sw_bank_05 + FIXED ( 30000 613200 ) N ;
+   - sw_bank_06 sw_bank_06 + FIXED ( 347000 613200 ) N ;
+   - sw_bank_07 sw_bank_07 + FIXED ( 664000 613200 ) N ;
+   - sw_bank_08 sw_bank_08 + FIXED ( 981000 613200 ) N ;
+   - sw_bank_09 sw_bank_09 + FIXED ( 287000 724200 ) N ;
+   - sw_bank_15 sw_bank_15 + FIXED ( 1208000 835200 ) N ;
+   - sw_bank_16 sw_bank_16 + FIXED ( 1767000 724200 ) N ;
+   - sw_bank_17 sw_bank_17 + FIXED ( 2084000 724200 ) N ;
+   - sw_bank_18 sw_bank_18 + FIXED ( 2401000 724200 ) N ;
+   - sw_bank_19 sw_bank_19 + FIXED ( 1298000 613200 ) N ;
+   - sw_bank_20 sw_bank_20 + FIXED ( 1615000 613200 ) N ;
+   - sw_bank_21 sw_bank_21 + FIXED ( 1932000 613200 ) N ;
+   - sw_bank_22 sw_bank_22 + FIXED ( 2249000 613200 ) N ;
+   - sw_bank_23 sw_bank_23 + FIXED ( 30000 835200 ) N ;
+   - sw_bank_24 sw_bank_24 + FIXED ( 347000 835200 ) N ;
+   - sw_bank_25 sw_bank_25 + FIXED ( 2566000 613200 ) N ;
+   - sw_bank_26 sw_bank_26 + FIXED ( 30000 724200 ) N ;
+   - sw_bank_27 sw_bank_27 + FIXED ( 966000 835200 ) N ;
+   - sw_bank_28 sw_bank_28 + FIXED ( 1766640 339490 ) N ;
+   - sw_bank_29 sw_bank_29 + FIXED ( 2039640 339490 ) N ;
+   - sw_bank_30 sw_bank_30 + FIXED ( 1766640 408490 ) N ;
+   - sw_bank_31 sw_bank_31 + FIXED ( 1919640 408490 ) N ;
+   - sw_bank_60 sw_bank_60 + FIXED ( 2252640 339490 ) N ;
+   - sw_bank_62 sw_bank_62 + FIXED ( 2012640 408490 ) N ;
+END COMPONENTS
+PINS 28 ;
+   - S1 + NET S1 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 82100 980000 ) N ;
+   - F1 + NET F1 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 262100 980000 ) N ;
+   - F2 + NET F2 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 442100 980000 ) N ;
+   - S2 + NET S2 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 622100 980000 ) N ;
+   - F3 + NET F3 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 802100 980000 ) N ;
+   - S3 + NET S3 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 982100 980000 ) N ;
+   - F4 + NET F4 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 1162100 980000 ) N ;
+   - S4 + NET S4 + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 1342100 980000 ) N ;
+   - GUARD + NET GUARD + DIRECTION INOUT + USE SIGNAL
+     + PORT + LAYER Metal4 ( 0 0 ) ( 3000 20000 )
+       + FIXED ( 1702100 980000 ) N ;
+   - RO_OUT + NET RO_OUT + DIRECTION OUTPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 928750 0 ) N ;
+   - ADDR[0] + NET ADDR[0] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 927630 0 ) N ;
+   - READY + NET READY + DIRECTION OUTPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 932110 0 ) N ;
+   - CLK + NET CLK + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 945550 0 ) N ;
+   - ADDR[8] + NET ADDR[8] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1035150 0 ) N ;
+   - ADDR[4] + NET ADDR[4] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1038510 0 ) N ;
+   - ADDR[5] + NET ADDR[5] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1042990 0 ) N ;
+   - ADDR[9] + NET ADDR[9] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1044110 0 ) N ;
+   - ADDR[3] + NET ADDR[3] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1048590 0 ) N ;
+   - MEAS_EN + NET MEAS_EN + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1057550 0 ) N ;
+   - RO_EN + NET RO_EN + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1094510 0 ) N ;
+   - ADDR[1] + NET ADDR[1] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1095630 0 ) N ;
+   - ADDR[2] + NET ADDR[2] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1096750 0 ) N ;
+   - ADDR[7] + NET ADDR[7] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1102350 0 ) N ;
+   - RST_N + NET RST_N + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1124750 0 ) N ;
+   - ADDR[6] + NET ADDR[6] + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1138190 0 ) N ;
+   - RO_READ + NET RO_READ + DIRECTION INPUT + USE SIGNAL
+     + PORT + LAYER Metal2 ( 0 0 ) ( 280 40200 )
+       + FIXED ( 1142670 0 ) N ;
+   - VDD + NET VDD + DIRECTION INOUT + USE POWER
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 0 144000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 0 380000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 0 616000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 0 852000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 3024000 144000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 3024000 380000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 3024000 616000 ) N
+     + PORT + LAYER Metal4 ( 0 0 ) ( 24000 4000 )
+       + FIXED ( 3024000 852000 ) N ;
+   - VSS + NET VSS + DIRECTION INOUT + USE GROUND
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 0 30000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 0 266000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 0 502000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 0 738000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 3036000 30000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 3036000 266000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 3036000 502000 ) N
+     + PORT + LAYER Metal5 ( 0 0 ) ( 12000 232000 )
+       + FIXED ( 3036000 738000 ) N ;
+END PINS
+NETS 354 ;
+   - ADDR[0] ( PIN ADDR[0] ) ( ctrl addr[0] ) + USE SIGNAL ;
+   - ADDR[1] ( PIN ADDR[1] ) ( ctrl addr[1] ) + USE SIGNAL ;
+   - ADDR[2] ( PIN ADDR[2] ) ( ctrl addr[2] ) + USE SIGNAL ;
+   - ADDR[3] ( PIN ADDR[3] ) ( ctrl addr[3] ) + USE SIGNAL ;
+   - ADDR[4] ( PIN ADDR[4] ) ( ctrl addr[4] ) + USE SIGNAL ;
+   - ADDR[5] ( PIN ADDR[5] ) ( ctrl addr[5] ) + USE SIGNAL ;
+   - ADDR[6] ( PIN ADDR[6] ) ( ctrl addr[6] ) + USE SIGNAL ;
+   - ADDR[7] ( PIN ADDR[7] ) ( ctrl addr[7] ) + USE SIGNAL ;
+   - ADDR[8] ( PIN ADDR[8] ) ( ctrl addr[8] ) + USE SIGNAL ;
+   - ADDR[9] ( PIN ADDR[9] ) ( ctrl addr[9] ) + USE SIGNAL ;
+   - CLK ( PIN CLK ) ( ctrl clk ) + USE SIGNAL ;
+   - F1 ( PIN F1 ) ( sw_bank_00 F1 ) ( sw_bank_01 F1 ) ( sw_bank_02 F1 ) ( sw_bank_03 F1 ) ( sw_bank_04 F1 ) ( sw_bank_05 F1 ) ( sw_bank_06 F1 ) ( sw_bank_07 F1 ) ( sw_bank_08 F1 ) ( sw_bank_09 F1 ) ( sw_bank_15 F1 ) ( sw_bank_16 F1 ) ( sw_bank_17 F1 ) ( sw_bank_18 F1 ) ( sw_bank_19 F1 ) ( sw_bank_20 F1 ) ( sw_bank_21 F1 ) ( sw_bank_22 F1 ) ( sw_bank_23 F1 ) ( sw_bank_24 F1 ) ( sw_bank_25 F1 ) ( sw_bank_26 F1 ) ( sw_bank_27 F1 ) ( sw_bank_28 F1 ) ( sw_bank_29 F1 ) ( sw_bank_30 F1 ) ( sw_bank_31 F1 ) ( sw_bank_60 F1 ) ( sw_bank_62 F1 ) + USE SIGNAL ;
+   - F1_401 ( sw_bank_25 F1_401 ) ( dut_isofet_bank F1_401 ) + USE SIGNAL ;
+   - F1_402 ( sw_bank_25 F1_402 ) ( dut_isofet_bank F1_402 ) + USE SIGNAL ;
+   - F1_403 ( sw_bank_25 F1_403 ) ( dut_isofet_bank F1_403 ) + USE SIGNAL ;
+   - F1_404 ( sw_bank_25 F1_404 ) ( dut_isofet_bank F1_404 ) + USE SIGNAL ;
+   - F1_405 ( sw_bank_25 F1_405 ) ( dut_isofet_bank F1_405 ) + USE SIGNAL ;
+   - F1_406 ( sw_bank_25 F1_406 ) ( dut_isofet_bank F1_406 ) + USE SIGNAL ;
+   - F1_407 ( sw_bank_25 F1_407 ) ( dut_isofet_bank F1_407 ) + USE SIGNAL ;
+   - F1_408 ( sw_bank_25 F1_408 ) ( dut_isofet_bank F1_408 ) + USE SIGNAL ;
+   - F1_409 ( sw_bank_25 F1_409 ) ( dut_isofet_bank F1_409 ) + USE SIGNAL ;
+   - F1_410 ( sw_bank_25 F1_410 ) ( dut_isofet_bank F1_410 ) + USE SIGNAL ;
+   - F1_411 ( sw_bank_25 F1_411 ) ( dut_isofet_bank F1_411 ) + USE SIGNAL ;
+   - F1_412 ( sw_bank_25 F1_412 ) ( dut_isofet_bank F1_412 ) + USE SIGNAL ;
+   - F1_413 ( sw_bank_25 F1_413 ) ( dut_isofet_bank F1_413 ) + USE SIGNAL ;
+   - F1_414 ( sw_bank_25 F1_414 ) ( dut_isofet_bank F1_414 ) + USE SIGNAL ;
+   - F1_415 ( sw_bank_25 F1_415 ) ( dut_isofet_bank F1_415 ) + USE SIGNAL ;
+   - F1_416 ( sw_bank_26 F1_416 ) ( dut_isofet_bank F1_416 ) + USE SIGNAL ;
+   - F1_417 ( sw_bank_26 F1_417 ) ( dut_moscap_bank F1_417 ) + USE SIGNAL ;
+   - F1_421 ( sw_bank_26 F1_421 ) ( dut_moscap_bank F1_421 ) + USE SIGNAL ;
+   - F1_422 ( sw_bank_26 F1_422 ) ( dut_moscap_bank F1_422 ) + USE SIGNAL ;
+   - F1_423 ( sw_bank_26 F1_423 ) ( dut_moscap_bank F1_423 ) + USE SIGNAL ;
+   - F1_424 ( sw_bank_26 F1_424 ) ( dut_moscap_bank F1_424 ) + USE SIGNAL ;
+   - F1_425 ( sw_bank_26 F1_425 ) ( dut_moscap_bank F1_425 ) + USE SIGNAL ;
+   - F1_426 ( sw_bank_26 F1_426 ) ( dut_moscap_bank F1_426 ) + USE SIGNAL ;
+   - F1_436 ( sw_bank_27 F1_436 ) ( dut_moscap_bank F1_436 ) + USE SIGNAL ;
+   - F1_437 ( sw_bank_27 F1_437 ) ( dut_moscap_bank F1_437 ) + USE SIGNAL ;
+   - F1_438 ( sw_bank_27 F1_438 ) ( dut_moscap_bank F1_438 ) + USE SIGNAL ;
+   - F1_439 ( sw_bank_27 F1_439 ) ( dut_moscap_bank F1_439 ) + USE SIGNAL ;
+   - F1_440 ( sw_bank_27 F1_440 ) ( dut_moscap_bank F1_440 ) + USE SIGNAL ;
+   - F1_441 ( sw_bank_27 F1_441 ) ( dut_moscap_bank F1_441 ) + USE SIGNAL ;
+   - F1_442 ( sw_bank_27 F1_442 ) ( dut_moscap_bank F1_442 ) + USE SIGNAL ;
+   - F1_443 ( sw_bank_27 F1_443 ) ( dut_moscap_bank F1_443 ) + USE SIGNAL ;
+   - F1_444 ( sw_bank_27 F1_444 ) ( dut_moscap_bank F1_444 ) + USE SIGNAL ;
+   - F1_446 ( sw_bank_27 F1_446 ) ( dut_area_diode_bank F1_446 ) + USE SIGNAL ;
+   - F1_451 ( sw_bank_28 F1_451 ) ( dut_area_diode_bank F1_451 ) + USE SIGNAL ;
+   - F1_452 ( sw_bank_28 F1_452 ) ( mim_452 F1 ) ( mim_452 S1 ) + USE SIGNAL ;
+   - F1_453 ( sw_bank_28 F1_453 ) ( mim_453 F1 ) ( mim_453 S1 ) + USE SIGNAL ;
+   - F1_456 ( sw_bank_28 F1_456 ) ( dut_pres_bank F1_456 ) + USE SIGNAL ;
+   - F1_457 ( sw_bank_28 F1_457 ) ( dut_pres_bank F1_457 ) + USE SIGNAL ;
+   - F1_458 ( sw_bank_28 F1_458 ) ( dut_pres_bank F1_458 ) + USE SIGNAL ;
+   - F1_459 ( sw_bank_28 F1_459 ) ( dut_pres_bank F1_459 ) + USE SIGNAL ;
+   - F1_460 ( sw_bank_28 F1_460 ) ( dut_pres_bank F1_460 ) + USE SIGNAL ;
+   - F1_461 ( sw_bank_28 F1_461 ) ( dut_pres_bank F1_461 ) + USE SIGNAL ;
+   - F1_462 ( sw_bank_28 F1_462 ) ( dut_pres_bank F1_462 ) + USE SIGNAL ;
+   - F1_463 ( sw_bank_28 F1_463 ) ( dut_pres_bank F1_463 ) + USE SIGNAL ;
+   - F1_465 ( sw_bank_29 F1_465 ) ( dut_meander_via_bank F1_465 ) + USE SIGNAL ;
+   - F1_466 ( sw_bank_29 F1_466 ) ( dut_meander_via_bank F1_466 ) + USE SIGNAL ;
+   - F1_467 ( sw_bank_29 F1_467 ) ( dut_meander_via_bank F1_467 ) + USE SIGNAL ;
+   - F1_468 ( sw_bank_29 F1_468 ) ( dut_meander_via_bank F1_468 ) + USE SIGNAL ;
+   - F1_471 ( sw_bank_29 F1_471 ) ( dut_meander_via_bank F1_471 ) + USE SIGNAL ;
+   - F1_472 ( sw_bank_29 F1_472 ) ( dut_meander_via_bank F1_472 ) + USE SIGNAL ;
+   - F1_473 ( sw_bank_29 F1_473 ) ( dut_meander_via_bank F1_473 ) + USE SIGNAL ;
+   - F1_474 ( sw_bank_29 F1_474 ) ( dut_meander_via_bank F1_474 ) + USE SIGNAL ;
+   - F1_478 ( sw_bank_29 F1_478 ) ( dut_meander_via_bank F1_478 ) + USE SIGNAL ;
+   - F1_479 ( sw_bank_29 F1_479 ) ( dut_meander_via_bank F1_479 ) + USE SIGNAL ;
+   - F1_480 ( sw_bank_30 F1_480 ) ( dut_meander_via_bank F1_480 ) + USE SIGNAL ;
+   - F1_481 ( sw_bank_30 F1_481 ) ( dut_meander_via_bank F1_481 ) + USE SIGNAL ;
+   - F1_968 ( sw_bank_60 F1_968 ) ( dut_pres_bank F1_968 ) + USE SIGNAL ;
+   - F1_969 ( sw_bank_60 F1_969 ) ( dut_pres_bank F1_969 ) + USE SIGNAL ;
+   - F1_970 ( sw_bank_60 F1_970 ) ( dut_pres_bank F1_970 ) + USE SIGNAL ;
+   - F1_971 ( sw_bank_60 F1_971 ) ( dut_pres_bank F1_971 ) + USE SIGNAL ;
+   - F1_972 ( sw_bank_60 F1_972 ) ( dut_pres_bank F1_972 ) + USE SIGNAL ;
+   - F1_973 ( sw_bank_60 F1_973 ) ( dut_pres_bank F1_973 ) + USE SIGNAL ;
+   - F1_974 ( sw_bank_60 F1_974 ) ( dut_pres_bank F1_974 ) + USE SIGNAL ;
+   - F1_975 ( sw_bank_60 F1_975 ) ( dut_pres_bank F1_975 ) + USE SIGNAL ;
+   - F2 ( PIN F2 ) ( sw_bank_00 F2 ) ( sw_bank_01 F2 ) ( sw_bank_02 F2 ) ( sw_bank_03 F2 ) ( sw_bank_04 F2 ) ( sw_bank_05 F2 ) ( sw_bank_06 F2 ) ( sw_bank_07 F2 ) ( sw_bank_08 F2 ) ( sw_bank_09 F2 ) ( sw_bank_15 F2 ) ( sw_bank_16 F2 ) ( sw_bank_17 F2 ) ( sw_bank_18 F2 ) ( sw_bank_19 F2 ) ( sw_bank_20 F2 ) ( sw_bank_21 F2 ) ( sw_bank_22 F2 ) ( sw_bank_23 F2 ) ( sw_bank_24 F2 ) ( sw_bank_25 F2 ) ( sw_bank_26 F2 ) ( sw_bank_27 F2 ) ( sw_bank_28 F2 ) ( sw_bank_29 F2 ) ( sw_bank_30 F2 ) ( sw_bank_31 F2 ) ( sw_bank_60 F2 ) ( sw_bank_62 F2 ) + USE SIGNAL ;
+   - F2_401 ( sw_bank_25 F2_401 ) ( dut_isofet_bank F2_401 ) + USE SIGNAL ;
+   - F2_402 ( sw_bank_25 F2_402 ) ( dut_isofet_bank F2_402 ) + USE SIGNAL ;
+   - F2_403 ( sw_bank_25 F2_403 ) ( dut_isofet_bank F2_403 ) + USE SIGNAL ;
+   - F2_404 ( sw_bank_25 F2_404 ) ( dut_isofet_bank F2_404 ) + USE SIGNAL ;
+   - F2_405 ( sw_bank_25 F2_405 ) ( dut_isofet_bank F2_405 ) + USE SIGNAL ;
+   - F2_406 ( sw_bank_25 F2_406 ) ( dut_isofet_bank F2_406 ) + USE SIGNAL ;
+   - F2_407 ( sw_bank_25 F2_407 ) ( dut_isofet_bank F2_407 ) + USE SIGNAL ;
+   - F2_408 ( sw_bank_25 F2_408 ) ( dut_isofet_bank F2_408 ) + USE SIGNAL ;
+   - F2_409 ( sw_bank_25 F2_409 ) ( dut_isofet_bank F2_409 ) + USE SIGNAL ;
+   - F2_410 ( sw_bank_25 F2_410 ) ( dut_isofet_bank F2_410 ) + USE SIGNAL ;
+   - F2_411 ( sw_bank_25 F2_411 ) ( dut_isofet_bank F2_411 ) + USE SIGNAL ;
+   - F2_412 ( sw_bank_25 F2_412 ) ( dut_isofet_bank F2_412 ) + USE SIGNAL ;
+   - F2_413 ( sw_bank_25 F2_413 ) ( dut_isofet_bank F2_413 ) + USE SIGNAL ;
+   - F2_414 ( sw_bank_25 F2_414 ) ( dut_isofet_bank F2_414 ) + USE SIGNAL ;
+   - F2_415 ( sw_bank_25 F2_415 ) ( dut_isofet_bank F2_415 ) + USE SIGNAL ;
+   - F2_416 ( sw_bank_26 F2_416 ) ( dut_isofet_bank F2_416 ) + USE SIGNAL ;
+   - F2_422 ( sw_bank_26 F2_422 ) ( dut_moscap_bank F2_422 ) + USE SIGNAL ;
+   - F2_424 ( sw_bank_26 F2_424 ) ( dut_moscap_bank F2_424 ) + USE SIGNAL ;
+   - F2_425 ( sw_bank_26 F2_425 ) ( dut_moscap_bank F2_425 ) + USE SIGNAL ;
+   - F2_426 ( sw_bank_26 F2_426 ) ( dut_moscap_bank F2_426 ) + USE SIGNAL ;
+   - F2_436 ( sw_bank_27 F2_436 ) ( dut_moscap_bank F2_436 ) + USE SIGNAL ;
+   - F2_437 ( sw_bank_27 F2_437 ) ( dut_moscap_bank F2_437 ) + USE SIGNAL ;
+   - F2_438 ( sw_bank_27 F2_438 ) ( dut_moscap_bank F2_438 ) + USE SIGNAL ;
+   - F2_439 ( sw_bank_27 F2_439 ) ( dut_moscap_bank F2_439 ) + USE SIGNAL ;
+   - F2_440 ( sw_bank_27 F2_440 ) ( dut_moscap_bank F2_440 ) + USE SIGNAL ;
+   - F2_441 ( sw_bank_27 F2_441 ) ( dut_moscap_bank F2_441 ) + USE SIGNAL ;
+   - F2_442 ( sw_bank_27 F2_442 ) ( dut_moscap_bank F2_442 ) + USE SIGNAL ;
+   - F2_443 ( sw_bank_27 F2_443 ) ( dut_moscap_bank F2_443 ) + USE SIGNAL ;
+   - F2_444 ( sw_bank_27 F2_444 ) ( dut_moscap_bank F2_444 ) + USE SIGNAL ;
+   - F2_445 ( sw_bank_27 F2_445 ) ( dut_area_diode_bank F2_445 ) + USE SIGNAL ;
+   - F2_446 ( sw_bank_27 F2_446 ) ( dut_area_diode_bank F2_446 ) + USE SIGNAL ;
+   - F2_450 ( sw_bank_28 F2_450 ) ( dut_area_diode_bank F2_450 ) + USE SIGNAL ;
+   - F2_451 ( sw_bank_28 F2_451 ) ( dut_area_diode_bank F2_451 ) + USE SIGNAL ;
+   - F2_452 ( sw_bank_28 F2_452 ) ( mim_452 F2 ) ( mim_452 S2 ) + USE SIGNAL ;
+   - F2_453 ( sw_bank_28 F2_453 ) ( mim_453 F2 ) ( mim_453 S2 ) + USE SIGNAL ;
+   - F2_456 ( sw_bank_28 F2_456 ) ( dut_pres_bank F2_456 ) + USE SIGNAL ;
+   - F2_457 ( sw_bank_28 F2_457 ) ( dut_pres_bank F2_457 ) + USE SIGNAL ;
+   - F2_458 ( sw_bank_28 F2_458 ) ( dut_pres_bank F2_458 ) + USE SIGNAL ;
+   - F2_459 ( sw_bank_28 F2_459 ) ( dut_pres_bank F2_459 ) + USE SIGNAL ;
+   - F2_460 ( sw_bank_28 F2_460 ) ( dut_pres_bank F2_460 ) + USE SIGNAL ;
+   - F2_461 ( sw_bank_28 F2_461 ) ( dut_pres_bank F2_461 ) + USE SIGNAL ;
+   - F2_462 ( sw_bank_28 F2_462 ) ( dut_pres_bank F2_462 ) + USE SIGNAL ;
+   - F2_463 ( sw_bank_28 F2_463 ) ( dut_pres_bank F2_463 ) + USE SIGNAL ;
+   - F2_465 ( sw_bank_29 F2_465 ) ( dut_meander_via_bank F2_465 ) + USE SIGNAL ;
+   - F2_466 ( sw_bank_29 F2_466 ) ( dut_meander_via_bank F2_466 ) + USE SIGNAL ;
+   - F2_467 ( sw_bank_29 F2_467 ) ( dut_meander_via_bank F2_467 ) + USE SIGNAL ;
+   - F2_468 ( sw_bank_29 F2_468 ) ( dut_meander_via_bank F2_468 ) + USE SIGNAL ;
+   - F2_471 ( sw_bank_29 F2_471 ) ( dut_meander_via_bank F2_471 ) + USE SIGNAL ;
+   - F2_472 ( sw_bank_29 F2_472 ) ( dut_meander_via_bank F2_472 ) + USE SIGNAL ;
+   - F2_473 ( sw_bank_29 F2_473 ) ( dut_meander_via_bank F2_473 ) + USE SIGNAL ;
+   - F2_474 ( sw_bank_29 F2_474 ) ( dut_meander_via_bank F2_474 ) + USE SIGNAL ;
+   - F2_478 ( sw_bank_29 F2_478 ) ( dut_meander_via_bank F2_478 ) + USE SIGNAL ;
+   - F2_479 ( sw_bank_29 F2_479 ) ( dut_meander_via_bank F2_479 ) + USE SIGNAL ;
+   - F2_480 ( sw_bank_30 F2_480 ) ( dut_meander_via_bank F2_480 ) + USE SIGNAL ;
+   - F2_481 ( sw_bank_30 F2_481 ) ( dut_meander_via_bank F2_481 ) + USE SIGNAL ;
+   - F2_968 ( sw_bank_60 F2_968 ) ( dut_pres_bank F2_968 ) + USE SIGNAL ;
+   - F2_969 ( sw_bank_60 F2_969 ) ( dut_pres_bank F2_969 ) + USE SIGNAL ;
+   - F2_970 ( sw_bank_60 F2_970 ) ( dut_pres_bank F2_970 ) + USE SIGNAL ;
+   - F2_971 ( sw_bank_60 F2_971 ) ( dut_pres_bank F2_971 ) + USE SIGNAL ;
+   - F2_972 ( sw_bank_60 F2_972 ) ( dut_pres_bank F2_972 ) + USE SIGNAL ;
+   - F2_973 ( sw_bank_60 F2_973 ) ( dut_pres_bank F2_973 ) + USE SIGNAL ;
+   - F2_974 ( sw_bank_60 F2_974 ) ( dut_pres_bank F2_974 ) + USE SIGNAL ;
+   - F2_975 ( sw_bank_60 F2_975 ) ( dut_pres_bank F2_975 ) + USE SIGNAL ;
+   - F3 ( PIN F3 ) ( sw_bank_00 F3 ) ( sw_bank_01 F3 ) ( sw_bank_02 F3 ) ( sw_bank_03 F3 ) ( sw_bank_04 F3 ) ( sw_bank_05 F3 ) ( sw_bank_06 F3 ) ( sw_bank_07 F3 ) ( sw_bank_08 F3 ) ( sw_bank_09 F3 ) ( sw_bank_15 F3 ) ( sw_bank_16 F3 ) ( sw_bank_17 F3 ) ( sw_bank_18 F3 ) ( sw_bank_19 F3 ) ( sw_bank_20 F3 ) ( sw_bank_21 F3 ) ( sw_bank_22 F3 ) ( sw_bank_23 F3 ) ( sw_bank_24 F3 ) ( sw_bank_25 F3 ) ( sw_bank_26 F3 ) ( sw_bank_27 F3 ) + USE SIGNAL ;
+   - F3_401 ( sw_bank_25 F3_401 ) ( dut_isofet_bank F3_401 ) + USE SIGNAL ;
+   - F3_402 ( sw_bank_25 F3_402 ) ( dut_isofet_bank F3_402 ) + USE SIGNAL ;
+   - F3_403 ( sw_bank_25 F3_403 ) ( dut_isofet_bank F3_403 ) + USE SIGNAL ;
+   - F3_404 ( sw_bank_25 F3_404 ) ( dut_isofet_bank F3_404 ) + USE SIGNAL ;
+   - F3_405 ( sw_bank_25 F3_405 ) ( dut_isofet_bank F3_405 ) + USE SIGNAL ;
+   - F3_406 ( sw_bank_25 F3_406 ) ( dut_isofet_bank F3_406 ) + USE SIGNAL ;
+   - F3_407 ( sw_bank_25 F3_407 ) ( dut_isofet_bank F3_407 ) + USE SIGNAL ;
+   - F3_408 ( sw_bank_25 F3_408 ) ( dut_isofet_bank F3_408 ) + USE SIGNAL ;
+   - F3_409 ( sw_bank_25 F3_409 ) ( dut_isofet_bank F3_409 ) + USE SIGNAL ;
+   - F3_410 ( sw_bank_25 F3_410 ) ( dut_isofet_bank F3_410 ) + USE SIGNAL ;
+   - F3_411 ( sw_bank_25 F3_411 ) ( dut_isofet_bank F3_411 ) + USE SIGNAL ;
+   - F3_412 ( sw_bank_25 F3_412 ) ( dut_isofet_bank F3_412 ) + USE SIGNAL ;
+   - F3_413 ( sw_bank_25 F3_413 ) ( dut_isofet_bank F3_413 ) + USE SIGNAL ;
+   - F3_414 ( sw_bank_25 F3_414 ) ( dut_isofet_bank F3_414 ) + USE SIGNAL ;
+   - F3_415 ( sw_bank_25 F3_415 ) ( dut_isofet_bank F3_415 ) + USE SIGNAL ;
+   - F3_416 ( sw_bank_26 F3_416 ) ( dut_isofet_bank F3_416 ) + USE SIGNAL ;
+   - F3_422 ( sw_bank_26 F3_422 ) ( dut_moscap_bank F3_422 ) + USE SIGNAL ;
+   - F3_439 ( sw_bank_27 F3_439 ) ( dut_moscap_bank F3_439 ) + USE SIGNAL ;
+   - F3_440 ( sw_bank_27 F3_440 ) ( dut_moscap_bank F3_440 ) + USE SIGNAL ;
+   - F3_441 ( sw_bank_27 F3_441 ) ( dut_moscap_bank F3_441 ) + USE SIGNAL ;
+   - F4 ( PIN F4 ) ( sw_bank_05 F4 ) ( sw_bank_06 F4 ) ( sw_bank_07 F4 ) ( sw_bank_08 F4 ) ( sw_bank_09 F4 ) ( sw_bank_19 F4 ) ( sw_bank_20 F4 ) ( sw_bank_21 F4 ) ( sw_bank_22 F4 ) ( sw_bank_25 F4 ) ( sw_bank_26 F4 ) + USE SIGNAL ;
+   - F4_401 ( sw_bank_25 F4_401 ) ( dut_isofet_bank F4_401 ) + USE SIGNAL ;
+   - F4_402 ( sw_bank_25 F4_402 ) ( dut_isofet_bank F4_402 ) + USE SIGNAL ;
+   - F4_403 ( sw_bank_25 F4_403 ) ( dut_isofet_bank F4_403 ) + USE SIGNAL ;
+   - F4_404 ( sw_bank_25 F4_404 ) ( dut_isofet_bank F4_404 ) + USE SIGNAL ;
+   - F4_405 ( sw_bank_25 F4_405 ) ( dut_isofet_bank F4_405 ) + USE SIGNAL ;
+   - F4_406 ( sw_bank_25 F4_406 ) ( dut_isofet_bank F4_406 ) + USE SIGNAL ;
+   - F4_407 ( sw_bank_25 F4_407 ) ( dut_isofet_bank F4_407 ) + USE SIGNAL ;
+   - F4_408 ( sw_bank_25 F4_408 ) ( dut_isofet_bank F4_408 ) + USE SIGNAL ;
+   - F4_409 ( sw_bank_25 F4_409 ) ( dut_isofet_bank F4_409 ) + USE SIGNAL ;
+   - F4_410 ( sw_bank_25 F4_410 ) ( dut_isofet_bank F4_410 ) + USE SIGNAL ;
+   - F4_411 ( sw_bank_25 F4_411 ) ( dut_isofet_bank F4_411 ) + USE SIGNAL ;
+   - F4_412 ( sw_bank_25 F4_412 ) ( dut_isofet_bank F4_412 ) + USE SIGNAL ;
+   - F4_413 ( sw_bank_25 F4_413 ) ( dut_isofet_bank F4_413 ) + USE SIGNAL ;
+   - F4_414 ( sw_bank_25 F4_414 ) ( dut_isofet_bank F4_414 ) + USE SIGNAL ;
+   - F4_415 ( sw_bank_25 F4_415 ) ( dut_isofet_bank F4_415 ) + USE SIGNAL ;
+   - F4_416 ( sw_bank_26 F4_416 ) ( dut_isofet_bank F4_416 ) + USE SIGNAL ;
+   - GUARD ( PIN GUARD ) + USE SIGNAL ;
+   - MEAS_EN ( PIN MEAS_EN ) ( ctrl meas_en ) + USE SIGNAL ;
+   - READY ( PIN READY ) ( ctrl ready ) + USE SIGNAL ;
+   - RO_EN ( PIN RO_EN ) ( ctrl ro_en ) + USE SIGNAL ;
+   - RO_OUT ( PIN RO_OUT ) ( ctrl ro_out ) + USE SIGNAL ;
+   - RO_READ ( PIN RO_READ ) ( ctrl ro_read ) ( dut_ro_bank read ) + USE SIGNAL ;
+   - RST_N ( PIN RST_N ) ( ctrl rst_n ) + USE SIGNAL ;
+   - S1 ( PIN S1 ) ( sw_bank_00 S1 ) ( sw_bank_01 S1 ) ( sw_bank_02 S1 ) ( sw_bank_03 S1 ) ( sw_bank_04 S1 ) ( sw_bank_05 S1 ) ( sw_bank_06 S1 ) ( sw_bank_07 S1 ) ( sw_bank_08 S1 ) ( sw_bank_09 S1 ) ( sw_bank_15 S1 ) ( sw_bank_16 S1 ) ( sw_bank_17 S1 ) ( sw_bank_18 S1 ) ( sw_bank_19 S1 ) ( sw_bank_20 S1 ) ( sw_bank_21 S1 ) ( sw_bank_22 S1 ) ( sw_bank_23 S1 ) ( sw_bank_24 S1 ) ( sw_bank_25 S1 ) ( sw_bank_26 S1 ) ( sw_bank_27 S1 ) ( sw_bank_28 S1 ) ( sw_bank_29 S1 ) ( sw_bank_30 S1 ) ( sw_bank_31 S1 ) ( sw_bank_60 S1 ) ( sw_bank_62 S1 ) + USE SIGNAL ;
+   - S1_456 ( sw_bank_28 S1_456 ) ( dut_pres_bank S1_456 ) + USE SIGNAL ;
+   - S1_457 ( sw_bank_28 S1_457 ) ( dut_pres_bank S1_457 ) + USE SIGNAL ;
+   - S1_458 ( sw_bank_28 S1_458 ) ( dut_pres_bank S1_458 ) + USE SIGNAL ;
+   - S1_459 ( sw_bank_28 S1_459 ) ( dut_pres_bank S1_459 ) + USE SIGNAL ;
+   - S1_460 ( sw_bank_28 S1_460 ) ( dut_pres_bank S1_460 ) + USE SIGNAL ;
+   - S1_461 ( sw_bank_28 S1_461 ) ( dut_pres_bank S1_461 ) + USE SIGNAL ;
+   - S1_462 ( sw_bank_28 S1_462 ) ( dut_pres_bank S1_462 ) + USE SIGNAL ;
+   - S1_463 ( sw_bank_28 S1_463 ) ( dut_pres_bank S1_463 ) + USE SIGNAL ;
+   - S1_465 ( sw_bank_29 S1_465 ) ( dut_meander_via_bank S1_465 ) + USE SIGNAL ;
+   - S1_466 ( sw_bank_29 S1_466 ) ( dut_meander_via_bank S1_466 ) + USE SIGNAL ;
+   - S1_467 ( sw_bank_29 S1_467 ) ( dut_meander_via_bank S1_467 ) + USE SIGNAL ;
+   - S1_468 ( sw_bank_29 S1_468 ) ( dut_meander_via_bank S1_468 ) + USE SIGNAL ;
+   - S1_471 ( sw_bank_29 S1_471 ) ( dut_meander_via_bank S1_471 ) + USE SIGNAL ;
+   - S1_472 ( sw_bank_29 S1_472 ) ( dut_meander_via_bank S1_472 ) + USE SIGNAL ;
+   - S1_473 ( sw_bank_29 S1_473 ) ( dut_meander_via_bank S1_473 ) + USE SIGNAL ;
+   - S1_474 ( sw_bank_29 S1_474 ) ( dut_meander_via_bank S1_474 ) + USE SIGNAL ;
+   - S1_478 ( sw_bank_29 S1_478 ) ( dut_meander_via_bank S1_478 ) + USE SIGNAL ;
+   - S1_479 ( sw_bank_29 S1_479 ) ( dut_meander_via_bank S1_479 ) + USE SIGNAL ;
+   - S1_480 ( sw_bank_30 S1_480 ) ( dut_meander_via_bank S1_480 ) + USE SIGNAL ;
+   - S1_481 ( sw_bank_30 S1_481 ) ( dut_meander_via_bank S1_481 ) + USE SIGNAL ;
+   - S1_968 ( sw_bank_60 S1_968 ) ( dut_pres_bank S1_968 ) + USE SIGNAL ;
+   - S1_969 ( sw_bank_60 S1_969 ) ( dut_pres_bank S1_969 ) + USE SIGNAL ;
+   - S1_970 ( sw_bank_60 S1_970 ) ( dut_pres_bank S1_970 ) + USE SIGNAL ;
+   - S1_971 ( sw_bank_60 S1_971 ) ( dut_pres_bank S1_971 ) + USE SIGNAL ;
+   - S1_972 ( sw_bank_60 S1_972 ) ( dut_pres_bank S1_972 ) + USE SIGNAL ;
+   - S1_973 ( sw_bank_60 S1_973 ) ( dut_pres_bank S1_973 ) + USE SIGNAL ;
+   - S1_974 ( sw_bank_60 S1_974 ) ( dut_pres_bank S1_974 ) + USE SIGNAL ;
+   - S1_975 ( sw_bank_60 S1_975 ) ( dut_pres_bank S1_975 ) + USE SIGNAL ;
+   - S2 ( PIN S2 ) ( sw_bank_00 S2 ) ( sw_bank_01 S2 ) ( sw_bank_02 S2 ) ( sw_bank_03 S2 ) ( sw_bank_04 S2 ) ( sw_bank_05 S2 ) ( sw_bank_06 S2 ) ( sw_bank_07 S2 ) ( sw_bank_08 S2 ) ( sw_bank_09 S2 ) ( sw_bank_15 S2 ) ( sw_bank_16 S2 ) ( sw_bank_17 S2 ) ( sw_bank_18 S2 ) ( sw_bank_19 S2 ) ( sw_bank_20 S2 ) ( sw_bank_21 S2 ) ( sw_bank_22 S2 ) ( sw_bank_23 S2 ) ( sw_bank_24 S2 ) ( sw_bank_25 S2 ) ( sw_bank_26 S2 ) ( sw_bank_27 S2 ) ( sw_bank_28 S2 ) ( sw_bank_29 S2 ) ( sw_bank_30 S2 ) ( sw_bank_31 S2 ) ( sw_bank_60 S2 ) ( sw_bank_62 S2 ) + USE SIGNAL ;
+   - S2_456 ( sw_bank_28 S2_456 ) ( dut_pres_bank S2_456 ) + USE SIGNAL ;
+   - S2_457 ( sw_bank_28 S2_457 ) ( dut_pres_bank S2_457 ) + USE SIGNAL ;
+   - S2_458 ( sw_bank_28 S2_458 ) ( dut_pres_bank S2_458 ) + USE SIGNAL ;
+   - S2_459 ( sw_bank_28 S2_459 ) ( dut_pres_bank S2_459 ) + USE SIGNAL ;
+   - S2_460 ( sw_bank_28 S2_460 ) ( dut_pres_bank S2_460 ) + USE SIGNAL ;
+   - S2_461 ( sw_bank_28 S2_461 ) ( dut_pres_bank S2_461 ) + USE SIGNAL ;
+   - S2_462 ( sw_bank_28 S2_462 ) ( dut_pres_bank S2_462 ) + USE SIGNAL ;
+   - S2_463 ( sw_bank_28 S2_463 ) ( dut_pres_bank S2_463 ) + USE SIGNAL ;
+   - S2_465 ( sw_bank_29 S2_465 ) ( dut_meander_via_bank S2_465 ) + USE SIGNAL ;
+   - S2_466 ( sw_bank_29 S2_466 ) ( dut_meander_via_bank S2_466 ) + USE SIGNAL ;
+   - S2_467 ( sw_bank_29 S2_467 ) ( dut_meander_via_bank S2_467 ) + USE SIGNAL ;
+   - S2_468 ( sw_bank_29 S2_468 ) ( dut_meander_via_bank S2_468 ) + USE SIGNAL ;
+   - S2_471 ( sw_bank_29 S2_471 ) ( dut_meander_via_bank S2_471 ) + USE SIGNAL ;
+   - S2_472 ( sw_bank_29 S2_472 ) ( dut_meander_via_bank S2_472 ) + USE SIGNAL ;
+   - S2_473 ( sw_bank_29 S2_473 ) ( dut_meander_via_bank S2_473 ) + USE SIGNAL ;
+   - S2_474 ( sw_bank_29 S2_474 ) ( dut_meander_via_bank S2_474 ) + USE SIGNAL ;
+   - S2_478 ( sw_bank_29 S2_478 ) ( dut_meander_via_bank S2_478 ) + USE SIGNAL ;
+   - S2_479 ( sw_bank_29 S2_479 ) ( dut_meander_via_bank S2_479 ) + USE SIGNAL ;
+   - S2_480 ( sw_bank_30 S2_480 ) ( dut_meander_via_bank S2_480 ) + USE SIGNAL ;
+   - S2_481 ( sw_bank_30 S2_481 ) ( dut_meander_via_bank S2_481 ) + USE SIGNAL ;
+   - S2_968 ( sw_bank_60 S2_968 ) ( dut_pres_bank S2_968 ) + USE SIGNAL ;
+   - S2_969 ( sw_bank_60 S2_969 ) ( dut_pres_bank S2_969 ) + USE SIGNAL ;
+   - S2_970 ( sw_bank_60 S2_970 ) ( dut_pres_bank S2_970 ) + USE SIGNAL ;
+   - S2_971 ( sw_bank_60 S2_971 ) ( dut_pres_bank S2_971 ) + USE SIGNAL ;
+   - S2_972 ( sw_bank_60 S2_972 ) ( dut_pres_bank S2_972 ) + USE SIGNAL ;
+   - S2_973 ( sw_bank_60 S2_973 ) ( dut_pres_bank S2_973 ) + USE SIGNAL ;
+   - S2_974 ( sw_bank_60 S2_974 ) ( dut_pres_bank S2_974 ) + USE SIGNAL ;
+   - S2_975 ( sw_bank_60 S2_975 ) ( dut_pres_bank S2_975 ) + USE SIGNAL ;
+   - S3 ( PIN S3 ) ( sw_bank_00 S3 ) ( sw_bank_01 S3 ) ( sw_bank_02 S3 ) ( sw_bank_03 S3 ) ( sw_bank_04 S3 ) ( sw_bank_05 S3 ) ( sw_bank_06 S3 ) ( sw_bank_07 S3 ) ( sw_bank_08 S3 ) ( sw_bank_09 S3 ) ( sw_bank_15 S3 ) ( sw_bank_16 S3 ) ( sw_bank_17 S3 ) ( sw_bank_18 S3 ) ( sw_bank_19 S3 ) ( sw_bank_20 S3 ) ( sw_bank_21 S3 ) ( sw_bank_22 S3 ) ( sw_bank_23 S3 ) ( sw_bank_24 S3 ) ( sw_bank_25 S3 ) ( sw_bank_26 S3 ) ( sw_bank_27 S3 ) + USE SIGNAL ;
+   - S4 ( PIN S4 ) ( sw_bank_05 S4 ) ( sw_bank_06 S4 ) ( sw_bank_07 S4 ) ( sw_bank_08 S4 ) ( sw_bank_09 S4 ) ( sw_bank_19 S4 ) ( sw_bank_20 S4 ) ( sw_bank_21 S4 ) ( sw_bank_22 S4 ) ( sw_bank_25 S4 ) ( sw_bank_26 S4 ) + USE SIGNAL ;
+   - bank_enable[0] ( ctrl bank_enable[0] ) ( sw_bank_00 ben ) + USE SIGNAL ;
+   - bank_enable[15] ( ctrl bank_enable[15] ) ( sw_bank_15 ben ) + USE SIGNAL ;
+   - bank_enable[16] ( ctrl bank_enable[16] ) ( sw_bank_16 ben ) + USE SIGNAL ;
+   - bank_enable[17] ( ctrl bank_enable[17] ) ( sw_bank_17 ben ) + USE SIGNAL ;
+   - bank_enable[18] ( ctrl bank_enable[18] ) ( sw_bank_18 ben ) + USE SIGNAL ;
+   - bank_enable[19] ( ctrl bank_enable[19] ) ( sw_bank_19 ben ) + USE SIGNAL ;
+   - bank_enable[1] ( ctrl bank_enable[1] ) ( sw_bank_01 ben ) + USE SIGNAL ;
+   - bank_enable[20] ( ctrl bank_enable[20] ) ( sw_bank_20 ben ) + USE SIGNAL ;
+   - bank_enable[21] ( ctrl bank_enable[21] ) ( sw_bank_21 ben ) + USE SIGNAL ;
+   - bank_enable[22] ( ctrl bank_enable[22] ) ( sw_bank_22 ben ) + USE SIGNAL ;
+   - bank_enable[23] ( ctrl bank_enable[23] ) ( sw_bank_23 ben ) + USE SIGNAL ;
+   - bank_enable[24] ( ctrl bank_enable[24] ) ( sw_bank_24 ben ) + USE SIGNAL ;
+   - bank_enable[25] ( ctrl bank_enable[25] ) ( sw_bank_25 ben ) + USE SIGNAL ;
+   - bank_enable[26] ( ctrl bank_enable[26] ) ( sw_bank_26 ben ) + USE SIGNAL ;
+   - bank_enable[27] ( ctrl bank_enable[27] ) ( sw_bank_27 ben ) + USE SIGNAL ;
+   - bank_enable[28] ( ctrl bank_enable[28] ) ( sw_bank_28 ben ) + USE SIGNAL ;
+   - bank_enable[29] ( ctrl bank_enable[29] ) ( sw_bank_29 ben ) + USE SIGNAL ;
+   - bank_enable[2] ( ctrl bank_enable[2] ) ( sw_bank_02 ben ) + USE SIGNAL ;
+   - bank_enable[30] ( ctrl bank_enable[30] ) ( sw_bank_30 ben ) + USE SIGNAL ;
+   - bank_enable[31] ( ctrl bank_enable[31] ) ( sw_bank_31 ben ) + USE SIGNAL ;
+   - bank_enable[3] ( ctrl bank_enable[3] ) ( sw_bank_03 ben ) + USE SIGNAL ;
+   - bank_enable[4] ( ctrl bank_enable[4] ) ( sw_bank_04 ben ) + USE SIGNAL ;
+   - bank_enable[5] ( ctrl bank_enable[5] ) ( sw_bank_05 ben ) + USE SIGNAL ;
+   - bank_enable[60] ( ctrl bank_enable[60] ) ( sw_bank_60 ben ) + USE SIGNAL ;
+   - bank_enable[62] ( ctrl bank_enable[62] ) ( sw_bank_62 ben ) + USE SIGNAL ;
+   - bank_enable[6] ( ctrl bank_enable[6] ) ( sw_bank_06 ben ) + USE SIGNAL ;
+   - bank_enable[7] ( ctrl bank_enable[7] ) ( sw_bank_07 ben ) + USE SIGNAL ;
+   - bank_enable[8] ( ctrl bank_enable[8] ) ( sw_bank_08 ben ) + USE SIGNAL ;
+   - bank_enable[9] ( ctrl bank_enable[9] ) ( sw_bank_09 ben ) + USE SIGNAL ;
+   - bank_enable_b[0] ( ctrl bank_enable_b[0] ) ( sw_bank_00 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[15] ( ctrl bank_enable_b[15] ) ( sw_bank_15 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[16] ( ctrl bank_enable_b[16] ) ( sw_bank_16 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[17] ( ctrl bank_enable_b[17] ) ( sw_bank_17 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[18] ( ctrl bank_enable_b[18] ) ( sw_bank_18 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[19] ( ctrl bank_enable_b[19] ) ( sw_bank_19 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[1] ( ctrl bank_enable_b[1] ) ( sw_bank_01 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[20] ( ctrl bank_enable_b[20] ) ( sw_bank_20 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[21] ( ctrl bank_enable_b[21] ) ( sw_bank_21 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[22] ( ctrl bank_enable_b[22] ) ( sw_bank_22 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[23] ( ctrl bank_enable_b[23] ) ( sw_bank_23 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[24] ( ctrl bank_enable_b[24] ) ( sw_bank_24 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[25] ( ctrl bank_enable_b[25] ) ( sw_bank_25 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[26] ( ctrl bank_enable_b[26] ) ( sw_bank_26 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[27] ( ctrl bank_enable_b[27] ) ( sw_bank_27 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[28] ( ctrl bank_enable_b[28] ) ( sw_bank_28 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[29] ( ctrl bank_enable_b[29] ) ( sw_bank_29 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[2] ( ctrl bank_enable_b[2] ) ( sw_bank_02 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[30] ( ctrl bank_enable_b[30] ) ( sw_bank_30 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[31] ( ctrl bank_enable_b[31] ) ( sw_bank_31 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[3] ( ctrl bank_enable_b[3] ) ( sw_bank_03 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[4] ( ctrl bank_enable_b[4] ) ( sw_bank_04 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[5] ( ctrl bank_enable_b[5] ) ( sw_bank_05 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[60] ( ctrl bank_enable_b[60] ) ( sw_bank_60 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[62] ( ctrl bank_enable_b[62] ) ( sw_bank_62 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[6] ( ctrl bank_enable_b[6] ) ( sw_bank_06 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[7] ( ctrl bank_enable_b[7] ) ( sw_bank_07 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[8] ( ctrl bank_enable_b[8] ) ( sw_bank_08 ben_b ) + USE SIGNAL ;
+   - bank_enable_b[9] ( ctrl bank_enable_b[9] ) ( sw_bank_09 ben_b ) + USE SIGNAL ;
+   - member_enable[0] ( ctrl member_enable[0] ) ( sw_bank_01 men00 ) ( sw_bank_02 men00 ) ( sw_bank_03 men00 ) ( sw_bank_04 men00 ) ( sw_bank_05 men00 ) ( sw_bank_06 men00 ) ( sw_bank_07 men00 ) ( sw_bank_08 men00 ) ( sw_bank_09 men00 ) ( sw_bank_16 men00 ) ( sw_bank_17 men00 ) ( sw_bank_18 men00 ) ( sw_bank_19 men00 ) ( sw_bank_20 men00 ) ( sw_bank_21 men00 ) ( sw_bank_22 men00 ) ( sw_bank_23 men00 ) ( sw_bank_24 men00 ) ( sw_bank_25 men00 ) ( sw_bank_26 men00 ) ( sw_bank_30 men00 ) + USE SIGNAL ;
+   - member_enable[10] ( ctrl member_enable[10] ) ( sw_bank_00 men10 ) ( sw_bank_01 men10 ) ( sw_bank_02 men10 ) ( sw_bank_03 men10 ) ( sw_bank_04 men10 ) ( sw_bank_05 men10 ) ( sw_bank_06 men10 ) ( sw_bank_07 men10 ) ( sw_bank_08 men10 ) ( sw_bank_15 men10 ) ( sw_bank_16 men10 ) ( sw_bank_17 men10 ) ( sw_bank_18 men10 ) ( sw_bank_19 men10 ) ( sw_bank_20 men10 ) ( sw_bank_21 men10 ) ( sw_bank_22 men10 ) ( sw_bank_23 men10 ) ( sw_bank_24 men10 ) ( sw_bank_25 men10 ) ( sw_bank_26 men10 ) ( sw_bank_27 men10 ) ( sw_bank_28 men10 ) ( sw_bank_29 men10 ) ( sw_bank_60 men10 ) + USE SIGNAL ;
+   - member_enable[11] ( ctrl member_enable[11] ) ( sw_bank_00 men11 ) ( sw_bank_01 men11 ) ( sw_bank_02 men11 ) ( sw_bank_03 men11 ) ( sw_bank_04 men11 ) ( sw_bank_05 men11 ) ( sw_bank_06 men11 ) ( sw_bank_07 men11 ) ( sw_bank_08 men11 ) ( sw_bank_15 men11 ) ( sw_bank_16 men11 ) ( sw_bank_17 men11 ) ( sw_bank_18 men11 ) ( sw_bank_19 men11 ) ( sw_bank_20 men11 ) ( sw_bank_21 men11 ) ( sw_bank_22 men11 ) ( sw_bank_23 men11 ) ( sw_bank_24 men11 ) ( sw_bank_25 men11 ) ( sw_bank_27 men11 ) ( sw_bank_28 men11 ) ( sw_bank_60 men11 ) + USE SIGNAL ;
+   - member_enable[12] ( ctrl member_enable[12] ) ( sw_bank_00 men12 ) ( sw_bank_01 men12 ) ( sw_bank_02 men12 ) ( sw_bank_03 men12 ) ( sw_bank_04 men12 ) ( sw_bank_05 men12 ) ( sw_bank_06 men12 ) ( sw_bank_07 men12 ) ( sw_bank_08 men12 ) ( sw_bank_15 men12 ) ( sw_bank_16 men12 ) ( sw_bank_17 men12 ) ( sw_bank_18 men12 ) ( sw_bank_19 men12 ) ( sw_bank_20 men12 ) ( sw_bank_21 men12 ) ( sw_bank_22 men12 ) ( sw_bank_23 men12 ) ( sw_bank_24 men12 ) ( sw_bank_25 men12 ) ( sw_bank_27 men12 ) ( sw_bank_28 men12 ) ( sw_bank_60 men12 ) + USE SIGNAL ;
+   - member_enable[13] ( ctrl member_enable[13] ) ( sw_bank_00 men13 ) ( sw_bank_01 men13 ) ( sw_bank_02 men13 ) ( sw_bank_03 men13 ) ( sw_bank_04 men13 ) ( sw_bank_05 men13 ) ( sw_bank_06 men13 ) ( sw_bank_07 men13 ) ( sw_bank_08 men13 ) ( sw_bank_15 men13 ) ( sw_bank_16 men13 ) ( sw_bank_17 men13 ) ( sw_bank_18 men13 ) ( sw_bank_19 men13 ) ( sw_bank_20 men13 ) ( sw_bank_21 men13 ) ( sw_bank_22 men13 ) ( sw_bank_23 men13 ) ( sw_bank_24 men13 ) ( sw_bank_25 men13 ) ( sw_bank_27 men13 ) ( sw_bank_28 men13 ) ( sw_bank_60 men13 ) + USE SIGNAL ;
+   - member_enable[14] ( ctrl member_enable[14] ) ( sw_bank_00 men14 ) ( sw_bank_01 men14 ) ( sw_bank_02 men14 ) ( sw_bank_03 men14 ) ( sw_bank_04 men14 ) ( sw_bank_05 men14 ) ( sw_bank_06 men14 ) ( sw_bank_07 men14 ) ( sw_bank_08 men14 ) ( sw_bank_15 men14 ) ( sw_bank_16 men14 ) ( sw_bank_17 men14 ) ( sw_bank_18 men14 ) ( sw_bank_19 men14 ) ( sw_bank_20 men14 ) ( sw_bank_21 men14 ) ( sw_bank_22 men14 ) ( sw_bank_23 men14 ) ( sw_bank_24 men14 ) ( sw_bank_25 men14 ) ( sw_bank_27 men14 ) ( sw_bank_28 men14 ) ( sw_bank_29 men14 ) ( sw_bank_31 men14 ) ( sw_bank_60 men14 ) + USE SIGNAL ;
+   - member_enable[15] ( ctrl member_enable[15] ) ( sw_bank_00 men15 ) ( sw_bank_01 men15 ) ( sw_bank_02 men15 ) ( sw_bank_03 men15 ) ( sw_bank_04 men15 ) ( sw_bank_05 men15 ) ( sw_bank_06 men15 ) ( sw_bank_07 men15 ) ( sw_bank_08 men15 ) ( sw_bank_15 men15 ) ( sw_bank_16 men15 ) ( sw_bank_17 men15 ) ( sw_bank_18 men15 ) ( sw_bank_19 men15 ) ( sw_bank_20 men15 ) ( sw_bank_21 men15 ) ( sw_bank_22 men15 ) ( sw_bank_23 men15 ) ( sw_bank_24 men15 ) ( sw_bank_25 men15 ) ( sw_bank_28 men15 ) ( sw_bank_29 men15 ) ( sw_bank_31 men15 ) ( sw_bank_60 men15 ) + USE SIGNAL ;
+   - member_enable[1] ( ctrl member_enable[1] ) ( sw_bank_00 men01 ) ( sw_bank_01 men01 ) ( sw_bank_02 men01 ) ( sw_bank_03 men01 ) ( sw_bank_04 men01 ) ( sw_bank_05 men01 ) ( sw_bank_06 men01 ) ( sw_bank_07 men01 ) ( sw_bank_08 men01 ) ( sw_bank_09 men01 ) ( sw_bank_16 men01 ) ( sw_bank_17 men01 ) ( sw_bank_18 men01 ) ( sw_bank_19 men01 ) ( sw_bank_20 men01 ) ( sw_bank_21 men01 ) ( sw_bank_22 men01 ) ( sw_bank_23 men01 ) ( sw_bank_24 men01 ) ( sw_bank_25 men01 ) ( sw_bank_26 men01 ) ( sw_bank_29 men01 ) ( sw_bank_30 men01 ) + USE SIGNAL ;
+   - member_enable[2] ( ctrl member_enable[2] ) ( sw_bank_00 men02 ) ( sw_bank_01 men02 ) ( sw_bank_02 men02 ) ( sw_bank_03 men02 ) ( sw_bank_04 men02 ) ( sw_bank_05 men02 ) ( sw_bank_06 men02 ) ( sw_bank_07 men02 ) ( sw_bank_08 men02 ) ( sw_bank_09 men02 ) ( sw_bank_16 men02 ) ( sw_bank_17 men02 ) ( sw_bank_18 men02 ) ( sw_bank_19 men02 ) ( sw_bank_20 men02 ) ( sw_bank_21 men02 ) ( sw_bank_22 men02 ) ( sw_bank_23 men02 ) ( sw_bank_24 men02 ) ( sw_bank_25 men02 ) ( sw_bank_28 men02 ) ( sw_bank_29 men02 ) ( sw_bank_30 men02 ) ( sw_bank_62 men02 ) + USE SIGNAL ;
+   - member_enable[3] ( ctrl member_enable[3] ) ( sw_bank_00 men03 ) ( sw_bank_01 men03 ) ( sw_bank_02 men03 ) ( sw_bank_03 men03 ) ( sw_bank_04 men03 ) ( sw_bank_05 men03 ) ( sw_bank_06 men03 ) ( sw_bank_07 men03 ) ( sw_bank_08 men03 ) ( sw_bank_09 men03 ) ( sw_bank_16 men03 ) ( sw_bank_17 men03 ) ( sw_bank_18 men03 ) ( sw_bank_19 men03 ) ( sw_bank_20 men03 ) ( sw_bank_21 men03 ) ( sw_bank_22 men03 ) ( sw_bank_23 men03 ) ( sw_bank_24 men03 ) ( sw_bank_25 men03 ) ( sw_bank_28 men03 ) ( sw_bank_29 men03 ) ( sw_bank_30 men03 ) ( sw_bank_62 men03 ) + USE SIGNAL ;
+   - member_enable[4] ( ctrl member_enable[4] ) ( sw_bank_00 men04 ) ( sw_bank_01 men04 ) ( sw_bank_02 men04 ) ( sw_bank_03 men04 ) ( sw_bank_04 men04 ) ( sw_bank_05 men04 ) ( sw_bank_06 men04 ) ( sw_bank_07 men04 ) ( sw_bank_08 men04 ) ( sw_bank_09 men04 ) ( sw_bank_16 men04 ) ( sw_bank_17 men04 ) ( sw_bank_18 men04 ) ( sw_bank_19 men04 ) ( sw_bank_20 men04 ) ( sw_bank_21 men04 ) ( sw_bank_22 men04 ) ( sw_bank_23 men04 ) ( sw_bank_24 men04 ) ( sw_bank_25 men04 ) ( sw_bank_27 men04 ) ( sw_bank_28 men04 ) ( sw_bank_29 men04 ) ( sw_bank_30 men04 ) ( sw_bank_62 men04 ) + USE SIGNAL ;
+   - member_enable[5] ( ctrl member_enable[5] ) ( sw_bank_00 men05 ) ( sw_bank_01 men05 ) ( sw_bank_02 men05 ) ( sw_bank_03 men05 ) ( sw_bank_04 men05 ) ( sw_bank_05 men05 ) ( sw_bank_06 men05 ) ( sw_bank_07 men05 ) ( sw_bank_08 men05 ) ( sw_bank_09 men05 ) ( sw_bank_16 men05 ) ( sw_bank_17 men05 ) ( sw_bank_18 men05 ) ( sw_bank_19 men05 ) ( sw_bank_20 men05 ) ( sw_bank_21 men05 ) ( sw_bank_22 men05 ) ( sw_bank_23 men05 ) ( sw_bank_24 men05 ) ( sw_bank_25 men05 ) ( sw_bank_26 men05 ) ( sw_bank_27 men05 ) ( sw_bank_28 men05 ) + USE SIGNAL ;
+   - member_enable[6] ( ctrl member_enable[6] ) ( sw_bank_00 men06 ) ( sw_bank_01 men06 ) ( sw_bank_02 men06 ) ( sw_bank_03 men06 ) ( sw_bank_04 men06 ) ( sw_bank_05 men06 ) ( sw_bank_06 men06 ) ( sw_bank_07 men06 ) ( sw_bank_08 men06 ) ( sw_bank_09 men06 ) ( sw_bank_16 men06 ) ( sw_bank_17 men06 ) ( sw_bank_18 men06 ) ( sw_bank_19 men06 ) ( sw_bank_20 men06 ) ( sw_bank_21 men06 ) ( sw_bank_22 men06 ) ( sw_bank_23 men06 ) ( sw_bank_24 men06 ) ( sw_bank_25 men06 ) ( sw_bank_26 men06 ) ( sw_bank_27 men06 ) ( sw_bank_28 men06 ) + USE SIGNAL ;
+   - member_enable[7] ( ctrl member_enable[7] ) ( sw_bank_00 men07 ) ( sw_bank_01 men07 ) ( sw_bank_02 men07 ) ( sw_bank_03 men07 ) ( sw_bank_04 men07 ) ( sw_bank_05 men07 ) ( sw_bank_06 men07 ) ( sw_bank_07 men07 ) ( sw_bank_08 men07 ) ( sw_bank_09 men07 ) ( sw_bank_16 men07 ) ( sw_bank_17 men07 ) ( sw_bank_18 men07 ) ( sw_bank_19 men07 ) ( sw_bank_20 men07 ) ( sw_bank_21 men07 ) ( sw_bank_22 men07 ) ( sw_bank_23 men07 ) ( sw_bank_24 men07 ) ( sw_bank_25 men07 ) ( sw_bank_26 men07 ) ( sw_bank_27 men07 ) ( sw_bank_28 men07 ) ( sw_bank_29 men07 ) ( sw_bank_30 men07 ) ( sw_bank_62 men07 ) + USE SIGNAL ;
+   - member_enable[8] ( ctrl member_enable[8] ) ( sw_bank_00 men08 ) ( sw_bank_01 men08 ) ( sw_bank_02 men08 ) ( sw_bank_03 men08 ) ( sw_bank_04 men08 ) ( sw_bank_05 men08 ) ( sw_bank_06 men08 ) ( sw_bank_07 men08 ) ( sw_bank_08 men08 ) ( sw_bank_09 men08 ) ( sw_bank_16 men08 ) ( sw_bank_17 men08 ) ( sw_bank_18 men08 ) ( sw_bank_19 men08 ) ( sw_bank_20 men08 ) ( sw_bank_21 men08 ) ( sw_bank_22 men08 ) ( sw_bank_23 men08 ) ( sw_bank_24 men08 ) ( sw_bank_25 men08 ) ( sw_bank_26 men08 ) ( sw_bank_27 men08 ) ( sw_bank_28 men08 ) ( sw_bank_29 men08 ) ( sw_bank_60 men08 ) + USE SIGNAL ;
+   - member_enable[9] ( ctrl member_enable[9] ) ( sw_bank_00 men09 ) ( sw_bank_01 men09 ) ( sw_bank_02 men09 ) ( sw_bank_03 men09 ) ( sw_bank_04 men09 ) ( sw_bank_05 men09 ) ( sw_bank_06 men09 ) ( sw_bank_07 men09 ) ( sw_bank_08 men09 ) ( sw_bank_15 men09 ) ( sw_bank_16 men09 ) ( sw_bank_17 men09 ) ( sw_bank_18 men09 ) ( sw_bank_19 men09 ) ( sw_bank_20 men09 ) ( sw_bank_21 men09 ) ( sw_bank_22 men09 ) ( sw_bank_23 men09 ) ( sw_bank_24 men09 ) ( sw_bank_25 men09 ) ( sw_bank_26 men09 ) ( sw_bank_27 men09 ) ( sw_bank_28 men09 ) ( sw_bank_29 men09 ) ( sw_bank_60 men09 ) + USE SIGNAL ;
+   - member_enable_b[0] ( ctrl member_enable_b[0] ) ( sw_bank_01 men_b00 ) ( sw_bank_02 men_b00 ) ( sw_bank_03 men_b00 ) ( sw_bank_04 men_b00 ) ( sw_bank_05 men_b00 ) ( sw_bank_06 men_b00 ) ( sw_bank_07 men_b00 ) ( sw_bank_08 men_b00 ) ( sw_bank_09 men_b00 ) ( sw_bank_16 men_b00 ) ( sw_bank_17 men_b00 ) ( sw_bank_18 men_b00 ) ( sw_bank_19 men_b00 ) ( sw_bank_20 men_b00 ) ( sw_bank_21 men_b00 ) ( sw_bank_22 men_b00 ) ( sw_bank_23 men_b00 ) ( sw_bank_24 men_b00 ) ( sw_bank_25 men_b00 ) ( sw_bank_26 men_b00 ) ( sw_bank_30 men_b00 ) + USE SIGNAL ;
+   - member_enable_b[10] ( ctrl member_enable_b[10] ) ( sw_bank_00 men_b10 ) ( sw_bank_01 men_b10 ) ( sw_bank_02 men_b10 ) ( sw_bank_03 men_b10 ) ( sw_bank_04 men_b10 ) ( sw_bank_05 men_b10 ) ( sw_bank_06 men_b10 ) ( sw_bank_07 men_b10 ) ( sw_bank_08 men_b10 ) ( sw_bank_15 men_b10 ) ( sw_bank_16 men_b10 ) ( sw_bank_17 men_b10 ) ( sw_bank_18 men_b10 ) ( sw_bank_19 men_b10 ) ( sw_bank_20 men_b10 ) ( sw_bank_21 men_b10 ) ( sw_bank_22 men_b10 ) ( sw_bank_23 men_b10 ) ( sw_bank_24 men_b10 ) ( sw_bank_25 men_b10 ) ( sw_bank_26 men_b10 ) ( sw_bank_27 men_b10 ) ( sw_bank_28 men_b10 ) ( sw_bank_29 men_b10 ) ( sw_bank_60 men_b10 ) + USE SIGNAL ;
+   - member_enable_b[11] ( ctrl member_enable_b[11] ) ( sw_bank_00 men_b11 ) ( sw_bank_01 men_b11 ) ( sw_bank_02 men_b11 ) ( sw_bank_03 men_b11 ) ( sw_bank_04 men_b11 ) ( sw_bank_05 men_b11 ) ( sw_bank_06 men_b11 ) ( sw_bank_07 men_b11 ) ( sw_bank_08 men_b11 ) ( sw_bank_15 men_b11 ) ( sw_bank_16 men_b11 ) ( sw_bank_17 men_b11 ) ( sw_bank_18 men_b11 ) ( sw_bank_19 men_b11 ) ( sw_bank_20 men_b11 ) ( sw_bank_21 men_b11 ) ( sw_bank_22 men_b11 ) ( sw_bank_23 men_b11 ) ( sw_bank_24 men_b11 ) ( sw_bank_25 men_b11 ) ( sw_bank_27 men_b11 ) ( sw_bank_28 men_b11 ) ( sw_bank_60 men_b11 ) + USE SIGNAL ;
+   - member_enable_b[12] ( ctrl member_enable_b[12] ) ( sw_bank_00 men_b12 ) ( sw_bank_01 men_b12 ) ( sw_bank_02 men_b12 ) ( sw_bank_03 men_b12 ) ( sw_bank_04 men_b12 ) ( sw_bank_05 men_b12 ) ( sw_bank_06 men_b12 ) ( sw_bank_07 men_b12 ) ( sw_bank_08 men_b12 ) ( sw_bank_15 men_b12 ) ( sw_bank_16 men_b12 ) ( sw_bank_17 men_b12 ) ( sw_bank_18 men_b12 ) ( sw_bank_19 men_b12 ) ( sw_bank_20 men_b12 ) ( sw_bank_21 men_b12 ) ( sw_bank_22 men_b12 ) ( sw_bank_23 men_b12 ) ( sw_bank_24 men_b12 ) ( sw_bank_25 men_b12 ) ( sw_bank_27 men_b12 ) ( sw_bank_28 men_b12 ) ( sw_bank_60 men_b12 ) + USE SIGNAL ;
+   - member_enable_b[13] ( ctrl member_enable_b[13] ) ( sw_bank_00 men_b13 ) ( sw_bank_01 men_b13 ) ( sw_bank_02 men_b13 ) ( sw_bank_03 men_b13 ) ( sw_bank_04 men_b13 ) ( sw_bank_05 men_b13 ) ( sw_bank_06 men_b13 ) ( sw_bank_07 men_b13 ) ( sw_bank_08 men_b13 ) ( sw_bank_15 men_b13 ) ( sw_bank_16 men_b13 ) ( sw_bank_17 men_b13 ) ( sw_bank_18 men_b13 ) ( sw_bank_19 men_b13 ) ( sw_bank_20 men_b13 ) ( sw_bank_21 men_b13 ) ( sw_bank_22 men_b13 ) ( sw_bank_23 men_b13 ) ( sw_bank_24 men_b13 ) ( sw_bank_25 men_b13 ) ( sw_bank_27 men_b13 ) ( sw_bank_28 men_b13 ) ( sw_bank_60 men_b13 ) + USE SIGNAL ;
+   - member_enable_b[14] ( ctrl member_enable_b[14] ) ( sw_bank_00 men_b14 ) ( sw_bank_01 men_b14 ) ( sw_bank_02 men_b14 ) ( sw_bank_03 men_b14 ) ( sw_bank_04 men_b14 ) ( sw_bank_05 men_b14 ) ( sw_bank_06 men_b14 ) ( sw_bank_07 men_b14 ) ( sw_bank_08 men_b14 ) ( sw_bank_15 men_b14 ) ( sw_bank_16 men_b14 ) ( sw_bank_17 men_b14 ) ( sw_bank_18 men_b14 ) ( sw_bank_19 men_b14 ) ( sw_bank_20 men_b14 ) ( sw_bank_21 men_b14 ) ( sw_bank_22 men_b14 ) ( sw_bank_23 men_b14 ) ( sw_bank_24 men_b14 ) ( sw_bank_25 men_b14 ) ( sw_bank_27 men_b14 ) ( sw_bank_28 men_b14 ) ( sw_bank_29 men_b14 ) ( sw_bank_31 men_b14 ) ( sw_bank_60 men_b14 ) + USE SIGNAL ;
+   - member_enable_b[15] ( ctrl member_enable_b[15] ) ( sw_bank_00 men_b15 ) ( sw_bank_01 men_b15 ) ( sw_bank_02 men_b15 ) ( sw_bank_03 men_b15 ) ( sw_bank_04 men_b15 ) ( sw_bank_05 men_b15 ) ( sw_bank_06 men_b15 ) ( sw_bank_07 men_b15 ) ( sw_bank_08 men_b15 ) ( sw_bank_15 men_b15 ) ( sw_bank_16 men_b15 ) ( sw_bank_17 men_b15 ) ( sw_bank_18 men_b15 ) ( sw_bank_19 men_b15 ) ( sw_bank_20 men_b15 ) ( sw_bank_21 men_b15 ) ( sw_bank_22 men_b15 ) ( sw_bank_23 men_b15 ) ( sw_bank_24 men_b15 ) ( sw_bank_25 men_b15 ) ( sw_bank_28 men_b15 ) ( sw_bank_29 men_b15 ) ( sw_bank_31 men_b15 ) ( sw_bank_60 men_b15 ) + USE SIGNAL ;
+   - member_enable_b[1] ( ctrl member_enable_b[1] ) ( sw_bank_00 men_b01 ) ( sw_bank_01 men_b01 ) ( sw_bank_02 men_b01 ) ( sw_bank_03 men_b01 ) ( sw_bank_04 men_b01 ) ( sw_bank_05 men_b01 ) ( sw_bank_06 men_b01 ) ( sw_bank_07 men_b01 ) ( sw_bank_08 men_b01 ) ( sw_bank_09 men_b01 ) ( sw_bank_16 men_b01 ) ( sw_bank_17 men_b01 ) ( sw_bank_18 men_b01 ) ( sw_bank_19 men_b01 ) ( sw_bank_20 men_b01 ) ( sw_bank_21 men_b01 ) ( sw_bank_22 men_b01 ) ( sw_bank_23 men_b01 ) ( sw_bank_24 men_b01 ) ( sw_bank_25 men_b01 ) ( sw_bank_26 men_b01 ) ( sw_bank_29 men_b01 ) ( sw_bank_30 men_b01 ) + USE SIGNAL ;
+   - member_enable_b[2] ( ctrl member_enable_b[2] ) ( sw_bank_00 men_b02 ) ( sw_bank_01 men_b02 ) ( sw_bank_02 men_b02 ) ( sw_bank_03 men_b02 ) ( sw_bank_04 men_b02 ) ( sw_bank_05 men_b02 ) ( sw_bank_06 men_b02 ) ( sw_bank_07 men_b02 ) ( sw_bank_08 men_b02 ) ( sw_bank_09 men_b02 ) ( sw_bank_16 men_b02 ) ( sw_bank_17 men_b02 ) ( sw_bank_18 men_b02 ) ( sw_bank_19 men_b02 ) ( sw_bank_20 men_b02 ) ( sw_bank_21 men_b02 ) ( sw_bank_22 men_b02 ) ( sw_bank_23 men_b02 ) ( sw_bank_24 men_b02 ) ( sw_bank_25 men_b02 ) ( sw_bank_28 men_b02 ) ( sw_bank_29 men_b02 ) ( sw_bank_30 men_b02 ) ( sw_bank_62 men_b02 ) + USE SIGNAL ;
+   - member_enable_b[3] ( ctrl member_enable_b[3] ) ( sw_bank_00 men_b03 ) ( sw_bank_01 men_b03 ) ( sw_bank_02 men_b03 ) ( sw_bank_03 men_b03 ) ( sw_bank_04 men_b03 ) ( sw_bank_05 men_b03 ) ( sw_bank_06 men_b03 ) ( sw_bank_07 men_b03 ) ( sw_bank_08 men_b03 ) ( sw_bank_09 men_b03 ) ( sw_bank_16 men_b03 ) ( sw_bank_17 men_b03 ) ( sw_bank_18 men_b03 ) ( sw_bank_19 men_b03 ) ( sw_bank_20 men_b03 ) ( sw_bank_21 men_b03 ) ( sw_bank_22 men_b03 ) ( sw_bank_23 men_b03 ) ( sw_bank_24 men_b03 ) ( sw_bank_25 men_b03 ) ( sw_bank_28 men_b03 ) ( sw_bank_29 men_b03 ) ( sw_bank_30 men_b03 ) ( sw_bank_62 men_b03 ) + USE SIGNAL ;
+   - member_enable_b[4] ( ctrl member_enable_b[4] ) ( sw_bank_00 men_b04 ) ( sw_bank_01 men_b04 ) ( sw_bank_02 men_b04 ) ( sw_bank_03 men_b04 ) ( sw_bank_04 men_b04 ) ( sw_bank_05 men_b04 ) ( sw_bank_06 men_b04 ) ( sw_bank_07 men_b04 ) ( sw_bank_08 men_b04 ) ( sw_bank_09 men_b04 ) ( sw_bank_16 men_b04 ) ( sw_bank_17 men_b04 ) ( sw_bank_18 men_b04 ) ( sw_bank_19 men_b04 ) ( sw_bank_20 men_b04 ) ( sw_bank_21 men_b04 ) ( sw_bank_22 men_b04 ) ( sw_bank_23 men_b04 ) ( sw_bank_24 men_b04 ) ( sw_bank_25 men_b04 ) ( sw_bank_27 men_b04 ) ( sw_bank_28 men_b04 ) ( sw_bank_29 men_b04 ) ( sw_bank_30 men_b04 ) ( sw_bank_62 men_b04 ) + USE SIGNAL ;
+   - member_enable_b[5] ( ctrl member_enable_b[5] ) ( sw_bank_00 men_b05 ) ( sw_bank_01 men_b05 ) ( sw_bank_02 men_b05 ) ( sw_bank_03 men_b05 ) ( sw_bank_04 men_b05 ) ( sw_bank_05 men_b05 ) ( sw_bank_06 men_b05 ) ( sw_bank_07 men_b05 ) ( sw_bank_08 men_b05 ) ( sw_bank_09 men_b05 ) ( sw_bank_16 men_b05 ) ( sw_bank_17 men_b05 ) ( sw_bank_18 men_b05 ) ( sw_bank_19 men_b05 ) ( sw_bank_20 men_b05 ) ( sw_bank_21 men_b05 ) ( sw_bank_22 men_b05 ) ( sw_bank_23 men_b05 ) ( sw_bank_24 men_b05 ) ( sw_bank_25 men_b05 ) ( sw_bank_26 men_b05 ) ( sw_bank_27 men_b05 ) ( sw_bank_28 men_b05 ) + USE SIGNAL ;
+   - member_enable_b[6] ( ctrl member_enable_b[6] ) ( sw_bank_00 men_b06 ) ( sw_bank_01 men_b06 ) ( sw_bank_02 men_b06 ) ( sw_bank_03 men_b06 ) ( sw_bank_04 men_b06 ) ( sw_bank_05 men_b06 ) ( sw_bank_06 men_b06 ) ( sw_bank_07 men_b06 ) ( sw_bank_08 men_b06 ) ( sw_bank_09 men_b06 ) ( sw_bank_16 men_b06 ) ( sw_bank_17 men_b06 ) ( sw_bank_18 men_b06 ) ( sw_bank_19 men_b06 ) ( sw_bank_20 men_b06 ) ( sw_bank_21 men_b06 ) ( sw_bank_22 men_b06 ) ( sw_bank_23 men_b06 ) ( sw_bank_24 men_b06 ) ( sw_bank_25 men_b06 ) ( sw_bank_26 men_b06 ) ( sw_bank_27 men_b06 ) ( sw_bank_28 men_b06 ) + USE SIGNAL ;
+   - member_enable_b[7] ( ctrl member_enable_b[7] ) ( sw_bank_00 men_b07 ) ( sw_bank_01 men_b07 ) ( sw_bank_02 men_b07 ) ( sw_bank_03 men_b07 ) ( sw_bank_04 men_b07 ) ( sw_bank_05 men_b07 ) ( sw_bank_06 men_b07 ) ( sw_bank_07 men_b07 ) ( sw_bank_08 men_b07 ) ( sw_bank_09 men_b07 ) ( sw_bank_16 men_b07 ) ( sw_bank_17 men_b07 ) ( sw_bank_18 men_b07 ) ( sw_bank_19 men_b07 ) ( sw_bank_20 men_b07 ) ( sw_bank_21 men_b07 ) ( sw_bank_22 men_b07 ) ( sw_bank_23 men_b07 ) ( sw_bank_24 men_b07 ) ( sw_bank_25 men_b07 ) ( sw_bank_26 men_b07 ) ( sw_bank_27 men_b07 ) ( sw_bank_28 men_b07 ) ( sw_bank_29 men_b07 ) ( sw_bank_30 men_b07 ) ( sw_bank_62 men_b07 ) + USE SIGNAL ;
+   - member_enable_b[8] ( ctrl member_enable_b[8] ) ( sw_bank_00 men_b08 ) ( sw_bank_01 men_b08 ) ( sw_bank_02 men_b08 ) ( sw_bank_03 men_b08 ) ( sw_bank_04 men_b08 ) ( sw_bank_05 men_b08 ) ( sw_bank_06 men_b08 ) ( sw_bank_07 men_b08 ) ( sw_bank_08 men_b08 ) ( sw_bank_09 men_b08 ) ( sw_bank_16 men_b08 ) ( sw_bank_17 men_b08 ) ( sw_bank_18 men_b08 ) ( sw_bank_19 men_b08 ) ( sw_bank_20 men_b08 ) ( sw_bank_21 men_b08 ) ( sw_bank_22 men_b08 ) ( sw_bank_23 men_b08 ) ( sw_bank_24 men_b08 ) ( sw_bank_25 men_b08 ) ( sw_bank_26 men_b08 ) ( sw_bank_27 men_b08 ) ( sw_bank_28 men_b08 ) ( sw_bank_29 men_b08 ) ( sw_bank_60 men_b08 ) + USE SIGNAL ;
+   - member_enable_b[9] ( ctrl member_enable_b[9] ) ( sw_bank_00 men_b09 ) ( sw_bank_01 men_b09 ) ( sw_bank_02 men_b09 ) ( sw_bank_03 men_b09 ) ( sw_bank_04 men_b09 ) ( sw_bank_05 men_b09 ) ( sw_bank_06 men_b09 ) ( sw_bank_07 men_b09 ) ( sw_bank_08 men_b09 ) ( sw_bank_15 men_b09 ) ( sw_bank_16 men_b09 ) ( sw_bank_17 men_b09 ) ( sw_bank_18 men_b09 ) ( sw_bank_19 men_b09 ) ( sw_bank_20 men_b09 ) ( sw_bank_21 men_b09 ) ( sw_bank_22 men_b09 ) ( sw_bank_23 men_b09 ) ( sw_bank_24 men_b09 ) ( sw_bank_25 men_b09 ) ( sw_bank_26 men_b09 ) ( sw_bank_27 men_b09 ) ( sw_bank_28 men_b09 ) ( sw_bank_29 men_b09 ) ( sw_bank_60 men_b09 ) + USE SIGNAL ;
+   - ring_enable[0] ( ctrl ring_enable[0] ) ( dut_ro_bank en_482 ) + USE SIGNAL ;
+   - ring_enable[1] ( ctrl ring_enable[1] ) ( dut_ro_bank en_483 ) + USE SIGNAL ;
+   - ring_enable[2] ( ctrl ring_enable[2] ) ( dut_ro_bank en_484 ) + USE SIGNAL ;
+   - ring_enable[3] ( ctrl ring_enable[3] ) ( dut_ro_bank en_487 ) + USE SIGNAL ;
+   - ring_enable[4] ( ctrl ring_enable[4] ) ( dut_ro_bank en_994 ) + USE SIGNAL ;
+   - ring_enable[5] ( ctrl ring_enable[5] ) ( dut_ro_bank en_995 ) + USE SIGNAL ;
+   - ring_enable[6] ( ctrl ring_enable[6] ) ( dut_ro_bank en_996 ) + USE SIGNAL ;
+   - ring_enable[7] ( ctrl ring_enable[7] ) ( dut_ro_bank en_999 ) + USE SIGNAL ;
+   - ring_vro ( dut_ro_bank vro ) ( sw_bank_30 F1_482 ) ( sw_bank_30 F1_483 ) ( sw_bank_30 F1_484 ) ( sw_bank_30 F1_487 ) ( sw_bank_62 F1_994 ) ( sw_bank_62 F1_995 ) ( sw_bank_62 F1_996 ) ( sw_bank_62 F1_999 ) + USE SIGNAL ;
+   - ring_vss ( dut_ro_bank vss ) ( sw_bank_30 F2_482 ) ( sw_bank_30 F2_483 ) ( sw_bank_30 F2_484 ) ( sw_bank_30 F2_487 ) ( sw_bank_62 F2_994 ) ( sw_bank_62 F2_995 ) ( sw_bank_62 F2_996 ) ( sw_bank_62 F2_999 ) + USE SIGNAL ;
+   - ro_clk[0] ( ctrl ro_clk[0] ) ( dut_ro_bank ro_clk_482 ) + USE SIGNAL ;
+   - ro_clk[1] ( ctrl ro_clk[1] ) ( dut_ro_bank ro_clk_483 ) + USE SIGNAL ;
+   - ro_clk[2] ( ctrl ro_clk[2] ) ( dut_ro_bank ro_clk_484 ) + USE SIGNAL ;
+   - ro_clk[3] ( ctrl ro_clk[3] ) ( dut_ro_bank ro_clk_487 ) + USE SIGNAL ;
+   - ro_clk[4] ( ctrl ro_clk[4] ) ( dut_ro_bank ro_clk_994 ) + USE SIGNAL ;
+   - ro_clk[5] ( ctrl ro_clk[5] ) ( dut_ro_bank ro_clk_995 ) + USE SIGNAL ;
+   - ro_clk[6] ( ctrl ro_clk[6] ) ( dut_ro_bank ro_clk_996 ) + USE SIGNAL ;
+   - ro_clk[7] ( ctrl ro_clk[7] ) ( dut_ro_bank ro_clk_999 ) + USE SIGNAL ;
+   - ro_read_b ( ctrl ro_read_b ) ( dut_ro_bank read_b ) + USE SIGNAL ;
+END NETS
+SPECIALNETS 2 ;
+   - VDD ( PIN VDD ) ( ctrl VDD ) ( sw_bank_00 vdd ) ( sw_bank_01 vdd ) ( sw_bank_02 vdd ) ( sw_bank_03 vdd ) ( sw_bank_04 vdd ) ( sw_bank_05 vdd ) ( sw_bank_06 vdd ) ( sw_bank_07 vdd ) ( sw_bank_08 vdd ) ( sw_bank_09 vdd ) ( sw_bank_15 vdd ) ( sw_bank_16 vdd ) ( sw_bank_17 vdd ) ( sw_bank_18 vdd ) ( sw_bank_19 vdd ) ( sw_bank_20 vdd ) ( sw_bank_21 vdd ) ( sw_bank_22 vdd ) ( sw_bank_23 vdd ) ( sw_bank_24 vdd ) ( sw_bank_25 vdd ) ( sw_bank_26 vdd ) ( sw_bank_27 vdd ) ( sw_bank_28 vdd ) ( sw_bank_29 vdd ) ( sw_bank_30 vdd ) ( sw_bank_31 vdd ) ( sw_bank_60 vdd ) ( sw_bank_62 vdd ) ( dut_isofet_bank VDD ) ( dut_ro_bank vprog ) + USE POWER ;
+   - VSS ( PIN VSS ) ( ctrl VSS ) ( sw_bank_00 vss ) ( sw_bank_01 vss ) ( sw_bank_02 vss ) ( sw_bank_03 vss ) ( sw_bank_04 vss ) ( sw_bank_05 vss ) ( sw_bank_06 vss ) ( sw_bank_07 vss ) ( sw_bank_08 vss ) ( sw_bank_09 vss ) ( sw_bank_15 vss ) ( sw_bank_16 vss ) ( sw_bank_17 vss ) ( sw_bank_18 vss ) ( sw_bank_19 vss ) ( sw_bank_20 vss ) ( sw_bank_21 vss ) ( sw_bank_22 vss ) ( sw_bank_23 vss ) ( sw_bank_24 vss ) ( sw_bank_25 vss ) ( sw_bank_26 vss ) ( sw_bank_27 vss ) ( sw_bank_28 vss ) ( sw_bank_29 vss ) ( sw_bank_30 vss ) ( sw_bank_31 vss ) ( sw_bank_60 vss ) ( sw_bank_62 vss ) ( sw_bank_27 F1_445 ) ( dut_area_diode_bank F1_445 ) ( sw_bank_28 F1_450 ) ( dut_area_diode_bank F1_450 ) ( dut_area_diode_bank VSS ) ( dut_isofet_bank VSS ) ( dut_moscap_bank VSS ) ( dut_pres_bank VSS ) ( dut_ro_bank vsub ) + USE GROUND ;
+END SPECIALNETS
+END DESIGN

@@ -1,0 +1,64 @@
+{
+  "engine": "klayout",
+  "layout": {
+    "abstract_cells": [
+      "cryo_char_ctrl",
+      "dut_area_diode_bank",
+      "dut_isofet_bank",
+      "dut_meander_via_bank",
+      "dut_moscap_bank",
+      "dut_pres_bank",
+      "dut_ro_bank",
+      "mim_452",
+      "mim_453",
+      "sw_bank_00",
+      "sw_bank_01",
+      "sw_bank_02",
+      "sw_bank_03",
+      "sw_bank_04",
+      "sw_bank_05",
+      "sw_bank_06",
+      "sw_bank_07",
+      "sw_bank_08",
+      "sw_bank_09",
+      "sw_bank_15",
+      "sw_bank_16",
+      "sw_bank_17",
+      "sw_bank_18",
+      "sw_bank_19",
+      "sw_bank_20",
+      "sw_bank_21",
+      "sw_bank_22",
+      "sw_bank_23",
+      "sw_bank_24",
+      "sw_bank_25",
+      "sw_bank_26",
+      "sw_bank_27",
+      "sw_bank_28",
+      "sw_bank_29",
+      "sw_bank_30",
+      "sw_bank_31",
+      "sw_bank_60",
+      "sw_bank_62"
+    ],
+    "deck": "gf180mcu",
+    "deck_options": {
+      "metal_top": "11K"
+    },
+    "file": "filled.gds",
+    "label_layers": {
+      "well": null
+    },
+    "top": "cryo_char_block"
+  },
+  "options": {
+    "anchor_top_level_pins": true,
+    "flatten_layout": false,
+    "flatten_reference": false
+  },
+  "reference": {
+    "netlist": "cryo_char_block.open.spice",
+    "top": "cryo_char_block"
+  },
+  "schema_version": 3
+}

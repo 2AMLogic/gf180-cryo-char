@@ -10,8 +10,13 @@ the stubs of two tracks a pitch apart. `window` reserves the band a stub lands
 through at each pin and `trim` cuts every dummy-metal layer to it once the fill
 has run, so the structure families trim alike instead of each deriving their own;
 `over_cell` measures a cell's dummy metal, `clearance_evidence` records the cut and checks
-the window from the same two views for each, and `verify_committed` replays a record on the
-committed stream.
+the window from the same two views for each, `verify_committed` replays a record on the
+committed stream, and `fill_stream` runs `fill_partitions.py`, renames `density_fill`,
+optionally cuts the window, and writes the stream through `layout.gds.write_gds`
+(issue #203). `trim` serves a fill cell at the top cell's origin; `placements` finds
+every transform of a fill master a carrier shares, arrays and turned instances included,
+and `trim_shared` cuts that master once by the union of the clearances its placements need
+around drawn metal (issue #288).
 The deck measures MetalTop's MT.1 and MT.4 on Metal5 dummy, and `sturdy` applies
 that 0.44 um / 0.5625 um² floor across all four dummy layers so a cut piece left
 under either goes whole rather than staying as a sliver (conservative on the
@@ -24,11 +29,14 @@ committed-stream replays in the `verification/` suites, through `verify_committe
 """
 
 from collections.abc import Mapping
+import json
 from pathlib import Path
+import subprocess
+import sys
 
 import klayout.db as db
 
-from layout import lef
+from layout import gds, lef
 from layout.selection import bus_interface
 
 DUMMY_METALS = ((34, 4), (42, 4), (46, 4), (81, 4))
@@ -261,3 +269,145 @@ def trim(layout, cell, keepout, layers=DUMMY_METALS):
             shapes.clear()
             shapes.insert(after)
     return removed
+
+
+def placements(layout, cells, top=None):
+    """Every transform that places each cell of `cells` below `top`, the top cell unless given.
+
+    Returns, by cell index, the transforms from the cell to `top` in the order the instances
+    are met: an array is one placement per element and an instance at any Manhattan angle or
+    mirror is one too. A cell of `cells` not below `top` has no entry. Refuses a cell of
+    `cells` placed at another angle than a multiple of 90°."""
+    top = layout.top_cell() if top is None else top
+    wanted = {cell.cell_index() for cell in cells}
+    pending, holds = list(wanted), set(wanted)
+    while pending:
+        for parent in layout.cell(pending.pop()).each_parent_cell():
+            if parent not in holds:
+                holds.add(parent)
+                pending.append(parent)
+    found = {index: [] for index in wanted}
+
+    def visit(cell, transform):
+        for inst in cell.each_inst():
+            if inst.cell_index not in holds:
+                continue
+            if inst.is_complex():
+                raise ValueError(f"{inst.cell.name} is placed at another angle than a multiple of 90°")
+            for local in inst.cell_inst.each_trans():
+                here = transform * local
+                if inst.cell_index in wanted:
+                    found[inst.cell_index].append(here)
+                visit(inst.cell, here)
+
+    visit(top, db.Trans())
+    return {index: found[index] for index in wanted if found[index]}
+
+
+def trim_shared(layout, cell, transforms, top=None, layers=METALS):
+    """Cut the drawn metal of its own layer out of every dummy-metal layer of the shared fill
+    master `cell`, at every placement of `transforms`, the transforms from `cell` to `top` (the
+    top cell unless given) that `placements` found. Returns the area each layer lost, in square
+    database units, by layer name.
+
+    The master is cut once, by the union of what its placements need: on each layer a dummy
+    shape goes when drawn metal below `top` lies less than `DUMMY_SPACE_UM` from it at any
+    placement, the distance the deck's DM.n.3 measures, and what the cut left under `sturdy`'s
+    minimums goes whole. `layers` defaults to all five of `METALS`, Metal2's dummy included, where `trim`
+    defaults to `DUMMY_METALS`, which leaves it out: the two defaults are not equivalent. `trim` takes one keepout for a cell at the top cell's origin; a cut
+    made for one instance of a shared master alone would foul the wiring at another. Refuses a
+    dummy shape that carries a label or is no polygon, and a cut that adds to a layer or leaves
+    dummy inside a clearance."""
+    top = layout.top_cell() if top is None else top
+    gap = round(DUMMY_SPACE_UM / layout.dbu)
+    removed = {}
+    for drawn, dummy in layers.values():
+        drawn_index, dummy_index = layout.find_layer(*drawn), layout.find_layer(*dummy)
+        if drawn_index is None or dummy_index is None:
+            continue
+        shapes = cell.shapes(dummy_index)
+        if shapes.is_empty():
+            continue
+        if any(s.prop_id or not (s.is_box() or s.is_polygon() or s.is_simple_polygon())
+               for s in shapes.each()):
+            raise ValueError(f"{cell.name} {name(dummy)}: a dummy shape is labelled or no polygon")
+        original, clearance = db.Region(shapes), db.Region()
+        bounds = original.bbox()
+        for transform in transforms:
+            window = bounds.transformed(transform).enlarged(gap)
+            metal = db.Region(top.begin_shapes_rec_touching(drawn_index, window)) & db.Region(window)
+            clearance += metal.transformed(transform.inverted()).sized(gap)
+        clearance.merge()
+        cut = original.not_overlapping(clearance) + sturdy(original.overlapping(clearance) - clearance,
+                                                          layout.dbu)
+        if not (cut - original).is_empty() or not (cut & clearance).is_empty():
+            raise ValueError(f"{cell.name} {name(dummy)}: the cut adds dummy or leaves it inside a clearance")
+        lost = (original - cut).area()
+        if lost:
+            shapes.clear()
+            shapes.insert(cut)
+            removed[name(dummy)] = lost
+    return removed
+
+
+def fill_stream(
+    layout,
+    top_name,
+    dest,
+    report_path,
+    fill_script,
+    *,
+    unfilled,
+    filled=None,
+    pads=None,
+    trim=True,
+    dbu=None,
+):
+    """Run the pinned GF180 density-fill script on `layout`, scope its `density_fill`
+    cell to `top_name`, optionally cut the landing window of `pads` out of its dummy
+    metal, and write `dest` through `layout.gds.write_gds`. Pad boxes are in the
+    input layout's database units.
+
+    `unfilled` and `filled` (default `unfilled.with_name("filled.gds")`) are passed
+    explicitly so the fill report preserves its recorded `"input"` and `"output"`
+    basenames. `dest` may equal `filled`. Returns `(reloaded_layout, parsed_report)`.
+    """
+    unfilled = Path(unfilled)
+    filled = unfilled.with_name("filled.gds") if filled is None else Path(filled)
+    dest = Path(dest)
+    report_path = Path(report_path)
+    gds.write_gds(layout, unfilled, dbu=dbu)
+    subprocess.run(
+        [
+            sys.executable,
+            str(fill_script),
+            "--input",
+            str(unfilled),
+            "--output",
+            str(filled),
+            "--top",
+            top_name,
+            "--report",
+            str(report_path),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    back = db.Layout()
+    back.read(str(filled))
+    fill_cell = back.cell("density_fill")
+    if fill_cell is None:
+        raise ValueError(f"{top_name}: fill script did not emit a density_fill cell")
+    fill_cell.name = f"{top_name}__density_fill"
+    if trim and pads:
+        boxes = list(pads.values()) if isinstance(pads, Mapping) else list(pads)
+        if layout.dbu != back.dbu:
+            to_fill_grid = db.ICplxTrans(layout.dbu / back.dbu)
+            boxes = [box.transformed(to_fill_grid) for box in boxes]
+        globals()["trim"](
+            back,
+            fill_cell,
+            window(boxes, back.cell(top_name).bbox(), tracks(), back.dbu),
+        )
+    gds.write_gds(back, dest, dbu=dbu)
+    return back, json.loads(report_path.read_text())

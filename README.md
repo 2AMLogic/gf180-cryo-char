@@ -14,9 +14,10 @@ tile designed at NIST and the University of Michigan
 Apache-2.0). The structures are regenerated from NIST's published spec for each
 one ([NIST MPW-5 dataset](https://data.nist.gov/od/id/mds2-2997)) with the
 [gLayout](https://github.com/ReaLLMASIC/gLayout) generators, so measurements of
-the two chips can be compared structure by structure. The target is a full
-[wafer.space](https://wafer.space) Run 3 slot (3.932 × 5.122 mm,
-gf180mcuD), and the work was requested by a member of the wafer.space community.
+the two chips can be compared structure by structure. The characterization block
+targets the shared Run 3 die, which uses a full 3.932 × 5.122 mm gf180mcuD slot.
+The work was requested by a member of the wafer.space community.
+[Shared Run 3 die](https://github.com/2AMLogic/gf180-ws-run3)
 
 ## Status
 
@@ -93,19 +94,56 @@ waived.
 
 ## Layout
 
-![Routed analog selection path with 29 switch banks and four MIM capacitor specimens](https://github.com/2AMLogic/gf180-cryo-char/releases/download/layout-latest/overview.png)
+![Full shared Run 3 Slot A die at release A.5, with cryo_char_block v2.2 integrated](https://github.com/2AMLogic/gf180-ws-run3/releases/download/A.5/A.5-overview.png)
 
-The preview shows the [routed analog selection path with its four MIM capacitor
-specimens](flow/shuttle-stream/populated-selection.gds.gz).
-The [carrier placement](flow/shuttle-stream/device-carrier/placement.json)
-includes the controller, 29 selection banks, four MIM capacitors and eleven device
-banks. The [die artifact record](layout/die.json) identifies the GDS used for
-the recorded precheck.
+The preview shows the full shared Run 3 Slot A die as published in
+[release A.5](https://github.com/2AMLogic/gf180-ws-run3/releases/tag/A.5) of
+[2AMLogic/gf180-ws-run3](https://github.com/2AMLogic/gf180-ws-run3) on 2026-12-15.
+The release records its integrated characterization block as `cryo_char_block`
+v2.2 from this repository at `e1da1b4cdc6b` (PR #440). Its
+[GDS (`chip_top.gds.gz`)](https://github.com/2AMLogic/gf180-ws-run3/releases/download/A.5/chip_top.gds.gz),
+[checksums](https://github.com/2AMLogic/gf180-ws-run3/releases/download/A.5/SHA256SUMS)
+and signoff records sit under the same versioned tag, so the image, the GDS and
+the release evidence name one die. [Decision 0004](spec/0004-run3-block-cuts.md#scope)
+assigns full-die stream delivery to the shared-die integration; this repository
+delivers the pad-free block. The README pins the preview and its downloads to
+A.5. To show a newer release, update the README image, caption and release
+links together.
 
-When the GDS changes on `main`, the preview is rendered again. The
-[rolling release](https://github.com/2AMLogic/gf180-cryo-char/releases/tag/layout-latest)
-identifies the pictured commit, the GDS checksum and the curated GF180MCU DRC
-result for that block. See the [selection-path verification record](layout/selection/routing.json),
+The repository also provides local layout previews and build records.
+
+- **Selection-path preview.** The [rolling `layout-latest` release](https://github.com/2AMLogic/gf180-cryo-char/releases/tag/layout-latest)
+  renders the [routed analog selection path with its four MIM capacitor
+  specimens](flow/shuttle-stream/populated-selection.gds.gz): the 29 switch banks
+  and four MIM capacitors, not the whole block or the die. When that GDS changes
+  on `main`, [the preview workflow](.github/workflows/layout-preview.yml) renders
+  it again, and the rolling release identifies the pictured commit, the GDS
+  checksum and the curated GF180MCU DRC result for that block.
+- **Standalone die record.** The [die artifact record](layout/die.json) names the
+  `chip_top.gds` of the 2026-12-05 five-macro repaired standalone build
+  (`b7d9956a…`) and the precheck recorded on it. Decision 0004 superseded
+  standalone stream delivery.
+- **Device-carrier placement.** The
+  [placement record](flow/shuttle-stream/device-carrier/placement.json) documents
+  a separate 45-macro carrier build (`9574bb80…`) with the controller, 29 selection
+  banks, four MIM capacitors and eleven device banks.
+
+The shared Run 3 die imported v2 of `cryo_char_block`, a pad-free
+3,048 × 1,700 µm block with 45 macros and 386 active selection codes.
+V2 restores the five device array banks and both perimeter MIM capacitors.
+At shared-die revision `c0bba987`, the imported unfilled GDS (`9601b6db…`)
+predates Decision 0007. [Shared-die import provenance](https://github.com/2AMLogic/gf180-ws-run3/blob/c0bba987deebc170b634a51930f03a93d72af67b/ip/cryo_char_block/provenance.json)
+
+The revised v2 GDS (`20e91faf…`) converts 13 of `array_nnative`'s 40 native-Vt NMOS specimens (`codes 368–373` at
+`W = 0.9 µm` and `387–393` at `W = 5.3 µm`, `L = 1.80–9.38 µm`) to DRC-legal
+`NAT.4` thin-oxide (`Dualgate`-removed) native-Vt NMOS test structures
+(`nfet_03v3_nvt_unofficial` — not a PDK device and without a foundry SPICE model)
+while retaining 27 thick-oxide `nfet_06v0_nvt` specimens across every `W × L` corner.
+The manifest records the exported layout,
+interface and netlist. [V2 manifest](layout/block/v2/manifest.json)
+ · [Decision 0007](spec/0007-thin-oxide-native-nmos.md)
+
+See the [selection-path verification record](layout/selection/routing.json),
 the [populated block's record](flow/shuttle-stream/populated-selection.json)
 and the project’s [DRC and LVS records](layout/README.md) for layout checks.
 
