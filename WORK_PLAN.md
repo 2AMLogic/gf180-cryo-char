@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-21T05:29:26Z (snapshot; compare against live labels)_
+_Generated: 2026-12-21T16:48:59Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -44,14 +44,14 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#228**: Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py
-- **#326**: Point the README layout preview at the published shared Run 3 die
 - **#388**: Remove the private klt DRC, extract and rule-category copies in layout/selection (finish #189, #202, #208)
+- **#454**: v2 block contract lists delivered oscillator routes as open
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#451**: docs: point the README layout preview at the shared Run 3 A.5 die
+_None._
 
 ## Approved (Awaiting Merge)
 
@@ -66,7 +66,7 @@ Issues carrying `loom:curated`.
 - **#90**: Lay out the analog selection switches and route the force/sense buses to the nine analog pads *(curated)*
 - **#173**: Consolidate FILL_SHA256 / FILL_SOURCE / pinned_fill across the generators *(curated)*
 - **#228**: Consolidate eleven LVS match and pin-correspondence checks across ten verifiers into layout/klt.py *(curated)*
-- **#326**: Point the README layout preview at the published shared Run 3 die *(curated)*
+- **#454**: v2 block contract lists delivered oscillator routes as open *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -86,7 +86,7 @@ _None._
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 4 |
-| PRs awaiting review | 1 |
+| PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 1 |
 | Curated | 4 |
 | Architect / Hermit proposals | 1 |
