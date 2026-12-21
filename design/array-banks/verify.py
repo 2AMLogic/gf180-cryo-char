@@ -30,7 +30,8 @@ from generate import THIN_OXIDE_NATIVE_CODES, THIN_OXIDE_NATIVE_MODEL, classify,
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.klt import (  # noqa: E402
-    curated_drc, envelope, lvs_request, native_drc, rule_categories, run, sha, store_envelopes,
+    curated_drc, envelope, lvs_matched, lvs_request, native_drc, rule_categories, run, sha,
+    store_envelopes,
 )
 
 MAP = HERE.parents[1] / "spec" / "structure-map.md"
@@ -72,18 +73,18 @@ def drc(gds, top, manifest):
     return curated, native
 
 
-def lvs(family, gds, reference, *, device_map=None, fault=False):
-    """Run one LVS compare, demand a complete match (or the swapped-geometry property fault) and return its report."""
+def lvs(family, gds, reference, *, device_map=None, fault=False, nets=None, devices=None, expected=None):
+    """Run one LVS compare, demand a complete match (or the swapped-geometry property fault) and return its report. A match must
+    pair the `expected` pins, the interface's own names, when given (an empty list is a declaration), else the reference header's."""
     pins = re.search(r"^\.SUBCKT \S+ (.*)$", Path(reference).read_text(), re.M)[1].split()
     request = lvs_request(gds, family, reference, pins, device_map=device_map,
                           compare={"nfet": ["L", "W"], "pfet": ["L", "W"]})
     report = run(["lvs", "-"], request=request, codes=(3,) if fault else (0,), cwd=HERE)
-    counts = report["counts"]
     if fault:
         if report["status"] != "mismatch" or report["category_error_counts"].get("device.property", 0) < 2:
             raise ValueError(f"{family}: swapped geometry escaped LVS: {report['category_error_counts']}")
-    elif report["status"] != "match" or any(len(set(c.values())) != 1 for c in counts.values()):
-        raise ValueError(f"{family}: incomplete LVS: {counts}")
+    else:
+        lvs_matched(report, pins if expected is None else expected, nets=nets, devices=devices, label=family)
     return report
 
 
@@ -262,22 +263,20 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
     envelopes = {f"array_{family}.{name}.json": envelope(report, pdk.parent)
                  for name, report in (("drc-native", native), ("drc-curated", curated))}
     device_map = {"nfet_06v0_nvt": "nfet", THIN_OXIDE_NATIVE_MODEL: "nfet"} if family == "nnative" else None
-    lvs_report = lvs("array_" + family, gds, reference, device_map=device_map)
+    devices = len(cells)
+    lvs_report = lvs("array_" + family, gds, reference, device_map=device_map,
+                     nets=len(bank["pins"]), devices=devices, expected=bank["pins"])
     counts = lvs_report["counts"]
     envelopes[f"array_{family}.lvs.json"] = envelope(lvs_report, pdk.parent)
     fault = scratch / f"array_{family}-swapped.spice"
     swapped(reference, fault)
     fault_counts = lvs("array_" + family, gds, fault, fault=True, device_map=device_map)["category_error_counts"]
-    devices = len(cells)
-    if counts["devices"]["matched"] != devices or counts["nets"]["matched"] != len(bank["pins"]):
-        raise ValueError(f"{family}: LVS counts differ from the interface: {counts}")
     if curated["rule_counts"] != cell_results["curated_markers"] or set(curated["rule_counts"]) - TAP_RULES:
         raise ValueError(f"{family}: the curated deck flagged the bank beyond its bare foundry cells: {curated['rule_counts']}")
     runset_result = None
     if family == "nnative":
         env = _runset_env(scratch)
         thick_devices = devices - len(THIN_OXIDE_NATIVE_CODES)
-        thick_pins = 3 * thick_devices + 1
         report = runset(family, gds, reference, pdk, scratch / "array_nnative.runset.spice", env=env)
         plain = runset(family, gds, reference, pdk, scratch / "array_nnative.plain.spice",
                        flavour="nfet_06v0", env=env)
@@ -298,14 +297,14 @@ def check_bank(family, gds, reference, pdk, manifest, scratch, interface):
             ("lvs-runset-patched-all6v", patched_all6v),
         ):
             envelopes[f"array_nnative.{name}.json"] = envelope(result, pdk.parent)
-        expected_unmod = {"nets": thick_pins, "devices": thick_devices, "pins": thick_pins}
-        if report["status"] != "match" or any(set(report["counts"][k].values()) != {n} for k, n in expected_unmod.items()):
-            raise ValueError(f"native-Vt unmodified runset LVS failed: {report['counts']}")
+        thin_pins = {f"c{code:03d}_{terminal}" for code in THIN_OXIDE_NATIVE_CODES for terminal in "DGS"}
+        thick_pins = bank["pins"].keys() - thin_pins
+        if len(thick_pins) != 3 * thick_devices + 1:
+            raise ValueError("native-Vt unmodified runset expects D, G, S per thick-oxide device and shared VSS")
+        lvs_matched(report, thick_pins, nets=len(thick_pins), devices=thick_devices, label="native-Vt unmodified runset LVS")
         if plain["status"] != "mismatch":
             raise ValueError("a plain 6 V NFET reference matched the native-Vt bank")
-        expected_patched = {"nets": len(bank["pins"]), "devices": devices, "pins": len(bank["pins"])}
-        if patched["status"] != "match" or any(set(patched["counts"][k].values()) != {n} for k, n in expected_patched.items()):
-            raise ValueError(f"native-Vt patched runset LVS failed: {patched['counts']}")
+        lvs_matched(patched, bank["pins"], nets=len(bank["pins"]), devices=devices, label="native-Vt patched runset LVS")
         if patched_all6v["status"] != "mismatch" or patched_all6v["counts"]["devices"]["matched"] != thick_devices:
             raise ValueError(f"all-6V native reference unexpectedly matched patched thin-oxide native runset: {patched_all6v['counts']}")
         runset_result = {

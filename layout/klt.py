@@ -1,6 +1,6 @@
 """The one klt invocation, native-deck option list, rule-category listing, native and curated DRC
-call, curated LVS request, evidence hash and ``klt.socket/1`` envelope that every
-``design/<name>/verify.py`` and generator replays through (issues #137, #199, #202, #213).
+call, curated LVS request, LVS match check, evidence hash and ``klt.socket/1`` envelope that every
+``design/<name>/verify.py`` and generator replays through (issues #137, #199, #202, #213, #228).
 
 ``klt`` is the pinned ``klayout-tools`` CLI, resolved beside the running interpreter so a
 PEP 723 ``uv run --script`` finds the one its header pinned.
@@ -118,6 +118,69 @@ def lvs_request(gds, top, reference, pins, *, compare, device_map=None, rename_p
     if portable_paths is not None:
         request["portable_paths"] = portable_paths
     return request
+
+
+def lvs_comparison(report, *, label=""):
+    """Read the count rows and net correspondence required for either LVS outcome."""
+    where = f"{label}: " if label else ""
+    if not isinstance(report, dict):
+        raise ValueError(f"{where}LVS report is not a JSON object: {report!r}")
+    counts = report.get("counts")
+    counts = counts if isinstance(counts, dict) else {}
+    invalid = []
+    for kind in dict.fromkeys(["pins", "nets", "devices", *counts]):
+        row = counts.get(kind)
+        if (not isinstance(row, dict) or not {"layout", "reference", "matched"} <= row.keys()
+                or any(type(value) is not int or value < 0 for value in row.values())):
+            invalid.append(kind)
+    if invalid:
+        raise ValueError(f"{where}incomplete LVS {report.get('status')}, rows {invalid}: {counts}")
+    correspondence = report.get("net_correspondence")
+    if not isinstance(correspondence, list):
+        raise ValueError(f"{where}LVS report has no net_correspondence list: {correspondence!r}")
+    for entry in correspondence:
+        if not isinstance(entry, dict) or not isinstance(entry.get("pin"), bool):
+            raise ValueError(f"{where}net correspondence entry {entry} has no boolean pin flag")
+        if entry["pin"]:
+            for field in ("layout", "reference"):
+                if not isinstance(entry.get(field), str):
+                    raise ValueError(f"{where}pin correspondence entry {entry} has no {field} name")
+    return counts, correspondence
+
+
+def lvs_matched(report, pins, *, nets=None, devices=None, multi_label=False, last_label=False,
+                label=""):
+    """Demand of a ``klt lvs`` ``report`` that it matched ``pins`` and return its ``counts``: the
+    status is ``match``, the ``pins``, ``nets`` and ``devices`` rows are all there and each names
+    one nonnegative whole number for the layout, the reference and the matched side, with every
+    other value in the row the same, the ``net_correspondence`` is a list (an empty or all-internal one is a valid zero-pin report) whose entries each have a boolean ``pin`` flag, the pin row numbers
+    ``len(pins)`` and the ``nets`` and ``devices`` rows number ``nets`` and ``devices`` where given
+    (the bounds are optional, the rows are not), and the pin correspondence pairs each of ``pins``,
+    spelled case-insensitively, with the same-named layout pin. With ``multi_label`` a layout pin is
+    named by several labels joined with ``|`` and its reference pin must be one of them; with
+    ``last_label`` it must be the final one, the terminal itself. Any other report raises
+    ``ValueError``, prefixed with ``label``."""
+    counts, correspondence = lvs_comparison(report, label=label)
+    where = f"{label}: " if label else ""
+    bounds = {"pins": len(pins), "nets": nets, "devices": devices}
+    off = [kind for kind in dict.fromkeys([*bounds, *counts])
+           if len(set(counts[kind].values())) != 1
+           or bounds.get(kind) is not None and counts[kind]["layout"] != bounds[kind]]
+    if report.get("status") != "match" or off:
+        raise ValueError(f"{where}incomplete LVS {report.get('status')}, rows {off}: {counts}")
+    names = [(entry["layout"].casefold(), entry["reference"].casefold())
+             for entry in correspondence if entry["pin"]]
+    paired = [reference == layout.split("|")[-1] if last_label
+              else reference in layout.split("|") if multi_label else reference == layout
+              for layout, reference in names]
+    wanted, seen = {pin.casefold() for pin in pins}, {reference for _, reference in names}
+    if len(names) != len(pins) or seen != wanted or not all(paired):
+        raise ValueError(
+            f"{where}pin correspondence pairs {len(names)} of {len(pins)} pins, "
+            f"missing {sorted(wanted - seen)}, extra {sorted(seen - wanted)}, "
+            f"differently {[name for name, same in zip(names, paired) if not same]}"
+        )
+    return counts
 
 
 NATIVE_CATEGORIES = 763
