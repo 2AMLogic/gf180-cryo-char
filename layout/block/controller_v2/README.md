@@ -19,3 +19,8 @@ differs from `rtl/cryo_char_ctrl.v` only in the Decision 0005 (`Status: proposed
 the exhaustive 1,024-code bench (`tb_ctrl_v2.v`, `386` valid / `638` unmapped)
 on both RTL and the delivered gate-level netlist (`cryo_char_ctrl.gl.v`) against
 real GF180D cell models.
+
+`build_ctrl_v2.py` regenerates that source through the one emitter it shares with
+v1, `layout/block/controller_rtl.py`, handing it only this directory and its own
+`CUT_PATHS` literal; `verification/test_controller_rtl.py` holds that replay to
+the committed file byte-for-byte.
