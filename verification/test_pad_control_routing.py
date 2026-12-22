@@ -23,11 +23,12 @@ from fixture_routes import (
     selected,
 )
 from place_specimens import blockages
-from probe_carrier import fixed_signals
 from prepare_carrier import section
+from probe_carrier import fixed_signals
+
+from verification.carrier_route_fixture import CARRIER, receiver_nets, stage_routes
 
 STAGE = FLOW / "pad-control-routing"
-CARRIER = FLOW / "device-carrier"
 # Default routing widths in the DEF's half-nanometres.
 WIRE_WIDTH = {"Metal1": 460, "Metal2": 560, "Metal3": 560}
 SEGMENT = re.compile(
@@ -70,11 +71,6 @@ source $script
     )
 
 
-def stage_routes():
-    with gzip.open(STAGE / "routes.def.gz", "rt") as f:
-        return section(f.read(), "NETS")
-
-
 def route_wires(text):
     """Centre-line wires of a routed NETS entry by metal, in DEF units."""
     wires = {metal: db.Region() for metal in WIRE_WIDTH}
@@ -88,12 +84,8 @@ def route_wires(text):
 
 class PadControlRoutes(unittest.TestCase):
     def test_stage_replays_all_pad_controls_over_the_fixed_receiver(self):
-        with gzip.open(CARRIER / "input.def.gz", "rt") as f:
-            nets = section(f.read(), "NETS")
-        receiver = section((CARRIER / "receiver-routes.def").read_text(), "NETS")
-        for name, entry in receiver.items():
-            nets[name] = entry.replace("+ ROUTED ", "+ FIXED ", 1)
-        routes = stage_routes()
+        nets = receiver_nets()
+        routes = stage_routes(STAGE)
         old = dict(nets)
         new = install(nets, routes)
         self.assertEqual(len(new), 250)
@@ -172,7 +164,7 @@ class PadControlRoutes(unittest.TestCase):
         with gzip.open(CARRIER / "input.def.gz", "rt") as f:
             count, blocked = blockages(f.read())
         self.assertEqual(count, 6262)
-        fresh = "\n".join(e for n, e in stage_routes().items() if " + ROUTED " in e)
+        fresh = "\n".join(e for n, e in stage_routes(STAGE).items() if " + ROUTED " in e)
         self.assertEqual(fresh.count(" + ROUTED "), 250)
         wires = route_wires(fresh)
         for metal, drawn in wires.items():
