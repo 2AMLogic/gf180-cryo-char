@@ -2,7 +2,10 @@
 
 `cryo_char_ctrl.v` here is the controller of `cryo_char_block` v1 and the source of the
 delivered `cryo_char_ctrl.gl.v`, `.lef`, `.def`, `.gds` and `.spef` (built by
-`build_ctrl_v1.py`, which regenerates this file).
+`build_ctrl_v1.py`, which regenerates this file). The build script writes the source
+through the one emitter it shares with v2, `layout/block/controller_rtl.py`, handing it
+only this directory and its own `CUT_PATHS` literal; `verification/test_controller_rtl.py`
+holds that replay to this file byte-for-byte.
 
 It is a deliberate second copy of `rtl/cryo_char_ctrl.v`, not an edit of it. Both declare
 `module cryo_char_ctrl`, so never compile them in one elaboration. Which one applies:
