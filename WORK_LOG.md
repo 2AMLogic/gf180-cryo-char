@@ -9,8 +9,16 @@ _None yet._
 
 ## Entries
 
+### 2026-12-22
+
+- **PR #465**: refactor: share one block controller RTL emitter between v1 and v2
+- **Issue #464** (closed): Share the block controller RTL emitter between v1 and v2
+
 ### 2026-12-21
 
+- **PR #463**: fix: stop build_v1 main() from shadowing the v1_contract helper
+- **Issue #462** (closed): Compact v1 block generator exits before routing because main shadows v1_contract
+- **Issue #401** (closed): flow/shuttle-stream carrier Kelvin drivers reach two removed helpers: route.options (on main) and switch_banks.matched (arriving with #386)
 - **PR #393**: refactor(selection): share the klt DRC, extract and category calls
 - **Issue #388** (closed): Remove the private klt DRC, extract and rule-category copies in layout/selection (finish #189, #202, #208)
 - **PR #386**: fix(klt): share one LVS match check and close four pin-check gaps

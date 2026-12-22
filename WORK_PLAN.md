@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-21T19:59:03Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T10:10:01Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -44,18 +44,19 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#457**: spec/0005 still calls the shared-die ro_read_o route open after A.5 wired it
+- **#460**: Deduplicate four near-identical routing helpers shared by block build_v1.py and build_v2.py
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#461**: refactor(block): share four routing helpers between block builders *(held)*
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#466**: Bump Repo Skills 0.29.20 -> 0.29.29
 
 ## Proposed
 
@@ -81,10 +82,10 @@ _None._
 | Very important | 0 |
 | Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 3 |
-| PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 0 |
+| PRs awaiting review | 1 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 3 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
