@@ -11,6 +11,8 @@ _None yet._
 
 ### 2026-12-22
 
+- **PR #470**: refactor: share archived carrier route fixtures across replay tests
+- **Issue #468** (closed): Share the archived carrier route replay setup across three verification modules
 - **PR #465**: refactor: share one block controller RTL emitter between v1 and v2
 - **Issue #464** (closed): Share the block controller RTL emitter between v1 and v2
 
