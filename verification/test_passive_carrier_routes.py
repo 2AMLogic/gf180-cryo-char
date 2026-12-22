@@ -15,10 +15,10 @@ sys.path.insert(0, str(FLOW))
 from assemble import digest
 from fixture_routes import PASSIVE_BANKS, PIN, STAGES, check_parent, install, selected
 from place_specimens import blockages
-from prepare_carrier import section
 from route_faults import EVERY_FAULT, FAULTS, PASSIVE_FAULTS
 
-CARRIER = FLOW / "device-carrier"
+from verification.carrier_route_fixture import CARRIER, pad_control_nets, stage_routes
+
 JOINT = "oscillators-and-kelvin"
 STAGE = "passives"
 # The stream, parent and route archive recorded before the placement opened the
@@ -41,19 +41,9 @@ def record(folder, name):
     return json.loads((FLOW / folder / name).read_text())
 
 
-def stage_routes(folder):
-    with gzip.open(FLOW / folder / "routes.def.gz", "rt") as f:
-        return section(f.read(), "NETS")
-
-
 def joint_nets():
     """The NETS of the committed joint DEF, rebuilt from the stages before this one."""
-    with gzip.open(CARRIER / "input.def.gz", "rt") as f:
-        nets = section(f.read(), "NETS")
-    receiver = section((CARRIER / "receiver-routes.def").read_text(), "NETS")
-    for name, entry in receiver.items():
-        nets[name] = entry.replace("+ ROUTED ", "+ FIXED ", 1)
-    install(nets, stage_routes("pad-control-routing"))
+    nets = pad_control_nets()
     install(nets, stage_routes("meander-routing"), JOINT)
     return nets
 

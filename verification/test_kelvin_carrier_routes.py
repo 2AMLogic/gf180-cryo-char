@@ -20,7 +20,8 @@ from prepare_carrier import section
 from probe_carrier import RING, ring_supplies
 from route_faults import FAULTS
 
-CARRIER = FLOW / "device-carrier"
+from verification.carrier_route_fixture import CARRIER, pad_control_nets, stage_routes
+
 PADS = FLOW / "pad-control-routing"
 JOINT = "oscillators-and-kelvin"
 # Stage: (record folder, routed nets, fixed nets on its stream).
@@ -53,22 +54,6 @@ RING_CODES = (482, 483, 484, 487, 994, 995, 996, 999)
 
 def record(folder, name):
     return json.loads((FLOW / folder / name).read_text())
-
-
-def stage_routes(folder):
-    with gzip.open(FLOW / folder / "routes.def.gz", "rt") as f:
-        return section(f.read(), "NETS")
-
-
-def pad_control_nets():
-    """The NETS of the committed pad-control DEF, rebuilt from the stages before it."""
-    with gzip.open(CARRIER / "input.def.gz", "rt") as f:
-        nets = section(f.read(), "NETS")
-    receiver = section((CARRIER / "receiver-routes.def").read_text(), "NETS")
-    for name, entry in receiver.items():
-        nets[name] = entry.replace("+ ROUTED ", "+ FIXED ", 1)
-    install(nets, stage_routes("pad-control-routing"))
-    return nets
 
 
 def metal2_wires(entry):
