@@ -11,6 +11,8 @@ _None yet._
 
 ### 2026-12-23
 
+- **PR #474**: refactor: consolidate the density-fill pin into layout/fill_pin.py
+- **Issue #173** (closed): Consolidate FILL_SHA256 / FILL_SOURCE / pinned_fill across the generators
 - **PR #466**: Bump Repo Skills 0.29.20 -> 0.29.29
 
 ### 2026-12-22
