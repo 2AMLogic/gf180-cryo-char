@@ -28,7 +28,11 @@ def pinned_fill(path=None):
     Reads the local copy `path` when one is given, else fetches ``FILL_SOURCE``.
     Raises ``ValueError`` when the bytes do not hash to ``FILL_SHA256``.
     """
-    code = path.read_bytes() if path else urlopen(FILL_SOURCE, timeout=30).read()
+    if path:
+        code = path.read_bytes()
+    else:
+        with urlopen(FILL_SOURCE, timeout=30) as response:
+            code = response.read()
     if hashlib.sha256(code).hexdigest() != FILL_SHA256:
         raise ValueError("The GF180 density-fill script differs from the pinned revision")
     return code

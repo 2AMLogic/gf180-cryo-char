@@ -9,6 +9,7 @@ that creeps back would verify against a digest the pin no longer names.
 """
 
 import hashlib
+import io
 from pathlib import Path
 import re
 import subprocess
@@ -41,7 +42,7 @@ class DefinedOnce(unittest.TestCase):
         self.assertEqual(spelling(r"^FILL_(SHA256|SOURCE|URL) *="), sorted([PIN, PINNED[1]]))
 
     def test_the_digest_is_compared_in_the_pin_and_the_two_pinned_scripts_only(self):
-        self.assertEqual(spelling(r"!= FILL_SHA256"), sorted([PIN, *PINNED]))
+        self.assertEqual(spelling(r"!=[ \t]*FILL_SHA256\b"), sorted([PIN, *PINNED]))
 
     def test_no_other_script_carries_the_source_or_the_digest(self):
         self.assertEqual(spelling(re.escape(fill_pin.FILL_SOURCE)), [PIN])
@@ -66,19 +67,19 @@ class PinnedFill(unittest.TestCase):
             self.assertEqual(path.read_bytes(), CODE)
 
     def test_without_a_local_copy_the_pinned_source_is_fetched(self):
-        response = mock.Mock()
-        response.read.return_value = CODE
+        response = io.BytesIO(CODE)
         with mock.patch.object(fill_pin, "FILL_SHA256", hashlib.sha256(CODE).hexdigest()), \
                 mock.patch.object(fill_pin, "urlopen", return_value=response) as fetch:
             self.assertEqual(fill_pin.pinned_fill(), CODE)
         self.assertEqual(fetch.call_args, mock.call(fill_pin.FILL_SOURCE, timeout=30))
+        self.assertTrue(response.closed)
 
     def test_the_fetched_script_is_held_to_the_digest(self):
-        response = mock.Mock()
-        response.read.return_value = b"# not the density-fill script\n"
+        response = io.BytesIO(b"# not the density-fill script\n")
         with mock.patch.object(fill_pin, "urlopen", return_value=response):
             with self.assertRaises(ValueError):
                 fill_pin.pinned_fill()
+        self.assertTrue(response.closed)
 
 
 if __name__ == "__main__":
