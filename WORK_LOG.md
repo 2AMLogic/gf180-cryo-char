@@ -9,6 +9,10 @@ _None yet._
 
 ## Entries
 
+### 2026-12-23
+
+- **PR #466**: Bump Repo Skills 0.29.20 -> 0.29.29
+
 ### 2026-12-22
 
 - **PR #470**: refactor: share archived carrier route fixtures across replay tests
