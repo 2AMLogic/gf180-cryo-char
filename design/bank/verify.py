@@ -7,14 +7,12 @@ and the bus landing window over every pin."""
 
 import argparse
 from collections import Counter
-import hashlib
 import importlib.util
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from urllib.request import urlopen
 
 import klayout.db as db
 
@@ -22,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 from layout import lef  # noqa: E402
+from layout.fill_pin import pinned_fill  # noqa: E402
 from layout.klt import (  # noqa: E402
     curated_drc, extract, lvs_matched, lvs_request, native_drc, rule_categories, run, sha,
 )
@@ -36,7 +35,6 @@ def sibling(name, path):
 
 
 GENERATOR = sibling("bank_generate", HERE / "generate.py")
-FILL_SHA256, FILL_SOURCE = GENERATOR.FILL_SHA256, GENERATOR.FILL_SOURCE
 LABEL, M2, M3, TOP = GENERATOR.LABEL, GENERATOR.M2, GENERATOR.M3, GENERATOR.TOP
 inputs, map_rows, specimens = GENERATOR.inputs, GENERATOR.map_rows, GENERATOR.specimens
 
@@ -282,14 +280,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         fill = scratch / "fill_partitions.py"
-        if args.fill_script:
-            code = args.fill_script.read_bytes()
-        else:
-            with urlopen(FILL_SOURCE, timeout=30) as response:
-                code = response.read()
-        if hashlib.sha256(code).hexdigest() != FILL_SHA256:
-            raise ValueError("Unexpected fill generator")
-        fill.write_bytes(code)
+        fill.write_bytes(pinned_fill(args.fill_script))
         regenerated = regenerate(pdk, scratch, fill)
         compare(regenerated, args.record)
         categories, _ = rule_categories(scratch / "categories.txt", pdk)

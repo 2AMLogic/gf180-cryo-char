@@ -13,7 +13,6 @@ socket descriptor names the same landings by their selection bus.
 """
 
 import argparse
-import hashlib
 import json
 import math
 import re
@@ -21,7 +20,6 @@ import sys
 import tempfile
 from contextlib import chdir
 from pathlib import Path
-from urllib.request import urlopen
 
 from klayout import db
 
@@ -29,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.gds import write_gds  # noqa: E402
+from layout.fill_pin import pinned_fill  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import instantiate, load_cells  # noqa: E402
 from layout.selection import landing  # noqa: E402
@@ -37,8 +36,6 @@ from spec.structure_map import MAP, read_map  # noqa: E402
 PDK_COMMIT = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
 CODES = range(417, 445)
 BANK = "moscap_bank"
-FILL_SOURCE = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
-FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
 PCELLS = {
     "nfet_03v3": ("nfet", "3.3V"),
     "pfet_03v3": ("pfet", "3.3V"),
@@ -496,17 +493,8 @@ def main():
     from layout.selection import bus_interface
 
     with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
-        if args.fill_script:
-            code = args.fill_script.read_bytes()
-        else:
-            with urlopen(FILL_SOURCE, timeout=30) as response:
-                code = response.read()
-        if hashlib.sha256(code).hexdigest() != FILL_SHA256:
-            raise ValueError(
-                "The GF180 density-fill script differs from the pinned revision"
-            )
         fill = Path(tmp) / "fill_partitions.py"
-        fill.write_bytes(code)
+        fill.write_bytes(pinned_fill(args.fill_script))
         layout = db.Layout()
         layout.dbu = 0.001
         cells, summary = {}, {}

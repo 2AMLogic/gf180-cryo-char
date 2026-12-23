@@ -5,27 +5,24 @@
 """Build the GF180D precision-resistor bank from the eight map rows, two replicas each."""
 
 import argparse
-import hashlib
 import math
 from pathlib import Path
 import re
 import sys
 import tempfile
-from urllib.request import urlopen
 
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.selection import landing  # noqa: E402
+from layout.fill_pin import pinned_fill  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from spec.structure_map import MAP, read_map  # noqa: E402
 
 CODES = range(456, 464)
 REPLICAS = (0, 1)
 TOP = "pres_bank"
-FILL_SOURCE = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
-FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
 POLY2, PPLUS, CONTACT, METAL1, VIA1, METAL2 = (30, 0), (31, 0), (33, 0), (34, 0), (35, 0), (36, 0)
 SAB, RESISTOR, RES_MK, COMP = (49, 0), (62, 0), (110, 5), (22, 0)
 LABEL = 10
@@ -69,14 +66,6 @@ TERMINALS = [pin(c, r, role) for r in REPLICAS for c in CODES for role in ("F1",
 # The pinned deck joins both contacts of one end into one terminal, so LVS names
 # each end by its force pin and carries the sense pin only as a label.
 FORCED = [pin(c, r, role) for r in REPLICAS for c in CODES for role in ("F1", "F2")]
-
-
-def pinned_fill(path):
-    """The shared GF180 density-fill script, verified against its pinned digest."""
-    code = path.read_bytes() if path else urlopen(FILL_SOURCE, timeout=30).read()
-    if hashlib.sha256(code).hexdigest() != FILL_SHA256:
-        raise ValueError("The GF180 density-fill script differs from the pinned revision")
-    return code
 
 
 def resistor(layout, code, row):

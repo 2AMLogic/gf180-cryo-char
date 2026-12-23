@@ -5,18 +5,17 @@
 """Build the three GF180D oscillator cores from pinned physical library cells."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import re
 import sys
 import tempfile
-from urllib.request import urlopen
 
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.fill_pin import FILL_SHA256, FILL_SOURCE, pinned_fill  # noqa: E402, F401
 from layout.records import sha256_file  # noqa: E402
 from layout.selection import landing  # noqa: E402
 LIBRARIES = {
@@ -27,8 +26,6 @@ LIBRARIES = {
 METALS = (34, 36, 42, 46)
 VIAS = (35, 38, 40)
 PUBLIC = ["en", "out", "vro", "vss"]
-FILL_SOURCE = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
-FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
 # Locations on the named Metal1 pin islands allowing a 0.4 um landing
 # and the GF180D minimum metal spacing to adjacent library conductors.
 FOUNDRY_ACCESS = {
@@ -257,17 +254,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
-        if args.fill_script:
-            code = args.fill_script.read_bytes()
-        else:
-            with urlopen(FILL_SOURCE, timeout=30) as response:
-                code = response.read()
-        if hashlib.sha256(code).hexdigest() != FILL_SHA256:
-            raise ValueError(
-                "The GF180 density-fill script differs from the pinned revision"
-            )
         fill_script = scratch / "fill_partitions.py"
-        fill_script.write_bytes(code)
+        fill_script.write_bytes(pinned_fill(args.fill_script))
         for family in LIBRARIES:
             generate(family, args.pdk, args.out, fill_script, scratch)
 

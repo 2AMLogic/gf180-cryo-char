@@ -5,18 +5,17 @@
 """Assemble the ring specimens and their level shifters into one placeable bank."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import sys
 import tempfile
-from urllib.request import urlopen
 
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.drawing import Pen  # noqa: E402
+from layout.fill_pin import pinned_fill  # noqa: E402
 from layout.klt import lef_abstract  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
@@ -32,8 +31,6 @@ LIBRARIES = {
     "12t": "gf180mcu_osu_sc_gp12t3v3",
 }
 FAMILIES = {library: family for family, library in LIBRARIES.items()}
-FILL_SOURCE = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
-FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
 REPLICA = 512
 TOP = "ro_bank"
 GROUPS = ("ro_bank_r1", "ro_bank_r2")
@@ -411,15 +408,8 @@ def main():
     names, members, pins = assemble(layout, cores, shifter, built, cut)
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
-        if args.fill_script:
-            code = args.fill_script.read_bytes()
-        else:
-            with urlopen(FILL_SOURCE, timeout=30) as response:
-                code = response.read()
-        if hashlib.sha256(code).hexdigest() != FILL_SHA256:
-            raise ValueError("The GF180 density-fill script differs from the pinned revision")
         fill_script = scratch / "fill_partitions.py"
-        fill_script.write_bytes(code)
+        fill_script.write_bytes(pinned_fill(args.fill_script))
         stream = args.out / f"{TOP}.gds"
         layout, _ = bus_landing.fill_stream(
             layout, TOP, stream, args.out / f"{TOP}.fill.json", fill_script,

@@ -6,7 +6,6 @@
 
 import argparse
 from contextlib import chdir
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -14,13 +13,13 @@ import re
 import subprocess
 import sys
 import tempfile
-from urllib.request import urlopen
 
 import klayout.db as db
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from layout.drawing import Pen  # noqa: E402
+from layout.fill_pin import pinned_fill  # noqa: E402
 from layout.klt import socket_descriptor, write_socket  # noqa: E402
 from layout.pcell import check_pins, copy_shapes, instantiate, load_cells  # noqa: E402
 from layout.selection import landing  # noqa: E402
@@ -30,8 +29,6 @@ PINS = HERE / "pdk-pins.json"
 # The foundry junction PCell runs on gdsfactory 7.27 in this interpreter; the
 # p-substrate ring comes from the gLayout runtime of glayout_units.py.
 GLAYOUT = HERE / "glayout_units.py"
-FILL_SOURCE = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
-FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
 BANK = "area_diode_bank"
 CODES = (445, 446, 450, 451)
 METAL1, VIA1, METAL2 = (34, 0), (35, 0), (36, 0)
@@ -556,17 +553,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
-        if args.fill_script:
-            code = args.fill_script.read_bytes()
-        else:
-            with urlopen(FILL_SOURCE, timeout=30) as response:
-                code = response.read()
-        if hashlib.sha256(code).hexdigest() != FILL_SHA256:
-            raise ValueError(
-                "The GF180 density-fill script differs from the pinned revision"
-            )
         fill_script = scratch / "fill_partitions.py"
-        fill_script.write_bytes(code)
+        fill_script.write_bytes(pinned_fill(args.fill_script))
         summary = generate(
             pdk,
             args.out,
