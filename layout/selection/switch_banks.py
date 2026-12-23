@@ -22,14 +22,12 @@ Prose and the floorplan: README.md beside it.
 
 import argparse
 import functools
-import hashlib
 import json
 import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from urllib.request import urlopen
 
 import klayout.db as db
 
@@ -38,6 +36,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.gds import write_gds  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
+from layout.fill_pin import FILL_SHA256, pinned_fill  # noqa: E402
 from layout.klt import KLT, lef_abstract, run, socket_check  # noqa: E402
 from layout.records import sha256_file as sha  # noqa: E402
 from layout import klt  # noqa: E402
@@ -49,8 +48,6 @@ MODEL = HERE / "switch-banks.model.json"
 RECORD = HERE / "switch-banks.json"
 BANKS = HERE / "banks"
 LEAF = "sw_tg"
-FILL_SOURCE = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
-FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
 LIBRARY = "gf180mcu_fd_sc_mcu7t5v0"
 GLOBAL_BUSES = ("F1", "S1", "F2", "S2", "F3", "S3", "F4", "S4")
 OPEN_PDKS = "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
@@ -102,13 +99,6 @@ def klt_version():
 
 
 run = functools.partial(run, cwd=HERE)
-
-
-def pinned_fill(path):
-    code = path.read_bytes() if path else urlopen(FILL_SOURCE, timeout=30).read()
-    if hashlib.sha256(code).hexdigest() != FILL_SHA256:
-        raise ValueError("The GF180 density-fill script differs from the pinned revision")
-    return code
 
 
 def switch_reference():

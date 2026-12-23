@@ -5,13 +5,11 @@
 """Place, route and fill the four MIM specimens from the characterization map."""
 
 import argparse
-import hashlib
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
-from urllib.request import urlopen
 
 import klayout.db as db
 
@@ -19,15 +17,14 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.gds import write_gds  # noqa: E402
+from layout.fill_pin import pinned_fill  # noqa: E402
 
 CODES = (452, 453, 454, 455)
 # Only perimeter specimens 454/455 carry the spec/structure-map.md standalone
 # density carve-out; area specimens 452/453 must pass local fill.
 UNFILLED_CODES = frozenset({454, 455})
-FILL_URL = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
 # Exit status of fill_partitions.py when its fill cannot meet a density rule.
 FILL_BELOW_TARGET = 5
-FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
 # The published area streams use this sequence of west-to-east box indices
 # on both COMP dummy and Poly2 dummy. The fill generator takes these boxes
 # from a KLayout Region whose iteration order can differ between builds.
@@ -183,12 +180,10 @@ def main():
             )
         if args.fill_script:
             fill = args.fill_script.resolve()
+            pinned_fill(fill)
         else:
             fill = tmp / "fill_partitions.py"
-            with urlopen(FILL_URL, timeout=30) as response:
-                fill.write_bytes(response.read())
-        if hashlib.sha256(fill.read_bytes()).hexdigest() != FILL_SHA256:
-            raise ValueError("Fill generator digest differs")
+            fill.write_bytes(pinned_fill())
         for code in CODES:
             name = f"mim_{code}"
             raw = tmp / f"{name}.gds"

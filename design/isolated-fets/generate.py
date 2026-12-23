@@ -6,12 +6,10 @@
 
 import argparse
 from contextlib import chdir
-import hashlib
 from pathlib import Path
 import re
 import sys
 import tempfile
-from urllib.request import urlopen
 
 import klayout.db as db
 
@@ -20,14 +18,13 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from layout.gds import write_gds  # noqa: E402
 from layout.drawing import Pen  # noqa: E402
+from layout.fill_pin import pinned_fill  # noqa: E402
 from layout.pcell import check_pins, copy_shapes, instantiate, load_cells  # noqa: E402
 from layout.selection import landing as bus_landing  # noqa: E402
 from spec.structure_map import MAP, read_map  # noqa: E402
 
 PINS = HERE / "pcell-pins.json"
 TOP = "isofet_bank"
-FILL_SOURCE = "https://raw.githubusercontent.com/2AMLogic/gf180-efuse-otp/5ff12fe481ca9c52c653896f298aea3241184c51/layout/fill_partitions.py"
-FILL_SHA256 = "945cf0d3ebac6e2342eb029c3e293320e28dea642fa928d18b65f8c1916c8c17"
 # Codes removed from the build, each with the reason the README records.
 # Every other mapped code is built.
 CUT = {}
@@ -81,16 +78,6 @@ def rows():
     if [r["code"] for r in out] != list(range(401, 417)):
         raise ValueError("Unexpected isolated-FET map")
     return out
-
-
-def pinned_fill(path):
-    """The shared GF180 density-fill script, verified against its pinned digest."""
-    code = path.read_bytes() if path else urlopen(FILL_SOURCE, timeout=30).read()
-    if hashlib.sha256(code).hexdigest() != FILL_SHA256:
-        raise ValueError(
-            "The GF180 density-fill script differs from the pinned revision"
-        )
-    return code
 
 
 def snap(value):

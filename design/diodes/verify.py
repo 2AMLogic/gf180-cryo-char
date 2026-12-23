@@ -11,7 +11,6 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from urllib.request import urlopen
 
 import klayout.db as db
 
@@ -20,14 +19,13 @@ sys.path.insert(0, str(HERE))
 from generate import (
     BANK,
     CODES,
-    FILL_SHA256,
-    FILL_SOURCE,
     bank_ports,
     specimens,
     terminals,
 )  # noqa: E402
 
 sys.path.insert(0, str(HERE.parents[1]))
+from layout.fill_pin import pinned_fill  # noqa: E402
 from layout.klt import (  # noqa: E402
     curated_drc, envelope, extract, lef_abstract, lvs_matched, lvs_request, native_drc,
     rule_categories, run, sha, socket_check, store_envelopes,
@@ -426,11 +424,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         fill = scratch / "fill_partitions.py"
-        fill.write_bytes(urlopen(FILL_SOURCE, timeout=30).read())
-        if sha(fill) != FILL_SHA256:
-            raise ValueError(
-                "The GF180 density-fill script differs from the pinned revision"
-            )
+        fill.write_bytes(pinned_fill())
         categories_file, _ = rule_categories(scratch / "categories.txt", env=PDK_ENV)
         replay, summary = regenerate(pdk, scratch, fill)
         control, _ = regenerate(pdk, scratch, fill, trim=False)
