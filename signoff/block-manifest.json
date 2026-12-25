@@ -26,6 +26,10 @@
       "file": "signoff/attest/item2-digital.envelope.json",
       "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc"
     },
+    "3.digital": {
+      "file": "flow/readout/drc-curated.json",
+      "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc"
+    },
     "4.digital": {
       "file": "flow/readout/lvs.report.json",
       "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc"
