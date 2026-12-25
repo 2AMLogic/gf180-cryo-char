@@ -9,6 +9,11 @@ _None yet._
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #479**: signoff: bind the controller DRC report as digital T1 item 3, with coverage limits
+- **Issue #477** (closed): Bind the routed controller's clean DRC report as digital T1 item 3, with its coverage limits stated
+
 ### 2026-12-23
 
 - **PR #474**: refactor: consolidate the density-fill pin into layout/fill_pin.py
