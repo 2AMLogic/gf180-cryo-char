@@ -46,11 +46,14 @@ Done and recorded on `main`:
 
 Not done:
 
-- **T1 signoff is 8 of 22.** Met: digital items 1, 2, 4, 9, 10, 11 and analog
-  items 9, 10. Unmet for both partitions: DRC clean (3), corner verification
-  (5), Monte Carlo (6), post-layout verification (7), characterization report
-  (8). Unmet for analog only: design sources (1), layout (2), LVS (4), power
-  delivery (11). Every unmet item is graded `no_evidence`
+- **T1 signoff is 9 of 22.** Met: digital items 1, 2, 3, 4, 9, 10, 11 and
+  analog items 9, 10. Unmet for both partitions: corner verification (5), Monte
+  Carlo (6), post-layout verification (7), characterization report (8). Unmet
+  for analog only: design sources (1), layout (2), DRC clean (3), LVS (4),
+  power delivery (11). Digital DRC clean is a curated-deck verdict on the
+  controller macro, with
+  [stated limits](flow/readout/README.md#drc-claim-and-its-limits-t1-digital-item-3).
+  Every unmet item is graded `no_evidence`
   ([signoff report](signoff/block-manifest.signoff.json)).
 - **Decisions 0005 and 0006 are still `Status: proposed`.**
 - **Decision 0001's T3 selection and T4 measurement-error rows are open**
@@ -123,7 +126,7 @@ From the [README](README.md) and [CLAUDE.md](CLAUDE.md):
 
 ## Open direction questions
 
-1. The README's hard date (GDS by 2026-12-16) has passed and #4 is closed. What is this repository's next deliverable before silicon: closing the fourteen unmet T1 items, or holding at `layout-DRC-LVS-clean` until measurements exist?
+1. The README's hard date (GDS by 2026-12-16) has passed and #4 is closed. What is this repository's next deliverable before silicon: closing the thirteen unmet T1 items, or holding at `layout-DRC-LVS-clean` until measurements exist?
 2. Decision 0006 (mask the five array banks in v1) is still `Status: proposed`, while the delivered v2 block restores those banks with no cut codes. Should 0006 be ratified as a record of v1, withdrawn, or superseded?
 3. Decision 0004 ratifies cutting MIM specimens 454 and 455, and the README says v2 restores both perimeter MIM capacitors. Does 0004 need a superseding record, and are its two T3 cut-code tests still required?
 4. With the oscillator wiring delivered in v2, should we ratify Decision 0005 and verify divided-frequency readout at `RO_OUT` end to end for Run 3? If so, which issue should track that work now that #257 is closed?

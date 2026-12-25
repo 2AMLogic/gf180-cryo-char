@@ -48,8 +48,10 @@ on the shuttle models. Full-die routing and signoff, tape-out and silicon
 measurements are pending.
 
 The [T1 signoff report](signoff/block-manifest.signoff.json) grades the analog
-measurement circuits and digital selection logic separately. Run this check
-from the repo root to reproduce the committed report.
+measurement circuits and digital selection logic separately. It records 9 of 22
+T1 items as met. Digital item 3 (DRC clean) rests on the controller macro's
+curated-deck run, with [stated coverage limits](flow/readout/README.md#drc-claim-and-its-limits-t1-digital-item-3).
+Run this check from the repo root to reproduce the committed report.
 
 ```sh
 uvx --from "$(cat signoff/klt-pin.txt)" klt signoff \
