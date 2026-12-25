@@ -1,0 +1,83 @@
+{
+  "schema_version": 4,
+  "engine": "icarus",
+  "hdl_toplevel": "cryo_char_ctrl",
+  "testbench": "tb_ring_readout",
+  "status": "pass",
+  "test_count": 1,
+  "passed_count": 1,
+  "failed_count": 0,
+  "skipped_count": 0,
+  "tests": [
+    {
+      "name": "tb_ring_readout",
+      "status": "passed",
+      "sim_time_ns": null,
+      "real_time_s": null
+    }
+  ],
+  "coverage": null,
+  "trace": null,
+  "environment": {
+    "engine": "icarus",
+    "engine_version": "13.0",
+    "tools": [],
+    "cocotb_version": null,
+    "results_xml": {
+      "path": null,
+      "scope": "absent",
+      "sha256": null
+    },
+    "test_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:5a00a89ae2b2aedf687dc8fe500c4973bca69a18f2d1bd2f840eb273e40080a6"
+    },
+    "build_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "random_seed": null,
+    "source_defines": [],
+    "parameters": {},
+    "plusargs": [],
+    "initial_state": null,
+    "sdf": null,
+    "sources": [
+      {
+        "path": "verification/tb_ring_readout.v",
+        "scope": "repo",
+        "sha256": "f701e54d1c3595bf3e77dc8ae9fb5f0a70720f003c23111fde49bba12c5772d2"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "ccc0f447f71ce35c635e08d49eb0ed77aa2ec91cf31d8e3e45a246114d3cae92"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "9a21c5f98200acfe77d8ba52067164e0802284dc1c1e117f0e64fb6ac42eb64b"
+      },
+      {
+        "path": "flow/readout/cryo_char_ctrl.asbuilt.v",
+        "scope": "repo",
+        "sha256": "b1852e31d8fa3506aff81805a347af6f3c7e280fac9ec2afa4a7d80e91307b89"
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "role": "source",
+      "content_hash": "sha256:7178bf5c9b38edfc865968988ceef779d8070caacd548fdf4cd35a547a529f09"
+    },
+    "request_sha256": "7834ae76d9aa3df87e824ed1ab04c0c95354607f194548e2411bca2d4b494735"
+  }
+}

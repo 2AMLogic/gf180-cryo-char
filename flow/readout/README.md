@@ -99,11 +99,86 @@ python flow/time_readout.py
 
 The replay records a SHA-256 of the exact request, DEF and SPEF in each timing report. KLT also records its own DEF provenance. The [measured-period report](timing.report.json) times the selector at an assumed 100 ns and the eight asynchronous ring inputs at the per-family periods above. Each of the five Liberty corners annotated all 703 design nets with zero reader warnings. Worst setup slack is **+0.45205 ns** (slow, 125 °C, 3.0 V, `_247_/Q` to `_256_/D`). Worst hold is **+0.4746 ns** (fast, −40 °C, 3.6 V, `_293_/Q` to `_294_/D`). The [stress report](timing-stress.report.json) tightens the 12-track period to 9 ns and holds both foundry families at 12 ns. It records three slow/hot setup violations, worst **−0.04795 ns** from `_247_/Q` to `_256_/D`. Both runs leave 110 endpoints unconstrained, 45 more than the 2026-11-26 route: the switch-bank, member and ring enable outputs and the inverter-driven `*_b` outputs, macro I/O that needs system timing budgets. Timing closure, full-die DRC and full-die acceptance remain outstanding.
 
+## Post-layout verification (T1 digital item 7)
+
+Both benches passed on [the routed netlist](cryo_char_ctrl.asbuilt.v) with
+zero delay and with the following SDF delays. Each row links to the two
+`klt functional-verification` reports. The four annotated reports are the
+digital item 7 evidence.
+
+| Run | Selector | Ring readout |
+| --- | --- | --- |
+| Zero-delay control | [Pass](post-layout/selector.zero.report.json) | [Pass](post-layout/ring.zero.report.json) |
+| [ff_n40C_3v60](post-layout/cryo_char_ctrl.ff_n40C_3v60.sdf), minimum delays | [Pass](post-layout/selector.ff_n40C_3v60.report.json) | [Pass](post-layout/ring.ff_n40C_3v60.report.json) |
+| [ss_125C_3v00](post-layout/cryo_char_ctrl.ss_125C_3v00.sdf), maximum delays | [Pass](post-layout/selector.ss_125C_3v00.report.json) | [Pass](post-layout/ring.ss_125C_3v00.report.json) |
+
+The [five-corner STA](timing.report.json) puts the same worst setup path at
++7.00185 ns slack at fast/cold and +0.45205 ns at slow/hot, the two extremes.
+The [SDF request](post-layout/sta.json) selects these two corners from
+[timing.json](timing.json) and keeps all nine clocks and the same DEF and SPEF.
+The [export report](post-layout/sta.report.json) records the tool revisions,
+input hashes and SDF hashes. The files above are byte copies of the outputs
+under `.klt/sta/`. Each simulation report identifies the process corner in
+`environment.sdf.file.path` and the triplet member in `environment.sdf.corner`.
+
+The [selector bench](../../verification/selector_cocotb.py) holds `ro_clk` low
+and checks all 1,024 addresses against the structure map with no cut paths.
+The [ring bench](../../verification/tb_ring_readout.v) checks all eight
+divide-by-1,024 channels, inactive inputs, asynchronous stops and restart.
+Both use a 100 ns selector clock. The ring bench uses a 12 ns period on
+every input, including the two constrained at 9.5 ns. The [fault controls](post-layout/faults.json)
+change one flip-flop input apiece in temporary netlists at slow/hot. The
+selector rejects address 1 and divider 7 goes high early at pulse 258.
+
+**Annotation is partial.** Each report lists omitted arc types and counts in
+`environment.sdf.dropped`. The [common omission list](post-layout/omissions.json)
+names the affected instances and endpoints, comparing both SDF inputs passed
+to Icarus with the export. All four runs have the same omissions.
+
+- Icarus retains 1,097 of 2,409 IOPATH entries. It loses 1,012 conditional
+  delays whose unconditional paths remain and 300 XOR/XNOR entries whose
+  edge-sensitive paths it cannot match. Of 690 cells, 189 have no retained
+  IOPATH, comprising 114 constant ties and those 75 XOR/XNOR gates.
+- The lumped SPEF affects cell loading. All 1,577 INTERCONNECT entries
+  in these exports are zero, including 33 bus-input and 687 internal bus
+  entries removed for Icarus.
+- Icarus ignores all 160 TIMINGCHECK sections. Setup and hold remain STA
+  questions. The 110 unconstrained endpoints and assessment against the
+  specification remain open for digital item 5. This simulation covers the
+  controller macro only.
+
+Replay from the repository root with Python 3.12, Icarus 13.0 (including
+`-ginterconnect`), OpenROAD `26Q4-4849-gaa87c1b836` on PATH and `PDK_ROOT`
+pointing to the pinned gf180mcuD install's parent. Use the separate klt
+version below for SDF export and simulation. The signoff grader stays at 0.9.2.
+
+```sh
+uv venv flow/build/post-layout
+uv pip install --python flow/build/post-layout/bin/python klayout-tools==0.10.9 -r verification/requirements.txt
+PATH="$PWD/flow/build/post-layout/bin:$PATH" stdbuf -oL python -m flow.post_layout
+```
+
+The ring request compiles the bench first so its 1 ns timescale also applies
+to the cell models. Only the zero-delay runs use `FUNCTIONAL`. Line buffering
+keeps Icarus warnings separate from cocotb output for counting. Replay compares
+the exports ignoring only OpenSTA's DATE line, runs the six checks with the
+committed files and repeats the fault controls. Add `--record` to replace the
+reports and SDF files. [CI](../../verification/test_post_layout.py) checks the
+exact committed bytes, including DATE, and the four item 7 bindings offline.
+The manifest hashes cover HDL sources, so CI also checks the SDF, requests,
+Python bench and structure map separately.
+
 ## Gate-level connectivity
 
 The [LVS report](lvs.report.json) compares the physical GDS to the [as-built Verilog](cryo_char_ctrl.asbuilt.v) regenerated alongside the DEF. The comparison uses the foundry 7-track pin definitions, names extracted nets from the routed layout, and locates the 192 functional terminals using the DEF. The GDS, DEF, reference and [request](lvs.json) are all hash-bound in the report. The request selects GF180D 11K top metal.
 
-The reference is the router's own output netlist, so this compare establishes that the GDS streams match the as-built connectivity, not that place-and-route preserved the synthesized logic of the [mapped controller](../../rtl/cryo_char_ctrl.gl.v). The two netlists differ: OpenROAD resized and re-mapped cells, turning 652 synthesized instances into 690. In CI the as-built is bound only by SHA-256 to the [route record](route.json); nothing committed re-derives it from the mapped controller or compares the two for equivalence. That question is covered out of band only. The operator-run `python flow/reproduce.py --reroute` replays the pinned OpenROAD flow from the mapped controller and requires the fresh as-built Verilog, DEF and GDS to match the published bytes (needs the PDK). A one-off gate-level simulation of the as-built netlist against the shuttle library models passed 98,632 interface comparisons over the eight divider channels ([PR #19 review](https://github.com/2AMLogic/gf180-cryo-char/pull/19)). Neither is a committed check, and this record makes no claim of functional equivalence between the two netlists.
+The LVS reference is the router's own output netlist. OpenROAD resized and
+remapped the [652 synthesized instances](../../rtl/cryo_char_ctrl.gl.v) to 690.
+CI checks the as-built SHA-256 against the [route record](route.json) and
+the simulation reports above. The operator-run `python flow/reproduce.py --reroute`
+replays the pinned OpenROAD flow from the mapped controller and requires
+byte-identical as-built Verilog, DEF and GDS (needs the PDK). Formal
+equivalence between the mapped and routed netlists remains unchecked.
 
 Both signal and supply verdicts are `match`. The signal compare has zero errors. Its five informational entries cover unused device classes in this standard-cell black-box comparison, pruning physical-only cells and anchoring public pins. All 2,858 placed instances participate in the VDD/VSS connectivity check, with zero findings. The library exposes these two rail names to the abstract compare. Separate VNW/VPW ties and internal transistor bodies require electrical-rule checking. KLT's reported body device count is zero for this comparison.
 

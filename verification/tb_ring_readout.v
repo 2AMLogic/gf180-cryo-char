@@ -19,11 +19,17 @@ module tb_ring_readout;
     integer channel, pulse;
     reg [9:0] ring_address [0:7];
 
+`ifdef ROUTED
+    // 100 ns selector, 12 ns on every ring. Allow clears to propagate.
+    localparam SETUP = 25, HIGH = 50, RO_HALF = 6, CLEAR = 50, RELEASE = 50;
+`else
+    localparam SETUP = 5, HIGH = 5, RO_HALF = 5, CLEAR = 5, RELEASE = 2;
+`endif
     task select_tick;
-        begin #5; clk = 1; #5; clk = 0; #5; end
+        begin #SETUP; clk = 1; #HIGH; clk = 0; #SETUP; end
     endtask
     task edges(input [7:0] mask);
-        begin ro_clk = mask; #5; ro_clk = 0; #5; end
+        begin ro_clk = mask; #RO_HALF; ro_clk = 0; #RO_HALF; end
     endtask
     task check_output(input expected);
         begin
@@ -66,7 +72,7 @@ module tb_ring_readout;
     initial begin
         ring_address[0]=482; ring_address[1]=483; ring_address[2]=484; ring_address[3]=487;
         ring_address[4]=994; ring_address[5]=995; ring_address[6]=996; ring_address[7]=999;
-        #1; rst_n = 0; #5; check_output(0); rst_n = 1;
+        #1; rst_n = 0; #CLEAR; check_output(0); rst_n = 1;
 `ifdef CHECK_RING_CUTS
         check_cut(482);
         select_ring(994, 8'h10);  // Uncut replica of the cut primary.
@@ -90,15 +96,15 @@ module tb_ring_readout;
                 check_output(pulse>2 && (((pulse-2)/512)%2 == 1));
             end
             case (channel % 4)
-                0: begin ro_en=0; #5; check_output(0); ro_en=1; end
-                1: begin meas_en=0; #5; check_output(0); meas_en=1;
+                0: begin ro_en=0; #CLEAR; check_output(0); ro_en=1; end
+                1: begin meas_en=0; #CLEAR; check_output(0); meas_en=1;
                          select_ring(ring_address[channel], 8'b1 << channel); end
-                2: begin rst_n=0; #5; check_output(0); rst_n=1;
+                2: begin rst_n=0; #CLEAR; check_output(0); rst_n=1;
                          select_ring(ring_address[channel], 8'b1 << channel); end
                 3: begin select_ring(510, 0); check_output(0);
                          select_ring(ring_address[channel], 8'b1 << channel); end
             endcase
-            #2; check_output(0);
+            #RELEASE; check_output(0);
             for (pulse=1; pulse<=514; pulse=pulse+1) begin
                 edges(8'b1 << channel); check_output(pulse == 514);
             end

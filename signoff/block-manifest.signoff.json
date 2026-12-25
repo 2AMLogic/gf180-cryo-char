@@ -9,7 +9,7 @@
   "tier": null,
   "t1_item_count": 22,
   "build_t1_item_count": 22,
-  "t1_met_count": 9,
+  "t1_met_count": 10,
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:d9287ec9dc6107e560e00b1a8b7a670f757722713b5c651dee3d2cbde058490a",
   "build": {
@@ -51,13 +51,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:869ec5a9ee2478c7d561e3f46ff93461e6996ad2fd37e01a4aeb0c14d3ed884d",
+        "content_hash": "sha256:5c0624f7f3426bca180a2781c58878fcc0b9705900bb66060ee628f88ef30dcc",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:869ec5a9ee2478c7d561e3f46ff93461e6996ad2fd37e01a4aeb0c14d3ed884d",
+          "content_hash": "sha256:5c0624f7f3426bca180a2781c58878fcc0b9705900bb66060ee628f88ef30dcc",
           "input_verified": true,
           "members": [
             {
@@ -129,7 +129,7 @@
                 "path": "verification/tb_ring_readout.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:1db9bb88e9037958a6f4bd9f98ebe5a8b29e45712e4f111b7754e7f77b6ad3f0",
+              "content_hash": "sha256:f701e54d1c3595bf3e77dc8ae9fb5f0a70720f003c23111fde49bba12c5772d2",
               "status": "verified"
             }
           ],
@@ -438,10 +438,78 @@
       "notes": [
         "A `klt pex` citation is only as good as the **device-body bias** of the netlist it ran on (#1983). A device body left on an anonymous, deck-synthesized net has no DC bias path at all, which makes a resimulation of that extracted netlist *physically wrong, not merely imprecise* (`docs/cli/extract.md` \u2192 \"Coverage\") \u2014 the run converges and reports numbers, and those numbers are not comparable to the schematic leg they are being diffed against. A `klt pex` report states the condition in its own `body_bias` block (`docs/cli/pex.md`), and `klt signoff` surfaces it verbatim on this item's citation (`citation.body_bias`). **It does not grade on it**: an item-7 citation whose `body_bias.status` is `\"unbiased\"` still renders `met`, because the condition is a deck-coverage property some PDKs produce on every layout they extract, not a defect this command can adjudicate. So a claim citing item 7 must read that field and state whether its post-layout numbers were measured on a properly-biased netlist \u2014 claimant-enforced, exactly like item 3's DRC-coverage disclosure. The same discipline applies upstream at item 4: `klt lvs`'s `body_verification` block says whether the compare verified the body ties at all, and `\"unchecked\"` (a pre-extracted netlist) is not `\"verified\"`."
       ],
-      "status": "unmet",
-      "reason": "no_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null
+      "citation": {
+        "file": "flow/readout/post-layout/selector.ff_n40C_3v60.report.json",
+        "command": null,
+        "kind": "functional-verification",
+        "check_status": "pass",
+        "content_hash": "sha256:64b744c2dfb0137f4f7897d4270d3b49dd9587262857ffeab0fb218926a260d3",
+        "input_verified": null,
+        "exit_status": 0
+      },
+      "citations_graded": [
+        {
+          "citation": "flow/readout/post-layout/selector.ff_n40C_3v60.report.json",
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "flow/readout/post-layout/selector.ss_125C_3v00.report.json",
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "flow/readout/post-layout/ring.ff_n40C_3v60.report.json",
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "flow/readout/post-layout/ring.ss_125C_3v00.report.json",
+          "status": "met",
+          "reason": null
+        }
+      ],
+      "citations": [
+        {
+          "file": "flow/readout/post-layout/selector.ff_n40C_3v60.report.json",
+          "command": null,
+          "kind": "functional-verification",
+          "check_status": "pass",
+          "content_hash": "sha256:64b744c2dfb0137f4f7897d4270d3b49dd9587262857ffeab0fb218926a260d3",
+          "input_verified": null,
+          "exit_status": 0
+        },
+        {
+          "file": "flow/readout/post-layout/selector.ss_125C_3v00.report.json",
+          "command": null,
+          "kind": "functional-verification",
+          "check_status": "pass",
+          "content_hash": "sha256:64b744c2dfb0137f4f7897d4270d3b49dd9587262857ffeab0fb218926a260d3",
+          "input_verified": null,
+          "exit_status": 0
+        },
+        {
+          "file": "flow/readout/post-layout/ring.ff_n40C_3v60.report.json",
+          "command": null,
+          "kind": "functional-verification",
+          "check_status": "pass",
+          "content_hash": "sha256:7178bf5c9b38edfc865968988ceef779d8070caacd548fdf4cd35a547a529f09",
+          "input_verified": null,
+          "exit_status": 0
+        },
+        {
+          "file": "flow/readout/post-layout/ring.ss_125C_3v00.report.json",
+          "command": null,
+          "kind": "functional-verification",
+          "check_status": "pass",
+          "content_hash": "sha256:7178bf5c9b38edfc865968988ceef779d8070caacd548fdf4cd35a547a529f09",
+          "input_verified": null,
+          "exit_status": 0
+        }
+      ]
     },
     {
       "tier": "T1",

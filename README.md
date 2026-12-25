@@ -48,9 +48,12 @@ on the shuttle models. Full-die routing and signoff, tape-out and silicon
 measurements are pending.
 
 The [T1 signoff report](signoff/block-manifest.signoff.json) grades the analog
-measurement circuits and digital selection logic separately. It records 9 of 22
+measurement circuits and digital selection logic separately. It records 10 of 22
 T1 items as met. Digital item 3 (DRC clean) rests on the controller macro's
 curated-deck run, with [stated coverage limits](flow/readout/README.md#drc-claim-and-its-limits-t1-digital-item-3).
+For digital item 7, the [routed controller simulations](flow/readout/README.md#post-layout-verification-t1-digital-item-7)
+passed all 1,024 selection codes and eight ring dividers at the fast and slow
+corners. Icarus applied partial SDF delays and omitted setup and hold checks.
 Run this check from the repo root to reproduce the committed report.
 
 ```sh
@@ -67,7 +70,10 @@ Run the same harness and evidence checks as CI from the repo root:
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r signoff/klt-pin.txt -r verification/requirements.txt -r rtl/synth-pin.txt
-npm run check:ci
+# klt removes its own virtualenv from PATH when running attested commands.
+python -m venv flow/build/grader
+flow/build/grader/bin/python -m pip install -r signoff/klt-pin.txt
+PATH="$PWD/flow/build/grader/bin:$PATH" npm run check:ci
 ```
 
 Install Python 3.12, npm, Icarus Verilog 12.0 (the `12.0-3` package named in `signoff/iverilog-pin.txt`, including vvp) and ngspice.

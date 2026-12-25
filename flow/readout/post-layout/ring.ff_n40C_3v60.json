@@ -1,0 +1,24 @@
+{
+  "engine": "icarus",
+  "sources": [
+    "../../../verification/tb_ring_readout.v",
+    "$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/primitives.v",
+    "$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/gf180mcu_fd_sc_mcu7t5v0.v",
+    "../cryo_char_ctrl.asbuilt.v"
+  ],
+  "hdl_toplevel": "cryo_char_ctrl",
+  "options": {
+    "defines": {
+      "ROUTED": "1"
+    },
+    "sdf": {
+      "file": "cryo_char_ctrl.ff_n40C_3v60.sdf",
+      "corner": "min"
+    }
+  },
+  "testbench": {
+    "verilog_top": "tb_ring_readout",
+    "pass_marker": "PASS eight physical ring channels",
+    "dut_instance": "tb_ring_readout.dut"
+  }
+}

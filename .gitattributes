@@ -9,3 +9,4 @@
 # Preserve the replay hashes of tool-emitted streams, including native whitespace.
 flow/readout/cryo_char_ctrl.def -text whitespace=-blank-at-eol
 flow/readout/cryo_char_ctrl.spef -text whitespace=-blank-at-eof
+flow/readout/post-layout/*.sdf -text
