@@ -163,10 +163,15 @@ to the cell models. Only the zero-delay runs use `FUNCTIONAL`. Line buffering
 keeps Icarus warnings separate from cocotb output for counting. Replay compares
 the exports ignoring only OpenSTA's DATE line, runs the six checks with the
 committed files and repeats the fault controls. Add `--record` to replace the
-reports and SDF files. [CI](../../verification/test_post_layout.py) checks the
-exact committed bytes, including DATE, and the four item 7 bindings offline.
-The manifest hashes cover HDL sources, so CI also checks the SDF, requests,
-Python bench and structure map separately.
+reports and SDF files.
+
+The manifest hashes cover HDL sources. During `npm run check:ci`, the
+[item 10 audit](../../signoff/attest/item10.json) runs the
+[offline tests](../../verification/test_post_layout.py) that check the four
+item 7 bindings, request and source hashes, Python bench, structure map and
+exact SDF bytes including DATE. They also check the omitted paths against
+both exports. A missing SDF or an unapplied annotation fails these tests.
+The pinned grader rejects a passing zero-delay run as `not_post_layout`.
 
 ## Gate-level connectivity
 

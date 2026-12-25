@@ -1,4 +1,5 @@
 """Exercise the switch-control pins against the independently maintained map."""
+
 import os
 from pathlib import Path
 
@@ -8,7 +9,11 @@ from cocotb.triggers import Timer
 
 def selections():
     rows = {}
-    for line in (Path(__file__).resolve().parents[1] / "spec/structure-map.md").read_text().splitlines():
+    for line in (
+        (Path(__file__).resolve().parents[1] / "spec/structure-map.md")
+        .read_text()
+        .splitlines()
+    ):
         fields = [field.strip() for field in line.strip("|").split("|")]
         if len(fields) != 7 or not fields[0].isdigit():
             continue
@@ -61,14 +66,26 @@ async def check_switch_controls(dut):
             int(active),
             banks,
             members,
-            (1 << ring_ports.index(address)) if active and run and address in ring_ports else 0,
+            (1 << ring_ports.index(address))
+            if active and run and address in ring_ports
+            else 0,
             banks ^ ((1 << 64) - 1),
             members ^ ((1 << 16) - 1),
         )
-        actual = tuple(int(pin.value) for pin in
-                       (dut.ready, dut.bank_enable, dut.member_enable, dut.ring_enable,
-                        dut.bank_enable_b, dut.member_enable_b))
-        assert actual == expected, f"address={address} RO_EN={run}, got {actual}, expected {expected}"
+        actual = tuple(
+            int(pin.value)
+            for pin in (
+                dut.ready,
+                dut.bank_enable,
+                dut.member_enable,
+                dut.ring_enable,
+                dut.bank_enable_b,
+                dut.member_enable_b,
+            )
+        )
+        assert actual == expected, (
+            f"address={address} RO_EN={run}, got {actual}, expected {expected}"
+        )
 
     dut.clk.value = 0
     dut.addr.value = 0

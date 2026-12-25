@@ -4,7 +4,7 @@
     "with": ".D(\\select_path/_000_ [1])",
     "netlist_sha256": "bb72e8626b13b1a60bae3d3a646abaa54629492ab723e5e587c46467d1fdda1a",
     "corner": "ss_125C_3v00",
-    "sdf_sha256": "276ba660ea697962b0e586bdb4d216ae21d7926fa1c0fcdc502a1ffaa66a0215",
+    "sdf_sha256": "8c3b292b2aa596a6ec98f797a5fc54145bfff3749417425f90ea222dcb52ab9d",
     "annotated": true,
     "status": "fail",
     "failure": "address=1 RO_EN=True, got (0, 0, 2, 0, 18446744073709551615, 65533), expected (1, 1, 2, 0, 18446744073709551614, 65533)"
@@ -14,7 +14,7 @@
     "with": "_256_ (.D(_072_[8])",
     "netlist_sha256": "39c38f625e88c3a602116a57a8585aea5b9391b5bc202b1df85d51e3cfebc6f5",
     "corner": "ss_125C_3v00",
-    "sdf_sha256": "276ba660ea697962b0e586bdb4d216ae21d7926fa1c0fcdc502a1ffaa66a0215",
+    "sdf_sha256": "8c3b292b2aa596a6ec98f797a5fc54145bfff3749417425f90ea222dcb52ab9d",
     "annotated": true,
     "status": "fail",
     "failure": "channel=7 pulse=258 expected RO_OUT=0, saw 1"

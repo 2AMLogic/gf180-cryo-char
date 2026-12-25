@@ -13,7 +13,7 @@
       "name": "check_switch_controls",
       "status": "passed",
       "sim_time_ns": 311800.0,
-      "real_time_s": 0.40196847915649414
+      "real_time_s": 0.4727191925048828
     }
   ],
   "coverage": null,
@@ -26,12 +26,12 @@
     "results_xml": {
       "path": null,
       "scope": "external",
-      "sha256": "sha256:d5725351db4d36296e4cac423604f9f309095bed32d998de378cc8a439beb62e"
+      "sha256": "sha256:e5f8d7b2271805a82021845da83f53788e5760b8e50f5964e5188a0f2453b3fa"
     },
     "test_log": {
       "path": null,
       "scope": "external",
-      "sha256": "sha256:4e874a1900cb3c11201a97402a61a277fc62cc6da4edab639bbcf3222154dbd1"
+      "sha256": "sha256:70162541aa7c47de2e32d5d0c0898be3553e304b738ee8968d3cf78c1f7a7c3d"
     },
     "build_log": {
       "path": null,
@@ -90,7 +90,7 @@
     "request_sha256": "0a803ad55868909d327711394ff478d349ace4b3f74a0dc312264ed3a3686e78"
   },
   "selector_sha256": {
-    "verification/selector_cocotb.py": "367f457e6bd8e379e81603a36c30153b3ac9ad8e02877c914d9830b7b6ceb234",
+    "verification/selector_cocotb.py": "4b05dec6927ed23735253fa829eabe0fee943cfbfa935879dc6f1431b6e20769",
     "spec/structure-map.md": "1c39eb625d73b5ac33a76908be841fe3891f84309e7b8bfa4e95575d94c96670"
   }
 }

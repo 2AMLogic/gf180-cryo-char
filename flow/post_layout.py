@@ -127,13 +127,8 @@ def arc_list(text, kind):
     return arcs
 
 
-def omissions(path, build):
-    """Compare the export with both inputs to klt's two $sdf_annotate calls."""
-    raw = path.read_text()
-    applied = (build / "klt_sdf_safe.sdf").read_text() + (
-        build / "klt_sdf_deferred_bus_ports.sdf"
-    ).read_text()
-    retained = arc_list(applied, "IOPATH")
+def instances_without_iopath(retained):
+    # Include the constant ties, which have no CELL entry in the export.
     cells = {
         m.lstrip("\\")
         for m in re.findall(r"^ gf\w+ (\S+) +\(", NETLIST.read_text(), re.MULTILINE)
@@ -141,8 +136,18 @@ def omissions(path, build):
     annotated = {arc.split()[0] for arc in retained}
     if not annotated or not annotated <= cells:
         raise ValueError("SDF instances do not match the as-built netlist")
+    return sorted(cells - annotated)
+
+
+def omissions(path, build):
+    """Compare the export with both inputs to klt's two $sdf_annotate calls."""
+    raw = path.read_text()
+    applied = (build / "klt_sdf_safe.sdf").read_text() + (
+        build / "klt_sdf_deferred_bus_ports.sdf"
+    ).read_text()
+    retained = arc_list(applied, "IOPATH")
     return {
-        "instances_without_iopath": sorted(cells - annotated),
+        "instances_without_iopath": instances_without_iopath(retained),
         "dropped_iopath_counts": dict(
             sorted((arc_list(raw, "IOPATH") - retained).items())
         ),

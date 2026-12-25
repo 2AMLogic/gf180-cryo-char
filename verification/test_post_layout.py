@@ -4,6 +4,7 @@ import hashlib
 import json
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 
 from flow import post_layout as post
@@ -25,6 +26,12 @@ class PostLayout(unittest.TestCase):
         self.assertEqual(post.read(post.OUT / "sta.json"), dict(timing, sdf=True))
 
         report = post.read(post.OUT / "sta.report.json")
+        self.assertEqual(report["status"], "ok")
+        self.assertEqual(report["geometry_source"], "routed")
+        self.assertEqual(report["hdl_toplevel"], post.TOP)
+        self.assertEqual(report["clock_mode"], "propagated")
+        for key in ("clocks", "clock_groups"):
+            self.assertEqual(report["clock_targets"][key], timing["constraints"][key])
         self.assertEqual(report["provenance"]["klt_version"], post.KLT_VERSION)
         self.assertEqual(
             report["provenance"]["input"]["content_hash"],
@@ -97,12 +104,32 @@ class PostLayout(unittest.TestCase):
         manifest = post.read(post.ROOT / "signoff/block-manifest.json")
         self.assertCountEqual(manifest["evidence"]["7.digital"], evidence)
 
-    def test_omissions_and_fault_controls(self):
+    def test_omissions(self):
         omissions = post.read(post.OUT / "omissions.json")
+        paths = Counter(omissions["dropped_iopath_counts"])
+        wires = Counter(omissions["dropped_interconnect"])
         self.assertEqual(len(omissions["instances_without_iopath"]), 114 + 75)
-        self.assertEqual(sum(omissions["dropped_iopath_counts"].values()), 1012 + 300)
-        self.assertEqual(len(omissions["dropped_interconnect"]), 33 + 687)
+        self.assertEqual(paths.total(), 1012 + 300)
+        self.assertEqual(wires.total(), 33 + 687)
         self.assertEqual(len(omissions["unsupported_timingcheck"]), 160)
+        for corner in post.CORNERS:
+            with self.subTest(corner=corner):
+                raw = post.sdf_file(corner).read_text()
+                exported = post.arc_list(raw, "IOPATH")
+                self.assertFalse(paths - exported)
+                self.assertFalse(wires - post.arc_list(raw, "INTERCONNECT"))
+                retained = exported - paths
+                self.assertEqual(retained.total(), 1097)
+                self.assertEqual(
+                    omissions["instances_without_iopath"],
+                    post.instances_without_iopath(retained),
+                )
+                self.assertCountEqual(
+                    omissions["unsupported_timingcheck"],
+                    [i for i, block in post.instances(raw) if "(TIMINGCHECK" in block],
+                )
+
+    def test_fault_controls(self):
         faults = post.read(post.OUT / "faults.json")
         source = post.NETLIST.read_text()
         for bench in ("selector", "ring"):
