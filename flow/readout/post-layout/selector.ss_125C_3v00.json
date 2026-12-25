@@ -1,0 +1,25 @@
+{
+  "engine": "icarus",
+  "sources": [
+    "../cryo_char_ctrl.asbuilt.v"
+  ],
+  "hdl_toplevel": "cryo_char_ctrl",
+  "pdk": {
+    "variant": "gf180mcuD",
+    "cell_library": "gf180mcu_fd_sc_mcu7t5v0"
+  },
+  "options": {
+    "sdf": {
+      "file": "cryo_char_ctrl.ss_125C_3v00.sdf",
+      "corner": "max"
+    },
+    "random_seed": 1
+  },
+  "testbench": {
+    "module": "selector_cocotb",
+    "search_path": "../../../verification"
+  },
+  "env": {
+    "SELECTOR_CUTS": ""
+  }
+}

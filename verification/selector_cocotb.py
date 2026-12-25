@@ -1,4 +1,5 @@
 """Exercise the switch-control pins against the independently maintained map."""
+
 import os
 from pathlib import Path
 
@@ -8,7 +9,11 @@ from cocotb.triggers import Timer
 
 def selections():
     rows = {}
-    for line in (Path(__file__).resolve().parents[1] / "spec/structure-map.md").read_text().splitlines():
+    for line in (
+        (Path(__file__).resolve().parents[1] / "spec/structure-map.md")
+        .read_text()
+        .splitlines()
+    ):
         fields = [field.strip() for field in line.strip("|").split("|")]
         if len(fields) != 7 or not fields[0].isdigit():
             continue
@@ -34,17 +39,24 @@ def selections():
     return allowed - cuts, ring_ports
 
 
-async def tick(dut):
-    await Timer(4, unit="ns")
-    dut.clk.value = 1
-    await Timer(4, unit="ns")
-    dut.clk.value = 0
-    await Timer(2, unit="ns")
-
-
 @cocotb.test()
 async def check_switch_controls(dut):
     allowed, ring_ports = selections()
+    # The routed controller includes the dividers. Keep them idle and scale
+    # the 10 ns RTL cycle to 100 ns, including time for asynchronous clears.
+    routed = hasattr(dut, "ro_clk")
+    if routed:
+        dut.ro_clk.value = 0
+
+    def wait(ns):
+        return Timer(ns * (10 if routed else 1), unit="ns")
+
+    async def tick():
+        await wait(4)
+        dut.clk.value = 1
+        await wait(4)
+        dut.clk.value = 0
+        await wait(2)
 
     def check(address=None, run=False):
         active = address in allowed
@@ -54,21 +66,33 @@ async def check_switch_controls(dut):
             int(active),
             banks,
             members,
-            (1 << ring_ports.index(address)) if active and run and address in ring_ports else 0,
+            (1 << ring_ports.index(address))
+            if active and run and address in ring_ports
+            else 0,
             banks ^ ((1 << 64) - 1),
             members ^ ((1 << 16) - 1),
         )
-        actual = tuple(int(pin.value) for pin in
-                       (dut.ready, dut.bank_enable, dut.member_enable, dut.ring_enable,
-                        dut.bank_enable_b, dut.member_enable_b))
-        assert actual == expected, f"address={address} RO_EN={run}, got {actual}, expected {expected}"
+        actual = tuple(
+            int(pin.value)
+            for pin in (
+                dut.ready,
+                dut.bank_enable,
+                dut.member_enable,
+                dut.ring_enable,
+                dut.bank_enable_b,
+                dut.member_enable_b,
+            )
+        )
+        assert actual == expected, (
+            f"address={address} RO_EN={run}, got {actual}, expected {expected}"
+        )
 
     dut.clk.value = 0
     dut.addr.value = 0
     dut.ro_en.value = 1
     dut.meas_en.value = 0
     dut.rst_n.value = 0
-    await tick(dut)
+    await tick()
     check()
     dut.rst_n.value = 1
     dut.meas_en.value = 1
@@ -76,42 +100,42 @@ async def check_switch_controls(dut):
     for index in range(1024):
         address = (index * 173 + 1) % 1024
         dut.addr.value = address
-        await tick(dut)
+        await tick()
         check()
-        await tick(dut)
+        await tick()
         check(address, run=True)
-        await tick(dut)
+        await tick()
         check(address, run=True)
 
     for address in (482, 995, 510, 511, 1):
         dut.addr.value = address
-        await tick(dut)
+        await tick()
         check()
-        await tick(dut)
+        await tick()
         check(address, run=True)
         dut.ro_en.value = 0
-        await Timer(7, unit="ns")
+        await wait(7)
         check(address)
         dut.ro_en.value = 1
         dut.addr.value = 496
-        await Timer(5, unit="ns")
+        await wait(5)
         check(address, run=True)  # A stopped clock holds the registered selection.
         for clear in (dut.meas_en, dut.rst_n):
             clear.value = 0
-            await Timer(2, unit="ns")
+            await wait(2)
             check()
             clear.value = 1
             dut.addr.value = address
-            await Timer(2, unit="ns")
+            await wait(2)
             check()  # A pulse with no intervening clock must still disarm.
-            await tick(dut)
+            await tick()
             check()
-            await tick(dut)
+            await tick()
             check(address, run=True)
 
     for address in (3, 4, 3, 4):
         dut.addr.value = address
-        await tick(dut)
+        await tick()
         check()  # The address never remains stable over the blank interval.
-    await tick(dut)
+    await tick()
     check(4, run=True)

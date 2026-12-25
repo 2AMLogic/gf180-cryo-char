@@ -1,0 +1,96 @@
+{
+  "schema_version": 4,
+  "engine": "icarus",
+  "hdl_toplevel": "cryo_char_ctrl",
+  "testbench": "selector_cocotb",
+  "status": "pass",
+  "test_count": 1,
+  "passed_count": 1,
+  "failed_count": 0,
+  "skipped_count": 0,
+  "tests": [
+    {
+      "name": "check_switch_controls",
+      "status": "passed",
+      "sim_time_ns": 311800.0,
+      "real_time_s": 0.4727191925048828
+    }
+  ],
+  "coverage": null,
+  "trace": null,
+  "environment": {
+    "engine": "icarus",
+    "engine_version": "13.0",
+    "tools": [],
+    "cocotb_version": "2.0.1",
+    "results_xml": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:e5f8d7b2271805a82021845da83f53788e5760b8e50f5964e5188a0f2453b3fa"
+    },
+    "test_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:70162541aa7c47de2e32d5d0c0898be3553e304b738ee8968d3cf78c1f7a7c3d"
+    },
+    "build_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "random_seed": 1,
+    "source_defines": [],
+    "env": {
+      "SELECTOR_CUTS": ""
+    },
+    "parameters": {},
+    "plusargs": [],
+    "initial_state": null,
+    "sdf": null,
+    "sources": [
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "ccc0f447f71ce35c635e08d49eb0ed77aa2ec91cf31d8e3e45a246114d3cae92"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "9a21c5f98200acfe77d8ba52067164e0802284dc1c1e117f0e64fb6ac42eb64b"
+      },
+      {
+        "path": "flow/readout/cryo_char_ctrl.asbuilt.v",
+        "scope": "repo",
+        "sha256": "b1852e31d8fa3506aff81805a347af6f3c7e280fac9ec2afa4a7d80e91307b89"
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "gf180mcuD",
+      "source": "PDK_ROOT environment variable",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "install": {
+        "sha256": "307fa030469edc6d1f7b3b8fa42d10dc41d19525bad49cb26a8572bf45fa4918",
+        "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:48:48Z"
+      },
+      "store_layout": "manager_family"
+    },
+    "deck": null,
+    "input": {
+      "role": "source",
+      "content_hash": "sha256:64b744c2dfb0137f4f7897d4270d3b49dd9587262857ffeab0fb218926a260d3"
+    },
+    "request_sha256": "0a803ad55868909d327711394ff478d349ace4b3f74a0dc312264ed3a3686e78"
+  },
+  "selector_sha256": {
+    "verification/selector_cocotb.py": "4b05dec6927ed23735253fa829eabe0fee943cfbfa935879dc6f1431b6e20769",
+    "spec/structure-map.md": "1c39eb625d73b5ac33a76908be841fe3891f84309e7b8bfa4e95575d94c96670"
+  }
+}

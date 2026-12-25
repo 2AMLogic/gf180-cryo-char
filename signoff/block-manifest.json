@@ -20,7 +20,7 @@
     },
     "1.digital": {
       "file": "signoff/attest/item1-digital.envelope.json",
-      "content_hash": "sha256:869ec5a9ee2478c7d561e3f46ff93461e6996ad2fd37e01a4aeb0c14d3ed884d"
+      "content_hash": "sha256:5c0624f7f3426bca180a2781c58878fcc0b9705900bb66060ee628f88ef30dcc"
     },
     "2.digital": {
       "file": "signoff/attest/item2-digital.envelope.json",
@@ -34,6 +34,24 @@
       "file": "flow/readout/lvs.report.json",
       "content_hash": "sha256:2b1fd8563c6215c2f8f0a3fafa420c5f30ab4c7809b6f489c7c3b878a24200cc"
     },
+    "7.digital": [
+      {
+        "file": "flow/readout/post-layout/selector.ff_n40C_3v60.report.json",
+        "content_hash": "sha256:64b744c2dfb0137f4f7897d4270d3b49dd9587262857ffeab0fb218926a260d3"
+      },
+      {
+        "file": "flow/readout/post-layout/selector.ss_125C_3v00.report.json",
+        "content_hash": "sha256:64b744c2dfb0137f4f7897d4270d3b49dd9587262857ffeab0fb218926a260d3"
+      },
+      {
+        "file": "flow/readout/post-layout/ring.ff_n40C_3v60.report.json",
+        "content_hash": "sha256:7178bf5c9b38edfc865968988ceef779d8070caacd548fdf4cd35a547a529f09"
+      },
+      {
+        "file": "flow/readout/post-layout/ring.ss_125C_3v00.report.json",
+        "content_hash": "sha256:7178bf5c9b38edfc865968988ceef779d8070caacd548fdf4cd35a547a529f09"
+      }
+    ],
     "11.digital": [
       {
         "file": "flow/readout/erc.report.json",
