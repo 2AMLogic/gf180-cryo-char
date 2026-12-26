@@ -11,6 +11,10 @@ _None yet._
 
 ### 2026-12-25
 
+- **PR #481**: test: verify the routed controller with fast and slow SDF delays
+- **PR #458**: docs: record A.5 delivery of the RO_READ route in Decision 0005
+- **Issue #476** (closed): Re-run the selector and ring-readout benches on the routed controller with SDF timing (digital T1 item 7)
+- **Issue #457** (closed): spec/0005 still calls the shared-die ro_read_o route open after A.5 wired it
 - **PR #479**: signoff: bind the controller DRC report as digital T1 item 3, with coverage limits
 - **Issue #477** (closed): Bind the routed controller's clean DRC report as digital T1 item 3, with its coverage limits stated
 
