@@ -308,15 +308,16 @@ def campaign_inputs(bench_path, text, paths, requests):
         raise
 
 
-def simulate_fleet(wait, jobs, paths, units_per_job):
+def simulate_fleet(wait, jobs, paths, units_per_job, *, resume=False):
     """Both requests as one `--batch-set` on the fleet, `--wait-for-capacity`
     on every member and two retries of a capacity refusal. A job's bound is
     `timeout_s x units`, so each request is split into shards the 3600 s
     ceiling admits, `jobs` of them in flight; the member directories and
-    shard maps land under `.klt/sim/` beside the requests."""
+    shard maps land under `.klt/sim/` beside the requests. `resume` reads those
+    maps, collects finished shards and submits only the rest."""
     envelope = klt(["sim", "--batch-set", *(str(p) for p in paths.values()), "--wait-for-capacity", str(wait),
                     "--capacity-retries", "2", "--max-units-per-job", str(units_per_job), "--max-concurrent-jobs", str(jobs),
-                    "--max-in-flight", "2", "--format", "json"], codes=(0, 3, 4), client=FLEET_KLT)
+                    "--max-in-flight", "2", "--format", "json", *(["--resume"] if resume else [])], codes=(0, 3, 4), client=FLEET_KLT)
     reports = {}
     for member in envelope["requests"]:
         if not member.get("report"):
@@ -435,6 +436,7 @@ def main():
     parser.add_argument("--routed", action="store_true", help="use the extracted metal RC bench under routed/")
     parser.add_argument("--record-screen", action="store_true", help="record the 28-point routed FF/125 C comparison locally")
     parser.add_argument("--record", action="store_true", help="run the fleet campaign and rewrite the record")
+    parser.add_argument("--resume", action="store_true", help="with --record, continue from the shard maps under .klt/sim/")
     parser.add_argument("--reduce", action="store_true", help="re-derive the record from the committed reports; run nothing")
     parser.add_argument("--dry-run", action="store_true", help="validate both requests and report their expansion; submit nothing")
     parser.add_argument("--local", action="store_true", help="development: the deck check and determinism controls on the local backend")
@@ -518,7 +520,7 @@ def main():
         return 0
     if args.record:
         with campaign_inputs(bench_path, text, paths, requests):
-            envelope, reports = simulate_fleet(args.wait, args.jobs, paths, 19 if routed else UNITS_PER_JOB)
+            envelope, reports = simulate_fleet(args.wait, args.jobs, paths, 19 if routed else UNITS_PER_JOB, resume=args.resume)
             rows = tr.campaign_rows(sel, reports)
             tr.summarize(rows, population)
             for kind, rep in reports.items():
