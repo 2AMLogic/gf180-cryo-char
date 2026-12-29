@@ -35,8 +35,8 @@ readings near that target are not resolved by this run.
 `tree-montecarlo.batch-shards.json` is the live map at the time of stopping.
 
 The deterministic grid needs no further jobs. In the `issue-307` worktree on
-`loom-crew-9`, the member state under `../.klt/sim/` lets
-`measure_tree.py --routed --record --resume` reuse it. A fresh worktree has no
+`loom-crew-9`, the member state under `../.klt/sim/` should let
+`measure_tree.py --routed --record --resume` reuse it (not tested). A fresh worktree has no
 such state: there, resume `tree-montecarlo.request.json` alone with `klt sim`,
 because the two-request script would submit the deterministic grid again. That
 single-request route has not been run.
