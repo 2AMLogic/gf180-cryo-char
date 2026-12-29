@@ -44,6 +44,10 @@ from routed_bench import routed_bench  # noqa: E402
 import tree_report as tr  # noqa: E402
 
 KLT = Path(sys.executable).with_name("klt")
+# The fleet refuses a client whose major.minor differs from its runner image's
+# (0.10.0), so submission alone uses that release. Extraction, dry runs, local
+# controls and replay stay on the revision pinned in the header.
+FLEET_KLT = ("uvx", "--from", "klayout-tools==0.10.0", "klt")
 SELECTION = ROOT / "layout/selection"
 BENCH = HERE / "tree.spice"
 RECORD = HERE / "tree-loading.json"
@@ -276,8 +280,8 @@ def request(kind, selections, *, routed=False, common_mode_only=False):
 # ---------------------------------------------------------------- running
 
 
-def klt(args, *, cwd=HERE, codes=(0,)):
-    proc = subprocess.run([KLT, *args], cwd=cwd, capture_output=True, text=True)
+def klt(args, *, cwd=HERE, codes=(0,), client=(KLT,)):
+    proc = subprocess.run([*client, *args], cwd=cwd, capture_output=True, text=True)
     text = proc.stdout.strip()
     envelope = json.loads(text) if text.startswith("{") else None
     if proc.returncode not in codes or envelope is None:
@@ -312,7 +316,7 @@ def simulate_fleet(wait, jobs, paths, units_per_job):
     shard maps land under `.klt/sim/` beside the requests."""
     envelope = klt(["sim", "--batch-set", *(str(p) for p in paths.values()), "--wait-for-capacity", str(wait),
                     "--capacity-retries", "2", "--max-units-per-job", str(units_per_job), "--max-concurrent-jobs", str(jobs),
-                    "--max-in-flight", "2", "--format", "json"], codes=(0, 3, 4))
+                    "--max-in-flight", "2", "--format", "json"], codes=(0, 3, 4), client=FLEET_KLT)
     reports = {}
     for member in envelope["requests"]:
         if not member.get("report"):
