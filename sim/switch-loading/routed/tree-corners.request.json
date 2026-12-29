@@ -343,12 +343,13 @@
  ],
  "measurements": [],
  "options": {
-  "timeout_s": 180,
+  "timeout_s": 45,
   "ngspice_init": [
-   "set numdgt=12"
+   "set numdgt=12",
+   "option klu"
   ],
   "ngspice_options": {
-   "abstol": 1e-17,
+   "abstol": 1e-14,
    "gmin": 1e-18,
    "reltol": 1e-05
   }

@@ -55,6 +55,8 @@ For the Kelvin allocations the modeled contribution is the absolute sum of the s
 
 All-off reset uses `sel_bank=-1` and `sel_member=-1`. A separate ngspice run on the original transistor deck supplies the 30 corrected reset rows. Its largest absolute DC reading is 1,247.35 pA and its largest AC magnitude is 347.87 pA. The replay replaces the 30 original member-0 rows by matching process, temperature and bias. [All-off reset request](tree-reset.request.json)
 
+The routed campaign requests differ from the screening request in three solver settings (issue #307): `option klu`, `abstol` 1e-14 A instead of 1e-17 A, and a 45 s unit timeout. With the SPARSE solver and 1e-17 A, 19 of the first 95 units timed out at 180 s; [those partial reports](routed/partial-20261229/README.md) stay as evidence of the old inputs and are not part of the campaign. A 10 fA convergence tolerance is above the 5 fA DC design target, so a DC reading near that target is not resolved by this campaign.
+
 Replay the checked-in records from the repository root. On a Spot-enabled worker, adding `--record` to the routed command runs the full grid and mismatch campaign. Refresh the routing record with `layout/selection/route.py --record` after collecting both reports.
 
 ```sh

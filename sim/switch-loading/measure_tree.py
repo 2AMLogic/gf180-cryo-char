@@ -45,8 +45,8 @@ import tree_report as tr  # noqa: E402
 
 KLT = Path(sys.executable).with_name("klt")
 # The fleet refuses a client whose major.minor differs from its runner image's
-# (0.10.0), so submission alone uses that release. Extraction, dry runs, local
-# controls and replay stay on the revision pinned in the header.
+# (0.10.0), so submission and the batch dry run use that release. Extraction,
+# local controls and replay stay on the revision pinned in the header.
 FLEET_KLT = ("uvx", "--from", "klayout-tools==0.10.0", "klt")
 SELECTION = ROOT / "layout/selection"
 BENCH = HERE / "tree.spice"
@@ -59,6 +59,8 @@ AC_RMS = 0.01
 TIE_ON, TIE_OFF = 1.0, 1e15                      # ohm: tied to the rail, or open
 MC_SEED = 20251202
 UNITS_PER_JOB = 174                              # the fleet's 3600 s ceiling admits 174 units at timeout_s 20
+ROUTED_TIMEOUT_S = 45
+ROUTED_UNITS_PER_JOB = 75                        # 75 units x 45 s + 120 s stays under the 3600 s ceiling
 
 
 # ---------------------------------------------------------------- extraction
@@ -277,6 +279,23 @@ def request(kind, selections, *, routed=False, common_mode_only=False):
     return req
 
 
+def routed_campaign_solver(req):
+    """Solver settings of the routed fleet requests (issue #307). The screen
+    and the local deck check keep `request`'s own.
+
+    The extracted metal has resistors down to 1 mohm. With the default SPARSE
+    solver and a 10 aA `abstol`, points with the measured pads at 3.3 V did not
+    converge: 19 of the first 95 units hit the 180 s limit. KLU alone, and a
+    looser `abstol` alone at 1e-15, left a probed case unsolved; KLU with a
+    10 fA `abstol` solved the four probed cases in about 10 s each. `abstol` is
+    a convergence tolerance, above the 5 fA design target of the DC classes,
+    so a DC reading near that target is not resolved by these runs."""
+    req["options"]["timeout_s"] = ROUTED_TIMEOUT_S
+    req["options"]["ngspice_init"] = [*req["options"]["ngspice_init"], "option klu"]
+    req["options"]["ngspice_options"]["abstol"] = 1e-14
+    return req
+
+
 # ---------------------------------------------------------------- running
 
 
@@ -474,6 +493,7 @@ def main():
                 "montecarlo": request("montecarlo", [(b, m) for _, b, m, c, _ in sel if c not in ("reset", "calibration")],
                                       routed=routed, common_mode_only=legacy)}
     if routed:
+        requests = {kind: routed_campaign_solver(req) for kind, req in requests.items()}
         if args.record_screen or (check_inputs and not args.reduce):
             screen = request("corners", [(b, m) for _, b, m, _, _ in sel], routed=True)
             screen["corners"].update(process=[tr.MC_CORNER[0]], temperature_c=[tr.MC_CORNER[1]])
@@ -512,7 +532,7 @@ def main():
                     # which the fleet pins to the same open_pdks revision as this repo.
                     path = Path(tmp) / paths[kind].name
                     path.write_text(json.dumps(req, indent=1) + "\n")
-                    envelope = klt(["sim", str(path), "--dry-run", "--format", "json"], cwd=tmp)
+                    envelope = klt(["sim", str(path), "--dry-run", "--format", "json"], cwd=tmp, client=FLEET_KLT)
                     print(f"{kind}: {envelope['status']}, {envelope['unit_count']} units, backend {envelope['backend']}, "
                           f"first {envelope['units'][0]['corner_id']}")
             if args.local:
@@ -520,7 +540,7 @@ def main():
         return 0
     if args.record:
         with campaign_inputs(bench_path, text, paths, requests):
-            envelope, reports = simulate_fleet(args.wait, args.jobs, paths, 19 if routed else UNITS_PER_JOB, resume=args.resume)
+            envelope, reports = simulate_fleet(args.wait, args.jobs, paths, ROUTED_UNITS_PER_JOB if routed else UNITS_PER_JOB, resume=args.resume)
             rows = tr.campaign_rows(sel, reports)
             tr.summarize(rows, population)
             for kind, rep in reports.items():
