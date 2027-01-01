@@ -30,13 +30,13 @@ the sources, and states what the block does and does not connect.
 from __future__ import annotations
 
 import argparse
-import gzip
 import json
+import shlex
 import shutil
 import sys
 from pathlib import Path
 
-from layout import netlist
+from layout import netlist, stored
 from layout.block import interface
 from layout.block import macros as catalogue
 from layout.block import receiver
@@ -359,24 +359,29 @@ def _relative(path: Path) -> str:
     return str(Path(path).resolve().relative_to(catalogue.REPO_ROOT))
 
 
-def install(out: Path, manifest: dict) -> Path:
-    """Copy a built block into ``layout/block/``: the GDS gzipped, the rest as
-    written, the manifest naming the committed files. The GDS is written
-    without a timestamp, so the same build gives the same bytes."""
+def install(out: Path, manifest: dict, command: str = "python3 -m layout.block.build --install") -> Path:
+    """Copy a built block into ``layout/block/``: the GDS as ``layout.stored``
+    delivers it, the rest as written, the manifest naming the committed files.
+    The GDS is written without a timestamp, so the same build gives the same
+    bytes. Up to the tracked-layout limit it is the gzip beside the manifest;
+    above it the raw stream goes to the artifact store before anything here is
+    touched, and the manifest names the stored revision instead."""
     gds = out / manifest["files"]["gds"]["name"]
-    with (
-        open(gds, "rb") as source,
-        open(HERE / f"{gds.name}.gz", "wb") as raw,
-        gzip.GzipFile(fileobj=raw, mode="wb", compresslevel=9, mtime=0) as zipped,
-    ):
-        shutil.copyfileobj(source, zipped)
+    held = stored.deliver(
+        gds,
+        f"layout/block/{gds.name}.gz",
+        command=command,
+        checks=[
+            "the stream has the one top cell of the contract",
+            "the top cell draws exactly the scenario's outline",
+            "each controller-bound south pin has one label over one piece of Metal2 that meets the controller's south edge",
+        ],
+    )
     for name in ("lef", "def", "reference", "request", "pins"):
         shutil.copyfile(out / manifest["files"][name]["name"], HERE / manifest["files"][name]["name"])
-    for name in ("gds", "lef", "def", "reference", "request", "pins"):
-        entry = manifest["files"][name]
-        entry["path"] = f"{gds.name}.gz" if name == "gds" else entry["name"]
-    manifest["files"]["gds"]["gzip_sha256"] = sha256_file(HERE / f"{gds.name}.gz")
-    manifest["files"]["gds"]["gzip_bytes"] = (HERE / f"{gds.name}.gz").stat().st_size
+    for name in ("lef", "def", "reference", "request", "pins"):
+        manifest["files"][name]["path"] = manifest["files"][name]["name"]
+    manifest["files"]["gds"].update(held)
     manifest["sources"]["pin_groups"] = {"name": "pin-groups.json", "sha256": sha256_file(HERE / "pin-groups.json")}
     target = HERE / "manifest.json"
     target.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
@@ -393,7 +398,7 @@ def main(argv: list[str] | None = None) -> int:
     target = args.out / "manifest.json"
     target.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     if args.install:
-        target = install(args.out, manifest)
+        target = install(args.out, manifest, shlex.join(["python3", "-m", "layout.block.build", *(argv or sys.argv[1:])]))
     print(f"{target}: {manifest['top']} {manifest['outline_um']['width']} x {manifest['outline_um']['height']} um, "
           f"{len(manifest['macros'])} macros, gds {manifest['files']['gds']['sha256'][:12]}")
     return 0

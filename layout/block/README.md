@@ -203,7 +203,7 @@ block (`layout/block/fill.py`), and the fill reaches the block's own edge.
 ```sh
 layout/blockcheck/run.sh check
 mkdir -p layout/_work
-gzip -dc layout/block/cryo_char_block.gds.gz > layout/_work/block.gds
+python3 -m layout.stored get block layout/_work/block.gds
 layout/blockcheck/run.sh submit --gds layout/_work/block.gds --def layout/block/cryo_char_block.def \
     --label cryo-char-block --top cryo_char_block --break ctrl.clk \
     --budget lvs=900,drc=2400,density=800,antenna=900
@@ -216,10 +216,20 @@ request (the pinned release for a verdict; any release for a look):
 
 ```sh
 mkdir -p /tmp/block && cd /tmp/block && git init -q .
-gzip -dc "$REPO/layout/block/cryo_char_block.gds.gz" > cryo_char_block.gds
+(cd "$REPO" && python3 -m layout.stored get block /tmp/block/cryo_char_block.gds)
 cp "$REPO"/layout/block/{cryo_char_block.spice,lvs.req.json} .
 klt lvs lvs.req.json --format json -o lvs.json
 ```
+
+`layout.stored get` writes the unfilled GDS `manifest.json` names (`block`,
+`block-v1` or `block-v2` for the three bundles): today the committed gzip,
+decompressed. A rebuilt block is over the 5 MB tracked-layout limit, so
+`build --install` and the v1 and v2 builders send its raw stream to the
+artifact store and the manifest names that revision instead; `get` then
+takes it from the store under custody and stops if it cannot
+([layout/README.md](../README.md#layouts-over-5-mb-issue-488)). The filled
+stream a passing record stores as `block/<record>/cryo_char_block.gds` is a
+different object and is never taken for it.
 
 ### How the reference models a macro
 

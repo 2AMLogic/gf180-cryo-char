@@ -1,7 +1,6 @@
 """Verification of the 100% wired 45-macro cryo_char_block v2 release bundle (Release A.3)."""
 
 import difflib
-import gzip
 import hashlib
 import importlib.util
 import json
@@ -15,6 +14,7 @@ from pathlib import Path
 from layout import netlist, records
 from layout.block import interface
 from layout.lef import parse_macro
+from held_layouts import held
 from rtl.regenerate import CELL_DIR, LIB, install_library
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,13 +73,16 @@ class CryoCharBlockV2BundleTests(unittest.TestCase):
     def setUpClass(cls):
         cls.manifest = json.loads((V2 / "manifest.json").read_text())
         cls.contract = json.loads((V2 / "contract.json").read_text())
-        cls.raw_gds = gzip.decompress((V2 / "cryo_char_block.gds.gz").read_bytes())
+        cls.raw_gds = held("block-v2").raw()
         cls.gds_sha256 = _sha_bytes(cls.raw_gds)
 
     def test_v2_manifest_binds_all_45_macros_386_codes_and_librelane_views(self):
         files = self.manifest["files"]
         self.assertEqual(self.gds_sha256, files["gds"]["sha256"])
-        self.assertEqual(_sha(V2 / "cryo_char_block.gds.gz"), files["gds"]["gzip_sha256"])
+        if files["gds"]["path"].endswith(".gz"):  # Git-held: the committed gzip is bound too
+            self.assertEqual(_sha(V2 / "cryo_char_block.gds.gz"), files["gds"]["gzip_sha256"])
+        else:
+            self.assertEqual(held("block-v2").revision.manifest, ROOT / files["gds"]["stored"])
         for key in ("lef", "verilog", "lib", "spice", "def", "pins", "request", "contract"):
             self.assertEqual(_sha(V2 / files[key]["path"]), files[key]["sha256"], key)
         self.assertEqual((V2 / "contract.json").stat().st_size, files["contract"]["bytes"])
@@ -288,7 +291,7 @@ class CryoCharBlockV2RecordTests(unittest.TestCase):
         self.assertTrue(bundles, "no block check record under layout/block/records")
         manifest = json.loads((V2 / "manifest.json").read_text())
         files = manifest["files"]
-        accepted_gds_shas = {files["gds"]["sha256"], files["gds"]["gzip_sha256"]}
+        accepted_gds_shas = {files["gds"]["sha256"], files["gds"].get("gzip_sha256")}
         matches = []
         for path in bundles:
             self.assertEqual(records.check_intact(path.parent), [], path)
@@ -387,7 +390,7 @@ class CryoCharBlockV2Tests(unittest.TestCase):
     def setUpClass(cls):
         import klayout.db as db
 
-        raw_gds = gzip.decompress((V2 / "cryo_char_block.gds.gz").read_bytes())
+        raw_gds = held("block-v2").raw()
         with tempfile.TemporaryDirectory() as tmp:
             stream = Path(tmp) / "cryo_char_block.gds"
             stream.write_bytes(raw_gds)

@@ -23,6 +23,7 @@ from assemble import stream
 from prepare_carrier import dummy_keepouts, section, write_section
 from probe_carrier import probe
 import earlier_selection
+from held_layouts import held
 from selection_power import build
 
 
@@ -162,9 +163,9 @@ class CompactCarrierGeometry(unittest.TestCase):
         cls.powered = cls.work / "powered.gds"
         cls.interface = earlier_selection.interface()
         build(
-            FLOW / "populated-selection.gds.gz",
+            held("power-selection").path,
             FLOW.parent / "readout/cryo_char_ctrl.gds",
-            FLOW / "selection-power/core-mesh.gds.gz",
+            held("power-mesh").path,
             cls.powered,
         )
         with gzip.open(DATA / "carrier-input.def.gz", "rt") as f:

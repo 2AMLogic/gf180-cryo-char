@@ -126,7 +126,12 @@ The repository also provides local layout previews and build records.
   and four MIM capacitors, not the whole block or the die. When that GDS changes
   on `main`, [the preview workflow](.github/workflows/layout-preview.yml) renders
   it again, and the rolling release identifies the pictured commit, the GDS
-  checksum and the curated GF180MCU DRC result for that block.
+  checksum and the curated GF180MCU DRC result for that block. The workflow
+  renders the revision the [readback record](flow/shuttle-stream/populated-selection.json)
+  names. A revision over the [5 MB tracked-layout limit](layout/README.md#layouts-over-5-mb-issue-488)
+  is held by the artifact store instead of git; the workflow then takes its
+  public release asset and renders it only if its uncompressed SHA-256 is the
+  committed entry's.
 - **Standalone die record.** The [die artifact record](layout/die.json) names the
   `chip_top.gds` of the 2026-12-05 five-macro repaired standalone build
   (`b7d9956a…`) and the precheck recorded on it. Decision 0004 superseded

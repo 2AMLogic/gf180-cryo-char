@@ -26,6 +26,7 @@ import earlier_selection  # noqa: E402
 import klayout.db as db  # noqa: E402
 import test_compact_carrier  # noqa: E402
 from assemble import stream  # noqa: E402
+from held_layouts import held  # noqa: E402
 from place_specimens import pins_to_route, source_points  # noqa: E402
 from probe_carrier import probe  # noqa: E402
 from specimen_banks import mask_path, write_views  # noqa: E402
@@ -129,7 +130,7 @@ class EntryPoints(unittest.TestCase):
 
     def test_the_kept_bank_abstract_is_the_width_of_the_saved_bank(self):
         layout = db.Layout()
-        layout.read(str(FLOW / "populated-selection.gds.gz"))
+        layout.read(str(held("selection").path))
         self.assertEqual(layout.cell("sw_bank_26").bbox().width() * layout.dbu, 187.0)
         text = earlier_selection.path("layout/selection/banks/sw_bank_26.lef").read_text()
         self.assertIn("SIZE 187.0000 BY 101.0000", text)

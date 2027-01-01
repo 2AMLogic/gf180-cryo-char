@@ -10,6 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT), str(ROOT / "flow/shuttle-stream")]
 import earlier_selection  # noqa: E402
+from layout import stored  # noqa: E402
 
 BANK = "layout/selection/banks/sw_bank_26.lef"
 LIB = "gf180mcu_fd_sc_mcu7t5v0"
@@ -50,11 +51,13 @@ def main():
 
 def check_bank(lef):
     """Refuse a staged `sw_bank_26` abstract whose SIZE is not that of the cell in the
-    saved selection block."""
+    saved selection block: the revision `populated-selection.json` names, which is the
+    tracked gzip or, for a stored revision, its hash-checked `klt artifact get`. A
+    revision that cannot be verified and fetched stops the staging."""
     import klayout.db as db
 
     layout = db.Layout()
-    layout.read(str(earlier_selection.KEPT.parent / "populated-selection.gds.gz"))
+    layout.read(str(stored.named("selection").path))
     box = layout.cell("sw_bank_26").bbox()
     size = re.search(r"^\s*SIZE\s+(\S+)\s+BY\s+(\S+)\s*;", lef.read_text(), re.M)
     if size is None or (round(float(size[1]) / layout.dbu), round(float(size[2]) / layout.dbu)) != (

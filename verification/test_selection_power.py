@@ -14,6 +14,7 @@ FLOW = Path(__file__).resolve().parents[1] / "flow"
 STREAM = FLOW / "shuttle-stream"
 DATA = STREAM / "selection-power"
 sys.path.insert(0, str(STREAM))
+from held_layouts import held
 from selection_power import ROUTING_DUMMY, check_via_cuts, clear_routing_dummy
 
 
@@ -61,9 +62,9 @@ class SelectionPower(unittest.TestCase):
                     sys.executable,
                     str(STREAM / "selection_power.py"),
                     "build",
-                    str(STREAM / "populated-selection.gds.gz"),
+                    str(held("power-selection").path),
                     str(FLOW / "readout/cryo_char_ctrl.gds"),
-                    str(DATA / "core-mesh.gds.gz"),
+                    str(held("power-mesh").path),
                     str(output / "powered.gds"),
                     str(output / "record.json"),
                 ],

@@ -17,7 +17,8 @@ from layout.selection import route
 FLOW = route.ROOT / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
 import earlier_selection
-GDS = FLOW / "populated-selection.gds.gz"
+from held_layouts import held
+GDS = held("selection").path
 RECORD = FLOW / "populated-selection.json"
 
 
@@ -39,7 +40,7 @@ class PopulatedSelection(unittest.TestCase):
 
     def test_serialized_hierarchies_reproduce_every_contact(self):
         expected = json.loads(RECORD.read_text())
-        with gzip.open(GDS, "rb") as f:
+        with (gzip.open if GDS.suffix == ".gz" else open)(GDS, "rb") as f:
             self.assertEqual(
                 hashlib.file_digest(f, "sha256").hexdigest(),
                 expected["populated_gds_sha256"],

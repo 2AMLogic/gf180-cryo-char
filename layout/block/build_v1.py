@@ -20,6 +20,7 @@ import gzip
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -35,7 +36,7 @@ sys.path.insert(0, str(ROOT / "flow/shuttle-stream"))
 from assemble import STACK, on_stream_grid, route_masks  # noqa: E402
 from prepare_carrier import section  # noqa: E402
 import specimen_banks  # noqa: E402
-from layout import netlist  # noqa: E402
+from layout import netlist, stored  # noqa: E402
 from layout.block import build as block_build  # noqa: E402
 from layout.block import floorplan, interface  # noqa: E402
 from layout.block import macros as catalogue  # noqa: E402
@@ -1285,9 +1286,21 @@ def main() -> None:
     # Also write the committed v1 release bundle under layout/block/v1/
     rel_dir = HERE / "v1"
     rel_dir.mkdir(parents=True, exist_ok=True)
-    gds_bytes = gds_path.read_bytes()
-    gds_gz_path = rel_dir / "cryo_char_block.gds.gz"
-    gds_gz_path.write_bytes(gzip.compress(gds_bytes, compresslevel=9, mtime=0))
+    # Up to the tracked-layout limit this rewrites the gzip beside the manifest;
+    # above it the raw stream goes to the artifact store, before any file of the
+    # committed bundle is touched, and the manifest names the stored revision.
+    gds_entry = stored.deliver(
+        gds_path,
+        "layout/block/v1/cryo_char_block.gds.gz",
+        command=shlex.join(["python3", "layout/block/build_v1.py", *sys.argv[1:]]),
+        checks=[
+            "the OpenROAD route step refuses unrouted nets and router DRC findings"
+            " (with --reuse-route, on the run that wrote the reused DEF)",
+            "the top cell draws exactly (0, 0)..(3048000, 1000000) nm",
+            "no 37/0 passivation opening anywhere in the hierarchy",
+            "no Metal5 at or north of y = 976 um",
+        ],
+    )
     for fname in ("cryo_char_block.lef", "cryo_char_block.v", "cryo_char_block.lib", "cryo_char_block.spice", "cryo_char_block.def", "pins.json", "lvs.req.json"):
         shutil.copyfile(export_dir / fname, rel_dir / fname)
     contract_path = rel_dir / "contract.json"
@@ -1319,13 +1332,7 @@ def main() -> None:
             "rule": "each lib constraint is >= the worst measured requirement across corners",
         },
         "files": {
-            "gds": {
-                "path": "cryo_char_block.gds.gz",
-                "sha256": sha256_file(gds_path),
-                "gzip_sha256": sha256_file(gds_gz_path),
-                "bytes": len(gds_bytes),
-                "gzip_bytes": gds_gz_path.stat().st_size,
-            },
+            "gds": gds_entry,
             **{
                 key: {
                     "path": fname,
