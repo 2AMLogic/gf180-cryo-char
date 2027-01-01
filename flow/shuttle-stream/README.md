@@ -105,7 +105,7 @@ Rebuild the physical block with KLayout Python 0.30.14 from the repository root.
 selection="$(python -m layout.stored path power-selection)" &&
 mesh="$(python -m layout.stored path power-mesh)" &&
 python flow/shuttle-stream/selection_power.py build \
-    "$selection" flow/readout/cryo_char_ctrl.gds "$mesh" /tmp/powered.gds /tmp/power.json
+    "$selection" flow/readout/cryo_char_ctrl.gds "$mesh" /tmp/powered.gds /tmp/power.json &&
 cmp /tmp/power.json flow/shuttle-stream/selection-power/record.json
 ```
 
@@ -114,11 +114,11 @@ cmp /tmp/power.json flow/shuttle-stream/selection-power/record.json
 To regenerate the mesh and its routed DEF in OpenROAD, use the project route PDK's nominal technology LEF and the original Kelvin capacitor LEF. The physical-model replay above uses the checked-in mesh directly.
 
 ```sh
-git show 1275dfcb3f0a96c07dca6ea689ccc814293e0424:layout/mim/mim_kelvin.lef > /tmp/kelvin.lef
+git show 1275dfcb3f0a96c07dca6ea689ccc814293e0424:layout/mim/mim_kelvin.lef > /tmp/kelvin.lef &&
 python flow/shuttle-stream/selection-power/replay_grid.py \
     "$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef" \
-    /tmp/kelvin.lef /tmp/selection-grid
-python flow/shuttle-stream/selection_power.py mesh /tmp/selection-grid/core-shapes.txt /tmp/core-mesh.gds
+    /tmp/kelvin.lef /tmp/selection-grid &&
+python flow/shuttle-stream/selection_power.py mesh /tmp/selection-grid/core-shapes.txt /tmp/core-mesh.gds &&
 python -m layout.stored reproduce power-mesh /tmp/core-mesh.gds
 ```
 

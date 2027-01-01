@@ -591,11 +591,22 @@ python3 -m layout.stored check               # the committed revisions and recor
 
 `KEY` is one of `block`, `block-v1`, `block-v2`, `selection`,
 `power-selection` and `power-mesh`, each a committed record and the field
-holding its digest (`RECORDS` in the module). The tracked gzip answers when
-it hashes to the digest, compressed or not. Otherwise the stored revision
-with that digest answers, so a newer stored revision never redirects an
-older record and a stale gzip left beside one is never read in its place. A
-digest that neither holds is refused.
+naming its layout (`RECORDS` in the module). What the record states decides
+which revision answers, and a revision that does not fit all of it is refused:
+
+- A **block manifest** says where its GDS is held. An entry with `stored` is
+  only ever that stored revision, even beside a tracked gzip of the same
+  bytes. An entry naming the gzip needs both its raw and its gzip digest to
+  match.
+- The **power record** cites the files its replay was given. Its digest is
+  the tracked gzip's own, or a stored raw stream's. A gzip that decompresses
+  to a stored stream is a different file and does not answer for it.
+- The **selection readback** cites the raw GDS and no holder. The stored
+  revision answers once one is committed for that digest, and otherwise the
+  gzip that decompresses to it.
+
+So a newer stored revision never redirects an older record, and a stale gzip
+left beside one is never read in its place.
 
 **Custody.** Where the bytes are needed, a stored revision is accepted only
 when a broker-backed `klt artifact verify MANIFEST` exits zero and reports
@@ -605,8 +616,9 @@ mismatched object, a broker refusal and a failed or mismatched fetch each
 stop the reader. The manifest's shape, `klt artifact verify --local`, the
 summary, a regenerated stream and a public download do not establish
 custody. A host without `KLT_ARTIFACT_BROKER` (hosted CI) therefore cannot
-read a stored revision: the tests that need its bytes are skipped there, and
-`check` and `reproduce` are what it can run. `reproduce` compares a
+read a stored revision: the assertions that need its bytes are skipped there,
+the checks of every other committed file still run, and `check` and
+`reproduce` are what it can run on the layout. `reproduce` compares a
 regenerated GDS with the recorded revision by SHA-256 and says so without
 claiming custody.
 
@@ -627,7 +639,11 @@ gh release upload stored-layouts populated-selection-<sha256[:12]>.gds.gz   # `g
 
 `deliver` needs a checkout whose tracked files are committed, because the
 summary records that commit as the design revision, and a store-connected
-worker. Nothing has been delivered this way yet: the five layouts are the
+worker. Delivering bytes that already have a revision writes nothing. It
+succeeds only when the committed pair is whole and the store still verifies
+the object, and it keeps the first delivery's provenance. Of two deliveries
+of one digest running at once, one publishes its manifest and summary and
+the other is refused and can be run again. Nothing has been delivered this way yet: the five layouts are the
 gzip streams in git, and no `stored-layouts` release exists.
 
 ## Keeping `main` precheck-clean

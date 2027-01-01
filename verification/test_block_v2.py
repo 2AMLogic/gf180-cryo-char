@@ -14,7 +14,7 @@ from pathlib import Path
 from layout import netlist, records
 from layout.block import interface
 from layout.lef import parse_macro
-from held_layouts import held
+from verification.held_layouts import Drawn, held, stated
 from rtl.regenerate import CELL_DIR, LIB, install_library
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,16 +73,17 @@ class CryoCharBlockV2BundleTests(unittest.TestCase):
     def setUpClass(cls):
         cls.manifest = json.loads((V2 / "manifest.json").read_text())
         cls.contract = json.loads((V2 / "contract.json").read_text())
-        cls.raw_gds = held("block-v2").raw()
-        cls.gds_sha256 = _sha_bytes(cls.raw_gds)
 
     def test_v2_manifest_binds_all_45_macros_386_codes_and_librelane_views(self):
         files = self.manifest["files"]
-        self.assertEqual(self.gds_sha256, files["gds"]["sha256"])
-        if files["gds"]["path"].endswith(".gz"):  # Git-held: the committed gzip is bound too
+        binding, chosen = stated("block-v2")
+        self.assertEqual(chosen.sha256, files["gds"]["sha256"])
+        if binding.stored is None:  # Git-held: the committed gzip is bound too
             self.assertEqual(_sha(V2 / "cryo_char_block.gds.gz"), files["gds"]["gzip_sha256"])
         else:
-            self.assertEqual(held("block-v2").revision.manifest, ROOT / files["gds"]["stored"])
+            self.assertEqual(chosen.manifest, ROOT / files["gds"]["stored"])
+        with self.subTest(view="the GDS itself"):
+            self.assertEqual(_sha_bytes(held("block-v2").raw()), files["gds"]["sha256"])
         for key in ("lef", "verilog", "lib", "spice", "def", "pins", "request", "contract"):
             self.assertEqual(_sha(V2 / files[key]["path"]), files[key]["sha256"], key)
         self.assertEqual((V2 / "contract.json").stat().st_size, files["contract"]["bytes"])
@@ -291,7 +292,7 @@ class CryoCharBlockV2RecordTests(unittest.TestCase):
         self.assertTrue(bundles, "no block check record under layout/block/records")
         manifest = json.loads((V2 / "manifest.json").read_text())
         files = manifest["files"]
-        accepted_gds_shas = {files["gds"]["sha256"], files["gds"].get("gzip_sha256")}
+        accepted_gds_shas = stated("block-v2")[0].digests
         matches = []
         for path in bundles:
             self.assertEqual(records.check_intact(path.parent), [], path)
@@ -386,17 +387,11 @@ class CryoCharBlockV2RecordTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_KLAYOUT, "klayout Python module not installed on this host")
 class CryoCharBlockV2Tests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        import klayout.db as db
+    layout = Drawn("block-v2")
 
-        raw_gds = held("block-v2").raw()
-        with tempfile.TemporaryDirectory() as tmp:
-            stream = Path(tmp) / "cryo_char_block.gds"
-            stream.write_bytes(raw_gds)
-            cls.layout = db.Layout()
-            cls.layout.read(str(stream))
-        cls.top = cls.layout.cell("cryo_char_block")
+    @property
+    def top(self):
+        return self.layout.cell("cryo_char_block")
 
     def test_v2_contract_replays_byte_for_byte(self):
         from layout.block.build_v2 import v2_contract
@@ -407,6 +402,9 @@ class CryoCharBlockV2Tests(unittest.TestCase):
     def test_v2_outline_origin_zero_passivation_and_inset_north_metal5_ring(self):
         import klayout.db as db
 
+        abstract = parse_macro(V2 / "cryo_char_block.lef", "cryo_char_block")
+        self.assertEqual(abstract["size_nm"], (3_048_000, 1_700_000))
+        self.assertEqual(abstract["origin_nm"], (0, 0))
         self.assertEqual([c.name for c in self.layout.top_cells()], ["cryo_char_block"])
         self.assertEqual(self.layout.dbu, 0.001)
         box = self.top.bbox()
@@ -417,9 +415,6 @@ class CryoCharBlockV2Tests(unittest.TestCase):
         self.assertFalse(pr_reg.is_empty(), "Top cell cryo_char_block lacks direct PR_bndry (0/0) shape")
         pr_box = pr_reg.bbox()
         self.assertEqual((pr_box.left, pr_box.bottom, pr_box.right, pr_box.top), (0, 0, 3_048_000, 1_700_000))
-        abstract = parse_macro(V2 / "cryo_char_block.lef", "cryo_char_block")
-        self.assertEqual(abstract["size_nm"], (3_048_000, 1_700_000))
-        self.assertEqual(abstract["origin_nm"], (0, 0))
 
         pad_li = self.layout.find_layer(37, 0)
         if pad_li is not None:

@@ -14,7 +14,7 @@ from unittest import mock
 from layout import netlist, records
 from layout.block import interface
 from layout.lef import parse_macro
-from held_layouts import held
+from verification.held_layouts import Drawn, held, stated
 
 ROOT = Path(__file__).resolve().parents[1]
 BLOCK = ROOT / "layout/block"
@@ -38,16 +38,17 @@ class CryoCharBlockV1BundleTests(unittest.TestCase):
     def setUpClass(cls):
         cls.manifest = json.loads((V1 / "manifest.json").read_text())
         cls.contract = json.loads((V1 / "contract.json").read_text())
-        cls.raw_gds = held("block-v1").raw()
-        cls.gds_sha256 = _sha_bytes(cls.raw_gds)
 
     def test_v1_manifest_binds_all_librelane_views_by_sha256(self):
         files = self.manifest["files"]
-        self.assertEqual(self.gds_sha256, files["gds"]["sha256"])
-        if files["gds"]["path"].endswith(".gz"):  # Git-held: the committed gzip is bound too
+        binding, chosen = stated("block-v1")
+        self.assertEqual(chosen.sha256, files["gds"]["sha256"])
+        if binding.stored is None:  # Git-held: the committed gzip is bound too
             self.assertEqual(_sha(V1 / "cryo_char_block.gds.gz"), files["gds"]["gzip_sha256"])
         else:
-            self.assertEqual(held("block-v1").revision.manifest, ROOT / files["gds"]["stored"])
+            self.assertEqual(chosen.manifest, ROOT / files["gds"]["stored"])
+        with self.subTest(view="the GDS itself"):
+            self.assertEqual(_sha_bytes(held("block-v1").raw()), files["gds"]["sha256"])
         for key in ("lef", "verilog", "lib", "spice", "def", "pins", "request", "contract"):
             self.assertEqual(_sha(V1 / files[key]["path"]), files[key]["sha256"], key)
         self.assertEqual(self.manifest["macro_count"], 38)
@@ -142,7 +143,7 @@ class CryoCharBlockV1RecordTests(unittest.TestCase):
         self.assertTrue(bundles, "no block check record under layout/block/records")
         manifest = json.loads((V1 / "manifest.json").read_text())
         files = manifest["files"]
-        accepted_gds_shas = {files["gds"]["sha256"], files["gds"].get("gzip_sha256")}
+        accepted_gds_shas = stated("block-v1")[0].digests
         matches = []
         for path in bundles:
             self.assertEqual(records.check_intact(path.parent), [], path)
@@ -193,28 +194,22 @@ class CryoCharBlockV1RecordTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_KLAYOUT, "klayout Python module not installed on this host")
 class CryoCharBlockV1Tests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        import klayout.db as db
+    layout = Drawn("block-v1")
 
-        raw_gds = held("block-v1").raw()
-        with tempfile.TemporaryDirectory() as tmp:
-            stream = Path(tmp) / "cryo_char_block.gds"
-            stream.write_bytes(raw_gds)
-            cls.layout = db.Layout()
-            cls.layout.read(str(stream))
-        cls.top = cls.layout.cell("cryo_char_block")
+    @property
+    def top(self):
+        return self.layout.cell("cryo_char_block")
 
     def test_v1_outline_origin_zero_passivation_and_inset_north_metal5_ring(self):
         import klayout.db as db
 
+        abstract = parse_macro(V1 / "cryo_char_block.lef", "cryo_char_block")
+        self.assertEqual(abstract["size_nm"], (3_048_000, 1_000_000))
+        self.assertEqual(abstract["origin_nm"], (0, 0))
         self.assertEqual([c.name for c in self.layout.top_cells()], ["cryo_char_block"])
         self.assertEqual(self.layout.dbu, 0.001)
         box = self.top.bbox()
         self.assertEqual((box.left, box.bottom, box.right, box.top), (0, 0, 3_048_000, 1_000_000))
-        abstract = parse_macro(V1 / "cryo_char_block.lef", "cryo_char_block")
-        self.assertEqual(abstract["size_nm"], (3_048_000, 1_000_000))
-        self.assertEqual(abstract["origin_nm"], (0, 0))
 
         pad_li = self.layout.find_layer(37, 0)
         if pad_li is not None:

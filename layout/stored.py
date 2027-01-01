@@ -11,11 +11,12 @@ files beside where the stream would have been:
 
 Both are named by the digest and written once, so a new revision adds a pair and
 rewrites nothing. The gzip streams delivered before the rule stay in git, and a
-record keeps naming the revision it was made on: :func:`select` takes the digest
-a record cites and answers with the tracked gzip when that file hashes to it
-(compressed or not), else with the stored revision of that digest, else refuses.
-A newer stored revision therefore never redirects an older record, and a stale
-gzip left beside a stored revision is never read in its place.
+record keeps naming the revision it was made on: :func:`recorded` reads what the
+record states (the digest, whether it is the raw GDS's or the file's, and where
+the revision is held when the record says so) and :func:`select` answers with
+the one revision that fits all of it, else refuses. A newer stored revision
+therefore never redirects an older record, and a gzip left beside a stored
+revision is never read in its place, even when it decompresses to the same bytes.
 
 Where the bytes are needed (:func:`resolve`) a stored revision is accepted only
 under custody: a broker-backed ``klt artifact verify`` of its manifest that
@@ -61,27 +62,32 @@ SCHEMA_SUMMARY = "gf180-cryo-char.layout.stored-revision/1"
 # One release holds every stored revision's public copy, gzipped and named by digest.
 PUBLIC = "https://github.com/2AMLogic/gf180-cryo-char/releases/download/stored-layouts/"
 # Every committed record that names one of the layouts: KEY -> (the layout's
-# tracked gzip, the record, the field holding the digest). The block manifests
-# and the selection readback cite the raw GDS; the power record cites the files
-# its replay was given, which for a Git-held revision are the gzip streams.
+# tracked gzip, the record, the field naming the layout, what that field holds).
+#   bundle  a block manifest's GDS entry, which states where the revision is held
+#   raw     the sha256 of the raw GDS, wherever it is held
+#   file    the sha256 of the very file the replay was given: the gzip of a
+#           Git-held revision, the raw GDS of a stored one
 RECORDS = {
-    "block": ("layout/block/cryo_char_block.gds.gz", "layout/block/manifest.json", "files.gds.sha256"),
-    "block-v1": ("layout/block/v1/cryo_char_block.gds.gz", "layout/block/v1/manifest.json", "files.gds.sha256"),
-    "block-v2": ("layout/block/v2/cryo_char_block.gds.gz", "layout/block/v2/manifest.json", "files.gds.sha256"),
+    "block": ("layout/block/cryo_char_block.gds.gz", "layout/block/manifest.json", "files.gds", "bundle"),
+    "block-v1": ("layout/block/v1/cryo_char_block.gds.gz", "layout/block/v1/manifest.json", "files.gds", "bundle"),
+    "block-v2": ("layout/block/v2/cryo_char_block.gds.gz", "layout/block/v2/manifest.json", "files.gds", "bundle"),
     "selection": (
         "flow/shuttle-stream/populated-selection.gds.gz",
         "flow/shuttle-stream/populated-selection.json",
         "populated_gds_sha256",
+        "raw",
     ),
     "power-selection": (
         "flow/shuttle-stream/populated-selection.gds.gz",
         "flow/shuttle-stream/selection-power/record.json",
         "sources.selection",
+        "file",
     ),
     "power-mesh": (
         "flow/shuttle-stream/selection-power/core-mesh.gds.gz",
         "flow/shuttle-stream/selection-power/record.json",
         "sources.mesh",
+        "file",
     ),
 }
 _SHA_RE = re.compile(r"[0-9a-f]{64}\Z")
@@ -110,6 +116,28 @@ class Revision:
     @property
     def summary(self) -> Path:
         return self.manifest.with_name(f"{self.sha256}.summary.json")
+
+
+@dataclass(frozen=True)
+class Binding:
+    """What a record states of the layout it names.
+
+    ``stored`` is the manifest path of a bundle entry held by the store, and
+    ``gzip`` the digest of the tracked file a Git-held bundle entry binds with
+    the raw one. ``file`` is the digest of whichever file a replay was given. A
+    bare ``raw`` digest states no holder."""
+
+    layout: str
+    raw: str | None = None
+    gzip: str | None = None
+    stored: str | None = None
+    file: str | None = None
+    size: int | None = None
+
+    @property
+    def digests(self) -> set[str]:
+        """The digests another record may cite this revision by."""
+        return {digest for digest in (self.raw, self.gzip, self.file) if digest is not None}
 
 
 @dataclass(frozen=True)
@@ -186,30 +214,74 @@ def revisions(layout: str, root=None) -> list[Revision]:
     return [_revision(path, name) for path in sorted(directory.glob("*.artifacts.json"))]
 
 
-def select(layout: str, digest: str, root=None) -> Held | Revision:
-    """Which revision of ``layout`` the digest a record cites names. Offline.
+def _digest(value, what: str) -> str:
+    if not isinstance(value, str) or not _SHA_RE.match(value):
+        raise StoredError(f"{what} is {value!r}, not a sha256")
+    return value
 
-    The tracked gzip when it hashes to ``digest``, as the file or decompressed;
-    else the stored revision whose entry carries ``digest``; else a refusal
-    that says what the tracked file holds instead."""
-    tracked = _root(root) / layout
-    seen = "is absent"
+
+def bundle(layout: str, entry) -> Binding:
+    """The binding a block manifest's GDS ``entry`` states: the tracked gzip with
+    both its digests, or the stored revision of its raw digest. An entry that is
+    neither, or parts of both, is refused."""
+    name = intended(layout)
+    if not isinstance(entry, dict):
+        raise StoredError(f"{name}: the bundle has no GDS entry")
+    raw, size = _digest(entry.get("sha256"), f"{name}: the GDS entry's sha256"), entry.get("bytes")
+    if not isinstance(size, int) or isinstance(size, bool) or size < 1:
+        raise StoredError(f"{name}: the GDS entry's bytes is {size!r}, not a size")
+    if "stored" not in entry:
+        if entry.get("path") != Path(layout).name:
+            raise StoredError(f"{name}: the GDS entry names {entry.get('path')!r} and no stored revision")
+        return Binding(layout, raw, gzip=_digest(entry.get("gzip_sha256"), f"{name}: the GDS entry's gzip_sha256"), size=size)
+    manifest = f"{name}.revisions/{raw}.artifacts.json"
+    if (entry["stored"], entry.get("path")) != (manifest, Path(name).name) or {"gzip_sha256", "gzip_bytes"} & set(entry):
+        raise StoredError(f"{name}: the GDS entry does not name the stored revision {manifest} and that alone")
+    return Binding(layout, raw, stored=manifest, size=size)
+
+
+def select(binding: Binding, root=None) -> Held | Revision:
+    """The one revision of the layout that fits everything ``binding`` states. Offline.
+
+    An entry that says it is stored is only ever the stored revision, and one
+    that says it is the tracked gzip is that file with both digests right. A
+    replay's file digest is the tracked gzip's own or a stored raw stream's,
+    never a gzip that merely decompresses to it. A bare raw digest is the stored
+    revision once one is committed for it, else the gzip that decompresses to
+    it. Anything else is a refusal that says what the tracked file holds."""
+    wanted = binding.file or binding.raw
+    if binding.gzip is None:
+        for revision in revisions(binding.layout, root):
+            if revision.sha256 == wanted:
+                if binding.size not in (None, revision.size):
+                    raise StoredError(f"{revision.manifest} records {revision.size} bytes, not the {binding.size} its record names")
+                return revision
+    tracked, seen = _root(root) / binding.layout, "is absent"
     if tracked.is_file():
         packed = tracked.read_bytes()
         try:
-            raw = _sha(gzip.decompress(packed))
+            data = gzip.decompress(packed)
         except (OSError, EOFError, zlib.error):
-            raw, seen = None, "is not a gzip stream"
+            seen = "is not a gzip stream"
         else:
-            seen = f"holds {raw[:12]} (gzip {_sha(packed)[:12]})"
-        if raw is not None and digest in (raw, _sha(packed)):
-            return Held(tracked, raw)
-    for revision in revisions(layout, root):
-        if revision.sha256 == digest:
-            return revision
+            raw, file = _sha(data), _sha(packed)
+            seen = f"holds {raw[:12]} (gzip {file[:12]})"
+            if (
+                binding.stored is None
+                and binding.raw in (None, raw)
+                and binding.gzip in (None, file)
+                and binding.file in (None, file)
+                and binding.size in (None, len(data))
+            ):
+                return Held(tracked, raw)
+    cited = wanted[:12] + (f" (gzip {binding.gzip[:12]})" if binding.gzip else "")
     raise StoredError(
-        f"{layout}: no revision {str(digest)[:12]}: the tracked file {seen} and no "
-        f"manifest under {intended(layout)}.revisions/ names that digest"
+        f"{binding.layout}: no revision {cited}: the tracked file {seen} and "
+        + (
+            "the record names that file"
+            if binding.gzip
+            else f"no manifest under {intended(binding.layout)}.revisions/ names that digest"
+        )
     )
 
 
@@ -265,8 +337,8 @@ def fetch(revision: Revision, dest) -> Path:
     """``revision``'s raw GDS at ``dest``: custody first, then ``klt artifact
     get``, then the digest and size of what it wrote. Any failure leaves no file."""
     dest = Path(dest)
-    custody(revision)
     dest.unlink(missing_ok=True)
+    custody(revision)
     done = _klt("get", f"{revision.manifest}#{revision.sha256}", "-o", str(dest))
     if done.returncode != 0 or not dest.is_file():
         dest.unlink(missing_ok=True)
@@ -284,11 +356,11 @@ def fetch(revision: Revision, dest) -> Path:
     return dest
 
 
-def resolve(layout: str, digest: str, *, root=None, dest=None) -> Held:
-    """The file holding the revision of ``layout`` that ``digest`` names: the
-    tracked gzip, or the stored revision fetched under custody to ``dest`` (a
-    file of this process's own when none is given)."""
-    chosen = select(layout, digest, root)
+def resolve(binding: Binding, *, root=None, dest=None) -> Held:
+    """The file holding the revision ``binding`` names: the tracked gzip, or the
+    stored revision fetched under custody to ``dest`` (a file of this process's
+    own when none is given)."""
+    chosen = select(binding, root)
     if isinstance(chosen, Held):
         return chosen
     if dest is None:
@@ -300,30 +372,32 @@ def resolve(layout: str, digest: str, *, root=None, dest=None) -> Held:
     return Held(fetch(chosen, dest), chosen.sha256, chosen)
 
 
-def recorded(key: str, root=None) -> tuple[str, str]:
-    """The layout ``key``'s record names, and the digest it names it by."""
-    layout, record, field = RECORDS[key]
+def recorded(key: str, root=None) -> Binding:
+    """What ``key``'s record states of the layout it names."""
+    layout, record, field, kind = RECORDS[key]
     value = json.loads((_root(root) / record).read_text())
     for part in field.split("."):
         value = value[part]
-    return layout, value
+    if kind == "bundle":
+        return bundle(layout, value)
+    return Binding(layout, **{kind: _digest(value, f"{record}: {field}")})
 
 
 def named(key: str, *, root=None, dest=None) -> Held:
     """The file holding the revision ``key``'s record names (:func:`resolve`)."""
-    return resolve(*recorded(key, root), root=root, dest=dest)
+    return resolve(recorded(key, root), root=root, dest=dest)
 
 
-def reproduces(layout: str, digest: str, candidate, root=None) -> str:
+def reproduces(binding: Binding, candidate, root=None) -> str:
     """Whether the regenerated GDS ``candidate`` is, byte for byte, the revision
-    ``digest`` names: its sha256 against the tracked stream's or the stored
+    ``binding`` names: its sha256 against the tracked stream's or the stored
     entry's. Needs no broker, and says the stream can be regenerated; it is
     not custody of the stored object."""
-    chosen = select(layout, digest, root)
+    chosen = select(binding, root)
     found = sha256_file(Path(candidate))
     if found != chosen.sha256:
         raise StoredError(
-            f"{candidate} holds {found[:12]}, not the {chosen.sha256[:12]} recorded for {intended(layout)}"
+            f"{candidate} holds {found[:12]}, not the {chosen.sha256[:12]} recorded for {intended(binding.layout)}"
         )
     return found
 
@@ -369,6 +443,27 @@ def _head(root: Path) -> str:
     return head.stdout.strip()
 
 
+def _publish(revision_summary: Path, summary: str, manifest: Path, entries: str) -> None:
+    """Create a revision's two files, or neither. Both names are taken with
+    exclusive creation before either is written, so of two deliveries of the
+    same digest one publishes its own pair and the other changes nothing."""
+    taken = []
+    try:
+        for path in (revision_summary, manifest):
+            with open(path, "x", encoding="utf-8"):
+                taken.append(path)
+        revision_summary.write_text(summary)
+        manifest.write_text(entries)
+    except BaseException as exc:
+        for path in taken:
+            path.unlink(missing_ok=True)
+        if isinstance(exc, FileExistsError):
+            raise StoredError(
+                f"{exc.filename} was published by another delivery and is as it left it; deliver again to use that revision"
+            ) from None
+        raise
+
+
 def deliver(gds, layout: str, *, command: str, checks: list[str], root=None) -> dict:
     """Install the raw GDS a writer just produced as the next revision of
     ``layout``, and return the ``path``/``sha256``/``bytes`` a record names it by.
@@ -378,7 +473,8 @@ def deliver(gds, layout: str, *, command: str, checks: list[str], root=None) -> 
     the raw stream goes to the artifact store whole: git gains the revision's
     manifest and summary, the result carries ``stored`` (the manifest's path),
     and no tracked stream is added or replaced. A revision already committed
-    is left exactly as it is."""
+    is left exactly as it is, and is named again only when its pair is whole
+    and the store still holds the object (:func:`custody`)."""
     root, gds = _root(root), Path(gds)
     name = intended(layout)
     size, sha256 = gds.stat().st_size, sha256_file(gds)
@@ -399,7 +495,17 @@ def deliver(gds, layout: str, *, command: str, checks: list[str], root=None) -> 
         revision = _revision(manifest, name)
         if revision.size != size:
             raise StoredError(f"{manifest} records {revision.size} bytes, not the {size} of {gds}")
+        faults = _summary_faults(revision, root)
+        if faults:
+            raise StoredError(f"{manifest}: " + "; ".join(faults))
+        custody(revision)
         return held
+    revision_summary = directory / f"{sha256}.summary.json"
+    if revision_summary.exists():
+        raise StoredError(
+            f"{revision_summary} has no manifest beside it: another delivery is publishing this revision, "
+            "or one was interrupted and left a file to remove before delivering again"
+        )
     if not command or not checks:
         raise StoredError("a stored revision records the command that produced it and the checks it passed")
     commit = _head(root)
@@ -432,16 +538,11 @@ def deliver(gds, layout: str, *, command: str, checks: list[str], root=None) -> 
         if (revision.sha256, revision.size) != (sha256, size):
             raise StoredError(f"klt artifact put recorded {revision.sha256[:12]}, not {gds}'s {sha256[:12]}")
         directory.mkdir(parents=True, exist_ok=True)
-        # The manifest is what makes a revision: the summary lands first, and
-        # the manifest is created exclusively so a revision is never rewritten.
-        revision_summary = directory / f"{sha256}.summary.json"
-        revision_summary.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-        with open(manifest, "x", encoding="utf-8") as handle:
-            handle.write(fresh.read_text())
+        _publish(revision_summary, json.dumps(summary, indent=2, sort_keys=True) + "\n", manifest, fresh.read_text())
     return held
 
 
-def _summary_faults(revision: Revision, root: Path, readme: str) -> list[str]:
+def _summary_faults(revision: Revision, root: Path) -> list[str]:
     try:
         summary = json.loads(revision.summary.read_text())
     except (OSError, ValueError) as exc:
@@ -480,7 +581,14 @@ def _summary_faults(revision: Revision, root: Path, readme: str) -> list[str]:
             f"the summary states {str(public.get('sha256'))[:12]} as the public asset's "
             f"uncompressed sha256, not the entry's {revision.sha256[:12]}"
         )
-    if url not in readme:
+    return faults
+
+
+def _public_faults(revision: Revision, root: Path) -> list[str]:
+    """:func:`_summary_faults`, and the README link that completes a delivery."""
+    faults = _summary_faults(revision, root)
+    url = public_url(revision.name, revision.sha256)
+    if url not in (root / "README.md").read_text():
         faults.append(f"README.md does not link the public release asset {url}")
     return faults
 
@@ -495,9 +603,8 @@ def problems(root=None) -> list[str]:
     entry's digest, and the README links that asset; and every record in
     ``RECORDS`` names a revision that is either tracked or stored."""
     root = _root(root)
-    readme = (root / "README.md").read_text()
     faults = []
-    for layout in sorted({layout for layout, _, _ in RECORDS.values()}):
+    for layout in sorted({layout for layout, *_ in RECORDS.values()}):
         name = intended(layout)
         directory = root / f"{name}.revisions"
         for path in sorted(directory.glob("*")) if directory.is_dir() else []:
@@ -513,11 +620,11 @@ def problems(root=None) -> list[str]:
             except StoredError as exc:
                 faults.append(str(exc))
                 continue
-            faults += [f"{path}: {fault}" for fault in _summary_faults(revision, root, readme)]
+            faults += [f"{path}: {fault}" for fault in _public_faults(revision, root)]
     for key in RECORDS:
         try:
-            select(*recorded(key, root), root)
-        except (StoredError, OSError, KeyError, ValueError) as exc:
+            select(recorded(key, root), root)
+        except (StoredError, OSError, KeyError, TypeError, ValueError) as exc:
             faults.append(f"{key}: {exc}")
     return faults
 
@@ -525,16 +632,17 @@ def problems(root=None) -> list[str]:
 def preview(key: str, out, *, root=None) -> str:
     """The stream the preview workflow renders for ``key``'s record: the tracked
     gzip's repository path, or ``out`` holding the stored revision's public
-    release asset, written only once its uncompressed bytes hash to the entry.
+    release asset, written only once its uncompressed bytes hash to the entry. A
+    file an earlier run left at ``out`` is removed first.
 
     The hosted runner has no broker. A public download checked against the
     committed digest is the right picture's input; it is not custody."""
-    layout, digest = recorded(key, root)
-    chosen = select(layout, digest, root)
+    Path(out).unlink(missing_ok=True)
+    binding = recorded(key, root)
+    chosen = select(binding, root)
     if isinstance(chosen, Held):
-        return layout
-    root = _root(root)
-    faults = _summary_faults(chosen, root, (root / "README.md").read_text())
+        return binding.layout
+    faults = _public_faults(chosen, _root(root))
     if faults:
         raise StoredError(f"{chosen.manifest}: " + "; ".join(faults))
     url = public_url(chosen.name, chosen.sha256)
@@ -576,16 +684,21 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.verb == "path":
-            layout, digest = recorded(args.key)
+            binding = recorded(args.key)
             args.dir.mkdir(parents=True, exist_ok=True)
-            print(resolve(layout, digest, dest=args.dir / f"{Path(intended(layout)).stem}-{digest[:12]}.gds").path)
+            stem, digest = Path(intended(binding.layout)).stem, binding.file or binding.raw
+            print(resolve(binding, dest=args.dir / f"{stem}-{digest[:12]}.gds").path)
         elif args.verb == "get":
+            # A refusal must not leave an earlier run's stream to be replayed.
+            args.out.unlink(missing_ok=True)
             with tempfile.TemporaryDirectory(dir=args.out.resolve().parent) as tmp:
                 held = named(args.key, dest=Path(tmp) / "fetched.gds")
-                args.out.write_bytes(held.raw())
+                whole = Path(tmp) / "whole.gds"
+                whole.write_bytes(held.raw())
+                whole.replace(args.out)
             print(f"{args.out}: {held.sha256} ({'stored' if held.revision else 'tracked'})")
         elif args.verb == "reproduce":
-            found = reproduces(*recorded(args.key), args.gds)
+            found = reproduces(recorded(args.key), args.gds)
             print(f"{args.gds}: {found} is the recorded revision, byte for byte (no custody is claimed)")
         elif args.verb == "deliver":
             print(json.dumps(deliver(args.gds, args.layout, command=args.command, checks=args.check), indent=2))

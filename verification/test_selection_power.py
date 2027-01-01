@@ -14,7 +14,7 @@ FLOW = Path(__file__).resolve().parents[1] / "flow"
 STREAM = FLOW / "shuttle-stream"
 DATA = STREAM / "selection-power"
 sys.path.insert(0, str(STREAM))
-from held_layouts import held
+from verification.held_layouts import held
 from selection_power import ROUTING_DUMMY, check_via_cuts, clear_routing_dummy
 
 
@@ -54,6 +54,13 @@ class SelectionPower(unittest.TestCase):
             clear_routing_dummy(layout, top)
 
     def test_saved_stream_reaches_both_supplies_and_rejects_open_and_bridge(self):
+        native = ET.parse(DATA / "via-drc.lyrdb")
+        self.assertEqual(native.findtext("top-cell"), "powered_selection")
+        self.assertEqual(
+            {n.text for n in native.findall("./categories/category/name")},
+            {f"V{n}.{rule}" for n in (2, 3, 4) for rule in ("1", "2a", "2b")},
+        )
+        self.assertEqual(native.findall("./items/item"), [])
         expected = json.loads((DATA / "record.json").read_text())
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp)
@@ -99,13 +106,6 @@ class SelectionPower(unittest.TestCase):
                 )
             for number in (34, 46, 81):
                 self.assertFalse(fill.shapes(saved.layer(number, 4)).is_empty())
-        native = ET.parse(DATA / "via-drc.lyrdb")
-        self.assertEqual(native.findtext("top-cell"), "powered_selection")
-        self.assertEqual(
-            {n.text for n in native.findall("./categories/category/name")},
-            {f"V{n}.{rule}" for n in (2, 3, 4) for rule in ("1", "2a", "2b")},
-        )
-        self.assertEqual(native.findall("./items/item"), [])
         power = actual["as_built"]
         self.assertEqual(power["controller_contacts"], {"VDD": 2, "VSS": 3})
         self.assertEqual(power["connected_supply_contacts"], 87)

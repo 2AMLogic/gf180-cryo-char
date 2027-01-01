@@ -23,7 +23,7 @@ from assemble import stream
 from prepare_carrier import dummy_keepouts, section, write_section
 from probe_carrier import probe
 import earlier_selection
-from held_layouts import held
+from verification.held_layouts import held
 from selection_power import build
 
 
@@ -160,16 +160,24 @@ class CompactCarrierGeometry(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.work = Path(temp.name)
-        cls.powered = cls.work / "powered.gds"
         cls.interface = earlier_selection.interface()
-        build(
-            held("power-selection").path,
-            FLOW.parent / "readout/cryo_char_ctrl.gds",
-            held("power-mesh").path,
-            cls.powered,
-        )
         with gzip.open(DATA / "carrier-input.def.gz", "rt") as f:
             cls.staged = f.read()
+
+    @property
+    def powered(self):
+        """The powered selection, built for the first test that reads it: the
+        tests that do not run without the bytes of its two inputs."""
+        target = self.work / "powered.gds"
+        if not target.exists():
+            build(
+                held("power-selection").path,
+                FLOW.parent / "readout/cryo_char_ctrl.gds",
+                held("power-mesh").path,
+                self.work / "building.gds",
+            )
+            (self.work / "building.gds").rename(target)
+        return target
 
     def test_staged_keepouts_cover_bank_and_capacitor_fill(self):
         layout = stream(self.powered)
