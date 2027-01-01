@@ -773,6 +773,28 @@ class Bindings(Fixture):
                 self.assertIn("the record names that file", self.refused(*command))
         self.assertFalse(out.exists())
 
+    def test_replay_outputs_cannot_replace_a_tracked_layout(self):
+        for layout in LAYOUTS:
+            track(self.root, layout, layout.encode())
+        cite(self.root, "block", git_held(self.root, self.LAYOUT))
+        alias = self.root / "bundle"
+        alias.symlink_to((self.root / self.LAYOUT).parent, target_is_directory=True)
+        outputs = [self.root / layout for layout in LAYOUTS] + [alias / Path(self.LAYOUT).name]
+        before = tree(self.root)
+        for verb in ("get", "preview"):
+            for out in outputs:
+                with self.subTest(verb=verb, out=out):
+                    self.assertIn("tracked layout", self.refused(verb, "block", out))
+                    self.assertEqual(tree(self.root), before)
+
+        revision = commit(self.root, self.LAYOUT, self.DATA, self.store)
+        cite_stored(self.root, "block", revision)
+        before = tree(self.root)
+        with worker(self.store), self.assertRaisesRegex(stored.StoredError, "tracked layout"):
+            stored.named("block", root=self.root, dest=self.root / self.LAYOUT)
+        self.assertEqual(self.store.calls, [])
+        self.assertEqual(tree(self.root), before)
+
     def test_an_entry_that_states_no_one_representation_is_refused(self):
         track(self.root, self.LAYOUT, self.DATA)
         revision = commit(self.root, self.LAYOUT, self.DATA)
@@ -967,6 +989,21 @@ class Documented(unittest.TestCase):
                 self.assertIn(failing, reached[-1])
 
 
+def rename_spot_inputs(root, rename):
+    """Keep both citations of the unfilled GDS together in the fixture's Spot records."""
+    for path in (root / "layout/block/records").glob("*/record.json"):
+        record = json.loads(path.read_text())
+        inputs = record.get("input", {})
+        if not inputs.get("unfilled"):
+            continue
+        digest = inputs["unfilled"]["sha256"]
+        renamed = rename(digest)
+        if renamed != digest:
+            inputs["unfilled"]["sha256"] = renamed
+            inputs["fill"]["sha256"]["unfilled"] = renamed
+            path.write_text(json.dumps(record))
+
+
 def git_baseline(source, root):
     """Copy the reader modules and their inputs, starting all six records on
     the historical gzip streams. A stored revision of even the same bytes
@@ -981,17 +1018,25 @@ def git_baseline(source, root):
         if (source / name).is_file():
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / name, root / name)
+    baseline_raw = {}
     for key, (layout, _, _, kind) in stored.RECORDS.items():
         if kind == "file":
             value = stored.sha256_file(root / layout)
+        elif kind == "bundle":
+            # The copied DEF and SPICE belong to the current delivery. Before
+            # resetting its GDS, capture every digest its Spot check can cite.
+            value = git_held(root, layout)
+            for digest in stored.recorded(key, root).digests:
+                baseline_raw[digest] = value["sha256"]
         else:
-            entry = git_held(root, layout)
-            value = entry if kind == "bundle" else entry["sha256"]
+            value = git_held(root, layout)["sha256"]
         cite(root, key, value)
+    rename_spot_inputs(root, lambda digest: baseline_raw.get(digest, digest))
 
 
 class Isolation(Fixture):
-    def test_the_fixture_leaves_a_stored_checkout_intact_even_for_the_same_digest(self):
+    def setUp(self):
+        super().setUp()
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
         for layout in LAYOUTS:
             data = layout.encode()
@@ -1004,6 +1049,8 @@ class Isolation(Fixture):
                 if path == layout:
                     cite_stored(self.root, key, revision)
         self.assertEqual(stored.problems(self.root), [])
+
+    def test_the_fixture_leaves_a_stored_checkout_intact_even_for_the_same_digest(self):
         before = tree(self.root)
         with tempfile.TemporaryDirectory() as tmp:
             copy = Path(tmp)
@@ -1012,6 +1059,36 @@ class Isolation(Fixture):
                 self.assertIsInstance(stored.select(stored.recorded(key, copy), copy), stored.Held)
             for layout in LAYOUTS:
                 commit(copy, layout, layout.encode())
+        self.assertEqual(tree(self.root), before)
+
+    def test_the_baseline_keeps_the_spot_record_for_a_stored_block_with_a_changed_def(self):
+        layout, manifest, *_ = stored.RECORDS["block-v2"]
+        revision = commit(self.root, layout, b"new v2 stream")
+        cite_stored(self.root, "block-v2", revision)
+        path = self.root / manifest
+        bundle = json.loads(path.read_text())
+        definition = path.parent / bundle["files"]["def"]["path"]
+        definition.write_bytes(b"updated DEF\n")
+        bundle["files"]["def"].update(sha256=sha(definition.read_bytes()), bytes=definition.stat().st_size)
+        path.write_text(json.dumps(bundle))
+        spot = Path("layout/block/records/new-v2/record.json")
+        (self.root / spot).parent.mkdir(parents=True)
+        inputs = {
+            "def": bundle["files"]["def"],
+            "unfilled": {"sha256": revision.sha256},
+            "fill": {"sha256": {"unfilled": revision.sha256}},
+        }
+        (self.root / spot).write_text(json.dumps({"status": "pass", "input": inputs}))
+        before = tree(self.root)
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp)
+            git_baseline(self.root, copy)
+            raw = stored.named("block-v2", root=copy).sha256
+            self.assertNotEqual(raw, revision.sha256)
+            copied = json.loads((copy / spot).read_text())["input"]
+            self.assertEqual(copied["def"]["sha256"], stored.sha256_file(copy / definition.relative_to(self.root)))
+            self.assertEqual(copied["unfilled"]["sha256"], raw)
+            self.assertEqual(copied["fill"]["sha256"]["unfilled"], raw)
         self.assertEqual(tree(self.root), before)
 
 
@@ -1040,31 +1117,14 @@ class Offline(unittest.TestCase):
     def deliver(self, key, data):
         cite_stored(self.root, key, commit(self.root, stored.RECORDS[key][0], data))
 
-    def renamed_in_spot_records(self, rename):
-        """Rewrite the digest each committed Spot record names its unfilled GDS by."""
-        for path in sorted((self.root / "layout/block/records").glob("*/record.json")):
-            record = json.loads(path.read_text())
-            if record.get("input", {}).get("unfilled"):
-                renamed = rename(record["input"]["unfilled"]["sha256"])
-                record["input"]["unfilled"]["sha256"] = renamed
-                record["input"]["fill"]["sha256"]["unfilled"] = renamed
-                self.rewrite(path.relative_to(self.root), lambda _: json.dumps(record))
-
     def test_stored_bundles_skip_their_gds_and_nothing_else(self):
-        # A Spot check of a stored bundle is submitted its raw GDS and names that
-        # digest. The committed ones were given the gzip, and name the gzip's.
-        raw = {}
-        for key in ("block", "block-v1", "block-v2"):
-            files = json.loads((self.root / stored.RECORDS[key][1]).read_text())["files"]
-            raw[files["gds"]["gzip_sha256"]] = files["gds"]["sha256"]
-        self.renamed_in_spot_records(lambda digest: raw.get(digest, digest))
         for key, where, module, names in (
             ("block", "layout/block", "test_block.py", ("CommittedBlockTests", "BlockRecordTests")),
             ("block-v1", "layout/block/v1", "test_block_v1.py", ()),
             ("block-v2", "layout/block/v2", "test_block_v2.py", ()),
         ):
             layout = stored.RECORDS[key][0]
-            # The bytes the Spot record checked, delivered again beside their gzip.
+            # Deliver the fixture's raw GDS beside its identical gzip.
             self.deliver(key, gzip.decompress((self.root / layout).read_bytes()))
             self.assertEqual(stored.problems(self.root), [])
             with self.subTest(module=module):
@@ -1081,7 +1141,7 @@ class Offline(unittest.TestCase):
                 self.assertRegex(said, r"(?m)^FAIL: test_\w*manifest_binds")
 
     def test_a_null_digest_in_a_spot_record_is_no_evidence_for_a_stored_bundle(self):
-        self.renamed_in_spot_records(lambda digest: None)
+        rename_spot_inputs(self.root, lambda digest: None)
         for key, module in (("block", "test_block.py"), ("block-v1", "test_block_v1.py"), ("block-v2", "test_block_v2.py")):
             self.deliver(key, f"{key}, another stream".encode())
             with self.subTest(module=module):

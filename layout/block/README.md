@@ -231,10 +231,11 @@ klt lvs lvs.req.json --format json -o lvs.json
 `block-v1` or `block-v2` for the three bundles): today the committed gzip,
 decompressed. A rebuilt block is over the 5 MB tracked-layout limit, so
 `build --install` and the v1 and v2 builders send its raw stream to the
-artifact store and the manifest names that revision instead; `get` then
-takes it from the store under custody, or exits 1 and leaves no file at the
-output path, an earlier run's included
-([layout/README.md](../README.md#layouts-over-5-mb-issue-488)). The filled
+artifact store and the manifest names that revision instead. Use a separate
+output path. `get` refuses to overwrite any of the five tracked layouts.
+It clears a previous output before fetching the stored GDS under
+[custody](../README.md#layouts-over-5-mb-issue-488), so a failed retrieval
+exits 1 and leaves no stale output to replay. The filled
 stream a passing record stores as `block/<record>/cryo_char_block.gds` is a
 different object and is never taken for it.
 

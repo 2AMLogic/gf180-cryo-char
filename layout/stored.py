@@ -345,11 +345,20 @@ def custody(revision: Revision) -> None:
         )
 
 
-def fetch(revision: Revision, dest) -> Path:
+def _clear_output(path: Path, root=None) -> None:
+    """Discard a stale replay output without removing a tracked input."""
+    target = path.resolve()
+    if any(target == (_root(root) / layout).resolve() for layout in LAYOUTS):
+        raise StoredError(f"{path}: refusing to overwrite a tracked layout")
+    path.unlink(missing_ok=True)
+
+
+def fetch(revision: Revision, dest, *, root=None) -> Path:
     """``revision``'s raw GDS at ``dest``: custody first, then ``klt artifact
-    get``, then the digest and size of what it wrote. Any failure leaves no file."""
+    get``, then the digest and size of what it wrote. A tracked layout cannot
+    be a destination. A failed fetch leaves no output."""
     dest = Path(dest)
-    dest.unlink(missing_ok=True)
+    _clear_output(dest, root)
     custody(revision)
     done = _klt("get", f"{revision.manifest}#{revision.sha256}", "-o", str(dest))
     if done.returncode != 0 or not dest.is_file():
@@ -381,7 +390,7 @@ def resolve(binding: Binding, *, root=None, dest=None) -> Held:
             _scratch = tempfile.TemporaryDirectory(prefix="stored-layout-")
         handle, dest = tempfile.mkstemp(dir=_scratch.name, suffix=".gds")
         os.close(handle)
-    return Held(fetch(chosen, dest), chosen.sha256, chosen)
+    return Held(fetch(chosen, dest, root=root), chosen.sha256, chosen)
 
 
 def recorded(key: str, root=None) -> Binding:
@@ -669,7 +678,7 @@ def preview(key: str, out, *, root=None) -> str:
 
     The hosted runner has no broker. A public download checked against the
     committed digest is the right picture's input; it is not custody."""
-    Path(out).unlink(missing_ok=True)
+    _clear_output(Path(out), root)
     binding = recorded(key, root)
     chosen = select(binding, root)
     if isinstance(chosen, Held):
@@ -719,7 +728,7 @@ def main(argv: list[str] | None = None) -> int:
             print(_replay_path(args.key, args.dir))
         elif args.verb == "get":
             # A refusal must not leave an earlier run's stream to be replayed.
-            args.out.unlink(missing_ok=True)
+            _clear_output(args.out)
             with tempfile.TemporaryDirectory(dir=args.out.resolve().parent) as tmp:
                 held = named(args.key, dest=Path(tmp) / "fetched.gds")
                 whole = Path(tmp) / "whole.gds"
