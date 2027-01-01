@@ -591,8 +591,12 @@ python3 -m layout.stored check               # the committed revisions and recor
 
 `KEY` is one of `block`, `block-v1`, `block-v2`, `selection`,
 `power-selection` and `power-mesh`, each a committed record and the field
-naming its layout (`RECORDS` in the module). What the record states decides
-which revision answers, and a revision that does not fit all of it is refused:
+naming its layout (`RECORDS` in the module). For stored layouts, `path`
+fetches into a private directory and atomically replaces the file named by
+the full digest only after verification. A failed fetch prints no path and
+leaves other replays' inputs intact.
+
+Each reader requires a revision matching every field its record specifies.
 
 - A **block manifest** says where its GDS is held. An entry with `stored` is
   only ever that stored revision, even beside a tracked gzip of the same
@@ -637,14 +641,18 @@ gzip -9n -c /tmp/selection-populated.gds > populated-selection-<sha256[:12]>.gds
 gh release upload stored-layouts populated-selection-<sha256[:12]>.gds.gz   # `gh release create stored-layouts` on the first delivery
 ```
 
-`deliver` needs a checkout whose tracked files are committed, because the
-summary records that commit as the design revision, and a store-connected
-worker. Delivering bytes that already have a revision writes nothing. It
-succeeds only when the committed pair is whole and the store still verifies
-the object, and it keeps the first delivery's provenance. Of two deliveries
-of one digest running at once, one publishes its manifest and summary and
-the other is refused and can be run again. Nothing has been delivered this way yet: the five layouts are the
-gzip streams in git, and no `stored-layouts` release exists.
+`deliver` accepts only the five repository paths above. It normalizes a
+leading `./` and rejects parent traversal and symlink redirects. For a
+stored revision, use a store-connected worker with all tracked changes
+committed. The summary records that commit as the design revision. After
+`klt artifact put`, the writer verifies the temporary manifest against the
+broker before publishing either file, even when the key already existed.
+
+Delivering the same bytes again preserves the first delivery's provenance.
+It succeeds only when the committed pair is complete and the store still
+verifies the object. If two deliveries race to publish the same digest,
+one publishes both files and the other can retry. All five layouts still
+use the Git-held gzip streams. No `stored-layouts` release exists yet.
 
 ## Keeping `main` precheck-clean
 

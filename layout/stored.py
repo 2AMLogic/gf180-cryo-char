@@ -90,6 +90,7 @@ RECORDS = {
         "file",
     ),
 }
+LAYOUTS = frozenset(layout for layout, *_ in RECORDS.values())
 _SHA_RE = re.compile(r"[0-9a-f]{64}\Z")
 _COMMIT_RE = re.compile(r"[0-9a-f]{40}\Z")
 _scratch = None
@@ -165,9 +166,12 @@ def _root(root) -> Path:
 def intended(layout: str) -> str:
     """The repository path the raw GDS of ``layout`` would have: its tracked
     gzip's, less ``.gz``. A stored entry carries it as its ``name``."""
-    if not layout.endswith(".gds.gz") or Path(layout).is_absolute():
-        raise StoredError(f"{layout!r} is not the repository path of a tracked .gds.gz layout")
-    return layout[: -len(".gz")]
+    path = Path(layout)
+    # Path removes redundant separators and '.' but preserves '..', which
+    # cannot match any of the supported repository-relative destinations.
+    if path.as_posix() not in LAYOUTS:
+        raise StoredError(f"{layout!r} is not a supported repository layout")
+    return path.with_suffix("").as_posix()
 
 
 def public_url(name: str, sha256: str) -> str:
@@ -183,7 +187,7 @@ def _revision(manifest: Path, name: str) -> Revision:
     except (OSError, ValueError) as exc:
         raise StoredError(f"{manifest}: cannot be read as a manifest ({exc})") from None
     entries = document.get("entries") if isinstance(document, dict) else None
-    if document.get("schema_version") != 1 or not isinstance(entries, list) or len(entries) != 1:
+    if not isinstance(entries, list) or len(entries) != 1 or document.get("schema_version") != 1:
         raise StoredError(f"{manifest}: not a schema 1 artifact manifest of exactly one entry")
     entry = entries[0] if isinstance(entries[0], dict) else {}
     sha256, size, uri = entry.get("sha256"), entry.get("size"), entry.get("uri")
@@ -198,8 +202,16 @@ def _revision(manifest: Path, name: str) -> Revision:
         faults.append(f"the entry's media_type is {entry.get('media_type')!r}, not {MEDIA_TYPE!r}")
     if not isinstance(size, int) or isinstance(size, bool) or size < 1:
         faults.append("the entry's size is not a positive integer")
-    if entry.get("kind") != "evidence" or not isinstance(entry.get("producer"), dict):
-        faults.append("the entry is not an evidence object with a producer")
+    if entry.get("kind") != "evidence":
+        faults.append("the entry is not an evidence object")
+    producer = entry.get("producer")
+    if (
+        not isinstance(producer, dict)
+        or set(producer) != {"tool", "version", "loom.repo", "commit"}
+        or not all(isinstance(producer[k], str) and producer[k] for k in ("tool", "version", "loom.repo"))
+        or (producer["commit"] is not None and not isinstance(producer["commit"], str))
+    ):
+        faults.append("the entry has no valid artifact producer")
     if not isinstance(uri, str) or not uri.startswith("artifact:") or not uri.endswith(f"/{sha256}"):
         faults.append("the entry's uri is not an artifact: key ending in its sha256")
     if faults:
@@ -388,6 +400,19 @@ def named(key: str, *, root=None, dest=None) -> Held:
     return resolve(recorded(key, root), root=root, dest=dest)
 
 
+def _replay_path(key: str, directory: Path) -> Path:
+    """Leave a verified input for the caller after the CLI exits. Other replays
+    may still be reading a previous fetch of the same revision."""
+    chosen = select(recorded(key))
+    if isinstance(chosen, Held):
+        return chosen.path
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / f"{Path(chosen.name).stem}-{chosen.sha256}.gds"
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        fetch(chosen, Path(tmp) / "fetched.gds").replace(target)
+    return target
+
+
 def reproduces(binding: Binding, candidate, root=None) -> str:
     """Whether the regenerated GDS ``candidate`` is, byte for byte, the revision
     ``binding`` names: its sha256 against the tracked stream's or the stored
@@ -477,18 +502,22 @@ def deliver(gds, layout: str, *, command: str, checks: list[str], root=None) -> 
     and the store still holds the object (:func:`custody`)."""
     root, gds = _root(root), Path(gds)
     name = intended(layout)
-    size, sha256 = gds.stat().st_size, sha256_file(gds)
+    size = gds.stat().st_size
+    destination = f"{name}.gz" if size <= LIMIT_BYTES else f"{name}.revisions"
+    target = root / destination
+    if target.resolve() != root.resolve() / destination:
+        raise StoredError(f"{destination} is redirected by a symlink")
+    sha256 = sha256_file(gds)
     held = {"sha256": sha256, "bytes": size}
     if size <= LIMIT_BYTES:
-        tracked = root / layout
-        tracked.write_bytes(gzip.compress(gds.read_bytes(), compresslevel=9, mtime=0))
+        target.write_bytes(gzip.compress(gds.read_bytes(), compresslevel=9, mtime=0))
         return {
             **held,
-            "path": tracked.name,
-            "gzip_sha256": sha256_file(tracked),
-            "gzip_bytes": tracked.stat().st_size,
+            "path": target.name,
+            "gzip_sha256": sha256_file(target),
+            "gzip_bytes": target.stat().st_size,
         }
-    directory = root / f"{name}.revisions"
+    directory = target
     manifest = directory / f"{sha256}.artifacts.json"
     held.update(path=Path(name).name, stored=manifest.relative_to(root).as_posix())
     if manifest.exists():
@@ -537,6 +566,9 @@ def deliver(gds, layout: str, *, command: str, checks: list[str], root=None) -> 
         revision = _revision(fresh, name)
         if (revision.sha256, revision.size) != (sha256, size):
             raise StoredError(f"klt artifact put recorded {revision.sha256[:12]}, not {gds}'s {sha256[:12]}")
+        # A successful put may only mean the key existed. Verify the bytes
+        # against the temporary manifest before publishing either file.
+        custody(revision)
         directory.mkdir(parents=True, exist_ok=True)
         _publish(revision_summary, json.dumps(summary, indent=2, sort_keys=True) + "\n", manifest, fresh.read_text())
     return held
@@ -604,7 +636,7 @@ def problems(root=None) -> list[str]:
     ``RECORDS`` names a revision that is either tracked or stored."""
     root = _root(root)
     faults = []
-    for layout in sorted({layout for layout, *_ in RECORDS.values()}):
+    for layout in sorted(LAYOUTS):
         name = intended(layout)
         directory = root / f"{name}.revisions"
         for path in sorted(directory.glob("*")) if directory.is_dir() else []:
@@ -684,10 +716,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.verb == "path":
-            binding = recorded(args.key)
-            args.dir.mkdir(parents=True, exist_ok=True)
-            stem, digest = Path(intended(binding.layout)).stem, binding.file or binding.raw
-            print(resolve(binding, dest=args.dir / f"{stem}-{digest[:12]}.gds").path)
+            print(_replay_path(args.key, args.dir))
         elif args.verb == "get":
             # A refusal must not leave an earlier run's stream to be replayed.
             args.out.unlink(missing_ok=True)

@@ -14,7 +14,8 @@ FLOW = Path(__file__).resolve().parents[1] / "flow"
 STREAM = FLOW / "shuttle-stream"
 DATA = STREAM / "selection-power"
 sys.path.insert(0, str(STREAM))
-from verification.held_layouts import held
+from layout.records import sha256_file
+from verification.held_layouts import held, stated
 from selection_power import ROUTING_DUMMY, check_via_cuts, clear_routing_dummy
 
 
@@ -62,6 +63,14 @@ class SelectionPower(unittest.TestCase):
         )
         self.assertEqual(native.findall("./items/item"), [])
         expected = json.loads((DATA / "record.json").read_text())
+        # Either layout may need a broker. Check all Git-held inputs before
+        # requesting either stream, so a skipped replay cannot hide drift.
+        controller = FLOW / "readout/cryo_char_ctrl.gds"
+        self.assertEqual(sha256_file(controller), expected["sources"]["controller"])
+        self.assertEqual(sha256_file(controller.with_suffix(".lef")), expected["controller_lef_sha256"])
+        self.assertEqual(sha256_file(DATA / "connections.csv"), expected["connections_sha256"])
+        stated("power-selection")
+        stated("power-mesh")
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp)
             subprocess.run(
@@ -70,7 +79,7 @@ class SelectionPower(unittest.TestCase):
                     str(STREAM / "selection_power.py"),
                     "build",
                     str(held("power-selection").path),
-                    str(FLOW / "readout/cryo_char_ctrl.gds"),
+                    str(controller),
                     str(held("power-mesh").path),
                     str(output / "powered.gds"),
                     str(output / "record.json"),
