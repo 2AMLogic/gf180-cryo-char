@@ -60,14 +60,18 @@ over process and temperature. [C–V allocation](../../spec/selection-readout.md
 
 To reproduce the boundary contribution from the repository root with
 KLayout 0.30.14 and klayout-tools 0.9.2, extract the top's own metal and
-read the bus-to-supply `Ccc_` elements in the SPICE output.
+read the bus-to-supply `Ccc_` elements in the SPICE output. The input is the
+GDS `manifest.json` names, as `layout.stored` resolves it. If that revision
+cannot be read, nothing is extracted and no earlier output is left.
 
 ```sh
-mkdir -p layout/_work
-python - <<'PYTHON'
+mkdir -p layout/_work &&
+rm -f layout/_work/boundary.gds layout/_work/boundary.spice &&
+python - <<'PYTHON' &&
 import klayout.db as db
+from layout import stored
 layout = db.Layout()
-layout.read("layout/block/cryo_char_block.gds.gz")
+layout.read(str(stored.named("block").path))
 block = layout.cell("cryo_char_block")
 block.clear_insts()
 block.write("layout/_work/boundary.gds")

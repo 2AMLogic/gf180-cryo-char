@@ -65,7 +65,7 @@ The repaired GDS (`b7d9956a…`, 169,841,162 bytes) passed the official wafer.sp
 
 The saved selection block contains all 29 switch banks and the four physical MIM capacitor masters. Its top cell is `selection_top`. Read the block and its measured plate contacts directly. [Compressed GDS](populated-selection.gds.gz) · [Readback record](populated-selection.json)
 
-The readback record names the saved block by the SHA-256 of its GDS, and `python -m layout.stored path selection` prints the file that holds it. LEF staging (`selection-carrier/stage_lefs.py`) checks the `sw_bank_26` abstract against that revision.
+The readback record names the saved block by the SHA-256 of its GDS, and `python -m layout.stored path selection` prints the file that holds it. LEF staging (`selection-carrier/stage_lefs.py`) checks the `sw_bank_26` abstract against that revision before it writes any file, and the replays below stop when it refuses.
 
 **Earlier selection.** #191 rebuilt the selection path after the carrier records in this directory were made: codes 418 and 427–429 are built, `sw_bank_26` has twelve members and sits at the east column, and the MOS-capacitor master has twenty cells. Every record here still describes the earlier selection and is left as recorded, with its pins and hashes. The three selection outputs the trials consumed that the rebuild replaced are kept under [earlier-selection/](earlier-selection/inputs.json) with the digests the records cite: the bus interface, the routing stream, the 187 µm `sw_bank_26` abstract and the sixteen-cell MOS-capacitor master with its socket. `earlier_selection.py` resolves them, so a replay of a saved record reads those copies and never the current tree. **Every replay command in this README needs `CRYO_EARLIER_SELECTION=1` in its environment**, and each block below exports it. The one switch makes `stage_lefs.py` stage the kept bank abstract (and check its size against the saved block, refusing the rebuilt one), `specimen_banks.py` and the drivers built on it (`exit_layers.py`, `decoder_first.py`, `isofet_exits.py`) cut their views from the kept masters, and `place_specimens.py`, `probe_carrier.py` and `route_faults.py` read the kept bus interface. [`verification/test_earlier_selection.py`](../../verification/test_earlier_selection.py) runs those entry points and compares them with the records; the same test shows that the kept masters differ from the current ones in that bank alone. Regenerating the carrier on the rebuilt selection remains [#90](https://github.com/2AMLogic/gf180-cryo-char/issues/90)'s integration.
 
@@ -147,13 +147,13 @@ Start with the powered GDS, Kelvin capacitor LEF and `core.def` from the precedi
 ```sh
 export CRYO_EARLIER_SELECTION=1
 python flow/shuttle-stream/selection-carrier/stage_lefs.py \
-    "$PDK_ROOT/gf180mcuD" /tmp/kelvin.lef /tmp/carrier-lefs
+    "$PDK_ROOT/gf180mcuD" /tmp/kelvin.lef /tmp/carrier-lefs &&
 python flow/shuttle-stream/prepare_carrier.py /tmp/five-macro.def /tmp/selection-grid/core.def \
-    /tmp/powered.gds /tmp/carrier-input.def /tmp/carrier-input.json
-cmp /tmp/carrier-input.json flow/shuttle-stream/selection-carrier/preparation.json
+    /tmp/powered.gds /tmp/carrier-input.def /tmp/carrier-input.json &&
+cmp /tmp/carrier-input.json flow/shuttle-stream/selection-carrier/preparation.json &&
 python flow/shuttle-stream/stream_carrier.py /tmp/input.gds /tmp/powered.gds /tmp/carrier-input.def \
     /tmp/carrier-lefs "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt" \
-    /tmp/carrier-placement.gds /tmp/placement.json --placement-preview
+    /tmp/carrier-placement.gds /tmp/placement.json --placement-preview &&
 python flow/shuttle-stream/probe_carrier.py /tmp/carrier-placement.gds /tmp/carrier-input.def \
     /tmp/carrier-lefs /tmp/physical-interfaces.json --placement-preview
 ```
@@ -344,6 +344,8 @@ The committed order closes on Metal2 and Metal3 in one more pass. Routed again o
 A rebuild on Metal2 and Metal3 therefore has a form to carry: the bank's exits on those layers, the keepout as a setting of the isolated-FET routing stage, the `spec_452` cut in `selection_power.py`, and a second pass in the decoder stage for the nets its first route leaves open. The pair costs the bank 33.80 points of Metal2 density, from 37.84 % to 4.04 %, where the committed pair costs it 90.04 points of Metal4. `EXITS` is unchanged here, and no route is installed and no native deck is run on a chain. The committed pair was routed in the first order alone here; its other order is the [record above](device-carrier/decoder-first-trial.json).
 
 ```sh
+(
+set -e  # the subshell ends at the first step that fails
 d=flow/shuttle-stream
 export CRYO_EARLIER_SELECTION=1
 tech="$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
@@ -382,6 +384,7 @@ for pair in "42 46" "36 42 decoder-first"; do
     fi
 done
 python "$d/exit_layers.py" record /tmp/trial "$tech" "$d/device-carrier/isofet-exits-order.json"
+)
 ```
 
 The four-thread rows repeat both chains of Metal2 and Metal3 with `--threads 4`, under `isolated-fets-first-4-threads` and `decoder-first-4-threads` from the same `after-package.def`. `/tmp/kelvin.lef` is the Kelvin capacitor LEF of the section above.

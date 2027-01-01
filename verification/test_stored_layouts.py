@@ -13,6 +13,7 @@ import contextlib
 import gzip
 import hashlib
 import io
+import itertools
 import json
 import os
 from pathlib import Path
@@ -217,6 +218,22 @@ def tree(root):
     return {p.relative_to(root).as_posix(): sha(p.read_bytes()) for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+def write_cell(path, name, boxes):
+    """A GDS whose cell `name` draws `boxes` (um, on Metal1) under a top cell, or is the top."""
+    import klayout.db as db
+
+    from layout.gds import write_gds
+
+    layout = db.Layout()
+    layout.dbu = 0.001
+    cell = layout.create_cell(name)
+    for box in boxes:
+        cell.shapes(layout.layer(34, 0)).insert(db.DBox(*box).to_itype(layout.dbu))
+    if name == "sw_bank_26":
+        layout.create_cell("selection_top").insert(db.CellInstArray(cell.cell_index(), db.Trans()))
+    return write_gds(layout, path).read_bytes()
+
+
 @contextlib.contextmanager
 def worker(store, connected=True):
     """A host whose `klt` is `store`, with or without an artifact broker."""
@@ -268,6 +285,67 @@ class SizeRule(Fixture):
             cite(self.root, "block-v2", held)
             self.assertEqual(stored.named("block-v2", root=self.root).path, tracked)
             self.assertEqual(self.store.calls, [])
+
+    def test_a_gds_replaced_while_it_is_read_cannot_bypass_the_rule(self):
+        limit, over = b"\0" * stored.LIMIT_BYTES, b"\0" * (stored.LIMIT_BYTES + 1)
+        track(self.root, self.LAYOUT, b"the revision delivered before the rule")
+        before = tree(self.root)
+        real_open, real_stat = io.open, Path.stat
+        for first, second, after in itertools.product((limit, over), (limit, over), ("stat", "first open", "second open")):
+            if first == second:
+                continue
+            with self.subTest(first=len(first), after=after):
+                gds = self.produce(first)
+                pending = [after]
+
+                def replace(event):
+                    """A concurrent producer: one atomic replacement, once `event` happened."""
+                    if event in pending:
+                        pending.clear()
+                        fresh = self.root / "fresh.gds"
+                        with real_open(fresh, "wb") as handle:
+                            handle.write(second)
+                        os.replace(fresh, gds)
+
+                opened = iter(("first open", "second open"))
+
+                def swapping_open(file, *arguments, **options):
+                    handle = real_open(file, *arguments, **options)
+                    if isinstance(file, (str, os.PathLike)) and Path(file).name == gds.name:
+                        replace(next(opened, None))
+                    return handle
+
+                def swapping_stat(path, **options):
+                    found = real_stat(path, **options)
+                    if path.name == gds.name:
+                        replace("stat")
+                    return found
+
+                self.store = Store()
+                with (
+                    worker(self.store),
+                    mock.patch("builtins.open", swapping_open),
+                    mock.patch("io.open", swapping_open),
+                    mock.patch.object(Path, "stat", swapping_stat),
+                ):
+                    try:
+                        held = stored.deliver(gds, self.LAYOUT, command="build", checks=["drawn"], root=self.root)
+                    except stored.StoredError as exc:
+                        held = None
+                        self.assertIn("not the digest the file is named by", str(exc))
+                gds.unlink()
+                if held is None:  # refused: nothing in the checkout moved
+                    self.assertEqual(tree(self.root), before)
+                elif "stored" in held:
+                    self.assertEqual(self.store.objects[held["sha256"]], over)
+                    self.assertEqual((held["sha256"], held["bytes"]), (sha(over), len(over)))
+                else:
+                    raw = gzip.decompress((self.root / self.LAYOUT).read_bytes())
+                    self.assertEqual((sha(raw), len(raw)), (held["sha256"], held["bytes"]))
+                    self.assertLessEqual(len(raw), stored.LIMIT_BYTES)
+                    self.assertEqual(held["gzip_sha256"], sha((self.root / self.LAYOUT).read_bytes()))
+                shutil.rmtree(self.root / f"{stored.intended(self.LAYOUT)}.revisions", ignore_errors=True)
+                track(self.root, self.LAYOUT, b"the revision delivered before the rule")
 
     def test_one_byte_over_is_stored_whole_however_small_its_gzip(self):
         data = b"\0" * (stored.LIMIT_BYTES + 1)
@@ -686,22 +764,12 @@ class Readers(Fixture):
         self.assertIn("the entry is named 'block/", "\n".join(stored.problems(self.root)))
 
     def test_lef_staging_checks_the_bank_against_the_stored_selection(self):
-        import klayout.db as db
-
-        from layout.gds import write_gds
-
         sys.path[:0] = [str(REAL / "flow/shuttle-stream"), str(REAL / "flow/shuttle-stream/selection-carrier")]
         import earlier_selection
         import stage_lefs
 
         def selection(width_um):
-            layout = db.Layout()
-            layout.dbu = 0.001
-            top = layout.create_cell("selection_top")
-            bank = layout.create_cell("sw_bank_26")
-            bank.shapes(layout.layer(36, 0)).insert(db.Box(0, 0, width_um * 1000, 101000))
-            top.insert(db.CellInstArray(bank.cell_index(), db.Trans()))
-            return write_gds(layout, self.root / "selection.gds").read_bytes()
+            return write_cell(self.root / "selection.gds", "sw_bank_26", [(0, 0, width_um, 101)])
 
         layout = "flow/shuttle-stream/populated-selection.gds.gz"
         revision = commit(self.root, layout, selection(187), self.store)
@@ -987,6 +1055,155 @@ class Documented(unittest.TestCase):
                 code, reached = self.run_block(readme, marker, failing)
                 self.assertNotEqual(code, 0)
                 self.assertIn(failing, reached[-1])
+
+
+class Recipes(Fixture):
+    """README replays run with the repository's own readers: the boundary step's
+    Python and LEF staging are real, and every tool they would hand on to is a stub."""
+
+    BLOCK = "layout/block/cryo_char_block.gds.gz"
+    SELECTION = "flow/shuttle-stream/populated-selection.gds.gz"
+    STAGED = {
+        # recipe: (README, marker, staged directory, last command of a whole run)
+        "compact carrier": ("flow/shuttle-stream/README.md", "selection-carrier/preparation.json", "carrier-lefs", "probe_carrier.py"),
+        "layer pairs": ("flow/shuttle-stream/README.md", "for pair in", "trial/42-46/lefs", "exit_layers.py record"),
+        "ring bench": ("flow/shuttle-stream/isolated-ring/README.md", "/tmp/kelvin.lef /tmp/carrier-lefs", "carrier-lefs", "read_antenna.py"),
+    }  # fmt: skip
+
+    def setUp(self):
+        super().setUp()
+        for path in (REAL / "layout").glob("*.py"):
+            shutil.copyfile(path, self.root / "layout" / path.name)
+        self.tmp, self.bin, self.log = self.root / "tmp", self.root / "bin", self.root / "log"
+        self.tmp.mkdir()
+        self.bin.mkdir()
+        (self.tmp / "kelvin.lef").write_text("fixture\n")
+        cells = self.root / "gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0"
+        for path in (cells / "techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef", cells / "lef/gf180mcu_fd_sc_mcu7t5v0.lef"):
+            path.parent.mkdir(parents=True)
+            path.write_text("fixture\n")
+        # Real staging, on this fixture's selection record and capacitor LEF.
+        (self.root / "stage.py").write_text(
+            "import hashlib, sys\nfrom pathlib import Path\n"
+            f"real, root = Path({str(REAL)!r}), Path({str(self.root)!r})\n"
+            "sys.path[:0] = [str(real), str(real / 'flow/shuttle-stream/selection-carrier')]\n"
+            "import stage_lefs\n"
+            "stage_lefs.stored.ROOT = root\n"
+            "stage_lefs.MIM = hashlib.sha256(Path(sys.argv[2]).read_bytes()).hexdigest()\n"
+            "stage_lefs.main()\n"
+        )
+        note = f'#!/bin/bash\necho "$(basename "$0") $*" >> "{self.log}"\n'
+        python = (
+            f'{note}if [[ "$1" == *stage_lefs.py ]]; then exec "{sys.executable}" "{self.root}/stage.py" "${{@:2}}"; fi\n'
+            f'if [[ "$1" == - ]]; then exec "{sys.executable}" -; fi\n'
+        )
+        # The store's `verify` and `get`, on the objects under `objects/`.
+        klt = (
+            f"#!{sys.executable}\nimport sys\nfrom pathlib import Path\n"
+            f"sys.path[:0] = [{str(REAL)!r}, {str(REAL / 'verification')!r}]\n"
+            f"if sys.argv[1] != 'artifact':\n    open({str(self.log)!r}, 'a').write(' '.join(['klt', *sys.argv[1:]]) + '\\n')\n    sys.exit()\n"
+            "from test_stored_layouts import Store, sha\n"
+            "store = Store()\n"
+            f"store.objects = {{sha(p.read_bytes()): p.read_bytes() for p in Path({str(self.root / 'objects')!r}).glob('*')}}\n"
+            "done = store(['klt', *sys.argv[1:]])\n"
+            "print(done.stdout, end='')\nprint(done.stderr, end='', file=sys.stderr)\nsys.exit(done.returncode)\n"
+        )
+        for name, text in {"python": python, "klt": klt, **dict.fromkeys(("cmp", "cp", "git", "uvx", "openroad", "klayout"), note)}.items():
+            (self.bin / name).write_text(text)
+            (self.bin / name).chmod(0o755)
+
+    def replay(self, readme, marker, connected=False):
+        """The exit status of the README's block holding `marker`, and the commands it reached."""
+        blocks = [b.partition("```")[0] for b in (REAL / readme).read_text().split("```sh\n")[1:]]
+        (block,) = [b for b in blocks if marker in b]
+        self.log.write_text("")
+        environment = {k: v for k, v in os.environ.items() if k not in (stored.ENV_BROKER, "CRYO_EARLIER_SELECTION")}
+        environment.update(PATH=f"{self.bin}:/usr/bin:/bin", PDK_ROOT=str(self.root))
+        if connected:
+            environment[stored.ENV_BROKER] = "http://broker.invalid"
+        done = subprocess.run(
+            ["bash", "-c", block.replace("/tmp/", f"{self.tmp}/")], cwd=self.root, env=environment, capture_output=True, text=True
+        )
+        return done, self.log.read_text().splitlines()
+
+    def test_the_boundary_extraction_reads_the_block_its_manifest_names(self):
+        import klayout.db as db
+
+        def block(shapes):
+            return write_cell(self.root / "block.gds", "cryo_char_block", [(10 * i, 0, 10 * i + 5, 5) for i in range(shapes)])
+
+        work = self.root / "layout/_work"
+        work.mkdir()
+        outputs = [work / "boundary.gds", work / "boundary.spice"]
+
+        def extracted():
+            """The top-level shapes of the stream `klt extract` was given."""
+            layout = db.Layout()
+            layout.read(str(outputs[0]))
+            return layout.cell("cryo_char_block").shapes(layout.layer(34, 0)).size()
+
+        def run(connected):
+            for path in outputs:
+                path.write_text("an earlier run's")
+            return self.replay("layout/block/README.md", "boundary.gds", connected)
+
+        track(self.root, self.BLOCK, block(1))
+        cite(self.root, "block", git_held(self.root, self.BLOCK))
+        done, reached = run(connected=False)
+        self.assertEqual((done.returncode, extracted()), (0, 1), done.stderr)
+        self.assertIn("klt extract", reached[-1])
+
+        newer = block(2)
+        cite_stored(self.root, "block", commit(self.root, self.BLOCK, newer))
+        (self.root / "objects").mkdir()
+        for gzip_file in ("stale", "absent"):
+            if gzip_file == "absent":
+                (self.root / self.BLOCK).unlink()
+            for connected, why in ((False, "NoBroker"), (True, "did not report ok")):
+                with self.subTest(gzip=gzip_file, connected=connected):
+                    done, reached = run(connected)
+                    self.assertNotEqual(done.returncode, 0)
+                    self.assertIn(why, done.stderr)
+                    self.assertEqual(reached, ["python -"])
+                    self.assertEqual([p.exists() for p in outputs], [False, False])
+            with self.subTest(gzip=gzip_file, held=True):
+                (self.root / "objects/newer").write_bytes(newer)
+                done, reached = run(connected=True)
+                self.assertEqual((done.returncode, extracted()), (0, 2), done.stderr)
+                self.assertIn("klt extract", reached[-1])
+                (self.root / "objects/newer").unlink()
+
+    def test_a_refused_stage_writes_nothing_and_stops_its_replay(self):
+        kept = write_cell(self.root / "selection.gds", "sw_bank_26", [(0, 0, 187, 101)])
+        for recipe, (readme, marker, staged, last) in self.STAGED.items():
+            lefs = self.tmp / staged
+            track(self.root, self.SELECTION, kept)
+            cite(self.root, "selection", sha(kept))
+            with self.subTest(recipe=recipe, staged=True):
+                done, reached = self.replay(readme, marker)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertIn(last, reached[-1])
+                self.assertIn("SIZE 187.0000 BY 101.0000", (lefs / "sw_bank_26.lef").read_text())
+            other = write_cell(self.root / "selection.gds", "sw_bank_26", [(0, 0, 200, 101)])
+            for why, raw in (("NoBroker", kept + b"\0"), ("not the saved block's bank", other)):
+                if why == "NoBroker":
+                    revision = commit(self.root, self.SELECTION, raw)
+                    cite(self.root, "selection", revision.sha256)
+                else:
+                    track(self.root, self.SELECTION, raw)
+                    cite(self.root, "selection", sha(raw))
+                for existing in (True, False):
+                    with self.subTest(recipe=recipe, why=why, existing=existing):
+                        shutil.rmtree(lefs, ignore_errors=True)
+                        if existing:
+                            lefs.mkdir(parents=True)
+                            (lefs / "sw_bank_26.lef").write_text("an earlier run's")
+                        done, reached = self.replay(readme, marker)
+                        self.assertNotEqual(done.returncode, 0)
+                        self.assertIn(why, done.stderr)
+                        self.assertIn("stage_lefs.py", reached[-1])
+                        found = tree(lefs) if lefs.exists() else None
+                        self.assertEqual(found, {"sw_bank_26.lef": sha(b"an earlier run's")} if existing else None)
 
 
 def rename_spot_inputs(root, rename):

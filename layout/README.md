@@ -641,6 +641,11 @@ gzip -9n -c /tmp/selection-populated.gds > populated-selection-<sha256[:12]>.gds
 gh release upload stored-layouts populated-selection-<sha256[:12]>.gds.gz   # `gh release create stored-layouts` on the first delivery
 ```
 
+`deliver` reads the produced GDS once for its size, its digest and, up to the
+limit, the bytes it compresses. A file replaced after that read cannot bypass
+the limit: the tracked gzip holds the bytes measured, and a `put` of other
+bytes is refused with the checkout unchanged.
+
 `deliver` accepts only the five repository paths above. It normalizes a
 leading `./` and rejects parent traversal and symlink redirects. For a
 stored revision, use a store-connected worker with all tracked changes

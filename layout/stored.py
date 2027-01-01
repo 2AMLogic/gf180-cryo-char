@@ -477,6 +477,22 @@ def _head(root: Path) -> str:
     return head.stdout.strip()
 
 
+def _snapshot(gds: Path) -> tuple[bytes | None, str, int]:
+    """The bytes of ``gds`` (None when it is over the limit), its sha256 and its
+    size, all from one read. A producer replacing the file meanwhile therefore
+    cannot have one stream measured and another delivered."""
+    with open(gds, "rb") as handle:
+        data = handle.read(LIMIT_BYTES + 1)
+        digest, size = hashlib.sha256(data), len(data)
+        if size <= LIMIT_BYTES:
+            return data, digest.hexdigest(), size
+        del data
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+            size += len(chunk)
+    return None, digest.hexdigest(), size
+
+
 def _publish(revision_summary: Path, summary: str, manifest: Path, entries: str) -> None:
     """Create a revision's two files, or neither. Both names are taken with
     exclusive creation before either is written, so of two deliveries of the
@@ -508,24 +524,23 @@ def deliver(gds, layout: str, *, command: str, checks: list[str], root=None) -> 
     manifest and summary, the result carries ``stored`` (the manifest's path),
     and no tracked stream is added or replaced. A revision already committed
     is left exactly as it is, and is named again only when its pair is whole
-    and the store still holds the object (:func:`custody`)."""
+    and the store still holds the object (:func:`custody`).
+
+    ``gds`` is read once to choose between the two and to name the revision
+    (:func:`_snapshot`). If the file is replaced after that, a tracked gzip still
+    holds the bytes that were measured, and a ``put`` of other bytes is refused."""
     root, gds = _root(root), Path(gds)
     name = intended(layout)
-    size = gds.stat().st_size
+    data, sha256, size = _snapshot(gds)
     destination = f"{name}.gz" if size <= LIMIT_BYTES else f"{name}.revisions"
     target = root / destination
     if target.resolve() != root.resolve() / destination:
         raise StoredError(f"{destination} is redirected by a symlink")
-    sha256 = sha256_file(gds)
     held = {"sha256": sha256, "bytes": size}
-    if size <= LIMIT_BYTES:
-        target.write_bytes(gzip.compress(gds.read_bytes(), compresslevel=9, mtime=0))
-        return {
-            **held,
-            "path": target.name,
-            "gzip_sha256": sha256_file(target),
-            "gzip_bytes": target.stat().st_size,
-        }
+    if data is not None:
+        packed = gzip.compress(data, compresslevel=9, mtime=0)
+        target.write_bytes(packed)
+        return {**held, "path": target.name, "gzip_sha256": _sha(packed), "gzip_bytes": len(packed)}
     directory = target
     manifest = directory / f"{sha256}.artifacts.json"
     held.update(path=Path(name).name, stored=manifest.relative_to(root).as_posix())

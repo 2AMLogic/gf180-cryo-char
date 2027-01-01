@@ -25,7 +25,6 @@ def main():
     with args.mim_lef.open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != MIM:
             raise ValueError("Expected the four physical Kelvin capacitor abstracts")
-    args.output.mkdir(parents=True, exist_ok=True)
     libraries = args.route_pdk / "libs.ref"
     cell = libraries / LIB
     files = {
@@ -44,16 +43,19 @@ def main():
     # saved selection block holds, not the rebuilt one.
     if earlier_selection.enabled():
         files["sw_bank_26.lef"] = earlier_selection.path(BANK)
+    # Before anything is written: a refused bank, or a saved block that cannot be
+    # read, must not leave a directory of abstracts a later step would accept.
+    check_bank(files["sw_bank_26.lef"])
+    args.output.mkdir(parents=True, exist_ok=True)
     for name, source in files.items():
         shutil.copyfile(source, args.output / name)
-    check_bank(args.output / "sw_bank_26.lef")
 
 
 def check_bank(lef):
-    """Refuse a staged `sw_bank_26` abstract whose SIZE is not that of the cell in the
+    """Refuse a `sw_bank_26` abstract whose SIZE is not that of the cell in the
     saved selection block: the revision `populated-selection.json` names, which is the
     tracked gzip or, for a stored revision, its hash-checked `klt artifact get`. A
-    revision that cannot be verified and fetched stops the staging."""
+    revision that cannot be verified and fetched stops the staging before it writes."""
     import klayout.db as db
 
     layout = db.Layout()
@@ -65,7 +67,7 @@ def check_bank(lef):
         box.height(),
     ):
         raise ValueError(
-            "The staged sw_bank_26 abstract is not the saved block's bank; "
+            "The sw_bank_26 abstract to stage is not the saved block's bank; "
             f"set {earlier_selection.ENV}=1 to stage the one the carrier records used"
         )
 
