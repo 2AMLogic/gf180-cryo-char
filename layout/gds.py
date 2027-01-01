@@ -7,6 +7,7 @@ Strips GDSII timestamps so committed streams stay byte-reproducible, while keepi
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 from klayout import db
@@ -37,3 +38,12 @@ def write_gds(
     dest = Path(path)
     layout.write(str(dest), save_options(dbu=dbu, cell=cell))
     return dest
+
+
+def write_gds_digest(layout: db.Layout, path: Path | str) -> str:
+    """Write ``layout`` to ``path`` as :func:`write_gds` does and return the sha256 of
+    the bytes serialized from it. The digest is the in-memory layout's, not the
+    file's, so a file replaced afterwards does not match it."""
+    data = layout.write_bytes(save_options())
+    Path(path).write_bytes(data)
+    return hashlib.sha256(data).hexdigest()

@@ -42,7 +42,7 @@ from layout.block import macros as catalogue
 from layout.block import receiver
 from layout.block.floorplan import place
 from layout.block.macros import CONTROLLER, Macro
-from layout.gds import write_gds
+from layout.gds import write_gds_digest
 from layout.records import sha256_file
 
 HERE = Path(__file__).resolve().parent
@@ -282,7 +282,7 @@ def build(out: Path, scenario: str = "region", work: Path | None = None) -> dict
         raise ValueError(f"the block draws {top.bbox()}, not its outline")
 
     gds = out / f"{contract['top']}.gds"
-    write_gds(layout, gds)
+    gds_sha256 = write_gds_digest(layout, gds)
     lef = out / f"{contract['top']}.lef"
     write_lef(lef, placement, top, pins, contract)
     def_file = out / f"{contract['top']}.def"
@@ -293,6 +293,7 @@ def build(out: Path, scenario: str = "region", work: Path | None = None) -> dict
         [str(gds), "--top", contract["top"], "--boundary-pins", "--join", str(HERE / "pin-groups.json"),
          "--out", str(pins_doc)]
     )
+    confirm_pins(pins_doc, gds_sha256)
     spice = out / f"{contract['top']}.spice"
     netlist.cmd_emit([str(def_file), "--pins", str(pins_doc), "--out", str(spice)])
     request = out / "lvs.req.json"
@@ -311,7 +312,11 @@ def build(out: Path, scenario: str = "region", work: Path | None = None) -> dict
         "outline_um": {"origin": [0, 0], "width": placement.width_nm / 1000, "height": placement.height_nm / 1000},
         "dbu_um": 0.001,
         "files": {
-            name: {"name": path.name, "sha256": sha256_file(path), "bytes": path.stat().st_size}
+            name: {
+                "name": path.name,
+                "sha256": gds_sha256 if name == "gds" else sha256_file(path),
+                "bytes": path.stat().st_size,
+            }
             for name, path in (
                 ("gds", gds), ("lef", lef), ("def", def_file), ("reference", spice),
                 ("request", request), ("pins", pins_doc),
@@ -359,17 +364,29 @@ def _relative(path: Path) -> str:
     return str(Path(path).resolve().relative_to(catalogue.REPO_ROOT))
 
 
+def confirm_pins(pins_doc: Path, gds_sha256: str) -> None:
+    """Refuse a pins document that was not read from the GDS the builder wrote."""
+    found = json.loads(pins_doc.read_text()).get("gds_sha256")
+    if found != gds_sha256:
+        raise ValueError(f"{pins_doc} was read from GDS {str(found)[:12]}, not the {gds_sha256[:12]} this build wrote")
+
+
 def install(out: Path, manifest: dict, command: str = "python3 -m layout.block.build --install") -> Path:
     """Copy a built block into ``layout/block/``: the GDS as ``layout.stored``
     delivers it, the rest as written, the manifest naming the committed files.
     The GDS is written without a timestamp, so the same build gives the same
     bytes. Up to the tracked-layout limit it is the gzip beside the manifest;
     above it the raw stream goes to the artifact store before anything here is
-    touched, and the manifest names the stored revision instead."""
+    touched, and the manifest names the stored revision instead. Only the GDS the
+    build wrote and read its pins from is delivered: another file at that path
+    never had the checks the delivery states."""
     gds = out / manifest["files"]["gds"]["name"]
+    built = manifest["files"]["gds"]["sha256"]
+    confirm_pins(out / manifest["files"]["pins"]["name"], built)
     held = stored.deliver(
         gds,
         f"layout/block/{gds.name}.gz",
+        expected=built,
         command=command,
         checks=[
             "the stream has the one top cell of the contract",

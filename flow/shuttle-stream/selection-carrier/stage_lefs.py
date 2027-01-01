@@ -4,7 +4,6 @@ import argparse
 import hashlib
 from pathlib import Path
 import re
-import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -22,9 +21,6 @@ def main():
     for name in ("route_pdk", "mim_lef", "output"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args()
-    with args.mim_lef.open("rb") as f:
-        if hashlib.file_digest(f, "sha256").hexdigest() != MIM:
-            raise ValueError("Expected the four physical Kelvin capacitor abstracts")
     libraries = args.route_pdk / "libs.ref"
     cell = libraries / LIB
     files = {
@@ -43,16 +39,20 @@ def main():
     # saved selection block holds, not the rebuilt one.
     if earlier_selection.enabled():
         files["sw_bank_26.lef"] = earlier_selection.path(BANK)
-    # Before anything is written: a refused bank, or a saved block that cannot be
-    # read, must not leave a directory of abstracts a later step would accept.
-    check_bank(files["sw_bank_26.lef"])
+    # Each abstract is read once, so the bytes checked are the bytes staged. All
+    # checks come before anything is written: a refused bank, or a saved block that
+    # cannot be read, must not leave abstracts a later step would accept.
+    staged = {name: source.read_bytes() for name, source in files.items()}
+    if hashlib.sha256(staged["mim.lef"]).hexdigest() != MIM:
+        raise ValueError("Expected the four physical Kelvin capacitor abstracts")
+    check_bank(staged["sw_bank_26.lef"])
     args.output.mkdir(parents=True, exist_ok=True)
-    for name, source in files.items():
-        shutil.copyfile(source, args.output / name)
+    for name, data in staged.items():
+        (args.output / name).write_bytes(data)
 
 
-def check_bank(lef):
-    """Refuse a `sw_bank_26` abstract whose SIZE is not that of the cell in the
+def check_bank(lef: bytes):
+    """Refuse the bytes of a `sw_bank_26` abstract whose SIZE is not that of the cell in the
     saved selection block: the revision `populated-selection.json` names, which is the
     tracked gzip or, for a stored revision, its hash-checked `klt artifact get`. A
     revision that cannot be verified and fetched stops the staging before it writes."""
@@ -61,7 +61,7 @@ def check_bank(lef):
     layout = db.Layout()
     layout.read(str(stored.named("selection").path))
     box = layout.cell("sw_bank_26").bbox()
-    size = re.search(r"^\s*SIZE\s+(\S+)\s+BY\s+(\S+)\s*;", lef.read_text(), re.M)
+    size = re.search(r"^\s*SIZE\s+(\S+)\s+BY\s+(\S+)\s*;", lef.decode(), re.M)
     if size is None or (round(float(size[1]) / layout.dbu), round(float(size[2]) / layout.dbu)) != (
         box.width(),
         box.height(),

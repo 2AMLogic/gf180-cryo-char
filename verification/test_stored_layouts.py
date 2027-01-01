@@ -130,10 +130,19 @@ class Store:
         return subprocess.CompletedProcess(command, 0, "", "")
 
 
+BUNDLES = [key for key, (*_, kind) in stored.RECORDS.items() if kind == "bundle"]
+
+
+def bundle_pins(key):
+    """The pins document of the block bundle `key`'s record describes."""
+    return Path(stored.RECORDS[key][1]).with_name("pins.json").as_posix()
+
+
 def checkout(tmp):
     """This repository's records and pins, and none of its layouts."""
     root = Path(tmp)
-    for name in ("layout/toolchain.json", "signoff/klt-pin.txt", *{record for _, record, *_ in stored.RECORDS.values()}):
+    records = {record for _, record, *_ in stored.RECORDS.values()}
+    for name in ("layout/toolchain.json", "signoff/klt-pin.txt", *records, *map(bundle_pins, BUNDLES)):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(REAL / name, root / name)
     (root / "README.md").write_text("# fixture\n")
@@ -141,14 +150,22 @@ def checkout(tmp):
 
 
 def cite(root, key, value):
-    """Make `key`'s record name its layout by `value`: a digest, or a bundle's GDS entry."""
-    _, record, field, _ = stored.RECORDS[key]
+    """Make `key`'s record name its layout by `value`: a digest, or a bundle's GDS
+    entry, with the bundle's pins read from that GDS as a build leaves them."""
+    _, record, field, kind = stored.RECORDS[key]
     document = json.loads((root / record).read_text())
     *parents, leaf = field.split(".")
     node = document
     for part in parents:
         node = node[part]
     node[leaf] = value
+    if kind == "bundle":
+        pins = root / bundle_pins(key)
+        drawn = json.loads(pins.read_text())
+        if drawn["gds_sha256"] != value["sha256"]:
+            drawn["gds_sha256"] = value["sha256"]
+            pins.write_text(json.dumps(drawn, indent=2, sort_keys=True) + "\n")
+            document["files"]["pins"].update(sha256=sha(pins.read_bytes()), bytes=pins.stat().st_size)
     (root / record).write_text(json.dumps(document, indent=2) + "\n")
 
 
@@ -235,6 +252,29 @@ def write_cell(path, name, boxes):
 
 
 @contextlib.contextmanager
+def replaced_after_read(path, data):
+    """A concurrent writer: once `path` was first read and closed, it holds `data`."""
+    real_open, pending = io.open, [True]
+
+    def opening(file, *arguments, **options):
+        handle = real_open(file, *arguments, **options)
+        if pending and isinstance(file, (str, os.PathLike)) and Path(file) == path:
+            pending.clear()
+            read, fresh = io.BytesIO(handle.read()), path.with_name("fresh")
+            handle.close()
+            with real_open(fresh, "wb") as out:
+                out.write(data)
+            os.replace(fresh, path)
+            return read
+        return handle
+
+    with mock.patch("io.open", opening), mock.patch("builtins.open", opening):
+        yield
+    if pending or path.read_bytes() != data:
+        raise AssertionError(f"{path} was not read, or not replaced")
+
+
+@contextlib.contextmanager
 def worker(store, connected=True):
     """A host whose `klt` is `store`, with or without an artifact broker."""
     environment = {k: v for k, v in os.environ.items() if k != stored.ENV_BROKER}
@@ -267,7 +307,7 @@ class SizeRule(Fixture):
     def test_a_gds_at_the_limit_stays_the_tracked_gzip(self):
         data = b"\0" * stored.LIMIT_BYTES
         with worker(self.store, connected=False):
-            held = stored.deliver(self.produce(data), self.LAYOUT, command="build", checks=["drawn"], root=self.root)
+            held = stored.deliver(self.produce(data), self.LAYOUT, expected=sha(data), command="build", checks=["drawn"], root=self.root)
             self.assertEqual(self.store.calls, [])
             tracked = self.root / self.LAYOUT
             self.assertEqual(gzip.decompress(tracked.read_bytes()), data)
@@ -283,7 +323,8 @@ class SizeRule(Fixture):
             )
             self.assertFalse((self.root / "layout/block/v2/cryo_char_block.gds.revisions").exists())
             cite(self.root, "block-v2", held)
-            self.assertEqual(stored.named("block-v2", root=self.root).path, tracked)
+            read = stored.named("block-v2", root=self.root)
+            self.assertEqual((read.revision, read.path.read_bytes()), (None, tracked.read_bytes()))
             self.assertEqual(self.store.calls, [])
 
     def test_a_gds_replaced_while_it_is_read_cannot_bypass_the_rule(self):
@@ -329,11 +370,13 @@ class SizeRule(Fixture):
                     mock.patch.object(Path, "stat", swapping_stat),
                 ):
                     try:
-                        held = stored.deliver(gds, self.LAYOUT, command="build", checks=["drawn"], root=self.root)
+                        held = stored.deliver(gds, self.LAYOUT, expected=sha(first), command="build", checks=["drawn"], root=self.root)
                     except stored.StoredError as exc:
                         held = None
-                        self.assertIn("not the digest the file is named by", str(exc))
+                        self.assertRegex(str(exc), "not the digest the file is named by|its checks were run on")
                 gds.unlink()
+                if held is not None:  # only the stream that was checked is ever delivered
+                    self.assertEqual(held["sha256"], sha(first))
                 if held is None:  # refused: nothing in the checkout moved
                     self.assertEqual(tree(self.root), before)
                 elif "stored" in held:
@@ -347,6 +390,23 @@ class SizeRule(Fixture):
                 shutil.rmtree(self.root / f"{stored.intended(self.LAYOUT)}.revisions", ignore_errors=True)
                 track(self.root, self.LAYOUT, b"the revision delivered before the rule")
 
+    def test_only_the_raw_stream_the_checks_were_run_on_is_delivered(self):
+        track(self.root, self.LAYOUT, b"the revision delivered before the rule")
+        for size in (stored.LIMIT_BYTES, stored.LIMIT_BYTES + 1):
+            checked, other = b"\1" * size, b"\2" * size
+            packed = gzip.compress(b"\1" * 100) + b"\0" * (size - stored.LIMIT_BYTES) * size
+            for case, data, expected, why in (
+                ("another stream", other, sha(checked), f"not the {sha(checked)[:12]} its checks were run on"),
+                ("no digest", checked, None, "its checks were run on"),
+                ("a gzip stream", packed, sha(packed), "is a gzip stream"),
+            ):
+                gds = self.produce(data)
+                before = tree(self.root)
+                with self.subTest(size=size, case=case), worker(self.store):
+                    with self.assertRaisesRegex(stored.StoredError, why):
+                        stored.deliver(gds, self.LAYOUT, expected=expected, command="build", checks=["drawn"], root=self.root)
+                    self.assertEqual((tree(self.root), self.store.calls), (before, []))
+
     def test_one_byte_over_is_stored_whole_however_small_its_gzip(self):
         data = b"\0" * (stored.LIMIT_BYTES + 1)
         self.assertLess(len(gzip.compress(data)), stored.LIMIT_BYTES)
@@ -354,7 +414,7 @@ class SizeRule(Fixture):
         gds = self.produce(data)
         before = tree(self.root)
         with worker(self.store):
-            held = stored.deliver(gds, self.LAYOUT, command="python3 build.py --x", checks=["drawn"], root=self.root)
+            held = stored.deliver(gds, self.LAYOUT, expected=sha(data), command="python3 build.py --x", checks=["drawn"], root=self.root)
         name = "layout/block/v2/cryo_char_block.gds"
         manifest = f"{name}.revisions/{sha(data)}.artifacts.json"
         summary = f"{name}.revisions/{sha(data)}.summary.json"
@@ -392,17 +452,17 @@ class SizeRule(Fixture):
         for connected in (True, False):
             with self.subTest(connected=connected), worker(self.store, connected=connected):
                 with self.assertRaisesRegex(stored.StoredError, "klt artifact put .* exited 1"):
-                    stored.deliver(gds, self.LAYOUT, command="build", checks=["drawn"], root=self.root)
+                    stored.deliver(gds, self.LAYOUT, expected=stored.sha256_file(gds), command="build", checks=["drawn"], root=self.root)
                 self.assertEqual(tree(self.root), before)
 
     def test_a_revision_is_written_once_and_the_next_one_adds_a_pair(self):
         first, second = b"\1" * (stored.LIMIT_BYTES + 1), b"\2" * (stored.LIMIT_BYTES + 2)
         with worker(self.store):
-            one = stored.deliver(self.produce(first), self.LAYOUT, command="build", checks=["drawn"], root=self.root)
+            one = stored.deliver(self.produce(first), self.LAYOUT, expected=sha(first), command="build", checks=["drawn"], root=self.root)
             written = tree(self.root)
-            again = stored.deliver(self.produce(first), self.LAYOUT, command="rebuild", checks=["other"], root=self.root)
+            again = stored.deliver(self.produce(first), self.LAYOUT, expected=sha(first), command="rebuild", checks=["other"], root=self.root)
             self.assertEqual((again, tree(self.root), self.store.verbs()), (one, written, ["put", "verify", "verify"]))
-            two = stored.deliver(self.produce(second), self.LAYOUT, command="build", checks=["drawn"], root=self.root)
+            two = stored.deliver(self.produce(second), self.LAYOUT, expected=sha(second), command="build", checks=["drawn"], root=self.root)
         self.assertNotEqual(one["stored"], two["stored"])
         after = tree(self.root)
         self.assertEqual({k: after[k] for k in written if k != "produced.gds"}, {k: v for k, v in written.items() if k != "produced.gds"})
@@ -420,11 +480,15 @@ class SizeRule(Fixture):
             "reference": "cryo_char_block.spice", "request": "lvs.req.json", "pins": "pins.json",
         }  # fmt: skip
 
-        def install(data):
+        def install(data, swapped=None, pins_of=None):
+            """Install a build of `data`; `swapped` replaces its GDS once it was built."""
             manifest = {"files": {}, "sources": {}}
+            pins = json.dumps({"gds_sha256": sha(data if pins_of is None else pins_of)}).encode()
             for key, name in names.items():
-                (out / name).write_bytes(data if key == "gds" else key.encode())
+                (out / name).write_bytes({"gds": data, "pins": pins}.get(key, key.encode()))
                 manifest["files"][key] = {"name": name, "sha256": sha((out / name).read_bytes()), "bytes": (out / name).stat().st_size}
+            if swapped is not None:
+                (out / names["gds"]).write_bytes(swapped)
             with mock.patch.object(block_build, "HERE", here), mock.patch.object(stored, "ROOT", self.root):
                 return json.loads(block_build.install(out, manifest).read_text())["files"]["gds"]
 
@@ -437,9 +501,17 @@ class SizeRule(Fixture):
             self.assertEqual((tracked["name"], tracked["sha256"]), ("cryo_char_block.gds", sha(at_limit)))
             over = b"\0" * (stored.LIMIT_BYTES + 1)
             kept = gzip_file.read_bytes()
+            # A GDS that is not the one the build checked, or read its pins from,
+            # is not delivered at either size.
+            before = tree(here)
+            for data, other in ((at_limit, over), (over, at_limit), (over, b"\1" + over[1:])):
+                with self.assertRaisesRegex(stored.StoredError, "its checks were run on"):
+                    install(data, swapped=other)
+                with self.assertRaisesRegex(ValueError, "was read from GDS"):
+                    install(data, pins_of=other)
+            self.assertEqual((tree(here), self.store.calls), (before, []))
             # Even a successful put must not install any part of a bundle if
             # the store cannot verify the object it claimed was already there.
-            before = tree(here)
             self.store.objects[sha(over)] = b"!" + over[1:]
             with self.assertRaisesRegex(stored.StoredError, "hash_mismatch"):
                 install(over)
@@ -485,7 +557,7 @@ class SizeRule(Fixture):
         gds = self.produce(b"\0" * (stored.LIMIT_BYTES + 1))
         with mock.patch.dict(os.environ, {stored.ENV_BROKER: "http://broker.invalid"}):
             with mock.patch.object(stored, "_klt", self.store), self.assertRaisesRegex(stored.StoredError, "tracked files differ from HEAD"):
-                stored.deliver(gds, self.LAYOUT, command="build", checks=["drawn"], root=self.root)
+                stored.deliver(gds, self.LAYOUT, expected=stored.sha256_file(gds), command="build", checks=["drawn"], root=self.root)
         self.assertEqual(self.store.calls, [])
         self.assertEqual(stored.revisions(self.LAYOUT, self.root), [])
 
@@ -504,8 +576,121 @@ class SizeRule(Fixture):
                     [ast.literal_eval(call.args[1]) for call in delivered],
                     [f"layout/block/{version}/cryo_char_block.gds.gz"],
                 )
+                # It delivers the layout it checked, and says of the route what
+                # the evidence for the DEFs it read metal from still shows.
+                stated = {keyword.arg: ast.unparse(keyword.value) for keyword in delivered[0].keywords}
+                self.assertEqual(stated["expected"], "gds_sha256")
+                self.assertIn("gds_sha256 = write_gds_digest(layout, gds_path)", source)
+                self.assertIn("route.check()", stated["checks"])
                 self.assertIn('"gds": gds_entry,', source)
                 self.assertNotIn('"cryo_char_block.gds.gz"', source.replace(f'"layout/block/{version}/cryo_char_block.gds.gz"', ""))
+
+
+class Routes(unittest.TestCase):
+    """`--reuse-route` in the v1 and v2 builders, with OpenROAD a stand-in that
+    always writes both DEFs, as the tool does for a route that failed."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.work = Path(temp.name)
+        self.lefs, self.router_def = self.work / "router_lefs", self.work / "router_input.def"
+        self.lefs.mkdir()
+        self.runs = 0
+        self.complete, self.drc = 1, ""
+
+    def openroad(self, command, **options):
+        self.assertEqual(command[0], "openroad")
+        self.runs += 1
+        script = Path(command[-1]).read_text()
+        written = Path(script.split('write_def "')[1].split('"')[0])
+        written.write_text(f"DEF {written.name}, run {self.runs}\n")
+        first = written.name.startswith("pass1")
+        Path(script.split('-output_drc "')[1].split('"')[0]).write_text("" if first else self.drc)
+        flag = script.split('puts "')[1].split(":")[0]
+        options["stdout"].write(f"{flag}: {1 if first else self.complete}\n")
+        return subprocess.CompletedProcess(command, 0)
+
+    def builder(self, version):
+        sys.path.insert(0, str(REAL / "layout/block"))
+        builder = __import__(f"build_{version}")
+        nets = "".join(f"   - {name} ( a b ) + USE SIGNAL ;\n" for name in [*sorted(builder.M5_CAPABLE_NETS), "s1"])
+        self.router_def.write_text(f"DESIGN b ;\nNETS {len(builder.M5_CAPABLE_NETS) + 1} ;\n{nets}END NETS\nEND DESIGN\n")
+        (self.lefs / "00_tech.lef").write_text("tech\n")
+        layer_map = self.work / "gf180mcu.lyt"
+        layer_map.write_text("map\n")
+        placement = mock.Mock(width_nm=10, height_nm=10)
+
+        def route(reuse):
+            patches = {"KLAYOUT_LYT": layer_map, "route_masks": lambda *_, **__: {}}
+            arguments = (self.work, self.lefs, self.router_def, *([placement] if version == "v2" else []))
+            with mock.patch.multiple(builder, **patches), mock.patch.object(builder.subprocess, "run", self.openroad), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                return builder.route_block(*arguments, reuse=reuse)
+
+        return route
+
+    def test_a_failed_route_is_never_reused(self):
+        for version in ("v1", "v2"):
+            route = self.builder(version)
+            for failure in ({"complete": 0, "drc": ""}, {"complete": 1, "drc": "violation type: Short\n"}):
+                with self.subTest(version=version, **failure):
+                    self.complete, self.drc = failure["complete"], failure["drc"]
+                    for reuse in (False, True, True):
+                        before = self.runs
+                        with self.assertRaises(RuntimeError):
+                            route(reuse)
+                        # Both DEFs are there, and the second run routed again all the same.
+                        self.assertTrue((self.work / "or_out/routed.def").is_file())
+                        self.assertTrue((self.work / "or_out/pass1_routed.def").is_file())
+                        self.assertEqual(self.runs, before + 2)
+                    self.complete, self.drc = 1, ""
+                    route(True)
+                    self.assertEqual(self.runs, before + 4)
+                    # A failure after a passing route leaves nothing to reuse either.
+                    self.complete = 0
+                    with self.assertRaises(RuntimeError):
+                        route(False)
+                    with self.assertRaises(RuntimeError):
+                        route(True)
+
+    def test_a_passing_route_is_reused_for_its_own_inputs_and_defs_alone(self):
+        for version in ("v1", "v2"):
+            route = self.builder(version)
+            made = route(False)
+            defs = {path.name: sha(path.read_bytes()) for path in made.defs}
+            runs = self.runs
+            again = route(True)
+            self.assertEqual((self.runs, again.check()), (runs, made.check()))
+            for digest in defs.values():
+                self.assertIn(digest, again.check())
+            receipt = self.work / "or_out/route.json"
+            extra = self.lefs / f"10_other_{version}.lef"
+            for case, change in {
+                "the router DEF": lambda: self.router_def.write_text(self.router_def.read_text() + "#\n"),
+                "a LEF": lambda: (self.lefs / "00_tech.lef").write_text(f"tech {self.runs}\n"),
+                "another LEF": lambda: extra.write_text("other\n"),
+                "the layer map": lambda: (self.work / "gf180mcu.lyt").write_text(f"map {self.runs}\n"),
+                "the first DEF": lambda: again.defs[0].write_text("another route"),
+                "the second DEF": lambda: again.defs[1].write_text("another route"),
+                "no first DEF": lambda: again.defs[0].unlink(),
+                "no receipt": receipt.unlink,
+                "half a receipt": lambda: receipt.write_text(receipt.read_text()[:40]),
+                "an empty receipt": lambda: receipt.write_text("{}"),
+            }.items():
+                with self.subTest(version=version, case=case):
+                    change()
+                    runs = self.runs
+                    fresh = route(True)
+                    self.assertEqual(self.runs, runs + 2)
+                    fresh.check()
+                    route(True)
+                    self.assertEqual(self.runs, runs + 2)
+            # DEFs replaced while the builder read its metal from them are not vouched for.
+            held = route(True)
+            held.defs[1].write_text("another route")
+            with self.assertRaisesRegex(RuntimeError, "not the ones the passing route wrote"):
+                held.check()
 
 
 class Custody(Fixture):
@@ -723,6 +908,52 @@ class Readers(Fixture):
                     self.assertEqual(stored.main(["get", "selection", str(out)]), 1)
                 self.assertFalse(out.exists())
 
+    def test_a_tracked_gzip_replaced_after_it_was_verified_never_reaches_the_reader(self):
+        other = gzip.compress(b"another revision", mtime=0)
+        for key, (layout, *_, kind) in stored.RECORDS.items():
+            data = f"{key}, as recorded".encode()
+
+            def deliver():
+                raw, packed = track(self.root, layout, data)
+                cite(self.root, key, {"bundle": git_held(self.root, layout), "raw": raw, "file": packed}[kind])
+                return (self.root / layout).read_bytes()
+
+            def run(*arguments):
+                with mock.patch.object(stored, "ROOT", self.root), contextlib.redirect_stdout(io.StringIO()) as said:
+                    self.assertEqual(stored.main([*map(str, arguments)]), 0)
+                return said.getvalue()
+
+            with self.subTest(key=key, reader="named"):
+                packed = deliver()
+                with replaced_after_read(self.root / layout, other):
+                    held = stored.named(key, root=self.root)
+                # The very file the record binds, and its raw GDS.
+                self.assertEqual((held.path.read_bytes(), held.raw()), (packed, data))
+                self.assertEqual(stored.Held(held.path, held.sha256, packed=packed).raw(), data)
+            with self.subTest(key=key, reader="get"):
+                deliver()
+                out = self.root / "out.gds"
+                with replaced_after_read(self.root / layout, other):
+                    said = run("get", key, out)
+                self.assertEqual(out.read_bytes(), data)
+                self.assertIn(sha(data), said)
+            with self.subTest(key=key, reader="path"):
+                packed = deliver()
+                with replaced_after_read(self.root / layout, other):
+                    printed = Path(run("path", key, "--dir", self.root / "replays").strip())
+                self.assertEqual(printed.read_bytes(), packed)
+                self.assertEqual(printed.name, f"{Path(layout).name.removesuffix('.gds.gz')}-{sha(packed)}.gds.gz")
+
+    def test_a_fetched_file_that_changed_is_not_read_as_the_revision(self):
+        revision = commit(self.root, stored.RECORDS["selection"][0], b"selection, as stored", self.store)
+        cite(self.root, "selection", revision.sha256)
+        with worker(self.store):
+            held = stored.named("selection", root=self.root, dest=self.root / "fetched.gds")
+        self.assertEqual(held.raw(), b"selection, as stored")
+        held.path.write_bytes(b"selection, as swapped")
+        with self.assertRaisesRegex(stored.StoredError, "no longer the verified"):
+            held.raw()
+
     def test_a_record_keeps_its_revision_beside_a_newer_stored_one(self):
         layout = "layout/block/v2/cryo_char_block.gds.gz"
         raw, packed = track(self.root, layout, b"block v2 as delivered")
@@ -730,8 +961,9 @@ class Readers(Fixture):
         cite(self.root, "block-v2", git_held(self.root, layout))
         with worker(self.store, connected=False):
             held = stored.named("block-v2", root=self.root)
-            self.assertEqual((held.path, held.sha256, held.revision), (self.root / layout, raw, None))
-            self.assertEqual(stored.resolve(stored.Binding(layout, file=packed), root=self.root).path, self.root / layout)
+            self.assertEqual((sha(held.path.read_bytes()), held.sha256, held.revision), (packed, raw, None))
+            replayed = stored.resolve(stored.Binding(layout, file=packed), root=self.root)
+            self.assertEqual((sha(replayed.path.read_bytes()), replayed.revision), (packed, None))
         self.assertEqual(self.store.calls, [])
         dest, latest = self.root / "fetched.gds", stored.Binding(layout, raw=newer.sha256)
         with worker(self.store):
@@ -775,11 +1007,11 @@ class Readers(Fixture):
         revision = commit(self.root, layout, selection(187), self.store)
         cite(self.root, "selection", revision.sha256)
         track(self.root, layout, selection(200))  # a stale gzip, with another bank
-        kept = earlier_selection.path("layout/selection/banks/sw_bank_26.lef")
+        kept = earlier_selection.path("layout/selection/banks/sw_bank_26.lef").read_bytes()
         with worker(self.store), mock.patch.object(stored, "ROOT", self.root):
             stage_lefs.check_bank(kept)
             with self.assertRaisesRegex(ValueError, "not the saved block's bank"):
-                stage_lefs.check_bank(REAL / "layout/selection/banks/sw_bank_26.lef")
+                stage_lefs.check_bank((REAL / "layout/selection/banks/sw_bank_26.lef").read_bytes())
             self.store.objects.clear()
             with self.assertRaisesRegex(stored.StoredError, "did not report ok"):
                 stage_lefs.check_bank(kept)
@@ -822,7 +1054,7 @@ class Bindings(Fixture):
             self.assertEqual(self.store.verbs(), ["verify", "get"])
             # The record of the earlier replay still gets the gzip it was given.
             cite(self.root, "power-mesh", packed)
-            self.assertEqual(stored.named("power-mesh", root=self.root).path, self.root / layout)
+            self.assertEqual(sha(stored.named("power-mesh", root=self.root).path.read_bytes()), packed)
             self.assertEqual(self.store.verbs(), ["verify", "get"])
 
     def test_a_git_held_bundle_needs_both_of_its_digests(self):
@@ -905,7 +1137,7 @@ class Publication(Fixture):
         self.summary = directory / f"{sha(self.DATA)}.summary.json"
 
     def deliver(self, command):
-        return stored.deliver(self.gds, self.LAYOUT, command=command, checks=["drawn"], root=self.root)
+        return stored.deliver(self.gds, self.LAYOUT, expected=sha(self.DATA), command=command, checks=["drawn"], root=self.root)
 
     def test_refused_first_verification_publishes_nothing(self):
         before = tree(self.root)
@@ -919,10 +1151,10 @@ class Publication(Fixture):
     def test_delivery_uses_the_canonical_path_for_the_reader_and_retry(self):
         layout = stored.RECORDS["selection"][0]
         with worker(self.store):
-            held = stored.deliver(self.gds, "./" + layout, command="build", checks=["drawn"], root=self.root)
+            held = stored.deliver(self.gds, "./" + layout, expected=sha(self.DATA), command="build", checks=["drawn"], root=self.root)
             cite(self.root, "selection", held["sha256"])
             self.assertEqual(stored.named("selection", root=self.root).raw(), self.DATA)
-            retry = stored.deliver(self.gds, layout, command="retry", checks=["drawn"], root=self.root)
+            retry = stored.deliver(self.gds, layout, expected=sha(self.DATA), command="retry", checks=["drawn"], root=self.root)
         self.assertEqual(held, retry)
         self.assertEqual(self.store.verbs().count("put"), 1)
 
@@ -939,7 +1171,7 @@ class Publication(Fixture):
             for layout in ("../elsewhere.gds.gz", str(elsewhere), "unknown.gds.gz", self.LAYOUT):
                 with self.subTest(gds=gds, layout=layout), worker(self.store):
                     with self.assertRaises(stored.StoredError):
-                        stored.deliver(gds, layout, command="build", checks=["drawn"], root=root)
+                        stored.deliver(gds, layout, expected=sha(gds.read_bytes()), command="build", checks=["drawn"], root=root)
                     self.assertEqual(self.store.calls, [])
                     self.assertEqual(tree(self.root), before)
 
@@ -1172,6 +1404,51 @@ class Recipes(Fixture):
                 self.assertEqual((done.returncode, extracted()), (0, 2), done.stderr)
                 self.assertIn("klt extract", reached[-1])
                 (self.root / "objects/newer").unlink()
+
+    def test_the_abstracts_staged_are_the_ones_that_were_checked(self):
+        sys.path[:0] = [str(REAL / "flow/shuttle-stream"), str(REAL / "flow/shuttle-stream/selection-carrier")]
+        import stage_lefs
+
+        selection = write_cell(self.root / "selection.gds", "sw_bank_26", [(0, 0, 187, 101)])
+        cite(self.root, "selection", commit(self.root, self.SELECTION, selection, self.store).sha256)
+        bank, mim, output = self.root / "sw_bank_26.lef", self.tmp / "kelvin.lef", self.root / "lefs"
+        bank.write_text("SIZE 187.0000 BY 101.0000 ;\n")
+        checked = {"sw_bank_26.lef": bank.read_bytes(), "mim.lef": mim.read_bytes()}
+        check, mkdir = stage_lefs.check_bank, Path.mkdir
+
+        def replace_sources():
+            bank.write_text("SIZE 247.0000 BY 101.0000 ;\n")
+            mim.write_text("another capacitor\n")
+
+        def checking(lef):
+            check(lef)
+            replace_sources()
+
+        def making(path, *arguments, **options):
+            mkdir(path, *arguments, **options)
+            if path == output:
+                replace_sources()
+
+        for case, patch in (
+            ("once checked", mock.patch.object(stage_lefs, "check_bank", checking)),
+            ("once the output exists", mock.patch.object(Path, "mkdir", making)),
+        ):
+            bank.write_bytes(checked["sw_bank_26.lef"])
+            mim.write_bytes(checked["mim.lef"])
+            with (
+                self.subTest(replaced=case),
+                worker(self.store),
+                mock.patch.object(stored, "ROOT", self.root),
+                mock.patch.object(stage_lefs, "MIM", sha(checked["mim.lef"])),
+                mock.patch.object(stage_lefs.earlier_selection, "enabled", lambda: True),
+                mock.patch.object(stage_lefs.earlier_selection, "path", lambda name: bank),
+                mock.patch.object(sys, "argv", ["stage_lefs.py", str(self.root / "gf180mcuD"), str(mim), str(output)]),
+                patch,
+            ):
+                stage_lefs.main()
+                self.assertNotEqual(bank.read_bytes(), checked["sw_bank_26.lef"])
+                for name, data in checked.items():
+                    self.assertEqual((output / name).read_bytes(), data)
 
     def test_a_refused_stage_writes_nothing_and_stops_its_replay(self):
         kept = write_cell(self.root / "selection.gds", "sw_bank_26", [(0, 0, 187, 101)])
@@ -1434,6 +1711,26 @@ class Committed(Fixture):
             # A raw stream restored at its manifest name cannot be added by accident.
             ignored = subprocess.run(["git", "check-ignore", "-q", stored.intended(layout)], cwd=REAL)
             self.assertEqual(ignored.returncode, 0, stored.intended(layout))
+
+    def test_a_bundle_s_pins_were_read_from_the_gds_its_manifest_names(self):
+        for key in BUNDLES:
+            layout = stored.RECORDS[key][0]
+            pins = self.root / bundle_pins(key)
+            track(self.root, layout, b"as built")
+            for held in ("tracked", "stored"):
+                if held == "tracked":
+                    cite(self.root, key, git_held(self.root, layout))
+                else:
+                    cite_stored(self.root, key, commit(self.root, layout, b"as built, and over the limit"))
+                mine = [fault for fault in stored.problems(self.root) if fault.startswith(f"{key}:")]
+                self.assertEqual(mine, [])
+                built = pins.read_text()
+                for other in (sha(b"another stream"), None):
+                    with self.subTest(key=key, held=held, other=other):
+                        pins.write_text(json.dumps({**json.loads(built), "gds_sha256": other}))
+                        (fault,) = [fault for fault in stored.problems(self.root) if fault.startswith(f"{key}:")]
+                        self.assertIn(f"pins.json was read from GDS {str(other)[:12]}", fault)
+                pins.write_text(built)
 
     def test_the_readme_keeps_the_a5_release_links(self):
         readme = (REAL / "README.md").read_text()

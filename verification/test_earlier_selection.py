@@ -124,11 +124,11 @@ class EntryPoints(unittest.TestCase):
         sys.path.insert(0, str(FLOW / "selection-carrier"))
         import stage_lefs
 
-        kept = earlier_selection.path("layout/selection/banks/sw_bank_26.lef")
+        kept = earlier_selection.path("layout/selection/banks/sw_bank_26.lef").read_bytes()
         with needs_bytes():  # staging itself refuses without a broker
             stage_lefs.check_bank(kept)
         with self.assertRaisesRegex(ValueError, "not the saved block's bank"):
-            stage_lefs.check_bank(ROOT / "layout/selection/banks/sw_bank_26.lef")
+            stage_lefs.check_bank((ROOT / "layout/selection/banks/sw_bank_26.lef").read_bytes())
 
     def test_the_kept_bank_abstract_is_the_width_of_the_saved_bank(self):
         text = earlier_selection.path("layout/selection/banks/sw_bank_26.lef").read_text()

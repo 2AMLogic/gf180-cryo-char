@@ -235,8 +235,11 @@ klt lvs lvs.req.json --format json -o lvs.json
 `block-v1` or `block-v2` for the three bundles): today the committed gzip,
 decompressed. A rebuilt block is over the 5 MB tracked-layout limit, so
 `build --install` and the v1 and v2 builders send its raw stream to the
-artifact store and the manifest names that revision instead. Use a separate
-output path. `get` refuses to overwrite any of the five tracked layouts.
+artifact store and the manifest names that revision instead. The v1 and v2
+builders state in its summary that the route passed. With `--reuse-route` they
+take the saved DEFs only under `or_out/route.json`, which a passing route
+writes for its exact inputs and both DEFs, and otherwise route again. Use a
+separate output path. `get` refuses to overwrite any of the five tracked layouts.
 It clears a previous output before fetching the stored GDS under
 [custody](../README.md#layouts-over-5-mb-issue-488), so a failed retrieval
 exits 1 and leaves no stale output to replay. The filled
