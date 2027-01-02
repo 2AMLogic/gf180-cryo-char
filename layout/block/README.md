@@ -60,14 +60,18 @@ over process and temperature. [C–V allocation](../../spec/selection-readout.md
 
 To reproduce the boundary contribution from the repository root with
 KLayout 0.30.14 and klayout-tools 0.9.2, extract the top's own metal and
-read the bus-to-supply `Ccc_` elements in the SPICE output.
+read the bus-to-supply `Ccc_` elements in the SPICE output. The input is the
+GDS `manifest.json` names, as `layout.stored` resolves it. If that revision
+cannot be read, nothing is extracted and no earlier output is left.
 
 ```sh
-mkdir -p layout/_work
-python - <<'PYTHON'
+mkdir -p layout/_work &&
+rm -f layout/_work/boundary.gds layout/_work/boundary.spice &&
+python - <<'PYTHON' &&
 import klayout.db as db
+from layout import stored
 layout = db.Layout()
-layout.read("layout/block/cryo_char_block.gds.gz")
+layout.read(str(stored.named("block").path))
 block = layout.cell("cryo_char_block")
 block.clear_insts()
 block.write("layout/_work/boundary.gds")
@@ -201,12 +205,18 @@ boundary is that much larger and moves the seven fill cells back into the
 block (`layout/block/fill.py`), and the fill reaches the block's own edge.
 
 ```sh
-layout/blockcheck/run.sh check
-mkdir -p layout/_work
-gzip -dc layout/block/cryo_char_block.gds.gz > layout/_work/block.gds
+layout/blockcheck/run.sh check &&
+mkdir -p layout/_work &&
+python3 -m layout.stored get block layout/_work/block.gds &&
 layout/blockcheck/run.sh submit --gds layout/_work/block.gds --def layout/block/cryo_char_block.def \
     --label cryo-char-block --top cryo_char_block --break ctrl.clk \
     --budget lvs=900,drc=2400,density=800,antenna=900
+```
+
+Each step runs only when the one before it succeeded, so a refused retrieval
+submits nothing. With the group `submit` printed:
+
+```sh
 layout/blockcheck/run.sh collect GROUP --wait 540
 layout/blockcheck/run.sh record layout/_work/runs/GROUP/s00
 ```
@@ -215,11 +225,26 @@ A compare on a host takes seconds and needs only `klt` and the committed
 request (the pinned release for a verdict; any release for a look):
 
 ```sh
-mkdir -p /tmp/block && cd /tmp/block && git init -q .
-gzip -dc "$REPO/layout/block/cryo_char_block.gds.gz" > cryo_char_block.gds
-cp "$REPO"/layout/block/{cryo_char_block.spice,lvs.req.json} .
+mkdir -p /tmp/block && cd /tmp/block && git init -q . &&
+(cd "$REPO" && python3 -m layout.stored get block /tmp/block/cryo_char_block.gds) &&
+cp "$REPO"/layout/block/{cryo_char_block.spice,lvs.req.json} . &&
 klt lvs lvs.req.json --format json -o lvs.json
 ```
+
+`layout.stored get` writes the unfilled GDS `manifest.json` names (`block`,
+`block-v1` or `block-v2` for the three bundles): today the committed gzip,
+decompressed. A rebuilt block is over the 5 MB tracked-layout limit, so
+`build --install` and the v1 and v2 builders send its raw stream to the
+artifact store and the manifest names that revision instead. The v1 and v2
+builders state in its summary that the route passed. With `--reuse-route` they
+take the saved DEFs only under `or_out/route.json`, which a passing route
+writes for its exact inputs and both DEFs, and otherwise route again. Use a
+separate output path. `get` refuses to overwrite any of the five tracked layouts.
+It clears a previous output before fetching the stored GDS under
+[custody](../README.md#layouts-over-5-mb-issue-488), so a failed retrieval
+exits 1 and leaves no stale output to replay. The filled
+stream a passing record stores as `block/<record>/cryo_char_block.gds` is a
+different object and is never taken for it.
 
 ### How the reference models a macro
 

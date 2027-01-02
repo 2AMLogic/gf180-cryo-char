@@ -19,10 +19,12 @@ Implements Release A.3 full-catalog `cryo_char_block` v2 (`3,048 x 1,700 um` <= 
 from __future__ import annotations
 
 import gzip
+import inspect
 import json
 import math
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -38,12 +40,13 @@ sys.path.insert(0, str(ROOT / "flow/shuttle-stream"))
 from assemble import STACK, on_stream_grid, route_masks  # noqa: E402
 from prepare_carrier import section  # noqa: E402
 import specimen_banks  # noqa: E402
-from layout import netlist  # noqa: E402
+from layout import netlist, stored  # noqa: E402
 from layout.block import build as block_build  # noqa: E402
 from layout.block import floorplan, interface  # noqa: E402
+from layout.block import route as block_route  # noqa: E402
 from layout.block import macros as catalogue  # noqa: E402
 from layout.block.macros import CONTROLLER, Macro  # noqa: E402
-from layout.gds import write_gds  # noqa: E402
+from layout.gds import write_gds, write_gds_digest  # noqa: E402
 from layout.lef import parse_macro  # noqa: E402
 from layout.records import sha256_file  # noqa: E402
 
@@ -826,6 +829,20 @@ puts "BLOCK_V2_DESIGN_IS_ROUTED: $complete"
     return routed_def
 
 
+def route_block(work: Path, lef_dir: Path, router_def: Path, placement, *, reuse: bool) -> block_route.Route:
+    """The block's route with the evidence that it passed: the saved one when
+    ``reuse`` is set and that evidence fits these inputs, else a new one."""
+    settings = [inspect.getsource(run_openroad_block_route), sorted(M5_CAPABLE_NETS), sha256_file(KLAYOUT_LYT)]
+    return block_route.routed(
+        work / "or_out",
+        lef_dir,
+        router_def,
+        lambda: run_openroad_block_route(work, lef_dir, router_def, placement),
+        settings=json.dumps(settings),
+        reuse=reuse,
+    )
+
+
 def insert_m5_antenna_jumpers(
     layout: db.Layout,
     top: db.Cell,
@@ -1556,15 +1573,11 @@ def main() -> None:
     lef_dir, router_def = prepare_router_files(
         work, layout, top, placement, macros, contract, pins, bound, ring_rects, nets
     )
-    if "--reuse-route" in sys.argv and (work / "or_out/routed.def").is_file():
-        routed_def = work / "or_out/routed.def"
-        print("Reusing verified routed.def:", routed_def)
-    else:
-        routed_def = run_openroad_block_route(work, lef_dir, router_def, placement)
+    route = route_block(work, lef_dir, router_def, placement, reuse="--reuse-route" in sys.argv)
+    _, routed_def = route.defs
 
     lefs_for_masks = sorted(lef_dir.glob("*.lef"))
-    p1_def_out = work / "or_out/pass1_routed.def"
-    for def_file in ([p1_def_out, routed_def] if p1_def_out.is_file() else [routed_def]):
+    for def_file in route.defs:
         masks = route_masks(def_file, KLAYOUT_LYT, lefs=lefs_for_masks)
         for lname, region in masks.items():
             if not region.is_empty():
@@ -1591,7 +1604,7 @@ def main() -> None:
         raise RuntimeError(f"Found Metal5 at y >= {NORTH_M5_LIMIT_Y_NM/1000:.1f} um violating North ring inset!")
 
     gds_path = export_dir / "cryo_char_block.gds"
-    write_gds(layout, gds_path)
+    gds_sha256 = write_gds_digest(layout, gds_path)
     lef_path = export_dir / "cryo_char_block.lef"
     block_build.write_lef(lef_path, placement, top, pins, contract)
     def_path = export_dir / "cryo_char_block.def"
@@ -1603,6 +1616,7 @@ def main() -> None:
         str(gds_path), "--top", "cryo_char_block", "--boundary-pins",
         "--join", str(HERE / "pin-groups.json"), "--out", str(pins_doc),
     ])
+    block_build.confirm_pins(pins_doc, gds_sha256)
     spice_path = export_dir / "cryo_char_block.spice"
     netlist.cmd_emit([str(def_path), "--pins", str(pins_doc), "--out", str(spice_path)])
     req_path = export_dir / "lvs.req.json"
@@ -1618,9 +1632,22 @@ def main() -> None:
 
     rel_dir = HERE / "v2"
     rel_dir.mkdir(parents=True, exist_ok=True)
-    gds_bytes = gds_path.read_bytes()
-    gds_gz_path = rel_dir / "cryo_char_block.gds.gz"
-    gds_gz_path.write_bytes(gzip.compress(gds_bytes, compresslevel=9, mtime=0))
+    # Up to the tracked-layout limit this rewrites the gzip beside the manifest;
+    # above it the raw stream goes to the artifact store, before any file of the
+    # committed bundle is touched, and the manifest names the stored revision.
+    gds_entry = stored.deliver(
+        gds_path,
+        "layout/block/v2/cryo_char_block.gds.gz",
+        expected=gds_sha256,
+        command=shlex.join(["python3", "layout/block/build_v2.py", *sys.argv[1:]]),
+        checks=[
+            route.check(),
+            "the top cell draws exactly (0, 0)..(3048000, 1700000) nm",
+            "the top cell's 0/0 PR boundary covers the outline",
+            "no 37/0 passivation opening anywhere in the hierarchy",
+            "no Metal5 at or north of y = 1676 um",
+        ],
+    )
     for fname in ("cryo_char_block.lef", "cryo_char_block.v", "cryo_char_block.lib", "cryo_char_block.spice", "cryo_char_block.def", "pins.json", "lvs.req.json"):
         shutil.copyfile(export_dir / fname, rel_dir / fname)
     contract_path = rel_dir / "contract.json"
@@ -1659,13 +1686,7 @@ def main() -> None:
             "rule": "each lib constraint is computed directly from ctrl_v2_sta.json worst + guardband",
         },
         "files": {
-            "gds": {
-                "path": "cryo_char_block.gds.gz",
-                "sha256": sha256_file(gds_path),
-                "gzip_sha256": sha256_file(gds_gz_path),
-                "bytes": len(gds_bytes),
-                "gzip_bytes": gds_gz_path.stat().st_size,
-            },
+            "gds": gds_entry,
             **{
                 key: {
                     "path": fname,

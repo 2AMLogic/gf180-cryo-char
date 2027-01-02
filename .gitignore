@@ -109,6 +109,13 @@ flow/out/
 layout/_work/
 # a staged input (the 178 MB die, its DEF) is never committed
 layout/diecheck/in/
+# the raw streams of the layouts over the tracked-size limit (#488): a copy
+# restored or fetched at its manifest name stays out of git, gzipped or not
+/layout/block/cryo_char_block.gds
+/layout/block/v1/cryo_char_block.gds
+/layout/block/v2/cryo_char_block.gds
+/flow/shuttle-stream/populated-selection.gds
+/flow/shuttle-stream/selection-power/core-mesh.gds
 layout/diecheck/out/
 # layout/: raw job logs beside a record are committed evidence (append-only),
 # so they escape the *.log rule the same way sim/ corners do.

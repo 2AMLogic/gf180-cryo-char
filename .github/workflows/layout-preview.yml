@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - flow/shuttle-stream/populated-selection.gds.gz
+      # The readback record names the revision that is rendered; a revision over
+      # the tracked-size limit arrives as a manifest and summary, not a stream.
+      - flow/shuttle-stream/populated-selection.json
+      - flow/shuttle-stream/populated-selection.gds.revisions/**
       - .github/workflows/layout-preview.yml
 
 permissions:
@@ -20,9 +24,17 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      # The tracked gzip while the record names it. A stored revision comes from
+      # its public release asset, and is written only when its uncompressed
+      # sha256 is the committed entry's, so a wrong asset fails here, unrendered.
+      - name: Take the selection the readback record names
+        id: selection
+        run: |
+          layout="$(python3 -m layout.stored preview selection flow/shuttle-stream/populated-selection.gds)"
+          echo "layout=$layout" >> "$GITHUB_OUTPUT"
       - uses: 2AMLogic/klayout-tools@52bef147ba29f56b859e99a2aa66b15a0eb76c5f
         with:
-          layout: flow/shuttle-stream/populated-selection.gds.gz
+          layout: ${{ steps.selection.outputs.layout }}
           verbs: drc,render
           deck: gf180mcu
           fail-on-findings: "false"

@@ -14,6 +14,8 @@ FLOW = Path(__file__).resolve().parents[1] / "flow"
 STREAM = FLOW / "shuttle-stream"
 DATA = STREAM / "selection-power"
 sys.path.insert(0, str(STREAM))
+from layout.records import sha256_file
+from verification.held_layouts import held, stated
 from selection_power import ROUTING_DUMMY, check_via_cuts, clear_routing_dummy
 
 
@@ -53,7 +55,22 @@ class SelectionPower(unittest.TestCase):
             clear_routing_dummy(layout, top)
 
     def test_saved_stream_reaches_both_supplies_and_rejects_open_and_bridge(self):
+        native = ET.parse(DATA / "via-drc.lyrdb")
+        self.assertEqual(native.findtext("top-cell"), "powered_selection")
+        self.assertEqual(
+            {n.text for n in native.findall("./categories/category/name")},
+            {f"V{n}.{rule}" for n in (2, 3, 4) for rule in ("1", "2a", "2b")},
+        )
+        self.assertEqual(native.findall("./items/item"), [])
         expected = json.loads((DATA / "record.json").read_text())
+        # Either layout may need a broker. Check all Git-held inputs before
+        # requesting either stream, so a skipped replay cannot hide drift.
+        controller = FLOW / "readout/cryo_char_ctrl.gds"
+        self.assertEqual(sha256_file(controller), expected["sources"]["controller"])
+        self.assertEqual(sha256_file(controller.with_suffix(".lef")), expected["controller_lef_sha256"])
+        self.assertEqual(sha256_file(DATA / "connections.csv"), expected["connections_sha256"])
+        stated("power-selection")
+        stated("power-mesh")
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp)
             subprocess.run(
@@ -61,9 +78,9 @@ class SelectionPower(unittest.TestCase):
                     sys.executable,
                     str(STREAM / "selection_power.py"),
                     "build",
-                    str(STREAM / "populated-selection.gds.gz"),
-                    str(FLOW / "readout/cryo_char_ctrl.gds"),
-                    str(DATA / "core-mesh.gds.gz"),
+                    str(held("power-selection").path),
+                    str(controller),
+                    str(held("power-mesh").path),
                     str(output / "powered.gds"),
                     str(output / "record.json"),
                 ],
@@ -98,13 +115,6 @@ class SelectionPower(unittest.TestCase):
                 )
             for number in (34, 46, 81):
                 self.assertFalse(fill.shapes(saved.layer(number, 4)).is_empty())
-        native = ET.parse(DATA / "via-drc.lyrdb")
-        self.assertEqual(native.findtext("top-cell"), "powered_selection")
-        self.assertEqual(
-            {n.text for n in native.findall("./categories/category/name")},
-            {f"V{n}.{rule}" for n in (2, 3, 4) for rule in ("1", "2a", "2b")},
-        )
-        self.assertEqual(native.findall("./items/item"), [])
         power = actual["as_built"]
         self.assertEqual(power["controller_contacts"], {"VDD": 2, "VSS": 3})
         self.assertEqual(power["connected_supply_contacts"], 87)

@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FLOW = ROOT / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
 from assemble import stream
+from verification.held_layouts import held
 from place_specimens import blockages
 from prepare_carrier import section
 from selection_power import ROUTING_DUMMY
@@ -101,10 +102,14 @@ class Site481(unittest.TestCase):
             self.assertEqual(reach(self.blocked["Metal3"], x, self.top, self.west, HALF), NORTH)
 
     def test_the_banks_own_routing_fill_is_what_closed_the_pocket(self):
+        for metal in ("Metal1", "Metal4", "Metal5"):
+            for name, x in self.pins.items():
+                with self.subTest(pin=name, metal=metal):
+                    self.assertLess(reach(self.blocked[metal], x, self.top, self.west, HALF), 2.0)
         # The populated block still carries each bank's Metal2 and Metal3 fill.
         # With its 2 µm clearance back in the keepouts the same measurement
         # ends within 2 µm of the pins on every metal, as the router found.
-        source = stream(FLOW / "populated-selection.gds.gz")
+        source = stream(held("selection").path)
         top = source.top_cell()
         window = db.Box(1600000, 4490000, 1790000, 4630000)
         for metal, number in (("Metal2", 36), ("Metal3", 42)):
@@ -115,10 +120,6 @@ class Site481(unittest.TestCase):
             for name, x in self.pins.items():
                 with self.subTest(pin=name, metal=metal):
                     self.assertLess(reach(before, x, self.top, self.west, HALF), 2.0)
-        for metal in ("Metal1", "Metal4", "Metal5"):
-            for name, x in self.pins.items():
-                with self.subTest(pin=name, metal=metal):
-                    self.assertLess(reach(self.blocked[metal], x, self.top, self.west, HALF), 2.0)
 
     def test_no_keepout_on_the_routing_layers_comes_from_a_selector_bank(self):
         record = json.loads((DEVICE / "placement.json").read_text())
@@ -126,7 +127,7 @@ class Site481(unittest.TestCase):
             (self.count, record["inherited_dummy_keepouts"], record["specimen_dummy_keepouts"]),
             (6262, 5910, 352),
         )
-        source = stream(FLOW / "populated-selection.gds.gz")
+        source = stream(held("selection").path)
         top = source.top_cell()
         to_def = db.ICplxTrans(2.0)
         for metal, number in (("Metal2", 36), ("Metal3", 42)):

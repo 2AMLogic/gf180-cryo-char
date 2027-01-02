@@ -1,6 +1,5 @@
 """The device characterization block the shared Run 3 die places (issues #405, #257)."""
 
-import gzip
 import hashlib
 import json
 import tempfile
@@ -12,6 +11,7 @@ from layout.block import build, fill, fit, floorplan, interface, receiver
 from layout.block import macros as catalogue
 from layout import records
 from layout.lef import parse_macro
+from verification.held_layouts import Drawn, held, stated
 
 ROOT = Path(__file__).resolve().parents[1]
 BLOCK = ROOT / "layout/block"
@@ -310,7 +310,7 @@ class FillTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             stream = Path(tmp) / "block.gds"
-            stream.write_bytes(gzip.decompress((BLOCK / "cryo_char_block.gds.gz").read_bytes()))
+            stream.write_bytes(held("block").raw())
             wrapped = Path(tmp) / "wrap.gds"
             fill.wrap(stream, wrapped)
             layout = db.Layout()
@@ -456,19 +456,16 @@ class NetlistBlockTests(unittest.TestCase):
 
 
 class CommittedBlockTests(unittest.TestCase):
+    layout = Drawn("block")
+
+    @property
+    def top(self):
+        return self.layout.cell(self.contract["top"])
+
     @classmethod
     def setUpClass(cls):
-        import klayout.db as db
-
         cls.manifest = json.loads((BLOCK / "manifest.json").read_text())
         cls.contract = interface.load()
-        with tempfile.TemporaryDirectory() as tmp:
-            stream = Path(tmp) / "block.gds"
-            stream.write_bytes(gzip.decompress((BLOCK / "cryo_char_block.gds.gz").read_bytes()))
-            cls.gds_sha256 = _sha(stream)
-            cls.layout = db.Layout()
-            cls.layout.read(str(stream))
-        cls.top = cls.layout.cell(cls.contract["top"])
         cls.macros = catalogue.catalogue()
         cls.mode = receiver.plan(floorplan.place("region", cls.macros, cls.contract), cls.macros)
 
@@ -501,8 +498,14 @@ class CommittedBlockTests(unittest.TestCase):
 
     def test_the_manifest_binds_the_committed_files_by_digest(self):
         files = self.manifest["files"]
-        self.assertEqual(self.gds_sha256, files["gds"]["sha256"])
-        self.assertEqual(_sha(BLOCK / "cryo_char_block.gds.gz"), files["gds"]["gzip_sha256"])
+        binding, chosen = stated("block")
+        self.assertEqual(chosen.sha256, files["gds"]["sha256"])
+        if binding.stored is None:  # Git-held: the committed gzip is bound too
+            self.assertEqual(_sha(BLOCK / "cryo_char_block.gds.gz"), files["gds"]["gzip_sha256"])
+        else:
+            self.assertEqual(chosen.manifest, ROOT / files["gds"]["stored"])
+        with self.subTest(view="the GDS itself"):
+            self.assertEqual(hashlib.sha256(held("block").raw()).hexdigest(), files["gds"]["sha256"])
         for name in ("lef", "def", "reference", "request", "pins"):
             self.assertEqual(_sha(BLOCK / files[name]["path"]), files[name]["sha256"], name)
         self.assertEqual(self.manifest["schema"], build.SCHEMA_MANIFEST)
@@ -514,14 +517,14 @@ class CommittedBlockTests(unittest.TestCase):
             self.assertEqual(_sha(ROOT / macro["lef"]["path"]), macro["lef"]["sha256"], name)
 
     def test_the_gds_and_the_lef_agree_on_the_top_cell_and_the_outline(self):
-        self.assertEqual([c.name for c in self.layout.top_cells()], ["cryo_char_block"])
-        self.assertEqual(self.layout.dbu, 0.001)
-        box = self.top.bbox()
-        self.assertEqual((box.left, box.bottom, box.right, box.top), (0, 0, 3_048_000, 1_000_000))
         abstract = parse_macro(BLOCK / "cryo_char_block.lef")
         self.assertEqual(abstract["size_nm"], (3_048_000, 1_000_000))
         self.assertEqual(abstract["origin_nm"], (0, 0))
         self.assertEqual(set(abstract["obs"]), {"Metal1", "Metal2", "Metal3", "Metal4", "Metal5"})
+        self.assertEqual([c.name for c in self.layout.top_cells()], ["cryo_char_block"])
+        self.assertEqual(self.layout.dbu, 0.001)
+        box = self.top.bbox()
+        self.assertEqual((box.left, box.bottom, box.right, box.top), (0, 0, 3_048_000, 1_000_000))
 
     def test_every_macro_the_manifest_names_is_placed_where_it_says(self):
         placed = {}
@@ -791,7 +794,7 @@ class BlockRecordTests(unittest.TestCase):
         self.assertTrue(bundles, "no block check record under layout/block/records")
         manifest = json.loads((BLOCK / "manifest.json").read_text())
         files = manifest["files"]
-        accepted_gds_shas = {files["gds"]["sha256"], files["gds"]["gzip_sha256"]}
+        accepted_gds_shas = stated("block")[0].digests
         matches = []
         for path in bundles:
             self.assertEqual(records.check_intact(path.parent), [], path)
@@ -805,7 +808,7 @@ class BlockRecordTests(unittest.TestCase):
         record = matches[-1]
         self.assertEqual(record["schema"], records.SCHEMA_BLOCKCHECK)
         self.assertEqual(record["top"], "cryo_char_block")
-        self.assertIn(record["input"]["unfilled"]["sha256"], {self.manifest_gds(), _sha(BLOCK / "cryo_char_block.gds.gz")})
+        self.assertIn(record["input"]["unfilled"]["sha256"], accepted_gds_shas)
         self.assertEqual(record["input"]["def"]["sha256"], _sha(BLOCK / "cryo_char_block.def"))
         self.assertEqual(record["open_control"]["break"], "ctrl.clk")
         pins = json.loads((BLOCK / "pins.json").read_text())
@@ -834,13 +837,6 @@ class BlockRecordTests(unittest.TestCase):
         self.assertEqual(record["gds"]["artifact"]["sha256"], record["gds"]["sha256"])
         artifacts = json.loads((ROOT / "layout/artifacts.json").read_text())["entries"]
         self.assertIn(record["gds"]["artifact"]["sha256"], {e["sha256"] for e in artifacts})
-
-    @staticmethod
-    def manifest_gds():
-        with tempfile.TemporaryDirectory() as tmp:
-            stream = Path(tmp) / "block.gds"
-            stream.write_bytes(gzip.decompress((BLOCK / "cryo_char_block.gds.gz").read_bytes()))
-            return _sha(stream)
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ from layout.selection import route
 FLOW = route.ROOT / "flow/shuttle-stream"
 sys.path.insert(0, str(FLOW))
 import earlier_selection
-GDS = FLOW / "populated-selection.gds.gz"
+from verification.held_layouts import held
 RECORD = FLOW / "populated-selection.json"
 
 
@@ -28,7 +28,7 @@ class PopulatedSelection(unittest.TestCase):
                 sys.executable,
                 str(FLOW / "populate_selection.py"),
                 str(route_gds),
-                str(GDS),
+                str(held("selection").path),
                 str(out / "new.gds"),
                 str(out / "report.json"),
             ],
@@ -39,11 +39,11 @@ class PopulatedSelection(unittest.TestCase):
 
     def test_serialized_hierarchies_reproduce_every_contact(self):
         expected = json.loads(RECORD.read_text())
-        with gzip.open(GDS, "rb") as f:
-            self.assertEqual(
-                hashlib.file_digest(f, "sha256").hexdigest(),
-                expected["populated_gds_sha256"],
-            )
+        source = held("selection")
+        self.assertEqual(
+            hashlib.sha256(source.raw()).hexdigest(),
+            expected["populated_gds_sha256"],
+        )
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             selection = out / "routing.gds"
@@ -53,7 +53,7 @@ class PopulatedSelection(unittest.TestCase):
             replayed = json.loads((out / "report.json").read_text())
             # The committed output carries the four original physical masters.
             # Only the digest of their containing file changes on this replay.
-            expected["capacitor_source_gds_sha256"] = route.sha(GDS)
+            expected["capacitor_source_gds_sha256"] = route.sha(source.path)
             self.assertEqual(replayed, expected)
             self.assertEqual(
                 sum(len(pins) for pins in replayed["plate_contact_area_nm2"].values()),

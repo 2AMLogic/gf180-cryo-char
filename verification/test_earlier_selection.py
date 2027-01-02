@@ -29,6 +29,7 @@ from assemble import stream  # noqa: E402
 from place_specimens import pins_to_route, source_points  # noqa: E402
 from probe_carrier import probe  # noqa: E402
 from specimen_banks import mask_path, write_views  # noqa: E402
+from verification.held_layouts import held, needs_bytes  # noqa: E402
 
 RESTORED = {"418", "427", "428", "429"}
 MOSCAP = "design/moscap/moscap_bank.gds"
@@ -117,22 +118,24 @@ class EntryPoints(unittest.TestCase):
         test_compact_carrier.CompactCarrierGeometry.setUpClass.__func__(cls)
 
     core_preview = test_compact_carrier.CompactCarrierGeometry.core_preview
+    powered = test_compact_carrier.CompactCarrierGeometry.powered
 
     def test_lef_staging_takes_the_bank_the_saved_block_holds(self):
         sys.path.insert(0, str(FLOW / "selection-carrier"))
         import stage_lefs
 
-        kept = earlier_selection.path("layout/selection/banks/sw_bank_26.lef")
-        stage_lefs.check_bank(kept)
+        kept = earlier_selection.path("layout/selection/banks/sw_bank_26.lef").read_bytes()
+        with needs_bytes():  # staging itself refuses without a broker
+            stage_lefs.check_bank(kept)
         with self.assertRaisesRegex(ValueError, "not the saved block's bank"):
-            stage_lefs.check_bank(ROOT / "layout/selection/banks/sw_bank_26.lef")
+            stage_lefs.check_bank((ROOT / "layout/selection/banks/sw_bank_26.lef").read_bytes())
 
     def test_the_kept_bank_abstract_is_the_width_of_the_saved_bank(self):
-        layout = db.Layout()
-        layout.read(str(FLOW / "populated-selection.gds.gz"))
-        self.assertEqual(layout.cell("sw_bank_26").bbox().width() * layout.dbu, 187.0)
         text = earlier_selection.path("layout/selection/banks/sw_bank_26.lef").read_text()
         self.assertIn("SIZE 187.0000 BY 101.0000", text)
+        layout = db.Layout()
+        layout.read(str(held("selection").path))
+        self.assertEqual(layout.cell("sw_bank_26").bbox().width() * layout.dbu, 187.0)
 
     def test_the_specimen_view_command_reproduces_the_trials_views(self):
         placement = json.loads((FLOW / "device-carrier/placement.json").read_text())

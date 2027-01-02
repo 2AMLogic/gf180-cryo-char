@@ -159,6 +159,8 @@ On the current stream `check_packing.py` refuses the file with `Incorrect or dup
 Build the package-power stage first; its two `candidate` files are the inputs of the two checks on that stream. The bench reads the decoder stage's stream, which the artifact broker holds ([decoder-routes.artifacts.json](../device-carrier/decoder-routes.artifacts.json)). Use KLayout's Python binding 0.30.14 and KLayout Tools at `bf6a337c59b674a192977a218853bed5d01715f2` or later for the extraction. The antenna run used KLayout 0.30.12 and the decks of the gf180mcuD PDK at `f6eeac7d…`. The bench refuses a simulator other than ngspice-47, its recorded one, because the refused start-up order ends differently under another version. The path check takes a few seconds and the antenna run about 50 seconds on three threads. `check_ring_controls.py` needs none of that and runs on stock Python (it imports only `ring_codes.py`): it reads the committed decoder archive and takes under a second. The bench takes about 21 minutes on two workers: its slowest run, 996 in the simultaneous order, needs about 19 CPU-minutes. The simulator is held to one thread and cut off at 3,600 CPU-seconds, so that budget measures its work and not the host's speed; no recorded run reached it. Run from the repository root.
 
 ```sh
+(
+set -e  # the subshell ends at the first step that fails
 export PYTHONPATH="$PWD:$PWD/flow/shuttle-stream"
 export CRYO_EARLIER_SELECTION=1
 flow="$PWD/flow/shuttle-stream"
@@ -186,6 +188,7 @@ klayout -b -r "$PDK_ROOT/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc" \
     -rd run_mode=deep -rd threads=3 -rd decks=antenna
 python "$flow/read_antenna.py" antenna.lyrdb "$parent/candidate.gds" "$parent/candidate.def" \
     "$lefs" "$tech"
+)
 ```
 
 The controller-driven bench took about 25 minutes on two workers, about half of it in the twelve selection decks; the 2026-12-07 extraction needed about 100 seconds and reported 8,936 resistance segments. Its record names the bank mask, the decoder GDS and DEF, the kept SPEF with its OpenROAD build and rule file digests, the controller netlist and macro SPEF, and the `ring_vss` conductor of nine terminals that carries F2 and S2.
